@@ -22,6 +22,7 @@ GLIDE_SYSTEM_VERSION text eol=lf
 20_Grafik_Master/01_Logo/svg/*.svg -text
 20_Grafik_Master/03_Fav-Icon/favicon.svg -text
 07_Python-Versionen/resources/logo/*.svg -text
+01_Repository/Glide/src/glide/glide_shell/brand_assets/*.svg text eol=lf
 *.canvas text eol=lf
 # Glide-Austauschdateien und Kontextpakete sind JSON (Beispiele des Agenten-Skills).
 *.glideexchange text eol=lf

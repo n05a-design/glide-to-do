@@ -5840,7 +5840,7 @@
   "menu.help.more_programs": "More programs …",
   "menu.help.more_programs_title": "More programs",
   "ui.about_system.text": "Technology: task format {data_format}\nGlide Shell {shell} · Glide Bento {bento}\nPython {python} · Tk {tk}\n{os}",
-  "ui.more_programs.intro": "More free programs from the same software ecosystem. Glide does not fetch anything from the internet; links open in your browser only after you click them.",
+  "ui.more_programs.intro": "Overview of all free programs in the Glide software ecosystem. This view works completely offline; links open in your browser only after you click them.",
   "ui.more_programs.license": "Licence",
   "ui.more_programs.link.documentation": "Documentation",
   "ui.more_programs.link.download": "Downloads",

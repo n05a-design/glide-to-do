@@ -559,7 +559,17 @@ class Paketbau(unittest.TestCase):
             with self.subTest(ziel=ziel):
                 dateien = modul.manifest(SRC, ziel)
                 self.assertLessEqual(erwartet, set(dateien), sorted(erwartet - set(dateien)))
-                self.assertFalse({n for n in dateien if n.startswith(PAKET + "/") and not n.endswith(".py")})
+                erlaubte_ressourcen = {
+                    f"{PAKET}/ECOSYSTEM_CATALOG.json",
+                    f"{PAKET}/brand_assets/glide.svg",
+                    f"{PAKET}/brand_assets/glide.png",
+                    f"{PAKET}/brand_assets/steps.svg",
+                    f"{PAKET}/brand_assets/steps.png",
+                    f"{PAKET}/brand_assets/chess-and-chains.svg",
+                    f"{PAKET}/brand_assets/chess-and-chains.png",
+                }
+                nicht_py = {n for n in dateien if n.startswith(PAKET + "/") and not n.endswith(".py")}
+                self.assertEqual(nicht_py, erlaubte_ressourcen)
 
 
 if __name__ == "__main__":

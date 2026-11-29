@@ -38,18 +38,28 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
 
     pump()
     schritte = []
-    # Über: Framework- und Laufzeitangaben aus dem Shell-Vertrag, keine erfundenen Werte.
+    # Über: Framework- und Laufzeitangaben aus dem Shell-Vertrag sowie Zugang zu „Weitere Programme …“.
     text = app.about_system_text()
     import glide_shell, glide_bento
     assert glide_shell.SHELL_VERSION in text and glide_bento.BENTO_VERSION in text and "Python" in text and "Tk 9" in text or "Tk 8" in text, text
     assert any("Weitere Programme" in str(t) or "More programs" in str(t) for t, *_ in app.menubar_structure()[-1][1] if t)
-    schritte.append("Über: Shell, Bento, Python, Tk, Betriebssystem")
+    assert any("Weitere Programme" in str(t) or "More programs" in str(t) for t, *_ in app.about_actions())
+    schritte.append("Über: Shell, Bento, Python, Tk, Betriebssystem und Zugang zu Weitere Programme")
 
-    # Weitere Programme: eigenes Fenster, nur andere Produkte, Links nach Klick, Mehrfachöffnung holt dasselbe Fenster.
+    # Weitere Programme: alle 3 Produkte inkl. Glide („Diese Anwendung“), Original-Logos, vollständige Beschreibungen,
+    # Links nur nach Klick, Einzelinstanz, Escape schließt und erneutes Öffnen lädt alle 3 Logos sauber.
     fenster = app.show_more_programs()
     pump()
-    karten = app._more_programs_portfolio.cards
-    assert set(karten) == {"steps", "chess-and-chains"}, set(karten)
+    portfolio = app._more_programs_portfolio
+    karten = portfolio.cards
+    assert list(karten.keys()) == ["glide", "steps", "chess-and-chains"], list(karten.keys())
+    assert not portfolio.logo_provider.problems, portfolio.logo_provider.problems
+    for pid, karte in karten.items():
+        assert karte.has_logo and karte.logo_image is not None, f"Glide Weitere Programme: Logo fehlt für {pid}"
+        assert karte.description_label is not None and len(karte.description_label.cget("text")) >= 60, pid
+    assert karten["glide"].current and karten["glide"].current_badge is not None
+    assert karten["glide"].current_badge.cget("text") == "Diese Anwendung"
+    assert not karten["steps"].current and not karten["chess-and-chains"].current
     assert links == [], "kein Link ohne Klick"
     knopf = karten["steps"].actions.buttons[0]  # Glide liefert seine eigenen Knöpfe über den Bento-Kontext
     (getattr(knopf, "invoke", None) or knopf.command)()
@@ -58,7 +68,12 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     fenster.event_generate("<Escape>")
     pump()
     assert not fenster.winfo_exists()
-    schritte.append("Weitere Programme: Portfolio ohne Glide, Link erst nach Klick, ein Fenster, Escape schließt")
+    fenster2 = app.show_more_programs()
+    pump()
+    assert fenster2.winfo_exists() and all(k.has_logo for k in app._more_programs_portfolio.cards.values())
+    fenster2.destroy()
+    pump()
+    schritte.append("Weitere Programme: alle 3 Produkte inkl. Glide („Diese Anwendung“), 3 Original-Logos, Beschreibungen, Klick-Link, Escape und Wiederöffnung")
 
     # Symbolbibliothek: PNG- und SVG-Import, unsichere Datei abgewiesen, Duplikat erkannt.
     quelle = Path(tmp).parent / "eco-symbole"

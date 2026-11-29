@@ -1,6 +1,8 @@
 # Glide Shell – guide for follow-up projects
 
-Status as of 28.11.2026 · Glide 1.0.3 · Glide Shell 0.11.0
+Status as of 29.11.2026 · Glide 1.0.3 · Glide Shell 0.12.0 (compatible since 0.6.2) · Software catalog 2026.11.29
+
+**Software catalog & brand asset maintenance (since 0.12.0):** `ECOSYSTEM_CATALOG.json` and the shared brand logos under `glide_shell/brand_assets/<id>.{svg,png}` are maintained offline as versioned framework assets (no GitHub requests at runtime). Updates or new ecosystem products follow a four-step workflow in Glide: (1) fetch official GitHub description with fetch date and update EN + DE entries, (2) verify master SVG SHA-256, strip any external `<!DOCTYPE>` (`symbols.inspect_svg` must pass) and render a 256 px PNG fallback (`symbols.inspect_png` must pass), (3) bump `catalog_version`, (4) verify T375/T376/T378 and roll out via a new framework checkpoint.
 
 <p align="right"><a href="README.de.md">Deutsch</a></p>
 

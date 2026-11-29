@@ -17,6 +17,8 @@ Dieser Skill ist nur der Einstieg. Inhalt und Regeln stehen an ihren Quellen:
 
 Arbeitsregeln und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md`, `AGENTS.md` (Wurzel) und `CLAUDE.md`. Dieser Skill liegt wortgleich unter `.claude/skills/glide-shell/` (Claude Code, Copilot) und `.agents/skills/glide-shell/` (Antigravity, Codex, Gemini); T338 prüft die Gleichheit. Nicht verwechseln mit dem Produkt-Skill `01_Repository/Glide/skills/glide-to-do` (Glide-Importdateien).
 
+Seit Shell 0.12.0 (E06-M): freigegebene Produktlogos unter `glide_shell/brand_assets/` (sichere SVGs + 256-px-PNG-Fallbacks), sichere Ressourcenauflösung (`validate_asset_path`, `resolve_logo_path`, `Catalog.logo_path`) und vervollständigter `ECOSYSTEM_CATALOG.json` (`2026.11.29`) mit vollständigen offiziellen GitHub-Beschreibungen (DE/EN) für Glide, STEPS und Chess & Chains.
+
 Seit Shell 0.11.0 (E03/E05): Softwarekatalog (`software_catalog`, `ECOSYSTEM_CATALOG.json`), Symbolvertrag und -auswahl (`symbols`, `symbol_picker`), begrenzte Caches (`resources`) und Hintergrundaufträge (`background`).
 
 Seit Shell 0.10.0 (E02): Farbrollen und Theme-Provider (`color_roles`), Einstellungsregister (`settings_registry`), allgemeine Bedienelemente (`controls`: `ShellButton`, `SearchField`, `Tooltip`, `Toolbar`) und Arbeitsbereiche (`workspaces`). Eine vorhandene Kopie wird nach [AKTUALISIERUNG.md](../../../01_Repository/Glide/src/glide/glide_shell/AKTUALISIERUNG.md) aktualisiert (Sicherung, Host-Vertrag, Rückkehr); Folgeprojekte übernehmen aus einem Checkpoint, nie aus dem laufenden Glide-Arbeitsbaum.

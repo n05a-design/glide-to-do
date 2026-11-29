@@ -265,25 +265,27 @@ RAW = [
 
 def _product_card(master, env):
     from glide_shell import software_catalog
-    from .marketing import ProductCard
+    from .marketing import CatalogLogoProvider, ProductCard
     katalog = software_catalog.load_ecosystem()
     produkt = katalog.get("steps") or (katalog.products() or [None])[0]
     if produkt is None:
         return _frame(master, env)
-    return ProductCard(master, _ctx(env), produkt, on_link=lambda _url: None)
+    logo = CatalogLogoProvider(master, catalog=katalog)(produkt)
+    return ProductCard(master, _ctx(env), produkt, logo=logo, on_link=lambda _url: None)
 
 
 def _portfolio(master, env):
     from glide_shell import software_catalog
     from .marketing import PortfolioView
-    return PortfolioView(master, _ctx(env), software_catalog.load_ecosystem(), current_id="glide", on_link=lambda _url: None)
+    return PortfolioView(master, _ctx(env), software_catalog.load_ecosystem(), current_id="glide",
+                         include_current=True, on_link=lambda _url: None)
 
 
 RAW += [
-    ("product-card", "Product card", "Marketing", ("ProductCard", "BentoCard"), "software_catalog.Product", "link buttons call the host opener",
-     ("more programs", "about"), _product_card, "Product from the shared catalogue in the host's design; links only after a click."),
-    ("portfolio", "Portfolio", "Marketing", ("PortfolioView", "BentoGrid", "ProductCard"), "software_catalog.Catalog", "responsive grid, links on click",
-     ("more programs",), _portfolio, "All other products of the ecosystem, without the current app."),
+    ("product-card", "Product card", "Marketing", ("ProductCard", "BentoCard"), "software_catalog.Product", "official logo, description and click-only links",
+     ("more programs", "about"), _product_card, "Product from the shared catalogue with official logo and GitHub description; links only after a click."),
+    ("portfolio", "Portfolio", "Marketing", ("PortfolioView", "BentoGrid", "ProductCard"), "software_catalog.Catalog", "responsive grid with current-app badge",
+     ("more programs",), _portfolio, "All products of the ecosystem including the current app with official logos and full descriptions."),
 ]
 
 COMPOSITION_IDS = tuple(f"bento.viz.{r[0]}" for r in RAW)

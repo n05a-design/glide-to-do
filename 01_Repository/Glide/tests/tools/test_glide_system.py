@@ -189,13 +189,16 @@ class SystemUndModulpflegeTests(unittest.TestCase):
     def test_konsistenzpruefung_gegenproben(self):
         """Kalibrierte Gegenproben: tatsächliche Widersprüche müssen zuverlässig gemeldet werden."""
         self.assertEqual(
-            check_active_versions("Stand 24.11.2026 · V1.87 · Shell 0.9.0", ["V1.101", "Shell 0.11.0"]),
-            ["V1.101", "Shell 0.11.0"],
+            check_active_versions("Stand 24.11.2026 · V1.87 · Shell 0.9.0", ["V1.102", "Shell 0.12.0"]),
+            ["V1.102", "Shell 0.12.0"],
         )
         self.assertEqual(
             missing_module_mentions("Enthält card und grid, sonst nichts.", ["card", "grid", "charts", "data"]),
             ["charts", "data"],
         )
+        assets = ROOT / "src" / "glide" / "glide_shell" / "brand_assets"
+        for name in ("glide.svg", "glide.png", "steps.svg", "steps.png", "chess-and-chains.svg", "chess-and-chains.png"):
+            self.assertTrue((assets / name).is_file(), f"fehlende Markenressource: {name}")
 
 
 def check_active_versions(text: str, required_tokens: list[str]) -> list[str]:

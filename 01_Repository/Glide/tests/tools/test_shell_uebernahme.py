@@ -63,17 +63,25 @@ class Uebernahme(unittest.TestCase):
         code, text = lauf(self.projekt)
         self.assertEqual(code, 0, text)
         quelle = sorted([p.name for p in QUELLE.iterdir() if p.suffix in (".py", ".md", ".json")] + ["LICENSE"])
+        brand_assets = sorted(
+            f"brand_assets/{p.name}"
+            for p in (QUELLE / "brand_assets").iterdir()
+            if p.suffix in (".svg", ".png")
+        )
         self.assertIn("README.md", quelle)
         self.assertIn("README.de.md", quelle)
         self.assertIn("selftest.py", quelle)
-        self.assertEqual(sorted(p.name for p in self.kopie.iterdir() if p.name != "SHELL_MANIFEST.json"), quelle)
+        self.assertEqual(
+            sorted(p.name for p in self.kopie.iterdir() if p.name != "SHELL_MANIFEST.json"),
+            sorted(quelle + ["brand_assets"]),
+        )
         manifest = json.loads((self.kopie / "SHELL_MANIFEST.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["paket"], "glide_shell")
         self.assertEqual(manifest["shell_version"], werkzeug.shell_version())
         self.assertEqual(manifest["lizenz"], "MPL-2.0")
         self.assertIn(manifest["quelle_unveraendert"], (True, False, None))
         self.assertTrue((self.kopie / "LICENSE").read_text(encoding="utf-8").startswith("Mozilla Public License Version 2.0"))
-        self.assertEqual(sorted(manifest["dateien"]), quelle)
+        self.assertEqual(sorted(manifest["dateien"]), sorted(quelle + brand_assets))
         for name, wert in manifest["dateien"].items():
             self.assertEqual(werkzeug.sha(self.kopie / name), wert, name)
         code, text = lauf("--pruefen", self.projekt)
@@ -1149,7 +1157,7 @@ class BentoNebenDerShell(unittest.TestCase):
         self.assertEqual(code, 2, text)
         kopf = self.projekt / "glide_shell" / "__init__.py"
         kopf.write_text(kopf.read_text(encoding="utf-8").replace('SHELL_COMPAT_SINCE = "0.6.2"',
-                                                                 'SHELL_COMPAT_SINCE = "0.12.0"'), encoding="utf-8")
+                                                                 'SHELL_COMPAT_SINCE = "9.0.0"'), encoding="utf-8")
         code, text = lauf("--pruefen", "--mit-bento", self.projekt)
         self.assertEqual(code, 1, text)
         self.assertIn("inkompatibel", text)

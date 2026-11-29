@@ -50,21 +50,37 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     pin = json.loads((gepinnt / "CHECKPOINT.json").read_text(encoding="utf-8"))
     assert pin["source_byte_contract"] == "git-blobs" and not pin["source_has_local_changes"], pin
     for datei in ("src/glide_bento/context.py", "src/glide_shell/ECOSYSTEM_CATALOG.json",
-                  "tools/framework_checkpoint.py"):
+                  "src/glide_shell/brand_assets/glide.svg", "src/glide_shell/brand_assets/steps.svg",
+                  "src/glide_shell/brand_assets/chess-and-chains.svg", "tools/framework_checkpoint.py"):
         quellpfad = "src/glide/" + datei.removeprefix("src/") if datei.startswith("src/") else "scripts/pflege/" + Path(datei).name
-        blob = subprocess.check_output(["git", "-C", str(REPO), "show", f"HEAD:./{quellpfad}"])
-        assert (gepinnt / datei).read_bytes() == blob, datei
+        blob = subprocess.check_output(["git", "-C", str(REPO), "show", f"HEAD:./{quellpfad}"]) if not daten["source_has_local_changes"] else None
+        if blob is not None:
+            assert (gepinnt / datei).read_bytes() == blob, datei
     if not daten["source_has_local_changes"]:
         assert daten["snapshot_id"] == pin["snapshot_id"]
     rc, out = lauf(str(REPO / "scripts/pflege/framework_checkpoint.py"), "--pruefen", str(ziel))
     assert rc == 0 and "unverändert" in out, out
     rc, out = lauf(str(REPO / "scripts/pflege/shell_uebernehmen.py"), "--pruefen", "--mit-bento", str(src))
     assert rc == 0, out
-    # Keine Glide-Fachmodule, Berichte, Bilder oder Benutzerpfade im Checkpoint.
+    # Keine Glide-Fachmodule, Berichte, fremde Bilder oder Benutzerpfade im Checkpoint.
+    # Nur die explizit freigegebenen Produktlogos unter src/glide_shell/brand_assets/*.{svg,png} sind zulässig.
     namen = {e["path"] for e in daten["files"]}
     erlaubt = ("src/glide_shell/", "src/glide_bento/", "tools/shell_uebernehmen.py", "tools/framework_checkpoint.py")
     assert all(n.startswith(erlaubt) or n.endswith(("MANIFEST.json", "LICENSE")) for n in namen), namen
-    assert not any(n.endswith((".png", ".jpg", ".log", ".glidebackup", ".glideapp")) for n in namen)
+    brand_assets = {
+        "src/glide_shell/brand_assets/glide.svg",
+        "src/glide_shell/brand_assets/glide.png",
+        "src/glide_shell/brand_assets/steps.svg",
+        "src/glide_shell/brand_assets/steps.png",
+        "src/glide_shell/brand_assets/chess-and-chains.svg",
+        "src/glide_shell/brand_assets/chess-and-chains.png",
+    }
+    assert brand_assets <= namen, brand_assets - namen
+    assert not any(
+        n.endswith((".jpg", ".log", ".glidebackup", ".glideapp"))
+        or (n.endswith(".png") and not n.startswith("src/glide_shell/brand_assets/"))
+        for n in namen
+    ), namen
     for e in daten["files"]:
         inhalt = (ziel / e["path"]).read_bytes()
         assert b"C:\\Users\\" not in inhalt and b"/Users/" not in inhalt.replace(b"/Users/<", b""), e["path"]

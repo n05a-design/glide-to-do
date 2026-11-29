@@ -1,27 +1,27 @@
 # E07-A – STEPS: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 28.11.2026 (E06) · Glide 1.0.3 · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend · Shell 0.11.0 / Bento 0.4.0
+Stand 29.11.2026 (E06-M) · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend (nach Push & grüner GitHub-CI von E06-M) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.102
 
-Separat einsetzbarer Auftrag für den Entwicklungsagenten von STEPS (https://github.com/n05a-design/steps). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Übergabe erst nach Freigabe des E06-Checkpoints durch den Inhaber; beide Folgeprojekte nutzen denselben Checkpoint. Dieser Glide-Auftrag hat STEPS nicht verändert.
+Separat einsetzbarer Auftrag für den Entwicklungsagenten von STEPS (https://github.com/n05a-design/steps). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Übergabe erst nach Freigabe des gemeinsamen finalen E06-M-Checkpoints durch den Inhaber; beide Folgeprojekte nutzen denselben Checkpoint. Dieser Glide-Auftrag hat STEPS nicht verändert.
 
 ## 1. Ziel
 
-Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibliothek und Lernbereiche bleiben in STEPS; Bento und Shell übernehmen Darstellung, Fenster, Einstellungen und allgemeine Bedienung. Das Projekt migriert **einmal** von Shell 0.6.2 auf den gemeinsamen Stand.
+Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibliothek und Lernbereiche bleiben in STEPS; Bento und Shell übernehmen Darstellung, Fenster, Einstellungen, allgemeine Bedienung und die gemeinsame Ökosystem-Softwareübersicht. Das Projekt migriert **einmal** von Shell 0.6.2 auf den gemeinsamen Stand (**Shell 0.12.0**, kompatibel seit `0.6.2`, und erste Übernahme von **Bento 0.5.0**).
 
 ## 2. Bekannter Ausgangsstand (öffentlich gelesen, vom Agenten zu prüfen)
 
 - STEPS `main` @ `c00c7aae` (gelesen 28.11.2026), `VERSION` 0.8.0-dev, letzte Veröffentlichung v0.1.0, Python ≥ 3.11; `glide_shell` 0.6.2 aus Glide `7dcd8dc0`, kein Bento.
 - Funktionsbestand und Tests prüft der Agent vor jeder Änderung; Arbeitsstand sichern.
 
-## 3. Verbindlicher Framework-Checkpoint (E06)
+## 3. Verbindlicher Framework-Checkpoint (E06 / E06-M)
 
-**Freigabe ausstehend.** `a75783840fa855fe` aus `a5662506` bleibt historischer Nachweis. Beide Folgeprojekte erhalten nach Freigabe denselben finalen Checkpoint aus einem sauberen Git-Commit. Zu prüfen sind die vollständige Quellcommit-SHA, der gemeinsame Snapshot, `source_byte_contract: git-blobs`, `source_has_local_changes: false`, die Datei-Prüfsummen und die im Manifest dokumentierten Plattformgrenzen. Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete und die Werkzeuge. Das Manifest hält öffentliche Schnittstellen, Versionen, Kompatibilität und die nachgewiesenen Prüfungen fest.
+**Freigabe ausstehend.** `a75783840fa855fe` aus `a5662506`, `4e8758439cf3ffe7` und der grün auf GitHub abgenommene E06-Zwischenstand `11188a482886d777cf70ce597a79d6ebb854cb53` (Shell `0.11.0`, Bento `0.4.1`, `V1.101`, Run `46295820476` inkl. Windows-Tk-9.1 und PyInstaller) bleiben historische Nachweise. Beide Folgeprojekte erhalten nach Push-Freigabe und vollständig grüner GitHub-CI-Matrix denselben finalen `git-blobs`-Checkpoint aus dem finalen E06-M-Commit (`Shell 0.12.0`, `Bento 0.5.0`, `GLIDE_SYSTEM_VERSION 1.102`, Softwarekatalog `2026.11.29` inkl. aller 6 `brand_assets/*.{svg,png}`). Zu prüfen sind die vollständige Quellcommit-SHA, die gemeinsame Snapshot-Kennung, `source_byte_contract: git-blobs`, `source_has_local_changes: false`, die Datei-Prüfsummen und die im Manifest dokumentierten Plattformgrenzen. Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete samt `brand_assets/` und die Werkzeuge.
 
 1. Checkpoint prüfen: `python3 -B <checkpoint>/tools/framework_checkpoint.py --pruefen <checkpoint>` → „unverändert“.
 2. Aktuellen Ausgangsstand im Folgeprojekt belegen. Commit, Shell-/Bento-Manifeste und Host-Version gegen den historischen Hinweis in Abschnitt 2 prüfen. Abweichungen vor der Übernahme klären und vorhandene Änderungen sichern.
 3. Vorab prüfen: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --pruefen --mit-bento <quellordner>`; jeder Befund unter „Host-Vertrag“ wird zuerst im Projekt gelöst.
-4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie). Für dieses Projekt ist es die erste Bento-Übernahme.
-5. Rückkehr: `--zurueck <sicherung>` verwendet den ausgegebenen Sicherungsordner und stellt den gesicherten Zustand wieder her. Bei einer ersten Installation entfernt es die unveränderte Bento-Kopie. Abweichungen und fremde Dateien zuerst klären.
+4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie und übernimmt `ECOSYSTEM_CATALOG.json` sowie `brand_assets/{glide,steps,chess-and-chains}.{svg,png}`). Für dieses Projekt ist es die erste Bento-Übernahme.
+5. Rückkehr: `--zurueck <sicherung>` verwendet den ausgegebenen Sicherungsordner und stellt den gesicherten 0.6.2-Zustand bytegenau wieder her (entfernt unverändertes Bento und `brand_assets/`). Abweichungen und fremde Dateien zuerst klären.
 6. Vertrag und Grenzen: `src/glide_shell/AKTUALISIERUNG.md` im Checkpoint.
 
 Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben unverändert.
@@ -31,13 +31,25 @@ Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben
 | System | Verpflichtend | Erwartung |
 |---|---|---|
 | Shell-Fundament | ja | `AppHost` mit `add_shutdown`/`shutdown`, `workspaces` für die Fachbereiche, `modal_session`, `window_lifetime`, `desktop_adapter`, `runtime_paths` |
-| Designsystem | ja | `color_roles.ThemeProvider` mit eigener Markenfarbe; eigene allgemeine Farb-/Knopf-/Suchfeldlösungen kontrolliert ablösen (`controls`) |
+| Designsystem | ja | `color_roles.ThemeProvider` mit eigener STEPS-Markenfarbe (`#209F95`); eigene allgemeine Farb-/Knopf-/Suchfeldlösungen kontrolliert ablösen (`controls`) |
 | Einstellungen | ja | `settings_registry` neben dem eigenen Speicherformat; kein Formatwechsel ohne Sicherung |
-| Produktinformationen | ja | „Über“ mit `software_catalog.system_info`; Weitere Programme mit `glide_bento.marketing.PortfolioView` aus `ECOSYSTEM_CATALOG.json` |
+| Gemeinsamer Softwarekatalog & Marketing (E06-M) | ja | „Über“ mit `software_catalog.system_info`; vollständige Softwareübersicht produktiv über `glide_bento.marketing.PortfolioView(..., current_id="steps", include_current=True)` direkt aus `ECOSYSTEM_CATALOG.json` und `glide_shell/brand_assets/` (siehe Abschnitt 4.1) |
 | Symbole | ja | `symbols`/`symbol_picker`; fachliche Sammlungen als Anbieter des Projekts mit Lizenzangabe |
 | Bento | ja, wo Kennzahlen/Übersichten bestehen | `charts`/`data` mit Daten des Projekts; Fachberechnung bleibt im Projekt |
 | Caches/Hintergrund | wo Ressourcen oder lange Arbeit anfallen | `resources.BoundedCache`, `background.TaskQueue`; keine unbegrenzten Caches |
 | Konformität | ja | `python -m glide_shell.conformance <quellordner>` → conform; Selbsttests Shell 16/16, Bento 16/16 |
+
+### 4.1 Verbindliche Abnahmekriterien für das gemeinsame Ökosystem-Marketing (E06-M)
+
+- **Gemeinsamen Softwarekatalog produktiv übernehmen:** `software_catalog.load_ecosystem()` und `glide_bento.marketing.PortfolioView` ohne eigene parallele Marketing- oder Katalogkopie einbinden.
+- **Alle drei Projekte anzeigen:** **Glide**, **STEPS** und **Chess & Chains** erscheinen gemeinsam in fester Reihenfolge (`include_current=True`).
+- **Alle drei Original-Produktlogos anzeigen:** Die freigegebenen Markenressourcen aus `glide_shell/brand_assets/` werden über `CatalogLogoProvider` (mit `BoundedCache` und strenger SVG-/PNG-Prüfung) unverzerrt und in ihren Originalfarben dargestellt – keine Buchstabenkacheln als reguläre Darstellung.
+- **Alle drei offiziellen GitHub-Beschreibungen vollständig anzeigen:** Vollständige Beschreibungen direkt in den Karten (nicht nur im Tooltip oder extern), getrennt von Kurzbeschreibung und Funktionsliste.
+- **Eigene Anwendung korrekt kennzeichnen:** `current_id="steps"` markiert ausschließlich die STEPS-Karte als **„Diese Anwendung“** (DE) bzw. **„This app“** (EN) im eigenen STEPS-Host-Akzent; Markenfarben anderer Produkte verändern das STEPS-Theme nicht.
+- **DE/EN konsistent unterstützen:** Produktbeschreibungen, Status-, Lizenz- und Link-Beschriftungen in Deutsch und Englisch umschaltbar.
+- **Offline-Fähigkeit und Datenschutz bewahren:** Keine Netzabfragen, keine Telemetrie, kein automatisches Öffnen von Links (nur per explizitem Klick über den Host-Öffner).
+- **Gemeinsame Ressourcen verwenden:** Ausschließlich die über den Checkpoint mitgelieferten Katalog- und Logo-Dateien nutzen; keine getrennten lokalen Marketing-Kopien oder doppelten Logos pflegen.
+- **Produktive Sicht- und Bediennachweise erstellen:** Aufnahmen in Hell/Dunkel, DE/EN, schmaler und breiter Fenstergröße sowie Nachweis für Fokus, Schließen (Escape), Wiederöffnen und Link-Klick-Callback.
 
 ## 5. Rückmeldevertrag
 
@@ -45,4 +57,4 @@ Fehlende allgemeine Funktionen nicht lokal bauen, sondern melden: anforderndes P
 
 ## 6. Abnahme
 
-Start und Bedienung (Windows; macOS/Linux soweit verfügbar), Konformität und Selbsttests aus der Kopie grün, Fachregressionen vor und nach der Integration grün, Datensicherung vor Formatänderungen, Leistungsmessung vorher/nachher mit eigenen Werkzeugen (keine Übernahme der Glide-Zahlen), Liste gemeldeter Framework-Anforderungen, Kompatibilitätszeile für die Matrix in Glide. Alle Prüfläufe unbeaufsichtigt (kein Dialog wartet auf den Inhaber).
+Start und Bedienung (Windows; macOS/Linux soweit verfügbar), Konformität und Selbsttests aus der Kopie grün, alle Kriterien aus Abschnitt 4.1 inkl. Sicht- und Bediennachweisen erfüllt, Fachregressionen vor und nach der Integration grün, Datensicherung vor Formatänderungen, Leistungsmessung vorher/nachher mit eigenen Werkzeugen (keine Übernahme der Glide-Zahlen), Liste gemeldeter Framework-Anforderungen, Kompatibilitätszeile für die Matrix in Glide. Alle Prüfläufe unbeaufsichtigt (kein Dialog wartet auf den Inhaber).

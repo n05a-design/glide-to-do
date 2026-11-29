@@ -18,8 +18,9 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 
-from glide_shell import app_host, color_roles, controls, modal_session, settings_registry, window_lifetime, workspaces
+from glide_shell import app_host, color_roles, controls, modal_session, settings_registry, software_catalog, window_lifetime, workspaces
 import glide_bento as b
+from glide_bento import marketing as bm
 
 VERBOTEN = ("app", "ui_design", "i18n", "planning", "ai_workspace", "data_lock", "chapters")
 assert not any(m in sys.modules for m in VERBOTEN), sorted(m for m in VERBOTEN if m in sys.modules)
@@ -252,6 +253,63 @@ def pruefen_c():
     return h
 
 
+def pruefen_portfolio_identitaeten():
+    """E06-M: dieselbe Portfolio-Komponente für alle drei Host-Identitäten aus dem isolierten Checkpoint."""
+    katalog = software_catalog.load_ecosystem()
+    assert not katalog.problems, katalog.problems
+    erwartete_ids = ["glide", "steps", "chess-and-chains"]
+    assert [p.id for p in katalog.products()] == erwartete_ids
+    erwartete_en = {
+        "glide": "Desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and shape your ideas.",
+        "steps": "Steps – An independent, open-source app for creating chord and drum progressions, exploring harmony, exporting MIDI files, and learning music theory.",
+        "chess-and-chains": "Offline-first desktop chess project with local two-player games, demo puzzles and original SVG pieces. Development prototype.",
+    }
+    erwartete_repos = {
+        "glide": "https://github.com/n05a-design/glide-to-do",
+        "steps": "https://github.com/n05a-design/steps",
+        "chess-and-chains": "https://github.com/n05a-design/chess-and-chains",
+    }
+    root = tk.Tk()
+    root.geometry("1040x700+40+40")
+    try:
+        roles = color_roles.with_accent(color_roles.neutral_theme("light"), "#209F95")
+        ctx = b.BentoContext.for_host(theme_provider=lambda: roles)
+        for identitaet, sprache, erwartetes_badge in (
+            ("glide", "de", "Diese Anwendung"),
+            ("steps", "en", "This app"),
+            ("chess-and-chains", "de", "Diese Anwendung"),
+        ):
+            geoeffnet = []
+            pv = bm.PortfolioView(root, ctx, katalog, current_id=identitaet, language=sprache, on_link=geoeffnet.append)
+            pv.pack(fill="both", expand=True)
+            pump(root)
+            assert list(pv.cards.keys()) == erwartete_ids, (identitaet, list(pv.cards.keys()))
+            assert not pv.logo_provider.problems, pv.logo_provider.problems
+            for pid, karte in pv.cards.items():
+                assert karte.has_logo and karte.logo_image is not None, f"{identitaet}/{pid}: Logo fehlt"
+                assert karte.logo_image.width() >= 48 and karte.logo_image.height() >= 48, (pid, karte.logo_image.width())
+                assert karte.description_label is not None
+                desc_text = karte.description_label.cget("text")
+                if sprache == "en":
+                    assert desc_text == erwartete_en[pid], (pid, desc_text)
+                else:
+                    assert len(desc_text) >= 60, (pid, desc_text)
+                assert erwartete_repos[pid] in karte.link_targets, (pid, karte.link_targets)
+                if pid == identitaet:
+                    assert karte.current and karte.current_badge is not None
+                    assert karte.current_badge.cget("text") == erwartetes_badge
+                else:
+                    assert not karte.current and karte.current_badge is None
+            assert geoeffnet == []
+            pv.cards[identitaet].actions.buttons[0].invoke()
+            assert geoeffnet == [erwartete_repos[identitaet]], geoeffnet
+            pv.destroy()
+            pump(root, 2)
+    finally:
+        root.destroy()
+    return "Portfolio 3 Identitäten (glide/steps/chess-and-chains, 3 Logos, DE/EN)"
+
+
 ergebnisse = []
 for name, probe in (("A", pruefen_a), ("B", pruefen_b), ("C", pruefen_c)):
     h = probe()
@@ -264,6 +322,7 @@ for name, probe in (("A", pruefen_a), ("B", pruefen_b), ("C", pruefen_c)):
     assert h.ws._closed and not h.ws.live_views(), f"Host {name}: Ansichten nicht abgebaut"
     assert not [e for e in h.events if e[0] == "error"], h.events
     ergebnisse.append(f"{name}: {len(h.registry)} Bereiche, {sum(1 for e in h.events if e[0] == 'show')} Wechsel")
+ergebnisse.append(pruefen_portfolio_identitaeten())
 assert not any(m in sys.modules for m in VERBOTEN)
 print("Referenzhosts OK – " + "; ".join(ergebnisse) +
       " – Start, Navigation, Kürzel, Theme hell/dunkel/Marke, Dialog, Einstellungen, Eingabe, Canvas, "

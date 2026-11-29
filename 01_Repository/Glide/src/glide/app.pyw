@@ -73224,6 +73224,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """
         return (
             (glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen …"), self.show_release_notes_dialog, "muted"),
+            (glide_i18n.t("menu.help.more_programs", "Weitere Programme …"), self.show_more_programs, "muted"),
             (glide_i18n.t("ui.about_actions.move_working_files", "Arbeitsdateien verschieben …"), self.show_data_folder_dialog, "ui_accent"),
             (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder, "muted"),
             (glide_i18n.t("ui.about_actions.open_folder", "Ordner öffnen"), lambda: self.open_external_path(BASE_DIR), "muted"),
@@ -73272,7 +73273,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             webbrowser.open(url)
 
     def show_more_programs(self, event=None):
-        """Eigenes Fenster mit den anderen Programmen des Ökosystems; höchstens einmal offen."""
+        """Eigenes Fenster mit allen Programmen des Ökosystems (inkl. Glide); höchstens einmal offen."""
         vorhanden = getattr(self, "_more_programs_window", None)
         try:
             if vorhanden is not None and vorhanden.winfo_exists():
@@ -73282,36 +73283,91 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             pass
         import glide_bento.marketing as glide_marketing
         katalog = self.software_catalog()
-        fenster = self._new_dialog(glide_i18n.t("menu.help.more_programs_title", "Weitere Programme"), minsize=(640, 460))
+        fenster = self._new_dialog(glide_i18n.t("menu.help.more_programs_title", "Weitere Programme"), minsize=(520, 480))
         self._more_programs_window = fenster
-        tk.Label(fenster, text=glide_i18n.t("ui.more_programs.intro",
-                 "Weitere freie Programme aus demselben Software-Ökosystem. Glide ruft keine Daten aus dem Netz ab; "
-                 "Links öffnen sich erst nach deinem Klick im Browser."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w", justify="left",
-                 wraplength=600).pack(fill="x", padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 6))
+        intro = tk.Label(
+            fenster,
+            text=glide_i18n.t(
+                "ui.more_programs.intro",
+                "Alle freien Programme aus dem Glide Software-Ökosystem im Überblick. Die Übersicht arbeitet "
+                "vollständig offline; Links öffnen sich erst nach deinem Klick im Browser.",
+            ),
+            bg=self.theme["bg"],
+            fg=self.theme["muted"],
+            font=app_font(10),
+            anchor="w",
+            justify="left",
+            wraplength=920,
+        )
+        intro.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 8))
+
+        flaeche = tk.Frame(fenster, bg=self.theme["bg"])
+        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X)
+        canvas = tk.Canvas(flaeche, bg=self.theme["bg"], highlightthickness=0, bd=0, yscrollincrement=24, takefocus=True)
+        balken = ThemedAutoScrollbar(
+            flaeche,
+            bg_color=self.theme["bg"],
+            track_color=self.theme["bg"],
+            thumb_color=self.theme["input_border"],
+            active_thumb_color=self.theme["muted"],
+            width=10,
+            radius=5,
+        )
+        canvas.configure(yscrollcommand=balken.set)
+        balken.set_command(canvas.yview)
+        balken.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
+        fenster_id = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+        inhalt.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+
+        def _resize_scroll(e):
+            canvas.itemconfigure(fenster_id, width=e.width)
+            intro.configure(wraplength=max(260, e.width - 8))
+
+        canvas.bind("<Configure>", _resize_scroll)
+        self.bind_mousewheel(canvas)
+        self.bind_mousewheel(fenster, target=canvas)
+
         kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
         sprache = "en" if glide_i18n.get_language() == "en" else "de"
-        texte = {"status": {"concept": glide_i18n.t("ui.more_programs.status.concept", "Konzept"),
-                            "development": glide_i18n.t("ui.more_programs.status.development", "In Entwicklung"),
-                            "prerelease": glide_i18n.t("ui.more_programs.status.prerelease", "Vorabversion"),
-                            "released": glide_i18n.t("ui.more_programs.status.released", "Veröffentlicht"),
-                            "maintenance": glide_i18n.t("ui.more_programs.status.maintenance", "Wartung"),
-                            "discontinued": glide_i18n.t("ui.more_programs.status.discontinued", "Eingestellt")},
-                 "links": {"website": glide_i18n.t("ui.more_programs.link.website", "Website"),
-                           "repository": glide_i18n.t("ui.more_programs.link.repository", "Quellcode"),
-                           "documentation": glide_i18n.t("ui.more_programs.link.documentation", "Dokumentation"),
-                           "download": glide_i18n.t("ui.more_programs.link.download", "Downloads")},
-                 "license": glide_i18n.t("ui.more_programs.license", "Lizenz"),
-                 "version": glide_i18n.t("ui.more_programs.version", "Version"),
-                 "this_app": glide_i18n.t("ui.more_programs.this_app", "Diese App")}
-        portfolio = glide_marketing.PortfolioView(fenster, kontext, katalog, current_id=self.PRODUCT_ID, language=sprache,
-                                                  on_link=self.open_catalog_link, texts=texte)
-        portfolio.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X)
+        texte = {
+            "status": {
+                "concept": glide_i18n.t("ui.more_programs.status.concept", "Konzept"),
+                "development": glide_i18n.t("ui.more_programs.status.development", "In Entwicklung"),
+                "prerelease": glide_i18n.t("ui.more_programs.status.prerelease", "Vorabversion"),
+                "released": glide_i18n.t("ui.more_programs.status.released", "Veröffentlicht"),
+                "maintenance": glide_i18n.t("ui.more_programs.status.maintenance", "Wartung"),
+                "discontinued": glide_i18n.t("ui.more_programs.status.discontinued", "Eingestellt"),
+            },
+            "links": {
+                "website": glide_i18n.t("ui.more_programs.link.website", "Website"),
+                "repository": glide_i18n.t("ui.more_programs.link.repository", "Quellcode"),
+                "documentation": glide_i18n.t("ui.more_programs.link.documentation", "Dokumentation"),
+                "download": glide_i18n.t("ui.more_programs.link.download", "Downloads"),
+            },
+            "license": glide_i18n.t("ui.more_programs.license", "Lizenz"),
+            "version": glide_i18n.t("ui.more_programs.version", "Version"),
+            "this_app": glide_i18n.t("ui.more_programs.this_app", "Diese Anwendung"),
+        }
+        portfolio = glide_marketing.PortfolioView(
+            inhalt,
+            kontext,
+            katalog,
+            current_id=self.PRODUCT_ID,
+            language=sprache,
+            on_link=self.open_catalog_link,
+            texts=texte,
+            include_current=True,
+        )
+        portfolio.pack(fill="both", expand=True)
+
         fuss = tk.Frame(fenster, bg=self.theme["bg"])
         fuss.pack(fill="x", padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
         self._make_dialog_button(fuss, glide_i18n.t("button.close", "Schließen"), fenster.destroy, "muted").pack(side="right")
         fenster.bind("<Escape>", lambda _e: fenster.destroy())
-        self._center_dialog(fenster, min_width=680, min_height=520)
+        self._center_dialog(fenster, min_width=1020, min_height=660)
         self._schedule_windows_chrome_theme(fenster)
         self._more_programs_portfolio = portfolio
         return fenster

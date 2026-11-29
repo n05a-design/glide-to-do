@@ -19,12 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.0.3, Entwicklungskandidat 1.2.0, V1.101, Aufgabenformat 27)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.0.3, Entwicklungskandidat 1.2.0, V1.102, Aufgabenformat 27)
 
-- **Glide Bento Box System 0.4.1 (D100/D110, Ebene B, verlangt Shell ≥ 0.11.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
+- **Glide Bento Box System 0.5.0 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.101 · Glide Bento 0.4.1 · Glide Shell 0.11.0
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.102 · Glide Bento 0.5.0 · Glide Shell 0.12.0
 
 ### Thematische Navigation
 
@@ -714,7 +714,7 @@ Im Kompaktmodus sind alle vier Kopfknöpfe 28 px hoch wie der „…“-Knopf. D
 
 ## Neuerungen Master-Serie (Teile 01–06) und Ecosystem (E01–E06)
 
-Gültig für den Entwicklungsquellstand Glide `1.0.3` (vorgesehener Entwicklungskandidat `1.2.0`, Aufgabenformat 27, Glide Shell `0.11.0`, Glide Bento `0.4.1`, Stand 29.11.2026). Daten- und Sicherheitsdetails stehen im [Datenvertrag](06_DATA_BACKUP_MIGRATION.md), Prüfbelege im [QA-Bericht](07_QA_BERICHT.md).
+Gültig für den Entwicklungsquellstand Glide `1.0.3` (vorgesehener Entwicklungskandidat `1.2.0`, Aufgabenformat 27, Glide Shell `0.12.0`, Glide Bento `0.5.0`, Stand 29.11.2026). Daten- und Sicherheitsdetails stehen im [Datenvertrag](06_DATA_BACKUP_MIGRATION.md), Prüfbelege im [QA-Bericht](07_QA_BERICHT.md).
 
 ### Komponenten-Galerie (Teil 02, E04)
 - **Einstieg:** **Hilfe › Komponenten-Galerie …** (`show_component_gallery`).

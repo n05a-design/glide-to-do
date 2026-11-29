@@ -121,10 +121,13 @@ def haupt():
             "Host-Fachdateien verändert"
         rc, out = py("from glide_shell import conformance; sys.exit(conformance.main(['.']))", src)
         assert rc == 0 and "conform" in out, out
-        # E06: Katalog, Symbole, Caches, Hintergrund und Bento-Visualisierungen sind in der Kopie nutzbar.
+        # E06/E06-M: Katalog, offizielle Markenressourcen, Symbole, Caches, Hintergrund und Bento-Visualisierungen.
         assert (src / "glide_shell/ECOSYSTEM_CATALOG.json").is_file(), "Katalogdatei fehlt in der Kopie"
+        for asset in ("glide.svg", "glide.png", "steps.svg", "steps.png", "chess-and-chains.svg", "chess-and-chains.png"):
+            assert (src / "glide_shell/brand_assets" / asset).is_file(), f"Markenressource fehlt in der Kopie: {asset}"
         rc, out = py("from glide_shell import software_catalog, symbols, resources, background, symbol_picker; "
                      "k = software_catalog.load_ecosystem(); assert not k.problems and len(k) == 3, k.problems; "
+                     "assert all(k.logo_path(p) is not None and k.logo_path(p, prefer_png=True) is not None for p in k.products()); "
                      "import glide_bento.charts, glide_bento.data, glide_bento.marketing, glide_bento.gallery as g; "
                      "print(len(g.COMPOSITION_IDS))", src)
         assert rc == 0 and int(out.strip().splitlines()[-1]) >= 50, out

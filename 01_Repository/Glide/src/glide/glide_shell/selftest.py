@@ -33,7 +33,20 @@ from glide_shell import SHELL_VERSION
 from glide_shell import (action_picker, app_host, command_history, custom_controls, desktop_adapter, modal_session,
                          motion, redo_history, runtime_paths, system_appearance, text_fit, window_geometry,
                          window_lifetime)
-from glide_shell import controls, settings_registry, color_roles, workspaces
+from glide_shell import controls, settings_registry, color_roles, software_catalog, symbols, workspaces
+
+
+def _valid_manifest_name(name):
+    if not isinstance(name, str) or not name or "\\" in name or ".." in name:
+        return False
+    parts = name.split("/")
+    if len(parts) == 1:
+        part = parts[0]
+        return part not in ("", ".", "..", "SHELL_MANIFEST.json") and not part.startswith(".")
+    if len(parts) == 2 and parts[0] == "brand_assets":
+        part = parts[1]
+        return bool(part) and not part.startswith(".") and part not in (".", "..")
+    return False
 
 
 def expect(condition, detail):
@@ -45,6 +58,17 @@ def expect(condition, detail):
 def check_version(_root):
     parts = SHELL_VERSION.split(".")
     expect(len(parts) == 3 and all(p.isdigit() for p in parts), SHELL_VERSION)
+    catalog = software_catalog.load_ecosystem()
+    expect(not catalog.problems and len(catalog) >= 3, f"ecosystem catalog problems: {catalog.problems}")
+    for pid in ("glide", "steps", "chess-and-chains"):
+        prod = catalog.get(pid)
+        expect(prod is not None and prod.logo, f"catalog product/logo missing: {pid}")
+        svg_path = catalog.logo_path(prod, prefer_png=False)
+        png_path = catalog.logo_path(prod, prefer_png=True)
+        expect(svg_path is not None and svg_path.is_file(), f"logo svg missing: {pid}")
+        expect(png_path is not None and png_path.is_file(), f"logo png missing: {pid}")
+        expect(symbols.inspect_svg(svg_path.read_bytes())[0], f"logo svg unsafe: {pid}")
+        expect(symbols.inspect_png(png_path.read_bytes())[0], f"logo png invalid: {pid}")
     return SHELL_VERSION
 
 
@@ -334,12 +358,10 @@ def check_manifest(_root=None, folder=None):
     expect(data.get("shell_version") == SHELL_VERSION, f"manifest version {data.get('shell_version')} != {SHELL_VERSION}")
     expect(data.get("lizenz") == "MPL-2.0", "manifest: license is not MPL-2.0")
     for name, digest in sorted(files.items()):
-        expect(isinstance(name, str) and name not in ("", ".", "..") and "/" not in name and "\\" not in name
-               and not name.startswith(".") and os.path.basename(name) == name and ".." not in name,
-               f"manifest: bad file name {name!r}")
+        expect(_valid_manifest_name(name), f"manifest: bad file name {name!r}")
         expect(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest.lower()),
                f"{name}: invalid sha256 digest")
-        target = folder / name
+        target = folder / pathlib.PurePosixPath(name)
         expect(target.is_file(), f"{name}: missing")
         expect(not target.is_symlink(), f"{name}: symlinks are forbidden")
         expect(hashlib.sha256(target.read_bytes()).hexdigest() == digest, f"{name}: modified")
