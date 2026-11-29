@@ -11,7 +11,7 @@
     {
       "path": "README.md",
       "size": 6775,
-      "sha256": "3737356c8e3e610980fcbc178086058e574dcc6c0d46791e8054da0063e44987"
+      "sha256": "663ecc5f92d4c9bfba750158517af29262502e8a27e39823524ce8d66ce73e52"
     },
     {
       "path": "SKILL.md",
@@ -21,7 +21,7 @@
     {
       "path": "VERTEILUNG.md",
       "size": 4379,
-      "sha256": "2ccfecfcc4b8e5fd6c0cedf57b03ce3db7beb64400bc7b416e1bdf22e8561c79"
+      "sha256": "3687b3fde6dc217146d3103d184d93589c9b63a5770103b7ef60429b60be74a5"
     },
     {
       "path": "abdeckung.json",
@@ -71,27 +71,27 @@
     {
       "path": "references/aenderungsvorschlag.md",
       "size": 2605,
-      "sha256": "c38c14bcd65898b10911a340f666c3fab4b91165b69fd7211d33653c4c625527"
+      "sha256": "c58b02fb98d8006b06539348d74494cf23c214430fc879afbea69fccc8a7d117"
     },
     {
       "path": "references/austauschformat.md",
       "size": 6857,
-      "sha256": "bf0aaa6baa3467a8d40aed8d3876531cf368ac398067db89fb6d17ebe6c4832e"
+      "sha256": "886c32e6042c232e5f99c28a14293f0a69d04180753cdfcd0b1b0a8795644149"
     },
     {
       "path": "references/dokumentarten.md",
       "size": 2813,
-      "sha256": "4070ad1c39301d2b5f65bbd6902e1724285bf8e599f478da0499e7bad493d587"
+      "sha256": "4f26563eca965f33593ce63da258d38747d5821fb99fbed5460201fedef50f9a"
     },
     {
       "path": "references/glide-aufbau.md",
       "size": 5392,
-      "sha256": "11be0765cda6ed0fdbc3ae445ddd70e8ecd445aee5b0f97209c48df5c4759c50"
+      "sha256": "c19afc7ecaef9ce9edb6a13a24d624e54297c3239afdaef6ffc094d0def041b7"
     },
     {
       "path": "references/seiten-markdown.md",
       "size": 2221,
-      "sha256": "102beb6ab4c4d560ff84e47d051449bedef934b17a47c32032fe14ef9ba2d964"
+      "sha256": "00dca09b921cf219f416cda73dc57612f0f9e3af6517ec671976f08e9836506f"
     },
     {
       "path": "scripts/glide_datei.py",

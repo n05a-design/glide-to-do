@@ -67,7 +67,7 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 1. **Task Management:** Hierarchische Listen, Ordner, Unteraufgaben, Checklisten, Labels, Farbakzente, Fälligkeiten, Wiederholungen, Abhängigkeiten und gespeicherte Ansichten.
 2. **Day Planning:** Bearbeitungstage, Fristen, Zeitaufwand, Termine, Routinen, Fokusblöcke und Puffer getrennt verwalten; Tagesvorschläge vor der Übernahme prüfen.
 3. **Personal Knowledge:** Formatierte Seiten und Blöcke, Notizbücher, lokale Dateianhänge, Rückverweise und explizite Verwendungsorte.
-4. **Visual Workspace:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. *(Hinweis: Das responsive Glide Bento Box System – auf `main` als `0.1.0` eingeführt und auf Entwicklungszweig `claude/glide-sync-master-auftrag-ef27c1` / Entwurfs-PR #201 gemeinsam mit Glide Shell `0.12.0` bis `0.5.0` weiterentwickelt – liefert dynamischen 1–3-Spalten-Umbruch und die Ökosystem-Softwareübersicht).*
+4. **Visual Workspace:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. *(Hinweis: Das responsive Glide Bento Box System – auf `main` als `0.1.0` eingeführt und auf Entwicklungszweig `feat/glide-e06-final-1.2.0` gemeinsam mit Glide Shell `0.12.0` bis `0.5.0` weiterentwickelt – liefert dynamischen 1–3-Spalten-Umbruch und die Ökosystem-Softwareübersicht).*
 5. **Creative Tools:** Integrierte Pixel-Werkstatt für animierte Stempel, eigene Farbpaletten und visuelle Reisemotive als Seiten- oder Projektsymbol.
 6. **Open Data & AI Exchange:** Lokale Dateispeicherung, Import und Export für Markdown, CSV, iCalendar, JSON Canvas und `.glideexchange`; KI-Anbindung über den offenen [Agent-Skill](01_Repository/Glide/skills/glide-to-do/README.md) ohne Cloud-Zwang.
 
@@ -159,7 +159,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 29.11.2026 · Glide 1.0.3 (Öffentlicher Prerelease mit Paketen: v1.0.2 · v1.0.3 ohne Pakete · Entwicklungskandidat: 1.2.0, noch nicht veröffentlicht)
+Stand 29.11.2026 · Glide 1.2.0 (Entwicklungs- und Abnahmestand, noch kein öffentlicher Release · Öffentlicher Prerelease mit Paketen: v1.0.2 · v1.0.3 ohne Pakete)
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 
@@ -168,7 +168,7 @@ Mehr zum Quellcode, Entwicklungsablauf und Prüfstand:
 [Roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) ·
 [Qualität und Prüfungen](01_Repository/Glide/docs/07_QA_BERICHT.md)
 
-Glide 1.0.2 wurde am 23.11.2026 offiziell als öffentlicher Prerelease auf GitHub veröffentlicht (Tag `v1.0.2`, Commit `7dcd8dc0`); die Release-Seite `v1.0.3` (25.11.2026) trägt keine Downloaddateien. Die Weiterentwicklung erfolgt auf `main` und im aktiven Entwicklungszweig `claude/glide-sync-master-auftrag-ef27c1` (Entwurfs-[PR #201](https://github.com/n05a-design/glide-to-do/pull/201)) Richtung **Glide 1.2.0** (Glide-System V1.103, Glide Shell 0.12.0, Glide Bento 0.5.0, Aufgabenformat 27) – **ein öffentlicher Release 1.2.0 existiert noch nicht**. Das Prüf-Badge oben bezieht sich auf `main`, nicht auf diesen Entwicklungszweig oder Entwurfs-PR #201. Der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) ordnet Ergebnisse konkreten Commits zu und trennt CI, verfügbare Entwicklungsbauten und offene menschliche Abnahmen.
+Glide 1.0.2 wurde am 23.11.2026 offiziell als öffentlicher Prerelease auf GitHub veröffentlicht (Tag `v1.0.2`, Commit `7dcd8dc0`); die Release-Seite `v1.0.3` (25.11.2026) trägt keine Downloaddateien. Die bisherigen Konsolidierungen wurden über PR #201 nach `main` gemergt; die Weiterentwicklung läuft auf dem aktiven Zweig `feat/glide-e06-final-1.2.0` als **Glide 1.2.0** (Glide-System V1.103, Glide Shell 0.12.0, Glide Bento 0.5.0, Aufgabenformat 27) – **ein öffentlicher Release 1.2.0 oder herunterladbare 1.2.0-Pakete existieren noch nicht**. Das Prüf-Badge oben bezieht sich auf `main`, nicht auf diesen Entwicklungszweig. Der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) ordnet Ergebnisse konkreten Commits zu und trennt CI, verfügbare Entwicklungsbauten und offene menschliche Abnahmen.
 
 ## Lizenz
 

@@ -1,5 +1,7 @@
 ## E06-Abschlussprüfung und Freigabestand (28.11.2026)
 
+- **E06 Final Consolidation – Glide 1.2.0 (29.11.2026, V1.103, Shell 0.12.0, Bento 0.5.0, Format 27).** PR #201 wurde auf `main` (`c2ffc358`) gemergt und geschlossen. Auf dem neuen isolierten Entwicklungszweig `feat/glide-e06-final-1.2.0` wurden E06-M (`519e0508`) und E06-V (`9997ec14`) ohne Konflikte übernommen sowie die Produktionsrunde **1.0.3 → 1.2.0** (`versionswechsel.py 1.2.0 29.11.2026 --ohne-ablagekuerzung`, `release_notes.py`, `CHANGELOG.md`, `showcase.py --sprache en`, `showcase_abgleich.py`, `abgleich_07.py` auf `07_Python-Versionen` mit vorheriger Sicherung) durchgeführt. `1.2.0` ist ausdrücklich Entwicklungs- und Abnahmestand ohne öffentlichen Release oder veröffentlichte Anwendungspakete (`v1.0.2` bleibt letzter Prerelease mit Downloadpaketen). Die grüne GitHub-CI von `11188a48` gilt nicht automatisch für `1.2.0`; der neue Entwurfs-PR durchläuft die vollständige GitHub-CI-Matrix vor Erzeugung des finalen E07-Checkpoints.
+
 - **E06-V – Finale Versions-, Dokumentations-, Ablage- und Übergabekonsolidierung (29.11.2026, V1.103, App 1.0.3 / Entwicklungskandidat 1.2.0).** Auf Basis des lokalen E06-M-Commits (`9eed4803`, Shell `0.12.0`, Bento `0.5.0`) wurden Versionsmatrix (inkl. aller Begleitformate), 8-Achsen-Trennung (Entwicklung / GitHub-CI `11188a48` / Framework `0.12.0`+`0.5.0` / Python-Lieferstand `07_Python-Versionen` Format 26 / Paketbau / `v1.0.3` ohne Dateien / `v1.0.2` mit 5 Artefakten / geplanter Release `1.2.0`), `Glide_Uebergabe.md`, GitHub-READMEs, dauerhafte **22-Punkte-Abschlussregel** (in Glide und portabel in `glide_shell`) sowie erweiterte automatisierte Konsistenzprüfungen und Defektgegenproben in `test_glide_system.py` konsolidiert. Die GitHub-CI-Matrix für die kombinierten lokalen Commits E06-M + E06-V steht bis zur Push-Freigabe aus.
 
 - **Arbeitsstände.** Beide Worktrees und PR #201 basieren auf `a5662506b91182d00697811366e12b955429a8f2`. Die vier Änderungen im Claude-Worktree sind inhaltlich im Codex-Schnitt enthalten. Das vorhandene Werkzeug sicherte den Codex-Ausgangsstand und bestätigte im Rückspieltest alle SHA-256-Werte. Die erste Rückspielprobe scheiterte beim Kopieren der Git-Objekte am freien Platz auf C. Die zweite nutzte eine separate lokale Git-Objektreferenz.
@@ -150,9 +152,9 @@ Quellstand `main` @ `e8eee591` plus Dokumentänderungen von Teil 01 (nicht commi
 | T347 Glide 1.1.0 | `tests/integration/test_glide_110.py` | PASSED 67 |
 | Nicht ausgeführt | eingefrorene Vollprüfung, macOS/Tk-Abnahme, Paketbau, `abgleich_07.py` | nicht Gegenstand von Teil 01 (keine Code- oder Lieferänderung) |
 
-## Entwicklungsstand nach Glide 1.0.3, Ziel 1.1.0 (26.11.2026)
+## Entwicklungsstand nach Glide 1.2.0, Ziel 1.1.0 (26.11.2026)
 
-Entwicklungsstand nach Glide 1.0.3 (Ziel 1.1.0), Branch `feature/glide-1-1-product-experience`, geprüfter Commit `f7f3037f` (Prüfkopie außerhalb OneDrive). Umgebung: Windows 11 Pro, Python 3.15 (`pythoncore-3.15-64`), Tk 9.x, künstliche Daten, eigener `GLIDE_DATA_DIR`. Kein Versionswechsel, keine Lieferung. Statuswerte nach Auftrag.
+Entwicklungsstand nach Glide 1.2.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-experience`, geprüfter Commit `f7f3037f` (Prüfkopie außerhalb OneDrive). Umgebung: Windows 11 Pro, Python 3.15 (`pythoncore-3.15-64`), Tk 9.x, künstliche Daten, eigener `GLIDE_DATA_DIR`. Kein Versionswechsel, keine Lieferung. Statuswerte nach Auftrag.
 
 | Gegenstand | Befehl / Nachweis | Status |
 |---|---|---|
@@ -219,7 +221,7 @@ Entwicklungsstand nach Glide 1.0.3 (Ziel 1.1.0), Branch `feature/glide-1-1-produ
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.0.3
+# QA-Bericht – Glide 1.2.0
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -691,7 +693,7 @@ Der Werkzeugtest T299 (`tests/tools/test_standpruefung.py`) prüft jetzt die Spr
 
 ## Lokaler macOS-Volllauf und Paketbau (18.11.2026)
 
-**Stand:** Arbeitszweig `design-shaye-release-ci-reparatur`, HEAD `d894e2a6541a8ddc8408fb71aa0d54c581ad306f`; Glide 1.0.3, Aufgabenformat 27. macOS 27.2.1 auf Apple M2/arm64, CPython 3.14.5, Tcl/Tk 9.0.3; künstliche Prüfdaten außerhalb von OneDrive. Zum Prüfzeitpunkt waren zwei Testkorrekturen noch nicht committet: `test_bedienung33316.py` erhält die D84-Gruppenprüfung auch bei den vorgesehenen Text-Rückfällen ohne private Symbolglyphen; `test_oberflaeche33321.py` bewegt den echten Zeiger vor dem synthetischen `<Leave>` aus der Gismo-Kachel, weil die App beim Verbergen zusätzlich die reale Zeigerposition prüft. Der einzelne Oberflächentest bestand anschließend.
+**Stand:** Arbeitszweig `design-shaye-release-ci-reparatur`, HEAD `d894e2a6541a8ddc8408fb71aa0d54c581ad306f`; Glide 1.2.0, Aufgabenformat 27. macOS 27.2.1 auf Apple M2/arm64, CPython 3.14.5, Tcl/Tk 9.0.3; künstliche Prüfdaten außerhalb von OneDrive. Zum Prüfzeitpunkt waren zwei Testkorrekturen noch nicht committet: `test_bedienung33316.py` erhält die D84-Gruppenprüfung auch bei den vorgesehenen Text-Rückfällen ohne private Symbolglyphen; `test_oberflaeche33321.py` bewegt den echten Zeiger vor dem synthetischen `<Leave>` aus der Gismo-Kachel, weil die App beim Verbergen zusätzlich die reale Zeigerposition prüft. Der einzelne Oberflächentest bestand anschließend.
 
 **Vollprüfung:** `tests/tools/pruefen.py --modus voll --timeout 900 --arbeitsablage ~/GlidePruefung`; Ergebnis `~/GlidePruefung/voll-141-20261118-r4/ergebnis.json`, dauerhafter WA-42-Nachweis `~/GlidePruefung/lauf-esdb9s05`. Exitcode 0: **135 ausgeführte Schritte erfolgreich, 2 ausdrücklich übersprungen**. Syntax 447 Python-Dateien, Versions-/Dokument-/Fixtureprüfungen, Fachlogik-Unit-Tests, sämtliche Integrationssuiten, Showcase, statische und Erreichbarkeitsanalyse, Stand-/Attribut-/Duplikatprüfungen sowie Beispieldaten- und Releaseabgleich bestanden. Quellhash von `app.pyw`: `bd7d9f90aed799e233b945914f34bba1fbb9485aa9fa06dddcd0f3d44698548b`. Screenshots wurden übersprungen, da `screenshots.py` Linux/X11 voraussetzt; die Sichtprüfung bleibt ausdrücklich menschlich und offen.
 
@@ -740,7 +742,7 @@ Nachweisstand nach Umsetzung von Etappe 1 aus Meilenstein Release 1.0 (WA-61, Pa
 
 ## Agenten-Skill `glide-to-do`, Paket K3 – Erweiterte Austauschfähigkeiten (17.11.2026)
 
-Stand nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skill-paket-k3-wa61`; Glide 1.0.3, Aufgabenformat 27, Austauschformat 2, Glide-System V1.38. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
+Stand nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skill-paket-k3-wa61`; Glide 1.2.0, Aufgabenformat 27, Austauschformat 2, Glide-System V1.38. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
 
 | Gegenstand | Nachweis |
 |---|---|
@@ -758,7 +760,7 @@ Stand nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skil
 
 ## Agenten-Skill `glide-to-do`, Paket K2 – Befund 1 & 2 (17.11.2026)
 
-Stand nach Umsetzung von Paket K2 (WA-61, D91/D92) auf Branch `claude/skill-ausbau-wa61`; Glide 1.0.3, Aufgabenformat 27, Austauschformat 2. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
+Stand nach Umsetzung von Paket K2 (WA-61, D91/D92) auf Branch `claude/skill-ausbau-wa61`; Glide 1.2.0, Aufgabenformat 27, Austauschformat 2. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
 
 | Gegenstand | Nachweis |
 |---|---|
@@ -1320,7 +1322,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 24.11.2026 · Glide 1.0.3 · Aufgabenformat 27
+Stand 29.11.2026 · Glide 1.2.0 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 

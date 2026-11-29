@@ -1,6 +1,6 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0 · interner Konsolidierungsstand · kein öffentlicher Release) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · E06-M + E06-V abgeschlossen vor E07-Push/CI-Gate (PR #201)
+Stand 29.11.2026 · Glide 1.2.0 (Entwicklungs- und Abnahmestand · kein öffentlicher Release) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · Branch `feat/glide-e06-final-1.2.0` (PR #201 historisch gemergt `c2ffc358`)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -14,20 +14,20 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 | Achse | Aktueller Stand (29.11.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | Branch `claude/glide-sync-master-auftrag-ef27c1` · Entwurfs-PR #201 | Enthält lokal die abgeschlossenen Pakete **E06-M** und **E06-V** (noch nicht gepusht, wartet auf Inhaberfreigabe). |
-| **2. Geprüfter Quellstand (GitHub CI)** | Commit `11188a482886d777cf70ce597a79d6ebb854cb53` | 100 % grün in GitHub CI (`46295820476` / `46295815151`: Dokumentation, CodeQL, Linux-Grundstufe, PowerShell-Bootstrap, Linux Tk 9.1, Windows Tk 9.1, Windows PyInstaller). E06-M und E06-V sind bisher nur **lokal** unter Windows/Python 3.14.7 geprüft. |
+| **1. Entwicklungsstand** | Branch `feat/glide-e06-final-1.2.0` (Basis `origin/main` `c2ffc358`, neuer Entwurfs-PR; PR #201 ist historisch nach `main` gemergt und geschlossen) | Enthält E06-M, E06-V sowie den vollständigen Versionswechsel **1.0.3 → 1.2.0** als Entwicklungs- und Abnahmestand (kein öffentlicher Release). |
+| **2. Geprüfter Quellstand (GitHub CI)** | Früherer Commit `11188a482886d777cf70ce597a79d6ebb854cb53` (grün); neuer `1.2.0`-Stand wird auf dem neuen Entwurfs-PR geprüft | `11188a48` war 100 % grün in GitHub CI (`46295820476` / `46295815151`). Die grüne CI von `11188a48` gilt **nicht** automatisch für den neuen `1.2.0`-Stand. |
 | **3. Framework-Integrationsstand** | Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.0** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Einheitlich im Quellstand und für den finalen E07-Checkpoint vorbereitet. |
-| **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.0.3` · Aufgabenformat **26** · System `V1.87` · Bento `0.1.0` · Shell `0.6.2` | Bewusst **noch nicht** synchronisiert (28 zulässige Abweichungen laut `ci_grundstufe.py`); Abgleich über `abgleich_07.py` erfolgt erst in der freigegebenen Produktionsrunde. |
-| **5. Gebauter Paketstand** | Windows x64 PyInstaller im GitHub-CI-Lauf auf `11188a48` gebaut; kein neuer Release-Bau für `1.2.0` | Öffentliche Pakete für `1.2.0` existieren noch nicht. |
+| **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.0` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Mit `abgleich_07.py` bytegleich (SHA-256) auf den `1.2.0`-Quellstand abgeglichen; Vorgänger `v1.0.3` ins Archiv verschoben (Backup der vorherigen 1.0.3-Auslieferung separat gesichert). |
+| **5. Gebauter Paketstand** | Windows x64 PyInstaller wird im GitHub-CI-Lauf des neuen Entwurfs-PR geprüft; keine öffentlichen `1.2.0`-Pakete veröffentlicht | Öffentliche Download-Pakete für `1.2.0` existieren nicht. |
 | **6. Letzter GitHub-Prerelease** | `v1.0.3` (25.11.2026) | Ohne angehängte Downloaddateien. |
 | **7. Letzter GitHub-Prerelease mit Paketen** | `v1.0.2` (23.11.2026, Commit `7dcd8dc0`) | 5 geprüfte Hauptartefakte + SHA-256-Prüfsummen (Windows Setup/ZIP, macOS DMG/TAR.GZ, Agent-Skill ZIP). |
-| **8. Geplanter nächster Release** | **Glide 1.2.0** (nach Produktionsrunde, `versionswechsel.py` & Inhaberfreigabe) | Numerisches SemVer (`1.2.0-dev` ist durch bestehende Verträge ausgeschlossen). |
+| **8. Geplanter nächster Release** | **Glide 1.2.0** (aktueller Entwicklungs- und Abnahmestand; öffentliche Freigabe erst nach gesonderter Inhaberentscheidung) | Numerisches SemVer (`1.2.0-dev` ist ausgeschlossen). |
 
 ### 1.2 Vollständige Versionsmatrix
 
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
-| **Glide Application (`VERSION` / `APP_VERSION`)** | `1.0.3` (Entwicklungskandidat `1.2.0`) | Produktionswechsel auf `1.2.0` per `versionswechsel.py` vorbereitet, wartet auf Inhaberfreigabe |
+| **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.0` (Entwicklungs- und Abnahmestand) | Produktionswechsel `1.0.3 → 1.2.0` mit `versionswechsel.py` durchgeführt; kein öffentlicher Release |
 | **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.103` | Konsolidierter Registerstand (E06-M + E06-V) |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.0` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
 | **Glide Bento System (`BENTO_VERSION`)** | `0.5.0` (`SHELL_MIN_VERSION = "0.12.0"`) | Inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
