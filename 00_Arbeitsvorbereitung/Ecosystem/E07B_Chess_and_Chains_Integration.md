@@ -1,6 +1,6 @@
 # E07-B – Chess & Chains: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 29.11.2026 (E06-M) · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend (nach Push & grüner GitHub-CI von E06-M) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.102
+Stand 29.11.2026 (E06-M + E06-V) · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend (nach Push & grüner GitHub-CI von E06-M/E06-V) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
 
 Separat einsetzbarer Auftrag für den Entwicklungsagenten von Chess & Chains (https://github.com/n05a-design/chess-and-chains). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Übergabe erst nach Freigabe des gemeinsamen finalen E06-M-Checkpoints durch den Inhaber; beide Folgeprojekte nutzen denselben Checkpoint. Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
 
@@ -38,6 +38,7 @@ Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben
 | Bento | ja, wo Kennzahlen/Übersichten bestehen | `charts`/`data` mit Daten des Projekts; Fachberechnung bleibt im Projekt |
 | Caches/Hintergrund | wo Ressourcen oder lange Arbeit anfallen | `resources.BoundedCache`, `background.TaskQueue`; keine unbegrenzten Caches |
 | Konformität | ja | `python -m glide_shell.conformance <quellordner>` → conform; Selbsttests Shell 16/16, Bento 16/16 |
+| Entwicklungsstandards | ja | Portable **22-Punkte-Abschlussregel** aus `glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md` (§10) / `AI_GUIDE_NEW_PROJECTS.md` im Projekt verankern (ohne Glide-spezifische Versionsnummern) |
 
 ### 4.1 Verbindliche Abnahmekriterien für das gemeinsame Ökosystem-Marketing (E06-M)
 

@@ -1,6 +1,6 @@
 # Glide – Einstieg für KI-Agenten (Repository-Wurzel)
 
-Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.102 · Glide Bento 0.5.0 · Glide Shell 0.12.0
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
@@ -28,3 +28,4 @@ Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemin
 - Nie echte Nutzerdaten: `GLIDE_DATA_DIR` vor dem Import auf einen temporären Ordner setzen, Werkzeuge mit `python3 -B`, Prüfpfade kurz und außerhalb OneDrive.
 - Kein Force-Push, Merge, Tag oder Release ohne ausdrückliche Freigabe; fremde Worktrees nicht verändern.
 - Übergabe am Ende einer Sitzung in die bestehende Übergabestruktur (Übergabe, Entwicklungsplan, QA-Bericht), keine parallelen Statusdateien.
+- **Dauerhafte 22-Punkte-Abschlussregel:** Eine Änderung gilt erst als vollständig, wenn alle tatsächlich betroffenen Aspekte nach [`01_Repository/Glide/AGENTS.md`](01_Repository/Glide/AGENTS.md#abschluss-eines-entwicklungsauftrags-dauerhafte-22-punkte-regel) konsistent gepflegt wurden (Anforderungen, Implementierung, Architektur, Designsystem, Tests, Regressionen, Datenintegrität, Versionierung, Systemregister, Dokumentation, Benutzerhandbücher DE/EN, Agent-/Entwickler-Skills, Manifeste, Ressourcen, Projektablage, Entwicklungsplanung, Entscheidungsregister, CHANGELOG, Qualitätssicherung, Übergabedokumentation, Sicherung, Git-/Lieferstatus); nicht anwendbare Punkte sind mit Begründung zu kennzeichnen.

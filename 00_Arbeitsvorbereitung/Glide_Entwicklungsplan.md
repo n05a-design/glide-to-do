@@ -10,7 +10,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 27.11.2026 · Glide 1.0.3 (Entwicklungsstand, Kandidat 1.1.0) · Aufgabenformat 27 · Glide-System V1.91 · Glide Bento 0.3.0 · Glide Shell 0.8.0 · Master-Serie Teil 03
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 · E06-M/E06-V vor E07-Übergabe
 
 ---
 
@@ -1221,6 +1221,12 @@ Zuordnung der Anforderungen: Jede Kennung der alten Teile bleibt an ihrer Stelle
 | Arbeitsspeicher nach Lauf | 168 MB | 172 MB | +2 % |
 
 Weitere Befunde: Die erste Baseline war ungültig, weil die modale Galerie auf manuelles Schließen wartete; seitdem laufen alle Prüf- und Messläufe unbeaufsichtigt (`GLIDE_QA_AUTOSCHLIESSEN`, `tests/tools/hintergrund/sitecustomize.py`). Der Basisstand `9e8527c4` enthält einen Lebenszyklusfehler der Shell-`Toolbar` (Neuberechnung nach dem Abbau), behoben in 0.11.0.
+
+#### 4.8.11 E06-V – Finale Versions-, Dokumentations-, Ablage- und Übergabekonsolidierung (29.11.2026)
+
+- **App-Versionsanalyse (`1.0.3 -> 1.2.0`):** `package_sources.py` (`re.fullmatch(r"\d+\.\d+\.\d+", version)`), `glide_shell/compat.py`, `standpruefung.py` und `release_notes.py` erzwingen strikt numerisches SemVer (`X.Y.Z`). `1.2.0-dev` ist daher vertragswidrig. `VERSION`/`APP_VERSION` bleibt bis zur Inhaberfreigabe der Produktionsrunde (`versionswechsel.py 1.2.0 <DATUM> --ohne-ablagekuerzung`, `release_notes.py`, Fixtures, `abgleich_07.py`) auf `1.0.3` mit getrenntem Entwicklungsstatus **„Entwicklungskandidat 1.2.0 · kein öffentlicher Release“**.
+- **8-Achsen-Trennung:** Entwicklungsstand (`claude/glide-sync-master-auftrag-ef27c1`, PR #201, lokal E06-M + E06-V) · Geprüfter GitHub-CI-Quellstand (`11188a48`, vollständig grün) · Framework-Stand (`Shell 0.12.0`, `Bento 0.5.0`, Katalog `2026.11.29`, 6 `brand_assets`) · Python-Lieferstand (`07_Python-Versionen`: Stand `1.0.3`, Vorgängerschema vor Aufgabenformat 27, `V1.87`, Shell `0.6.2`, Bento `0.1.0`) · Gebauter Paketstand (Windows PyInstaller CI auf `11188a48`, kein `1.2.0`-Paket) · Letzter GitHub-Prerelease (`v1.0.3`, ohne Dateien) · Letzter Prerelease mit Paketen (`v1.0.2`, `7dcd8dc0`, 5 Artefakte) · Geplanter nächster Release (`1.2.0` nach Produktionsrunde).
+- **Bidirektionaler Code-Dokumentations-Abgleich & dauerhafte Regeln:** `Glide_Uebergabe.md` vollständig als sofort nutzbarer Einstieg erneuert; GitHub-READMEs, `CHANGELOG.md`, `DOKUMENTENPFLEGE.md`, `07_QA_BERICHT.md` und `E07A`/`E07B` synchronisiert; dauerhafte **22-Punkte-Abschlussregel** in `AGENTS.md`, `CLAUDE.md`, `01_Repository/Glide/AGENTS.md`, `DOKUMENTENPFLEGE.md` und portabel (ohne Glide-Versionsnummern) in `glide_shell` verankert; Konsistenzprüfungen und Defektgegenproben in `test_glide_system.py` erweitert (`V1.103`).
 
 ### 4.5 Vollständige Audit- und Abdeckungsmatrizen (Post-Release Glide 1.0.2)
 

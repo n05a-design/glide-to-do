@@ -6,7 +6,7 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.102 · Glide Bento 0.5.0 · Glide Shell 0.12.0
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0
 
 ## 0. Aktueller Architektur-Istzustand (Master-Serie 01–06 & Ecosystem E01–E06)
 
@@ -29,7 +29,7 @@ Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 2
                                                           ▼
                                             Python ≥ 3.12 · Tkinter / Tk 9
 
-Ebene D – Glide-System (src/glide/README.md, V1.102): einzige vollständige Modul- und Testinventarliste (152 Python-Quelldateien).
+Ebene D – Glide-System (src/glide/README.md, V1.103): einzige vollständige Modul- und Testinventarliste (152 Python-Quelldateien).
 ```
 
 - **Abhängigkeits- und Konformitätsgrenzen (D100, D106):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.0) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.12.0) bleibt vollständig frei von Glide-Fachlogik und Bento (erzwungen durch `test_shell_importregel.py` T319 und `python3 -B -m glide_shell.conformance src/glide` T353).

@@ -101,7 +101,36 @@ Glide ist kanonische Quelle von `glide_shell` und `glide_bento`. Folgeprojekte �
 
 ### Abschluss eines Teilauftrags
 
-Jeder Teilauftrag einer beauftragten Serie (zurzeit [Master-Serie](../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#47-master-serie-in-13-teilen-ab-27112026)) endet mit: (1) Vollständigkeit des Umfangs, (2) Soll-Ist-Abgleich, (3) Quellcodeprüfung, (4) passende automatisierte Tests, (5) Regression, (6) Designkonformität, (7) Datenintegrität, (8) Framework- und Showcase-Prüfung, (9) Versionsprüfung, (10) nötige Versionswechsel, (11) Versionskonsistenz, (12) Dokumentationspflege, (13) Anforderungsmatrix, (14) Sicherung des lokalen Stands, (15) Übergabe. Nicht anwendbare Punkte mit Grund kennzeichnen; Ungeprüftes nie als verifiziert ausweisen; Blockaden dokumentieren und im nächsten Teil wieder aufgreifen.
+Jeder Teilauftrag einer beauftragten Serie (zurzeit [Master-Serie](../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#47-master-serie-in-13-teilen-ab-27112026)) endet mit der nachfolgenden verbindlichen Abschlussprüfung.
+
+### Abschluss eines Entwicklungsauftrags (dauerhafte 22-Punkte-Regel)
+
+Eine Änderung ist erst vollständig bearbeitet, wenn sämtliche tatsächlich betroffenen Aspekte konsistent gepflegt wurden:
+
+1. **Anforderungen:** Soll-Umfang, Akzeptanzkriterien und Abgrenzungen gegen den Auftrag abgeglichen.
+2. **Implementierung:** Quellcode, Modulgrenzen (D17/WA-50) und öffentliche Schnittstellen vollständig.
+3. **Architektur:** Schichtenmodell (App / Bento / Shell), Importregeln und Konformität gewahrt.
+4. **Designsystem:** [Design Richtlinien](docs/DESIGN_RICHTLINIEN.md) (P1–P6, B-Regeln, Kontrast, Fokus) und Gestaltungsregister eingehalten.
+5. **Tests:** Passende Unit-, Integrations- und Werkzeugtests sowie Defektgegenproben ausgeführt.
+6. **Regressionen:** Bestehende Suiten und bekannte Fehlerbilder gegen den geänderten Stand geprüft.
+7. **Datenintegrität:** Speicherpfade (`GLIDE_DATA_DIR`), Migrationen, Sicherung und Formatgrenzen geschützt.
+8. **Versionierung:** Eigenständige Versionen gemäß D104 (App, Shell, Bento, Katalog, Skill, Formate) konsistent.
+9. **Systemregister:** `GLIDE_SYSTEM_VERSION` und `src/glide/README.md` (Module, Features, Pakete, Risiken, Tests) im selben Commit gepflegt.
+10. **Dokumentation:** Führende Quellen nach der [Pflegematrix](docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) in beide Richtungen (Code ↔ Doku) abgeglichen.
+11. **Benutzerhandbücher DE/EN:** `docs/20_FUNKTIONEN.md` und `docs/user-guide/` (DE/EN-Parität T299) nachgeführt.
+12. **Agent-Skills und Entwickler-Skills:** `skills/glide-to-do/` (`abdeckung.json`, T321/T323) sowie `.agents/skills/` und `.claude/skills/` synchron.
+13. **Manifeste:** `SHELL_MANIFEST.json`, `BENTO_MANIFEST.json`, `ECOSYSTEM_CATALOG.json`, Paket- und Lizenzmanifeste aktuell.
+14. **Ressourcen:** Logos, Markenressourcen, Schriften, Lokalisierungen (`de.json`/`en.json`), Vorlagen und Lizenznachweise vollständig.
+15. **Projektablage:** Keine Dubletten, Synchronisationskopien, privaten Pfade oder unzulässigen Archive (`ablage_kuerzen.py`, `ci_grundstufe.py`).
+16. **Entwicklungsplanung:** `Glide_Entwicklungsplan.md` mit aktuellem Status, Restumfang und Nachweisen fortgeschrieben.
+17. **Entscheidungsregister:** Verbindliche Entscheidungen in `docs/ARBEITSRICHTUNG.md` (D01–D110) erhalten und bei Bedarf ergänzt.
+18. **CHANGELOG:** `CHANGELOG.md` mit tatsächlichem Nutzer-/Entwicklungsumfang unter dem richtigen Stand nachgeführt.
+19. **Qualitätssicherung:** `docs/07_QA_BERICHT.md` mit Plattform-, Commit- und Prüfgrenzen ehrlich protokolliert (lokal vs. CI getrennt).
+20. **Übergabedokumentation:** `Glide_Uebergabe.md` sofort nutzbar und frei von veralteten aktiven Arbeitsanweisungen.
+21. **Sicherung:** Lokale Sicherung vor/nach größeren Schritten sowie geschützte Bestände gewahrt.
+22. **Git- und Lieferstatus:** Commit-, Branch-, PR-, `07_Python-Versionen`-, Paket- und Release-Status sauber getrennt; keine unerlaubten Git-Aktionen.
+
+Nicht anwendbare Punkte sind im Abschlussbericht ausdrücklich **mit Begründung** zu kennzeichnen; Ungeprüftes darf niemals als verifiziert ausgewiesen werden.
 
 ## Prüfphasen
 

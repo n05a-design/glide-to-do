@@ -393,6 +393,12 @@ Kompatibilitätsnamen mit `glide` (`_glide_after_scope`, `GlideCheckbutton` …)
 - [ ] Keine Benutzerpfade, keine echten Daten, kein `__pycache__`, keine geschützten Pfade
 - [ ] PR-Beschreibung nennt Prüfungen, Plattform und offene Grenzen
 
+**Abschlussregel für jeden Entwicklungsauftrag (22-Punkte-Prüfung, verbindlich)**
+
+Eine Änderung ist erst vollständig bearbeitet, wenn sämtliche tatsächlich betroffenen Aspekte des Projekts konsistent gepflegt wurden (nicht anwendbare Punkte ausdrücklich mit Begründung kennzeichnen):
+
+1. Anforderungen · 2. Implementierung · 3. Architektur · 4. Designsystem · 5. Tests · 6. Regressionen · 7. Datenintegrität · 8. Versionierung · 9. Systemregister · 10. Dokumentation · 11. Benutzerhandbücher (alle unterstützten Sprachen) · 12. Agent-Skills und Entwickler-Skills · 13. Manifeste · 14. Ressourcen · 15. Projektablage · 16. Entwicklungsplanung · 17. Entscheidungsregister · 18. CHANGELOG · 19. Qualitätssicherung · 20. Übergabedokumentation · 21. Sicherung · 22. Git- und Lieferstatus.
+
 **Release** (nur mit Freigabe)
 
 - [ ] Produktionsrunde: Versionswechsel, Lieferabgleich, Prüfsummen

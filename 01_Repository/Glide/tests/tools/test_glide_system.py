@@ -200,6 +200,91 @@ class SystemUndModulpflegeTests(unittest.TestCase):
         for name in ("glide.svg", "glide.png", "steps.svg", "steps.png", "chess-and-chains.svg", "chess-and-chains.png"):
             self.assertTrue((assets / name).is_file(), f"fehlende Markenressource: {name}")
 
+    def test_uebergabe_ohne_veraltete_aktiv_anweisungen(self):
+        repo_root = ROOT.parents[1]
+        uebergabe = (repo_root / "00_Arbeitsvorbereitung" / "Glide_Uebergabe.md").read_text(encoding="utf-8")
+        self.assertEqual(find_stale_handover_markers(uebergabe), [])
+        sys_ver = (ROOT / "GLIDE_SYSTEM_VERSION").read_text(encoding="utf-8").strip()
+        shell_ver = re.search(r'SHELL_VERSION\s*=\s*"([^"]+)"', (ROOT / "src" / "glide" / "glide_shell" / "__init__.py").read_text(encoding="utf-8")).group(1)
+        bento_ver = re.search(r'BENTO_VERSION\s*=\s*"([^"]+)"', (ROOT / "src" / "glide" / "glide_bento" / "__init__.py").read_text(encoding="utf-8")).group(1)
+        self.assertEqual(check_active_versions(uebergabe, [f"V{sys_ver}", f"Glide Shell {shell_ver}", f"Glide Bento {bento_ver}"]), [])
+
+    def test_brand_assets_und_framework_kompatibilitaet(self):
+        import json
+        shell_init = (ROOT / "src" / "glide" / "glide_shell" / "__init__.py").read_text(encoding="utf-8")
+        bento_init = (ROOT / "src" / "glide" / "glide_bento" / "__init__.py").read_text(encoding="utf-8")
+        shell_ver = re.search(r'SHELL_VERSION\s*=\s*"([^"]+)"', shell_init).group(1)
+        compat_since = re.search(r'SHELL_COMPAT_SINCE\s*=\s*"([^"]+)"', shell_init).group(1)
+        shell_min = re.search(r'SHELL_MIN_VERSION\s*=\s*"([^"]+)"', bento_init).group(1)
+        self.assertEqual(check_framework_compatibility(shell_ver, shell_min, compat_since), [])
+        catalog_path = ROOT / "src" / "glide" / "glide_shell" / "ECOSYSTEM_CATALOG.json"
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        self.assertEqual(missing_catalog_brand_assets(catalog, ROOT / "src" / "glide" / "glide_shell"), [])
+
+    def test_abschlussregel_22_punkte_verankert(self):
+        agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        pflege_text = (ROOT / "docs" / "DOKUMENTENPFLEGE.md").read_text(encoding="utf-8")
+        self.assertIn("22-Punkte-Regel", agents_text)
+        self.assertIn("22. **Git- und Lieferstatus:**", agents_text)
+        self.assertIn("22-Punkte-Abschlussregel", pflege_text)
+        for name, needle in (
+            ("KI_ANLEITUNG_NEUE_PROJEKTE.md", "22-Punkte-Prüfung"),
+            ("AI_GUIDE_NEW_PROJECTS.md", "22-point check"),
+        ):
+            text = (ROOT / "src" / "glide" / "glide_shell" / name).read_text(encoding="utf-8")
+            self.assertIn(needle, text)
+            section = text[text.index(needle):text.index(needle) + 900]
+            for forbidden in ("1.0.3", "1.2.0", "V1.10"):
+                self.assertNotIn(forbidden, section, f"{name}: Glide-Versionsnummer in portabler Abschlussregel")
+
+    def test_konsistenz_gegenproben(self):
+        self.assertEqual(
+            find_stale_handover_markers("Stand alt. Nächster Schritt ist Teil 05. Danach Stapel #161."),
+            ["Nächster Schritt ist Teil 05", "Stapel #161"],
+        )
+        self.assertTrue(
+            check_framework_compatibility("0.12.0", "0.10.0", "0.11.0"),
+            "Incompatible SHELL_COMPAT_SINCE > SHELL_MIN_VERSION must fail",
+        )
+        fake_catalog = {"products": [{"id": "demo", "logo": "brand_assets/does-not-exist.svg"}]}
+        self.assertEqual(
+            missing_catalog_brand_assets(fake_catalog, ROOT / "src" / "glide" / "glide_shell"),
+            ["brand_assets/does-not-exist.svg", "brand_assets/does-not-exist.png"],
+        )
+
+
+def find_stale_handover_markers(text: str) -> list[str]:
+    """Meldet veraltete aktive Übergabeanweisungen."""
+    markers = ("Nächster Schritt ist Teil 05", "Stapel #161", "17c06424")
+    return [m for m in markers if m in text]
+
+
+def check_framework_compatibility(shell_ver: str, shell_min: str, compat_since: str) -> list[str]:
+    """Prüft SHELL_VERSION >= SHELL_MIN_VERSION >= SHELL_COMPAT_SINCE."""
+    def parse(v: str) -> tuple[int, ...]:
+        return tuple(int(p) for p in v.split("."))
+    errors = []
+    if parse(shell_ver) < parse(shell_min):
+        errors.append(f"SHELL_VERSION {shell_ver} < SHELL_MIN_VERSION {shell_min}")
+    if parse(shell_min) < parse(compat_since):
+        errors.append(f"SHELL_MIN_VERSION {shell_min} < SHELL_COMPAT_SINCE {compat_since}")
+    return errors
+
+
+def missing_catalog_brand_assets(catalog: dict, shell_dir: Path) -> list[str]:
+    """Prüft, ob jede im Katalog referenzierte Markenressource als SVG und PNG vorliegt."""
+    missing = []
+    for prod in catalog.get("products", ()):
+        svg_rel = prod.get("logo", "")
+        if not svg_rel:
+            missing.append(f"{prod.get('id', '?')}:logo")
+            continue
+        png_rel = svg_rel[:-4] + ".png" if svg_rel.endswith(".svg") else svg_rel + ".png"
+        for rel in (svg_rel, png_rel):
+            if not (shell_dir / rel).is_file():
+                missing.append(rel)
+    return missing
+
 
 def check_active_versions(text: str, required_tokens: list[str]) -> list[str]:
     """Prüft, ob ein aktives Dokument die erwarteten aktuellen Versions-/Entscheidungskennungen nennt."""

@@ -70,7 +70,7 @@ Glide's capabilities are structured across six cohesive product pillars:
 1. **Task Management:** Hierarchical lists, folders, subtasks, checklists, labels, custom colors, due dates, recurrence, dependencies, and saved views.
 2. **Day Planning:** Separate work dates, due dates, effort estimates, calendar events, routines, focus sessions, and available time; compare planning suggestions before applying them.
 3. **Personal Knowledge:** Formatted pages, blocks, notes, journals, local file attachments, backlinks, and explicit usage locations.
-4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. *(Note: The responsive Glide Bento Box System 0.1.0 with dynamic 1–3-column grid reflow is currently in active development on `main` following 1.0.2).*
+4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. *(Note: The responsive Glide Bento Box System—introduced as `0.1.0` on `main` and currently developed to `0.5.0` alongside Glide Shell `0.12.0` on branch `claude/glide-sync-master-auftrag-ef27c1` / Draft PR #201—provides dynamic 1–3-column grid reflow and ecosystem portfolio views).*
 5. **Creative Tools:** Integrated pixel workshop with animated stamps, color palettes, and custom artwork generation for projects and covers.
 6. **Open Data & AI Exchange:** Local-first file storage, import/export for Markdown, CSV, iCalendar, JSON Canvas, and `.glideexchange` files; AI integration via the open [agent skill](01_Repository/Glide/skills/glide-to-do/README.md) without cloud lock-in.
 
@@ -162,11 +162,11 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 24.11.2026 · Glide 1.0.3
+Status as of 29.11.2026 · Glide 1.0.3 (Public prerelease with packages: v1.0.2 · v1.0.3 without packages · Development candidate: 1.2.0, not yet released)
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 
-Glide 1.0.2 was officially published as a public prerelease on 23.11.2026 (Tag `v1.0.2`, Commit `7dcd8dc0`). Development continues on `main` towards post-1.0 milestones (Glide-System V1.87, Glide Bento 0.1.0). The badge above tracks checks on `main`, not this README's branch or another pull request. The [quality and testing report](01_Repository/Glide/docs/07_QA_BERICHT.md) ties results to specific commits and distinguishes CI, available development builds, and outstanding human acceptance. See the [contributing guide](CONTRIBUTING.md) and [roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) for the development process and open work.
+Glide 1.0.2 was officially published as a public prerelease on 23.11.2026 (Tag `v1.0.2`, Commit `7dcd8dc0`). The `v1.0.3` release page (25.11.2026) carries no download assets. Post-1.0 development continues on `main` and in active development branch `claude/glide-sync-master-auftrag-ef27c1` (Draft [PR #201](https://github.com/n05a-design/glide-to-do/pull/201)) toward **Glide 1.2.0** (Glide-System V1.103, Glide Shell 0.12.0, Glide Bento 0.5.0, Task Format 27) — **no public 1.2.0 release exists yet**. The badge above tracks checks on `main`, not the active development branch or Draft PR #201. The [quality and testing report](01_Repository/Glide/docs/07_QA_BERICHT.md) ties results to specific commits and distinguishes CI, available development builds, and outstanding human acceptance. See the [contributing guide](CONTRIBUTING.md) and [roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) for the development process and open work.
 
 ## License
 

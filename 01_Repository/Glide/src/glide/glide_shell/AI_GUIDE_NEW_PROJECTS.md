@@ -395,6 +395,12 @@ Compatibility names containing `glide` (`_glide_after_scope`, `GlideCheckbutton`
 - [ ] No user paths, no real data, no `__pycache__`, no protected paths
 - [ ] The PR description names the checks, the platform and open limits
 
+**Completion rule for every development assignment (22-point check, mandatory)**
+
+A change is only complete once every actually affected aspect of the project has been updated consistently (mark non-applicable items explicitly with a reason):
+
+1. Requirements · 2. Implementation · 3. Architecture · 4. Design system · 5. Tests · 6. Regressions · 7. Data integrity · 8. Versioning · 9. System register · 10. Documentation · 11. User guides (all supported languages) · 12. Agent skills and developer skills · 13. Manifests · 14. Resources · 15. Project layout · 16. Development plan · 17. Decision register · 18. CHANGELOG · 19. Quality assurance · 20. Handover documentation · 21. Backup · 22. Git and delivery status.
+
 **Release** (only with approval)
 
 - [ ] Production round: version switch, delivery sync, checksums
