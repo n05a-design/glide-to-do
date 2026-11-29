@@ -13,6 +13,9 @@
 *.toml text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
+LICENSE text eol=lf
+VERSION text eol=lf
+GLIDE_SYSTEM_VERSION text eol=lf
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
 # Freigegebene Markenmaster und SVG-Ableitungen bytegleich halten.
