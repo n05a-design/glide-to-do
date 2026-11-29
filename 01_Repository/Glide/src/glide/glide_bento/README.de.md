@@ -2,7 +2,7 @@
 
 **Wiederverwendbare UI-Kompositionsschicht (Ebene B) für Python/Tkinter**
 
-Stand 29.11.2026 · Glide 1.0.3 · Bento 0.4.0 · Glide Shell ≥ 0.11.0 · Glide-System V1.100 · Ebene B (D100)
+Stand 29.11.2026 · Glide 1.0.3 · Bento 0.4.1 · Glide Shell ≥ 0.11.0 · Glide-System V1.101 · Ebene B (D100)
 
 **Seit 0.4.0 (Ecosystem E03/E04):** `glide_bento.data` (Tk-freie Datenverträge: Punkte, Reihen, Knoten, Kanten, Spannen; fehlende Werte bleiben fehlend und werden nie als null gezeichnet), `glide_bento.charts` (Basisklasse `BentoChart` + 17 Bausteine: Balken, Linien mit Zoom/Pan, Punkte, Kreis/Ring, Sparkline, Heatmap, Kalender-Heatmap, Fortschritt linear/segmentiert/radial, Zeitachse, Graph/Baum, Radar, Tabelle, Badge, Status, Trendkennzahl – alle mit Theme-Rollen, gebündeltem Neuzeichnen, Hover, Auswahl-Rückruf und Tastatur), `glide_bento.marketing` (Produktkarten und Portfolio aus dem Softwarekatalog der Shell) und `glide_bento.gallery` (55 dokumentierte Kompositionen). Explizit importieren wie `glide_bento.showcase`. Verlangt Shell ≥ 0.11.0. `BentoCard` überspringt unveränderte Größen und zeichnet seine Fläche einmal je Leerlauf.
 

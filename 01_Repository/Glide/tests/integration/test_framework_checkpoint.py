@@ -21,8 +21,15 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def lauf(*args, cwd=None):
-    ergebnis = subprocess.run([sys.executable, "-B", *args], capture_output=True, text=True, cwd=cwd, timeout=600)
-    return ergebnis.returncode, ergebnis.stdout + ergebnis.stderr
+    ergebnis = subprocess.run(
+        [sys.executable, "-X", "utf8", "-B", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=cwd,
+        timeout=600,
+    )
+    return ergebnis.returncode, (ergebnis.stdout or "") + (ergebnis.stderr or "")
 
 
 def im_host(src, code, cwd):
@@ -97,6 +104,25 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     for modul, erwartet in (("glide_shell.selftest", "16/16"), ("glide_bento.selftest", "16/16")):
         rc, out = im_host(src, f"import runpy; runpy.run_module({modul!r}, run_name='__main__')", host)
         assert rc == 0 and erwartet in out, (modul, out[-1500:])
+    # Gegenprobe ohne -X utf8: fremder Host mit striktem cp1252-Kindprozess (-I) startet Bento-Selbsttest sauber.
+    cp1252_probe = subprocess.run(
+        [
+            sys.executable, "-B", "-I", "-c",
+            f"import io, runpy, sys; "
+            f"sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='cp1252', errors='strict'); "
+            f"sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='cp1252', errors='strict'); "
+            f"sys.path.insert(0, {str(src)!r}); "
+            f"runpy.run_module('glide_bento.selftest', run_name='__main__')",
+        ],
+        capture_output=True,
+        cwd=host,
+        timeout=600,
+    )
+    cp1252_out = cp1252_probe.stdout.decode("cp1252", errors="strict")
+    cp1252_err = cp1252_probe.stderr.decode("cp1252", errors="strict")
+    assert cp1252_probe.returncode == 0 and cp1252_err == "" and "16/16" in cp1252_out and "icon=\\u2713" in cp1252_out, (
+        cp1252_probe.returncode, cp1252_out[-1500:], cp1252_err[-1500:]
+    )
     # Fremder Host: eigenes Hauptmodul mit Shell und Bento, Konformität.
     shutil.copytree(src / "glide_shell", host / "glide_shell")
     shutil.copytree(src / "glide_bento", host / "glide_bento")

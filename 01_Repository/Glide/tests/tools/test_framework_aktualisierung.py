@@ -35,14 +35,27 @@ ALT = "7dcd8dc0"  # Shell 0.6.2 (V1.86), Stand der Folgeprojekte laut E01
 
 
 def lauf(*args, cwd=None):
-    e = subprocess.run([sys.executable, "-B", str(WERKZEUG), *args], capture_output=True, text=True, timeout=600, cwd=cwd)
-    return e.returncode, e.stdout + e.stderr
+    e = subprocess.run(
+        [sys.executable, "-X", "utf8", "-B", str(WERKZEUG), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=600,
+        cwd=cwd,
+    )
+    return e.returncode, (e.stdout or "") + (e.stderr or "")
 
 
 def py(code, cwd):
-    e = subprocess.run([sys.executable, "-B", "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code],
-                       capture_output=True, text=True, timeout=600, cwd=cwd)
-    return e.returncode, e.stdout + e.stderr
+    e = subprocess.run(
+        [sys.executable, "-X", "utf8", "-B", "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=600,
+        cwd=cwd,
+    )
+    return e.returncode, (e.stdout or "") + (e.stderr or "")
 
 
 def hashes(ordner):
@@ -155,7 +168,7 @@ def haupt():
         assert {k: v for k, v in hashes(src.parent).items() if not k.startswith("src/glide_")} == fach_vorher
         rc, out = py("import glide_shell; print(glide_shell.SHELL_VERSION)", src)
         assert rc == 0 and out.strip() == "0.6.2", out
-    print(f"test_framework_aktualisierung: OK – 0.6.2 ({ALT}) → {glide_shell.SHELL_VERSION} mit Sicherung, "
+    print(f"test_framework_aktualisierung: OK – 0.6.2 ({ALT}) -> {glide_shell.SHELL_VERSION} mit Sicherung, "
           "Host-Vertrag, Herabstufung, fehlende/manipulierte Dateien, Rückkehr bytegenau, Bento-Kompatibilität"
           + ("" if TK else " (ohne Anzeige: Tk-Selbsttests übersprungen)"))
 

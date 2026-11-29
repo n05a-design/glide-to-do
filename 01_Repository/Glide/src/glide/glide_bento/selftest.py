@@ -30,24 +30,34 @@ from . import (
 class BentoSelftestRunner:
     """Führt autonome Prüfungen des Bento-Systems durch."""
 
-    def __init__(self):
+    def __init__(self, stream=None):
         self.results: List[Tuple[str, bool, str]] = []
+        self._stream = stream
+
+    def _emit(self, line: str) -> None:
+        target = sys.stdout if self._stream is None else self._stream
+        try:
+            print(line, file=target, flush=True)
+        except UnicodeEncodeError:
+            enc = getattr(target, "encoding", None) or "ascii"
+            safe = line.encode(enc, errors="backslashreplace").decode(enc, errors="strict")
+            print(safe, file=target, flush=True)
 
     def check(self, name: str, condition: bool, reason: str = "") -> bool:
         self.results.append((name, bool(condition), reason))
         status = "PASS" if condition else "FAIL"
         detail = f" - {reason}" if reason else ""
-        print(f"[{status}] {name}{detail}", flush=True)
+        self._emit(f"[{status}] {name}{detail}")
         return bool(condition)
 
     def run_all(self) -> bool:
-        print(f"=== Glide Bento Selftest (v{BENTO_VERSION}) ===", flush=True)
+        self._emit(f"=== Glide Bento Selftest (v{BENTO_VERSION}) ===")
 
         # 1. Versionsintegrität
         import glide_shell
         from glide_shell.compat import compatible
         from . import SHELL_MIN_VERSION
-        self.check("1. BENTO_VERSION ist 0.4.0 und passt zur Shell", BENTO_VERSION == "0.4.0" and compatible(
+        self.check("1. BENTO_VERSION ist 0.4.1 und passt zur Shell", BENTO_VERSION == "0.4.1" and compatible(
             glide_shell.SHELL_VERSION, SHELL_MIN_VERSION, glide_shell.SHELL_COMPAT_SINCE),
             f"Shell {glide_shell.SHELL_VERSION}, verlangt {SHELL_MIN_VERSION}")
 
@@ -162,7 +172,7 @@ class BentoSelftestRunner:
             root.withdraw()
             tk_ok = True
         except tk.TclError as e:
-            print(f"[SKIP] Tk-Oberfläche nicht verfügbar: {e}", flush=True)
+            self._emit(f"[SKIP] Tk-Oberfläche nicht verfügbar: {e}")
 
         if tk_ok:
             try:
@@ -240,9 +250,9 @@ class BentoSelftestRunner:
 
         # Gesamtbewertung
         all_passed = all(r[1] for r in self.results)
-        print("--------------------------------------------------", flush=True)
-        print(f"Bento-Selbsttest: {sum(1 for r in self.results if r[1])}/{len(self.results)} Prüfungen bestanden"
-              + ("" if tk_ok else " (Tk-Prüfungen 8–13 und 16 SKIPPED, nicht bestanden)") + ".", flush=True)
+        self._emit("--------------------------------------------------")
+        self._emit(f"Bento-Selbsttest: {sum(1 for r in self.results if r[1])}/{len(self.results)} Prüfungen bestanden"
+                   + ("" if tk_ok else " (Tk-Prüfungen 8–13 und 16 SKIPPED, nicht bestanden)") + ".")
         return all_passed
 
 

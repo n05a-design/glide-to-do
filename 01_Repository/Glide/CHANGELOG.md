@@ -5,6 +5,7 @@ Stand 29.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## Entwicklungskandidat 1.2.0 – Ecosystem E03–E06 (Konsolidierung)
 
+- E06-Abschlusskorrektur (Bento 0.4.1, Glide-System V1.101): `glide_bento/selftest.py` schreibt nicht-darstellbare Zeichen auf engen Zielströmen (z. B. Windows Python 3.14 `-I`/`cp1252`) stromlokal per `backslashreplace` ohne globale `sys.stdout`-Änderung; `test_framework_checkpoint.py` erzwingt explizites `-X utf8` + strikte UTF-8-Dekodierung sowie eine `cp1252`-Gegenprobe, abgesichert durch Unit-Regression in `test_bento_components.py`. `glide_shell` bleibt unverändert 0.11.0.
 - E06-Konsolidierung: `.gitattributes` legt `LICENSE`, `VERSION` und `GLIDE_SYSTEM_VERSION` verbindlich auf LF fest (Windows-CI-Manifestparität mit `git-blobs`); vollständige Abgleich- und Dokumentationskonsolidierung für Shell 0.11.0, Bento 0.4.0, Aufgabenformat 27, DE/EN-Funktionsdokumentation, Daten-/Sicherungsverträge, dauerhafte Dokumentations-Konsistenzprüfungen und Glide-System V1.100.
 
 - Schmale Zeilengriffe werden mittig in ihrer tatsächlichen Knopfbreite gezeichnet.

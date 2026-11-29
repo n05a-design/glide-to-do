@@ -4,8 +4,10 @@
 Prüft BentoCard, BentoHeader, BentoMetric, BentoActions, BentoEmptyState
 und BentoDivider unter Tkinter.
 """
+import io
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tkinter as tk
 import unittest
@@ -231,6 +233,85 @@ class TestBentoComponents(unittest.TestCase):
         card.set_theme("#000000", "#111111", "#222222")
         self.assertEqual(card.cget("bg"), "#000000")
         self.assertEqual(card.inner.cget("bg"), "#111111")
+
+
+class TestBentoSelftestEncoding(unittest.TestCase):
+    """Regression und Gegenprobe für cp1252 / -I Ausgaben im Bento-Selbsttest."""
+
+    def test_cp1252_gegenprobe_und_modulaufruf_ohne_globale_stdout_mutation(self):
+        """Gegenprobe reproduziert UnicodeEncodeError; BentoSelftestRunner schützt Stream lokal."""
+        from glide_bento.selftest import BentoSelftestRunner
+
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+
+        # Kalibrierte Gegenprobe: direkter Druck von U+2713 auf cp1252 muss scheitern.
+        with self.assertRaises(UnicodeEncodeError):
+            print("[PASS] 4. BentoContext Fallbacks - icon=\u2713", file=stream, flush=True)
+
+        stdout_vorher = sys.stdout
+        encoding_vorher = getattr(sys.stdout, "encoding", None)
+
+        runner = BentoSelftestRunner(stream=stream)
+        self.assertTrue(runner.check("4. BentoContext Fallbacks", True, "card=#FFFFFF, icon=\u2713"))
+        self.assertFalse(runner.check("Gegenprobe Fehlschlag", False, "erwartet \u2713"))
+        stream.flush()
+
+        # Globales sys.stdout einer Fachanwendung bleibt vollständig unverändert.
+        self.assertIs(sys.stdout, stdout_vorher)
+        self.assertEqual(getattr(sys.stdout, "encoding", None), encoding_vorher)
+
+        ausgabe = raw.getvalue().decode("cp1252", errors="strict")
+        self.assertIn("[PASS] 4. BentoContext Fallbacks - card=#FFFFFF, icon=\\u2713", ausgabe)
+        self.assertIn("[FAIL] Gegenprobe Fehlschlag - erwartet \\u2713", ausgabe)
+        self.assertEqual(
+            runner.results,
+            [
+                ("4. BentoContext Fallbacks", True, "card=#FFFFFF, icon=\u2713"),
+                ("Gegenprobe Fehlschlag", False, "erwartet \u2713"),
+            ],
+        )
+
+    def test_selbsttest_isoliert_unter_cp1252_und_utf8(self):
+        """Isolierter Kindprozess (-I) besteht sowohl mit striktem cp1252 als auch mit -X utf8."""
+        tk_verfuegbar = get_shared_root() is not False
+
+        cp1252_code = (
+            f"import io, runpy, sys; "
+            f"sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='cp1252', errors='strict'); "
+            f"sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='cp1252', errors='strict'); "
+            f"sys.path.insert(0, {str(SRC)!r}); "
+            f"runpy.run_module('glide_bento.selftest', run_name='__main__')"
+        )
+        res_cp = subprocess.run([sys.executable, "-B", "-I", "-c", cp1252_code], capture_output=True, timeout=120)
+        out_cp = res_cp.stdout.decode("cp1252", errors="strict")
+        err_cp = res_cp.stderr.decode("cp1252", errors="strict")
+        self.assertEqual(res_cp.returncode, 0, out_cp + err_cp)
+        self.assertEqual(err_cp, "", err_cp)
+        self.assertIn("[PASS] 4. BentoContext Fallbacks", out_cp)
+        self.assertIn("icon=\\u2713", out_cp)
+        self.assertNotIn("[FAIL]", out_cp)
+        if tk_verfuegbar:
+            self.assertIn("16/16 Prüfungen bestanden", out_cp)
+
+        utf8_code = (
+            f"import runpy, sys; "
+            f"sys.path.insert(0, {str(SRC)!r}); "
+            f"runpy.run_module('glide_bento.selftest', run_name='__main__')"
+        )
+        res_u8 = subprocess.run(
+            [sys.executable, "-X", "utf8", "-B", "-I", "-c", utf8_code],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=120,
+        )
+        self.assertEqual(res_u8.returncode, 0, (res_u8.stdout or "") + (res_u8.stderr or ""))
+        self.assertEqual(res_u8.stderr or "", "", res_u8.stderr)
+        self.assertIn("icon=\u2713", res_u8.stdout)
+        self.assertNotIn("[FAIL]", res_u8.stdout)
+        if tk_verfuegbar:
+            self.assertIn("16/16 Prüfungen bestanden", res_u8.stdout)
 
 
 if __name__ == "__main__":

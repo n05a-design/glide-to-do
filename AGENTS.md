@@ -1,6 +1,6 @@
 # Glide – Einstieg für KI-Agenten (Repository-Wurzel)
 
-Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.100 · Glide Bento 0.4.0 · Glide Shell 0.11.0
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.101 · Glide Bento 0.4.1 · Glide Shell 0.11.0
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 

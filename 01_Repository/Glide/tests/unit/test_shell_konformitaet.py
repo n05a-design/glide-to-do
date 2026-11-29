@@ -41,7 +41,7 @@ class Versionen(unittest.TestCase):
 
     def test_bento_verlangt_passende_shell(self):
         import glide_bento
-        self.assertEqual(glide_bento.BENTO_VERSION, "0.4.0")
+        self.assertEqual(glide_bento.BENTO_VERSION, "0.4.1")
         self.assertEqual(glide_bento.SHELL_MIN_VERSION, "0.11.0")
 
 

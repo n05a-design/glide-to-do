@@ -32,8 +32,14 @@ class BentoReferenzhostTests(unittest.TestCase):
         shutil.rmtree(self.ordner, ignore_errors=True)
 
     def lauf(self, code):
-        return subprocess.run([sys.executable, "-B", "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code],
-                              cwd=self.ordner, capture_output=True, text=True, timeout=180)
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", "-B", "-I", "-c", "import sys; sys.path.insert(0, '.'); " + code],
+            cwd=self.ordner,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=180,
+        )
 
     def test_fremdhost_ohne_glide(self):
         r = self.lauf("import runpy; runpy.run_path('host.py', run_name='__main__')")

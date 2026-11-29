@@ -2,7 +2,7 @@
 
 **Layer B Component & Composition System for Python/Tkinter**
 
-Status as of 29.11.2026 · Glide 1.0.3 · Bento 0.4.0 · Glide Shell ≥ 0.11.0 · Glide-System V1.100 · Layer B (D100)
+Status as of 29.11.2026 · Glide 1.0.3 · Bento 0.4.1 · Glide Shell ≥ 0.11.0 · Glide-System V1.101 · Layer B (D100)
 
 **Since 0.4.0 (Ecosystem E03/E04):** `glide_bento.data` (Tk-free data contracts: points, series, nodes, edges, spans; missing values stay missing and are never drawn as zero), `glide_bento.charts` (base `BentoChart` + 17 building blocks: bar, line with zoom/pan, scatter, pie/donut, sparkline, heatmap, calendar heatmap, linear/segmented/radial progress, timeline, graph/tree, radar, table, badge, status, metric trend – all with theme roles, coalesced redraw, hover, selection callback and keyboard), `glide_bento.marketing` (product cards and portfolio from the shell's software catalogue) and `glide_bento.gallery` (55 documented compositions). Import them explicitly like `glide_bento.showcase`. Requires shell ≥ 0.11.0. `BentoCard` skips unchanged sizes and draws its surface once per idle cycle.
 
