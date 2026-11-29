@@ -153,8 +153,11 @@ with tempfile.TemporaryDirectory(prefix="glide-kompression-") as ordner:
         ruhe()
         karte = app.list_frame_outer
         links = app.rich_note_editor.winfo_rootx() - karte.winfo_rootx()
-        baum = app.tree.winfo_rootx() - karte.winfo_rootx()
-        assert links == baum, (links, baum)
+        # Seit Teil 03/04 hält die Aufgabenliste links einen Griffrand (ROW_GRIP_MARGIN), der
+        # Notizeditor seine Blockgriffe im eigenen Leserand. Maßstab ist deshalb der festgelegte
+        # Inhaltsrand der Karte, nicht die Kante des (in der Notiz ausgeblendeten) Aufgabenbaums.
+        inhaltskante = karte.inner.winfo_rootx() - karte.winfo_rootx() + app.CONTENT_INSET[0]
+        assert links == inhaltskante, (links, inhaltskante)
         unten = karte.winfo_rooty() + karte.winfo_height() - (
             app.rich_note_editor.winfo_rooty() + app.rich_note_editor.winfo_height())
         assert unten == links, (unten, links)

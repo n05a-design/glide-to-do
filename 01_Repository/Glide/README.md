@@ -1,10 +1,10 @@
 # Glide – Desktop-Planer
 
-Stand 24.11.2026 · Quellstand 1.0.3 · Aufgabenformat 26
+Stand 29.11.2026 · Quellstand 1.0.3 · Aufgabenformat 27 · Glide-System V1.101 · Glide Bento 0.4.1 · Glide Shell 0.11.0
 
-Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen und Galerien ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
+Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
-> **Projektstatus:** Quellstand Glide 1.0.3, Aufgabenformat 26, Einstellungen 2 und Vorlagen 2, Glide-System V1.87, Glide Bento 0.1.0, Glide Shell 0.6.2. Oberfläche vollständig Deutsch und Englisch, Glide Shell abgeschlossen, Glide Bento Box System integriert (D100). Menschliche Sicht- und Bedienabnahme (Release 1.0, Etappe 2) vollständig erfolgt; erster öffentlicher Prerelease Glide 1.0.2 am 23.11.2026 auf GitHub veröffentlicht. Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
+> **Projektstatus:** Quellstand Glide 1.0.3 (vorgesehener Entwicklungskandidat 1.2.0), Aufgabenformat 27 (ausgelieferte Python-Fassung in `07_Python-Versionen` bewusst noch Format 26), Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.101, Glide Bento 0.4.1, Glide Shell 0.11.0 (kompatibel seit 0.6.2). Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease ist **Glide 1.0.2** vom 23.11.2026 auf GitHub. Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand, den E06-Konsolidierungsstand und offene Abnahmen.
 
 **Verbindliche technische Gesamtliste:** [Glide-System](src/glide/README.md), eigenständig versioniert in [`GLIDE_SYSTEM_VERSION`](GLIDE_SYSTEM_VERSION) (Start **V1.0**) – Module, Features, Wiederverwendung, Bausteine, Tests und System-und-Modulpflege. Diese Katalogversion ist unabhängig von Glides Anwendungs- und Datenformatversion.
 
@@ -32,7 +32,7 @@ Die isolierte Bedienprobe der Zeichenfläche (2026-09-24) startet mit `python3 s
 
 ## KI-Agenten-Skill `glide-to-do`
 
-Für KI-Agenten (Claude Code/Apps, OpenAI Codex/ChatGPT, Google Antigravity und Gemini CLI) liegt unter [`skills/glide-to-do/`](skills/glide-to-do/README.md) ein zentrierter Skill nach dem offenen Agent-Skills-Standard bereit (WA-61, D91/D92). Damit legen Agenten Recherchen, Berichte, Notizen, Pixelzeichnungen und Aufgabenlisten direkt als Glide-Importdateien an (`.glideexchange`, `.md`). Der Skill ist über `abdeckung.json` strikt an das Aufgabenformat 26 gekoppelt; Ausgaben lassen sich mit `python3 -B tests/tools/ki_ausgabe.py DATEI [--oberflaeche]` automatisiert gegen Glide prüfen.
+Für KI-Agenten (Claude Code/Apps, OpenAI Codex/ChatGPT, Google Antigravity und Gemini CLI) liegt unter [`skills/glide-to-do/`](skills/glide-to-do/README.md) ein zentrierter Skill nach dem offenen Agent-Skills-Standard bereit (WA-61, D91/D92). Damit legen Agenten Recherchen, Berichte, Notizen, Pixelzeichnungen und Aufgabenlisten direkt als Glide-Importdateien an (`.glideexchange`, `.md`). Der Skill ist über `abdeckung.json` strikt an das Aufgabenformat 27 gekoppelt (`glide-version: 1.0.2` benennt den letzten veröffentlichten Referenzstand); Ausgaben lassen sich mit `python3 -B tests/tools/ki_ausgabe.py DATEI [--oberflaeche]` automatisiert gegen Glide prüfen.
 
 ## Daten und Datenschutz
 

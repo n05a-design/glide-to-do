@@ -1,6 +1,6 @@
 # Glide Bento Box System – Architektur- und UI-Kompositionskonzept
 
-Stand 26.11.2026 · Glide 1.0.3 (Entwicklungsstand 1.1.0) · Glide Bento Version 0.2.0 · Glide-System V1.88 · Glide Shell 0.6.2 · Format 26 · Entscheidung D100
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Glide Bento 0.4.1 · Glide Shell ≥ 0.11.0 · Glide-System V1.101 · Aufgabenformat 27 · Entscheidungen D100, D106, D110
 
 Das **Glide Bento Box System** (Kurzbezeichnung: **Glide Bento**, Paketname: `glide_bento`) ist eine wiederverwendbare, modulare UI-Kompositionsschicht für kartenbasierte Benutzeroberflächen, Bento-Dashboards und adaptive Inhaltsraster in Python/Tkinter. Es bildet die architektonische **Ebene B** im Glide-Gesamtsystem.
 
@@ -54,24 +54,40 @@ Glide Bento schließt die Lücke zwischen generischen Shell-Widgets und konkrete
 
 ---
 
-## 3. Paketstruktur (`src/glide/glide_bento`)
+## 3. Paketstruktur (`src/glide/glide_bento`, 15 Python-Module)
 
 ```text
 01_Repository/Glide/src/glide/glide_bento/
-├── __init__.py                # Öffentliche API und BENTO_VERSION = "0.1.0"
+├── __init__.py                # Öffentliche API, BENTO_VERSION = "0.4.1", SHELL_MIN_VERSION = "0.11.0"
 ├── tokens.py                  # Semantische Design-Tokens und Skalen
 ├── context.py                 # BentoContext & Host-Provider (Theme, Fonts, Icons)
-├── specs.py                   # BentoCardSpec, BentoGridSpec & Datenklassen
-├── layout.py                  # Tk-freier deterministischer Layout-Planner
-├── card.py                    # BentoCard, BentoHeader, BentoBody, BentoFooter
-├── grid.py                    # BentoGrid (Multi-Column-Container mit Scrollsupport)
-├── components.py              # BentoMetric, BentoActions, BentoEmptyState
+├── specs.py                   # BentoCardSpec, BentoGridSpec, BentoLane, BentoBand, BentoLayoutPlan
+├── layout.py                  # Tk-freier deterministischer Layout-Planner (inkl. Multi-Span)
+├── card.py                    # BentoCard, BentoHeader (mit Resize-Skip & Idle-Draw)
+├── grid.py                    # BentoGrid (responsiver Multi-Column-Container)
+├── components.py              # BentoMetric, BentoActions, BentoEmptyState, BentoDivider
+├── data.py                    # Tk-freie Datenverträge für Visualisierungen (0.4.0)
+├── charts.py                  # Basisklasse BentoChart + 17 Visualisierungsbausteine (0.4.0)
+├── marketing.py               # ProductCard, PortfolioView, monogram für „Weitere Programme“ (0.4.0)
+├── showcase.py                # Galerie-Einträge (bento_entries: 62 = 7 Kern + 55 Kompositionen)
+├── gallery.py                 # 55 dokumentierte Bento-Kompositionen (composition_entries, 0.4.0)
 ├── demo.py                    # Eigenständiger Referenzhost (python -m glide_bento.demo)
-├── selftest.py                # Autonomer Bento-Selbsttest
-├── README.md                  # Dokumentation für Entwickler (Englisch)
-├── README.de.md               # Dokumentation für Entwickler (Deutsch)
+├── selftest.py                # Autonomer Bento-Selbsttest (16/16 Prüfungen)
+├── README.md                  # Dokumentation für Folgeprojekte (Englisch)
+├── README.de.md               # Dokumentation für Folgeprojekte (Deutsch)
 └── BENTO_DESIGN_CONTRACT.md   # Portabler Design- und Gestaltungsvertrag
 ```
+
+### Bento 0.4.0: Datenverträge, 17 Visualisierungsbausteine & 55 Kompositionen (E03/E04)
+
+- **Kompatibilität:** Beim Import prüft `__init__.py` über `glide_shell.compat.require_shell("0.11.0", "glide_bento")` die installierte Shell und bricht bei älteren Fassungen mit `ShellVersionError` ab.
+- **Tk-freie Datenverträge (`glide_bento.data`):** `Point`, `Series`, `series`, `extent`, `nice_ticks`, `scale`, `format_value`, `Node`, `Edge`, `layer_layout`, `Span`, `time_extent`. Fehlende Werte bleiben ausdrücklich fehlend (`None`) und werden niemals still als `0` gezeichnet.
+- **17 Visualisierungsbausteine (`glide_bento.charts`, Basisklasse `BentoChart`):**
+  1. `BarChart` · 2. `LineChart` (mit Zoom/Pan) · 3. `ScatterChart` · 4. `PieChart` (Kreis/Ring) · 5. `Sparkline` · 6. `Heatmap` · 7. `CalendarHeatmap` · 8. `ProgressBar` · 9. `RadialProgress` · 10. `MultiProgress` · 11. `Timeline` · 12. `GraphChart` (Graph/Baum inkl. Zyklusbehandlung) · 13. `RadarChart` · 14. `BentoTable` (sortierbare Tabelle) · 15. `Badge` · 16. `StatusDot` · 17. `MetricTrend`.
+  Alle Bausteine nutzen Theme-Farbrollen (hell/dunkel), bündeln Neuzeichnungen (`20 Anforderungen → 1 Neuzeichnen`), unterstützen Hover/Auswahl-Rückrufe sowie Tastaturbedienung und behandeln leere, einzelne, negative, fehlende und ungültige Daten ohne Absturz (T378: 96 geprüfte Darstellungen).
+- **Marketing & Portfolio (`glide_bento.marketing`):** `monogram`, `ProductCard`, `PortfolioView` (offline, liest `ECOSYSTEM_CATALOG.json`, blendet das eigene Produkt aus, öffnet Links erst nach Klick).
+- **Kompositionsbibliothek (`glide_bento.gallery` & `showcase`):** `composition_entries()` liefert **55** verifizierte Kompositionen; `bento_entries()` liefert **62** Bento-Galerieeinträge (7 Kerneinträge + 55 Kompositionen), zusammen mit 16 Shell-Einträgen **78 Einträge** in Glides `component_gallery.py`.
+- **Produktive Einsatzorte vs. Galerie/Referenzhost:** Produktiv in Glide im Einsatz sind `render_home` (Startseite), `project_dashboard.py` (Ansicht › Projektübersicht: Fortschritt, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle aus echten Aufgaben), `show_more_programs` (`PortfolioView`) und `component_gallery.py`. Die übrigen der 55 Kompositionen stehen als geprüfte Bausteine in Galerie und Referenzhosts bereit. Leistungsmessungen in Glide (60 Bento-Karten `2961 → 2782 ms` unter Windows) gelten nicht automatisch für Folgeprojekte.
 
 ---
 
@@ -115,7 +131,7 @@ Die Startseite von Glide (`render_home` in `app.pyw`) wird schrittweise auf Bent
 - Bestehende 20 Kacheldefinitionen in `home_tiles.py` bleiben unverändert erhalten.
 - Der Adapter `TileUI` in `home_task_tiles.py` nutzt Bento-Kartenkomponenten.
 - Die Kacheln „Heute“, „Woche“, „Gismo“, „Zeichnungen“, „Galerie“, „Angeheftet“ usw. behalten 100 % ihrer Funktionen, Interaktionen und Tooltips.
-- Keine Datenformatmigration: Datenformat 26 und das Austauschformat 2 bleiben unverändert.
+- Keine Datenformatmigration durch Bento: Aufgabenformat 27 (historisch bei 0.1.0 noch Format 26) und Austauschformat 2 bleiben von der UI-Schicht unabhängig.
 
 ---
 
@@ -328,6 +344,8 @@ flowchart TD
 ---
 
 ## 14. Projektübergreifende Übernahmestrategie (STEPS, Chess & Chains)
+
+**Seit Bento 0.3.0 (27.11.2026, D106):** Übernahme nur zusammen mit einer passenden Shell über `shell_uebernehmen.py --mit-bento`; Bento prüft `SHELL_MIN_VERSION` beim Import, `python -m glide_shell.conformance` prüft die Kombination im Projekt. Bestehende Anwendungen folgen der [Migrationsanleitung](../src/glide/glide_shell/KI_MIGRATION_BESTEHENDE_ANWENDUNG.md). Kompatibilität je Stand: [Systemregister](../src/glide/README.md#framework-kompatibilität-glide-shell-bento).
 
 Glide Bento ist so konzipiert, dass es wie die Glide Shell als eigenständiges Unterpaket in Schwesterprojekte übernommen werden kann:
 

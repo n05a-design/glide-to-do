@@ -104,6 +104,22 @@ def run(app_path, cases, report):
 
         def modal(title, opener, action):
             failures, observed = [], []
+            start = time.monotonic()
+
+            def state(dialog):
+                focus = root.focus_get()
+                grab = root.grab_current()
+                scope = getattr(dialog, "_glide_after_scope", None)
+                return {
+                    "scope_jobs": sorted(scope.pending()) if scope is not None else [],
+                    "sekunden": round(time.monotonic() - start, 3),
+                    "fokus": str(focus),
+                    "griff": str(grab),
+                    "modal_aktiv": getattr(dialog, "_glide_modal_active", False),
+                    "after": list(root.tk.splitlist(root.tk.call("after", "info"))),
+                    "dialog_jobs": [job for job, owner in app._daily_jobs.items() if owner is dialog],
+                }
+
             def perform():
                 dialogs = [child for child in root.winfo_children()
                            if isinstance(child, mod.tk.Toplevel) and child.winfo_exists() and child.title()==title]
@@ -135,10 +151,12 @@ def run(app_path, cases, report):
                     if dialog.winfo_exists():
                         dialog.destroy()
             def timeout():
-                failures.append("Dialogzeitlimit: "+title)
+                failures.append("Dialogzeitlimit: " + title)
                 for child in root.winfo_children():
-                    if isinstance(child, mod.tk.Toplevel) and child.winfo_exists() and child.title()==title:
+                    if isinstance(child, mod.tk.Toplevel) and child.winfo_exists() and child.title() == title:
+                        failures.append(state(child))
                         child.destroy()
+                failures.append("".join(traceback.format_stack(limit=20)))
             job = root.after(80, perform)
             watchdog = root.after(6000, timeout)
             try:
@@ -148,6 +166,7 @@ def run(app_path, cases, report):
                     try: root.after_cancel(handle)
                     except mod.tk.TclError: pass
             assert observed and not failures, failures
+            print(f"Dialogdauer: {title} {time.monotonic() - start:.3f} s", flush=True)
 
         def button(dialog, caption):
             result = [widget for widget in descendants(dialog)
@@ -611,7 +630,23 @@ def run(app_path, cases, report):
                                 assert widget.winfo_rootx()+widget.winfo_width()<=dialog.winfo_rootx()+dialog.winfo_width(), measured
                         canvas.yview_moveto(1);pump()
                         assert canvas.yview()[1]>.99, {**measured,"bildlauf":canvas.yview()}
-                        dialog.event_generate("<Escape>");pump()
+                        # Synthetische Tk-Tasten brauchen einen aktiven Fokus im Dialog.
+                        # Mapping und Grab allein belegen diese Voraussetzung nicht.
+                        dialog.focus_force()
+                        pump()
+                        focus = root.focus_get()
+                        assert focus is not None and focus.winfo_toplevel() is dialog, (title, str(focus), str(root.grab_current()))
+                        jobs = {job for job, owner in app._daily_jobs.items() if owner is dialog}
+                        scope = getattr(dialog, "_glide_after_scope", None)
+                        scope_jobs = scope.pending() if scope is not None else frozenset()
+                        print(f"Dialogabschluss: {title}, Fokus {focus}, Griff {root.grab_current()}, "
+                              f"{len(jobs)} Tagesjobs, {len(scope_jobs)} Scope-Jobs", flush=True)
+                        dialog.event_generate("<Escape>")
+                        pump()
+                        assert not dialog.winfo_exists(), "Escape schließt den Dialog nicht"
+                        pending = set(root.tk.splitlist(root.tk.call("after", "info")))
+                        assert not (jobs | scope_jobs).intersection(pending) and not jobs.intersection(app._daily_jobs)
+                        assert scope is None or scope.closed
                     for title,opener in (("Tageshinweise",app.show_daily_hints),
                                          ("Tageshinweise einstellen",app.show_daily_hint_settings),
                                          ("Kalender als Belegzeiten",app.show_busy_calendar_dialog),

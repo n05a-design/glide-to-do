@@ -33,7 +33,11 @@ REPO = Path(__file__).resolve().parents[2]
 APP = REPO / "src/glide/app.pyw"
 SUITEN = ("test_glide.py", "test_datenintegritaet.py", "test_drawing.py", "test_drawing_prototype.py", "audit_app.py",
           "test_dialog_theme.py", "test_ui_updates.py", "test_glide_36.py", "test_release36.py", "test_ui_polish36.py",
-          "test_ui_followup36.py", "test_release37.py", "test_template_workflows.py", "test_reminders.py", "test_ui39.py", "test_workspace310.py", "test_features311.py", "test_features312.py", "test_features313.py", "test_features314.py", "test_features315.py", "test_features316.py", "test_features317.py", "test_features318.py", "test_features319.py", "test_features320.py", "test_features321.py", "test_features322.py", "test_features323.py", "test_features324.py", "test_features325.py", "test_features326.py", "test_features328.py", "test_features329.py", "test_drawing330.py", "test_features330.py", "test_mindestgroesse330.py", "test_kontrast330.py", "test_paketierung330.py", "test_hintergrund330.py", "test_rueckmeldung330.py", "test_seiten330.py", "test_aufraeumen330.py", "test_kompression330.py", "test_bilder330.py", "test_festlayout330.py", "test_logo330.py", "test_kartenfuss330.py", "test_speicherlast330.py", "test_notizbereich330.py", "test_befunde330.py", "test_fenster330.py", "test_tempo330.py", "test_etappe1_332.py", "test_klappmechanismen3321.py", "test_drag_performance3322.py", "test_library_performance3323.py", "test_fundament333.py", "test_bereiche3331.py", "test_startseite3332.py", "test_eingabe3333.py", "test_eisenhower3335.py", "test_heute3336.py", "test_suche3337.py", "test_editor3338.py", "test_speichervergleich3339.py", "test_kennzahlen33310.py", "test_fortsetzung33311.py", "test_titel33312.py", "test_planen33313.py", "test_tagpaket33314.py", "test_wissen33315.py", "test_bedienung33316.py", "test_woche33317.py", "test_seiten33318.py", "test_tempo33319.py", "test_komfort33320.py", "test_oberflaeche33321.py", "test_wissen3340.py", "test_pixel3350.py", "test_austausch3350.py", "test_fundament3360.py", "test_logo3370.py", "test_aufgaben3380.py", "test_tag3390.py", "test_wiederholung3391.py", "test_animation3400.py", "test_import3410.py", "test_paket3420.py", "test_zugang400.py", "test_uiux_paket.py", "test_wiederholen.py", "test_schutzrunde.py", "test_bildkonversion.py", "test_erwaehnungen.py", "test_auftraege.py", "test_markdownbaum.py", "test_seitenkarten.py", "test_ansichten.py", "test_arbeitsmodi.py", "test_speicherstatus.py", "test_sicherungszentrale.py", "test_wiederanlauf.py", "test_wiederholungsregeln.py", "test_zukunftsfelder.py", "test_mutationsreste.py", "test_listenleeren.py", "test_vollpruefung325.py", "test_custom_controls.py", "test_startwege.py", "test_modalvertrag.py", "test_abbauvertrag.py", "test_fensterlebensdauer.py", "test_shell_demohost.py", "test_shell_selbsttest.py", "test_ki_ausgabe_darstellung.py", "test_lokalisierung_d93.py")
+          "test_ui_followup36.py", "test_release37.py", "test_template_workflows.py", "test_reminders.py", "test_ui39.py", "test_workspace310.py", "test_features311.py", "test_features312.py", "test_features313.py", "test_features314.py", "test_features315.py", "test_features316.py", "test_features317.py", "test_features318.py", "test_features319.py", "test_features320.py", "test_features321.py", "test_features322.py", "test_features323.py", "test_features324.py", "test_features325.py", "test_features326.py", "test_features328.py", "test_features329.py", "test_drawing330.py", "test_features330.py", "test_mindestgroesse330.py", "test_kontrast330.py", "test_paketierung330.py", "test_hintergrund330.py", "test_rueckmeldung330.py", "test_seiten330.py", "test_aufraeumen330.py", "test_kompression330.py", "test_bilder330.py", "test_festlayout330.py", "test_logo330.py", "test_kartenfuss330.py", "test_speicherlast330.py", "test_notizbereich330.py", "test_befunde330.py", "test_fenster330.py", "test_tempo330.py", "test_etappe1_332.py", "test_klappmechanismen3321.py", "test_drag_performance3322.py", "test_library_performance3323.py", "test_fundament333.py", "test_bereiche3331.py", "test_startseite3332.py", "test_eingabe3333.py", "test_eisenhower3335.py", "test_heute3336.py", "test_suche3337.py", "test_editor3338.py", "test_speichervergleich3339.py", "test_kennzahlen33310.py", "test_fortsetzung33311.py", "test_titel33312.py", "test_planen33313.py", "test_tagpaket33314.py", "test_wissen33315.py", "test_bedienung33316.py", "test_woche33317.py", "test_seiten33318.py", "test_tempo33319.py", "test_komfort33320.py", "test_oberflaeche33321.py", "test_wissen3340.py", "test_pixel3350.py", "test_austausch3350.py", "test_fundament3360.py", "test_logo3370.py", "test_aufgaben3380.py", "test_tag3390.py", "test_wiederholung3391.py", "test_animation3400.py", "test_import3410.py", "test_paket3420.py", "test_zugang400.py", "test_uiux_paket.py", "test_wiederholen.py", "test_schutzrunde.py", "test_bildkonversion.py", "test_erwaehnungen.py", "test_auftraege.py", "test_markdownbaum.py", "test_seitenkarten.py", "test_ansichten.py", "test_arbeitsmodi.py", "test_speicherstatus.py", "test_sicherungszentrale.py", "test_wiederanlauf.py", "test_wiederholungsregeln.py", "test_zukunftsfelder.py", "test_mutationsreste.py", "test_listenleeren.py", "test_vollpruefung325.py", "test_custom_controls.py", "test_startwege.py", "test_modalvertrag.py", "test_abbauvertrag.py", "test_fensterlebensdauer.py", "test_shell_demohost.py", "test_shell_selbsttest.py", "test_ki_ausgabe_darstellung.py", "test_lokalisierung_d93.py",
+          "test_inline_teil04.py", "test_sidebar_teil04.py",
+          "test_input_drafts_restart.py", "test_format27_migration.py", "test_sperre_mehrprozess.py", "test_wiederherstellung_vollstaendig.py", "test_bereich_leeren.py", "test_teil05b_bedienung.py", "test_altfassung_format27.py", "test_fehlerpruefstand.py",
+          "test_ki_arbeitsablauf.py", "test_framework_checkpoint.py",
+          "test_ecosystem_bausteine.py", "test_ecosystem_glide.py")
 # standpruefung.py ist seit 3.21.3 dabei: Sieben Dokumente standen zwei
 # Versionssprünge lang auf 3.21.0, weil nichts die Standzeilen gegen VERSION
 # geprüft hat. Index- und Linkprüfung finden das nicht – ein Dokument kann
@@ -163,6 +167,10 @@ def fixtures_pruefen():
                            24 if versioned_name and is_v3 and version_tuple <= (3, 40, 0) else
                            # Festgeschriebene Lieferfixtures bleiben vor FP-02/1.
                            25 if is_v3 and version_tuple <= (3, 43, 1) else
+                           # Festgeschriebene Releaseplanungen der 3.x-Linie nach 3.43.1 und
+                           # der ausgelieferten 1.0.x bleiben in Format 26 (Format 27 seit
+                           # Master-Serie Teil 05, Entwicklungskandidat 1.1.0).
+                           26 if versioned_name and (is_v3 or version_tuple <= (1, 0, 3)) else
                            values["DATA_SCHEMA_VERSION"])
         if payload.get("version") != expected_schema:
             raise ValueError(f"{path.name}: Datenformat passt nicht zur Erzeugerversion")
@@ -650,8 +658,21 @@ def main():
                            "--ziel", str(release_generated), "--stichtag", stichtag]
                 if run.prozess("Release-erzeugen", command, gui=True):
                     def release_vergleichen():
+                        current_schema = konstanten(ast.parse(quelltext(APP)))["DATA_SCHEMA_VERSION"]
+                        erzeugt_payload = backup_lesen(release_generated)
+                        if (release_payload.get("version") < current_schema
+                                and tuple(map(int, version.split("."))) <= (1, 0, 3)):
+                            # Festgeschriebene 1.0.3-Releaseplanung bleibt bewusst in Format 26
+                            # (wie fixtures_pruefen und test_glide), während releasedaten.py
+                            # bereits das neue Format erzeugt.
+                            if erzeugt_payload.get("version") != current_schema:
+                                raise ValueError(f"Release-Erzeuger lieferte Format {erzeugt_payload.get('version')}, erwartet {current_schema}")
+                            if len(erzeugt_payload.get("lists", [])) != len(release_payload.get("lists", [])):
+                                raise ValueError("Release-Erzeuger hat abweichende Listenanzahl")
+                            return (f"Erzeuger liefert Format {current_schema} zum Planungsstichtag {stichtag}; "
+                                    f"festgeschriebenes {version}-Fixture bleibt bewusst in Format {release_payload.get('version')}")
                         fixture = inhalt_normalisieren(release_payload, False)
-                        erzeugt = inhalt_normalisieren(backup_lesen(release_generated), False)
+                        erzeugt = inhalt_normalisieren(erzeugt_payload, False)
                         if fixture != erzeugt:
                             raise ValueError("Release-Fixture unterscheidet sich bei gleichem "
                                              "Planungsstichtag vom Erzeuger – "

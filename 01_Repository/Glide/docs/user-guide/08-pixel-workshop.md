@@ -1,6 +1,6 @@
 # Pixel workshop – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 26
+Status as of 29.11.2026 · Glide 1.0.3 · Task format 27
 
 **Deutsch:** [Funktionen §9 Pixel-Werkstatt](../20_FUNKTIONEN.md#9-pixel-werkstatt), [Bildfolgen](../20_FUNKTIONEN.md#bildfolgen-seit-3400), [Anzeigeprofile](../20_FUNKTIONEN.md#nachabnahme-3630-zeilenaktionen-aufschub-und-zeichenprofile) · [Guide contents](README.md) · Previous: [Pinboards](07-pinboards.md) · Next: [Import and export](09-import-and-export.md)
 
@@ -49,6 +49,10 @@ Each action is an undo step, up to 50 steps. Up to 10 **named snapshots** are st
 - **Glide SVG** and **JSON** for a lossless round trip.
 - **Image sequence:** a PNG sprite sheet, or single PNG frames, with a JSON timeline. Glide does not export GIF.
 
-## Pixel icons
+## Pixel icons and symbol library (candidate 1.2.0)
 
 A 16 × 16 drawing can serve as the **pixel icon** of a list, page or folder. It appears in the sidebar, in overviews and in search. Unpainted cells are transparent.
+
+- **Symbol library (`symbol_library.json`):** Collects icons from drawings, pages and custom imports with categories, search, favourites, recent history (up to 24 entries) and usage lookup.
+- **PNG and SVG import with safety checks:** Custom PNG and SVG files can be imported into the symbol library. Unsafe SVGs (scripts, event handlers, external references, DTD/entity payloads) are rejected before import, and identical pixel icons are detected as duplicates. Only the resulting 16 × 16 pixel document and source checksum are saved (up to 2,000 symbols; original PNG/SVG files are not copied into `attachments/`).
+- **Decoupled from pages & backed up:** Assigning a symbol copies the pixel document onto the target list or folder; deleting a symbol from the library leaves existing pages unchanged. Full `.glideapp` backups include `symbol_library`.

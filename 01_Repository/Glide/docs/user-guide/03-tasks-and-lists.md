@@ -1,6 +1,6 @@
 # Tasks and lists – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 26
+Status as of 29.11.2026 · Glide 1.0.3 · Task format 27
 
 **Deutsch:** [Funktionen §3 Erfassen](../20_FUNKTIONEN.md#3-erfassen), [§5 Liste, Tabelle, Gruppierung](../20_FUNKTIONEN.md#5-liste-tabelle-gruppierung), [Erweiterte Wiederholungsrhythmen](../20_FUNKTIONEN.md#erweiterte-wiederholungsrhythmen-fp-02-3440) · [Guide contents](README.md) · Previous: [Installation](02-installation.md) · Next: [Day planning](04-day-planning.md)
 
@@ -64,8 +64,14 @@ The inspector offers weekly intervals on several days, monthly and yearly interv
 - In a saved filter, **Why is this here? …** in an item's context menu shows every condition with ✓ or ✗. **View › Interface › Explain filter …** counts the hidden tasks by the first condition they miss.
 - **View › Interface › Save as view …** turns the current list, table or board into a saved view with its search, filter, grouping, sorting and columns.
 
+## Inline capture, row handle and persistent drafts (candidate 1.2.0)
+
+- **Inline capture & six-dot row handle (`⠿`):** Tasks can be entered directly in the content area. The compact 20 px row handle sits in the left grip column. If saving the main file fails during creation, Glide leaves the file and task list unchanged, keeps your entered text in the input field, and a retry saves exactly one task with one undo step.
+- **Persistent input drafts:** Unfinished input text is saved locally every 800 ms per data file and list (`input_drafts.json`) and restored after a restart or crash; once a task is created, its draft is cleared immediately. Drafts are local convenience files and are not included in portable `.glideapp` backups.
+
 ## Cleaning up
 
 - **Edit › Delete completed tasks** moves completed items to the trash after you confirm. Parents with open children stay.
 - **Clear list** empties a list after you confirm. It is one undo step.
+- **Clear section** (sidebar section context menu) moves all eligible entries of a section to the trash after confirmation. Before changing anything, Glide automatically writes and verifies a full backup (`backups/vor_bereich_leeren_*.glideapp`); if the backup fails or the trash limit would be exceeded, Glide aborts without changing data.
 - Delete (on macOS also Backspace) moves the selected item to the trash. This works only while no text field has focus.

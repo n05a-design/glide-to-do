@@ -110,8 +110,18 @@ with tempfile.TemporaryDirectory(prefix="glide-mindestgroesse-") as ordner:
             if ww <= 2 or hh <= 2:
                 continue
             knopf = isinstance(w, mod.RoundedButton)
-            if knopf and not w.wrap_text and ww < w.text_width() + 12:
-                gefunden.append(f"GEQUETSCHT „{w.text}“ {ww}px < Text {w.text_width()}px")
+            # Textknöpfe brauchen Text plus Innenabstand; Symbolknöpfe haben feste Außenmaße
+            # (Designvertrag B15, Griffachse D108) – dort muss die Glyphe vollständig hineinpassen.
+            if knopf and not w.wrap_text:
+                mindestbreite = w.text_width() + (2 if w.icon else 12)
+                if ww < mindestbreite:
+                    gefunden.append(f"GEQUETSCHT „{w.text}“ {ww}px < {mindestbreite}px")
+                if w.icon and ww < 30:
+                    for element in w.find_all():
+                        if w.type(element) == "text":
+                            links, _, rechts, _ = w.bbox(element)
+                            if links < 0 or rechts > ww:
+                                gefunden.append(f"SYMBOL ABGESCHNITTEN „{w.text}“ {links}..{rechts} bei {ww}px")
             flaeche = scrollflaeche(w)
             if flaeche is not None:
                 fx = flaeche.winfo_rootx() - rx

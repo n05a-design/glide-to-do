@@ -2,21 +2,27 @@
 
 **Layer B Component & Composition System for Python/Tkinter**
 
-Status as of 26.11.2026 · Glide 1.0.3 · Bento 0.2.0 · Glide-System V1.88 · Layer B (D100)
+Status as of 29.11.2026 · Glide 1.0.3 · Bento 0.4.1 · Glide Shell ≥ 0.11.0 · Glide-System V1.101 · Layer B (D100)
+
+**Since 0.4.0 (Ecosystem E03/E04):** `glide_bento.data` (Tk-free data contracts: points, series, nodes, edges, spans; missing values stay missing and are never drawn as zero), `glide_bento.charts` (base `BentoChart` + 17 building blocks: bar, line with zoom/pan, scatter, pie/donut, sparkline, heatmap, calendar heatmap, linear/segmented/radial progress, timeline, graph/tree, radar, table, badge, status, metric trend – all with theme roles, coalesced redraw, hover, selection callback and keyboard), `glide_bento.marketing` (product cards and portfolio from the shell's software catalogue) and `glide_bento.gallery` (55 documented compositions). Import them explicitly like `glide_bento.showcase`. Requires shell ≥ 0.11.0. `BentoCard` skips unchanged sizes and draws its surface once per idle cycle.
+
+**Version check & adoption (since 0.3.0, updated 0.4.0):** on import Bento checks `SHELL_MIN_VERSION` (`0.11.0`; `0.7.0` in 0.3.0) against the installed shell and stops with `ShellVersionError` when it is too old or incompatible. Take it over together with the shell: `shell_uebernehmen.py --mit-bento` (writes `BENTO_MANIFEST.json`). `glide_bento.showcase.bento_entries()` returns all 62 Bento gallery entries (7 core + 55 compositions) for a `glide_shell.showcase.ShowcaseRegistry`; Glide shows them under Help › "Component gallery …".
 
 ---
 
-## 1. Overview
+## 1. Overview (15 modules)
 
 The **Glide Bento Box System** (`glide_bento`) is a modular, portable, Tkinter-native UI composition system inspired by modern Bento Grid patterns (Apple HIG, modern dashboard designs).
 
 It provides:
-- **`BentoTokens`**: Semantic design tokens (spacing, corner radiuses, typography scales, responsive breakpoints).
-- **`BentoContext`**: Dependency injection container for theme palettes, icon providers, font providers, glass styling, and tooltips.
-- **`BentoLayoutPlanner`**: Pure, Tk-free deterministic layout engine calculating columns, column widths, and greedy weight distribution.
-- **`BentoCard`**: Composable rounded card container with auto-height synchronization, focus ring, hover styling, and semantic sub-areas (`BentoHeader`, `body`, `footer`).
-- **`BentoGrid`**: Responsive Tkinter container automatically reflowing child cards across 1, 2, or 3 columns based on measured width.
-- **`BentoMetric`, `BentoActions`, `BentoEmptyState`, `BentoDivider`**: Reusable card content widgets.
+- **`tokens.py` (`BentoTokens`)**: Semantic design tokens (spacing, corner radiuses, typography scales, responsive breakpoints).
+- **`context.py` (`BentoContext`)**: Dependency injection container for theme palettes, icon providers, font providers, glass styling, and tooltips.
+- **`specs.py` (`BentoCardSpec`, `BentoGridSpec`, `BentoLane`, `BentoBand`, `BentoLayoutPlan`)**: Immutable layout and card specifications.
+- **`layout.py` (`BentoLayoutPlanner`, `effective_span`)**: Pure, Tk-free deterministic layout engine (with multi-span) calculating columns, column widths, and greedy weight distribution.
+- **`card.py` (`BentoCard`, `BentoHeader`)**: Composable rounded card container with auto-height synchronization, focus ring, hover styling, and semantic sub-areas.
+- **`grid.py` (`BentoGrid`)**: Responsive Tkinter container automatically reflowing child cards across 1, 2, or 3 columns based on measured width.
+- **`components.py` (`BentoMetric`, `BentoActions`, `BentoEmptyState`, `BentoDivider`)**: Reusable card content widgets.
+- **`data.py`, `charts.py`, `marketing.py`, `gallery.py`, `showcase.py`, `demo.py`, `selftest.py`**: Visualisation data contracts, 17 chart/metric widgets, ecosystem product cards, 55 compositions, gallery registry, reference host and 16/16 self-test.
 
 ---
 

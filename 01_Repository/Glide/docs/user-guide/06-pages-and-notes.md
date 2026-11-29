@@ -1,6 +1,6 @@
 # Pages and notes – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 26
+Status as of 29.11.2026 · Glide 1.0.3 · Task format 27
 
 **Deutsch:** [Funktionen §8 Seiten, Notizen, Notizbuch, Galerie](../20_FUNKTIONEN.md#8-seiten-notizen-notizbuch-galerie), [Arbeitsmodi und Seitenbedienung](../20_FUNKTIONEN.md#arbeitsmodi-und-seitenbedienung-d55-seit-3450-geliefert), [Aufgaben im Wissen](../20_FUNKTIONEN.md#aufgaben-im-wissen-33315-g29g31g32), [Seiten im Alltag](../20_FUNKTIONEN.md#seiten-im-alltag-33318-g28g09u08) · [Guide contents](README.md) · Previous: [Calendar](05-calendar.md) · Next: [Pinboards](07-pinboards.md)
 
@@ -10,6 +10,8 @@ Status as of 24.11.2026 · Glide 1.0.3 · Task format 26
 
 A **page** is a long document with a reading column of up to 760 px. It scrolls without end and has no sub-pages. Its title is the title in the header. Double-click the header title to rename the page.
 
+- **Chapters** (development state 1.1.0): headings 1–3 of a page are its chapters. They appear nested under the page in the sidebar; click one to jump there. Right-click a chapter (or use **Current chapter** in the page menu) to **Rename …**, **Move up/down with content**, change the level, or **Dissolve chapter (content stays)**. **New chapter** inserts a heading 2 below the current line. Each action can be undone. Chapters are not sub-pages.
+- **Duplicate block** in the block menu copies the whole block below itself, without touching the clipboard.
 - **Markdown shortcuts** work while you type. **/** at the start of a line opens the block picker. Enter continues lists and tasks.
 An open page shows when it was last edited in the header. Hover over the time or choose **More › Show last edit time …** to see the exact local date, time and UTC offset. The menu also works when the header is too narrow.
 
@@ -56,3 +58,19 @@ A **gallery** is an image collection. Each image is an attachment with a title a
 - **`.glidepage`** exports and imports pages and books with their attachments.
 - **Reference templates** (development state 1.1.0) in English and German: **Freelance client project** (folder from briefing via milestones, feedback and acceptance to handover and invoice; asks for `{{Client}}`), **Creative design project** (mood board, design rounds with three variants, revisions, approval and asset handover) and **Personal weekly plan** (intentions, focus goals, appointments, buffers, tasks and weekly review). Dates shift so that the template starts today; applying it twice creates two independent copies; undo removes an application as a whole.
 - **From template …** shows a filled-in preview before anything is created. Placeholders such as `{{Datum}}` fill in automatically. Other names are asked for. The built-in page templates are German: report, meeting and project page.
+
+### Sidebar sections
+
+Right-click a section heading to manage its entries. Use the section menu to expand or collapse entries or choose whether a content item opens in the main or side view. In Settings, use Sidebar sections to show, hide or reorder Pages, Lists, Notes and Drawings. Moving eligible items to another section keeps their content type and references.
+
+## Page chapters, stable anchors and spell checking (candidate 1.2.0)
+
+- **Chapters in the sidebar:** Headings inside a page receive stable internal anchors (`anchor:<hex>`, task format 27) and appear as a collapsible outline directly under the page in the sidebar. You can jump to chapters, rename, move, change heading levels, dissolve or create chapters; blocks can be duplicated with formatting and a fresh task ID. Ctrl+C/X/V with active text selection operates inside the editor without triggering list actions.
+- **Chapter references:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`). If a target anchor no longer exists, the page still opens with a visible notice. Full `.glideapp` backups preserve anchors; Markdown export does not.
+- **Spell checking status:** Glide Shell provides a portable spell-checking contract (`glide_shell.spellcheck`), but **no live spell-checking engine is currently active inside Glide's page or note editor**.
+
+## AI workspace, prompts and document library (candidate 1.2.0)
+
+- **Offline-first companion data:** Prompts are standard Glide pages extended by `ai_workspace.json` (format `glide-ai-workspace` 1). Glide never transmits prompts, project profiles or documents over the network automatically; opening a provider link happens only on explicit click, and copying uses only the local clipboard.
+- **Prompts, profiles and context packages:** Supports 11 structured field groups plus custom fields, lossless switching between structured and free-text modes, frozen handoff versions, folder-bound project profiles (local project path stays private and is never exported), agent profiles (explicitly no API keys or credentials) and verifiable context packages (`glide-context-package` 1 with `PROMPT.md`, `prompt.json`, selected files and SHA-256 `manifest.json`). Imported reports are strictly treated as untrusted data, never as instructions.
+- **Document library:** Multi-file import with duplicate detection, per-document versioning stored under `attachments/` with SHA-256, full-text search (DOCX read without DTD/entity expansion; PDF and scanned images are currently not searchable), and full or selective backup/restore. Unreadable or newer `ai_workspace.json` files stay untouched on disk and open read-only with a notice.
