@@ -1,6 +1,6 @@
 # Getting started – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 27
+Status as of 29.11.2026 · Glide 1.0.3 · Task format 27
 
 **Deutsch:** [Funktionen §1 Grundbegriffe](../20_FUNKTIONEN.md#1-grundbegriffe), [§2 Seitenleiste und Navigation](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§7 Startseite](../20_FUNKTIONEN.md#7-startseite) · [Guide contents](README.md) · Next: [Installation](02-installation.md)
 
@@ -63,6 +63,14 @@ The sidebar shows system rows: **Home**, **Today**, **Labels**, **Templates** an
 ## Search and the command palette
 
 Ctrl/Cmd+O or the magnifier in the header opens search. It finds pages, items and actions. From two characters on, it also searches page and note text and descriptions. Case and the German umlaut spellings (ä/ae, ö/oe, ü/ue, ß/ss) are treated as equal. Type `>` to show only actions. Search is a palette of all app actions too.
+
+## Project overview, gallery and ecosystem info (candidate 1.2.0)
+
+- **View › Project overview …** opens a read-only Bento dashboard built from your real tasks: overall progress, status distribution, importance, 56-day activity heatmap, upcoming deadlines and a sortable table. Supports light/dark themes and keyboard navigation; press Escape to close.
+- **Help › Component gallery …** shows 78 live UI examples (16 Shell + 62 Bento, including 55 compositions) with search and category filters. It is read-only and never changes your data.
+- **Help › More programs …** lists other free ecosystem applications offline from the bundled catalog. External links open only after you click them.
+- **Help › About Glide** (or clicking the header logo) displays product details, the MPL-2.0 licence and the active Glide Shell, Glide Bento, Python, Tk and OS versions.
+- **Sidebar navigation locations:** Lists, pages, notes and drawings can be placed under a chosen navigation parent (`nav_parent_id`) in the sidebar without changing their content type; if a target folder is missing, they fall back visibly to their home folder.
 
 ## Where to go next
 

@@ -6,7 +6,7 @@ language: en
 document_version: 1.0
 source_commit: "4ce3697a11321686119313ae5a8e8c891413c85f"
 verified_at: "2026-11-22"
-status: verified-with-known-gaps
+status: historical-snapshot-superseded
 maintainer: project
 related_documents: [GLIDE-TESTING, GLIDE-ROADMAP, GLIDE-ARCHITECTURE]
 ---
@@ -14,6 +14,9 @@ related_documents: [GLIDE-TESTING, GLIDE-ROADMAP, GLIDE-ARCHITECTURE]
 # Known issues and technical debt
 
 Stand 24.11.2026 · Glide 1.0.3 · Aufgabenformat 27 · Quellstand 4ce3697a
+
+> [!WARNING]
+> **Historical snapshot (superseded, 19.–22.11.2026):** This Gemini knowledge-base file is a frozen historical snapshot (pre-Bento 0.2–0.4, pre-Master-Serie 01–06, pre-Ecosystem E01–E06; original `verified_at` preserved). Do **not** use it as current development truth. Authoritative current sources: [`AGENTS.md`](../../../../../AGENTS.md), [`Glide_Uebergabe.md`](../../../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md), [`src/glide/README.md`](../../../src/glide/README.md), [`02_ARCHITECTURE.md`](../../02_ARCHITECTURE.md), and [`20_FUNKTIONEN.md`](../../20_FUNKTIONEN.md).
 
 This is a current-state summary for the checked snapshot. Exact historical outcomes and subsequent updates belong in the plan and QA report.
 

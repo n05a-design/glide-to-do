@@ -1,10 +1,10 @@
 # Glide user guide (English)
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 27
+Status as of 29.11.2026 · Glide 1.0.3 (development candidate 1.2.0) · Task format 27
 
 <p align="right"><a href="../20_FUNKTIONEN.md">Deutsch</a></p>
 
-This guide explains how to use Glide 1.0.2 in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide describes only features that exist in the 1.0.2 source baseline. It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
+This guide explains how to use Glide in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide covers the published 1.0.2 release baseline and the implemented features of the 1.0.3 / candidate 1.2.0 development state (13 Markdown files in total: this overview page plus 12 topic pages). It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
 
 ## Contents
 

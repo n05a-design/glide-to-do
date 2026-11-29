@@ -1,6 +1,6 @@
 # Glide Shell – Guide for AI agents in new projects
 
-Status as of 28.11.2026 · Glide 1.0.3 · Glide-System V1.98 · Glide Shell 0.11.0 · [Deutsche Fassung](KI_ANLEITUNG_NEUE_PROJEKTE.md)
+Status as of 29.11.2026 · Glide 1.0.3 · Glide-System V1.100 · Glide Shell 0.11.0 (compatible since 0.6.2) · Glide Bento 0.4.0 · [Deutsche Fassung](KI_ANLEITUNG_NEUE_PROJEKTE.md)
 
 This guide is for AI agents (Claude Code, Codex, Cursor, Gemini and others) that build a **new** Tk desktop application on the Glide Shell. It explains how Glide, the Glide-System and the Glide Shell fit together, how to start a project, the architecture rules, the design rules, the working processes and the checks. It lives in the `glide_shell` package and is copied with every adoption. A ready prompt for the first session, with an overview of what lives where, is in [`STARTPROMPT_KI.md`](STARTPROMPT_KI.md). The German version is authoritative; this is its controlled English translation.
 
@@ -15,7 +15,7 @@ Glide (the app)                 Glide-System (the inventory)          Glide Shel
 src/glide/app.pyw               src/glide/README.md                   src/glide/glide_shell/
 ListApp = controller            register: modules M…, features F…,    neutral Tk building blocks,
 domain modules (Tk-free)        packages, tests T…, version history   no Glide values
-data, views, texts              GLIDE_SYSTEM_VERSION (V1.91)          SHELL_VERSION (0.8.0)
+data, views, texts              GLIDE_SYSTEM_VERSION (V1.100)         SHELL_VERSION (0.11.0)
         │                                 │                                  ▲
         └──── uses ───────────────────────┼──────────── host → shell → Tk ───┘
                                           └─ documents both, versioned independently
@@ -48,8 +48,23 @@ Dependency direction without exception: **host → shell → Tk/standard library
 | `text_fit` | Fit text to a character or pixel width | `clip`, `fit`, `settled_wrap_width`, `aligned_markers` | measure function |
 | `action_picker` | Searchable action picker from a menu | `entries`, `search`, `grouped`, `first_enabled` | menu rows, placeholders |
 | `runtime_paths` | Data and cache folders without side effects | `platform_data_dir`, `platform_cache_dir`, `resolve_base` | product name, variable and file names |
-| `selftest` | Check the copy on the target machine | `python -m glide_shell.selftest` | – |
+| `selftest` | Check the copy on the target machine (16/16) | `python -m glide_shell.selftest` | – |
 | `demo` | Runnable example built only from the shell | `python -m glide_shell.demo` | – |
+| `compat` | Version and compatibility checks (0.7.0) | `require_shell`, `compatible`, `ShellVersionError` | minimum version + package name |
+| `conformance` | Layer and host-API check (0.7.0) | `check_project`, `python -m glide_shell.conformance` | source folder |
+| `showcase` | Gallery registry for components (0.7.0) | `ShowcaseRegistry`, `ShowcaseEntry`, `shell_entries` | host showcase entries |
+| `spellcheck` | Portable spell-checking contract (0.8.0; no bundled engine) | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `probe_backends` | host word lists/backends |
+| `color_roles` | Colour roles, contrast checks and theme provider (0.10.0) | `ThemeProvider`, `with_accent`, `neutral_theme`, `validate` | brand accent colour |
+| `settings_registry` | Declarative settings registry (0.10.0) | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` | existing storage adapter |
+| `controls` | General UI controls (0.10.0) | `ShellButton`, `SearchField`, `Tooltip`, `ToolGroup`, `Toolbar` | theme roles and callbacks |
+| `workspaces` | Workspaces, navigation and view host (0.10.0) | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` | domain view factories |
+| `software_catalog` | Offline software catalog & system info (0.11.0) | `load_ecosystem`, `Catalog`, `Product`, `system_info`, `open_link` | `ECOSYSTEM_CATALOG.json` / product manifest |
+| `symbols` | Symbol contract, providers & safe PNG/SVG inspection (0.11.0) | `Symbol`, `SymbolRegistry`, `SymbolState`, `inspect_svg`, `inspect_png` | symbol providers with licence metadata |
+| `symbol_picker` | Symbol picker dialog with favourites/search (0.11.0) | `SymbolPicker` | `SymbolRegistry`, `SymbolState`, selection callback |
+| `resources` | Bounded LRU caches with cost budgets (0.11.0) | `BoundedCache`, `cache_key` | `max_items`, `max_cost` |
+| `background` | Bounded background jobs with Tk-thread delivery (0.11.0) | `TaskQueue`, `Job` | Tk widget (`AfterScope`), worker limit |
+
+**Ecosystem integration for follow-up projects (E03):** A host provides its product manifest following `ECOSYSTEM_CATALOG.json` (name, id, DE/EN description, validated `https://` links, brand colour, status; no network fetches) and domain symbol providers via `SymbolRegistry` (with licence and provenance). "More programs" uses `glide_bento.marketing.PortfolioView` excluding the host's own product id; "About" uses `software_catalog.system_info`.
 
 The binding list of every public function with its parameter names is `SHELL_MODULE` in [`tests/unit/test_shell_importregel.py`](https://github.com/n05a-design/glide-to-do/blob/main/01_Repository/Glide/tests/unit/test_shell_importregel.py) (T319).
 

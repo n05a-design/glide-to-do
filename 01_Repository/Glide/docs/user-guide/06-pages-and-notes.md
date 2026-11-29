@@ -1,6 +1,6 @@
 # Pages and notes – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.0.3 · Task format 27
+Status as of 29.11.2026 · Glide 1.0.3 · Task format 27
 
 **Deutsch:** [Funktionen §8 Seiten, Notizen, Notizbuch, Galerie](../20_FUNKTIONEN.md#8-seiten-notizen-notizbuch-galerie), [Arbeitsmodi und Seitenbedienung](../20_FUNKTIONEN.md#arbeitsmodi-und-seitenbedienung-d55-seit-3450-geliefert), [Aufgaben im Wissen](../20_FUNKTIONEN.md#aufgaben-im-wissen-33315-g29g31g32), [Seiten im Alltag](../20_FUNKTIONEN.md#seiten-im-alltag-33318-g28g09u08) · [Guide contents](README.md) · Previous: [Calendar](05-calendar.md) · Next: [Pinboards](07-pinboards.md)
 
@@ -62,3 +62,15 @@ A **gallery** is an image collection. Each image is an attachment with a title a
 ### Sidebar sections
 
 Right-click a section heading to manage its entries. Use the section menu to expand or collapse entries or choose whether a content item opens in the main or side view. In Settings, use Sidebar sections to show, hide or reorder Pages, Lists, Notes and Drawings. Moving eligible items to another section keeps their content type and references.
+
+## Page chapters, stable anchors and spell checking (candidate 1.2.0)
+
+- **Chapters in the sidebar:** Headings inside a page receive stable internal anchors (`anchor:<hex>`, task format 27) and appear as a collapsible outline directly under the page in the sidebar. You can jump to chapters, rename, move, change heading levels, dissolve or create chapters; blocks can be duplicated with formatting and a fresh task ID. Ctrl+C/X/V with active text selection operates inside the editor without triggering list actions.
+- **Chapter references:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`). If a target anchor no longer exists, the page still opens with a visible notice. Full `.glideapp` backups preserve anchors; Markdown export does not.
+- **Spell checking status:** Glide Shell provides a portable spell-checking contract (`glide_shell.spellcheck`), but **no live spell-checking engine is currently active inside Glide's page or note editor**.
+
+## AI workspace, prompts and document library (candidate 1.2.0)
+
+- **Offline-first companion data:** Prompts are standard Glide pages extended by `ai_workspace.json` (format `glide-ai-workspace` 1). Glide never transmits prompts, project profiles or documents over the network automatically; opening a provider link happens only on explicit click, and copying uses only the local clipboard.
+- **Prompts, profiles and context packages:** Supports 11 structured field groups plus custom fields, lossless switching between structured and free-text modes, frozen handoff versions, folder-bound project profiles (local project path stays private and is never exported), agent profiles (explicitly no API keys or credentials) and verifiable context packages (`glide-context-package` 1 with `PROMPT.md`, `prompt.json`, selected files and SHA-256 `manifest.json`). Imported reports are strictly treated as untrusted data, never as instructions.
+- **Document library:** Multi-file import with duplicate detection, per-document versioning stored under `attachments/` with SHA-256, full-text search (DOCX read without DTD/entity expansion; PDF and scanned images are currently not searchable), and full or selective backup/restore. Unreadable or newer `ai_workspace.json` files stay untouched on disk and open read-only with a notice.

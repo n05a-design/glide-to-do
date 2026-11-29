@@ -126,6 +126,87 @@ class SystemUndModulpflegeTests(unittest.TestCase):
         self.assertIn("Glide-System", arch)
         self.assertIn("Glide-System", packaging)
 
+    def test_aktive_dokumente_nennen_aktuelle_framework_und_systemversionen(self):
+        sys_ver = (ROOT / "GLIDE_SYSTEM_VERSION").read_text(encoding="utf-8").strip()
+        shell_init = (ROOT / "src" / "glide" / "glide_shell" / "__init__.py").read_text(encoding="utf-8")
+        bento_init = (ROOT / "src" / "glide" / "glide_bento" / "__init__.py").read_text(encoding="utf-8")
+        shell_ver = re.search(r'SHELL_VERSION\s*=\s*"([^"]+)"', shell_init).group(1)
+        bento_ver = re.search(r'BENTO_VERSION\s*=\s*"([^"]+)"', bento_init).group(1)
+        shell_min = re.search(r'SHELL_MIN_VERSION\s*=\s*"([^"]+)"', bento_init).group(1)
+        arbeitsrichtung = (ROOT / "docs" / "ARBEITSRICHTUNG.md").read_text(encoding="utf-8")
+        max_d = max(int(m) for m in re.findall(r"\bD(\d{2,3})\b", arbeitsrichtung))
+        projekt = ROOT.parents[1]
+
+        erwartungen = [
+            (projekt / "AGENTS.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
+            (projekt / "CLAUDE.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
+            (projekt / "00_Arbeitsvorbereitung" / "Glide_Uebergabe.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
+            (ROOT / "AGENTS.md", [f"D01–D{max_d}"]),
+            (ROOT / "README.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}"]),
+            (ROOT / "docs" / "00_INDEX.md", [f"V{sys_ver}", f"D01–D{max_d}"]),
+            (ROOT / "docs" / "02_ARCHITECTURE.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}"]),
+            (ROOT / "docs" / "GLIDE_SHELL_KI_HANDBUCH.md", [f"V{sys_ver}", f"Shell {shell_ver}"]),
+            (ROOT / "docs" / "GLIDE_BENTO_SYSTEM_KONZEPT.md", [f"V{sys_ver}", f"Bento {bento_ver}", shell_min]),
+            (ROOT / "src" / "glide" / "glide_shell" / "KI_ANLEITUNG_NEUE_PROJEKTE.md", [f"V{sys_ver}", f"Shell {shell_ver}"]),
+            (ROOT / "src" / "glide" / "glide_shell" / "AI_GUIDE_NEW_PROJECTS.md", [f"V{sys_ver}", f"Shell {shell_ver}"]),
+            (ROOT / "src" / "glide" / "glide_bento" / "README.de.md", [f"V{sys_ver}", f"Bento {bento_ver}", f"`{shell_min}`"]),
+            (ROOT / "src" / "glide" / "glide_bento" / "README.md", [f"V{sys_ver}", f"Bento {bento_ver}", f"`{shell_min}`"]),
+            (ROOT / "src" / "glide" / "glide_bento" / "BENTO_DESIGN_CONTRACT.md", [f"V{sys_ver}", bento_ver, shell_min]),
+        ]
+        for pfad, tokens in erwartungen:
+            befunde = check_active_versions(pfad.read_text(encoding="utf-8"), tokens)
+            self.assertEqual(befunde, [], f"{pfad.name}: fehlende aktuelle Versionsangaben {befunde}")
+
+    def test_framework_handbuecher_nennen_alle_module(self):
+        shell_stems = sorted(p.stem for p in (ROOT / "src" / "glide" / "glide_shell").glob("*.py") if p.name != "__init__.py")
+        bento_stems = sorted(p.stem for p in (ROOT / "src" / "glide" / "glide_bento").glob("*.py") if p.name != "__init__.py")
+        for doc in (
+            ROOT / "docs" / "GLIDE_SHELL_KI_HANDBUCH.md",
+            ROOT / "src" / "glide" / "glide_shell" / "README.de.md",
+            ROOT / "src" / "glide" / "glide_shell" / "README.md",
+            ROOT / "src" / "glide" / "glide_shell" / "KI_ANLEITUNG_NEUE_PROJEKTE.md",
+            ROOT / "src" / "glide" / "glide_shell" / "AI_GUIDE_NEW_PROJECTS.md",
+        ):
+            fehlend = missing_module_mentions(doc.read_text(encoding="utf-8"), shell_stems)
+            self.assertEqual(fehlend, [], f"{doc.name}: fehlende Shell-Module {fehlend}")
+        for doc in (
+            ROOT / "docs" / "GLIDE_BENTO_SYSTEM_KONZEPT.md",
+            ROOT / "src" / "glide" / "glide_bento" / "README.de.md",
+            ROOT / "src" / "glide" / "glide_bento" / "README.md",
+        ):
+            fehlend = missing_module_mentions(doc.read_text(encoding="utf-8"), bento_stems)
+            self.assertEqual(fehlend, [], f"{doc.name}: fehlende Bento-Module {fehlend}")
+
+    def test_gemini_wissensbasis_als_historisch_gekennzeichnet(self):
+        gemini_dir = ROOT / "docs" / "ai" / "gemini"
+        dateien = sorted(gemini_dir.glob("*.md"))
+        self.assertGreaterEqual(len(dateien), 26)
+        for pfad in dateien:
+            text = pfad.read_text(encoding="utf-8")
+            self.assertIn("status: historical-snapshot-superseded", text, pfad.name)
+            self.assertRegex(text, r'(?m)^verified_at:\s*"2026-11-(?:19|22)"$', pfad.name)
+
+    def test_konsistenzpruefung_gegenproben(self):
+        """Kalibrierte Gegenproben: tatsächliche Widersprüche müssen zuverlässig gemeldet werden."""
+        self.assertEqual(
+            check_active_versions("Stand 24.11.2026 · V1.87 · Shell 0.9.0", ["V1.100", "Shell 0.11.0"]),
+            ["V1.100", "Shell 0.11.0"],
+        )
+        self.assertEqual(
+            missing_module_mentions("Enthält card und grid, sonst nichts.", ["card", "grid", "charts", "data"]),
+            ["charts", "data"],
+        )
+
+
+def check_active_versions(text: str, required_tokens: list[str]) -> list[str]:
+    """Prüft, ob ein aktives Dokument die erwarteten aktuellen Versions-/Entscheidungskennungen nennt."""
+    return [tok for tok in required_tokens if tok not in text]
+
+
+def missing_module_mentions(text: str, module_stems: list[str]) -> list[str]:
+    """Meldet öffentliche Framework-Module, die im Handbuchtext nicht genannt werden."""
+    return [stem for stem in module_stems if stem not in text]
+
 
 if __name__ == "__main__":
     unittest.main()

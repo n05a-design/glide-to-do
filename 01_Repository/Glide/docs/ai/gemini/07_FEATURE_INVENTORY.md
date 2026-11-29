@@ -6,7 +6,7 @@ language: en
 document_version: 1.0
 source_commit: "4ce3697a11321686119313ae5a8e8c891413c85f"
 verified_at: "2026-11-22"
-status: verified-with-known-gaps
+status: historical-snapshot-superseded
 maintainer: project
 related_documents: [GLIDE-GEMINI-MASTER, GLIDE-DATA, GLIDE-ROADMAP]
 ---
@@ -14,6 +14,9 @@ related_documents: [GLIDE-GEMINI-MASTER, GLIDE-DATA, GLIDE-ROADMAP]
 # Feature inventory
 
 Stand 24.11.2026 · Glide 1.0.3 · Aufgabenformat 27 · Quellstand 4ce3697a
+
+> [!WARNING]
+> **Historical snapshot (superseded, 19.–22.11.2026):** This Gemini knowledge-base file is a frozen historical snapshot (pre-Bento 0.2–0.4, pre-Master-Serie 01–06, pre-Ecosystem E01–E06; original `verified_at` preserved). Do **not** use it as current development truth. Authoritative current sources: [`AGENTS.md`](../../../../../AGENTS.md), [`Glide_Uebergabe.md`](../../../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md), [`src/glide/README.md`](../../../src/glide/README.md), [`02_ARCHITECTURE.md`](../../02_ARCHITECTURE.md), and [`20_FUNKTIONEN.md`](../../20_FUNKTIONEN.md).
 
 This document is the English navigation and status layer. The canonical register is the detailed feature table in [`src/glide/README.md`](../../../src/glide/README.md), with user-visible behavior in [`20_FUNKTIONEN.md`](../../20_FUNKTIONEN.md). The system catalog reports 148 feature entries: 128 product/UI entries (including the external agent skill) and 20 technical system capabilities. The counts are inventory counts, not a claim that every row has current cross-platform acceptance.
 

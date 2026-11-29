@@ -1,9 +1,11 @@
 # Änderungsverlauf
 
-Stand 24.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
+Stand 29.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
-## Entwicklungskandidat 1.2.0 – Ecosystem E03–E05
+## Entwicklungskandidat 1.2.0 – Ecosystem E03–E06 (Konsolidierung)
+
+- E06-Konsolidierung: `.gitattributes` legt `LICENSE`, `VERSION` und `GLIDE_SYSTEM_VERSION` verbindlich auf LF fest (Windows-CI-Manifestparität mit `git-blobs`); vollständige Abgleich- und Dokumentationskonsolidierung für Shell 0.11.0, Bento 0.4.0, Aufgabenformat 27, DE/EN-Funktionsdokumentation, Daten-/Sicherungsverträge, dauerhafte Dokumentations-Konsistenzprüfungen und Glide-System V1.100.
 
 - Schmale Zeilengriffe werden mittig in ihrer tatsächlichen Knopfbreite gezeichnet.
 - Framework-Checkpoints für einen festen Commit verwenden die Bytes aus Git und liefern so dieselben Datei-Prüfsummen bei unterschiedlichen Checkout-Zeilenenden. Bei der Rückkehr zu einer Sicherung ohne Bento wird die unveränderte, erstmals installierte Bento-Kopie entfernt.

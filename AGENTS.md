@@ -1,13 +1,13 @@
 # Glide – Einstieg für KI-Agenten (Repository-Wurzel)
 
-Stand 27.11.2026 · Glide 1.0.3 · Glide-System V1.92 · Glide Bento 0.3.0 · Glide Shell 0.9.0
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.100 · Glide Bento 0.4.0 · Glide Shell 0.11.0
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
 ## Verbindliche Quellen (gezielt lesen, nicht das ganze Repository)
 
 1. [`01_Repository/Glide/AGENTS.md`](01_Repository/Glide/AGENTS.md) – Arbeitsregeln, Produktgrenzen, Abschlusskriterium.
-2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D106 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
+2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D110 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 3. [`docs/DOKUMENTENPFLEGE.md`](01_Repository/Glide/docs/DOKUMENTENPFLEGE.md) – führende Quelle je Thema; zusammenführen statt parallel pflegen.
 4. **Gestaltung:** [`docs/DESIGN_RICHTLINIEN.md`](01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md) ist für jede neue oder angefasste Oberfläche verbindlich.
 
@@ -15,9 +15,9 @@ Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemin
 
 | Aufgabe | Einstieg |
 |---|---|
-| Arbeit **an** der Glide Shell (`src/glide/glide_shell`, `shell_uebernehmen.py`, T319/T330–T338) | Skill `glide-shell` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_SHELL_KI_HANDBUCH.md`](01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md) |
-| Arbeit am **Glide Bento Box System** (`src/glide/glide_bento`, T341–T344) | Skill `glide-bento` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_BENTO_SYSTEM_KONZEPT.md`](01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) |
-| Shell in einem **anderen** Projekt nutzen | [`KI_ANLEITUNG_NEUE_PROJEKTE.md`](01_Repository/Glide/src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md), Startprompt [`STARTPROMPT_KI.md`](01_Repository/Glide/src/glide/glide_shell/STARTPROMPT_KI.md) |
+| Arbeit **an** der Glide Shell (`src/glide/glide_shell`, `shell_uebernehmen.py`, T319/T330–T339/T353/T375–T376) | Skill `glide-shell` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_SHELL_KI_HANDBUCH.md`](01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md) |
+| Arbeit am **Glide Bento Box System** (`src/glide/glide_bento`, T341–T344/T378–T380) | Skill `glide-bento` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_BENTO_SYSTEM_KONZEPT.md`](01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) |
+| Shell & Bento in einem **anderen** Projekt nutzen (z. B. STEPS, Chess & Chains) | [`KI_ANLEITUNG_NEUE_PROJEKTE.md`](01_Repository/Glide/src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md), [`AKTUALISIERUNG.md`](01_Repository/Glide/src/glide/glide_shell/AKTUALISIERUNG.md), Startprompt [`STARTPROMPT_KI.md`](01_Repository/Glide/src/glide/glide_shell/STARTPROMPT_KI.md) |
 | Ergebnisse als Glide-Importdatei erzeugen | Produkt-Skill [`01_Repository/Glide/skills/glide-to-do`](01_Repository/Glide/skills/glide-to-do/SKILL.md) – **nicht** für Shell-Entwicklung |
 | Gestaltung & Designvertrag | Skill `design-richtlinien` (`.agents/skills/` bzw. `.claude/skills/`) → [`docs/DESIGN_RICHTLINIEN.md`](01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md) |
 | Daten- und Objektmodell | `.agents/skills/glide-aufbau/SKILL.md` bzw. `.claude/skills/glide-aufbau/SKILL.md` |

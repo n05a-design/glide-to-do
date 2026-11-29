@@ -19,9 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (main, V1.87)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.0.3, Entwicklungskandidat 1.2.0, V1.100, Aufgabenformat 27)
 
-- **Glide Bento Box System 0.1.0 (D100, Ebene B):** Die Startseite (`render_home`) basiert auf der modularen Kompositionsbibliothek `glide_bento`. Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten flüssig in ein responsives Raster ein: 1 Spalte bei `< 616 px`, 2 Spalten zwischen `616 px` und `931 px` und 3 Spalten ab `932 px`. Breitenkarten (`span="wide"` / `variant="full_width"`) wie Begrüßung und Kernstatistiken spannen sich über die volle Breite oberhalb der Spalten. Kartenanatomie (`BentoCard`), Header (`BentoHeader`), Kennzahlen (`BentoMetric`), Aktionen (`BentoActions`), Leerstände (`BentoEmptyState`) und Trenner (`BentoDivider`) arbeiten unter voller Erhaltung der Widget-Retention.
+- **Glide Bento Box System 0.4.0 (D100/D110, Ebene B, verlangt Shell ≥ 0.11.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
+- **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
+
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.100 · Glide Bento 0.4.0 · Glide Shell 0.11.0
 
 ### Thematische Navigation
 
@@ -706,3 +709,57 @@ Der Anzeigeknopf im Zeicheneditor nennt nur das Profil („Standard ▾“), dam
 ### Korrekturversion 3.63.2
 
 Im Kompaktmodus sind alle vier Kopfknöpfe 28 px hoch wie der „…“-Knopf. Die Klapppfeile der Seitenleistenbereiche stehen auf jeder Plattform auf der Großbuchstabenmitte ihres Titels, unabhängig davon, ob die Symbolschrift das Zeichen ▾ enthält.
+
+---
+
+## Neuerungen Master-Serie (Teile 01–06) und Ecosystem (E01–E06)
+
+Gültig für den Entwicklungsquellstand Glide `1.0.3` (vorgesehener Entwicklungskandidat `1.2.0`, Aufgabenformat 27, Glide Shell `0.11.0`, Glide Bento `0.4.0`, Stand 29.11.2026). Daten- und Sicherheitsdetails stehen im [Datenvertrag](06_DATA_BACKUP_MIGRATION.md), Prüfbelege im [QA-Bericht](07_QA_BERICHT.md).
+
+### Komponenten-Galerie (Teil 02, E04)
+- **Einstieg:** **Hilfe › Komponenten-Galerie …** (`show_component_gallery`).
+- **Verhalten:** Zeigt **78** lebende Beispiele (16 aus `glide_shell.showcase` + 62 aus `glide_bento.showcase`, darunter die 55 Kompositionen aus `glide_bento.gallery`) mit Suchfeld, Kategoriefilter, Hell-/Dunkel-Unterstützung und schrittweisem Aufbau für schnellen Erstinhalt.
+- **Grenzen & Daten:** Rein lesend; verändert keine Nutzerdaten, keine Aufgaben und keine Einstellungen. Escape schließt das Fenster (T355).
+
+### Seiten-Kapitel, stabile Kapitelanker & Verweise (Teil 03 / Teil 05, Format 27)
+- **Einstieg:** Seiten in der Seitenleiste aufklappen (Kapitelbaum unterhalb der Seite) sowie Editor-Kontextmenü und Verweisdialoge.
+- **Verhalten:** Überschriften in Seiten erhalten stabile interne Anker (`anchor:<hex>`, Format 27, Modul `chapters.py`). In der Seitenleiste lassen sich Kapitel auf-/zuklappen, direkt anspringen, umbenennen, verschieben, in der Ebene ändern, auflösen und neu anlegen; nur fachlich zulässige Menüschritte sind aktiv. Blöcke lassen sich mit Formatierung und neuer Aufgabenkennung duplizieren; Strg+C/X/V mit Textauswahl wirkt im Editor, ohne eine Listenaktion auszulösen. Kapitelverweise nutzen das Format `glide://list/<id>#<Anker>` (`object_references.py`); fehlt der Anker, öffnet die Zielseite mit sichtbarem Hinweis.
+- **Daten & Grenzen:** Anker und Kapitelverweise reisen in vollständigen `.glideapp`-Sicherungen verlustfrei mit (T368); Markdown-Exporte sind verlustbehaftet und erhalten interne Anker nicht.
+
+### Rechtschreibprüfung (tatsächlicher Stand, Teil 03)
+- **Abgrenzung:** Das Shell-Modul `glide_shell/spellcheck.py` (Shell 0.8.0, T359) stellt den portablen Rechtschreibvertrag (`SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends`) bereit. **In Glides produktivem Seiten-/Notizeditor (`app.pyw`) ist derzeit noch keine Live-Rechtschreib-Engine aktiviert.** Es gibt dafür keinen Menüeintrag und keine automatische Korrektur im Editor.
+
+### Direkte Inline-Erfassung, Sechs-Punkte-Griff & dauerhafte Eingabeentwürfe (Teil 04 / Teil 05, D108)
+- **Inline-Erfassung & Zeilengriff:** Neue Aufgaben und Zeilen lassen sich direkt im Inhalt anlegen. Schmale Zeilengriffe (`⠿`, 20 px Breite) sitzen links in der Griffspalte und zeichnen ihre Glyphe mittig in ihrer tatsächlichen Knopfbreite. Scheitert beim Anlegen das Speichern der Hauptdatei, bleiben Dateibytes und Aufgabenbestand unverändert, der Eingabetext bleibt im Feld erhalten, und ein erneuter Speicherversuch legt genau eine Aufgabe mit einem Rückgängig-Schritt an (`test_mutationsreste`, `test_inline_teil04`).
+- **Eingabeentwürfe (`input_drafts.json`):** Laufende Texteingaben werden alle 800 ms je Speicherdatei und Liste lokal zwischengespeichert (`input_drafts.py`) und nach einem Neustart oder Prozessabbruch wiederhergestellt; nach regulärem Anlegen wird der Entwurf sofort geleert (T362/T363). Eingabeentwürfe sind lokale Komfortdaten und bewusst nicht Teil portabler `.glideapp`-Sicherungen.
+
+### Seitenleisten-Navigationsorte, Kontextmenüs & Nebenansicht (Teil 04 / Teil 05)
+- **Navigationsorte (`nav_parent_id`, Format 27):** Listen, Seiten, Notizen und Zeichnungen können in der Seitenleiste unter einem gewählten Navigationsort eingeordnet werden (`sidebar_policy.py`), ohne ihre Inhaltsart oder Kennung zu verlieren. Zeigt `nav_parent_id` nach einem Teilimport oder einer Löschung auf ein unbekanntes Ziel, bleibt das Feld erhalten und fällt sichtbar auf den Heimatordner zurück (`test_fehlerpruefstand`).
+- **Kontextmenüs & Nebenansicht:** Bereichs- und Objekt-Kontextmenüs in der Seitenleiste bieten gezielte Verwaltung (auf-/zuklappen, Haupt- oder Nebenansicht öffnen, verschieben, leeren). Die Komponenten-Galerie ist von der Nebenansicht ausgeschlossen.
+
+### Bereich leeren, Sicherungszentrale & Datensicherheit (Teil 05B)
+- **Bereich leeren:** Über das Bereichsmenü in der Seitenleiste lassen sich alle Einträge eines Bereichs in den Papierkorb verschieben. Vor jeder Mutation legt Glide automatisch eine verifizierte Vollsicherung `backups/vor_bereich_leeren_<bereich>_<Zeitstempel>.glideapp` an; scheitert die Sicherung oder überschreitet der Vorgang die Papierkorbgrenze, bricht Glide ohne Änderung ab (T369).
+- **Sicherungszentrale (`show_backup_catalog`):** Erreichbar über **Datei › Sicherungen › Speicherstatus … › „Sicherungen …“** bzw. den Datensicherheitsdialog. Zeigt automatische Sicherungen, Formatsicherungen und Aktionssicherungen, prüft Anhänge (`attachment_integrity.py`) und ermöglicht vollständige sowie selektive Wiederherstellung (Listen/Ordner additiv, einzelne Seiten, Papierkorb, wählbare Sicherungsbereiche). Einzelne Aufgaben oder Anhänge lassen sich nicht isoliert aus einer Sicherung extrahieren.
+- **Datensperre & Schreibschutz:** `glide.lock` (plus `glide.lock.acquire` OS-Lock) verhindert gleichzeitiges Schreiben durch zwei Prozesse; veraltete/defekte Sperren öffnen schreibgeschützt bis zur bewussten Übernahme. Neuere Aufgabenformate (> 27) öffnen strikt schreibgeschützt ohne Dateiänderung (T365, T371).
+
+### KI-Arbeitsbereich, Prompt-Management, Profile, Kontextpakete & Dokumentenbibliothek (Teil 06)
+- **Grundprinzip (Offline-first):** Prompts sind reguläre Seiten in Format 27, ergänzt durch die Begleitdatei `ai_workspace.json` (`glide-ai-workspace` 1, Modul `ai_workspace.py` / `ai_workspace_ui.py`). Es findet **keine** automatische Netzwerkübertragung statt; „Anbieter öffnen“ öffnet erst nach ausdrücklichem Klick den Browser, Kopieren nutzt ausschließlich die lokale Zwischenablage.
+- **Funktionen:**
+  - **Prompt-Editor & Versionen:** 11 strukturierte Feldgruppen plus eigene Felder, Wechsel zwischen strukturiertem Modus und Freitext ohne Datenverlust, Vorlagen, Platzhalter, eingefrorene Übergabe-Versionen und Beziehungen.
+  - **Projekt- & Agentenprofile:** Projektprofile (je Ordner; lokaler Projektpfad bleibt privat und wird nie exportiert) mit versionierten Projektanweisungen; Agentenprofile (Name, Anbieter, Modell, Regeln, Link – ausdrücklich **kein** Feld für API-Schlüssel oder Passwörter).
+  - **Kontextpakete & Berichte:** Zusammenstellen aus Anweisung, Dokumentversion und Seitenverweis, Exportvorschau mit Abwahl einzelner Quellen, Erzeugung als `glide-context-package` 1 (`PROMPT.md`, `prompt.json`, ausgewählte Dateien, `manifest.json` mit SHA-256 und `not_included`). Eingehende Berichte werden strikt als Daten (`untrusted`) behandelt und nie als Anweisung ausgeführt.
+  - **Dokumentenbibliothek:** Mehrfachimport mit Duplikaterkennung, Versionierung je Dokument (verwaltete Dateien unter `attachments/` mit SHA-256), Volltextsuche (DOCX ohne DTD/Entity-Ausführung; PDF und gescannte Dokumente derzeit nicht durchsuchbar), vollständige und selektive Sicherung/Wiederherstellung.
+- **Schutz & Fehlerverhalten:** Unlesbare oder von einer neueren Version stammende `ai_workspace.json` bleibt unverändert auf Platte; der Bereich öffnet schreibgeschützt mit Hinweis (T373, T374).
+
+### Weitere Programme, Softwarekatalog & „Über Glide“ (Ecosystem E03)
+- **Hilfe › Weitere Programme …** (`show_more_programs`): Zeigt weitere freie Programme des Ökosystems als Produktkarten (`glide_bento.marketing.PortfolioView`) aus dem lokalen Offline-Manifest `ECOSYSTEM_CATALOG.json` (ohne Glide selbst). Keine Netzabfragen; Links öffnen erst nach Klick; ein Fenster, Escape schließt (T379).
+- **Hilfe › Über Glide** (`show_about_dialog`, auch über Klick auf das Kopflogo): Zeigt Produktbeschreibung, MPL-2.0-Lizenz sowie die tatsächlichen Technikstände von Glide Shell, Glide Bento, Python, Tk und Betriebssystem (`glide_shell.software_catalog.system_info`).
+
+### Symbolbibliothek mit PNG-/SVG-Import (Ecosystem E03)
+- **Einstieg:** Pixelsymbol-Auswahl an Seiten, Listen und Ordnern (`SymbolPicker`, Modul `symbol_library.py` / `glide_shell.symbols`).
+- **Verhalten:** Bündelt Symbole aus Zeichnungen, Seiten und eigenen Importen mit Kategorien, Suche, Favoriten, „Zuletzt verwendet“ (bis 24 Einträge) und Fundstellenanzeige. PNG- und SVG-Dateien lassen sich importieren; unsichere SVGs (8 Angriffsmuster wie `<script>`, Event-Handler, externe Referenzen, DTD) werden vorab abgewiesen, inhaltsgleiche Bilder über `icon_key` als Duplikat erkannt (T378/T379).
+- **Daten:** Gespeichert wird nur das 16×16-Pixeldokument in `symbol_library.json` (max. 2.000 Symbole; Teil der `.glideapp`-Vollsicherung), nicht die PNG-/SVG-Originaldatei. Das Entfernen eines Symbols aus der Bibliothek verändert keine bereits damit versehenen Seiten oder Listen.
+
+### Projektübersicht & Bento-Visualisierungen (Ecosystem E04)
+- **Einstieg:** **Ansicht › Projektübersicht …** (`show_project_dashboard`, Modul `project_dashboard.py`).
+- **Verhalten:** Zeigt ein responsives Bento-Dashboard aus den echten Aufgaben des Bestands: Gesamtfortschritt, Statusverteilung, Wichtigkeit, 56-Tage-Aktivität (Kalender-Heatmap), Fristenübersicht und sortierbare Aufgabentabelle (`glide_bento.charts` / `glide_bento.data`). Unterstützt Hell-/Dunkel-Wechsel, Hover-Hinweise und Tastaturbedienung; öffnet als einzelnes Fenster, Escape schließt (T379). Rein lesende Übersicht ohne Datenänderung.

@@ -6,7 +6,46 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 24.11.2026 · Glide 1.0.3 · Aufgabenformat 27 · Glide-System V1.87
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.100 · Glide Bento 0.4.0 · Glide Shell 0.11.0
+
+## 0. Aktueller Architektur-Istzustand (Master-Serie 01–06 & Ecosystem E01–E06)
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Ebene A – Glide Application (108 Module in src/glide/, app.pyw)         │
+│ Aufgaben, Seiten/Kapitel, Pinnwände, Pixel, KI-Arbeitsbereich,          │
+│ Symbolbibliothek, Projektübersicht, Komponenten-Galerie, Format 27      │
+└───────────────────┬────────────────────────────────────┬────────────────┘
+                    │                                    │
+                    ▼                                    ▼
+┌─────────────────────────────────────┐  ┌────────────────────────────────┐
+│ Ebene B – Glide Bento 0.4.0 (15 M.) │  │ Ebene C – Glide Shell 0.11.0   │
+│ Karten, Multi-Span-Grid, Layout,    ├─►│ (29 Module, kompatibel ≥0.6.2) │
+│ 17 Visualisierungsbausteine,        │  │ AppHost, Workspaces, Controls, │
+│ 55 Kompositionen, PortfolioView     │  │ ColorRoles, Settings, Catalog, │
+└─────────────────────────────────────┘  │ Symbols, BoundedCache,         │
+                                         │ TaskQueue, Modal, Conformance  │
+                                         └────────────────┬───────────────┘
+                                                          ▼
+                                            Python ≥ 3.12 · Tkinter / Tk 9
+
+Ebene D – Glide-System (src/glide/README.md, V1.100): einzige vollständige Modul- und Testinventarliste (152 Python-Quelldateien).
+```
+
+- **Abhängigkeits- und Konformitätsgrenzen (D100, D106):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.4.0) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.11.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.11.0) bleibt vollständig frei von Glide-Fachlogik und Bento (erzwungen durch `test_shell_importregel.py` T319 und `python3 -B -m glide_shell.conformance src/glide` T353).
+- **Software-Ökosystem & Marketing (E03):** `glide_shell/software_catalog.py` liest das produktneutrale Manifest `ECOSYSTEM_CATALOG.json` (offline, geprüfte Links/Farben, Öffnen erst nach Klick) und liefert `system_info` für „Über Glide“; `glide_bento/marketing.py` (`ProductCard`, `PortfolioView`) stellt „Hilfe › Weitere Programme“ dar.
+- **Symbolsystem (E03):** Portabler Vertrag (`glide_shell/symbols.py` mit `inspect_svg`/`inspect_png` inkl. Skript-/Entity-/Größenabwehr, `SymbolRegistry`, `SymbolState`) und Auswahldialog (`glide_shell/symbol_picker.py`) in der Shell; Glide-spezifische Persistenz als `symbol_library.json` (Format `glide-symbol-library` 1, `symbol_library.py`) ohne Speicherung der PNG-/SVG-Rohdateien.
+- **Visualisierungen, Projektübersicht & Galerie (E04):** `glide_bento/data.py` (Tk-freie Datenverträge) und `glide_bento/charts.py` (Basisklasse `BentoChart` + 17 Visualisierungsbausteine) sowie `glide_bento/gallery.py` (55 Kompositionen). Produktive Glide-Einsatzorte: Startseite (`render_home`), Projektübersicht (`project_dashboard.py`, Ansicht › Projektübersicht) und Komponenten-Galerie (`component_gallery.py`, Hilfe › Komponenten-Galerie, 78 Einträge = 16 Shell + 62 Bento).
+- **Kapitelarchitektur & Format 27 (Teil 03/05, D107):** `chapters.py` verwaltet stabile Kapitelanker (`anchor:<hex>`), Gliederungsbaum in der Seitenleiste und Kapitelverweise (`glide://list/<id>#<Anker>`); `sidebar_policy.py` verwaltet `nav_parent_id` (Navigationsort mit Rückfall auf Heimatordner).
+- **KI-Arbeitsbereich & Dokumentenbibliothek (Teil 06):** `ai_workspace.py` (Tk-frei) und `ai_workspace_ui.py` erweitern Seiten (`list_kind == "page"`) über die Begleitdatei `ai_workspace.json` (`glide-ai-workspace` 1) ohne Änderung an Format 27; Dokumentversionen werden journalbasiert (`ai_workspace.journal.json`) nach `attachments/` geschrieben (atomare Einzeldateioperationen + Wiederanlauf, keine gemeinsame Transaktion).
+- **Persistente Begleitdateien & Sicherheit (Teil 05/05B/E01):** `local_json_store.py` kapselt atomares Lesen/Schreiben mit `quarantine=False` (unlesbare oder neuere Begleitdateien wie `ai_workspace.json` und `symbol_library.json` bleiben unverändert und schreibgeschützt). `input_drafts.py` (`input_drafts.json`), `view_positions.py` (`view_positions.json`) und `data_safety.py` (`data_status.json`) halten lokale Komfort- bzw. Diagnosedaten getrennt vom Aufgabenbestand.
+- **Performance-, Ressourcen- & Hintergrund-Infrastruktur (E05):**
+  - *Portabel in `glide_shell`:* `resources.BoundedCache` (Anzahl- und Kostenbudget, LRU, Invalidierung, Statistik), `background.TaskQueue` (begrenzte Hintergrundaufträge, Ergebnisauslieferung ausschließlich im Tk-Thread, Verwerfen veralteter Generationen und nach Widget-Abbau), `window_lifetime.AfterScope` (Timer-Lebenszyklus an Widget-`<Destroy>`), `app_host.AppHost.add_shutdown`/`shutdown` (geordnetes Beenden).
+  - *Anwendungsspezifisch in Glide (Ebene A):* `render_retention.py` (Widget-Wiederverwendung für Startseite/Ansichten), Canvas-Aktualisierungsbündelung (`DeferredDrawCanvas`, `BentoChart`), schrittweiser Galerieaufbau (`component_gallery.py`), `PreviewCache` (`image_conversion.py`) und Symbol-Render-Cache.
+  - *Messstand E05 (`scripts/pflege/messung_ecosystem.py`, Windows 11, Python 3.15.1, Tk 9.0.4, 5 Runden, 3 Kaltstarts, 1.000 Aufgaben, künstliche Daten, Basis `9e8527c4`):* Galerie-Erstinhalt `970,02 → 191,02 ms` (bei Ausbau von 23 → 78 Einträgen; vollständiger Aufbau `970,04 → 3560,08 ms`), Bento 60 Karten `2960,74 → 2781,60 ms`, Theme-Wechsel `365,17 → 359,55 ms`, Resize `671,31 → 648,22 ms`. Kaltstart (`2102,72 → 2130,30 ms`), Warmstart (`1054,68 → 1070,14 ms`) und Speicher (`168,4 → 171,9 MB`) lagen im Rauschen bzw. leicht höher. **Grenze:** Diese Werte gelten ausschließlich für Glide unter Windows und dürfen nicht ungeprüft auf STEPS oder Chess & Chains übertragen werden.
+- **Framework-Übernahme & Checkpoints (E01/E02/E06):** `scripts/pflege/framework_checkpoint.py` erzeugt unveränderliche `git-blobs`-Checkpoints (`CHECKPOINT.json` mit SHA-256-Manifest, Schnittstellenvergleich zu Shell `0.6.2` und Snapshot-Kennung); `scripts/pflege/shell_uebernehmen.py` übernimmt Shell + Bento mit Sicherung, Host-Vertragsprüfung und bytegenauer Rückkehr (inkl. Entfernen einer unveränderten Bento-Erstinstallation). `.gitattributes` legt sämtliche Text- und Manifest-Eingaben (einschließlich `LICENSE`, `VERSION`, `GLIDE_SYSTEM_VERSION`) auf LF fest.
+
+---
 
 **Abschlussstand 02.11.2026:** Die unten datierten Modell-/Koordinator-/Renderer-/Mutationsschnitte sind Bestandteil der Python-/Windows-/macOS-Lieferung 3.50.0. Der [Abschlussabgleich](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/abschlussabgleich_2026-11-02/README.md) prüft die tatsächlich gelieferten Dateien; aktuelle technische Restvorhaben stehen im [Plan §21.44](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#2144-abschlussabgleich-von-features-optimierungen-und-dokumentation). WA-32/36/37/38/39/40 sind dadurch keine vollständig abgeschlossenen appweiten Umbauten. Historische Größen-/Zeitmessungen behalten ihren ursprünglichen Quellstand.
 

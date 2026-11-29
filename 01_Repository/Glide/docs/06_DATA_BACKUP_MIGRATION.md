@@ -4,7 +4,7 @@
 
 **Aufgabentitel seit 3.50.5, Nachtrag 06.11.:** Neuanlage und tatsächliches Umbenennen begrenzen auf 40; automatische Übernahmen und explizite neue Duplikate sichern den Originaltitel in Beschreibung/Notiz. Vorlagenquellen und Bestandstitel bei Laden, Metadatenänderung, Sicherungswiederherstellung und Export erhalten. Lange Vorlagen-/Galerienotizen beim Normalisieren nicht abschneiden, damit Originale erhalten bleiben. Die historische vorgesicherte Container-Titelkürzung bleibt gesondert. Datenformat bleibt 26.
 
-Stand 24.11.2026 · Glide 1.0.3 · Aufgabenformat 27
+Stand 29.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.0) · Aufgabenformat 27 · Glide-System V1.100
 
 **Historischer Formatwechsel 3.44.0 (22.10.2026):** Aufgabenformat 26 (FP-02), FP-01 und WA-27–WA-30 sowie die obersten Einstellungsnamespaces von FP-03/FP-04 wurden als Python-Fassung geliefert. [Datierter Schutznachweis](https://github.com/n05a-design/glide-to-do/blob/2b1ee0fedc32acb3ae1feff26d8848c26a457be6/01_Repository/Glide/tests/qa-3.43.1/schutzrunde_2026-10-18/README.md). Damals konnten Pakete 3.42.0 Format 26 nur lesend öffnen. **Der erste öffentliche Stand 3.50.0 verwendet weiterhin Aufgabenformat 26. Tatsächliche Paketlieferungen und Prüfungen stehen im QA-Bericht.** Aktuelle native/Menschenabnahmen und FP-01-Prüfadapterbefund getrennt im [QA-Bericht](07_QA_BERICHT.md).
 
@@ -316,16 +316,35 @@ Verbindliches Inventar aller persistenten Daten (DS-01). Kein zweites Register: 
 | Navigationsort | `nav_parent_id` an Listen | `sidebar_policy` | Ordner-ID; verwaist → Heimat | mit der Liste | ja / ja (T368) | Austauschformat überträgt ihn nicht (intern) |
 | Favoriten (Notizbuch) | `journal.favorite` an Notizen | `app.pyw` | – | mit der Liste | ja / ja | – |
 | Anhänge, Seitenbilder, Titelbilder, Zeichnungs-PNG | `attachments/<id>_<name>`, Verweise im Datensatz (`storage`, `id`) | `app.pyw`, `attachment_paths`, `attachment_integrity` | Anhangs-ID; mehrere Datensätze dürfen eine Datei teilen | Kopie beim Hinzufügen | ja, Bytes und seit 05B Kennungen identisch bei vollständigem Import in freie Ziele (T368) | Integritätsprüfung (T366, T370); keine externen Dateiverknüpfungen im Datenformat |
-| Pixel-Symbole | `icon` an Listen und Ordnern | `app.pyw` | – | mit dem Objekt | ja / ja | – |
+| Pixel-Symbole (an Objekten) | `icon` an Listen und Ordnern (16×16-Pixeldokument) | `app.pyw` | – | mit dem Objekt (unabhängig von der Bibliothek) | ja / ja | – |
+| Symbolbibliothek (E03) | `symbol_library.json` (`glide-symbol-library` 1) | `symbol_library`, `local_json_store` | 32-hex-Symbol-ID, `icon_key` (SHA-256), `source_sha256` | atomar (`quarantine=False`, Datensperre, Schreibschutz bei defekt/neuer) | ja (`app_backup.symbol_library`) / ja (T379) | PNG-/SVG-Rohdateien werden nicht gespeichert; höchstens 2.000 Symbole, 24 zuletzt verwendete |
+| KI-Arbeitsbereich & Dokumentenbibliothek (Teil 06) | `ai_workspace.json` (`glide-ai-workspace` 1), Journal `ai_workspace.journal.json`, Dokumentversionen `attachments/<Versions-ID>_<Name>` | `ai_workspace`, `local_json_store` | Seiten-ID (Prompt), Ordner-ID (Projekt), 32-hex-IDs (Agent, Paket, Bericht, Dokument) | atomare Einzeldateien + Journal + Wiederanlauf (keine gemeinsame Transaktion; `quarantine=False`, Grenze 64 MB) | ja (`app_backup.ai_workspace` + alle Dokumentversionen) / ja (vollständig T368, selektiv T374) | `.part`-Reste beim Neustart entfernt; verwaiste Dateien gemeldet, nie automatisch gelöscht |
 | Vorlagen | `vorlagen.json`, Vorlagenformat 2 | `app.pyw` | Vorlagen-ID | atomar | ja (App-Sicherung) / ja (T368) | – |
 | Einstellungen, Seitenleistenbereiche (`sidebar_locations` u. a.), Pinnwandanordnung | `settings.json`, Einstellungsformat 2 | `app.pyw`, `settings_compat`, `pinboard_pages` | – | atomar | ja (App-Sicherung) / ja (T368) | – |
-| Eingabeentwürfe | `input_drafts.json` (`glide-input-drafts` 1) | `input_drafts`, `local_json_store` | (Speicherdatei, Listen-ID) | 800 ms gebündelt; nach Anlegen sofort | nein (lokal, absichtlich) | T362, T363; Verlustfenster ≤ 800 ms Tippen vor einem Absturz |
-| Lesepositionen | `view_positions.json` (`glide-view-positions` 1) | `view_positions`, `local_json_store` | Objekt-ID, Kapitelanker | nach Ansichtswechsel gebündelt (1,5 s), beim Beenden | nein (Komfort) | T366, T370 |
-| Prüfergebnisse | `data_status.json` (`glide-data-status` 1) | `data_safety` | je Speicherdatei | atomar | nein | T366 |
-| Datensperre, Sitzungsnachweis | `glide.lock`, `.glide-session` | `data_lock`, `session_guard` | Token, PID, Rechner | exklusiv | nein | T363, T367 |
-| Fensterlage | `window.conf` | `app.pyw` | – | atomar | nein | – |
-| Sicherungen | `backups/` (automatisch, Formatsicherung, `vor_bereich_leeren_*.glideapp`), Exporte an frei gewählten Orten | `backup_catalog`, `schema_backups`, `app.pyw` | Dateiname mit Zeitstempel | atomar | – | Aufbewahrung siehe „Automatische Sicherungen“ |
-| Temporäres, Caches | `.glide-json-*.tmp`, `.glide-import-*`, Bild-/Vorschaucache im Speicher | `app.pyw`, `image_preview` | – | – | nein, bewusst | Zwischendateien älter als 10 min werden beim Start entfernt |
+| Eingabeentwürfe | `input_drafts.json` (`glide-input-drafts` 1) | `input_drafts`, `local_json_store` | (Speicherdatei, Listen-ID) | 800 ms gebündelt; nach Anlegen sofort | nein (lokal, abgeleitet/flüchtig) | T362, T363; Verlustfenster ≤ 800 ms Tippen vor einem Absturz |
+| Lesepositionen | `view_positions.json` (`glide-view-positions` 1) | `view_positions`, `local_json_store` | Objekt-ID, Kapitelanker | nach Ansichtswechsel gebündelt (1,5 s), beim Beenden | nein (abgeleiteter Komfortzustand) | T366, T370 |
+| Prüfergebnisse | `data_status.json` (`glide-data-status` 1) | `data_safety` | je Speicherdatei | atomar | nein (abgeleiteter Diagnosestand) | T366 |
+| Datensperre, Sitzungsnachweis | `glide.lock`, `glide.lock.acquire`, `.glide-session` | `data_lock`, `session_guard` | Token, PID, Rechner | exklusiv (Hardlink/`O_EXCL` + OS-Lock) | nein (Laufzeitschutz) | T363, T367 |
+| Fensterlage | `window.conf` | `app.pyw` | – | atomar | nein (gerätebezogen) | – |
+| Sicherungen | `backups/` (automatisch, Formatsicherung, `vor_bereich_leeren_*.glideapp`), Exporte an frei gewählten Orten | `backup_catalog`, `schema_backups`, `app.pyw` | Dateiname mit Zeitstempel | atomar | – | Aufbewahrung siehe „Automatische Sicherungen“; Übersicht in der Sicherungszentrale (`show_backup_catalog`) |
+| Temporäres, Caches | `.glide-json-*.tmp`, `.glide-import-*`, Bild-/Vorschaucache & Symbol-Render-Cache im Speicher | `app.pyw`, `image_preview`, `glide_shell.resources` | – | – | nein, bewusst (Caches/Temp) | Zwischendateien älter als 10 min werden beim Start entfernt |
+
+**Abgrenzung der Datenklassen:**
+- **Primäre Nutzerdaten (in vollständiger `.glideapp`-App-Sicherung enthalten):** `liste_speicher.json` (Format 27), `settings.json` (Format 2), `vorlagen.json` (Format 2), `attachments/` (Anhänge, Bilder, Zeichnungs-PNGs, KI-Dokumentversionen), `ai_workspace.json` (`app_backup.ai_workspace`) und `symbol_library.json` (`app_backup.symbol_library`).
+- **Lokale Komfort-/Diagnose-/Laufzeitdateien (bewusst nicht Teil der portablen App-Sicherung):** `input_drafts.json`, `view_positions.json`, `data_status.json`, `window.conf`, `glide.lock`, `.glide-session`, `ai_workspace.journal.json`.
+- **Caches & temporäre Dateien:** Bild-/Vorschau- und Symbol-Caches im Hauptspeicher (begrenzt via `BoundedCache` / `PreviewCache`), `.tmp`/`.part`-Dateien.
+- **Externe Referenzen:** Portable Dateien (`liste_speicher.json`, `.glideapp`, `.glideexchange`, `.glidecontext`) tragen keine externen Dateisystempfade als Anhänge; lokale Projektpfade in KI-Projektprofilen bleiben privat und werden nie exportiert.
+
+**Bereich leeren & Sicherungszentrale (Teil 05B):**
+- **Bereich leeren** verschiebt alle passenden Einträge eines Seitenleistenbereichs kontrolliert in den Papierkorb (Abbruch mit Warnung, wenn die Papierkorbgrenze nicht ausreicht). Vor der Mutation wird automatisch eine geprüfte Vollsicherung `backups/vor_bereich_leeren_<bereich>_<Zeitstempel>.glideapp` angelegt und gegen den Bestand verifiziert; scheitert die Sicherung, bleibt der Bestand unverändert (T369).
+- **Sicherungszentrale (`show_backup_catalog`, erreichbar über Datensicherheit / Speicherstatus › „Sicherungen …“):** Listet automatische Sicherungen, Formatsicherungen und Aktionssicherungen mit Typ, Größe und Zeitstempel, erlaubt gezielte Prüfung, Wiederherstellung und Datenintegritätskontrolle (`data_safety.py`, `attachment_integrity.py`).
+
+## Symbolbibliothek (`symbol_library.json`, Ecosystem E03, 28.11.2026)
+
+- **Format:** `glide-symbol-library`, Version `1`, Datei `symbol_library.json` im Datenordner (Modul `symbol_library.py`, `local_json_store` mit `quarantine=False`). Eine unlesbare oder von einer neueren Fassung stammende Datei bleibt unverändert auf Platte; die Bibliothek öffnet schreibgeschützt mit Hinweis.
+- **Grenzen & Inhalt:** Höchstens `2.000` Symbole (`MAX_SYMBOLS`), Bezeichnung/Kategorie höchstens `60` Zeichen (`MAX_LABEL`), höchstens `24` zuletzt verwendete Einträge (`recent`), Favoritenliste (`favorites`), inhaltsbasierte Duplikaterkennung über `icon_key` (SHA-256 über Pixelzeilen + Palette).
+- **PNG-/SVG-Import & Sicherheit:** Vor jedem Import prüfen `glide_shell.symbols.inspect_svg` und `inspect_png` Größe, Struktur und Sicherheitsgrenzen (8 dokumentierte SVG-Angriffsmuster wie `<script>`, Event-Handler, `javascript:`-URIs, externe Referenzen und XML-Entities werden abgewiesen; T378/T379). Die Original-PNG-/SVG-Dateien werden **nicht** in `attachments/` gespeichert; gespeichert werden ausschließlich das erzeugte 16×16-Pixeldokument, `source_kind`, `source_sha256` und Erstellungszeit.
+- **Entkopplung & Sicherung:** Beim Zuweisen wird das Pixeldokument in das `icon`-Feld der Liste/des Ordners kopiert. Das Entfernen aus der Bibliothek verändert deshalb keine Seite oder Liste. Die vollständige `.glideapp`-Sicherung nimmt `symbol_library` mit und stellt sie bei vollständigem Import wieder her (T379).
 
 **Selektive Wiederherstellung (DS-06):** vorhanden für Listen und Ordner („Listen/Ordner hinzufügen …“, additiv, neue Kennungen, keine Überschreibung), einzelne Seiten („Einzelne Seite wiederherstellen …“), Papierkorbeinträge und Bereiche der App-Sicherung (Aufgaben, Einstellungen, Vorlagen, Aktivität einzeln wählbar). **Grenze:** Einzelne Aufgaben, Notizen, Zeichnungen oder Anhänge lassen sich nicht einzeln aus einer Sicherung zurückholen, sondern nur über ihre Liste oder den Papierkorb; Glide bietet dafür keinen Menüeintrag an.
 
@@ -357,9 +376,9 @@ Verbindlich vor jeder neuen Objektart: (1) stabile 32-hex-Kennung, nie aus Titel
 
 **Datenschutz:** Keine Netzwerkzugriffe; „Anbieter öffnen“ öffnet nur auf Klick eine Website. Kopieren betrifft nur die lokale Zwischenablage. Hinweise auf möglicherweise sensible Inhalte (Schlüsselmuster, Zuweisungen von Passwörtern, private Schlüssel, Benutzerpfade, E-Mail-Adressen) sind keine vollständige Erkennung.
 
-## Vorbereitung der nächsten Aufgabenformatstufe
+## Vorbereitung künftiger Aufgabenformatstufen (Format 28+)
 
-Auftrag 02.11.2026: Es gibt noch keine produktiv genutzten Altbestände. Deshalb werden neue Datenanforderungen früh im Datenvertrag festgelegt, statt Nutzerhinweise zu hypothetischen Beständen in den Einstieg zu setzen. Schutzfunktionen und synthetische Migrationsfixtures bleiben trotzdem erhalten. **Format 27 ist noch nicht aktiviert**; die folgenden Anforderungen sind ein verbindlicher Entwurfsrahmen, keine Behauptung bereits vorhandener Felder.
+Auftrag 02.11.2026 (fortgeschrieben 29.11.2026 nach Aktivierung von Format 27 in Teil 05 / D107): Format 27 ist im aktuellen Entwicklungsstand aktiv (Kapitelanker, Kapitelverweise, `nav_parent_id`; Migration und Vorsicherung `liste_vor_format27_*.json` durch T365/T371/T372 belegt). Die folgenden Grundsätze gelten als verbindlicher Entwurfsrahmen für eine mögliche **künftige Formatstufe 28** (noch nicht aktiviert) – keine Behauptung bereits vorhandener Felder.
 
 | Bereich | Vor einer Aktivierung festzulegen |
 |---|---|
