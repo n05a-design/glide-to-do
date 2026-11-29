@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import platform
 import re
 import sys
@@ -43,9 +43,51 @@ STATUSES = ("concept", "development", "prerelease", "released", "maintenance", "
 PLATFORMS = ("windows", "macos", "linux")
 LINK_KEYS = ("website", "repository", "documentation", "download")
 ECOSYSTEM_CATALOG = Path(__file__).with_name("ECOSYSTEM_CATALOG.json")
+BRAND_ASSETS_DIR = Path(__file__).with_name("brand_assets")
+ALLOWED_LOGO_SUFFIXES = (".svg", ".png")
 _ID = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 _URL = re.compile(r"^https://[A-Za-z0-9.-]+(?::\d+)?(?:/[^\s]*)?$")
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+_SAFE_PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def validate_asset_path(rel_path):
+    """True for a safe relative POSIX asset path (`.svg` or `.png`, no traversal)."""
+    if not isinstance(rel_path, str) or not rel_path or "\\" in rel_path or rel_path.startswith("/") or ":" in rel_path:
+        return False
+    p = PurePosixPath(rel_path)
+    if p.is_absolute() or not p.parts or p.suffix.casefold() not in ALLOWED_LOGO_SUFFIXES:
+        return False
+    return all(_SAFE_PART.fullmatch(part) and part not in (".", "..") for part in p.parts)
+
+
+def resolve_logo_path(product, base_dir=None, *, prefer_png=False):
+    """Resolve `product.logo` safely inside `base_dir` (no symlinks, no traversal).
+
+    Returns a `Path` or `None` when no valid asset exists. When `prefer_png=True`
+    and `product.logo` points to an `.svg`, looks for the sibling `.png` first.
+    """
+    logo = getattr(product, "logo", None)
+    if not validate_asset_path(logo):
+        return None
+    root = Path(base_dir if base_dir is not None else ECOSYSTEM_CATALOG.parent).resolve()
+
+    def _safe_file(rel):
+        cand = root / PurePosixPath(rel)
+        if cand.is_symlink() or not cand.is_file():
+            return None
+        try:
+            resolved = cand.resolve()
+            resolved.relative_to(root)
+        except (OSError, ValueError):
+            return None
+        return resolved
+
+    if prefer_png and logo.casefold().endswith(".svg"):
+        png_cand = _safe_file(logo[:-4] + ".png")
+        if png_cand is not None:
+            return png_cand
+    return _safe_file(logo)
 
 
 def text(value, language="en"):
@@ -103,11 +145,25 @@ class Product:
 
 
 class Catalog:
-    def __init__(self, products=(), problems=(), source=None, catalog_version=None):
+    def __init__(self, products=(), problems=(), source=None, catalog_version=None, base_dir=None):
         self._products = {p.id: p for p in products}
         self.problems = list(problems)
         self.source = source
         self.catalog_version = catalog_version
+        if base_dir is not None:
+            self.base_dir = Path(base_dir)
+        elif source:
+            self.base_dir = Path(source).parent
+        else:
+            self.base_dir = ECOSYSTEM_CATALOG.parent
+
+    def logo_path(self, product, *, prefer_png=False):
+        """Resolved safe logo file path for `product` relative to this catalog."""
+        if isinstance(product, str):
+            product = self.get(product)
+        if product is None:
+            return None
+        return resolve_logo_path(product, self.base_dir, prefer_png=prefer_png)
 
     def products(self):
         return list(self._products.values())
@@ -164,10 +220,15 @@ def parse(data, source=None):
             problems.append(f"{pid}: status {status!r} unknown")
             status = UNKNOWN
         plattformen = tuple(p for p in _tuple_of_str(roh.get("platforms")) if p in PLATFORMS or p == UNKNOWN)
+        logo = roh.get("logo")
+        if logo is not None:
+            if not validate_asset_path(logo):
+                problems.append(f"{pid}: logo path ignored")
+                logo = None
         produkte.append(Product(
             id=pid, name=name.strip(), summary=roh.get("summary", ""), description=roh.get("description", ""),
             category=roh.get("category", ""), features=tuple(roh.get("features") or ()),
-            brand_color=farbe, logo=roh.get("logo") if isinstance(roh.get("logo"), str) else None,
+            brand_color=farbe, logo=logo,
             icon=roh.get("icon") if isinstance(roh.get("icon"), str) else None, links=links,
             license=roh.get("license") if isinstance(roh.get("license"), str) else None, platforms=plattformen,
             version=roh.get("version") if isinstance(roh.get("version"), str) else None, status=status,

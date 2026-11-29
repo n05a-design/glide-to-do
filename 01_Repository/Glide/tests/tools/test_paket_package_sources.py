@@ -32,6 +32,11 @@ class SourcesTest(unittest.TestCase):
             self.assertTrue(included('app.pyw',target))
             self.assertTrue(included('new_logic.py',target))
             self.assertTrue(included('resources/fonts/UI.ttf',target))
+            self.assertTrue(included('glide_shell/ECOSYSTEM_CATALOG.json',target))
+            self.assertTrue(included('glide_shell/brand_assets/glide.svg',target))
+            self.assertTrue(included('glide_shell/brand_assets/glide.png',target))
+            self.assertFalse(included('glide_shell/brand_assets/other.jpg',target))
+            self.assertFalse(included('glide_shell/other_dir/x.png',target))
             self.assertTrue(included('vendor/tkinterdnd2/LICENSE',target))
             self.assertTrue(included('vendor/tkinterdnd2/tkdnd/'+dnd+'/pkgIndex.tcl',target))
             for other in ('win-x86-tcl9','linux-x64-tcl9','osx-x64-tcl9',dnd.removesuffix('-tcl9')):

@@ -1,6 +1,6 @@
 # Glide Shell – Startprompt für KI-Agenten
 
-Stand 29.11.2026 · Glide 1.0.3 · Glide-System V1.100 · Glide Shell 0.11.0 · Glide Bento 0.4.0
+Stand 29.11.2026 · Glide 1.2.0 · Glide-System V1.103 · Glide Shell 0.12.0 · Glide Bento 0.5.0
 
 Diese Datei gibt einer neuen KI-Sitzung in einem Schritt alles, was sie braucht, um mit der Glide Shell ein Projekt zu beginnen oder weiterzuführen. Den passenden Prompt unten unverändert in die Sitzung kopieren und die Platzhalter in `<…>` ersetzen. Die Datei liegt im Paket `glide_shell` und kommt mit jeder Übernahme ins Projekt.
 
@@ -99,8 +99,9 @@ Prüfe vor der Arbeit:
 - Ist die Kopie aktuell? python3 -B <glide>/01_Repository/Glide/scripts/pflege/shell_uebernehmen.py --pruefen src/<app>
   Bei „veraltet“ mit dem Werkzeug aktualisieren; bei „verändert“ nicht überschreiben, sondern melden.
 
-Dann den Auftrag umsetzen, mit gezielten Tests und Grundstufe, und Register, Plan, CHANGELOG und QA-Bericht
-nachführen. glide_shell nie von Hand ändern. Keine Force-Pushes, Tags oder Releases ohne Freigabe.
+Dann den Auftrag umsetzen, mit gezielten Tests und Grundstufe, und die 22-Punkte-Abschlussregel aus KI_ANLEITUNG_NEUE_PROJEKTE.md (§10)
+inklusive Register, Plan, CHANGELOG, Dokumentation, Handbüchern, Manifesten, Übergabe und QA-Bericht einhalten.
+glide_shell nie von Hand ändern. Keine Force-Pushes, Tags oder Releases ohne Freigabe.
 
 Auftrag: <Beschreibung>
 ```
@@ -161,8 +162,9 @@ Check before working:
 - Is the copy current? python3 -B <glide>/01_Repository/Glide/scripts/pflege/shell_uebernehmen.py --pruefen src/<app>
   If "veraltet" (outdated), update with the tool; if "verändert" (modified), do not overwrite but report it.
 
-Then implement the assignment with targeted tests and the base stage, and update the register, plan, CHANGELOG
-and QA report. Never edit glide_shell by hand. No force pushes, tags or releases without approval.
+Then implement the assignment with targeted tests and the base stage, and follow the 22-point completion rule in
+AI_GUIDE_NEW_PROJECTS.md (§10), updating the register, plan, CHANGELOG, documentation, user guides, manifests,
+handover and QA report. Never edit glide_shell by hand. No force pushes, tags or releases without approval.
 
 Assignment: <description>
 ```

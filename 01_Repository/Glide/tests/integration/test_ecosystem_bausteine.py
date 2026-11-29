@@ -9,7 +9,10 @@ Werten sowie langen Beschriftungen in Hell und Dunkel, Auswahl und Tastatur,
 Zoom/Pan, gebündeltes Neuzeichnen, begrenzter Cache, Hintergrundaufträge mit
 veralteten, abgebrochenen und fehlerhaften Ergebnissen und Abbau ohne offene Zeitgeber.
 """
+import json
+import shutil
 import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
@@ -33,18 +36,39 @@ def pump(root, n=4):
 # --- Katalog ---------------------------------------------------------------------------------------------
 katalog = software_catalog.load_ecosystem()
 assert not katalog.problems, katalog.problems
-assert {p.id for p in katalog.products()} == {"glide", "steps", "chess-and-chains"}
+assert [p.id for p in katalog.products()] == ["glide", "steps", "chess-and-chains"], [p.id for p in katalog.products()]
+ERWARTETE_BESCHREIBUNGEN_EN = {
+    "glide": "Desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and shape your ideas.",
+    "steps": "Steps – An independent, open-source app for creating chord and drum progressions, exploring harmony, exporting MIDI files, and learning music theory.",
+    "chess-and-chains": "Offline-first desktop chess project with local two-player games, demo puzzles and original SVG pieces. Development prototype.",
+}
+for prod in katalog.products():
+    assert software_catalog.text(prod.description, "en") == ERWARTETE_BESCHREIBUNGEN_EN[prod.id], prod.id
+    assert len(software_catalog.text(prod.description, "de")) >= 60, prod.id
+    assert software_catalog.text(prod.summary, "de") and software_catalog.text(prod.summary, "en"), prod.id
+    assert prod.logo and software_catalog.validate_asset_path(prod.logo), (prod.id, prod.logo)
+    svg_p = katalog.logo_path(prod, prefer_png=False)
+    png_p = katalog.logo_path(prod, prefer_png=True)
+    assert svg_p is not None and svg_p.is_file(), (prod.id, "svg fehlt")
+    assert png_p is not None and png_p.is_file(), (prod.id, "png fehlt")
+    assert symbols.inspect_svg(svg_p.read_bytes())[0], (prod.id, "svg unsicher")
+    assert symbols.inspect_png(png_p.read_bytes())[0], (prod.id, "png ungültig")
 steps = katalog.get("steps")
 assert steps.known("platforms") is None, "unbekannte Plattformen dürfen nicht erfunden werden"
 assert all(software_catalog.validate_url(u) for p in katalog.products() for u in p.links.values())
 kaputt = software_catalog.parse({"format": "glide-software-catalog", "version": 1, "products": [
-    {"id": "x1", "name": "X", "links": {"website": "http://unsicher.example", "repository": "javascript:alert(1)"},
-     "brand_color": "rot", "status": "geheim"}, {"id": "Ungültig!", "name": "Y"}, {"id": "x1", "name": "Doppelt"}]})
-assert len(kaputt) == 1 and not kaputt.get("x1").links and kaputt.get("x1").status == "unknown" and len(kaputt.problems) >= 5
+    {"id": "x1", "name": "X", "logo": "../secret.svg",
+     "links": {"website": "http://unsicher.example", "repository": "javascript:alert(1)"},
+     "brand_color": "rot", "status": "geheim"},
+    {"id": "x2", "name": "X2", "logo": "/etc/passwd.png"},
+    {"id": "x3", "name": "X3", "logo": "brand_assets/bad.exe"},
+    {"id": "Ungültig!", "name": "Y"}, {"id": "x1", "name": "Doppelt"}]})
+assert len(kaputt) == 3 and kaputt.get("x1").logo is None and kaputt.get("x2").logo is None and kaputt.get("x3").logo is None
+assert not kaputt.get("x1").links and kaputt.get("x1").status == "unknown" and len(kaputt.problems) >= 8
 assert software_catalog.parse({"format": "glide-software-catalog", "version": 99}).problems
 geoeffnet = []
 assert not software_catalog.open_link("file:///etc/passwd", geoeffnet.append) and geoeffnet == []
-schritte.append("Katalog: 3 Produkte, unsichere Links/Farben/Status abgewiesen, Links nur per Öffner")
+schritte.append("Katalog: 3 Produkte in fester Reihenfolge, offizielle DE/EN-Beschreibungen, 6 sichere Logo-Assets, unsichere Pfade/Links/Farben/Status abgewiesen")
 
 # --- Symbole (Tk-frei) ---------------------------------------------------------------------------------------
 gute_svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#123456"/></svg>'
@@ -87,21 +111,69 @@ themen = {}
 for modus in ("light", "dark"):
     themen[modus] = color_roles.with_accent(color_roles.neutral_theme(modus), "#0F766E")
 
-# --- Marketing -------------------------------------------------------------------------------------------------
+# --- Marketing (E06-M: alle 3 Produkte, Original-Logos, DE/EN, DPI, Cache, Gegenproben) ------------------------
 for modus, roles in themen.items():
     ctx = b.BentoContext.for_host(theme_provider=lambda r=roles: r)
-    portfolio = m.PortfolioView(root, ctx, katalog, current_id="glide", language="de", on_link=geoeffnet.append)
-    portfolio.pack(fill="both", expand=True)
-    pump(root)
-    assert set(portfolio.cards) == {"steps", "chess-and-chains"}, "„Weitere Programme“ ohne die eigene App"
-    karte = portfolio.cards["steps"]
-    assert karte.link_targets and geoeffnet == []
-    karte.actions.buttons[0].invoke()
-    assert geoeffnet == [karte.link_targets[0]], geoeffnet
-    geoeffnet.clear()
-    portfolio.destroy()
+    for ident, sprache, badge in (("glide", "de", "Diese Anwendung"), ("steps", "en", "This app"), ("chess-and-chains", "de", "Diese Anwendung")):
+        portfolio = m.PortfolioView(root, ctx, katalog, current_id=ident, language=sprache, on_link=geoeffnet.append)
+        portfolio.pack(fill="both", expand=True)
+        pump(root)
+        assert list(portfolio.cards.keys()) == ["glide", "steps", "chess-and-chains"], list(portfolio.cards.keys())
+        assert not portfolio.logo_provider.problems, portfolio.logo_provider.problems
+        for pid, karte in portfolio.cards.items():
+            assert karte.has_logo and karte.logo_image is not None, f"{modus}/{ident}/{pid}: echtes Logo fehlt (Monogramm zählt nicht)"
+            assert karte.logo_image.width() >= 48 and karte.logo_image.height() >= 48
+            assert karte.description_label is not None
+            if sprache == "en":
+                assert karte.description_label.cget("text") == ERWARTETE_BESCHREIBUNGEN_EN[pid]
+            else:
+                assert len(karte.description_label.cget("text")) >= 60
+            if pid == ident:
+                assert karte.current and karte.current_badge is not None and karte.current_badge.cget("text") == badge
+            else:
+                assert not karte.current and karte.current_badge is None
+        karte = portfolio.cards["steps"]
+        assert karte.link_targets and geoeffnet == []
+        karte.actions.buttons[0].invoke()
+        assert geoeffnet == [karte.link_targets[0]], geoeffnet
+        geoeffnet.clear()
+        cache_ref = portfolio.logo_provider.cache
+        assert len(cache_ref) == 3
+        portfolio.destroy()
+        pump(root, 2)
+        assert len(cache_ref) == 0, "Logo-Cache muss beim Abbau geleert werden"
+ctx_light = b.BentoContext.for_host(theme_provider=lambda: themen["light"])
+nur_andere = m.PortfolioView(root, ctx_light, katalog, current_id="glide", language="de", include_current=False, on_link=geoeffnet.append)
+nur_andere.pack(fill="both", expand=True)
+pump(root)
+assert list(nur_andere.cards.keys()) == ["steps", "chess-and-chains"], list(nur_andere.cards.keys())
+nur_andere.destroy()
+prov_1x = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.0)
+prov_15x = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.5)
+prov_png = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.0, prefer_png=True)
+img_1x = prov_1x(katalog.get("glide"))
+img_1x_cached = prov_1x(katalog.get("glide"))
+img_15x = prov_15x(katalog.get("glide"))
+img_png = prov_png(katalog.get("chess-and-chains"))
+assert img_1x is img_1x_cached and prov_1x.cache.stats()["hits"] >= 1
+assert img_15x is not None and img_15x.width() > img_1x.width(), (img_1x.width(), img_15x.width())
+assert img_png is not None and img_png.width() >= 48 and not prov_png.problems
+prov_1x.clear(); prov_15x.clear(); prov_png.clear()
+with tempfile.TemporaryDirectory(prefix="glide-logo-probe-") as tmp_dir:
+    tmp_p = Path(tmp_dir)
+    shutil.copy2(software_catalog.ECOSYSTEM_CATALOG, tmp_p / "ECOSYSTEM_CATALOG.json")
+    (tmp_p / "brand_assets").mkdir()
+    shutil.copy2(software_catalog.BRAND_ASSETS_DIR / "glide.svg", tmp_p / "brand_assets/glide.svg")
+    (tmp_p / "brand_assets/chess-and-chains.svg").write_bytes(b'<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script></svg>')
+    defekt_kat = software_catalog.load(tmp_p / "ECOSYSTEM_CATALOG.json")
+    defekt_pv = m.PortfolioView(root, ctx_light, defekt_kat, current_id="glide", language="de")
+    assert defekt_pv.cards["glide"].has_logo is True
+    assert defekt_pv.cards["steps"].has_logo is False, "fehlendes Logo muss auf Monogramm zurückfallen"
+    assert defekt_pv.cards["chess-and-chains"].has_logo is False, "unsicheres SVG muss abgewiesen werden"
+    assert len(defekt_pv.logo_provider.problems) >= 2, defekt_pv.logo_provider.problems
+    defekt_pv.destroy()
 assert m.monogram("Chess & Chains") == "CC"
-schritte.append("Marketing: Portfolio ohne eigene App, Links erst nach Klick, hell/dunkel")
+schritte.append("Marketing: alle 3 Produkte inkl. aktueller App (3 Identitäten, 3 Original-Logos, DE/EN, hell/dunkel, DPI, PNG-Fallback, Cache, Gegenproben fehlend/unsicher)")
 
 # --- Symbolauswahl ----------------------------------------------------------------------------------------------
 bilder = []

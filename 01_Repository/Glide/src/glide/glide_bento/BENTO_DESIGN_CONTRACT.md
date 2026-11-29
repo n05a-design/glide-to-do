@@ -1,6 +1,6 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Stand 29.11.2026 · Glide 1.0.3 · Bento Version 0.4.1 · Glide Shell ≥ 0.11.0 · Glide-System V1.101 · Entscheidungen D100, D106, D110
+Stand 29.11.2026 · Glide 1.2.0 · Bento Version 0.5.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.103 · Entscheidungen D100, D106, D110
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 

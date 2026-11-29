@@ -76,13 +76,29 @@ if CHECKPOINT_MODUS:
 PAKET = "glide_shell"
 MANIFEST = "SHELL_MANIFEST.json"
 LIZENZDATEI = "LICENSE"
-# Quelltext und die Anleitungen für Folgeprojekte; dazu der Lizenztext.
+# Quelltext, Anleitungen und freigegebene Markenressourcen; dazu der Lizenztext.
 ANTEILE = (".py", ".md", ".json")  # .json seit 0.11.0: ECOSYSTEM_CATALOG.json (Manifeste liegen nur in Kopien)
+ASSET_ORDNER = "brand_assets"  # seit 0.12.0: freigegebene Produktlogos des gemeinsamen Softwarekatalogs
+ASSET_ANTEILE = (".svg", ".png")
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 HEX64 = re.compile(r"[0-9a-f]{64}")
 MANIFEST_NAMEN = ("SHELL_MANIFEST.json", "BENTO_MANIFEST.json", "CHECKPOINT.json", "SICHERUNG.json")
 HEX40 = re.compile(r"[0-9a-f]{40}")
 OK, ABWEICHUNG, VERWEIGERT, QUELLFEHLER = 0, 1, 2, 3
+
+
+def _gueltiger_dateiname(name):
+    """True für flache Shell-Dateien oder explizit freigegebene `brand_assets/<datei>`."""
+    if not isinstance(name, str) or not name or "\\" in name or ".." in name:
+        return False
+    teile = name.split("/")
+    if len(teile) == 1:
+        teil = teile[0]
+        return teil not in ("", ".", "..", MANIFEST) and not teil.startswith(".") and os.path.basename(teil) == teil
+    if len(teile) == 2 and teile[0] == ASSET_ORDNER:
+        teil = teile[1]
+        return bool(teil) and not teil.startswith(".") and teil not in (".", "..") and os.path.basename(teil) == teil
+    return False
 
 
 class QuellFehler(Exception):
@@ -162,6 +178,11 @@ def _quelle_arbeitskopie(unsauber_erlauben):
                           "aus einem Commit übernehmen oder mit --unsauber-erlauben bewusst übernehmen")
     dateien = {p.name: p.read_bytes() for p in sorted(QUELLE.iterdir())
                if p.is_file() and p.suffix in ANTEILE and p.name not in MANIFEST_NAMEN}
+    asset_dir = QUELLE / ASSET_ORDNER
+    if asset_dir.is_dir() and not asset_dir.is_symlink():
+        for p in sorted(asset_dir.iterdir()):
+            if p.is_file() and not p.is_symlink() and p.suffix.casefold() in ASSET_ANTEILE:
+                dateien[f"{ASSET_ORDNER}/{p.name}"] = p.read_bytes()
     dateien[LIZENZDATEI] = LIZENZ.read_bytes()
     if CHECKPOINT_MODUS:
         daten = _checkpoint_daten()
@@ -186,9 +207,18 @@ def _quelle_commit(rev):
     commit = lauf.stdout.strip()
     praefix = _git("rev-parse", "--show-prefix").stdout.strip()
     ordner = f"{praefix}src/glide/glide_shell/"
-    liste = _git("ls-tree", "--full-tree", "--name-only", commit, ordner)
-    namen = [pathlib.PurePosixPath(z).name for z in liste.stdout.splitlines()] if liste.returncode == 0 else []
-    namen = sorted(n for n in namen if pathlib.PurePosixPath(n).suffix in ANTEILE and n not in MANIFEST_NAMEN)
+    liste = _git("ls-tree", "-r", "--full-tree", "--name-only", commit, ordner)
+    namen = []
+    if liste and liste.returncode == 0:
+        for z in liste.stdout.splitlines():
+            if not z.startswith(ordner):
+                continue
+            rel = pathlib.PurePosixPath(z[len(ordner):])
+            if len(rel.parts) == 1 and rel.suffix in ANTEILE and rel.name not in MANIFEST_NAMEN:
+                namen.append(rel.as_posix())
+            elif len(rel.parts) == 2 and rel.parts[0] == ASSET_ORDNER and rel.suffix.casefold() in ASSET_ANTEILE:
+                namen.append(rel.as_posix())
+    namen = sorted(namen)
     if "__init__.py" not in namen:
         raise QuellFehler(f"{commit[:12]}: Shell-Quelle fehlt im Commit")
     dateien = {n: _git_datei(commit, ordner + n) for n in namen}
@@ -236,12 +266,11 @@ def manifest_fehler(daten, ordner=None):
     if not isinstance(dateien, dict) or "__init__.py" not in dateien:
         return fehler + ["dateien fehlt oder nennt kein __init__.py"]
     for name, wert in sorted(dateien.items()):
-        if (not isinstance(name, str) or name in ("", ".", "..") or "/" in name or "\\" in name or
-                name == MANIFEST or name.startswith(".") or ".." in name or os.path.basename(name) != name):
+        if not _gueltiger_dateiname(name):
             fehler.append(f"unzulässiger Dateiname {name!r}")
         elif not (isinstance(wert, str) and HEX64.fullmatch(wert)):
             fehler.append(f"{name}: kein SHA-256")
-        elif ordner is not None and (ordner / name).is_symlink():
+        elif ordner is not None and (ordner / pathlib.PurePosixPath(name)).is_symlink():
             fehler.append(f"{name}: symbolischer Link ist unzulässig")
     if ordner is not None and (ordner / MANIFEST).is_symlink():
         fehler.append(f"{MANIFEST}: symbolischer Link ist unzulässig")
@@ -267,6 +296,7 @@ def manifest_lesen(ordner):
 
 
 def schreiben_atomar(ziel, inhalt):
+    ziel.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=ziel.parent, prefix="." + ziel.name + ".")
     try:
         with os.fdopen(fd, "wb") as datei:
@@ -833,15 +863,19 @@ def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, pr
 
         # Schritt 1: Quell-Dateien schreiben
         for name, inhalt in quelle["dateien"].items():
-            schreiben_atomar(ordner / name, inhalt)
+            schreiben_atomar(ordner / pathlib.PurePosixPath(name), inhalt)
 
         # Schritt 2: Veraltete Shell-Dateien entfernen
         for name in sorted(set(alt) - set(quelle["dateien"])):
-            (ordner / name).unlink(missing_ok=True)
+            (ordner / pathlib.PurePosixPath(name)).unlink(missing_ok=True)
             meldungen.append(f"{name}: entfernt (nicht mehr Teil der Shell)")
+        asset_dir = ordner / ASSET_ORDNER
+        if asset_dir.is_dir() and not asset_dir.is_symlink() and not any(asset_dir.iterdir()):
+            asset_dir.rmdir()
 
         # Schritt 3: Fremde Dateien beibehalten
-        fremd = sorted(n for n in vorhanden if n not in quelle["dateien"] and n not in alt)
+        verwaltet_top = {n.split("/", 1)[0] for n in set(quelle["dateien"]) | set(alt)}
+        fremd = sorted(n for n in vorhanden if n not in verwaltet_top)
         meldungen.extend(f"{name}: bleibt stehen (kein Teil der Shell)" for name in fremd)
 
         # Schritt 4: Manifest schreiben
@@ -1118,7 +1152,11 @@ def host_vertrag(ordner, shell_dir=QUELLE):
 
 
 def _dateien_mit_hash(ordner):
-    return {p.name: sha(p) for p in sorted(ordner.iterdir()) if p.is_file() and not p.is_symlink()}
+    return {
+        p.relative_to(ordner).as_posix(): sha(p)
+        for p in sorted(ordner.rglob("*"))
+        if p.is_file() and not p.is_symlink() and "__pycache__" not in p.relative_to(ordner).parts
+    }
 
 
 def sicherung_anlegen(ordner, basis):
@@ -1220,11 +1258,14 @@ def _pakete_wiederherstellen(sicherung, ordner, pakete):
         except (OSError, ValueError):
             pass
         for name in aktuell:
-            if name not in eintrag["dateien"] and (ziel / name).is_file():
-                (ziel / name).unlink()
+            if name not in eintrag["dateien"] and (ziel / pathlib.PurePosixPath(name)).is_file():
+                (ziel / pathlib.PurePosixPath(name)).unlink()
+        asset_dir = ziel / ASSET_ORDNER
+        if asset_dir.is_dir() and not asset_dir.is_symlink() and not any(asset_dir.iterdir()):
+            asset_dir.rmdir()
         for name in eintrag["dateien"]:
-            schreiben_atomar(ziel / name, (sicherung / paket / name).read_bytes())
-        if any(sha(ziel / n) != h for n, h in eintrag["dateien"].items()):
+            schreiben_atomar(ziel / pathlib.PurePosixPath(name), (sicherung / paket / pathlib.PurePosixPath(name)).read_bytes())
+        if any(sha(ziel / pathlib.PurePosixPath(n)) != h for n, h in eintrag["dateien"].items()):
             raise RuntimeError(f"{ziel}: Wiederherstellung unvollständig")
         meldungen.append(f"{paket} {eintrag.get('version') or '?'} aus {sicherung} wiederhergestellt")
     return meldungen

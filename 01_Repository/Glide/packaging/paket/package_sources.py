@@ -42,8 +42,15 @@ def included(relative, target):
         return (p.name == "app.pyw" or p.suffix == ".py") and p.name != "drawing_prototype.py"
     if p.parts[0] == "resources":
         return True
-    # Interne Pakete: Shell-Paket (D95) und Bento Box System (D100) liegen eine Ebene tief; nur ihre Python-Dateien.
-    if p.parts[0] in ("glide_shell", "glide_bento"):
+    # Interne Pakete: Shell-Paket (D95) und Bento Box System (D100); zusätzlich der gemeinsame
+    # Softwarekatalog und freigegebene Ökosystem-Markenressourcen unter glide_shell/brand_assets/.
+    if p.parts[0] == "glide_shell":
+        if len(p.parts) == 2:
+            return p.suffix == ".py" or p.name == "ECOSYSTEM_CATALOG.json"
+        if len(p.parts) == 3 and p.parts[1] == "brand_assets":
+            return p.suffix in (".svg", ".png")
+        return False
+    if p.parts[0] == "glide_bento":
         return len(p.parts) == 2 and p.suffix == ".py"
     if p.parts[0] != "vendor":
         return False

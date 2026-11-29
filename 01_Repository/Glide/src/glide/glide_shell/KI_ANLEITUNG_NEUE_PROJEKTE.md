@@ -1,6 +1,6 @@
 # Glide Shell – Anleitung für KI-Agenten in neuen Projekten
 
-Stand 29.11.2026 · Glide 1.0.3 · Glide-System V1.100 · Glide Shell 0.11.0 (kompatibel seit 0.6.2) · Glide Bento 0.4.0 · [English version](AI_GUIDE_NEW_PROJECTS.md)
+Stand 29.11.2026 · Glide 1.2.0 · Glide-System V1.102 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.0 · [English version](AI_GUIDE_NEW_PROJECTS.md)
 
 Diese Anleitung richtet sich an KI-Agenten (Claude Code, Codex, Cursor, Gemini und andere), die mit der Glide Shell eine **neue** Tk-Desktopanwendung bauen. Sie erklärt den Aufbau von Glide, Glide-System und Glide Shell, den Start eines Projekts, die Architekturregeln, die Design-Richtlinien, die Arbeitsprozesse und die Prüfungen. Sie liegt im Paket `glide_shell` und wird bei jeder Übernahme mitkopiert. Einen fertigen Prompt für die erste Sitzung samt Übersicht, was wo liegt, enthält [`STARTPROMPT_KI.md`](STARTPROMPT_KI.md).
 
@@ -15,7 +15,7 @@ Glide (die App)                 Glide-System (der Bestand)            Glide Shel
 src/glide/app.pyw               src/glide/README.md                   src/glide/glide_shell/
 ListApp = Controller            Register: Module M…, Features F…,     neutrale Tk-Bausteine,
 Fachmodule (Tk-frei)            Bausteine, Tests T…, Versionsverlauf   keine Glide-Werte
-Daten, Ansichten, Texte         GLIDE_SYSTEM_VERSION (V1.100)         SHELL_VERSION (0.11.0)
+Daten, Ansichten, Texte         GLIDE_SYSTEM_VERSION (V1.102)         SHELL_VERSION (0.12.0)
         │                                 │                                  ▲
         └──── nutzt ──────────────────────┼──────────── Host → Shell → Tk ───┘
                                           └─ dokumentiert beides, versioniert unabhängig
@@ -392,6 +392,12 @@ Kompatibilitätsnamen mit `glide` (`_glide_after_scope`, `GlideCheckbutton` …)
 - [ ] Gezielte Tests und Grundstufe grün; GUI-Suiten nacheinander
 - [ ] Keine Benutzerpfade, keine echten Daten, kein `__pycache__`, keine geschützten Pfade
 - [ ] PR-Beschreibung nennt Prüfungen, Plattform und offene Grenzen
+
+**Abschlussregel für jeden Entwicklungsauftrag (22-Punkte-Prüfung, verbindlich)**
+
+Eine Änderung ist erst vollständig bearbeitet, wenn sämtliche tatsächlich betroffenen Aspekte des Projekts konsistent gepflegt wurden (nicht anwendbare Punkte ausdrücklich mit Begründung kennzeichnen):
+
+1. Anforderungen · 2. Implementierung · 3. Architektur · 4. Designsystem · 5. Tests · 6. Regressionen · 7. Datenintegrität · 8. Versionierung · 9. Systemregister · 10. Dokumentation · 11. Benutzerhandbücher (alle unterstützten Sprachen) · 12. Agent-Skills und Entwickler-Skills · 13. Manifeste · 14. Ressourcen · 15. Projektablage · 16. Entwicklungsplanung · 17. Entscheidungsregister · 18. CHANGELOG · 19. Qualitätssicherung · 20. Übergabedokumentation · 21. Sicherung · 22. Git- und Lieferstatus.
 
 **Release** (nur mit Freigabe)
 

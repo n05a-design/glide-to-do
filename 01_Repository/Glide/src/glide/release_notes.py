@@ -21,6 +21,13 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.2.0": (
+        "Aufgabenformat 27 sichert stabile Kapitelanker, Navigationsorte und dauerhafte Eingabeentwürfe über Neustarts hinweg.",
+        "Der lokale KI-Arbeitsbereich verwaltet Prompts, Versionen, Kontextpakete und eine eigene Dokumentenbibliothek ohne Anbieterverbindung.",
+        "Die neue Ansicht „Daten und Sicherheit“ zeigt Speicherstand, Sicherungen und Integritätsprüfungen übersichtlich an.",
+        "„Hilfe › Weitere Programme …“ zeigt Glide, STEPS und Chess & Chains mit Original-Logos und Beschreibungen.",
+        "Die neue Symbolbibliothek (mit sicherem PNG-/SVG-Import) und die Bento-Projektübersicht bündeln Visualisierung und Projektfortschritt.",
+    ),
     "1.0.3": (
         "Das Glide Bento Box System 0.1.0 strukturiert die Startseite responsiv mit wiederverwendbaren Karten.",
         "Saubere Schichtenarchitektur trennt Anwendung, Bento-Komposition und Desktop-Shell.",

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,6 +67,10 @@ def main():
     alt = sorted(LIEFER.glob("Glide-Aufgaben-und-Listen_v*.pyw"))
     if not alt:
         print("test_altfassung_format27: ÜBERSPRUNGEN – keine ausgelieferte Fassung im Ablageordner")
+        return
+    schema_match = re.search(r"DATA_SCHEMA_VERSION\s*=\s*(\d+)", alt[-1].read_text(encoding="utf-8", errors="replace"))
+    if schema_match and int(schema_match.group(1)) >= 27:
+        print(f"test_altfassung_format27: ÜBERSPRUNGEN – ausgelieferte Fassung {alt[-1].name} nutzt bereits Format {schema_match.group(1)}")
         return
     vorher_liefer = {p.name: sha(p) for p in LIEFER.glob("*.py*")}
     with tempfile.TemporaryDirectory(prefix="glide-alt27-", ignore_cleanup_errors=True) as tmp:

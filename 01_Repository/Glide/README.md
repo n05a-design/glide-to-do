@@ -1,10 +1,10 @@
 # Glide – Desktop-Planer
 
-Stand 29.11.2026 · Quellstand 1.0.3 · Aufgabenformat 27 · Glide-System V1.101 · Glide Bento 0.4.1 · Glide Shell 0.11.0
+Stand 29.11.2026 · Quellstand 1.2.0 · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
-> **Projektstatus:** Quellstand Glide 1.0.3 (vorgesehener Entwicklungskandidat 1.2.0), Aufgabenformat 27 (ausgelieferte Python-Fassung in `07_Python-Versionen` bewusst noch Format 26), Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.101, Glide Bento 0.4.1, Glide Shell 0.11.0 (kompatibel seit 0.6.2). Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease ist **Glide 1.0.2** vom 23.11.2026 auf GitHub. Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand, den E06-Konsolidierungsstand und offene Abnahmen.
+> **Projektstatus:** Quellstand Glide 1.2.0 (Entwicklungs- und Abnahmestand, kein öffentlicher Release), Aufgabenformat 27 (Python-Lieferstand `07_Python-Versionen` auf `1.2.0` / Format 27 abgeglichen), Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.103, Glide Bento 0.5.0, Glide Shell 0.12.0 (kompatibel seit 0.6.2). Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease mit Paketen ist **Glide 1.0.2** (23.11.2026), `v1.0.3` (25.11.2026) ohne Downloaddateien. Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand, den E06-Konsolidierungsstand und offene Abnahmen.
 
 **Verbindliche technische Gesamtliste:** [Glide-System](src/glide/README.md), eigenständig versioniert in [`GLIDE_SYSTEM_VERSION`](GLIDE_SYSTEM_VERSION) (Start **V1.0**) – Module, Features, Wiederverwendung, Bausteine, Tests und System-und-Modulpflege. Diese Katalogversion ist unabhängig von Glides Anwendungs- und Datenformatversion.
 
