@@ -1179,7 +1179,7 @@ Inhaberauftrag vom 28.11.2026: Vor der Aktualisierung von STEPS und Chess & Chai
 | E03 | Shared Software Ecosystem, Marketing & Symbol System | neu | umgesetzt, lokal (§4.8.10) |
 | E04 | Bento Visualization & Composition System | alt E04 (Bento-Ausbau) | umgesetzt, lokal (§4.8.10) |
 | E05 | Performance, Rendering & Caching Foundation | alt E05 | teilweise, lokal (§4.8.10) |
-| E06 | Unified Framework Integration Checkpoint | neu (Teile alt E02/E03) | Checkpoint lokal erzeugt; Freigabe offen |
+| E06 | Unified Framework Integration Checkpoint | neu (Teile alt E02/E03) | Historischer Checkpoint `a75783840fa855fe` aus `a5662506`. Bytevertrag und Rückkehr lokal korrigiert. Finaler Checkpoint und Freigabe offen. [E06-Abschlussprüfung](../01_Repository/Glide/docs/07_QA_BERICHT.md#e06-abschlussprüfung-und-freigabestand-28112026) |
 | E07-A / E07-B | Cross-Project Integration STEPS / Chess & Chains | alt E03 | vorbereitet, nicht begonnen |
 | E08 | Framework Iteration & Ecosystem Quality Gate | alt E06 (Plattformabnahme) und Rückführung | offen |
 | – | Produktionsrunde Glide, Veröffentlichung | alt E07, alt E08 | offen, Inhaberentscheidung; nicht umnummeriert, bleiben eigene Produktionsschritte |

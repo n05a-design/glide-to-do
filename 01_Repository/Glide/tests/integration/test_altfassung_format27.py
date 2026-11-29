@@ -30,11 +30,13 @@ mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.nam
 sys.modules[loader.name] = mod
 loader.exec_module(mod)
 meldungen = []
+# Der Konstruktor lädt den Format-27-Bestand bereits und löst die Meldung zum neueren
+# Datenformat aus; die Dialogmethoden müssen deshalb vor ListApp(root) abgefangen werden.
+for name in ("show_error", "show_warning", "show_info"):
+    setattr(mod.ListApp, name, lambda _self, *a, n=name, **k: meldungen.append([n, str(a)[:200]]))
+mod.ListApp.ask_yes_no = lambda _self, *a, **k: True
 root = mod.tk.Tk()
 app = mod.ListApp(root)
-for name in ("show_error", "show_warning", "show_info"):
-    setattr(app, name, lambda *a, n=name, **k: meldungen.append([n, str(a)[:200]]))
-app.ask_yes_no = lambda *a, **k: True
 for _ in range(20):
     root.update(); time.sleep(0.02)
 ergebnis = {"schema": mod.ListApp.DATA_SCHEMA_VERSION, "app_version": mod.APP_VERSION,

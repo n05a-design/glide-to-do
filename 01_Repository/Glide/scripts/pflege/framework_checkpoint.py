@@ -19,11 +19,15 @@ Arbeitskopie und legt daneben `CHECKPOINT.json` mit:
   Fassung der Folgeprojekte (`interface_changes`, Standard Shell 0.6.2 aus
   `7dcd8dc0`) und – mit `--ergebnisse DATEI` – die Prüfergebnisse des Laufs.
 
+Ein festgelegter Commit und eine unveränderte Quelle verwenden Git-Blob-Bytes.
+Ein Entwicklungscheckpoint mit lokalen Änderungen hält die Arbeitsbaumbytes fest.
+
 Der Checkpoint enthält keine Nutzerdaten, Sicherungen, Berichte oder
 Referenzbilder; nur Framework-Quellen, ihre Verträge und den Lizenztext.
 `--pruefen <Ordner>` berechnet Manifest und Kennung neu und vergleicht.
 
     python3 -B scripts/pflege/framework_checkpoint.py <Zielordner>
+    python3 -B scripts/pflege/framework_checkpoint.py --commit <Rev> <Zielordner>
     python3 -B scripts/pflege/framework_checkpoint.py --pruefen <Zielordner>
     python3 -B scripts/pflege/framework_checkpoint.py <Ziel> --basis 7dcd8dc0 --ergebnisse pruefung.json
 """
@@ -40,7 +44,6 @@ import subprocess
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-SRC = REPO / "src" / "glide"
 FRAMEWORKS = ("glide_shell", "glide_bento")
 NAME = "CHECKPOINT.json"
 EINSCHRAENKUNGEN = [
@@ -72,8 +75,9 @@ def konstante(datei, name):
 
 
 def abweichung():
-    """Prüfsumme der lokalen Framework-Abweichungen gegenüber HEAD (versioniert und neu)."""
-    pfade = [f"src/glide/{f}" for f in FRAMEWORKS]  # relativ zu `git -C REPO`
+    """Erfasst Änderungen an allen Eingaben, die der Checkpoint übernimmt."""
+    pfade = [*(f"src/glide/{f}" for f in FRAMEWORKS), *WERKZEUGE,
+             "GLIDE_SYSTEM_VERSION", "VERSION", ":(top,literal)LICENSE"]
     diff = git("diff", "--binary", "HEAD", "--", *pfade, text=False)
     neu = [z for z in git("ls-files", "--others", "--exclude-standard", "--", *pfade).splitlines() if z]
     h = hashlib.sha256(diff)
@@ -109,7 +113,7 @@ def _api(text):
     return ergebnis
 
 
-def schnittstellen_vergleich(basis):
+def schnittstellen_vergleich(basis, shell_quelle):
     """Neue, entfernte und geänderte öffentliche Namen der Shell gegenüber Commit `basis`."""
     ergebnis = {"base_commit": None, "base_shell_version": None, "added_modules": [], "removed_modules": [],
                 "added": [], "removed": [], "changed": []}
@@ -128,7 +132,7 @@ def schnittstellen_vergleich(basis):
         for knoten in ast.parse(kopf).body:
             if isinstance(knoten, ast.Assign) and any(getattr(z, "id", "") == "SHELL_VERSION" for z in knoten.targets):
                 ergebnis["base_shell_version"] = knoten.value.value
-    neu = {d.stem: _api(d.read_text(encoding="utf-8")) for d in sorted((SRC / "glide_shell").glob("*.py"))}
+    neu = {d.stem: _api(d.read_text(encoding="utf-8")) for d in sorted(shell_quelle.glob("*.py"))}
     ergebnis["base_commit"] = commit
     ergebnis["added_modules"] = sorted(set(neu) - set(alt))
     ergebnis["removed_modules"] = sorted(set(alt) - set(neu))
@@ -156,55 +160,70 @@ def kennung(commit, abw, eintraege):
     return h.hexdigest()
 
 
-def erstellen(ziel, basis=BASIS, ergebnisse=None):
+def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
     ziel = pathlib.Path(ziel).resolve()
     if ziel == REPO or REPO in ziel.parents or REPO.parents[1] in ziel.parents:
         raise SystemExit("Zielordner muss außerhalb der Arbeitskopie liegen")
     if ziel.exists() and any(ziel.iterdir()):
         raise SystemExit(f"{ziel} ist nicht leer")
+    if revision is None:
+        commit = git("rev-parse", "HEAD").strip()
+        abw, lokal, neu = abweichung()
+    else:
+        commit = git("rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}").strip()
+        abw, lokal, neu = hashlib.sha256(b"").hexdigest(), False, []
+
+    def quellbytes(rel):
+        if lokal:
+            return (REPO / rel).read_bytes()
+        return git("show", f"{commit}:./{rel}", text=False)
+
     quelle = ziel / "src"
     quelle.mkdir(parents=True)
-    lauf = subprocess.run([sys.executable, "-B", str(REPO / "scripts/pflege/shell_uebernehmen.py"), "--mit-bento",
-                           "--unsauber-erlauben", str(quelle)], capture_output=True, text=True)
+    quelloption = ["--unsauber-erlauben"] if lokal else ["--commit", commit]
+    lauf = subprocess.run([sys.executable, "-B", str(REPO / WERKZEUGE[0]), "--mit-bento",
+                           *quelloption, str(quelle)], capture_output=True, text=True)
     if lauf.returncode != 0:
         shutil.rmtree(ziel, ignore_errors=True)
         raise SystemExit("Übernahme fehlgeschlagen:\n" + lauf.stdout[-2000:] + lauf.stderr[-2000:])
     werkzeuge = ziel / "tools"
     werkzeuge.mkdir()
     for rel in WERKZEUGE:
-        shutil.copy2(REPO / rel, werkzeuge / pathlib.Path(rel).name)
-    commit = git("rev-parse", "HEAD").strip()
-    abw, lokal, neu = abweichung()
+        (werkzeuge / pathlib.Path(rel).name).write_bytes(quellbytes(rel))
+    shell_quelle, bento_quelle = (quelle / paket for paket in FRAMEWORKS)
+    shell_kopf = shell_quelle / "__init__.py"
+    bento_kopf = bento_quelle / "__init__.py"
     eintraege = manifest(ziel)
-    shell_version = konstante(SRC / "glide_shell/__init__.py", "SHELL_VERSION")
+    shell_version = konstante(shell_kopf, "SHELL_VERSION")
     daten = {
         "format": "glide-framework-checkpoint", "version": 1,
         "created": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "shell_version": shell_version,
-        "shell_compat_since": konstante(SRC / "glide_shell/__init__.py", "SHELL_COMPAT_SINCE"),
-        "bento_version": konstante(SRC / "glide_bento/__init__.py", "BENTO_VERSION"),
-        "bento_shell_min_version": konstante(SRC / "glide_bento/__init__.py", "SHELL_MIN_VERSION"),
-        "glide_system_version": (REPO / "GLIDE_SYSTEM_VERSION").read_text(encoding="utf-8").strip(),
-        "glide_app_version": (REPO / "VERSION").read_text(encoding="utf-8").strip(),
+        "shell_compat_since": konstante(shell_kopf, "SHELL_COMPAT_SINCE"),
+        "bento_version": konstante(bento_kopf, "BENTO_VERSION"),
+        "bento_shell_min_version": konstante(bento_kopf, "SHELL_MIN_VERSION"),
+        "glide_system_version": quellbytes("GLIDE_SYSTEM_VERSION").decode("utf-8").strip(),
+        "glide_app_version": quellbytes("VERSION").decode("utf-8").strip(),
         "source_commit": commit,
+        "source_byte_contract": "working-tree" if lokal else "git-blobs",
         "source_has_local_changes": lokal,
         "local_changes_sha256": abw,
         "local_new_files": [n.split("src/glide/", 1)[-1] for n in neu],
         "files": eintraege,
-        "public_interfaces": {**schnittstellen(SRC / "glide_shell"), **schnittstellen(SRC / "glide_bento")},
+        "public_interfaces": {**schnittstellen(shell_quelle), **schnittstellen(bento_quelle)},
         "contracts": ["src/glide_shell/DESIGN_RICHTLINIEN.md", "src/glide_shell/KI_MIGRATION_BESTEHENDE_ANWENDUNG.md",
                       "src/glide_shell/AI_MIGRATION_EXISTING_APPS.md", "src/glide_shell/AKTUALISIERUNG.md",
                       "src/glide_shell/UPDATING.md", "src/glide_bento/BENTO_DESIGN_CONTRACT.md"],
         "tools": [f"tools/{pathlib.Path(rel).name}" for rel in WERKZEUGE],
-        "compatibility": {"shell_compat_since": konstante(SRC / "glide_shell/__init__.py", "SHELL_COMPAT_SINCE"),
-                          "bento_requires_shell": konstante(SRC / "glide_bento/__init__.py", "SHELL_MIN_VERSION"),
+        "compatibility": {"shell_compat_since": konstante(shell_kopf, "SHELL_COMPAT_SINCE"),
+                          "bento_requires_shell": konstante(bento_kopf, "SHELL_MIN_VERSION"),
                           "data_formats_changed": False},
-        "interface_changes": schnittstellen_vergleich(basis) if basis else None,
+        "interface_changes": schnittstellen_vergleich(basis, shell_quelle) if basis else None,
         "verification": json.loads(pathlib.Path(ergebnisse).read_text(encoding="utf-8")) if ergebnisse else None,
         "known_limitations": EINSCHRAENKUNGEN,
     }
     daten["snapshot_id"] = kennung(commit, abw, eintraege)
-    (ziel / NAME).write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (ziel / NAME).write_bytes((json.dumps(daten, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return daten
 
 
@@ -214,9 +233,11 @@ def pruefen(ziel):
     eintraege = manifest(ziel)
     fehler = []
     if eintraege != daten["files"]:
-        alt = {e["path"]: e["sha256"] for e in daten["files"]}
-        neu = {e["path"]: e["sha256"] for e in eintraege}
+        alt = {e["path"]: e for e in daten["files"]}
+        neu = {e["path"]: e for e in eintraege}
         fehler += [f"abweichend: {p}" for p in sorted(set(alt) | set(neu)) if alt.get(p) != neu.get(p)]
+        if not fehler:
+            fehler.append("Manifest enthält eine abweichende Reihenfolge oder doppelte Einträge")
     if kennung(daten["source_commit"], daten["local_changes_sha256"], eintraege) != daten["snapshot_id"]:
         fehler.append("Snapshot-Kennung stimmt nicht")
     return daten, fehler
@@ -226,6 +247,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("ziel")
     parser.add_argument("--pruefen", action="store_true")
+    parser.add_argument("--commit", metavar="REV", help="Checkpoint bytegenau aus diesem Git-Commit erzeugen")
     parser.add_argument("--basis", default=BASIS, help="Commit der Shell-Fassung der Folgeprojekte für den Schnittstellenvergleich")
     parser.add_argument("--ergebnisse", help="JSON-Datei mit Prüfergebnissen, die in CHECKPOINT.json aufgenommen werden")
     args = parser.parse_args(argv)
@@ -236,7 +258,7 @@ def main(argv=None):
         print(f"Checkpoint {daten['snapshot_id'][:16]} · Shell {daten['shell_version']} · Bento {daten['bento_version']} · "
               + ("unverändert" if not fehler else f"{len(fehler)} Abweichung(en)"))
         return 1 if fehler else 0
-    daten = erstellen(args.ziel, args.basis, args.ergebnisse)
+    daten = erstellen(args.ziel, args.basis, args.ergebnisse, args.commit)
     print(f"Checkpoint {daten['snapshot_id'][:16]} · Shell {daten['shell_version']} · Bento {daten['bento_version']} · "
           f"Commit {daten['source_commit'][:12]} · lokale Framework-Abweichungen: {'ja' if daten['source_has_local_changes'] else 'nein'} · "
           f"{len(daten['files'])} Dateien")

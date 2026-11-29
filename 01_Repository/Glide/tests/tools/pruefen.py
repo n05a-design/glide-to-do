@@ -658,8 +658,21 @@ def main():
                            "--ziel", str(release_generated), "--stichtag", stichtag]
                 if run.prozess("Release-erzeugen", command, gui=True):
                     def release_vergleichen():
+                        current_schema = konstanten(ast.parse(quelltext(APP)))["DATA_SCHEMA_VERSION"]
+                        erzeugt_payload = backup_lesen(release_generated)
+                        if (release_payload.get("version") < current_schema
+                                and tuple(map(int, version.split("."))) <= (1, 0, 3)):
+                            # Festgeschriebene 1.0.3-Releaseplanung bleibt bewusst in Format 26
+                            # (wie fixtures_pruefen und test_glide), während releasedaten.py
+                            # bereits das neue Format erzeugt.
+                            if erzeugt_payload.get("version") != current_schema:
+                                raise ValueError(f"Release-Erzeuger lieferte Format {erzeugt_payload.get('version')}, erwartet {current_schema}")
+                            if len(erzeugt_payload.get("lists", [])) != len(release_payload.get("lists", [])):
+                                raise ValueError("Release-Erzeuger hat abweichende Listenanzahl")
+                            return (f"Erzeuger liefert Format {current_schema} zum Planungsstichtag {stichtag}; "
+                                    f"festgeschriebenes {version}-Fixture bleibt bewusst in Format {release_payload.get('version')}")
                         fixture = inhalt_normalisieren(release_payload, False)
-                        erzeugt = inhalt_normalisieren(backup_lesen(release_generated), False)
+                        erzeugt = inhalt_normalisieren(erzeugt_payload, False)
                         if fixture != erzeugt:
                             raise ValueError("Release-Fixture unterscheidet sich bei gleichem "
                                              "Planungsstichtag vom Erzeuger – "

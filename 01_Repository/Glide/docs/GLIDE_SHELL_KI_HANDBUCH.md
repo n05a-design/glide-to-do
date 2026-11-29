@@ -169,6 +169,7 @@ python3 -B 01_Repository/Glide/scripts/pflege/shell_uebernehmen.py --ersetzen <p
 - **Pfad- und Manifestsicherheit:** Symlinks im Zielordner oder im Manifest sowie unzulässige Pfadtraversale (`..`, führende Slashes) werden strikt abgewiesen.
 - **Multi-Host Provider-Isolation:** `custom_controls._default_font`, `paint_canvas_backdrop` und `CanvasLabel._render` prüfen vor globalen Providern zunächst widget- und toplevel-spezifische Attribute (`_font_provider`, `_backdrop_painter`, `_ink_provider`), sodass mehrere Hosts oder Fenster im selben Prozess isoliert mit unterschiedlichen Schriften und Hintergründen betrieben werden können.
 - Ziele im Glide-Quellbaum lehnt das Werkzeug ab.
+- Die E07-Übergabe verwendet `framework_checkpoint.py --commit <SHA> <Ziel>`. Paket-, Lizenz- und Werkzeugbytes stammen aus Git-Objekten; Manifest und Snapshot-ID sind dadurch unabhängig von Checkout-Zeilenenden. Checkpoints mit lokalen Änderungen dienen der Entwicklung und kennzeichnen die Arbeitsbaumquelle im Manifest. Bei Rückkehr zur Sicherung einer Shell ohne Bento entfernt das Übernahmewerkzeug die unveränderte, erstmals installierte Bento-Kopie. Eigene Dateien oder Änderungen sperren diesen Rückweg vor der Wiederherstellung.
 - Danach im Folgeprojekt `python3 -m glide_shell.selftest` ausführen.
 
 ## 8. Glide als Host – wo die Shell eingebunden ist

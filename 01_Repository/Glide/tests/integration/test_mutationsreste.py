@@ -386,19 +386,32 @@ def fall_anlage_schreibschutz(run):
 
 def fall_anlage_fehler(run):
     for advanced in (False, True):
-        entry, done, opened = seed(run)
+        entry, _, _ = seed(run)
         app = run.app
         capture(app)
         app.new_item_dialog = lambda *a, **k: {'text':'Neu angelegt', 'list_id':entry['id']}
-        disk = run.datei()
+        anlegen = app.add_item_advanced if advanced else app.add_item
+        before, disk = copy.deepcopy(app.lists), run.datei()
+        # Teil 04 nimmt die Anlage bei Schreibfehler zurück und erhält die
+        # Schnelleingabe. Derselbe Versuch muss ohne Duplikat wiederholbar sein.
         with patch.object(app, 'feedback') as feedback, hauptdateifehler(run):
-            app.add_item_advanced() if advanced else app.add_item()
+            anlegen()
         assert not feedback.called, 'Erfolg trotz Hauptdateifehler'
-        assert run.datei() == disk and app.dirty and len(app.undo_stack) == 1
-        assert len(app.current_list()['items']) == 3
+        assert run.datei() == disk and app.lists == before
+        assert not app.dirty and not app.undo_stack
+        assert app.get_entry_text() == 'Neu angelegt'
+        with patch.object(app, 'feedback') as feedback:
+            anlegen()
+        feedback.assert_called_once_with('item_created')
+        saved = next(v for v in json.loads(run.datei())['lists'] if v['id'] == entry['id'])
+        assert sum(item['text'] == 'Neu angelegt' for item in saved['items']) == 1
+        assert len(app.undo_stack) == 1 and not app.get_entry_text()
         app.undo_last_change()
-        assert {i['id'] for i in app.current_list()['items']} == {done['id'],opened['id']}
-    return {'beide_dateifehler_ohne_erfolg_undo_erhalten': True}
+        assert app.lists == before
+        app.redo_last_change()
+        restored = next(v for v in json.loads(run.datei())['lists'] if v['id'] == entry['id'])
+        assert restored == saved
+    return {'beide_einstiege_ruecknahme_entwurf_wiederholung_undo_redo': True}
 
 
 def fall_anlage_dialog_sperre(run):

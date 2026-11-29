@@ -41,7 +41,7 @@ Glide Bento 0.4.0 verlangt Shell ≥ 0.11.0. Eine Bento-Übernahme neben einer �
    `python3 -B tools/shell_uebernehmen.py --mit-bento --sicherung <ordner-außerhalb> <projekt>/src`
    Das Werkzeug lehnt ab bei lokalen Änderungen an der Kopie, bei Herabstufung, bei Host-Importen fehlender Namen, bei einer inkompatiblen Shell/Bento-Kombination und bei fremden Dateien gleichen Namens. Fachdateien des Hosts werden nie überschrieben; schlägt ein Schritt fehl, wird der Ordner zurückgerollt.
 4. Prüfen: `python -m glide_shell.selftest` (16/16), `python -m glide_bento.selftest` (16/16), `python -m glide_shell.conformance <src>` (conform) und die eigenen Regressionstests.
-5. Rückkehr bei Bedarf: `python3 -B tools/shell_uebernehmen.py --zurueck <sicherungsordner> <projekt>/src` stellt den gesicherten Stand bytegenau wieder her. Eine veränderte Sicherung wird abgewiesen.
+5. Rückkehr bei Bedarf: `python3 -B tools/shell_uebernehmen.py --zurueck <sicherungsordner> <projekt>/src` stellt den gesicherten Stand bytegenau wieder her. Eine veränderte Sicherung wird abgewiesen. Bei einer Rückkehr zu einer Sicherung ohne Bento entfernt das Werkzeug die nachträglich installierte Bento-Kopie, wenn deren Manifest und Dateien unverändert sind. Lokale Änderungen oder fremde Dateien sperren diesen Rückweg. Verwende den bei der Übernahme ausgegebenen Sicherungsordner.
 
 ## 5. Grenzen
 

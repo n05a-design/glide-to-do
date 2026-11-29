@@ -1156,17 +1156,61 @@ def sicherung_anlegen(ordner, basis):
     return ziel
 
 
+def _bento_fuer_rueckkehr_pruefen(ziel):
+    """Nur eine unveränderte, vollständig verwaltete Bento-Kopie entfernen."""
+    manifest_pfad = ziel / BENTO_MANIFEST
+    if ziel.is_symlink() or manifest_pfad.is_symlink() or not manifest_pfad.is_file():
+        raise ValueError(f"{ziel}: Bento-Kopie ohne verwaltetes Manifest")
+    manifest = json.loads(manifest_pfad.read_text(encoding="utf-8"))
+    dateien = manifest.get("dateien")
+    if manifest.get("paket") != BENTO_PAKET or not isinstance(dateien, dict) or not dateien:
+        raise ValueError(f"{ziel}: Bento-Manifest ungültig")
+    erwartet = {**dateien, BENTO_MANIFEST: sha(manifest_pfad)}
+    eintraege = {pfad.name: pfad for pfad in ziel.iterdir()}
+    cache = eintraege.pop("__pycache__", None)
+    if cache is not None and (
+        cache.is_symlink() or not cache.is_dir()
+        or any(p.is_symlink() or not p.is_file() or p.suffix != ".pyc" for p in cache.iterdir())
+    ):
+        raise ValueError(f"{ziel}: Bento-Cache enthält fremde Einträge")
+    if eintraege.keys() != erwartet.keys() or any(
+        p.is_symlink() or not p.is_file() or sha(p) != erwartet[name] for name, p in eintraege.items()
+    ):
+        raise ValueError(f"{ziel}: Bento-Kopie verändert oder enthält fremde Dateien")
+
+
 def sicherung_zurueckspielen(sicherung, ordner):
     """Stand aus `sicherung` nach geprüften Prüfsummen wiederherstellen; liefert Meldungen."""
     sicherung = pathlib.Path(sicherung).expanduser().resolve()
     daten = json.loads((sicherung / SICHERUNG).read_text(encoding="utf-8"))
-    if daten.get("format") != "glide-framework-sicherung":
+    pakete = daten.get("pakete")
+    if (daten.get("format") != "glide-framework-sicherung" or not isinstance(pakete, dict)
+            or not pakete or pakete.keys() - {PAKET, BENTO_PAKET}):
         raise ValueError(f"{sicherung}: keine Framework-Sicherung")
-    for paket, eintrag in daten["pakete"].items():
+    for paket, eintrag in pakete.items():
         if _dateien_mit_hash(sicherung / paket) != eintrag["dateien"]:
             raise ValueError(f"{sicherung / paket}: Sicherung beschädigt oder verändert – nichts wiederhergestellt")
+    bento = ordner.parent / BENTO_PAKET
+    if BENTO_PAKET in pakete or not (bento.exists() or bento.is_symlink()):
+        return _pakete_wiederherstellen(sicherung, ordner, pakete)
+
+    _bento_fuer_rueckkehr_pruefen(bento)
+    # Auf demselben Dateisystem verschieben. Falls die Shell-Rückkehr
+    # scheitert, die vorhandene Bento-Kopie wieder an ihren Platz bringen.
+    with tempfile.TemporaryDirectory(prefix=".glide-rueckkehr-", dir=ordner.parent) as tmp:
+        beiseite = pathlib.Path(tmp) / BENTO_PAKET
+        bento.rename(beiseite)
+        try:
+            meldungen = _pakete_wiederherstellen(sicherung, ordner, pakete)
+        except BaseException:
+            beiseite.rename(bento)
+            raise
+    return [*meldungen, "Erstmals übernommenes glide_bento entfernt"]
+
+
+def _pakete_wiederherstellen(sicherung, ordner, pakete):
     meldungen = []
-    for paket, eintrag in daten["pakete"].items():
+    for paket, eintrag in pakete.items():
         ziel = ordner.parent / paket
         ziel.mkdir(parents=True, exist_ok=True)
         manifest_name = MANIFEST if paket == PAKET else BENTO_MANIFEST

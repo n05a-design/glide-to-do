@@ -439,8 +439,9 @@ def klicks(app_path, report, *, gross=False, tempo=False):
                 for key in ('row_overflow_button',):
                     button = getattr(app, key)
                     assert button.winfo_ismapped(), (name, key)
-                    assert button.winfo_x() >= app.tree.winfo_x() + app.tree.winfo_width(), (name, 'Feld überdeckt')
-                    assert button.winfo_x() + button.winfo_width() <= app.list_frame.winfo_width(), (name, key, 'Knopf abgeschnitten')
+                    # Seit Teil 04 steht die Zeilenaktion als Griff in der linken Griffspalte (D108).
+                    assert button.winfo_x() + button.winfo_width() <= app.tree.winfo_x(), (name, 'Feld überdeckt')
+                    assert button.winfo_x() >= 0, (name, key, 'Knopf abgeschnitten')
                     for part in button.find_all():
                         if button.type(part) == 'text':
                             left, top, right, bottom = button.bbox(part)

@@ -5,6 +5,8 @@ Stand 24.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## Entwicklungskandidat 1.2.0 – Ecosystem E03–E05
 
+- Schmale Zeilengriffe werden mittig in ihrer tatsächlichen Knopfbreite gezeichnet.
+- Framework-Checkpoints für einen festen Commit verwenden die Bytes aus Git und liefern so dieselben Datei-Prüfsummen bei unterschiedlichen Checkout-Zeilenenden. Bei der Rückkehr zu einer Sicherung ohne Bento wird die unveränderte, erstmals installierte Bento-Kopie entfernt.
 - Hilfe › Weitere Programme: andere freie Programme des Ökosystems als Produktkarten; keine Netzabfrage, Links erst nach Klick. „Über Glide“ nennt die Technikstände.
 - Pixelsymbol › Symbolbibliothek: Symbole aus Zeichnungen und Seiten, Favoriten, Suche und eigener PNG/SVG-Import mit Sicherheitsprüfung; eigene Symbole gehören zur vollständigen Sicherung.
 - Ansicht › Projektübersicht: Fortschritt, Status, Wichtigkeit, Aktivität und Fristen aus deinen Aufgaben.

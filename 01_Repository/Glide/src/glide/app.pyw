@@ -1841,7 +1841,12 @@ class RoundedButton(DeferredDrawCanvas):
 
     def _draw(self):
         self.delete("all")
-        w = max(self.winfo_width(), 30)
+        # Tatsächliche Breite, sobald Tk sie kennt: Ein schmaler Symbolknopf (Zeilengriff
+        # 20 px, D108) wurde vorher mit mindestens 30 px gezeichnet und die Glyphe stand
+        # rechts außerhalb. Die Mindestbreite gilt nur, solange noch keine Größe vorliegt.
+        w = self.winfo_width()
+        if w <= 1:
+            w = max(self.winfo_reqwidth(), 30)
         h = self.winfo_height() if self.winfo_height() > 1 else self.height
         pad = 2
 

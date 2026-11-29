@@ -141,9 +141,18 @@ def haupt():
         vorher = hashes(src / "glide_shell")
         rc, out = lauf("--zurueck", str(kaputt), str(src))
         assert rc == 2 and "beschädigt" in out and hashes(src / "glide_shell") == vorher, out
+        bento_ordner = src / "glide_bento"
+        lokal = bento_ordner / "lokale_notiz.txt"
+        lokal.write_text("Fremde Datei", encoding="utf-8")
         rc, out = lauf("--zurueck", str(sicherung), str(src))
-        assert rc == 0, out
+        assert rc == 2 and "fremde Dateien" in out and hashes(src / "glide_shell") == vorher, out
+        assert lokal.read_text(encoding="utf-8") == "Fremde Datei"
+        lokal.unlink()
+        rc, out = lauf("--zurueck", str(sicherung), str(src))
+        assert rc == 0 and "glide_bento entfernt" in out, out
+        assert not bento_ordner.exists(), "Rückkehr darf kein inkompatibles Bento hinterlassen"
         assert hashes(src / "glide_shell") == stand_062, "Rückkehr nicht bytegenau"
+        assert {k: v for k, v in hashes(src.parent).items() if not k.startswith("src/glide_")} == fach_vorher
         rc, out = py("import glide_shell; print(glide_shell.SHELL_VERSION)", src)
         assert rc == 0 and out.strip() == "0.6.2", out
     print(f"test_framework_aktualisierung: OK – 0.6.2 ({ALT}) → {glide_shell.SHELL_VERSION} mit Sicherung, "

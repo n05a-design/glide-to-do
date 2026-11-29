@@ -1,6 +1,6 @@
 # E07-A – STEPS: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 28.11.2026 (E06) · Glide 1.0.3 · Aufgabenformat 27 · Framework-Checkpoint `4e8758439cf3ffe7` · Shell 0.11.0 / Bento 0.4.0
+Stand 28.11.2026 (E06) · Glide 1.0.3 · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend · Shell 0.11.0 / Bento 0.4.0
 
 Separat einsetzbarer Auftrag für den Entwicklungsagenten von STEPS (https://github.com/n05a-design/steps). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Übergabe erst nach Freigabe des E06-Checkpoints durch den Inhaber; beide Folgeprojekte nutzen denselben Checkpoint. Dieser Glide-Auftrag hat STEPS nicht verändert.
 
@@ -15,13 +15,13 @@ Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibl
 
 ## 3. Verbindlicher Framework-Checkpoint (E06)
 
-Übernommen wird ausschließlich aus dem Checkpoint **`4e8758439cf3ffe7`** (vollständig `4e8758439cf3ffe729589c54eb77e8957ad879908c000ab1f12280be5aa6092d`): Glide Shell **0.11.0** (kompatibel seit 0.6.2), Glide Bento **0.4.0** (verlangt Shell ≥ 0.11.0), Glide-System V1.98, Quellstand `9e8527c4 + lokale Änderungen (vor dem Commit; vor der Übergabe aus dem freigegebenen Commit neu erzeugen)`. Der Inhaber übergibt den Ordner (beim Inhaber unter `%USERPROFILE%\gq\e06\checkpoint`). Er enthält `CHECKPOINT.json` (Kennung, Quellstand, Manifest mit SHA-256, öffentliche Schnittstellen, Schnittstellenvergleich zu 0.6.2/`7dcd8dc0`, Kompatibilität, Prüfergebnisse, Leistungsnachweise, bekannte Einschränkungen), `src/glide_shell`, `src/glide_bento` und `tools/`.
+**Freigabe ausstehend.** `a75783840fa855fe` aus `a5662506` bleibt historischer Nachweis. Beide Folgeprojekte erhalten nach Freigabe denselben finalen Checkpoint aus einem sauberen Git-Commit. Zu prüfen sind die vollständige Quellcommit-SHA, der gemeinsame Snapshot, `source_byte_contract: git-blobs`, `source_has_local_changes: false`, die Datei-Prüfsummen und die im Manifest dokumentierten Plattformgrenzen. Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete und die Werkzeuge. Das Manifest hält öffentliche Schnittstellen, Versionen, Kompatibilität und die nachgewiesenen Prüfungen fest.
 
 1. Checkpoint prüfen: `python3 -B <checkpoint>/tools/framework_checkpoint.py --pruefen <checkpoint>` → „unverändert“.
-2. Ausgangsstand belegen: `SHELL_MANIFEST.json` des Projekts nennt Shell 0.6.2 aus `7dcd8dc0`; Abweichungen melden, nicht überschreiben.
+2. Aktuellen Ausgangsstand im Folgeprojekt belegen. Commit, Shell-/Bento-Manifeste und Host-Version gegen den historischen Hinweis in Abschnitt 2 prüfen. Abweichungen vor der Übernahme klären und vorhandene Änderungen sichern.
 3. Vorab prüfen: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --pruefen --mit-bento <quellordner>`; jeder Befund unter „Host-Vertrag“ wird zuerst im Projekt gelöst.
-4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --unsauber-erlauben --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie). Für dieses Projekt ist es die erste Bento-Übernahme.
-5. Rückkehr: `--zurueck <sicherung>` stellt Shell 0.6.2 bytegenau wieder her.
+4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie). Für dieses Projekt ist es die erste Bento-Übernahme.
+5. Rückkehr: `--zurueck <sicherung>` verwendet den ausgegebenen Sicherungsordner und stellt den gesicherten Zustand wieder her. Bei einer ersten Installation entfernt es die unveränderte Bento-Kopie. Abweichungen und fremde Dateien zuerst klären.
 6. Vertrag und Grenzen: `src/glide_shell/AKTUALISIERUNG.md` im Checkpoint.
 
 Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben unverändert.

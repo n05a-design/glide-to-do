@@ -74,9 +74,9 @@ def sicherungsfehler_kind(directory):
     import schema_backups
     schema_backups.shutil.copy2 = lambda *a, **k: (_ for _ in ()).throw(OSError(_errno.ENOSPC, "kein Platz (simuliert)"))
     mod = laden(directory, "glide_sicherungsfehler")
+    mod.ListApp.show_error = mod.ListApp.show_warning = mod.ListApp.show_info = lambda _self, *a, **k: None
     root = mod.tk.Tk()
     app = mod.ListApp(root)
-    app.show_error = app.show_warning = app.show_info = lambda *a, **k: None
     for _ in range(30):
         root.update()
         time.sleep(0.02)
@@ -138,7 +138,15 @@ def haupt():
         def oeffnen(fragen=True):
             root = mod.tk.Tk()
             root.geometry("900x600+40+40")
-            app = mod.ListApp(root)
+            orig = (mod.ListApp.show_error, mod.ListApp.show_warning, mod.ListApp.show_info, mod.ListApp.ask_yes_no)
+            mod.ListApp.show_error = lambda _self, *a, **k: meldungen.append(("error",) + a)
+            mod.ListApp.show_warning = lambda _self, *a, **k: meldungen.append(("warning",) + a)
+            mod.ListApp.show_info = lambda _self, *a, **k: meldungen.append(("info",) + a)
+            mod.ListApp.ask_yes_no = lambda _self, *a, **k: fragen
+            try:
+                app = mod.ListApp(root)
+            finally:
+                mod.ListApp.show_error, mod.ListApp.show_warning, mod.ListApp.show_info, mod.ListApp.ask_yes_no = orig
             app.show_error = lambda *a, **k: meldungen.append(("error",) + a)
             app.show_warning = lambda *a, **k: meldungen.append(("warning",) + a)
             app.show_info = lambda *a, **k: meldungen.append(("info",) + a)
@@ -216,14 +224,8 @@ def haupt():
         speicher.write_bytes(kaputt)
         vorhandene = {p.name for p in d.rglob("*") if p.is_file()}
         meldungen.clear()
-        gemeldet = []
-        klasse_fehler = mod.ListApp.show_error
-        mod.ListApp.show_error = lambda self, *a, **k: gemeldet.append(a)  # Meldung schon beim Start erfassen
-        try:
-            root, app = oeffnen(fragen=False)
-        finally:
-            mod.ListApp.show_error = klasse_fehler
-        assert gemeldet, "Beschädigung nicht gemeldet"
+        root, app = oeffnen(fragen=False)
+        assert any(m[0] == "error" for m in meldungen), "Beschädigung nicht gemeldet"
         kopien = [p for p in d.rglob("*") if p.is_file() and p.name not in vorhandene and p.read_bytes() == kaputt]
         assert kopien or app._data_read_only, "weder Kopie noch Schreibschutz"
         if kopien:

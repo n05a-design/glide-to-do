@@ -37,6 +37,18 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert rc == 0, out
     daten = json.loads((ziel / "CHECKPOINT.json").read_text(encoding="utf-8"))
     src = ziel / "src"
+    gepinnt = tmp / "checkpoint-aus-commit"
+    rc, out = lauf(str(REPO / "scripts/pflege/framework_checkpoint.py"), str(gepinnt), "--commit", "HEAD")
+    assert rc == 0, out
+    pin = json.loads((gepinnt / "CHECKPOINT.json").read_text(encoding="utf-8"))
+    assert pin["source_byte_contract"] == "git-blobs" and not pin["source_has_local_changes"], pin
+    for datei in ("src/glide_bento/context.py", "src/glide_shell/ECOSYSTEM_CATALOG.json",
+                  "tools/framework_checkpoint.py"):
+        quellpfad = "src/glide/" + datei.removeprefix("src/") if datei.startswith("src/") else "scripts/pflege/" + Path(datei).name
+        blob = subprocess.check_output(["git", "-C", str(REPO), "show", f"HEAD:./{quellpfad}"])
+        assert (gepinnt / datei).read_bytes() == blob, datei
+    if not daten["source_has_local_changes"]:
+        assert daten["snapshot_id"] == pin["snapshot_id"]
     rc, out = lauf(str(REPO / "scripts/pflege/framework_checkpoint.py"), "--pruefen", str(ziel))
     assert rc == 0 and "unverändert" in out, out
     rc, out = lauf(str(REPO / "scripts/pflege/shell_uebernehmen.py"), "--pruefen", "--mit-bento", str(src))
@@ -65,6 +77,13 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert rc == 0, out
     manipuliert = tmp / "checkpoint_manipuliert"
     shutil.copytree(ziel, manipuliert)
+    manifest_datei = manipuliert / "CHECKPOINT.json"
+    defekt = json.loads(manifest_datei.read_text(encoding="utf-8"))
+    defekt["files"][0]["size"] += 1
+    manifest_datei.write_text(json.dumps(defekt), encoding="utf-8")
+    rc, out = lauf(str(REPO / "scripts/pflege/framework_checkpoint.py"), "--pruefen", str(manipuliert))
+    assert rc == 1 and defekt["files"][0]["path"] in out, out
+    shutil.copyfile(ziel / "CHECKPOINT.json", manifest_datei)
     with open(manipuliert / "src/glide_shell/motion.py", "a", encoding="utf-8") as datei:
         datei.write("\n# verändert\n")
     rc, out = lauf(str(manipuliert / "tools/shell_uebernehmen.py"), "--mit-bento", "--unsauber-erlauben", str(tmp / "p2" / "src"))

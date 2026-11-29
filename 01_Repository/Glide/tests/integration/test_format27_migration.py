@@ -17,6 +17,7 @@ from pathlib import Path
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -50,11 +51,25 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     backups = Path(mod.BACKUP_DIR)
     errors, infos = [], []
 
-    def open_app():
+    def open_app(*, alte_datei=False, neuere_datei=False):
         root = mod.tk.Tk()
         root.geometry("1280x840+20+20")
         root.report_callback_exception = lambda *_exc: errors.append(repr(_exc[1]))
-        app = mod.ListApp(root)
+        startwarnungen, startfehler = [], []
+        # Der Konstruktor lädt den Bestand und kann bereits modale Meldungen auslösen.
+        with (
+            patch.object(mod.ListApp, "show_warning",
+                         lambda _app, title, *_args, **_kwargs: startwarnungen.append(title)),
+            patch.object(mod.ListApp, "show_error",
+                         lambda _app, title, *_args, **_kwargs: startfehler.append(title)),
+        ):
+            app = mod.ListApp(root)
+        alt_titel = mod.glide_i18n.t("ui.warn_if_saved_by_older_version.data_saved_by_an",
+                                     "Bestand von älterer Glide-Version gespeichert")
+        neu_titel = mod.glide_i18n.t("ui.handle_unreadable_save_file.data_from_a_newer",
+                                     "Bestand aus neuerer Glide-Version")
+        assert startwarnungen == ([alt_titel] if alte_datei else []), startwarnungen
+        assert startfehler == ([neu_titel] if neuere_datei else []), startfehler
         app.show_error = lambda *a, **k: errors.append(repr(a))
         app.show_warning = lambda *a, **k: errors.append(repr(a))
         app.show_info = lambda *a, **k: infos.append(a)
@@ -158,7 +173,7 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     assert json.loads(save.read_text(encoding="utf-8"))["version"] == 26
     for old in backups.glob("liste_vor_format27_*.json"):
         old.unlink()
-    root, app = open_app()
+    root, app = open_app(alte_datei=True)
     settle(root, 1.0)
     assert stored()["version"] == 27 and len(list(backups.glob("liste_vor_format27_*.json"))) == 1
     app.on_close()
@@ -180,7 +195,7 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     neuer = dict(V27, version=28)
     roh = json.dumps(neuer, ensure_ascii=False).encode("utf-8")
     save.write_bytes(roh)
-    root, app = open_app()
+    root, app = open_app(neuere_datei=True)
     settle(root, 0.6)
     assert app._data_read_only and app._read_only_reason == "newer_format", app._read_only_reason
     app.save_items(show_error=False)
