@@ -73441,6 +73441,21 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                                       gesamt["overdue"], higher_is_better=False)
         widgets["overdue"].pack(fill="x")
         projekte = [p for p in daten["projects"] if p["open"] + p["done"]]
+        wiss = daten["knowledge_totals"]
+        k = karte("pd-rate", glide_i18n.t("ui.project_dashboard.rate", "Abschlussquote"))
+        rate = daten["completion_rate"]
+        widgets["rate"] = glide_charts.MetricTrend(
+            k.body, kontext, glide_i18n.t("ui.project_dashboard.rate_hint", "aller Aufgaben erledigt") if rate is not None
+            else glide_i18n.t("ui.project_dashboard.rate_none", "noch keine Aufgaben"), rate, unit="%")
+        widgets["rate"].pack(fill="x")
+        k = karte("pd-knowledge", glide_i18n.t("ui.project_dashboard.knowledge", "Wissensdokumente: %d") % wiss["total"])
+        wissen_reihe = glide_chart_data.Series("know", glide_i18n.t("ui.project_dashboard.knowledge_short", "Dokumente"), [
+            glide_chart_data.Point("know:pages", glide_i18n.t("ui.project_dashboard.k_pages", "Seiten"), wiss["pages"]),
+            glide_chart_data.Point("know:notes", glide_i18n.t("ui.project_dashboard.k_notes", "Notizen"), wiss["notes"]),
+            glide_chart_data.Point("know:drawings", glide_i18n.t("ui.project_dashboard.k_drawings", "Zeichnungen"), wiss["drawings"]),
+            glide_chart_data.Point("know:galleries", glide_i18n.t("ui.project_dashboard.k_galleries", "Galerien"), wiss["galleries"])])
+        widgets["knowledge"] = glide_charts.BarChart(k.body, [wissen_reihe], context=kontext, height=170)
+        widgets["knowledge"].pack(fill="x")
         k = karte("pd-progress", glide_i18n.t("ui.project_dashboard.progress", "Projektfortschritt"), span=2)
         widgets["progress"] = glide_charts.MultiProgress(k.body, [(p["id"], p["title"], p["done"], p["open"] + p["done"]) for p in projekte[:12]],
                                                          context=kontext)
@@ -73483,7 +73498,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         widgets["table"] = glide_charts.BentoTable(k.body, kontext, [
             ("title", glide_i18n.t("ui.project_dashboard.col_project", "Projekt"), "text"), ("open", glide_i18n.t("ui.project_dashboard.col_open", "Offen"), "number"),
             ("done", glide_i18n.t("ui.project_dashboard.col_done", "Erledigt"), "number"), ("overdue", glide_i18n.t("ui.project_dashboard.col_overdue", "Überfällig"), "number"),
-            ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text")], projekte)
+            ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
+            ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
+            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number")],
+            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte])
         widgets["table"].pack(fill="x")
         self._project_dashboard_widgets = widgets
         return widgets

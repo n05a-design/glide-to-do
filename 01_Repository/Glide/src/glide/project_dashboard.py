@@ -106,7 +106,9 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
         projekt["completion_rate"] = round(projekt["done"] / gesamt_aufgaben * 100, 1) if gesamt_aufgaben > 0 else None
     liste_projekte = sorted(projekte.values(), key=lambda p: (p["id"] == NO_PROJECT, p["title"].casefold()))
     gesamt = {k: sum(p[k] for p in liste_projekte) for k in ("open", "done", "overdue")}
-    return {"projects": liste_projekte, "totals": gesamt, "knowledge_totals": wissen_gesamt,
+    aufgaben_gesamt = gesamt["open"] + gesamt["done"]
+    rate = round(gesamt["done"] / aufgaben_gesamt * 100, 1) if aufgaben_gesamt else None
+    return {"projects": liste_projekte, "totals": gesamt, "completion_rate": rate, "knowledge_totals": wissen_gesamt,
             "completions": erledigungen,
             "due_soon": sorted(bald, key=lambda x: x[3])[:60], "importance": wichtigkeit, "week": woche,
             "period": (start.isoformat(), today.isoformat())}

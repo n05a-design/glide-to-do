@@ -5930,5 +5930,16 @@
   "ui.component_gallery.no_match": "Keine Komponente passt zu Suche und Kategorie.",
   "ui.component_gallery.search": "Komponenten suchen",
   "ui.component_gallery.usage.project_dashboard": "Ansicht › Projektübersicht",
-  "ui.component_gallery.usage.more_programs": "Hilfe › Weitere Programme"
+  "ui.component_gallery.usage.more_programs": "Hilfe › Weitere Programme",
+  "ui.project_dashboard.rate": "Abschlussquote",
+  "ui.project_dashboard.rate_hint": "aller Aufgaben erledigt",
+  "ui.project_dashboard.rate_none": "noch keine Aufgaben",
+  "ui.project_dashboard.knowledge": "Wissensdokumente: %d",
+  "ui.project_dashboard.knowledge_short": "Dokumente",
+  "ui.project_dashboard.k_pages": "Seiten",
+  "ui.project_dashboard.k_notes": "Notizen",
+  "ui.project_dashboard.k_drawings": "Zeichnungen",
+  "ui.project_dashboard.k_galleries": "Galerien",
+  "ui.project_dashboard.col_rate": "Quote",
+  "ui.project_dashboard.col_knowledge": "Wissen"
 }

@@ -76,6 +76,16 @@ class Uebersicht(unittest.TestCase):
         self.assertEqual(projekte["b"]["pages"], 1)
         self.assertEqual(s["knowledge_totals"], {"pages": 1, "notes": 1, "drawings": 1, "galleries": 1, "total": 4})
 
+    def test_gesamtquote_none_ohne_aufgaben_und_gerundet(self):
+        leer = pd.summary([], [], dt.date(2026, 1, 10))
+        self.assertIsNone(leer["completion_rate"])
+        s = pd.summary([{"id": "l", "list_kind": "tasks", "folder_id": "a", "items": [
+            {"id": "1", "done": True}, {"id": "2"}, {"id": "3"}]}], [{"id": "a", "title": "A"}], dt.date(2026, 1, 10))
+        self.assertEqual(s["completion_rate"], 33.3)
+        alle = pd.summary([{"id": "l", "list_kind": "tasks", "folder_id": "a", "items": [{"id": "1", "done": True}]}],
+                          [{"id": "a", "title": "A"}], dt.date(2026, 1, 10))
+        self.assertEqual(alle["completion_rate"], 100.0)
+
 
 if __name__ == "__main__":
     unittest.main()
