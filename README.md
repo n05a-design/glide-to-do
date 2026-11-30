@@ -70,7 +70,7 @@ Glide's capabilities are structured across six cohesive product pillars:
 1. **Task Management:** Hierarchical lists, folders, subtasks, checklists, labels, custom colors, due dates, recurrence, dependencies, and saved views.
 2. **Day Planning:** Separate work dates, due dates, effort estimates, calendar events, routines, focus sessions, and available time; compare planning suggestions before applying them.
 3. **Personal Knowledge:** Formatted pages, blocks, notes, journals, local file attachments, backlinks, and explicit usage locations.
-4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. *(Note: The responsive Glide Bento Box System—introduced as `0.1.0` on `main` and developed to `0.5.0` alongside Glide Shell `0.12.0` on branch `feat/glide-e06-final-1.2.0`—provides dynamic 1–3-column grid reflow and ecosystem portfolio views).*
+4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. Glide Bento 0.5.0 provides a responsive one- to three-column layout and the ecosystem portfolio.
 5. **Creative Tools:** Integrated pixel workshop with animated stamps, color palettes, and custom artwork generation for projects and covers.
 6. **Open Data & AI Exchange:** Local-first file storage, import/export for Markdown, CSV, iCalendar, JSON Canvas, and `.glideexchange` files; AI integration via the open [agent skill](01_Repository/Glide/skills/glide-to-do/README.md) without cloud lock-in.
 
@@ -84,15 +84,15 @@ Glide's capabilities are structured across six cohesive product pillars:
 
 Glide 1.0.2 is available as an official **public prerelease** on [GitHub Releases (v1.0.2)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2). Standalone packages bundle Python, Tk, typography, and required libraries; no separate runtime installation is needed.
 
-> **Note on 1.0.3 (as of 26.11.2026):** The [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) release page exists but does not carry download files yet. Until the verified packages are attached, 1.0.2 remains the downloadable version.
+> **Source and downloads.** Glide 1.2.1 is available as source in this repository. For standalone installation, use the v1.0.2 packages linked below. The public [v1.0.3 prerelease](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) has no attached packages.
 
 | Platform | Download Asset | Size | Notes |
 |---|---|---|---|
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17.0 MB | Setup wizard (installs unprivileged to `%LOCALAPPDATA%\Programs\Glide`) |
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19.5 MB | Portable zip (unzip and run `Glide.exe` directly) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20.7 MB | Disk image (drag `Glide.app` into `/Applications`) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18.2 MB | Portable archive |
-| **Agent Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KB | Document exchange skill for AI developer agents |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17.0 MiB | Setup wizard (installs unprivileged to `%LOCALAPPDATA%\Programs\Glide`) |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19.5 MiB | Portable zip (unzip and run `Glide.exe` directly) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20.7 MiB | Disk image (drag `Glide.app` into `/Applications`) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18.2 MiB | Portable archive |
+| **Agent Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KiB | Document exchange skill for AI developer agents |
 | **Linux (x64 / arm64)** | [Run from source](#quickstart-and-system-requirements) | — | Python 3.14 + Tk 9 recommended; no standalone binary yet |
 
 > [!NOTE]
@@ -110,7 +110,7 @@ python3 src/glide/app.pyw
 
 On Windows, use `python src\glide\app.pyw` for the second command. The main window requires at least **860 × 700 px**; compact mode can use **480 × 560 px**. See the [technical quickstart (German)](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand) for other start options and prerequisites. Try the [showcase (German)](05_Probelisten_Testdaten/Showcase/README.md) with synthetic data.
 
-The [English user guide](01_Repository/Glide/docs/user-guide/README.md) explains the features of Glide 1.0.2, from getting started to troubleshooting. It is a controlled translation of the authoritative [German function reference](01_Repository/Glide/docs/20_FUNKTIONEN.md), which also covers every limit in detail.
+The [English user guide](01_Repository/Glide/docs/user-guide/README.md) covers the public prerelease and the current source features, from getting started to troubleshooting. It is a controlled translation of the authoritative [German function reference](01_Repository/Glide/docs/20_FUNKTIONEN.md), which also covers every limit in detail.
 
 ## Your data
 
@@ -162,11 +162,12 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 29.11.2026 · Glide 1.2.1 (Development & QA candidate, not yet publicly released · Public prerelease with packages: v1.0.2 · v1.0.3 without packages)
+Status as of 30.11.2026 · Glide 1.2.1 · Source on `main` · Task format 27 · Glide System V1.103 · Glide Shell 0.12.0 · Glide Bento 0.5.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>
 
-Glide 1.0.2 was officially published as a public prerelease on 23.11.2026 (Tag `v1.0.2`, Commit `7dcd8dc0`). The `v1.0.3` release page (25.11.2026) carries no download assets. Post-1.0 development has been merged via PR #201 into `main` and continues on `feat/glide-e06-final-1.2.0` as **Glide 1.2.0** (Glide-System V1.103, Glide Shell 0.12.0, Glide Bento 0.5.0, Task Format 27) — **no public 1.2.0 release or downloadable 1.2.0 packages exist yet**. The badge above tracks checks on `main`, not the active development branch. The [quality and testing report](01_Repository/Glide/docs/07_QA_BERICHT.md) ties results to specific commits and distinguishes CI, available development builds, and outstanding human acceptance. See the [contributing guide](CONTRIBUTING.md) and [roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) for the development process and open work.
+The [QA report](01_Repository/Glide/docs/07_QA_BERICHT.md) ties Linux, Windows, and macOS checks to their source commits. See the [release status](01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#aktueller-veröffentlichungsstand), [contributing guide](CONTRIBUTING.md), and [roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md).
 
 ## License
 

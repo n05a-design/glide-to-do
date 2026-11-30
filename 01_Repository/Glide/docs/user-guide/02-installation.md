@@ -1,6 +1,6 @@
 # Installation – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.2.1 · Task format 27
+Status as of 30.11.2026 · Glide 1.2.1 · Task format 27
 
 **Deutsch:** [Funktionen – Eigenständiger Start](../20_FUNKTIONEN.md#eigenständiger-start-3450), [§13 Bekannte Grenzen](../20_FUNKTIONEN.md#13-bekannte-grenzen), [technischer Schnellstart](../../README.md#schnellstart-aus-dem-quellstand) · [Guide contents](README.md) · Previous: [Getting started](01-getting-started.md) · Next: [Tasks and lists](03-tasks-and-lists.md)
 
@@ -8,15 +8,15 @@ Status as of 24.11.2026 · Glide 1.2.1 · Task format 27
 
 ## Public Prerelease downloads
 
-Glide 1.0.2 is available as a **public prerelease** on [GitHub Releases (v1.0.2)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2). Standalone packages bundle Python, Tk, typography, and required dependencies. No separate Python installation is required for standalone binaries.
+Glide 1.0.2 is available as a **public prerelease** on [GitHub Releases (v1.0.2)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2). Standalone packages bundle Python, Tk, typography, and required dependencies. No separate Python installation is required for standalone binaries. The 1.2.1 source can be run using the instructions below. The public v1.0.3 prerelease has no attached packages.
 
 | Platform | Download asset | Size | Description & Type |
 |---|---|---|---|
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17.0 MB | Setup wizard: installs to `%LOCALAPPDATA%\Programs\Glide`, adds Start menu shortcut |
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19.5 MB | Portable archive: unzip and run `Glide.exe` directly |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20.7 MB | Disk image: drag `Glide.app` into `/Applications` |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18.2 MB | Tarball archive: unpack and run |
-| **Agent Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KB | Document exchange skill for AI developer agents |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17.0 MiB | Setup wizard: installs to `%LOCALAPPDATA%\Programs\Glide`, adds Start menu shortcut |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19.5 MiB | Portable archive: unzip and run `Glide.exe` directly |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20.7 MiB | Disk image: drag `Glide.app` into `/Applications` |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18.2 MiB | Tarball archive: unpack and run |
+| **Agent Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KiB | Document exchange skill for AI developer agents |
 | **Linux (x64 / arm64)** | [Source repository](https://github.com/n05a-design/glide-to-do) | — | Run from source (Python 3.14 + Tk 9 recommended) |
 
 ### macOS Gatekeeper notes

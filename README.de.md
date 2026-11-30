@@ -67,7 +67,7 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 1. **Task Management:** Hierarchische Listen, Ordner, Unteraufgaben, Checklisten, Labels, Farbakzente, Fälligkeiten, Wiederholungen, Abhängigkeiten und gespeicherte Ansichten.
 2. **Day Planning:** Bearbeitungstage, Fristen, Zeitaufwand, Termine, Routinen, Fokusblöcke und Puffer getrennt verwalten; Tagesvorschläge vor der Übernahme prüfen.
 3. **Personal Knowledge:** Formatierte Seiten und Blöcke, Notizbücher, lokale Dateianhänge, Rückverweise und explizite Verwendungsorte.
-4. **Visual Workspace:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. *(Hinweis: Das responsive Glide Bento Box System – auf `main` als `0.1.0` eingeführt und auf Entwicklungszweig `feat/glide-e06-final-1.2.0` gemeinsam mit Glide Shell `0.12.0` bis `0.5.0` weiterentwickelt – liefert dynamischen 1–3-Spalten-Umbruch und die Ökosystem-Softwareübersicht).*
+4. **Visueller Arbeitsplatz:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. Glide Bento 0.5.0 liefert einen responsiven Umbruch zwischen einer und drei Spalten sowie die Ökosystem-Softwareübersicht.
 5. **Creative Tools:** Integrierte Pixel-Werkstatt für animierte Stempel, eigene Farbpaletten und visuelle Reisemotive als Seiten- oder Projektsymbol.
 6. **Open Data & AI Exchange:** Lokale Dateispeicherung, Import und Export für Markdown, CSV, iCalendar, JSON Canvas und `.glideexchange`; KI-Anbindung über den offenen [Agent-Skill](01_Repository/Glide/skills/glide-to-do/README.md) ohne Cloud-Zwang.
 
@@ -81,15 +81,15 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 
 Glide 1.0.2 ist als offizieller **öffentlicher Prerelease** unter [GitHub Releases (v1.0.2)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2) verfügbar. Die eigenständigen Pakete bündeln Python, Tk, Schriften und Abhängigkeiten; eine separate Python-Installation ist für die Binärpakete nicht erforderlich.
 
-> **Hinweis zu 1.0.3 (Stand 26.11.2026):** Die Release-Seite [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) ist angelegt, trägt aber noch keine Downloaddateien. Bis die geprüften Pakete angehängt sind, bleibt 1.0.2 der herunterladbare Stand.
+> **Quellcode und Downloads.** Der Entwicklungsstand 1.2.1 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.0.2 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
 
 | Plattform | Download-Asset | Größe | Hinweise |
 |---|---|---|---|
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17,0 MB | Setup-Assistent (installiert unprivilegiert nach `%LOCALAPPDATA%\Programs\Glide`) |
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19,5 MB | Portables Archiv (entpacken und `Glide.exe` direkt starten) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20,7 MB | Festplattenabbild (`Glide.app` in `/Applications` ziehen) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18,2 MB | Portables Tarball-Archiv |
-| **Agent-Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KB | Dokumentbasierter Austausch-Skill für KI-Entwicklungsagenten |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64-setup.exe) | ~17,0 MiB | Setup-Assistent (installiert unprivilegiert nach `%LOCALAPPDATA%\Programs\Glide`) |
+| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-windows-x64.zip) | ~19,5 MiB | Portables Archiv (entpacken und `Glide.exe` direkt starten) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.dmg) | ~20,7 MiB | Festplattenabbild (`Glide.app` in `/Applications` ziehen) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/Glide-1.0.2-macos-arm64.tar.gz) | ~18,2 MiB | Portables Tarball-Archiv |
+| **Agent-Skill** | [glide-to-do-skill-v1.0.2.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.0.2/glide-to-do-skill-v1.0.2.zip) | ~39 KiB | Dokumentbasierter Austausch-Skill für KI-Entwicklungsagenten |
 | **Linux (x64 / arm64)** | [Quellstart](#schnellstart-und-systemanforderungen) | — | Python 3.14 + Tk 9 empfohlen; derzeit kein Standalone-Paket |
 
 > [!NOTE]
@@ -159,16 +159,17 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 30.11.2026 · Glide 1.2.1 (Entwicklungs- und Abnahmestand, noch kein öffentlicher Release · Öffentlicher Prerelease mit Paketen: v1.0.2 · v1.0.3 ohne Pakete)
+Stand 30.11.2026 · Glide 1.2.1 · Quellstand auf `main` · Aufgabenformat 27 · Glide-System V1.103 · Glide Shell 0.12.0 · Glide Bento 0.5.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>
 
 Mehr zum Quellcode, Entwicklungsablauf und Prüfstand:
 [An Glide arbeiten](CONTRIBUTING.de.md) ·
 [Roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) ·
 [Qualität und Prüfungen](01_Repository/Glide/docs/07_QA_BERICHT.md)
 
-Glide 1.0.2 wurde am 23.11.2026 offiziell als öffentlicher Prerelease auf GitHub veröffentlicht (Tag `v1.0.2`, Commit `7dcd8dc0`); die Release-Seite `v1.0.3` (25.11.2026) trägt keine Downloaddateien. Die bisherigen Konsolidierungen wurden über PR #201 nach `main` gemergt; die Weiterentwicklung läuft auf dem aktiven Zweig `feat/glide-e06-final-1.2.0` als **Glide 1.2.0** (Glide-System V1.103, Glide Shell 0.12.0, Glide Bento 0.5.0, Aufgabenformat 27) – **ein öffentlicher Release 1.2.0 oder herunterladbare 1.2.0-Pakete existieren noch nicht**. Das Prüf-Badge oben bezieht sich auf `main`, nicht auf diesen Entwicklungszweig. Der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) ordnet Ergebnisse konkreten Commits zu und trennt CI, verfügbare Entwicklungsbauten und offene menschliche Abnahmen.
+Der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) ordnet Linux-, Windows- und macOS-Prüfungen ihren Quellcommits zu. Die [Veröffentlichungsübersicht](01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#aktueller-veröffentlichungsstand) führt öffentliche Releases und Downloads.
 
 ## Lizenz
 

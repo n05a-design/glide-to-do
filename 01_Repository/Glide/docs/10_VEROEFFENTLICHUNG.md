@@ -4,7 +4,14 @@ Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 
-## Aktueller Veröffentlichungsstand (Glide 1.0.2, 24.11.2026)
+## Aktueller Veröffentlichungsstand
+
+Am 30.11.2026 gegen GitHub geprüft. `main` enthält Glide 1.2.1 (Aufgabenformat 27). Für `v1.2.1` gibt es auf GitHub weder einen Tag noch einen Release-Eintrag. GitHub-Actions-Pakete gehören zum geprüften Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
+
+| Version | Öffentliche Verfügbarkeit |
+|---|---|
+| [v1.0.2](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2) | Prerelease vom 23.11.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Zu allen fünf Dateien gibt es SHA-256-Belege. |
+| [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) | Prerelease vom 25.11.2026 ohne angehängte Pakete. |
 
 Der erste öffentliche Prerelease **Glide 1.0.2** wurde am 23.11.2026 auf GitHub veröffentlicht (`tag: v1.0.2`, Release-ID 265691060). Er basiert auf Commit `7dcd8dc04366f88943fa17827882cef4d81421b8` und stellt fünf verifizierte Artefakte mit deterministischen SHA-256-Prüfsummen bereit:
 
@@ -17,7 +24,7 @@ Der erste öffentliche Prerelease **Glide 1.0.2** wurde am 23.11.2026 auf GitHub
 | `glide-to-do-skill-v1.0.2.zip` | Plattformunabhängig (KI-Agenten-Skill Paket) | `c1b35c21084c3848c7aae401f93720bcd6330728a74c7ea2caa51d80bc9c9ae6` | Veröffentlicht (Prerelease) |
 
 > [!NOTE]
-> Die veröffentlichte Version v1.0.2 enthält das Aufgabenformat 26, das Glide-System V1.86 und die Framework-Shell 0.6.2. Das **Glide Bento Box System 0.1.0** (D100) wurde nach dem Release v1.0.2 auf `main` integriert (Glide-System V1.87) und ist Bestandteil von **Glide 1.2.1** (Entwicklungsstand, Branch `docs/glide-post-release-product-strategy`). Externe Katalog-Einreichungen (Homebrew, winget) bleiben nach Inhaberentscheidung (I3 / D43) gesonderte Schritte.
+> Die veröffentlichte Version v1.0.2 enthält das Aufgabenformat 26, das Glide-System V1.86 und die Framework-Shell 0.6.2. Das **Glide Bento Box System 0.1.0** (D100) wurde nach dem Release v1.0.2 auf `main` integriert (Glide-System V1.87) Auf `main` enthält **Glide 1.2.1** das Bento-System 0.5.0. Externe Katalog-Einreichungen (Homebrew, winget) bleiben nach Inhaberentscheidung (I3 / D43) gesonderte Schritte.
 
 ## Befund v1.0.3 ohne Downloaddateien (26.11.2026)
 

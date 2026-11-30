@@ -1,6 +1,6 @@
 # Backups – Glide user guide
 
-Status as of 29.11.2026 · Glide 1.2.1 · Task format 27
+Status as of 30.11.2026 · Glide 1.2.1 · Task format 27
 
 **Deutsch:** [Funktionen – Sicherungsübersicht](../20_FUNKTIONEN.md#sicherungsübersicht-und-anhangsrückfrage-3450), [§11 Sicherungen](../20_FUNKTIONEN.md#11-import-ausgabe-und-austausch), [Daten und Migration](../06_DATA_BACKUP_MIGRATION.md#automatische-sicherungen) · [Guide contents](README.md) · Previous: [Import and export](09-import-and-export.md) · Next: [Keyboard shortcuts](11-keyboard-shortcuts.md)
 
@@ -48,7 +48,7 @@ Templates travel separately as a template catalog (`.glidetemplates`, **File ›
 
 **File › Backups › Storage status …** shows open save problems for tasks, settings, templates and automatic backups, and the size of the data files. Clicking **Backups …** opens the **Backup center** (`show_backup_catalog`), listing automatic backups, schema-migration backups and pre-action backups (such as `vor_bereich_leeren_*.glideapp`) with size and timestamp for inspection or restore. **Save again** retries. A hint **Storage problem · details** stays at the bottom of the window until saving works again. Above 80 % of the 32 MiB budget, a **Backup reserve · details** warning appears. Glide never deletes data on its own to make space. See [Troubleshooting](12-troubleshooting.md).
 
-## What a full `.glideapp` backup includes (candidate 1.2.0)
+## What a full `.glideapp` backup includes (from source since 1.2.0)
 
 - **Included (primary user data):** `liste_speicher.json` (task format 27 incl. chapter anchors and navigation locations), `settings.json`, `vorlagen.json`, `attachments/` (attachments, page images, drawings, AI document versions), `ai_workspace.json` and `symbol_library.json`.
 - **Excluded on purpose (local runtime/convenience state):** `input_drafts.json`, `view_positions.json`, `data_status.json`, `window.conf`, `glide.lock`, `.glide-session` and in-memory caches.

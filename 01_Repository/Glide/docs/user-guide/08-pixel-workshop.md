@@ -1,6 +1,6 @@
 # Pixel workshop – Glide user guide
 
-Status as of 29.11.2026 · Glide 1.2.1 · Task format 27
+Status as of 30.11.2026 · Glide 1.2.1 · Task format 27
 
 **Deutsch:** [Funktionen §9 Pixel-Werkstatt](../20_FUNKTIONEN.md#9-pixel-werkstatt), [Bildfolgen](../20_FUNKTIONEN.md#bildfolgen-seit-3400), [Anzeigeprofile](../20_FUNKTIONEN.md#nachabnahme-3630-zeilenaktionen-aufschub-und-zeichenprofile) · [Guide contents](README.md) · Previous: [Pinboards](07-pinboards.md) · Next: [Import and export](09-import-and-export.md)
 
@@ -49,7 +49,7 @@ Each action is an undo step, up to 50 steps. Up to 10 **named snapshots** are st
 - **Glide SVG** and **JSON** for a lossless round trip.
 - **Image sequence:** a PNG sprite sheet, or single PNG frames, with a JSON timeline. Glide does not export GIF.
 
-## Pixel icons and symbol library (candidate 1.2.0)
+## Pixel icons and symbol library (from source since 1.2.0)
 
 A 16 × 16 drawing can serve as the **pixel icon** of a list, page or folder. It appears in the sidebar, in overviews and in search. Unpainted cells are transparent.
 
