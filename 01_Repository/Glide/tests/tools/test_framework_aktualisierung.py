@@ -193,6 +193,49 @@ class Aktualisierung(unittest.TestCase):
         TK = tk_verfuegbar()
         haupt()
 
+    def test_rekursiver_host_vertrag_erkennt_verschachteltes_modul(self):
+        with tempfile.TemporaryDirectory() as boden:
+            tmp = Path(boden)
+            src = tmp / "src"
+            (src / "app" / "ui").mkdir(parents=True)
+            (src / "app" / "ui" / "broken.py").write_text(
+                "from glide_shell.compat import nicht_existent_name\n", encoding="utf-8"
+            )
+            rc, out = lauf("--pruefen", str(src))
+            self.assertEqual(rc, 1, out)
+            self.assertIn("Host-Vertrag", out)
+            self.assertIn("nicht_existent_name", out)
+            rc2, out2 = lauf("--unsauber-erlauben", str(src))
+            self.assertEqual(rc2, 2, out2)
+            self.assertFalse((src / "glide_shell").exists())
+
+    def test_kombinierter_bento_fehler_rollt_shell_atomar_zurueck(self):
+        if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", ALT + "^{commit}"],
+                          capture_output=True).returncode != 0:
+            self.skipTest(f"Commit {ALT} nicht verfügbar (flacher Klon)")
+        for mit_sicherung in (True, False):
+            with self.subTest(mit_sicherung=mit_sicherung), tempfile.TemporaryDirectory() as boden:
+                tmp = Path(boden)
+                src = tmp / "src"
+                src.mkdir()
+                rc, out = lauf("--commit", ALT, str(src))
+                self.assertEqual(rc, 0, out)
+                stand_062 = hashes(src / "glide_shell")
+                # Fremde Datei in glide_bento provoziert einen Fehler nach der Shell-Übernahme
+                bento_dir = src / "glide_bento"
+                bento_dir.mkdir()
+                fremd = bento_dir / "eigene_datei.py"
+                fremd.write_text("# host bento conflict\n", encoding="utf-8")
+                args = ["--mit-bento", "--unsauber-erlauben"]
+                if mit_sicherung:
+                    args += ["--sicherung", str(tmp / "sich")]
+                args.append(str(src))
+                rc, out = lauf(*args)
+                self.assertNotEqual(rc, 0, out)
+                self.assertIn("Rollback:", out)
+                self.assertEqual(hashes(src / "glide_shell"), stand_062, out)
+                self.assertTrue(fremd.is_file(), out)
+
 
 TK = True
 
