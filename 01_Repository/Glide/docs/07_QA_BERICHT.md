@@ -2,6 +2,7 @@
 
 - **macOS-Paketbau (`Glide-Paket macOS arm64`):** Auf `d6504715` (nach Dependabot-PR #205) schlug Schritt 10 wegen `packaging==26.3` in `packaging/paket/lizenzen/macos/manifest.json` gegenüber `packaging==26.4` in `requirements/build-macos.txt` fehl. `manifest.json` wurde nach Prüfung der unveränderten PyPI-Lizenzhashes auf `26.4` aktualisiert und durch `test_repository_basis_matches_build_macos_requirements` in `tests/tools/test_paket_macos_licenses.py` (5/5 OK) abgesichert.
 - **Dokumentations- und Versionsabgleich:** `glide_bento/README*.md` (`SHELL_MIN_VERSION = 0.12.0`), `glide_shell/AKTUALISIERUNG.md`/`UPDATING.md` (`E07`), `07_Python-Versionen/README.md` (Format 27) sowie `versionswechsel.py 1.2.1 30.11.2026 --ohne-ablagekuerzung`, `showcase_abgleich.py` und `abgleich_07.py` durchgeführt.
+- **Nativer Paketnachlauf:** Der [macOS-arm64-Lauf 46432879173](https://github.com/n05a-design/glide-to-do/actions/runs/46432879173) bestand für den eingefrorenen Quellcommit `1cfbaf2634cd6a4531c9fc3ea6a231fafe096bef`. Der Baubeleg nennt `packaging 26.4`. Glide 1.2.1 lief im Starttest mit Python 3.14.5 und Tcl/Tk 9.1.0. Die Startprobe endete mit Exitcode 0 und belegt isolierte Daten sowie einen erfolgreichen Backup-Rundlauf. Archiv und DMG wurden erzeugt und die Inhaltslisten bytegleich verglichen. Die Signatur ist Ad-hoc. Vollständige native macOS-QA, Developer-ID-Signatur und Notarisierung liegen außerhalb dieses Paketnachweises.
 
 ## E06-Abschlussprüfung und Freigabestand (28.11.2026)
 

@@ -1,6 +1,6 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Stand 30.11.2026 · Glide 1.2.1 (Entwicklungs- und Abnahmestand · kein öffentlicher Release) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · Branch `feat/glide-e06-final-1.2.1` (PR #201 historisch gemergt `c2ffc358`)
+Stand 30.11.2026 · Glide 1.2.1 (Entwicklungs- und Abnahmestand · kein öffentlicher Release) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · Quellstand `main` ab `1cfbaf26`
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -15,13 +15,13 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | Achse | Aktueller Stand (30.11.2026) | Einordnung / Hinweis |
 |---|---|---|
 | **1. Entwicklungsstand** | `main` (nach PR #202–#205, Versionswechsel **1.2.0 → 1.2.1**) | Enthält macOS-Lizenzbasis-Fix (`packaging==26.4`), Doku-Abgleich und Release-Vorbereitung `1.2.1`. |
-| **2. Geprüfter Quellstand (GitHub CI)** | `d6504715` hatte `Glide-Prüfung` grün, `Glide-Paket macOS arm64` rot (`packaging 26.3` vs `26.4`); `1.2.1` wird auf `main` vollständig geprüft | Nach Push auf `main` müssen alle Workflows (`Glide-Prüfung`, `Glide-Paket macOS arm64`, `CodeQL`) grün sein. |
+| **2. Geprüfter Quellstand (GitHub CI)** | Der [macOS-Lauf zu `d6504715`](https://github.com/n05a-design/glide-to-do/actions/runs/46371234509) scheiterte an der Lizenzbasis. `1cfbaf26` enthält die Korrektur. | Laufstatus und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). |
 | **3. Framework-Integrationsstand** | Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.0** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Einheitlich im Quellstand; E07-Checkpoint `75ec9e4f27811ea0` in PR #203 verankert. |
 | **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Mit `abgleich_07.py` bytegleich (SHA-256) auf den `1.2.1`-Quellstand abgeglichen. |
-| **5. Gebauter Paketstand** | `Glide-Release-Entwurf` (`v1.2.1`) baut nach grüner `main`-CI Windows-ZIP/Setup, macOS-DMG/TAR.GZ und Skill-ZIP | Entwurf wird nach Tag-Push `v1.2.1` automatisch erstellt. |
+| **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
 | **6. Letzter GitHub-Prerelease** | `v1.0.3` (25.11.2026) | Ohne angehängte Downloaddateien. |
 | **7. Letzter GitHub-Prerelease mit Paketen** | `v1.0.2` (23.11.2026, Commit `7dcd8dc0`) | 5 geprüfte Hauptartefakte + SHA-256-Prüfsummen (Windows Setup/ZIP, macOS DMG/TAR.GZ, Agent-Skill ZIP). |
-| **8. Aktueller Release-Kandidat** | **Glide 1.2.1** (`v1.2.1` Tag auf grünem `main`-Commit) | Release-Entwurf auf GitHub zur Veröffentlichung durch den Inhaber. |
+| **8. Aktueller Release-Kandidat** | **Glide 1.2.1** auf `main`. Am 30.11.2026 ohne GitHub-Tag und Release-Eintrag für diese Version verifiziert. | Tag, Entwurf und Veröffentlichung folgen der [Freigabeprozedur](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md). |
 
 ### 1.2 Vollständige Versionsmatrix
 
@@ -83,14 +83,13 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 
 ### 3.1 Nächster konkreter Arbeitsauftrag
 
-1. **Inhaberfreigabe einholen & Push auf PR #201:** Nach ausdrücklicher Inhaberfreigabe die lokalen Commits (E06-M + E06-V) auf `claude/glide-sync-master-auftrag-ef27c1` pushen (PR #201 bleibt Entwurf).
-2. **GitHub-CI-Matrix abnehmen:** Alle Pflichtprüfungen auf dem gepushten finalen Commit abwarten (Dokumentation, CodeQL, Linux-Grundstufe, PowerShell-Bootstrap, Linux Tk 9.1 Vollprüfung, Windows Tk 9.1 Vollprüfung, Windows PyInstaller).
-3. **Finalen E07-Checkpoint erzeugen & E07 freigeben:** Mit `scripts/pflege/framework_checkpoint.py` aus dem grün geprüften Commit den gemeinsamen `git-blobs`-Checkpoint erzeugen, die Kennung in `E07A_STEPS_Integration.md` und `E07B_Chess_and_Chains_Integration.md` eintragen und die Integration in STEPS und Chess & Chains starten.
-4. **Produktionsrunde `1.0.3 -> 1.2.0` (nach gesonderter Inhaberfreigabe):** `versionswechsel.py 1.2.0 <DATUM> --ohne-ablagekuerzung`, `release_notes.py`, Fixtures, `abgleich_07.py` auf `07_Python-Versionen`, Paketbau und menschliche Abnahme.
+1. **Prüfstand 1.2.1 bewerten.** Die Laufresultate auf dem vorgesehenen Quellcommit und offene native sowie manuelle Abnahmen im QA-Bericht prüfen.
+2. **Veröffentlichung vorbereiten.** Nach Inhaberfreigabe den Entwurf aus dem dafür freigegebenen Tag bauen, Paketdateien und SHA-256 kontrollieren und die manuelle Freigabe dokumentieren.
+3. **E07 fortführen.** PR #203 dokumentiert den gemeinsamen Checkpoint `75ec9e4f27811ea0` für beide Integrationsaufträge. Consumer-Abnahme und etwaige Nachfolger verwenden jeweils einen nachvollziehbaren eigenen Quell- und Prüfstand.
 
 ### 3.2 Geltende Git- und Sicherheitsregeln
 
-- **Git-Grenzen:** Kein Push, Merge, Force-Push, Tag, Release oder öffentliche Paketveröffentlichung ohne ausdrückliche Inhaberfreigabe; PR #201 bleibt Entwurf; fremde Worktrees und `main` nicht verändern; keine Änderungen an STEPS oder Chess & Chains innerhalb von Glide-Aufträgen.
+- **Git-Grenzen:** Kein Push, Merge, Force-Push, Tag, Release oder öffentliche Paketveröffentlichung ohne ausdrückliche Inhaberfreigabe; fremde Worktrees und `main` nicht verändern; keine Änderungen an STEPS oder Chess & Chains innerhalb von Glide-Aufträgen.
 - **Daten- und Testregeln:** Nie echte Nutzerdaten; `GLIDE_DATA_DIR` vor jedem Import/Start auf einen kurzen temporären Ordner außerhalb OneDrive setzen; Python immer mit `-B` starten; keine Benutzerpfade oder Geheimnisse einchecken.
 
 ---
