@@ -56,6 +56,25 @@ class Uebersicht(unittest.TestCase):
     def test_leerer_bestand(self):
         s = pd.summary([], [], HEUTE)
         self.assertEqual((s["projects"], s["totals"], s["completions"]), ([], {"open": 0, "done": 0, "overdue": 0}, {}))
+        self.assertEqual(s["knowledge_totals"], {"pages": 0, "notes": 0, "drawings": 0, "galleries": 0, "total": 0})
+
+    def test_wissensdokumente_und_abschlussquote_je_projekt(self):
+        lists = self.lists + [
+            {"id": "k1", "list_kind": "note", "folder_id": "a", "items": []},
+            {"id": "k2", "list_kind": "drawing", "folder_id": "a1", "items": []},
+            {"id": "k3", "list_kind": "gallery", "folder_id": "a", "items": []},
+            {"id": "k4", "list_kind": "page", "folder_id": "a", "archived": True, "items": []},
+            {"id": "t_empty", "list_kind": "tasks", "folder_id": "b", "items": []},
+        ]
+        s = pd.summary(lists, self.folders, HEUTE)
+        projekte = {p["id"]: p for p in s["projects"]}
+        a = projekte["a"]
+        self.assertEqual((a["pages"], a["notes"], a["drawings"], a["galleries"], a["knowledge_count"]),
+                         (0, 1, 1, 1, 3))
+        self.assertEqual(a["completion_rate"], 50.0)
+        self.assertIsNone(projekte["b"]["completion_rate"])
+        self.assertEqual(projekte["b"]["pages"], 1)
+        self.assertEqual(s["knowledge_totals"], {"pages": 1, "notes": 1, "drawings": 1, "galleries": 1, "total": 4})
 
 
 if __name__ == "__main__":

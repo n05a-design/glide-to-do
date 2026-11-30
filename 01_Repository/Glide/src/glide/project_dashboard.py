@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 
 TASK_KINDS = (None, "", "tasks")
+KNOWLEDGE_KINDS = {"page": "pages", "note": "notes", "drawing": "drawings", "gallery": "galleries"}
 NO_PROJECT = "__none__"
 
 
@@ -43,16 +44,30 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
     parents = {f.get("id"): f.get("parent_id") for f in folders if isinstance(f, dict)}
     titel = {f.get("id"): f.get("title") or "" for f in folders if isinstance(f, dict)}
     projekte = {}
+    wissen_je_projekt = {}
+    wissen_gesamt = {"pages": 0, "notes": 0, "drawings": 0, "galleries": 0, "total": 0}
     erledigungen = {}
     bald = []
     wichtigkeit = {}
     woche = {"last_7": 0, "previous_7": 0}
     start = today - dt.timedelta(days=days - 1)
     for liste in lists:
-        if not isinstance(liste, dict) or liste.get("list_kind") not in TASK_KINDS or liste.get("archived"):
+        if not isinstance(liste, dict) or liste.get("archived"):
             continue
+        art = liste.get("list_kind")
         ordner = liste.get("folder_id")
         pid = _root(ordner, parents) if ordner in parents else NO_PROJECT
+        if art in KNOWLEDGE_KINDS:
+            schluessel = KNOWLEDGE_KINDS[art]
+            zaehler = wissen_je_projekt.setdefault(
+                pid, {"pages": 0, "notes": 0, "drawings": 0, "galleries": 0}
+            )
+            zaehler[schluessel] += 1
+            wissen_gesamt[schluessel] += 1
+            wissen_gesamt["total"] += 1
+            continue
+        if art not in TASK_KINDS:
+            continue
         projekt = projekte.setdefault(pid, {"id": pid, "title": titel.get(pid) or no_project_title, "open": 0, "done": 0,
                                            "overdue": 0, "next_due": None})
         for punkt in liste.get("items") or []:
@@ -82,8 +97,16 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
                 bald.append((pid, punkt.get("id"), punkt.get("text") or "", (faellig - today).days))
             if faellig >= today and (projekt["next_due"] is None or faellig.isoformat() < projekt["next_due"]):
                 projekt["next_due"] = faellig.isoformat()
+    for projekt in projekte.values():
+        w = wissen_je_projekt.get(projekt["id"], {})
+        for key in ("pages", "notes", "drawings", "galleries"):
+            projekt[key] = w.get(key, 0)
+        projekt["knowledge_count"] = sum(projekt[key] for key in ("pages", "notes", "drawings", "galleries"))
+        gesamt_aufgaben = projekt["open"] + projekt["done"]
+        projekt["completion_rate"] = round(projekt["done"] / gesamt_aufgaben * 100, 1) if gesamt_aufgaben > 0 else None
     liste_projekte = sorted(projekte.values(), key=lambda p: (p["id"] == NO_PROJECT, p["title"].casefold()))
     gesamt = {k: sum(p[k] for p in liste_projekte) for k in ("open", "done", "overdue")}
-    return {"projects": liste_projekte, "totals": gesamt, "completions": erledigungen,
+    return {"projects": liste_projekte, "totals": gesamt, "knowledge_totals": wissen_gesamt,
+            "completions": erledigungen,
             "due_soon": sorted(bald, key=lambda x: x[3])[:60], "importance": wichtigkeit, "week": woche,
             "period": (start.isoformat(), today.isoformat())}
