@@ -67,6 +67,15 @@ class ContentSearchTests(unittest.TestCase):
             self.assertLessEqual(len(excerpt), 100)
         self.assertEqual(content_excerpt('Text', 'fehlt'), '')
 
+    def test_excerpt_multiword_non_adjacent_fallback(self):
+        text = 'Die große Straße wird am Montag auf Qualität geprüft.'
+        excerpt = content_excerpt(text, search_key('strasse qualitaet'))
+        self.assertIn('Straße', excerpt)
+        self.assertEqual(content_excerpt(text, search_key('strasse fehlt')), '')
+        # Exakter Treffer behält Vorrang
+        exact_text = 'Anfang ohne Bezug, danach direkt Straße prüfen am Ende.'
+        self.assertIn('Straße prüfen', content_excerpt(exact_text, search_key('strasse pruefen')))
+
     def test_excerpt_matches_character_wise_reference(self):
         """P07 (3.34.0): Halbierungssuche statt Zeichenschleife – gleiche Ausschnitte wie vorher."""
         import unicodedata

@@ -87,13 +87,18 @@ def content_excerpt(text, key, limit=100):
     plain = ' '.join(str(text or '').split())
     normal = _normal(plain)
     position = normal.find(key)
+    match_len = len(key)
     if position < 0:
-        return ''
+        words = key.split()
+        if len(words) <= 1 or not all(word in normal for word in words):
+            return ''
+        candidates = [(normal.find(word), len(word)) for word in words]
+        position, match_len = min(candidates, key=lambda item: item[0])
     if len(normal) == len(plain):
-        first, last = position, position + len(key)
+        first, last = position, position + match_len
     else:
         first = _original_index(plain, position)
-        last = _original_index(plain, position + len(key) - 1) + 1
+        last = _original_index(plain, position + match_len - 1) + 1
     start = max(0, first - 24)
     end = min(len(plain), max(last, start + limit - 2))
     if end - start > limit - 2:
