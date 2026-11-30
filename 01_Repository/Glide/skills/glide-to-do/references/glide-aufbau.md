@@ -1,6 +1,6 @@
 # Glide verstehen: Aufbau und Datenmodell
 
-Stand 29.11.2026 · Glide 1.2.0 · Aufgabenformat 27 · Austauschformat 2
+Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27 · Austauschformat 2
 
 Für Agenten, die Nutzern Glide erklären oder an Glide mitarbeiten. Was der Skill davon anlegen kann, steht je Feld in `abdeckung.json`.
 

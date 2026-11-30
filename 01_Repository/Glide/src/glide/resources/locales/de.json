@@ -5737,6 +5737,8 @@
   "mod.release_notes.v3_35_0.1": "Sicherungen vergleichen zeigt, was sich zwischen zwei Ständen geändert hat.",
   "mod.release_notes.v3_35_0.2": "Pixel-Werkstatt: Farbe ändern mit Vorschau – Doppelklick auf die Farbleiste.",
   "mod.release_notes.v3_35_0.3": "Vor dem Symbolexport zeigt Glide 16, 32 und 48 Pixel auf hellem und dunklem Grund.",
+  "mod.release_notes.v1_2_1.0": "Der macOS-Paketbau nutzt die aktuelle Bauabhängigkeit `packaging` 26.4 samt geprüfter Lizenzbasis.",
+  "mod.release_notes.v1_2_1.1": "Aktive Dokumentations-, Liefer- und Handbuchverträge sind einheitlich auf Aufgabenformat 27, Shell 0.12.0 und Bento 0.5.0 abgeglichen.",
   "mod.release_notes.v1_2_0.0": "Aufgabenformat 27 sichert stabile Kapitelanker, Navigationsorte und dauerhafte Eingabeentwürfe über Neustarts hinweg.",
   "mod.release_notes.v1_2_0.1": "Der lokale KI-Arbeitsbereich verwaltet Prompts, Versionen, Kontextpakete und eine eigene Dokumentenbibliothek ohne Anbieterverbindung.",
   "mod.release_notes.v1_2_0.2": "Die neue Ansicht „Daten und Sicherheit“ zeigt Speicherstand, Sicherungen und Integritätsprüfungen übersichtlich an.",

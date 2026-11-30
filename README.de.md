@@ -159,7 +159,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 29.11.2026 · Glide 1.2.0 (Entwicklungs- und Abnahmestand, noch kein öffentlicher Release · Öffentlicher Prerelease mit Paketen: v1.0.2 · v1.0.3 ohne Pakete)
+Stand 30.11.2026 · Glide 1.2.1 (Entwicklungs- und Abnahmestand, noch kein öffentlicher Release · Öffentlicher Prerelease mit Paketen: v1.0.2 · v1.0.3 ohne Pakete)
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 

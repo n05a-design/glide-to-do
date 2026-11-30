@@ -5737,6 +5737,8 @@
   "mod.release_notes.v3_35_0.1": "Comparing backups shows what changed between two states.",
   "mod.release_notes.v3_35_0.2": "Pixel workshop: change a colour with preview – double-click the colour bar.",
   "mod.release_notes.v3_35_0.3": "Before exporting a symbol, Glide shows 16, 32 and 48 pixels on light and dark backgrounds.",
+  "mod.release_notes.v1_2_1.0": "macOS packaging uses the updated `packaging` 26.4 build dependency with verified licence records.",
+  "mod.release_notes.v1_2_1.1": "Active documentation, delivery, and manual contracts are consistently aligned with task format 27, Shell 0.12.0, and Bento 0.5.0.",
   "mod.release_notes.v1_2_0.0": "Task format 27 preserves stable chapter anchors, navigation positions, and durable input drafts across restarts.",
   "mod.release_notes.v1_2_0.1": "The local AI workspace manages prompts, versions, context bundles, and a document library without provider lock-in.",
   "mod.release_notes.v1_2_0.2": "The new Data and Safety view presents storage health, backups, and integrity checks clearly.",

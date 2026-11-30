@@ -1,6 +1,6 @@
 # Post-Release-Entscheidungsvorlagen (M01–M14)
 
-Stand 29.11.2026 · Glide 1.2.0 · Aufgabenformat 27
+Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27
 
 Dieses Dokument bündelt die 14 strategischen Entscheidungsvorlagen für den Inhaber von Glide im Anschluss an die Veröffentlichung von Glide 1.0.2. Jede Vorlage ist vollständig nach dem verbindlichen 26-Punkte-Katalog ausgearbeitet und bietet entscheidungsreife Varianten.
 

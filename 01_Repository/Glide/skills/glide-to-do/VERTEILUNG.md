@@ -1,6 +1,6 @@
 # Verteilung und Einbindung des KI-Skills `glide-to-do`
 
-Stand: 29.11.2026 · Skill-Version 1.5 · Glide 1.2.0 · Aufgabenformat 27 · Austauschformat 2
+Stand: 30.11.2026 · Skill-Version 1.5 · Glide 1.2.1 · Aufgabenformat 27 · Austauschformat 2
 
 Der Skill `glide-to-do` befähigt Sprachmodelle und KI-Agenten, strukturierte Ergebnisse direkt im nativen Glide-Austauschformat (`.glideexchange`, ZIP-Pakete oder Markdown-Seiten `.md`) bereitzustellen. Der Nutzer kann diese Dateien mit einem Klick in Glide importieren.
 

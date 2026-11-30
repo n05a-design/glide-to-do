@@ -1,13 +1,13 @@
 # Updating an existing shell copy
 
-Status as of 29.11.2026 · Glide 1.2.0 · Glide Shell 0.12.0 (path from 0.6.2) · Glide Bento 0.5.0 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
+Status as of 29.11.2026 · Glide 1.2.1 · Glide Shell 0.12.0 (path from 0.6.2) · Glide Bento 0.5.0 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
 
 This contract applies to follow-up projects that keep `glide_shell` as a managed copy with `SHELL_MANIFEST.json` (STEPS and Chess & Chains record shell 0.6.2 from Glide commit `7dcd8dc0` in their `SHELL_MANIFEST.json`, checked on 28.11.2026). It describes what changes, how to update and how to return to the previous state.
 
 ## 1. Compatibility
 
 - `SHELL_COMPAT_SINCE` stays **0.6.2**. Between 0.6.2 and 0.12.0 no public function, class or method was removed and no parameter was renamed or reordered. The framework checkpoint checks this mechanically (`interface_changes`: `removed` and `changed` are empty).
-- A host that uses only the public names of 0.6.2 runs unchanged after the update. T376 proves this with an artificial 0.6.2 host. It is **not** proven for STEPS or Chess & Chains themselves; their E03 tasks check that with their own regression tests.
+- A host that uses only the public names of 0.6.2 runs unchanged after the update. T376 proves this with an artificial 0.6.2 host. It is **not** proven for STEPS or Chess & Chains themselves; their E07 tasks check that with their own regression tests.
 - New parameters have defaults (`AppHost(on_callback_error=None)`). Behaviour without these arguments is unchanged.
 - Data formats of follow-up projects are not affected; the shell writes no application data.
 
@@ -46,6 +46,6 @@ Glide Bento 0.5.0 requires shell ≥ 0.12.0. The tool refuses a Bento copy next 
 
 ## 5. Limits
 
-- Verified on Windows 11 with Tk 9 and artificial data. Native macOS and Linux and the real follow-up projects are open (E03, E06).
+- Verified on Windows 11 with Tk 9 and artificial data. Native macOS and Linux and the real follow-up projects are open (E06, E07).
 - `--commit` reads an older source; the host contract is not checked in that case.
-- The shell is pre-1.0. Compatible additions remain possible until stabilisation after E03; breaking changes only with a raised `SHELL_COMPAT_SINCE` and an entry here.
+- The shell is pre-1.0. Compatible additions remain possible until stabilisation after E07; breaking changes only with a raised `SHELL_COMPAT_SINCE` and an entry here.

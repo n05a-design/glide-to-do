@@ -1,6 +1,13 @@
 # Änderungsverlauf
 
-Stand 29.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
+Stand 30.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
+
+
+## 1.2.1 – 30.11.2026
+
+- macOS-Lizenzbasis (`packaging/paket/lizenzen/macos/manifest.json`) auf `packaging==26.4` (geprüfte PyPI-SHA-256) aktualisiert und durch Regressionstest in `tests/tools/test_paket_macos_licenses.py` gegen `requirements/build-macos.txt` abgesichert (`Glide-Paket macOS arm64` wieder grün).
+- Aktive Dokumentations- und Lieferverträge bereinigt: `glide_bento/README*.md` (`SHELL_MIN_VERSION = 0.12.0`), `glide_shell/AKTUALISIERUNG.md` / `UPDATING.md` (`E07`) sowie `07_Python-Versionen/README.md` (Format 27).
+- Versionswechsel `1.2.0 → 1.2.1` (`VERSION`, `APP_VERSION`, Fixtures, Showcase und `07_Python-Versionen` abgeglichen) zur Vorbereitung des Releases `v1.2.1`.
 
 
 ## 1.2.0 – 29.11.2026 (Entwicklungs- und Abnahmestand, kein öffentlicher Release)

@@ -21,6 +21,10 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.2.1": (
+        "Der macOS-Paketbau nutzt die aktuelle Bauabhängigkeit `packaging` 26.4 samt geprüfter Lizenzbasis.",
+        "Aktive Dokumentations-, Liefer- und Handbuchverträge sind einheitlich auf Aufgabenformat 27, Shell 0.12.0 und Bento 0.5.0 abgeglichen.",
+    ),
     "1.2.0": (
         "Aufgabenformat 27 sichert stabile Kapitelanker, Navigationsorte und dauerhafte Eingabeentwürfe über Neustarts hinweg.",
         "Der lokale KI-Arbeitsbereich verwaltet Prompts, Versionen, Kontextpakete und eine eigene Dokumentenbibliothek ohne Anbieterverbindung.",

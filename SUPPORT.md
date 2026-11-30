@@ -1,6 +1,6 @@
 # Support / Unterstützung
 
-Stand 29.11.2026 · Glide 1.2.0
+Stand 30.11.2026 · Glide 1.2.1
 
 ## English
 

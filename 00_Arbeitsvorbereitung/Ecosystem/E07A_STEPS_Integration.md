@@ -1,6 +1,6 @@
 # E07-A – STEPS: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.0 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** (aus `main` @ `93bd1124a8d5e275edbe3d09365154b9ce327049`, GitHub-CI vollständig grün) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
+Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.1 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** (aus `main` @ `93bd1124a8d5e275edbe3d09365154b9ce327049`, GitHub-CI vollständig grün) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
 
 Separat einsetzbarer Auftrag für den Entwicklungsagenten von STEPS (https://github.com/n05a-design/steps). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Beide Folgeprojekte nutzen exakt denselben finalen `git-blobs`-Checkpoint **`75ec9e4f27811ea0`**. Dieser Glide-Auftrag hat STEPS nicht verändert.
 

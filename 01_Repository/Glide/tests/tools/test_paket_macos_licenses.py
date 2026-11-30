@@ -73,6 +73,22 @@ class MacLicenseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Lizenzbeleg'):
                 licenses.verified_basis(basis, runtime, versions)
 
+    def test_repository_basis_matches_build_macos_requirements(self):
+        basis = TOOLS / 'lizenzen/macos'
+        document = json.loads((basis / 'manifest.json').read_text(encoding='utf-8'))
+        components = {record['name']: record for record in document['components']}
+        req_file = Path(__file__).resolve().parents[2] / 'requirements/build-macos.txt'
+        pinned = {}
+        for line in req_file.read_text(encoding='utf-8').splitlines():
+            line = line.strip().rstrip('\\').strip()
+            if '==' in line and not line.startswith('#'):
+                pkg, ver = line.split('==', 1)
+                pinned[pkg.strip().lower()] = ver.strip()
+        for distribution, label in licenses.BUILD.items():
+            self.assertIn(distribution, pinned, f'{distribution} missing in build-macos.txt')
+            self.assertEqual(components[label]['version'], pinned[distribution],
+                             f'manifest.json {label} version mismatch with build-macos.txt')
+
 
 if __name__ == '__main__':
     unittest.main()

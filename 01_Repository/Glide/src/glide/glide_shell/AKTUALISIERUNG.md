@@ -1,13 +1,13 @@
 # Aktualisierung einer vorhandenen Shell-Kopie
 
-Stand 29.11.2026 · Glide 1.2.0 · Glide Shell 0.12.0 (Weg von 0.6.2) · Glide Bento 0.5.0 · Lizenz MPL-2.0 · [English version](UPDATING.md)
+Stand 30.11.2026 · Glide 1.2.1 · Glide Shell 0.12.0 (Weg von 0.6.2) · Glide Bento 0.5.0 · Lizenz MPL-2.0 · [English version](UPDATING.md)
 
 Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie mit `SHELL_MANIFEST.json` führen (STEPS und Chess & Chains führen laut ihrem `SHELL_MANIFEST.json` Shell 0.6.2 aus Glide-Commit `7dcd8dc0`, geprüft am 28.11.2026). Er beschreibt, was sich ändert, wie aktualisiert wird und wie der vorherige Stand zurückkommt.
 
 ## 1. Kompatibilität
 
 - `SHELL_COMPAT_SINCE` bleibt **0.6.2**. Zwischen 0.6.2 und 0.12.0 wurde keine öffentliche Funktion, Klasse oder Methode entfernt, und kein Parameter wurde umbenannt oder umgestellt. Geprüft wird das maschinell über den Schnittstellenvergleich im Framework-Checkpoint (`interface_changes`: `removed` und `changed` leer).
-- Ein Host, der nur die öffentlichen Namen von 0.6.2 nutzt, läuft nach der Aktualisierung unverändert. Das belegt T376 mit einem künstlichen 0.6.2-Host. Für STEPS und Chess & Chains selbst ist das **nicht** nachgewiesen; das prüft der jeweilige E03-Auftrag mit den eigenen Regressionstests.
+- Ein Host, der nur die öffentlichen Namen von 0.6.2 nutzt, läuft nach der Aktualisierung unverändert. Das belegt T376 mit einem künstlichen 0.6.2-Host. Für STEPS und Chess & Chains selbst ist das **nicht** nachgewiesen; das prüft der jeweilige E07-Auftrag mit den eigenen Regressionstests.
 - Hinzugekommene Parameter haben Standardwerte (`AppHost(on_callback_error=None)`). Das Verhalten ohne diese Argumente ist unverändert.
 - Datenformate der Folgeprojekte sind nicht betroffen; die Shell schreibt keine Anwendungsdaten.
 
@@ -46,6 +46,6 @@ Glide Bento 0.5.0 verlangt Shell ≥ 0.12.0. Eine Bento-Übernahme neben einer �
 
 ## 5. Grenzen
 
-- Geprüft unter Windows 11 mit Tk 9 und künstlichen Daten. macOS und Linux nativ sowie die echten Folgeprojekte sind offen (E03, E06).
+- Geprüft unter Windows 11 mit Tk 9 und künstlichen Daten. macOS und Linux nativ sowie die echten Folgeprojekte sind offen (E06, E07).
 - `--commit` liest eine ältere Quelle; der Host-Vertrag wird dann nicht geprüft.
-- Die Shell ist vor 1.0. Kompatible Erweiterungen sind bis zur Stabilisierung nach E03 möglich, Brüche nur mit angehobenem `SHELL_COMPAT_SINCE` und Eintrag hier.
+- Die Shell ist vor 1.0. Kompatible Erweiterungen sind bis zur Stabilisierung nach E07 möglich, Brüche nur mit angehobenem `SHELL_COMPAT_SINCE` und Eintrag hier.

@@ -42,8 +42,8 @@
     },
     {
       "name": "packaging",
-      "version": "26.3",
-      "source": "https://pypi.org/project/packaging/26.3/",
+      "version": "26.4",
+      "source": "https://pypi.org/project/packaging/26.4/",
       "files": {
         "packaging-LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
         "packaging-LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
