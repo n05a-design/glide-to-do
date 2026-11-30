@@ -395,3 +395,15 @@ Das Repository folgt einer klaren, strikt abgegrenzten Verzeichnisstruktur. Alle
 | `05_Probelisten_Testdaten/` | Synthetische Testdatensätze, Beispiellisten, Showcase-Dateien (`Werkhaus West`), JSON-Canvas-Referenzen | Streng synthetisch! Keine echten Nutzerdaten, keine personenbezogenen Inhalte | [`05_Probelisten_Testdaten/Showcase/README.md`](../../../05_Probelisten_Testdaten/Showcase/README.md) |
 | `07_Python-Versionen/` | Archiv und Synchronisationsbestand der startbaren Python-Versionen (z. B. `07_Python-Versionen/3.55/`); mit `abgleich_07.py` gepflegt | Read-only Referenzstand; bytegleich zu historischen Quellständen | Entwicklungsplan |
 | `20_Grafik_Master/` | Vektorielle Marken-Assets, Logo-Masterdateien (SVG, EPS, PNG), Pixel-Art-Vorlagen, Farbpaletten | Master-Quelle für Branding-Grafiken; Änderungen nur nach Abstimmung mit den Design-Richtlinien | [`20_Grafik_Master/README.md`](../../../20_Grafik_Master/README.md) |
+
+---
+
+## Release-Prozess-Härtung & Linux-Distributionsbewertung (A03 / J05, 30.11.2026)
+
+- **Dependabot- & Lizenzbasis-Schutz (A03):** `tests/tools/test_paket_macos_licenses.py` prüft zusätzlich zu den Original-Lizenzhashes die exakte Versionsparität zwischen `requirements/build-macos.txt`, `requirements/build-windows.txt`, `packaging/paket/lizenzen/macos/manifest.json` sowie `PIN` in `lizenzen_vorbereiten_windows.py`, damit automatische Paketupdates (wie PR #205 `packaging 26.3 → 26.4`) nicht erst im nativen macOS-Lauf auffallen.
+- **Linux-Distribution (J05):**
+  - *Quellstart (`python3 src/glide/app.pyw`):* bereits produktiv unterstützt, geringster Wartungsaufwand, setzt System-Python mit Tk ≥ 8.6 (empfohlen Tk 9.x) voraus.
+  - *AppImage:* gute Einzeldatei-Portabilität ohne Root-Rechte, erfordert aber Bündelung einer eigenen Tcl/Tk-9.1-Laufzeit und wiederkehrende glibc-/Desktop-Integrationstests.
+  - *Flatpak:* saubere Sandbox und Portal-Integration, erfordert eigenes Runtime-Manifest und Flathub-Pflege (inkl. X11/Wayland-Tk-Prüfung).
+  - *`.deb`-Paket:* enge Bindung an jeweilige Distributions-Python/-Tk-Versionen (hoher Matrix-Aufwand).
+  - **Empfehlung:** Quellstart als Basis beibehalten; für eine spätere eigenständige Linux-Auslieferung primär **AppImage** oder **Flatpak** nach Vorliegen der nativen Tk-9.1-Laufzeitbasis prüfen.

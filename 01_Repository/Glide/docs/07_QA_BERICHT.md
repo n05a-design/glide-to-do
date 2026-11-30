@@ -1,3 +1,13 @@
+## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
+
+- **Release-Stand `v1.2.1` (A01):** `Glide-Prüfung` (`46435329761` auf `514e67d6`) und `Glide-Paket macOS arm64` (`46432879173` auf `1cfbaf26`) grün. Im Tag-Lauf `Glide-Release-Entwurf` (`46460481648` auf `v1.2.1`) waren `Tag, Version und Prüfstand` und `Windows-Paket` grün; `Mac-Paket` wurde von GitHub wegen `macos-15`-Runner-Kapazitätsengpass in der Warteschlange abgebrochen (*„The job was not acquired by Runner of type hosted even after multiple attempts“* → 1-Klick *Re-run failed jobs* durch Inhaber erforderlich).
+- **E07-Checkpoint (B01):** `framework_checkpoint.py --pruefen %USERPROFILE%\dev\e07-final-checkpoint` bestätigt `Checkpoint 75ec9e4f27811ea0 · Shell 0.12.0 · Bento 0.5.0 · unverändert`.
+- **Umgesetzte Verbesserungen (`feat/glide-next-product-development`):**
+  - **WP1 (`94f2baa2`):** Rekursiver `host-api`-Scan und atomarer Shell+Bento-Rollback in `shell_uebernehmen.py` (`test_framework_aktualisierung.py` 3/3 OK, `test_shell_uebernahme.py` 37/37 OK / 1 skipped).
+  - **WP2 (`ba629675`):** Windows-Pin- und Cross-Platform-Paritätstests in `test_paket_macos_licenses.py` (6/6 OK) sowie Bereinigung des `SyntaxWarning` in `test_shell_spellcheck.py` (7/7 OK). `test_paket_macos_build_run.py` (11/11 OK), `test_release_workflow.py` (7/7 OK).
+  - **WP3 (`86d9eff4`):** `project_dashboard.py` um Wissensdokument-Zählung (`pages`, `notes`, `drawings`, `galleries`, `knowledge_count`, `knowledge_totals`) und `completion_rate` erweitert (`test_project_dashboard.py` 6/6 OK).
+  - **WP4 (`d59df406`):** `content_search.py` (`content_excerpt`) um Mehrwort-Fallback erweitert (`test_content_search.py` 19/19 OK).
+
 ## Release-Vorbereitung Glide 1.2.1 (30.11.2026)
 
 - **macOS-Paketbau (`Glide-Paket macOS arm64`):** Auf `d6504715` (nach Dependabot-PR #205) schlug Schritt 10 wegen `packaging==26.3` in `packaging/paket/lizenzen/macos/manifest.json` gegenüber `packaging==26.4` in `requirements/build-macos.txt` fehl. `manifest.json` wurde nach Prüfung der unveränderten PyPI-Lizenzhashes auf `26.4` aktualisiert und durch `test_repository_basis_matches_build_macos_requirements` in `tests/tools/test_paket_macos_licenses.py` (5/5 OK) abgesichert.
