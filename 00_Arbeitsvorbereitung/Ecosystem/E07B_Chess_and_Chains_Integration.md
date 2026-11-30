@@ -1,8 +1,8 @@
 # E07-B – Chess & Chains: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 29.11.2026 (E06 Final Consolidation) · Glide 1.2.0 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Gemeinsamer finaler Checkpoint ausstehend (nach Push & grüner GitHub-CI auf `feat/glide-e06-final-1.2.0`) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
+Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.0 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** (aus `main` @ `93bd1124a8d5e275edbe3d09365154b9ce327049`, GitHub-CI vollständig grün) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
 
-Separat einsetzbarer Auftrag für den Entwicklungsagenten von Chess & Chains (https://github.com/n05a-design/chess-and-chains). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Übergabe erst nach Freigabe des gemeinsamen finalen E06-M-Checkpoints durch den Inhaber; beide Folgeprojekte nutzen denselben Checkpoint. Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
+Separat einsetzbarer Auftrag für den Entwicklungsagenten von Chess & Chains (https://github.com/n05a-design/chess-and-chains). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Beide Folgeprojekte nutzen exakt denselben finalen `git-blobs`-Checkpoint **`75ec9e4f27811ea0`**. Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
 
 ## 1. Ziel
 
@@ -13,9 +13,14 @@ Brett, Zugregeln, Engines, Partien, Rätsel, Varianten und Analyse bleiben in Ch
 - Chess & Chains `main` @ `13b27f65` (gelesen 28.11.2026), `__version__` 0.3.0, keine Veröffentlichung, Python ≥ 3.11; `src/glide_shell` 0.6.2 aus Glide `7dcd8dc0`, kein Bento.
 - Funktionsbestand und Tests prüft der Agent vor jeder Änderung; Arbeitsstand sichern.
 
-## 3. Verbindlicher Framework-Checkpoint (E06 / E06-M)
+## 3. Verbindlicher Framework-Checkpoint (E06 Final / E07)
 
-**Freigabe ausstehend.** `a75783840fa855fe` aus `a5662506`, `4e8758439cf3ffe7` und der grün auf GitHub abgenommene E06-Zwischenstand `11188a482886d777cf70ce597a79d6ebb854cb53` (Shell `0.11.0`, Bento `0.4.1`, `V1.101`, Run `46295820476` inkl. Windows-Tk-9.1 und PyInstaller) bleiben historische Nachweise. Beide Folgeprojekte erhalten nach Push-Freigabe und vollständig grüner GitHub-CI-Matrix denselben finalen `git-blobs`-Checkpoint aus dem finalen E06-M-Commit (`Shell 0.12.0`, `Bento 0.5.0`, `GLIDE_SYSTEM_VERSION 1.102`, Softwarekatalog `2026.11.29` inkl. aller 6 `brand_assets/*.{svg,png}`). Zu prüfen sind die vollständige Quellcommit-SHA, die gemeinsame Snapshot-Kennung, `source_byte_contract: git-blobs`, `source_has_local_changes: false`, die Datei-Prüfsummen und die im Manifest dokumentierten Plattformgrenzen. Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete samt `brand_assets/` und die Werkzeuge.
+**Freigegeben und vollständig verifiziert.** Verbindlicher gemeinsamer Checkpoint für STEPS und Chess & Chains:
+
+- **Snapshot-Kennung:** `75ec9e4f27811ea072702c1a6ab42e32e9a7034efb8abd27092593723a1f4c27` (Kurzform `75ec9e4f27811ea0`)
+- **Quellcommit (`main`):** `93bd1124a8d5e275edbe3d09365154b9ce327049` (PR #202 gemergt; GitHub-CI `Glide-Dokumentation` `46323091770`, `CodeQL` `46323091481`, `Glide-Paket macOS arm64` `46323091732`, `Glide-Prüfung` `46323091768` inkl. Linux/Windows Tk 9.1 Vollprüfung und Windows PyInstaller vollständig `success`)
+- **Vertrag:** `source_byte_contract: git-blobs`, `source_has_local_changes: false`, 69 Dateien (Shell `0.12.0`, Bento `0.5.0`, `ECOSYSTEM_CATALOG.json` `2026.11.29`, 6 `brand_assets/*.{svg,png}`, Werkzeuge und portabler 22-Punkte-Standard)
+- **Historische Nachweise (unverändert erhalten):** `0c7c725f04cc9a9a` (E06-V lokal), `a75783840fa855fe` (`a5662506`), `4e8758439cf3ffe7`, `11188a482886d777cf70ce597a79d6ebb854cb53` (E06-Korrektur). Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete samt `brand_assets/` und die Werkzeuge.
 
 1. Checkpoint prüfen: `python3 -B <checkpoint>/tools/framework_checkpoint.py --pruefen <checkpoint>` → „unverändert“.
 2. Aktuellen Ausgangsstand im Folgeprojekt belegen. Commit, Shell-/Bento-Manifeste und Host-Version gegen den historischen Hinweis in Abschnitt 2 prüfen. Abweichungen vor der Übernahme klären und vorhandene Änderungen sichern.
