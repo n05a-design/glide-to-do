@@ -1,7 +1,11 @@
-# Änderungsverlauf
+﻿# Änderungsverlauf
 
 Stand 30.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
+
+## Unveröffentlicht (Entwicklungskandidat 1.3.0)
+
+- Projektübersicht: Abschlussquote (nicht verfügbar statt 0 %), Wissensdokumente (Seiten, Notizen, Zeichnungen, Galerien), Spalten Quote/Wissen, Klick auf eine Projektzeile öffnet den Projektordner.
 
 ## 1.2.1 – 30.11.2026
 

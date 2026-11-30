@@ -1,4 +1,6 @@
-# Glide – Übergabe an eine neue Sitzung
+﻿# Glide – Übergabe an eine neue Sitzung
+
+> **Phase III:** Aktueller Arbeitsstand und Paketregister (24 Pakete) in [Glide_Phase3_Register.md](Glide_Phase3_Register.md) – zuerst lesen.
 
 Stand 30.11.2026 · Glide 1.2.1 (Phase-III-Entwicklungsbranch `feat/glide-next-product-development` ab `514e67d6`) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · Tag `v1.2.1` auf `514e67d6` (Release-Entwurf `46460481648`: Windows grün, Mac-Runner in Warteschlange abgebrochen)
 

@@ -73409,6 +73409,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self._schedule_windows_chrome_theme(fenster)
         return fenster
 
+    def open_project_from_dashboard(self, project_id):
+        """Tabellenzeile -> Projektordner im Hauptfenster (vorhandene Navigation); die Übersicht bleibt als Rückweg offen."""
+        if not project_id or project_id == glide_project_dashboard.NO_PROJECT or not self.get_folder(project_id):
+            return False
+        self.set_active_folder(project_id)
+        return True
+
     def refresh_project_dashboard(self):
         flaeche = getattr(self, "_project_dashboard_area", None)
         if flaeche is None or not flaeche.winfo_exists():
@@ -73501,7 +73508,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
             ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
             ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number")],
-            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte])
+            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte],
+            on_select=self.open_project_from_dashboard)
         widgets["table"].pack(fill="x")
         self._project_dashboard_widgets = widgets
         return widgets
