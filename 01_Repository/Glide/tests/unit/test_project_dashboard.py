@@ -53,6 +53,25 @@ class Uebersicht(unittest.TestCase):
         s = pd.summary([{"id": "l", "list_kind": "tasks", "folder_id": "x", "items": [punkt(1)]}], ordner, HEUTE)
         self.assertEqual(s["totals"]["open"], 1)
 
+    def test_home_preview_ranks_only_active_folders_and_limits_rows(self):
+        projects = [
+            {"id": "p1", "title": "Projekt 1", "open": 2, "overdue": 0, "next_due": None},
+            {"id": "p2", "title": "Projekt 2", "open": 1, "overdue": 1, "next_due": None},
+            {"id": "p3", "title": "Projekt 3", "open": 1, "overdue": 0, "next_due": "2026-12-01"},
+            {"id": "done", "title": "Fertig", "open": 0, "overdue": 0, "next_due": None},
+            {"id": pd.NO_PROJECT, "title": "Ohne Ordner", "open": 4, "overdue": 4, "next_due": None},
+        ]
+        total, preview = pd.active_preview(projects, limit=2)
+        self.assertEqual(total, 3)
+        self.assertEqual([project["id"] for project in preview], ["p2", "p3"])
+
+    def test_missing_parent_does_not_create_an_unreachable_project(self):
+        folders = [{"id": "a", "parent_id": "missing", "title": "Verwaist"}]
+        lists = [{"id": "l", "folder_id": "a", "items": [punkt(1)]}]
+        summary = pd.summary(lists, folders, HEUTE)
+        self.assertEqual(summary["totals"]["open"], 1)
+        self.assertEqual(pd.active_preview(summary["projects"]), (0, []))
+
     def test_leerer_bestand(self):
         s = pd.summary([], [], HEUTE)
         self.assertEqual((s["projects"], s["totals"], s["completions"]), ([], {"open": 0, "done": 0, "overdue": 0}, {}))

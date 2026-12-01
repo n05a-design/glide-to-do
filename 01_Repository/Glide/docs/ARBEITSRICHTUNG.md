@@ -347,3 +347,7 @@ Für die strategische Weiterentwicklung im Anschluss an den Meilenstein Glide 1.
 - **M14: Lokales Plugin-System:** Empfehlung: Variante A (Vorerst strikte Zurückstellung, Kernstabilität vor Erweiterbarkeit).
 
 Diese Vorlagen sind Vorschläge und gelten erst nach ausdrücklicher Inhaberentscheidung als nummerierte Beschlüsse.
+
+## Produktive Bento-Startseite (Phase III, Inhaberauftrag 30.11.2026)
+
+Die Home-Evolution konkretisiert D12, D100, D105, D106 und D109. Tagesarbeit, Aufgaben, aktive Projekte und Schnellerfassung bilden den Kern des Standards. Personalisierte Startseiten behalten ihre Auswahl. Die [gemeinsamen Anforderungen](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) und das [Glide-Integrationsmanifest](../GLIDE_INTEGRATION_MANIFEST.json) gelten für die produktive Glide-Startseite und zukünftige Integrationsschnitte. Der historische E07-Checkpoint bleibt für seine referenzierten Übernahmen gültig. Eine zusätzliche D-Nummer ist für diese Fortschreibung nicht vergeben.

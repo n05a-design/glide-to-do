@@ -1,6 +1,6 @@
 ﻿# Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 30.11.2026 · Branch `feat/glide-next-product-development` · Worktree `%USERPROFILE%\dev\glide-next` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.0 · Systemregister V1.103 (Fortschreibung bei Abschluss prüfen).
+Stand 30.11.2026 · Branch `feat/glide-next-product-development` · Worktree `%USERPROFILE%\dev\glide-next` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.0 · Systemregister V1.104 (Fortschreibung bei Abschluss prüfen).
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
@@ -39,3 +39,24 @@ Stand 30.11.2026 · Branch `feat/glide-next-product-development` · Worktree `%U
 
 ## Prüfstand (30.11.2026)
 Bestanden: `tests.unit.test_project_dashboard` (7), `tests/integration/test_ecosystem_glide.py` (Tk, inkl. Quote, Wissensdokumente, Änderung bei offener Übersicht, Navigation), `tests/unit/test_i18n.py` (24). Nicht ausgeführt: Vollprüfung D51, Undo/Redo-Dashboard, Sichtnachweise.
+
+## Startseitenauftrag Phase III
+
+**Ausgang und Integration.** Der vorhandene, beim Abgleich saubere Produktworktree auf `e8177ab3` nahm den Schnitt auf. GitHub-`main` wurde auf `9ec8f323` bestätigt, der gemeinsame Vorfahr ist `514e67d6`. Der veröffentlichte Prerelease v1.2.1 verweist auf diesen Vorfahren. Separater Integrationsstand E07 `75ec9e4f27811ea0` aus `93bd1124`. Der historische Checkpoint ist kein Nachweis für die neue Startseite.
+
+**Informationshierarchie.** „Ruhig“ umfasste Heute, Gismo, Woche, Zuletzt bearbeitet, Pinnwand-Vorschau, Zeichnungen, Galeriebilder und Angeheftet. Der neue Arbeitsüberblick priorisiert Heute und Schnellerfassung, dann Aktive Projekte und zeitliche bzw. Wissenszugänge. Im breiten Standard läuft die Woche in der rechten Bahn neben der Heute-Karte. Das Standardraster verwendet die bisherige Bandplanung. Eigene Reihenfolge, bisherige Größen und explizite Verbergungen bleiben erhalten. Die bestehenden Größenoptionen (eine Spalte, zwei Spalten, ganze Breite) genügen für diesen Schnitt. Freie Pixelgrößen oder eine zweite gespeicherte Layoutvariante erfordern eine eigene Inhaberentscheidung einschließlich Kompatibilitäts- und Resetvertrag.
+
+| Priorität | Schlüssel, Bestand und Standard | Größe und Einsatz |
+|---|---|---|
+| A | `today`, `projects` (neu), `capture` (neu) | Heute und Projekte zweispaltig im Standard, Schnellerfassung kompakt. Heute nutzt Tagesplanung und echte Aufgabenaktionen. Projekte nutzt die gleiche Auswertung wie die vollständige Projektübersicht. Schnellerfassung öffnet das bestehende Formular oder die Listenerstellung. |
+| B | `week`, `recent`, `pinned`, `knowledge` (neu) im Standard | Einspaltig. Fälligkeiten mit Kalenderzugang, zuletzt bearbeitete und angeheftete Originale, Seiten/Notizen/Dokumentenbibliothek. |
+| B | `focus`, `calendar`, `overdue`, `progress`, `stats`, `ai` (neu) optional | Einspaltig. Einzelne Aufgabe, Kalendervorschau, Überfälliges, Tages-/Wochenfortschritt, Bestand, Prompt-/Kontextbibliothek. Das Auswahlprinzip unterdrückt die doppelte „Nächste Aufgabe“ in Heute. |
+| C | `clock`, `welcome` optional | Bisherige Vollbreite, Uhr/Termin bzw. Begrüßung und Schnellzugriffe. Der separate Tagesziel-Zugang bleibt erhalten. |
+| C | `mascot`, `impulse`, `filters` optional | Kompakte Zusatzkarten, Gismo, Impuls, angeheftete Filter. |
+| C | `labels`, `templates`, `boards`, `boardpreview`, `drawings`, `gallery` optional | Einspaltig, Kennzahlen/Erstellung/Pinnwand oder direkte Medienvorschau. |
+
+**Schichten und Daten.** `home_tiles` hält Auswahl und Standard. `home_dashboard` liefert die kurzlebigen Bestandsprojektionen. `home_task_tiles` rendert über Host-Callbacks. `project_dashboard` liefert echte Aufgabenprojektwerte und die priorisierte Vorschau. Glides bestehende Archiv-, Aufgabenart- und Navigationsregeln werden beim Projektzugang verwendet. Verweise aus Seiten oder alternative Navigationsorte erzeugen keine zweite Projektzuordnung. Fälligkeit, Bearbeitungstag und Zeitschätzung bleiben verschiedene Felder. Projekte ohne offene Aufgaben erscheinen weiter in der vollständigen Projektübersicht, soweit eine Aufgabenliste zugeordnet ist. Die Startseite schreibt über die vorhandenen Aktionen. Gemeinsame Farben, Suche und Kopfstruktur bleiben im bestehenden Host. Seitenleistenplacement, Drag-and-drop, Haupt-/Nebenansicht und Ordnertypen bleiben Zuständigkeit der App.
+
+**Folgeprojekte.** Die E07A-/E07B-Aufträge spezifizieren produktive Übernahme, Daten-/Aktionsgrenzen, Katalog, Bediennachweise und Kompatibilität. Im eingesehenen STEPS-`main` (`8338ebc`) und Integrationsbranch `migrate_steps_glide_shell` (`f512111`) sowie im Chess-&-Chains-Integrationsbranch `feat/chess-and-chains-glide-ecosystem-integration` (`710c605`) wurde keine Python-Startseitenkomposition über `BentoGrid` oder `BentoLayoutPlanner` gefunden. Chess & Chains führt einen fachlichen Dashboard-Dialog im Integrationsbranch. Die drei künstlichen Referenzen im isolierten Bento-Host sind kein Produktivnachweis dieser Repos. Der [verbindliche Vertrag](../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) und das [Manifest](../01_Repository/Glide/GLIDE_INTEGRATION_MANIFEST.json) beschreiben die spätere gemeinsame Übernahme.
+
+**Status und nächste Abnahme.** Der QA-Bericht enthält die lokale Prüfung und Sichtbelege. Der nächste separate Integrationsschnitt prüft Shell- und Bento-Herkunft gegen E07 und erfasst je Folgeprojekt die tatsächlich produktiven Karten. Für Glide folgen manuelle Abnahme, native Plattformmatrix und eingefrorener D51-Phasenlauf vor Versions- und Lieferwechsel. Offene Phase-III-Pakete bleiben im Register.

@@ -1,6 +1,6 @@
 # Glide – Einstieg für KI-Agenten (Repository-Wurzel)
 
-Stand 29.11.2026 · Glide 1.2.0 (Entwicklungs- und Abnahmestand, veröffentlichter Prerelease v1.0.2) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0
+Stand 30.11.2026 · Glide 1.2.1 (Entwicklungsbasis und veröffentlichter Prerelease) · Aufgabenformat 27 · Glide-System V1.104 · Glide Bento 0.5.0 · Glide Shell 0.12.0
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
@@ -16,6 +16,7 @@ Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemin
 | Aufgabe | Einstieg |
 |---|---|
 | Arbeit **an** der Glide Shell (`src/glide/glide_shell`, `shell_uebernehmen.py`, T319/T330–T339/T353/T375–T376) | Skill `glide-shell` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_SHELL_KI_HANDBUCH.md`](01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md) |
+| Produktive Startseite in Glide oder Folgeprojekten | [Gemeinsamer Startseitenvertrag](01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) und [Integrationsmanifest](01_Repository/Glide/GLIDE_INTEGRATION_MANIFEST.json) |
 | Arbeit am **Glide Bento Box System** (`src/glide/glide_bento`, T341–T344/T378–T380) | Skill `glide-bento` (`.agents/skills/` bzw. `.claude/skills/`) → [`GLIDE_BENTO_SYSTEM_KONZEPT.md`](01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) |
 | Shell & Bento in einem **anderen** Projekt nutzen (z. B. STEPS, Chess & Chains) | [`KI_ANLEITUNG_NEUE_PROJEKTE.md`](01_Repository/Glide/src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md), [`AKTUALISIERUNG.md`](01_Repository/Glide/src/glide/glide_shell/AKTUALISIERUNG.md), Startprompt [`STARTPROMPT_KI.md`](01_Repository/Glide/src/glide/glide_shell/STARTPROMPT_KI.md) |
 | Ergebnisse als Glide-Importdatei erzeugen | Produkt-Skill [`01_Repository/Glide/skills/glide-to-do`](01_Repository/Glide/skills/glide-to-do/SKILL.md) – **nicht** für Shell-Entwicklung |

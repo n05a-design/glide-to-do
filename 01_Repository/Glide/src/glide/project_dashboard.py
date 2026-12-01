@@ -19,6 +19,7 @@ Tagen und in den 7 Tagen davor).
 from __future__ import annotations
 
 import datetime as dt
+from heapq import nsmallest
 
 TASK_KINDS = (None, "", "tasks")
 KNOWLEDGE_KINDS = {"page": "pages", "note": "notes", "drawing": "drawings", "gallery": "galleries"}
@@ -40,7 +41,18 @@ def _root(folder_id, parents):
     return folder_id
 
 
-def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne Projekt"):
+def active_preview(projects, limit=3):
+    """Anzahl und begrenzte Vorschau aktiver Aufgabenprojekte nach Handlungsbedarf."""
+    def priority(project):
+        return (-project["overdue"], project["next_due"] or "9999-12-31",
+                project["title"].casefold(), project["id"])
+
+    active = [project for project in projects if project["id"] != NO_PROJECT and project["open"]]
+    return len(active), nsmallest(limit, active, key=priority)
+
+
+def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne Projekt",
+            *, walk_items=iter, is_task=None):
     parents = {f.get("id"): f.get("parent_id") for f in folders if isinstance(f, dict)}
     titel = {f.get("id"): f.get("title") or "" for f in folders if isinstance(f, dict)}
     projekte = {}
@@ -56,7 +68,8 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
             continue
         art = liste.get("list_kind")
         ordner = liste.get("folder_id")
-        pid = _root(ordner, parents) if ordner in parents else NO_PROJECT
+        root = _root(ordner, parents)
+        pid = root if root in titel else NO_PROJECT
         if art in KNOWLEDGE_KINDS:
             schluessel = KNOWLEDGE_KINDS[art]
             zaehler = wissen_je_projekt.setdefault(
@@ -70,8 +83,8 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
             continue
         projekt = projekte.setdefault(pid, {"id": pid, "title": titel.get(pid) or no_project_title, "open": 0, "done": 0,
                                            "overdue": 0, "next_due": None})
-        for punkt in liste.get("items") or []:
-            if not isinstance(punkt, dict):
+        for punkt in walk_items(liste.get("items") or []):
+            if not isinstance(punkt, dict) or (is_task is not None and not is_task(punkt)):
                 continue
             if punkt.get("done"):
                 projekt["done"] += 1

@@ -5941,5 +5941,22 @@
   "ui.project_dashboard.k_drawings": "Zeichnungen",
   "ui.project_dashboard.k_galleries": "Galerien",
   "ui.project_dashboard.col_rate": "Quote",
-  "ui.project_dashboard.col_knowledge": "Wissen"
+  "ui.project_dashboard.col_knowledge": "Wissen",
+  "home.projects.title": "Aktive Projekte",
+  "home.projects.empty": "In Projektordnern sind keine Aufgaben offen.",
+  "home.projects.status": "{open} offen · {overdue} überfällig · {rate} % erledigt",
+  "home.projects.due": "Nächste Frist: {date}",
+  "home.projects.remaining": "Weitere aktive Projekte: {count}",
+  "home.capture.read_only": "Das Profil ist schreibgeschützt.",
+  "home.capture.task": "Aufgabe erfassen",
+  "home.knowledge.title": "Wissensbereiche",
+  "home.knowledge.pages": "Seiten",
+  "home.knowledge.notes": "Notizen",
+  "home.knowledge.documents": "Dokumentenbibliothek",
+  "home.ai.title": "KI-Arbeitsbereich",
+  "home.ai.prompts": "Prompt-Bibliothek",
+  "home.ai.contexts": "Kontextbibliothek",
+  "home.week.calendar": "Kalender öffnen",
+  "home.today.due_open": "{count} offen",
+  "home.today.overdue": "Überfällig: {count}"
 }

@@ -2,7 +2,7 @@
 
 **Wiederverwendbare UI-Kompositionsschicht (Ebene B) für Python/Tkinter**
 
-Stand 30.11.2026 · Glide 1.2.1 · Bento 0.5.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.103 · Ebene B (D100)
+Stand 30.11.2026 · Glide 1.2.1 · Bento 0.5.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.104 · Ebene B (D100)
 
 **Seit 0.5.0 (Ecosystem E06-M):** `glide_bento.marketing` lädt die offiziellen Produktlogos über `CatalogLogoProvider` (mit `glide_shell.resources.BoundedCache`, strenger SVG-/PNG-Prüfung, DPI-Skalierung und PNG-Fallback) aus `glide_shell/brand_assets/`. `ProductCard` zeigt 80-px-Originallogo, Produktname, Kennzeichnung „Diese Anwendung“ / „This app“ im Host-Akzent (ohne Abschneiden), vollständige offizielle GitHub-Beschreibung (DE/EN), Kurzbeschreibung, Funktionsliste, Lizenz und Klick-Links. `PortfolioView` zeigt standardmäßig alle Produkte einschließlich der eigenen Anwendung (`include_current=True`; `include_current=False` bleibt für reine „weitere Programme“-Ansichten erhalten). Verlangt Shell ≥ `0.12.0`.
 

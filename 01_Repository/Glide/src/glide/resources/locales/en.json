@@ -5941,5 +5941,22 @@
   "ui.project_dashboard.k_drawings": "Drawings",
   "ui.project_dashboard.k_galleries": "Galleries",
   "ui.project_dashboard.col_rate": "Rate",
-  "ui.project_dashboard.col_knowledge": "Knowledge"
+  "ui.project_dashboard.col_knowledge": "Knowledge",
+  "home.projects.title": "Active projects",
+  "home.projects.empty": "No open tasks in project folders.",
+  "home.projects.status": "{open} open · {overdue} overdue · {rate}% complete",
+  "home.projects.due": "Next due: {date}",
+  "home.projects.remaining": "More active projects: {count}",
+  "home.capture.read_only": "This profile is read-only.",
+  "home.capture.task": "Capture task",
+  "home.knowledge.title": "Knowledge",
+  "home.knowledge.pages": "Pages",
+  "home.knowledge.notes": "Notes",
+  "home.knowledge.documents": "Document library",
+  "home.ai.title": "AI workspace",
+  "home.ai.prompts": "Prompt library",
+  "home.ai.contexts": "Context library",
+  "home.week.calendar": "Open calendar",
+  "home.today.due_open": "{count} open",
+  "home.today.overdue": "Overdue: {count}"
 }

@@ -24,3 +24,5 @@ Seit Shell 0.11.0 (E03/E05): Softwarekatalog (`software_catalog`, `ECOSYSTEM_CAT
 Seit Shell 0.10.0 (E02): Farbrollen und Theme-Provider (`color_roles`), Einstellungsregister (`settings_registry`), allgemeine Bedienelemente (`controls`: `ShellButton`, `SearchField`, `Tooltip`, `Toolbar`) und Arbeitsbereiche (`workspaces`). Eine vorhandene Kopie wird nach [AKTUALISIERUNG.md](../../../01_Repository/Glide/src/glide/glide_shell/AKTUALISIERUNG.md) aktualisiert (Sicherung, Host-Vertrag, Rückkehr); Folgeprojekte übernehmen aus einem Checkpoint, nie aus dem laufenden Glide-Arbeitsbaum.
 
 Aktionsgriff, Ablageanzeige und optische Glyphenzentrierung (Shell 0.9.0) nutzen den [portablen Designvertrag](../../../01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md). Der Host bestimmt gültige Ziele und Datenmutationen.
+
+Für Startseiten gilt ergänzend der [verbindliche Bento-Startseitenvertrag](../../../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Allgemeine Navigation, Einstellungen und Fokus bleiben Shell-Verträge. Der Host liefert Karten, Fachaktionen und das Integrationsmanifest.

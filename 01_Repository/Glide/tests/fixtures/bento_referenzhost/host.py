@@ -54,5 +54,61 @@ assert len(gebaut) == len(register) and all(w.winfo_exists() for w in gebaut)
 fenster.destroy(); pump()
 befunde = conformance.check_project(".")
 assert befunde == [], befunde
+# Kontextproben für drei Startseiten mit derselben öffentlichen Kartenanatomie.
+# Alle Inhalte sind künstlich. Die Aktionen liefern nur ihre stabile ID zurück.
+reference_homes = {
+    "Glide": (
+        ("today", "Heute", "2 Aufgaben geplant", "Tagesplan", 2),
+        ("capture", "Schnellerfassung", "Aufgaben im Eingang sammeln", "Aufgabe erfassen", 1),
+        ("projects", "Aktive Projekte", "Website · 3 Aufgaben offen", "Projekt öffnen", 2),
+        ("knowledge", "Wissen", "Notizen und Seiten", "Seiten öffnen", 1),
+    ),
+    "STEPS": (
+        ("composition", "Komposition", "Skizze · 8 Takte", "Skizze öffnen", 2),
+        ("keyboard", "Keyboard", "Klaviatur und Akkorde", "Keyboard öffnen", 1),
+        ("progressions", "Progressionen", "Entwurf · 4 Akkorde", "Progression öffnen", 2),
+        ("learning", "Lernbibliothek", "Harmonik und Übungen", "Bibliothek öffnen", 1),
+    ),
+    "Chess & Chains": (
+        ("play", "Spielen", "Aktuelle Partie · Zug 18", "Partie fortsetzen", 2),
+        ("training", "Training", "Taktikaufgaben", "Training öffnen", 1),
+        ("analysis", "Analyse", "Gespeicherte Stellung", "Analyse öffnen", 2),
+        ("archive", "Partiearchiv", "Abgeschlossene Partien", "Archiv öffnen", 1),
+    ),
+}
+for product, composition in reference_homes.items():
+    header = tk.Label(root, text=product, bg=ctx.resolve_color("card_bg"), fg=ctx.resolve_color("text"))
+    header.pack(anchor="w")
+    preview = b.BentoGrid(root, context=ctx)
+    preview.pack(fill="both", expand=True)
+    opened = []
+    actions = []
+    cards = {}
+    for order, (key, title, preview_text, command, span) in enumerate(composition):
+        spec = b.BentoCardSpec(key, span=span, order=order, variant="featured" if span == 2 else "standard")
+        card = b.BentoCard(preview, context=ctx, title=title, spec=spec)
+        tk.Label(card.body, text=preview_text, bg=ctx.resolve_color("card_bg"),
+                 fg=ctx.resolve_color("text")).pack(anchor="w")
+        row = b.BentoActions(card.body, ctx, actions=[(command, lambda value=key: opened.append(value), "accent")])
+        row.pack(fill="x")
+        actions.append(row.buttons[0])
+        preview.add_card(card)
+        cards[key] = card
+    for width, columns in ((440, 1), (680, 2), (1000, 3)):
+        root.geometry(f"{width}x700")
+        pump()
+        preview.reflow()
+        pump()
+        assert preview.current_columns == columns, (product, width, preview.current_columns)
+        featured = cards[composition[0][0]]
+        compact = cards[composition[1][0]]
+        if columns > 1:
+            assert featured.winfo_width() > compact.winfo_width(), product
+    for button in actions:
+        button.invoke()
+    assert opened == [item[0] for item in composition], (product, opened)
+    preview.destroy()
+    header.destroy()
+    pump()
 root.destroy()
 print("Referenzhost OK: Multi-Span, Breakpoints, eigene Tokens/Themen, Sprachwechsel, Galerie, Konformität, Abbau")

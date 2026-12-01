@@ -5370,3 +5370,7 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
   - `standpruefung.py`: 154 Dokumente fehlerfrei (Exitcode 0).
 - **D – Rest:**
   - Pull Request #196 auf GitHub eröffnet; CI-Workflows auf `feature/glide-bento-system` prüfen; Merge und Veröffentlichung nur mit Inhaberfreigabe.
+
+### Phase III – Produktiver Arbeitsüberblick auf der Startseite (30.11.2026)
+
+Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md#startseitenauftrag-phase-iii) verankert. Produktiver Einstieg, persönliche Konfiguration und gemeinsamer Vertrag sind implementiert. Messreihen und Abnahmegrenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Die Phasenabnahme mit Versionswechsel auf den vorgesehenen App-Kandidaten bleibt D51 zugeordnet. Portierungen verwenden den bestätigten Framework-Checkpoint und übernehmen den neuen Vertrag erst mit dem jeweils separat freigegebenen Integrationsschnitt.

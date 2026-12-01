@@ -237,7 +237,7 @@ Hier steht jede Entscheidung, Fachentscheidung und Inhaberaussage mit Gestaltung
 | Entscheidung | Gestaltungsregel | Ausgeführt in |
 |---|---|---|
 | D11 | Hinweiszeilen der Ansichten nur auf Wunsch; seit B06 ein gespeicherter Schalter in den Einstellungen statt „?“ je Ansicht | [Hinweise bei Bedarf](#hinweise-bei-bedarf-b06-b15) |
-| D12 | Startseite „Ruhig“ mit wenigen Standardkacheln, eigene Auswahl bleibt; seit B04/D50 acht Standardkacheln mit Galerievorschau | [Gismo und Vorschauen](#gismo-und-vorschauen-b03-b04-b18), P5 |
+| D12 / Phase III | Wenige Standardkarten mit fachlicher Priorität, Heute und Projekte größer, bestehende eigene Auswahl bleibt. Galerien und Gismo bleiben gezielt aktivierbar. | [Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag), P2, P5, B11, B15 |
 | D14 | Zwei Hauptansichten Heute und Demnächst; Tagesbeginn und -abschluss sind Modi von Heute | [Kontextmatrix](#kontextmatrix-für-die-gesamte-app) |
 | D19, D21 | Bild 1 der Referenzentwürfe leitet Anordnung und Hierarchie von Heute, Liste, Seite und Inspektor | [Informationshierarchie](#informationshierarchie-vor-starrer-metadatenbreite-b11) |
 | D22 | Heute-Kopf mit nächster Aufgabe, Zeit und Fortschritt; vier Textstufen in Heute, Listen, Seiten und Inspektor | [Typografie](#typografie-gezielt-einsetzen-b13) |
