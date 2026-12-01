@@ -1,5 +1,25 @@
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
+### Editor Excellence – Paket 04, gezielte Randkorrekturen (01.12.2026)
+
+Lokaler Entwicklungszweig `glide-phase-iii-editor-excellence`, künstliche Daten in temporären `GLIDE_DATA_DIR`-Profilen. Keine Änderungen an Aufgabenformat, Austauschformat, Shell, Bento oder Rechtschreib-Engine.
+
+| Befehl | Ergebnis |
+|---|---|
+| `PYTHONPATH=src/glide python3 -B -m unittest tests.unit.test_page_markdown tests.unit.test_view_positions tests.unit.test_chapters tests.unit.test_format27` | PASSED, 46 Tests |
+| `python3 -B tests/integration/test_format27_migration.py` | PASSED |
+| `python3 -B tests/integration/test_editor_teil03.py` | PASSED; PAGE-01 bis PAGE-05 sowie C/X/V ohne Listenaktion |
+| `python3 -B tests/integration/test_befunde_1127.py` | PASSED; Block-, Link-, Griff-, Kapitel- und Positionsbefunde |
+| `PYTHONPATH=src/glide python3 -B -m unittest tests.unit.test_page_restore tests.unit.test_object_references tests.unit.test_task_references tests.unit.test_markdown_tree tests.unit.test_attachment_policy tests.unit.test_attachment_paths tests.unit.test_editor_flush` | PASSED, 66 Tests |
+
+Belegte Rot-/Grün-Gegenproben:
+- Markdown-Einfügung am Dokumentanfang und -ende erzeugte zuvor künstliche Trennzeilen; neuer Vertrag hält die Grenze ohne zusätzliche Leerzeile.
+- Positionswiederherstellung wählte bei verschachtelten Überschriften den letzten Anker davor statt des wirklich enthaltenden Abschnitts; neuer Vertrag bevorzugt den tiefsten Anker, dessen Abschnitt den Versatz enthält.
+
+Paket 04 bleibt **in Bearbeitung**. Vollständige menschliche Sicht-/Bedienabnahme, native macOS-Geometrie und Screenreaderprüfung sind nicht erreicht. Das Begleitformat `glide-view-positions` ist vorhanden und bereits produktiv angeschlossen; die Positionsspeicherung bleibt getrennt vom Aufgabenbestand. Die Rechtschreibprüfung bleibt auf Paket 05 zurückgestellt.
+
+**Entscheidungsmatrix M15 / EDITOR-02 vor Paket 05:** Die lokale Probe findet keines der optionalen Engines (`spylls`, `pyenchant`, `pyobjc-appkit`, `comtypes`) installiert. Variante A (systemeigen) benötigt Plattformadapter und bleibt für macOS/Windows/Linux getrennt zu bewerten; Variante B (portabler optionaler Backend-Host) benötigt Freigabe für Wörterbuch-/Engine-Abhängigkeit; Variante C (nur Wortlisten) liefert keine echte Rechtschreibqualität. Empfehlung: Keine Engine vor Inhaberentscheidung M15 produktiv aktivieren. Paket 05 integriert danach gezielt über `misspelled` und `LayeredChecker`, ohne permanente Prüffläche oder Eingabeverzögerung.
+
 - **Release-Stand `v1.2.1` (A01):** `Glide-Prüfung` (`46435329761` auf `514e67d6`) und `Glide-Paket macOS arm64` (`46432879173` auf `1cfbaf26`) grün. Im Tag-Lauf `Glide-Release-Entwurf` (`46460481648` auf `v1.2.1`) waren `Tag, Version und Prüfstand` und `Windows-Paket` grün; `Mac-Paket` wurde von GitHub wegen `macos-15`-Runner-Kapazitätsengpass in der Warteschlange abgebrochen (*„The job was not acquired by Runner of type hosted even after multiple attempts“* → 1-Klick *Re-run failed jobs* durch Inhaber erforderlich).
 - **E07-Checkpoint (B01):** `framework_checkpoint.py --pruefen %USERPROFILE%\dev\e07-final-checkpoint` bestätigt `Checkpoint 75ec9e4f27811ea0 · Shell 0.12.0 · Bento 0.5.0 · unverändert`.
 - **Umgesetzte Verbesserungen (`feat/glide-next-product-development`):**

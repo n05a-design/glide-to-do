@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/glide"))
 import view_positions as vp
+import chapters
 
 
 class ViewPositionsTests(unittest.TestCase):
@@ -47,6 +48,24 @@ class ViewPositionsTests(unittest.TestCase):
         self.assertEqual(vp.row_target("x", ["a", "x"], 0.7), ("x", None))
         self.assertEqual(vp.row_target("weg", ["a"], 0.7), (None, 0.7))
         self.assertEqual(vp.row_target(None, [], None), (None, None))
+
+    def test_anchor_point_uses_only_the_containing_chapter(self):
+        document = {
+            "text": "Titel eins\nA\nUntertitel\nB\nTitel zwei\nC",
+            "spans": [
+                {"tag": "h1", "start": 0, "end": 11},
+                {"tag": "anchor:" + "a" * 32, "start": 0, "end": 11},
+                {"tag": "h2", "start": 12, "end": 22},
+                {"tag": "anchor:" + "b" * 32, "start": 12, "end": 22},
+                {"tag": "h1", "start": 24, "end": 35},
+                {"tag": "anchor:" + "c" * 32, "start": 24, "end": 35},
+            ],
+            "links": {},
+        }
+        outline = chapters.outline(document)
+        self.assertEqual(vp.anchor_point(outline, 17), ("b" * 32, 4))
+        self.assertEqual(vp.anchor_point(outline, 23), ("b" * 32, 10))
+        self.assertIsNone(vp.anchor_point(outline, 100)[0])
 
 
 if __name__ == "__main__":
