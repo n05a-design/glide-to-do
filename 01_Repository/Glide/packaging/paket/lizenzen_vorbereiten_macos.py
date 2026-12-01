@@ -17,7 +17,7 @@ from project_license import stage_project_license
 
 BUILD = {'pyinstaller': 'PyInstaller', 'pyinstaller-hooks-contrib': 'PyInstaller-Hooks',
          'altgraph': 'altgraph', 'macholib': 'macholib', 'packaging': 'packaging',
-         'setuptools': 'setuptools'}
+         'setuptools': 'setuptools', 'pypdf': 'pypdf'}
 
 
 def sha(path):

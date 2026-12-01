@@ -19,12 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.111, Aufgabenformat 27)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.112, Aufgabenformat 27)
 
 - **Glide Bento Box System 0.5.1 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.111 · Glide Bento 0.5.1 · Glide Shell 0.12.1
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.112 · Glide Bento 0.5.1 · Glide Shell 0.12.1
 
 ### Thematische Navigation
 
@@ -755,7 +755,7 @@ Gültig für den aktuellen Quellstand Glide `1.2.1` (Entwicklungsziel `1.3.0`, A
   - **Prompt-Editor & Versionen:** 11 strukturierte Feldgruppen plus eigene Felder, Wechsel zwischen strukturiertem Modus und Freitext ohne Datenverlust, Vorlagen, Platzhalter, eingefrorene Übergabe-Versionen und Beziehungen.
   - **Projekt- & Agentenprofile:** Projektprofile (je Ordner; lokaler Projektpfad bleibt privat und wird nie exportiert) mit versionierten Projektanweisungen; Agentenprofile (Name, Anbieter, Modell, Regeln, Link – ausdrücklich **kein** Feld für API-Schlüssel oder Passwörter).
   - **Kontextpakete & Berichte:** Zusammenstellen aus Anweisung, Dokumentversion und Seitenverweis, Exportvorschau mit Abwahl einzelner Quellen, Erzeugung als `glide-context-package` 1 (`PROMPT.md`, `prompt.json`, ausgewählte Dateien, `manifest.json` mit SHA-256 und `not_included`). Eingehende Berichte werden strikt als Daten (`untrusted`) behandelt und nie als Anweisung ausgeführt.
-  - **Dokumentenbibliothek:** Mehrfachimport mit Duplikaterkennung, Versionierung je Dokument (verwaltete Dateien unter `attachments/` mit SHA-256), Volltextsuche (DOCX ohne DTD/Entity-Ausführung; PDF und gescannte Dokumente derzeit nicht durchsuchbar), vollständige und selektive Sicherung/Wiederherstellung.
+  - **Dokumentenbibliothek:** Mehrfachimport mit Duplikaterkennung, Versionierung je Dokument (verwaltete Dateien unter `attachments/` mit SHA-256), Volltextsuche (DOCX ohne DTD/Entity-Ausführung; PDF-Textschichten optional mit pypdf 7.2.0 lokal, gescannte Dokumente weiterhin nicht durchsuchbar), vollständige und selektive Sicherung/Wiederherstellung. PDF-Extraktion ist auf 64 MB, 500 Seiten und 200.000 Zeichen begrenzt; verschlüsselte, beschädigte und ressourcenüberschreitende Dateien erhalten getrennte Zustände. OCR und M06 bleiben zurückgestellt.
 - **Schutz & Fehlerverhalten:** Unlesbare oder von einer neueren Version stammende `ai_workspace.json` bleibt unverändert auf Platte; der Bereich öffnet schreibgeschützt mit Hinweis (T373, T374).
 
 ### Weitere Programme, Softwarekatalog & „Über Glide“ (Ecosystem E03)

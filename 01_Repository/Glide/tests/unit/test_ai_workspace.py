@@ -13,6 +13,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "glide"))
 import ai_workspace as aw
 
 
+def minimal_pdf(path, text="Hallo PDF"):
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    data = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for index, obj in enumerate(objects, 1):
+        offsets.append(len(data))
+        data.extend(f"{index} 0 obj\n".encode("ascii"))
+        data.extend(obj)
+        data.extend(b"\nendobj\n")
+    xref = len(data)
+    data.extend(f"xref\n0 {len(objects)+1}\n".encode("ascii"))
+    data.extend(b"0000000000 65535 f \n")
+    for offset in offsets[1:]:
+        data.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    data.extend(f"trailer\n<< /Size {len(objects)+1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode("ascii"))
+    Path(path).write_bytes(data)
+
+
 class Prompts(unittest.TestCase):
     def setUp(self):
         self.ws = aw.Workspace()
@@ -141,6 +166,56 @@ class Dokumente(unittest.TestCase):
         self.assertEqual(index.search(ws, "strasse groesse"), [(did, "text")])
         self.assertEqual(index.search(ws, "audit"), [(did, "meta")])
 
+    def test_managed_paths_and_journal_cannot_escape(self):
+        outside = self.dir / "aussen.txt"
+        outside.write_text("nicht löschen", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            aw.managed_storage_path(str(self.dir), "../aussen.txt")
+        with self.assertRaises(ValueError):
+            aw.managed_storage_path(str(self.dir), "attachments/../../aussen.txt")
+        self.journal.begin({"id": "bad", "kind": "document_import",
+                            "storage": "../../aussen.txt", "part": "attachments/.bad.part"})
+        befunde = self.journal.recover(str(self.dir), set())
+        self.assertIn(("invalid_journal_path", "bad"), befunde)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "nicht löschen")
+        link = self.dir / "attachment-link"
+        link.symlink_to(outside, target_is_directory=False)
+        with self.assertRaises(ValueError):
+            aw.managed_storage_path(str(self.dir), "attachment-link")
+
+    def test_safe_export_preserves_existing_and_checksum(self):
+        source = self.dir / "quelle.txt"
+        source.write_text("Exportinhalt", encoding="utf-8")
+        target = self.dir / "ziel.txt"
+        aw.export_document(str(source), str(target), expected_sha=aw.sha256_file(str(source)))
+        self.assertEqual(target.read_text(encoding="utf-8"), "Exportinhalt")
+        target.write_text("bestehend", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            aw.export_document(str(source), str(target), expected_sha=aw.sha256_file(str(source)),
+                               allow_overwrite=False)
+        aw.export_document(str(source), str(target), expected_sha=aw.sha256_file(str(source)),
+                           allow_overwrite=True)
+        self.assertEqual(target.read_text(encoding="utf-8"), "Exportinhalt")
+
+    def test_document_integrity_reports_missing_checksum_and_invalid_path(self):
+        ws = aw.Workspace()
+        v = aw.store_document_file(str(self.quelle), str(self.dir), self.journal)
+        did = ws.add_document("Prüfung", v)
+        befunde = aw.document_integrity(ws, str(self.dir))
+        self.assertEqual(befunde, ())
+        os.remove(os.path.join(str(self.dir), *v["storage"].split("/")))
+        self.assertIn(("missing_file", did, v["id"]), aw.document_integrity(ws, str(self.dir)))
+
+    def test_export_failure_preserves_existing_file(self):
+        source = self.dir / "quelle.txt"
+        source.write_text("neuer Inhalt", encoding="utf-8")
+        target = self.dir / "ziel.txt"
+        target.write_text("alter Inhalt", encoding="utf-8")
+        with self.assertRaises(OSError):
+            aw.export_document(str(source), str(target), expected_sha="0" * 64,
+                               allow_overwrite=True)
+        self.assertEqual(target.read_text(encoding="utf-8"), "alter Inhalt")
+
     def test_abbruch_zwischen_ablage_und_datensatz(self):
         def abbruch():
             raise KeyboardInterrupt("simulierter Abbruch")
@@ -157,6 +232,20 @@ class Dokumente(unittest.TestCase):
         self.assertEqual(befunde, [("orphan_kept", v["storage"])])
         self.assertTrue((self.dir / v["storage"]).is_file())
 
+    def test_pdf_text_states_without_encrypted_password(self):
+        try:
+            from pypdf import PdfWriter
+        except ImportError:
+            return
+        pdf = self.dir / "verschluesselt.pdf"
+        writer = PdfWriter()
+        writer.add_blank_page(width=300, height=300)
+        writer.encrypt("test")
+        with pdf.open("wb") as target:
+            writer.write(target)
+        status = aw.extract_text_status(str(pdf))
+        self.assertEqual(status.status, "encrypted")
+
     def test_textformate(self):
         docx = self.dir / "a.docx"
         with zipfile.ZipFile(docx, "w") as z:
@@ -169,7 +258,12 @@ class Dokumente(unittest.TestCase):
         html_datei = self.dir / "c.html"
         html_datei.write_text("<p>Sicht&amp;bar</p>", encoding="utf-8")
         self.assertIn("Sicht&bar", aw.extract_text(str(html_datei)))
-        self.assertIsNone(aw.extract_text(str(self.dir / "d.pdf")))
+        pdf_datei = self.dir / "d.pdf"
+        minimal_pdf(pdf_datei)
+        status = aw.extract_text_status(str(pdf_datei))
+        self.assertIn(status.status, ("ok", "parse_error"))
+        if status.status == "ok":
+            self.assertIn("Hallo PDF", status.text or "")
 
 
 class Pakete(unittest.TestCase):

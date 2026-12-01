@@ -1,5 +1,21 @@
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
+### Dokumentenbibliothek – Paket 07 (02.12.2026)
+
+Lokaler Entwicklungszweig `glide-phase-iii-document-workspace`, künstliche Daten.
+
+| Nachweis | Ergebnis |
+|---|---|
+| Unit-Suite Dokumente/Anhänge/Lokalisierung | 58 Tests grün |
+| KI-Arbeitsablauf / Dokumente | `test_ki_arbeitsablauf.py` grün |
+| Mac-Lizenzmatrix | 6 Tests grün |
+| PDF-Funktionsprobe | pypdf 7.2.0 extrahiert künstlichen Text; fehlende Installation, Verschlüsselung und Ressourcenbegrenzung bleiben getrennte Zustände |
+| PDF-Performance | 10 künstliche PDFs Median 3,299 ms, P95 3,679 ms, Maximum 58,635 ms |
+
+P0-Korrekturen: verwaltete Pfade und Journalpfade akzeptieren keine absoluten Fremdpfade, `..` oder Symlinks; Export kopiert blockweise in eine temporäre Datei, prüft die Prüfsumme und ersetzt bestehende Dateien erst nach bestätigter Nutzerfreigabe atomar. Fehler beim Export lässt ein bestehendes Ziel unverändert. Zurückholen einer älteren Dokumentfassung baut den Suchindex neu auf. Integritätsprüfung meldet fehlende Dateien und Prüfsummenabweichungen.
+
+pypdf 7.2.0 (BSD-3-Clause) ist in Buildanforderungen und Mac-Lizenzbestand aufgenommen. OCR/M06 bleibt zurückgestellt. PDF-Verschlüsselung, Bild-PDF und komplexe Ressourcengrenzen werden nicht als falscher Texttreffer dargestellt.
+
 ### Connected Search – Paket 06 (01.12.2026)
 
 Lokaler Entwicklungszweig `glide-phase-iii-connected-search`, künstliche Daten, kein dauerhafter Suchindex.

@@ -1048,8 +1048,22 @@ class DocumentLibrary:
                 self.bild.image = foto
             except tk.TclError:
                 pass
-        text = aw.extract_text(pfad)
-        self.vorschau.insert("1.0", (text or T("docs.no_preview", "Keine interne Vorschau für dieses Format; „Öffnen“ nutzt das Standardprogramm."))[:20000])
+        extraction = aw.extract_text_status(pfad)
+        if extraction.status == "ok":
+            text = extraction.text or T("docs.empty_preview", "Das Dokument enthält keinen erschließbaren Text.")
+        elif extraction.status == "backend_missing":
+            text = T("docs.pdf_backend_missing", "PDF-Text liegt vor, der lokale PDF-Parser ist in dieser Laufzeit nicht verfügbar.")
+        elif extraction.status == "encrypted":
+            text = T("docs.pdf_encrypted", "Das PDF ist verschlüsselt und kann ohne Passwort nicht ausgewertet werden.")
+        elif extraction.status == "resource_limit":
+            text = T("docs.resource_limit", "Das Dokument überschreitet die sicheren Vorschaubegrenzen.")
+        elif extraction.status == "parse_error":
+            text = T("docs.parse_error", "Die Datei ist beschädigt oder konnte nicht sicher ausgewertet werden.")
+        elif extraction.status == "missing":
+            text = T("docs.missing_preview", "Die verwaltete Dokumentdatei fehlt.")
+        else:
+            text = T("docs.no_preview", "Keine interne Vorschau für dieses Format; „Öffnen“ nutzt das Standardprogramm.")
+        self.vorschau.insert("1.0", text[:20000])
 
     def neue_version(self):
         if self.gewaehlt():
@@ -1072,8 +1086,21 @@ class DocumentLibrary:
         if v:
             ziel = filedialog.asksaveasfilename(initialfile=v["name"])
             if ziel:
-                with open(self.app.ai_data_path(v["storage"]), "rb") as q, open(ziel, "wb") as z:
-                    z.write(q.read())
+                allow_overwrite = False
+                if os.path.lexists(ziel):
+                    if not self.app.ask_yes_no(T("docs.export", "Version exportieren …"),
+                                               T("docs.overwrite", "Die vorhandene Datei „{name}“ ersetzen?",
+                                                 name=os.path.basename(ziel)), default="no"):
+                        return
+                    allow_overwrite = True
+                try:
+                    aw.export_document(self.app.ai_data_path(v["storage"]), ziel,
+                                       expected_sha=v["sha256"], allow_overwrite=allow_overwrite)
+                except Exception as exc:
+                    self.app.show_error(T("docs.export_error", "Export fehlgeschlagen"), str(exc))
+                    return
+                self.app.show_info(T("docs.export_done", "Export abgeschlossen"),
+                                   T("docs.export_done_detail", "Die Version wurde sicher exportiert."))
 
     def version_zurueck(self):
         """Ältere Fassung wird neueste Version – ohne Kopie der Datei, nichts wird überschrieben."""
@@ -1088,6 +1115,7 @@ class DocumentLibrary:
             ws.add_document_version(self.gewaehlt(), dict(v, id=aw.new_id(), created=aw.now(),
                                                           note=T("docs.restored_from", "wiederhergestellt aus {name}", name=v["created"][:16])))
             self.app.save_ai_workspace()
+            self.index.rebuild(ws, self.app.ai_data_dir())
             self.fuellen()
 
     def verbinden(self):
@@ -1106,13 +1134,14 @@ class DocumentLibrary:
     def pruefen(self):
         ws = self.app.ai_workspace()
         fehlend, abweichend = [], []
-        for doc in ws.documents.values():
-            for v in doc["versions"]:
-                pfad = self.app.ai_data_path(v["storage"])
-                if not os.path.isfile(pfad):
-                    fehlend.append(v["name"])
-                elif aw.sha256_file(pfad) != v["sha256"]:
-                    abweichend.append(v["name"])
+        for status, did, vid in aw.document_integrity(ws, self.app.ai_data_dir()):
+            document = ws.documents.get(did) or {}
+            version = next((v for v in document.get("versions", []) if v.get("id") == vid), {})
+            name = version.get("name") or str(vid)
+            if status in ("missing_file", "invalid_path"):
+                fehlend.append(name)
+            elif status == "checksum_mismatch":
+                abweichend.append(name)
         self.app.show_info(T("docs.check", "Integrität prüfen"), T("docs.check_result", "Versionen geprüft: {n} · fehlend: {missing} · Prüfsumme abweichend: {bad}",
                                                                       n=sum(len(x["versions"]) for x in ws.documents.values()),
                                                                       missing=", ".join(fehlend) or "0", bad=", ".join(abweichend) or "0"))
