@@ -118,6 +118,7 @@ def capacity_analysis(summary):
     capacity_minutes = max(0, int(cap_before)) if cap_before else 0
 
     occupied_minutes = max(0, int(summary.get("occupied_minutes", 0)))
+    buffer_minutes = max(0, int(summary.get("buffer_minutes", 0)))
     occupied_all_day = bool(summary.get("occupied_all_day", False))
 
     has_capacity = bool(capacity_minutes > 0 or occupied_all_day)
@@ -157,6 +158,8 @@ def capacity_analysis(summary):
         parts.append(glide_i18n.t("mod.planning.capacity_analysis.busy_all_day", "ganztägig belegt"))
     elif occupied_minutes > 0:
         parts.append(glide_i18n.t("mod.planning.capacity_analysis.calendar", 'Kalender {duration}', duration=duration(occupied_minutes)))
+    if buffer_minutes > 0:
+        parts.append(glide_i18n.t("mod.planning.capacity_analysis.effective_buffer", 'Terminpuffer {duration}', duration=duration(buffer_minutes)))
 
     if not has_capacity:
         parts.append(glide_i18n.t("mod.planning.capacity_analysis.capacity_not_set", "Kapazität nicht festgelegt"))
@@ -178,6 +181,7 @@ def capacity_analysis(summary):
         "capacity_minutes": capacity_minutes,
         "has_capacity": has_capacity,
         "occupied_minutes": occupied_minutes,
+        "buffer_minutes": buffer_minutes,
         "occupied_all_day": occupied_all_day,
         "net_capacity": net_capacity,
         "remaining_minutes": remaining_minutes,

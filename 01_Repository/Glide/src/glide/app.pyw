@@ -17539,6 +17539,8 @@ class ListApp:
     # gemessene Dauer und keine Bewertung der arbeitenden Person.
     DAILY_CAPACITY_DEFAULT = 0
     DAILY_CAPACITY_MAX = 1440
+    CALENDAR_BUFFER_DEFAULT = 0
+    CALENDAR_BUFFER_MAX = 120
     # Länge der lokalen Erledigungshistorie. Sie liegt in settings.json, ist
     # damit gerätespezifisch und ausdrücklich nicht Teil eines Aufgabenbackups.
     # Sieben Tage zeigt die Startseite; gespeichert wird mehr, damit ein Blick
@@ -22326,6 +22328,10 @@ class ListApp:
             (max(0, min(cls.DAILY_CAPACITY_MAX, value)) if isinstance(value, int) and not isinstance(value, bool)
              else None)
             for value in (profile if isinstance(profile, list) and len(profile) == 7 else [None] * 7)]
+        calendar_buffer = result.get("calendar_buffer_minutes", cls.CALENDAR_BUFFER_DEFAULT)
+        result["calendar_buffer_minutes"] = (
+            max(0, min(cls.CALENDAR_BUFFER_MAX, calendar_buffer))
+            if type(calendar_buffer) is int else cls.CALENDAR_BUFFER_DEFAULT)
         recent_pages = []
         for value in result.get("recent_pages") if isinstance(result.get("recent_pages"), list) else []:
             if (isinstance(value, dict) and value.get("kind") in ("list", "folder")
@@ -23210,7 +23216,7 @@ class ListApp:
         return day_relief.propose(
             self.relief_items(), identities, target,
             capacity=self.daily_capacity_minutes, blocks=self.relief_blocks,
-            zone=self._daily_zone,
+            zone=self._daily_zone, buffer_minutes=self.calendar_buffer_minutes(),
             schedulable=self.is_schedulable_item)
 
 
@@ -23221,7 +23227,7 @@ class ListApp:
         changes = day_relief.validate(
             plan, items, self.is_schedulable_item,
             capacity=self.daily_capacity_minutes, blocks=self.relief_blocks,
-            zone=self._daily_zone)
+            zone=self._daily_zone, buffer_minutes=self.calendar_buffer_minutes())
         if not changes:
             return False
         index = {item["id"]: item for item in items}
@@ -23278,6 +23284,14 @@ class ListApp:
         scope = tk.StringVar(master=dialog, value=next(iter(labels)))
         menu, _widget = self._make_option_menu(body, scope, list(labels))
         menu.pack(fill="x", pady=(0, 6))
+        exclude_series = tk.BooleanVar(master=dialog, value=False)
+        GlideCheckbutton(body, text=glide_i18n.t(
+            "ui.show_day_relief.exclude_series", "Serienaufgaben von der Entlastung ausschließen"),
+                         variable=exclude_series, name="day_relief_exclude_series",
+                         bg=self.theme["bg"], fg=self.theme["text"],
+                         activebackground=self.theme["bg"], activeforeground=self.theme["text"],
+                         selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(
+            fill="x", pady=(0, 6))
         frame = tk.Frame(body, bg=self.theme["card"])
         frame.pack(fill="both", expand=True)
         tree = GlideTreeview(frame, name="day_relief_tasks", columns=("day", "due", "effort", "list"),
@@ -23377,6 +23391,7 @@ class ListApp:
             rows[:] = [(entry, item) for entry in self.planning_lists()
                        for item in self.walk_items(entry.get("items", []))
                        if self.is_schedulable_item(item) and not item.get("done") and item.get("planned_date")
+                       and (not exclude_series.get() or not item.get("repeat"))
                        and (wanted is None or item["planned_date"] in wanted)]
             rows.sort(key=lambda pair: (pair[1]["planned_date"], pair[0].get("title", "").casefold(),
                                         pair[1].get("text", "").casefold(), pair[1]["id"]))
@@ -23474,6 +23489,7 @@ class ListApp:
         flow.add(confirm)
         flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=36))
         scope.trace_add("write", refresh)
+        exclude_series.trace_add("write", refresh)
         destination.trace_add("write", compare)
         target_text.trace_add("write", compare)
         tree.bind("<<TreeviewSelect>>", capture)
@@ -23497,6 +23513,13 @@ class ListApp:
         """Selbst gesetzte Tageskapazität; 0 bedeutet kein Kapazitätsvergleich."""
         return glide_planning.capacity_for(self.settings, day, self.DAILY_CAPACITY_DEFAULT,
                                            self.DAILY_CAPACITY_MAX)
+
+    def calendar_buffer_minutes(self):
+        """Abgeleitete Pufferzeit nach Kalenderterminen; Standard ist 0 Minuten."""
+        value = self.settings.get("calendar_buffer_minutes", self.CALENDAR_BUFFER_DEFAULT)
+        if type(value) is not int:
+            return self.CALENDAR_BUFFER_DEFAULT
+        return max(0, min(self.CALENDAR_BUFFER_MAX, value))
 
     def time_blocks(self, entries):
         """Zeitblöcke eines Tages: Start, Ende (aus der Schätzung) und Überschneidung.
@@ -24625,7 +24648,7 @@ class ListApp:
             return glide_planning.summarize(items, capacity, self.is_schedulable_item)
         if view.status == "ready":
             value = day_relief.summary(items, day, capacity, view.blocks, self._daily_zone,
-                                       self.is_schedulable_item)
+                                       self.is_schedulable_item, self.calendar_buffer_minutes())
         else:
             value = glide_planning.summarize(items, 0, self.is_schedulable_item)
             value.update(day=day, capacity_before=capacity, remaining=None, calendar_message=view.message)
@@ -29625,6 +29648,9 @@ class ListApp:
             summary = self.planning_available(day)
             rows[day].update(capacity=summary["capacity"], remaining=summary["remaining"],
                              calendar_state=summary.get("calendar_state"),
+                             occupied_minutes=summary.get("occupied_minutes", 0),
+                             buffer_minutes=summary.get("buffer_minutes", 0),
+                             without_estimate=summary.get("without_estimate", 0),
                              calendar_text=day_relief.available_text(summary))
             rows[day]["done"] = history.get(day, 0) if isinstance(history.get(day, 0), int) else 0
         return {"days": days, "rows": rows, "done_items": done_items, "carried": carried,
@@ -29656,7 +29682,7 @@ class ListApp:
         text(glide_i18n.t("ui.render_week_review.week_from_to", 'Woche vom {first} bis {last}', first=f'{first:%d.%m.}', last=f'{last:%d.%m.%Y}'), 15, True, pady=(0, 10))
         table = tk.Frame(panel, bg=theme["card"])
         table.pack(fill="x")
-        for column, heading in enumerate((glide_i18n.t("ui.render_week_review.day", "Tag"), glide_i18n.t("ui.render_week_review.planned", "Geplant"), glide_i18n.t("saved_view.field.effort", "Aufwand"), glide_i18n.t("ui.render_week_review.capacity", "Kapazität"), glide_i18n.t("inspector.done", "Erledigt"))):
+        for column, heading in enumerate((glide_i18n.t("ui.render_week_review.day", "Tag"), glide_i18n.t("ui.render_week_review.planned", "Geplant"), glide_i18n.t("saved_view.field.effort", "Aufwand"), glide_i18n.t("ui.render_week_review.capacity", "Netto-Rest"), glide_i18n.t("ui.render_week_review.buffer", "Puffer"), glide_i18n.t("inspector.done", "Erledigt"))):
             tk.Label(table, text=heading, bg=theme["card"], fg=theme["muted"], font=app_font(9, "bold"),
                      anchor="w").grid(row=0, column=column, sticky="w", padx=(0, 18))
         for row_number, day in enumerate(data["days"], 1):
@@ -29667,6 +29693,8 @@ class ListApp:
                      self.format_estimated_minutes(row["planned_minutes"]) or "–",
                      (glide_i18n.t("ui.render_week_review.unknown", "Unbekannt") if row["calendar_state"] in ("loading", "error", "closed") else
                       self.format_estimated_minutes(row["capacity"]) or ("0 min" if row["remaining"] is not None else "–")),
+                     (glide_i18n.t("ui.render_week_review.unknown", "Unbekannt") if row["calendar_state"] in ("loading", "error", "closed") else
+                      self.format_estimated_minutes(row["buffer_minutes"]) or "0 min"),
                      str(row["done"]))
             for column, value in enumerate(cells):
                 tk.Label(table, text=value, bg=theme["card"],
@@ -33675,6 +33703,7 @@ class ListApp:
                                                     color_names["accent"]))
         ziel = tk.StringVar(value=str(self.daily_goal()))
         kapazitaet = tk.StringVar(value=str(self.daily_capacity_minutes()))
+        terminpuffer = tk.StringVar(value=str(self.calendar_buffer_minutes()))
         fields = []
         for title, variable in ((glide_i18n.t("settings.profile_name", "Dein Name für die Begrüßung"), name),
                                 (glide_i18n.t("settings.profile_logo", "Dein Textlogo (1–3 Buchstaben oder Ziffern)"), logo)):
@@ -33781,6 +33810,20 @@ class ListApp:
         planungswege.add(self._make_dialog_button(
             planungswege, glide_i18n.t("settings.busy_calendar", "Kalender als Belegzeiten …"),
             self.show_busy_calendar_dialog, "muted", width=240, height=32))
+        tk.Label(personal, text=glide_i18n.t(
+            "settings.calendar_buffer", "Terminpuffer nach Kalenderterminen · Minuten (0 = aus)"),
+                 bg=self.theme["bg"], fg=self.theme["muted"],
+                 font=app_font(10), anchor="w").pack(
+            fill="x", pady=(glide_design.SPACING[10], glide_design.SPACING[4]))
+        pufferfeld = tk.Entry(personal, textvariable=terminpuffer, width=10, name="calendar_buffer",
+                              bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"],
+                              relief="flat", highlightthickness=1,
+                              highlightbackground=self.theme["input_border"],
+                              highlightcolor=self.theme["ui_accent"], font=app_font(12))
+        pufferfeld.pack(fill="x", ipady=glide_design.SPACING[7],
+                        pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
+        pufferfeld.configure(borderwidth=7)
+        fields.append(pufferfeld)
         # Kapazität je Wochentag (3.30): leer übernimmt den allgemeinen Wert.
         tk.Label(personal, text=glide_i18n.t(
             "settings.weekday_capacity", "Kapazität je Wochentag · Minuten (leer = wie oben)"), bg=self.theme["bg"],
@@ -34222,6 +34265,15 @@ class ListApp:
                     maximum=self.DAILY_CAPACITY_MAX))
                 fields[3].focus_set()
                 return "break"
+            rohpuffer = terminpuffer.get().strip() or "0"
+            if (not rohpuffer.isascii() or not rohpuffer.isdigit()
+                    or int(rohpuffer) > self.CALENDAR_BUFFER_MAX):
+                error.configure(text=glide_i18n.t(
+                    "settings.error.calendar_buffer",
+                    f"Bitte für den Terminpuffer ganze Minuten von 0 bis {self.CALENDAR_BUFFER_MAX} eingeben.",
+                    maximum=self.CALENDAR_BUFFER_MAX))
+                pufferfeld.focus_set()
+                return "break"
             wochenprofil = []
             for index, wert in enumerate(wochenwerte):
                 roh = wert.get().strip()
@@ -34254,6 +34306,7 @@ class ListApp:
                                  daily_goal=int(rohziel),
                                  daily_capacity_minutes=int(rohkapazitaet),
                                  daily_capacity_by_weekday=wochenprofil,
+                                 calendar_buffer_minutes=int(rohpuffer),
                                  start_on_home=startup_value == "home", startup_view=startup_value,
                                  startup_list_id=startliste_value,
                                  show_home_stats=stats.get(),

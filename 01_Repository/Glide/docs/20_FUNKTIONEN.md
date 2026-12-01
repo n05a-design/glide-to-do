@@ -19,12 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.107, Aufgabenformat 27)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.108, Aufgabenformat 27)
 
 - **Glide Bento Box System 0.5.1 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.108 · Glide Bento 0.5.1 · Glide Shell 0.12.0
 
 ### Thematische Navigation
 
@@ -392,6 +392,8 @@ Die Planungsauswahl erlaubt mehrere Aufgaben. Tag wählen und Einplanen/Enter od
 ### Tageskapazität und Entlastung seit 3.55.0
 
 Die Tagesbilanz zeigt den freien Rest oder die überplante Zeit, die belegte Kalenderzeit und die Zahl der Aufgaben ohne Schätzung. Der freie Rest ist die Tageskapazität abzüglich Kalenderbelegung und geschätztem Aufgabenaufwand; erledigte Aufgaben zählen mit. Aufgaben ohne Schätzung gelten nicht als 0 Minuten, sondern werden gesondert gezählt. In „Tag entlasten“ nennt die Vorher-/Nachher-Bilanz zusätzlich den geschätzten Aufwand. Bei Überlastung nennt die Bilanz die überplante Zeit, etwa „45 min überplant“. Seit 3.61.0 (D81) steht unter der Vorher/Nachher-Bilanz von „Tag entlasten“ je überplantem Tag eine Zeile mit den Gründen: belegte Kalenderzeit, Aufwand über der nutzbaren Kapazität, Aufgaben ohne Schätzung. Ein Tag, den das Umplanen entlastet, nennt die Gründe davor und „nachher nicht mehr überplant“. Ab fünf betroffenen Tagen werden die übrigen nur gezählt. Fehlt eine Kapazitätsvorgabe oder ist die Kalenderbelegung noch unbekannt, zeigt Glide diesen Zustand an. In „Tag entlasten“ Aufgaben markieren und im festen Fensterfuß den neuen Bearbeitungstag oder den Vorrat wählen. Glide aktualisiert die Vorher-/Nachher-Bilanz automatisch. Erst „Umplanen“ speichert die Änderung. Die Fälligkeit bleibt sichtbar und erhalten. Die gemeinsame Änderung lässt sich in einem Schritt rückgängig machen.
+
+Optional kann nach Kalenderterminen ein Terminpuffer von bis zu 120 Minuten eingestellt werden. Vorgabe ist 0 Minuten. Glide vereinigt zuerst Kalenderintervalle und ergänzt danach den Puffer je vereintem Belegungsende; dadurch werden überlappende oder angrenzende Termine und ihre Puffer nicht mehrfach gezählt. Ganztägige Termine erhalten keinen zusätzlichen Puffer, Puffer reichen nicht über einen Tagesrand hinaus, und bekannte Kalenderintervalle bleiben lesend. Das Pufferfeld verändert keine Kalendereinträge und erzeugt keine künstlichen Aufgaben. Entlastungsvorschauen prüfen den Pufferstand erneut und können Serienaufgaben ausdrücklich ausschließen; die Fälligkeit bleibt unverändert.
 
 ### Tagesplanung 3.39.0
 
