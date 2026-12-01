@@ -1016,6 +1016,8 @@
   "board.no_supported_content": "Zeichnungen und Galerien haben keine Pinnwand und keine Reiter.",
   "board.open_scope": "Zuerst eine Liste oder einen Ordner öffnen.",
   "board.max_connections": "Je Pinnwand sind höchstens {max} Verbindungen möglich.",
+  "board.quick_task.saved_title": "Aufgabe gespeichert",
+  "board.quick_task.saved_without_card": "Die Aufgabe ist in der Zielliste verfügbar. Ihre Pinnwandkarte konnte nicht gespeichert werden; bitte nicht erneut erfassen.",
   "board.connect.title": "Verbinden",
   "board.connect.existing": "Diese Verbindungen bestehen bereits.",
   "board.connect.select": "Zuerst eine Karte auswählen.",

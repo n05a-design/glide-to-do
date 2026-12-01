@@ -1016,6 +1016,8 @@
   "board.no_supported_content": "Drawings and galleries have no board or tabs.",
   "board.open_scope": "Open a list or folder first.",
   "board.max_connections": "A board supports at most {max} connections.",
+  "board.quick_task.saved_title": "Task saved",
+  "board.quick_task.saved_without_card": "The task is available in its target list. Its board card could not be saved; do not capture it again.",
   "board.connect.title": "Connect",
   "board.connect.existing": "These connections already exist.",
   "board.connect.select": "Select a card first.",

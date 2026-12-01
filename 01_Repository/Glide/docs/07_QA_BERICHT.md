@@ -39,6 +39,73 @@ Ausgang: `HEAD` und `origin/main` waren vor den lokalen Änderungen beide `e2f8b
 
 `07_Python-Versionen` wurde nur lesend geprüft: App 1.2.1, Aufgabenformat 27, System V1.103 und Bento 0.5.0. Es wurde nicht geändert; der Lieferabgleich ist der freigegebenen Produktionsrunde vorbehalten. Eine menschliche Sicht-/Bedienabnahme der Projektübersicht wurde nicht erreicht: die App-Fensterbindung schlug fehl, daher gibt es in diesem Nachlauf weder Screenshot noch Sichtfreigabe. Diese Punkte sowie die native Plattformmatrix und der eingefrorene D51-Lauf bleiben offen.
 
+### Aufgaben- und Inline-Erfassung – Paket 02, technische Abschlussrunde (01.12.2026)
+
+**Ist-Matrix.** Sämtliche Einstiege legen Aufgaben in den vorhandenen Listen-/Punktdaten an; es wurde weder ein zweiter Aufgabenbestand noch ein Format eingeführt. Bearbeitungstag (`planned_date`) und Fälligkeit (`due`) bleiben getrennte Felder.
+
+| Einstieg | Handler und Datenmodell | Validierung und Fehlerverhalten | Status / Nachweis |
+|---|---|---|---|
+| Startseite / Schnellzugriff | Produktive Bento-Aktion führt zum vorhandenen Erfassungsweg (`capture_item`/bestehende Listenerfassung); Aufgabe bleibt ein Eintrag in `lists[].items[]`. | Gemeinsamer Capture-Parser, Titelgrenze, Zieleinordnung und vorhandene Aufgabenmutation; Speicherschreibfehler rollen die Aufgabenänderung zurück. | **Implementiert und automatisiert geprüft; menschliche Abnahme erforderlich.** `test_startseite3332.py`, `test_features330.py`. |
+| Eingang, Liste, Tabelle, Inline-Zeile | `submit_inline_task` und bestehende Listenmutation; Entwürfe über `input_drafts.py` je Speicherdatei/Liste. | Parserchips, Titelgrenze, Schreibschutz, erneute Ziel-/Kontextprüfung; ein fehlgeschlagener Schreibvorgang erhält Text und Zustand für Retry. | **Implementiert und automatisiert geprüft; menschliche Abnahme erforderlich.** `test_inline_teil04.py`, `test_input_drafts_restart.py`, `test_mutationsreste.py`. |
+| Heute, Demnächst, Projektübersicht | Kein eigener Aufgabenbestand. Die erweiterte Eingabe (`add_item_advanced`) nutzt die bestehende Zielauswahl und `creation_target`; das Ziel wird nach Dialogrückkehr erneut geprüft. | Formularfelder statt Freitextparser; Bearbeitungstag und Fälligkeit bleiben unabhängig; ungültiges oder nicht mehr vorhandenes Ziel wird abgewiesen. | **Vertragskonform und für gemeinsame Ziel-/Projektwege automatisiert geprüft; menschliche Abnahme erforderlich.** `test_mutationsreste.py`, `test_startseite3332.py`; nicht jede abgeleitete Ansicht wurde einzeln durchgeklickt. |
+| Globale Schnellerfassung / Schnellbefehl | Bestehender Dialog und `capture_item`; schreibt in die ermittelte Zielliste. | Gleicher Parser für natürliche Datums-/Fälligkeitswörter; bei gespeichertem Fälligkeitsfeld gilt dessen bestehende Priorität. | **Implementiert und automatisiert geprüft; menschliche Abnahme erforderlich.** `test_eingabe3333.py`, `test_startseite3332.py`. |
+| Pinnwand „Neue Karte daneben“ | `quick_next_card` / `confirm_quick_card`; Aufgabe über `item_change`, Karte und automatische Verbindung über `board_view_change`. | Neu an `parse_capture`, `capture_item_fields` und `creation_target` angeschlossen; Titel und Schreibschutz geprüft. Aufgabenfehler erhalten den Text. Scheitert danach nur die Kartenablage, bleibt die Aufgabe bestehen und Glide warnt ausdrücklich vor erneuter Erfassung. Enter ist gegen parallele/doppelte Anlage geschützt; Tab nutzt dieselbe `/`-Vervollständigung wie die Eingabezeile, Escape verwirft. | **Implementiert und automatisiert geprüft; menschliche Abnahme erforderlich.** `test_pinboard_quick_capture.py` prüft natürliche Datumsfelder, ungültiges Ziel, Leertext, Titelgrenze, Schreibschutz, beide Schreibfehler, Wiederholung, Doppelauslösung, Escape, Folgeeingabe und Aufgaben-/Karten-/Verbindungs-Undo/Redo. |
+| Seiten und Notizen | `create_page_task` / `page_task_change`; Aufgabenzeilen bleiben mit ihrem Dokument verknüpft. | Dokumenttext ist kein freies Schnellaufnahmefeld und wird nicht nach Datum/Wichtigkeit geparst; Änderungen laufen über die vorhandene Aufgabenmutation. | **Bereits vertragskonform und automatisiert geprüft; menschliche Abnahme erforderlich.** `test_wissen33315.py`; kein neuer Parserweg. |
+| Mehrzeilige Erfassung / Zwischenablage | `paste_into_entry` legt höchstens 200 Aufgaben als einen Undo-Schritt an; „als eine Aufgabe“ und Abbruch bleiben getrennte Wege. | Pro Zeile derselbe Parser; ungültige/leere Titel, zu lange Zeilen und Speicherschutz werden vor Teilanlage behandelt. | **Implementiert und automatisiert geprüft; menschliche Abnahme erforderlich.** `rest_multiline`/`rest_paste` in `test_mutationsreste.py`. |
+
+**Prüfergebnisse (künstliche Daten):**
+
+| Befehl | Ergebnis |
+|---|---|
+| `python3 -B 01_Repository/Glide/tests/integration/test_features330.py` | PASSED, Exit 0, 1159,48 s. Eine isolierte Archivkopie von HEAD reproduzierte den Fehler an Zeile 794. Die Assertion war veraltet: optionale „Zeichnungen“ sind im frischen Standard verborgen. Eine weitere Korrektur stellt eine explizite eigene Kachelauswahl her, statt ein leeres Layout als dauerhaft benutzerdefiniert zu behandeln. |
+| `python3 -B 01_Repository/Glide/tests/integration/test_eingabe3333.py` | PASSED, Exit 0, 7,50 s; vollständige Abschlussausgabe für Chips, Wiederholung/Fälligkeit, Return, Escape, Undo und Schnellerfassung. Die frühere Nichtabschlussursache ließ sich nicht rekonstruieren oder reproduzieren; ein instrumentierter Lauf hatte ebenfalls alle Aktionen bis Exit 0 erreicht. |
+| `python3 -B 01_Repository/Glide/tests/integration/test_pinboard_quick_capture.py` | PASSED, Exit 0, 11,55 s; nach fehlgeschlagener Kartenablage stellt `board.pin([task_id])` die Karte an die bereits gespeicherte Aufgabe an, ohne Duplikat. |
+| `python3 -B 01_Repository/Glide/tests/integration/test_inline_teil04.py` | PASSED, Exit 0, 7,05 s |
+| `python3 -B 01_Repository/Glide/tests/integration/test_input_drafts_restart.py` | PASSED, Exit 0, 12,70 s; Prozessabbrüche mit künstlichem Profil |
+| `python3 -B 01_Repository/Glide/tests/integration/test_mutationsreste.py` | PASSED, Exit 0, 89,67 s; Anlage, Schreibschutz, Clipboard und Mehrzeilenfälle |
+| `python3 -B 01_Repository/Glide/tests/integration/test_startseite3332.py` | PASSED, Exit 0, 24,74 s |
+| `python3 -B 01_Repository/Glide/tests/integration/test_wissen33315.py` | PASSED, Exit 0, 13,89 s; Seiten-/Notizaufgaben, Speicherfehler, Undo/Redo und Verweise |
+| `python3 -B 01_Repository/Glide/tests/unit/test_i18n.py` | PASSED, Exit 0, 24 Tests, 4,88 s |
+| `python3 -B 01_Repository/Glide/tests/tools/test_glide_system.py` | PASSED, Exit 0, 14 Tests; V1.107, 0,09 s |
+| `python3 -B 01_Repository/Glide/tests/tools/test_standpruefung.py` | PASSED, Exit 0, 28 Tests, 0,23 s |
+| `python3 -B tests/tools/standpruefung.py --wurzel .` | PASSED, Exit 0; 119 aktive Dokumente, Standangaben und Links konsistent |
+| `PYTHONPATH=src/glide python3 -B -m glide_shell.selftest` | PASSED, Exit 0; Shell 0.12.0, 16/16 |
+| `PYTHONPATH=src/glide python3 -B -m glide_bento.selftest` | PASSED, Exit 0; Bento 0.5.1, 16/16 |
+| `git diff --check` | PASSED, Exit 0 |
+
+**Testbefunde und Transaktionsgrenze.** Die konkrete fehlerhafte Assertion erwartete, dass `drawings` bei `normalize_personal_settings({})` nicht verborgen sei. Der dokumentierte Standard ist jedoch `today`, `capture`, `projects`, `week`, `recent`, `pinned`, `knowledge`; `drawings` und `filters` sind optional. Eine isolierte Archivkopie von HEAD reproduzierte den Fehler, daher war die Assertion veraltet und kein Produktfehler. Nach der ersten Korrektur scheiterte die nächste Assertion, weil das Setup `home_tiles_hidden=[]` mit leerer `home_tile_order=[]` kombinierte; diese leere Reihenfolge wird beim Normalisieren wieder zum Standard. Die zweite Testkorrektur setzt deshalb mit `home_tiles.ordered([])` explizit eine eigene Reihenfolge aller Kacheln. Eigene, nichtleere Reihenfolgen und Verbergungen bleiben erhalten. Es wurden keine Assertions entfernt oder abgeschwächt. Bei der langen macOS-Ausführung zeigte eine Prozessstichprobe den Tk-Start in `Tk_Init` innerhalb eines nativen `NSPersistentUIManager`-Wiederherstellungsdialogs (`NSAlert.runModal`); der Test lief schließlich vollständig durch und endete mit Exit 0. Die frühere Unterbrechung von `test_eingabe3333.py` ist nicht auf eine bestimmte Ursache zurückzuführen, da instrumentierter und uninstrumentierter Folgelauf erfolgreich endeten.
+
+Aufgabenspeicherung und Pinnwandkarten-/Verbindungsablage sind **getrennte Transaktionen**. Bei Fehler der zweiten Ablage bleibt die Aufgabe bestehen; die Warnung muss vor einer Doppelanlage schützen. Der Test beweist die Wiederherstellung über das bestehende Anheften der vorhandenen ID sowie getrennte Undo-/Redo-Schritte, nicht globale Atomarität. Fehlerhafte Eingaben, ungültiges Ziel, Schreibschutz, Karten-Speicherfehler, Escape und Tab erzeugen keine ungewollte zweite Aufgabe oder Mutation.
+
+Die Computer-Use-Anwendungsliste konnte nicht geöffnet werden, weil das Werkzeug den physischen Escape-Stopp nicht initialisieren konnte; es fand keine Desktopaktion statt. Es gibt daher keine menschliche Sicht-, Fokus-, native Bedien- oder Plattformabnahme für Paket 02. Die gemeinsamen offenen Einzelkriterien stehen in der [manuellen Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md#phase-iii--gemeinsame-abnahme-dashboard-pakete-01-und-02). Paket 02 bleibt **teilweise umgesetzt**, Paket 01 behält seine offene menschliche Abnahme; `07_Python-Versionen` wurde nicht geändert. Paket 03 bleibt zurückgestellt.
+
+**Abschlussprüfung nach der dauerhaften 22-Punkte-Regel (Paket 02):**
+
+| Nr. | Aspekt | Ergebnis |
+|---:|---|---|
+| 1 | Anforderungen | Erfassungsmatrix, Tastatur-/Fehlerfälle, Paketgrenzen und offene menschliche Abnahme gegen den Auftrag geprüft. |
+| 2 | Implementierung | Pinnwand nutzt vorhandenen Parser, Ziellistenprüfung und Mutationswege; kein paralleler Aufgabenbestand. |
+| 3 | Architektur | Änderung bleibt in der App-Ebene; Shell/Bento-Importgrenzen und bestehende Aufgaben-/Pinnwandgrenzen bleiben erhalten. |
+| 4 | Designsystem | Bestehendes Pinnwandfeld und Shell-Verhalten verwendet; native Fokus-, Kontrast- und Sichtprüfung bleibt offen. |
+| 5 | Tests | Betroffene Integrations-, Lokalisierungs-, System- und Framework-Selbsttests oben mit Exitcodes protokolliert. |
+| 6 | Regressionen | `test_features330.py` auf HEAD reproduziert und nach vertragskonformer Testkorrektur vollständig bestanden; Erfassungssuiten bestanden. |
+| 7 | Datenintegrität | Künstliche temporäre Profile; Format 27 unverändert; getrennte Aufgabe-/Kartenablage und Wiederherstellung ausdrücklich getestet. |
+| 8 | Versionierung | App 1.2.1, Shell 0.12.0, Bento 0.5.1 und Aufgabenformat 27 bleiben; kein Versionssprung auf 1.3.0. |
+| 9 | Systemregister | `GLIDE_SYSTEM_VERSION` V1.107, `src/glide/README.md` und Registry-Test konsistent. |
+| 10 | Dokumentation | QA, Funktionen, Architektur-/Integrationshinweise und Dokumentationsindex gegen die Codeänderung abgeglichen. |
+| 11 | Benutzerhandbücher DE/EN | Deutsche Funktionsreferenz und englischer Aufgabenleitfaden aktualisiert; gemeinsame manuelle Prüfrunde ergänzt. |
+| 12 | Agenten-/Entwickler-Skills | Nicht anwendbar: Datenformat, Austausch/Importvertrag und Produkt-Skill-Aufgabenfelder blieben unverändert. |
+| 13 | Manifeste | Nicht anwendbar: keine neue Abhängigkeit, Bibliothek, Paketressource oder Framework-/Host-API; bestehende Manifeste bleiben gültig. |
+| 14 | Ressourcen | DE/EN-Fehlermeldungen ergänzt; keine Logos, Schriften, Vorlagen oder Lizenzressourcen betroffen. |
+| 15 | Projektablage | Keine Testdaten, Fensterbilder oder Archive eingecheckt; `07_Python-Versionen`, STEPS, Chess & Chains und E07-Checkpoint unverändert. |
+| 16 | Entwicklungsplanung | Phase-III-Register und Entwicklungsplan führen Paket 02 als teilweise umgesetzt und Paket 03 als zurückgestellt. |
+| 17 | Entscheidungsregister | D01–D110 unverändert; keine offene Produktentscheidung neu getroffen. |
+| 18 | CHANGELOG | Paketumfang im bestehenden Entwicklungs-Changelog nachgeführt. |
+| 19 | Qualitätssicherung | Lokale Prüfergebnisse, lange macOS-Ausführung und fehlende native Sichtabnahme getrennt ausgewiesen; keine GitHub-CI behauptet. |
+| 20 | Übergabe | Übergabedokument nennt Prüfstand, offene Abnahme und exakte Prüfanleitung. |
+| 21 | Sicherung | Ausgangs-HEAD und isolierte Gegenprobe bewahrt; keine vorhandenen Änderungen verworfen oder überschrieben. |
+| 22 | Git und Lieferung | Paket 02 wird ausschließlich in einem lokalen Commit auf diesem Branch gesichert; `origin/main` unberührt, kein Push, Merge, Tag, Release oder Lieferabgleich. |
+
 ### Leistung und Ressourcen
 
 Mit `scripts/pflege/messung_startseite.py --kacheln standard --items 1000 --rounds 12`. Vier künstliche Projektordner, zwölf Listen, 1.000 Aufgaben, 1.400 × 950 px, gleiche Python-/Tk-Laufzeit. Der Kaltlauf erfasst den ersten Tk-Leerlauf nach Öffnen der Startseite im neuen Profil. Jede Fassung verwendet ihren eigenen Standard.

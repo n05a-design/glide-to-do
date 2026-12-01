@@ -19,12 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.106, Aufgabenformat 27)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.107, Aufgabenformat 27)
 
 - **Glide Bento Box System 0.5.1 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.106 · Glide Bento 0.5.1 · Glide Shell 0.12.0
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0
 
 ### Thematische Navigation
 
@@ -335,6 +335,7 @@ Die Schnelleingabe erkennt unter anderem „alle 3 Monate am 15.“, „alle 2 W
 - **Mehrere Zeilen einfügen (3.33.20, KO05):** Enthält die Zwischenablage mehrere Zeilen, fragt Glide: je Zeile eine Aufgabe (derselbe Parser je Zeile; Aufzählungszeichen, Nummern und Kästchen entfallen, `[x]` legt erledigt an; höchstens 200 Zeilen, ein Undo-Schritt), alles als eine Aufgabe in die Zeile, oder Abbrechen ohne Änderung. Eine einzelne Zeile fügt wie gewohnt ein.
 - In der Schnellerfassung hat ein ausgefülltes Feld „Fällig“ Vorrang vor einer Fälligkeit im Titel. Die volle Eingabemaske hat eigene Felder, keinen Parser.
 - Neue Punkte ohne Bearbeitungstag landen im **Eingang**. Keine Schnellerfassung für Seiten (E-09).
+- **Pinnwand-Schnellerfassung:** Auf einer freien Pinnwand öffnet Strg/Cmd+Enter neben der gewählten Karte ein direktes Titelfeld. Enter legt mit demselben natürlichen Datums-/Feldparser eine Aufgabe in der angezeigten Zielliste an und heftet Karte sowie optionale Verbindung an; Tab vervollständigt wie in der Eingabezeile begonnene `/`-Befehle, Escape verwirft den Entwurf. Nach einem Aufgaben-Schreibfehler bleibt der Text zur Wiederholung erhalten. Scheitert nur das Speichern der Karte nach erfolgreicher Aufgabenerstellung, weist Glide ausdrücklich darauf hin, nicht erneut zu erfassen. Aufgabe und Pinnwandänderung haben getrennte Undo-/Redo-Schritte.
 - **Vorlagen mit Platzhaltern:** `{{Datum}}`/`{{Heute}}`/`{{Tag}}`, `{{Wochentag}}`, `{{KW}}`, `{{Monat}}`, `{{Jahr}}`, `{{Uhrzeit}}`, `{{Morgen}}`, `{{Gestern}}` füllen sich ohne Dialog (3.32.0); nur übrige Namen wie `{{Projektname}}` werden abgefragt (höchstens 12). Gilt für Listen-, Ordner- und Seitenvorlagen. Praxis: [Vorlagen im Unternehmensalltag](27_VORLAGEN_PRAXISANLEITUNG.md).
 
 ## 4. Heute, Demnächst und Planung
