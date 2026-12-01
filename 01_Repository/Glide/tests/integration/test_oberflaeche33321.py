@@ -155,6 +155,12 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         pruefungen.append("Offene Ansicht neutral und lesbar, Plus in der gewählten Themenfarbe")
 
         # --- U05r: Gismo-Kachel in Ruhe ohne Knöpfe ----------------------------
+        # Gismo gehört nicht zum frischen Standard. Das Szenario prüft
+        # ausdrücklich eine persönliche Auswahl mit eingeblendeter Begleiterkachel.
+        app.settings["home_tile_order"] = mod.glide_home.ordered([])
+        app.settings["home_tiles_hidden"] = [
+            key for key in app.settings.get("home_tiles_hidden", []) if key != "mascot"
+        ]
         app.set_home_view()
         ruhe(0.3)
         leiste = app._mascot_care_bar
