@@ -121,6 +121,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features328-") as folder:
         # sichtbaren weißen Blitz.
         app.settings["design"] = "dopamine"
         app.apply_theme()
+        # Gismo gehört nicht zum frischen Standard. Dieses Szenario prüft
+        # ausdrücklich eine persönliche Auswahl mit eingeblendeter Begleiterkachel.
+        app.settings["home_tile_order"] = mod.glide_home.ordered([])
+        app.settings["home_tiles_hidden"] = [
+            key for key in app.settings.get("home_tiles_hidden", []) if key != "mascot"
+        ]
         app.set_home_view()
         root.update()
         feed = next(widget for widget in descendants(app.home_content)

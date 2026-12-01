@@ -5,6 +5,7 @@ Stand 30.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## Unveröffentlicht (Entwicklungskandidat 1.3.0)
 
+- **CI-Regressionskorrektur – Gismo auf der Startseite:** `test_features328.py` richtet vor der Pflege-/Futterprüfung jetzt eine persönliche Startseitenauswahl mit sichtbarer Gismo-Kachel ein. Gismo ist nicht Teil der frischen Standardauswahl; die Regression prüft damit den dokumentierten Benutzerauswahlvertrag statt eine Standardkachel vorauszusetzen.
 - **Aufgaben-/Inline-Erfassung (Paket 02, Glide-System V1.107):** Pinnwand-„Neue Karte daneben“ verwendet denselben Parser, Feldvalidierung und Ziellistenprüfung wie die übrige Schnellerfassung. Schreibfehler erhalten den Eingabeentwurf; Enter ist gegen Doppelspeicherung geschützt; Tab ergänzt `/`-Befehle; Aufgabe, Karte und automatische Verbindung lassen sich über ihre jeweiligen Undo-/Redo-Wege zurücknehmen. Ein Pinnwand-Schreibfehler nach erfolgreichem Aufgabenspeichern meldet, dass die Aufgabe bereits vorliegt. Keine App- oder Datenformatversion geändert.
 - **Glide Bento 0.5.1 (`GLIDE_SYSTEM_VERSION` V1.105, relevant für Glide, STEPS und Chess & Chains):** Python-3.11-Importfehler behoben (`glide_bento/layout.py` importiert `BentoCardSpec`/`BentoTokens` vor `effective_span`; `glide_bento/card.py` nutzt `str | None` statt unimportiertem `Optional[str]` in `BentoCard.set_theme`). Durch AST-Regressionstest in `tests/unit/test_shell_konformitaet.py` abgesichert; `glide_shell` bleibt `0.12.0`.
 
