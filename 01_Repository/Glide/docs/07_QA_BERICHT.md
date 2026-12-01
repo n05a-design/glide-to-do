@@ -22,6 +22,23 @@
 | Sichtnachweise | Je 17 tatsächliche PNGs mit `PrintWindow` aus dem eigenen Tk-Fenster, samt Rechtecken in `geometrie.json`. Alle 34 Dateien dekodiert und sämtliche Kartenrechtecke paarweise ohne Überlappung geprüft. DE/EN × hell/dunkel × schmal/mittel/breit, vergrößerte Schrift, Standardprofil (oben/Projektbereich), eigene Auswahl und leeres Profil. In der breiten Messansicht sind Heute und Projekte ungefähr doppelt so breit wie die jeweiligen Nebenkarten. Die Projektliste liegt beim großen Profil teilweise unter der ersten Fensterhöhe. |
 | Menschliche Abnahme | Tastaturdurchgang mit echtem Fokus, Screenreader, native macOS-/Linux-Matrix und DPI-Sichtprüfung offen. Die drei Referenzkompositionen belegen die übertragbare Anordnung im Testhost. Die produktive Übernahme liegt bei den Folgeprojekten. |
 
+### Projektübersicht – Dashboard-Paket 01 Nachlauf (01.12.2026)
+
+Ausgang: `HEAD` und `origin/main` waren vor den lokalen Änderungen beide `e2f8b43e357321c5fef83061a03a4403bc012056`. Die Tests liefen aus `01_Repository/Glide` mit künstlichen Daten; Tk-Integrationsfälle verwenden ein temporäres `GLIDE_DATA_DIR`. Die folgenden lokalen Änderungen sind nicht gepusht; daher liegt dafür kein GitHub-CI-Ergebnis vor.
+
+| Befehl | Ergebnis |
+|---|---|
+| `python3 -B tests/integration/test_ecosystem_glide.py` | PASSED – Projektübersicht aus echten Testdaten; Aufgabenänderung, globales Undo/Redo mit anschließender Aktualisierung, Themenwechsel und Einzelinstanz |
+| `python3 -B tests/integration/test_features322.py` | PASSED – Regression der gespeicherten Startseitenkacheln |
+| `python3 -B tests/integration/test_startseite3332.py` | PASSED – Startseitenmodell, Aufgabenprojektionen und Erledigen/Undo/Redo |
+| `python3 -B -m unittest discover -s tests/unit -p 'test_project_dashboard.py'` | PASSED – 9 Tests |
+| `python3 -B -m unittest discover -s tests/unit -p 'test_i18n.py'` | PASSED – 24 Tests |
+| `python3 -B tests/tools/test_glide_system.py` | PASSED – 14 Tests; V1.106 und aktive System-/Framework-Versionen konsistent |
+| `python3 -B tests/tools/test_standpruefung.py` | PASSED – 28 Tests |
+| `git diff --check` | PASSED |
+
+`07_Python-Versionen` wurde nur lesend geprüft: App 1.2.1, Aufgabenformat 27, System V1.103 und Bento 0.5.0. Es wurde nicht geändert; der Lieferabgleich ist der freigegebenen Produktionsrunde vorbehalten. Eine menschliche Sicht-/Bedienabnahme der Projektübersicht wurde nicht erreicht: die App-Fensterbindung schlug fehl, daher gibt es in diesem Nachlauf weder Screenshot noch Sichtfreigabe. Diese Punkte sowie die native Plattformmatrix und der eingefrorene D51-Lauf bleiben offen.
+
 ### Leistung und Ressourcen
 
 Mit `scripts/pflege/messung_startseite.py --kacheln standard --items 1000 --rounds 12`. Vier künstliche Projektordner, zwölf Listen, 1.000 Aufgaben, 1.400 × 950 px, gleiche Python-/Tk-Laufzeit. Der Kaltlauf erfasst den ersten Tk-Leerlauf nach Öffnen der Startseite im neuen Profil. Jede Fassung verwendet ihren eigenen Standard.

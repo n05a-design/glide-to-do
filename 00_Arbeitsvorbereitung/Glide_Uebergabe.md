@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 01.12.2026 · Glide 1.2.1 (Phase-III-Entwicklungsbranch `feat/glide-next-product-development` ab `514e67d6`) · Aufgabenformat 27 · Glide-System V1.105 · Glide Bento 0.5.1 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
+Stand 01.12.2026 · Glide 1.2.1 (Phase-III-Branch `alexmendler333-lang-glide-phase-iii-dashboard`, Basis `e2f8b43e` = `origin/main`) · Aufgabenformat 27 · Glide-System V1.106 · Glide Bento 0.5.1 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -14,12 +14,12 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 ### 1.1 Entwicklungs-, Prüf-, Liefer- und Veröffentlichungsachsen (strikt getrennt)
 
-| Achse | Aktueller Stand (30.11.2026) | Einordnung / Hinweis |
+| Achse | Aktueller Stand (01.12.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | Phase-III-Branch `feat/glide-next-product-development`, Startseiten-Schnitt ab `e8177ab3` | Versionsbasis 1.2.1, Arbeitsüberblick und Integrationsvertrag V1. GitHub-`main` beim Abgleich `9ec8f323`. |
-| **2. Geprüfter Quellstand (GitHub CI)** | Der [macOS-Lauf zu `d6504715`](https://github.com/n05a-design/glide-to-do/actions/runs/46371234509) scheiterte an der Lizenzbasis. `1cfbaf26` enthält die Korrektur. | Laufstatus und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). |
-| **3. Framework-Integrationsstand** | Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.0** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Einheitlich im Quellstand; E07-Checkpoint `75ec9e4f27811ea0` in PR #203 verankert. |
-| **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Mit `abgleich_07.py` bytegleich (SHA-256) auf den `1.2.1`-Quellstand abgeglichen. |
+| **1. Entwicklungsstand** | Phase-III-Dashboard-Branch `alexmendler333-lang-glide-phase-iii-dashboard` @ `e2f8b43e` vor den lokalen Änderungen; GitHub-`main` identisch | Versionsbasis 1.2.1; der korrigierte Regressionstest und der Dashboard-Nachlauf sind noch lokale Arbeitsänderungen. |
+| **2. Geprüfter Quellstand (GitHub CI)** | Der letzte gemeldete Linux-/Windows-Vollprüfungslauf scheiterte an einer veralteten Kachelerwartung in `test_features322.py`. | Erwartung lokal berichtigt; gezielte Tests bestanden. Für diese lokalen Änderungen liegt noch kein GitHub-CI-Lauf vor. |
+| **3. Framework-Integrationsstand** | Quellstand: Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.1** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Der historische E07-Checkpoint `75ec9e4f27811ea0` führt Bento 0.5.0; nicht mit dem aktuellen Quellstand verwechseln. |
+| **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Nur lesend geprüft; älter als der Quellstand. Kein Lieferabgleich außerhalb einer freigegebenen Produktionsrunde. |
 | **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
 | **6. Letzter GitHub-Prerelease** | `v1.2.1` (30.11.2026) | Per GitHub-Release-API als veröffentlicht und als Prerelease bestätigt. |
 | **7. Letzter GitHub-Prerelease mit Paketen** | `v1.2.1` (30.11.2026, Commit `514e67d6`) | Fünf Paket-/Skill-Dateien und fünf SHA-256-Beilagen laut Release-API. |
@@ -30,7 +30,7 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
 | **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.1` | Produktionswechsel `1.2.0 → 1.2.1` mit `versionswechsel.py` durchgeführt |
-| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.105` | Startseitenauftrag Phase III, Python-3.11-Kompatibilitätsfix Bento `0.5.1` |
+| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.106` | Projektübersicht: Abschlussquoten, Wissensdokumente, DE/EN-Doku und Undo/Redo-Test |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.0` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
 | **Glide Bento System (`BENTO_VERSION`)** | `0.5.1` (`SHELL_MIN_VERSION = "0.12.0"`) | Python-3.11-Importfix (`layout.py`, `card.py`) für Glide, STEPS und Chess & Chains (STEPS E07A direkt ab `0.5.1` übernehmen); inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
 | **Softwarekatalog (`ECOSYSTEM_CATALOG.json`)** | `2026.11.29` (Schema-`VERSION = 1`) | Alle 3 Produkte (Glide, STEPS, Chess & Chains) in fester Reihenfolge, DE/EN-Vollbeschreibungen, 6 Logos |
@@ -44,16 +44,18 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 - **Abgeschlossen auf `origin/main` (`514e67d6`, 30.11.2026):**
   - `1cfbaf26` + PR #206 (`514e67d6`): `packaging==26.4` in `lizenzen/macos/manifest.json` + Regressionstest, aktive Doku-Korrekturen, Produktionsrunde `1.2.0 → 1.2.1`, `abgleich_07.py` auf `07_Python-Versionen` (`Glide-Aufgaben-und-Listen_v1.2.1.pyw`).
   - Vollständige GitHub-CI-Matrix grün: `Glide-Paket macOS arm64` (`46432879173` auf `1cfbaf26`), `Glide-Prüfung` (`46435329761` auf `514e67d6`, inkl. Linux Tk 9.1, Windows Tk 9.1, Windows PyInstaller), `Glide-Dokumentation` (`46435329591`) und `Push on main` (`46435328622`).
-  - Tag `v1.2.1` auf `514e67d6` gepusht; Release-Lauf [`46460481648`](https://github.com/n05a-design/glide-to-do/actions/runs/46460481648) hat `Tag, Version und Prüfstand` sowie `Windows-Paket` grün abgeschlossen, `Mac-Paket` wurde wegen `macos-15`-Runner-Kapazität in der Warteschlange abgebrochen (1-Klick *Re-run failed jobs* durch Inhaber offen).
+  - Tag `v1.2.1` auf `514e67d6` gepusht; Release-Lauf [`46460481648`](https://github.com/n05a-design/glide-to-do/actions/runs/46460481648) hat Tag-Prüfung sowie macOS-arm64- und Windows-Paket erfolgreich gebaut und die Assets geprüft. Der Inhaber veröffentlichte den Release am 30.11.2026 als unsignierten Prerelease mit fünf Paket-/Skill-Dateien und fünf SHA-256-Beilagen.
   - Finaler E07-Checkpoint `75ec9e4f27811ea0` (`93bd1124`) unter `%USERPROFILE%\dev\e07-final-checkpoint` lokal verifiziert (`Shell 0.12.0 · Bento 0.5.0 · unverändert`) und in PR #203 (`E07A_STEPS_Integration.md`, `E07B_Chess_and_Chains_Integration.md`) verankert.
 - **Fertiggestellt & lokal geprüft auf Branch `feat/glide-next-product-development` (Phase III, 30.11.2026):**
   - **WP1 (B02):** Rekursiver `host-api`-Scan in `shell_uebernehmen.py` (`host_vertrag`) sowie atomarer Shell+Bento-Rollback bei Bento-Fehlern (mit und ohne `--sicherung`), dokumentiert in `AKTUALISIERUNG.md`/`UPDATING.md`, geprüft in `test_framework_aktualisierung.py` & `test_shell_uebernahme.py`.
   - **WP2 (A03/K):** Windows-Bauabhängigkeits- und plattformübergreifende Paritätsprüfungen (`build-macos.txt` ↔ `build-windows.txt` ↔ `PIN`) in `test_paket_macos_licenses.py`; `SyntaxWarning` in `test_shell_spellcheck.py` behoben.
   - **WP3 (C03/D03):** `project_dashboard.py` um echte Wissensdokument-Zählung je Projekt (`pages`, `notes`, `drawings`, `galleries`, `knowledge_count`, `knowledge_totals`) und `completion_rate` erweitert (`test_project_dashboard.py` 6/6 OK).
   - **WP4 (C06):** `content_search.py` (`content_excerpt`) um Mehrwort-Fallback bei nicht benachbarten Treffern erweitert (`test_content_search.py` 19/19 OK).
+- **Aktueller Dashboard-Nachlauf (01.12.2026):** `test_ecosystem_glide.py` prüft die Kennzahlen der geöffneten Projektübersicht nach Aufgabenänderung, globalem Undo und Redo mit expliziter Aktualisierung. Funktionsdokumentation DE/EN, T379/T380 und Systemregister V1.106 sind abgeglichen; lokale Ergebnisse im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#projektübersicht-dashboard-paket-01-nachlauf-01122026).
 - **Offene Abnahmen & bekannte Grenzen:**
-  - `Glide-Release-Entwurf` (`46460481648`): *Re-run failed jobs* auf GitHub für `Mac-Paket` und anschließende Veröffentlichung des `v1.2.1`-Entwurfs durch den Inhaber.
+  - Der veröffentlichte Prerelease `v1.2.1` ist unsigniert; Signierung/Notarisierung bleibt gemäß D43 zurückgestellt.
   - Native macOS-Vollprüfung & menschliche Sicht-/Bedienabnahme für `1.2.1` sowie Integration E07A/E07B in den getrennten Repositories (`steps`, `chess-and-chains`).
+  - Dashboard-Paket 01: menschliche Sicht-/Bedienabnahme und Lieferabgleich bleiben offen; `07_Python-Versionen` bleibt unverändert.
   - Zurückgestellte Features (Kanban, erweiterte Pinnwand, Mindmap-Editor, PDF-Volltext, Code-Signierung/Notarisierung, Paketmanager-Einreichung nach I3/D43).
 - **Sicherungsstand & Ablage:**
   - Isolierter Entwicklungsworktree: `%USERPROFILE%\dev\glide-next` (`feat/glide-next-product-development`). `OneDrive\Github\glide-to-do` (`main` @ `514e67d6`), `%USERPROFILE%\dev\e07-final-checkpoint`, `.claude/worktrees/*` und `.codex/worktrees/*` bleiben unberührt.
@@ -84,8 +86,8 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 
 ### 3.1 Nächster konkreter Arbeitsauftrag
 
-1. **Prüfstand 1.2.1 bewerten.** Die Laufresultate auf dem vorgesehenen Quellcommit und offene native sowie manuelle Abnahmen im QA-Bericht prüfen.
-2. **Veröffentlichung vorbereiten.** Nach Inhaberfreigabe den Entwurf aus dem dafür freigegebenen Tag bauen, Paketdateien und SHA-256 kontrollieren und die manuelle Freigabe dokumentieren.
+1. **Dashboard-Paket 01 abschließen.** Menschliche Sicht-/Bedienabnahme nachholen; `07_Python-Versionen` bleibt bis zu einer Produktionsrunde unverändert.
+2. **D51-Phasenabnahme durchführen.** Eingefrorene Vollprüfung und native Plattformmatrix vor einem App-Versions- oder Lieferwechsel durchführen.
 3. **E07 fortführen.** PR #203 dokumentiert den gemeinsamen Checkpoint `75ec9e4f27811ea0` für beide Integrationsaufträge. Consumer-Abnahme und etwaige Nachfolger verwenden jeweils einen nachvollziehbaren eigenen Quell- und Prüfstand.
 
 ### 3.2 Geltende Git- und Sicherheitsregeln

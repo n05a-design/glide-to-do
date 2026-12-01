@@ -171,7 +171,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     assert [s.id for s in w["due"].spans] == ["due:o2"], [s.id for s in w["due"].spans]
     assert [r["id"] for r in w["table"].rows].count(projekt["id"]) == 1
     assert daten["completion_rate"] == 25.0 and kunde["completion_rate"] == 25.0, daten["completion_rate"]
-    assert "rate" in w and "knowledge" in w 
+    assert "rate" in w and "knowledge" in w
     seiten_vorher = daten["knowledge_totals"]["pages"]
     # Änderung bei geöffneter Übersicht: neue Seite im Projekt erscheint nach der Aktualisierung.
     seite = app.new_page_from_markdown("Inhalt", title="Projektseite", folder_id=projekt["id"])
@@ -181,6 +181,25 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     assert app._project_dashboard_last["knowledge_totals"]["pages"] == seiten_vorher + 1
     kunde = next(p for p in app._project_dashboard_last["projects"] if p["id"] == projekt["id"])
     assert kunde["knowledge_count"] == 1 and (kunde["open"], kunde["done"]) == (3, 1), kunde
+    # The open overview reflects task changes after global Undo and Redo.
+    assert app.toggle_item_done_anywhere("o3")
+    pump()
+    app.refresh_project_dashboard()
+    pump()
+    kunde = next(p for p in app._project_dashboard_last["projects"] if p["id"] == projekt["id"])
+    assert (kunde["open"], kunde["done"], kunde["completion_rate"]) == (2, 2, 50.0), kunde
+    app.undo_last_change()
+    pump()
+    app.refresh_project_dashboard()
+    pump()
+    kunde = next(p for p in app._project_dashboard_last["projects"] if p["id"] == projekt["id"])
+    assert (kunde["open"], kunde["done"], kunde["completion_rate"]) == (3, 1, 25.0), kunde
+    app.redo_last_change()
+    pump()
+    app.refresh_project_dashboard()
+    pump()
+    kunde = next(p for p in app._project_dashboard_last["projects"] if p["id"] == projekt["id"])
+    assert (kunde["open"], kunde["done"], kunde["completion_rate"]) == (2, 2, 50.0), kunde
     # Navigation: Tabellenzeile -> Projektordner; "Ohne Projekt" und unbekannte Ids führen nirgends hin.
     assert app.open_project_from_dashboard(projekt["id"]) is True
     assert (app.view_mode, app.active_folder_id) == ("folder", projekt["id"])
@@ -196,7 +215,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     pump()
     dash.destroy()
     pump()
-    schritte.append("Projektübersicht: Fortschritt, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle aus echten Daten, Theme-Wechsel, ein Fenster")
+    schritte.append("Projektübersicht: Fortschritt, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle, Undo/Redo-Aktualisierung, Theme-Wechsel, ein Fenster")
 
     for widget in list(root.winfo_children()):
         try:
