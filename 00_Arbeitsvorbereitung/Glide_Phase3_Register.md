@@ -1,6 +1,6 @@
-﻿# Glide – Phase-III-Entwicklungsregister (persistent)
+# Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 30.11.2026 · Branch `feat/glide-next-product-development` · Worktree `%USERPROFILE%\dev\glide-next` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.0 · Systemregister V1.104 (Fortschreibung bei Abschluss prüfen).
+Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `feat/glide-next-product-development` · Worktree `%USERPROFILE%\dev\glide-next` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.0 · Systemregister V1.104 (Fortschreibung bei Abschluss prüfen).
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
