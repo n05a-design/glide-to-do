@@ -104,7 +104,7 @@ Die Computer-Use-Anwendungsliste konnte nicht geöffnet werden, weil das Werkzeu
 | 19 | Qualitätssicherung | Lokale Prüfergebnisse, lange macOS-Ausführung und fehlende native Sichtabnahme getrennt ausgewiesen; keine GitHub-CI behauptet. |
 | 20 | Übergabe | Übergabedokument nennt Prüfstand, offene Abnahme und exakte Prüfanleitung. |
 | 21 | Sicherung | Ausgangs-HEAD und isolierte Gegenprobe bewahrt; keine vorhandenen Änderungen verworfen oder überschrieben. |
-| 22 | Git und Lieferung | Paket 02 wird ausschließlich in einem lokalen Commit auf diesem Branch gesichert; `origin/main` unberührt, kein Push, Merge, Tag, Release oder Lieferabgleich. |
+| 22 | Git und Lieferung | Paket 02 ist ausschließlich lokal auf diesem Branch gesichert; `origin/main` unberührt, kein Push, Merge, Tag, Release oder Lieferabgleich. |
 
 ### Leistung und Ressourcen
 
