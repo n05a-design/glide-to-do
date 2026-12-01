@@ -10,7 +10,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 30.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.1) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 · E06-M/E06-V vor E07-Übergabe
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0 · Phase III / E07
 
 ---
 
@@ -5373,4 +5373,6 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
 
 ### Phase III – Produktiver Arbeitsüberblick auf der Startseite (30.11.2026)
 
-Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md#startseitenauftrag-phase-iii) verankert. Produktiver Einstieg, persönliche Konfiguration und gemeinsamer Vertrag sind implementiert. Messreihen und Abnahmegrenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Die Phasenabnahme mit Versionswechsel auf den vorgesehenen App-Kandidaten bleibt D51 zugeordnet. Portierungen verwenden den bestätigten Framework-Checkpoint und übernehmen den neuen Vertrag erst mit dem jeweils separat freigegebenen Integrationsschnitt.
+Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md#startseitenauftrag-phase-iii) verankert. Produktiver Einstieg, persönliche Konfiguration und gemeinsamer Vertrag sind implementiert. Messreihen und Abnahmegrenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Dashboard-Paket 01 hat einen aktuellen Undo/Redo-Nachlauf sowie den DE/EN-Dokumentationsabgleich; menschliche Sicht-/Bedienabnahme und der Lieferabgleich bleiben offen. Die Phasenabnahme mit Versionswechsel auf den vorgesehenen App-Kandidaten bleibt D51 zugeordnet. Portierungen verwenden den bestätigten Framework-Checkpoint und übernehmen den neuen Vertrag erst mit dem jeweils separat freigegebenen Integrationsschnitt.
+
+**Paket 02 – Aufgaben-/Inline-Erfassung (01.12.2026):** Die Bestandsmatrix und die technische Abschlussrunde sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#aufgaben-und-inline-erfassung-paket-02-technische-abschlussrunde-01122026) geführt. Die Erfassungswege nutzen vorhandene Aufgaben- und Pinnwandmutationen; gezielte Regressionen sind grün. Aufgaben- und Kartenablage bleiben getrennte Transaktionen. Paket 02 bleibt teilweise umgesetzt, bis menschliche Sicht-, Tastatur-, Fokus- und native Plattformabnahme erfolgt ist. `07_Python-Versionen` bleibt unverändert. Paket 03 bleibt bis zur ausdrücklichen weiteren Freigabe zurückgestellt.

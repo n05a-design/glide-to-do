@@ -1,6 +1,6 @@
 # Tasks and lists – Glide user guide
 
-Status as of 30.11.2026 · Glide 1.2.1 · Task format 27
+Status as of 01.12.2026 · Glide 1.2.1 · Task format 27
 
 **Deutsch:** [Funktionen §3 Erfassen](../20_FUNKTIONEN.md#3-erfassen), [§5 Liste, Tabelle, Gruppierung](../20_FUNKTIONEN.md#5-liste-tabelle-gruppierung), [Erweiterte Wiederholungsrhythmen](../20_FUNKTIONEN.md#erweiterte-wiederholungsrhythmen-fp-02-3440) · [Guide contents](README.md) · Previous: [Installation](02-installation.md) · Next: [Day planning](04-day-planning.md)
 
@@ -31,6 +31,8 @@ Text in quotation marks is never parsed. Rules Glide cannot store stay plain tex
 **Pasting several lines** asks whether to create one task per line (up to 200 lines, one undo step) or one task for all of it. Bullets, numbers and checkboxes are removed. `[x]` creates a completed task.
 
 New items without a planned day go to the **Inbox**.
+
+On a free pinboard, press Ctrl/Cmd+Enter with a card selected to open a title field beside it. Enter creates a task in the resolved target list and pins it next to the selected card; natural dates and task details use the same parser as the other quick-capture paths. Tab completes a started `/` command, Escape discards the draft. If saving the task fails, the text stays in the field for retry. If the task is saved but the pinboard card cannot be saved, Glide says so explicitly—do not capture the task again. Undo and redo treat the task and the pinboard layout as separate changes.
 
 ## Views: list, table and board
 

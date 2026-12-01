@@ -635,6 +635,41 @@ Nur mit dem Kandidatenstarter und künstlichen Daten prüfen. Fehler- und Grenzf
 - [ ] Datei › Sicherung › „Speicherstatus …“ öffnen: ohne offene Fehler klarer Status, Größen für Aufgaben/Einstellungen/Vorlagen, gemeinsames JSON-Budget und „Erneut speichern“/„Schließen“. Schließen bzw. Esc geben den Fokus zurück. Im normalen Hauptfenster entsteht bei gesundem Speicherstand keine zusätzliche Dauerzeile.
 - [ ] Im Kompaktmodus, mit großer Schrift sowie hell/dunkel den Dialog öffnen und verkleinern: Bericht scrollt, Fußknöpfe bleiben frei und erreichbar. Automatisch geprüft: Dialog 480 × 360 und Reservehinweis im Kompaktmodus 480 × 560; echte DPI-/Mac-Abnahme bleibt offen.
 
-### Phase III – Arbeitsüberblick
+### Phase III – gemeinsame Abnahme, Dashboard-Pakete 01 und 02
 
-In einem künstlichen Prüfprofil die Startseite in der tatsächlichen Inhaltsbreite schmal, mittel und breit prüfen. Auf DE/EN, hell/dunkel und bei großer Schrift die Heute-Vorschau, den direkten Projektzugang, Kalender und die Schnellerfassung vollständig mit Tab, Shift+Tab, Enter, Leertaste und Escape bedienen. Kopf- und Suchkanten mit Heute vergleichen. Mit gespeicherter Auswahl und nach Neustart Sichtbarkeit, Reihenfolge und Breiten prüfen. Danach den Standard wiederherstellen und die leere Ansicht prüfen. Windows-Aufnahmen und automatisierte Geometrie im QA-Bericht getrennt von menschlicher Tastatur-, Kontrast-, DPI- und Plattformabnahme führen.
+Automatisierte Tk-Prüfungen und deren Grenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Diese Runde ist die menschliche Sicht- und Bedienabnahme; ohne sichtbares, bedienbares Fenster wird kein Punkt als bestanden markiert.
+
+**Isolierter Kandidat und Testdaten**
+
+Repository-Wurzel öffnen und den Entwicklungsstand in einem neuen temporären Profil starten (keine Importdateien, Backups oder echten Nutzerdaten verwenden):
+
+```bash
+cd 01_Repository/Glide
+export GLIDE_DATA_DIR="$(mktemp -d /tmp/glide-phase-iii-accept.XXXXXX)"
+python3 -B src/glide/app.pyw
+```
+
+Das Profil bleibt nach dem Schließen unter dem von `mktemp` ausgegebenen Pfad erhalten und kann gezielt entfernt werden. Künstliche Daten in Glide anlegen: Ordner `P02-Projekt`, Liste `Aufgaben`, Aufgaben `P02-Angebot morgen bis Freitag /wichtig` und `P02-Folgeaufgabe`. Für die Pinnwand eine dieser Aufgaben als Ausgangskarte anheften. Die Anwendung erzwingt **860 × 700** als Mindestfenstergröße; zusätzlich mit **1280 × 900** als breiter Prüfung testen.
+
+**Paket 01 – Projektübersicht und Startseite**
+
+- [ ] Auf der Startseite die Karte „Aktive Projekte“ öffnen und `P02-Projekt` wählen. Erwartet: derselbe Aufgabenbestand in Ordner und Projektübersicht; keine archivierten oder fremden Aufgaben.
+- [ ] Eine Aufgabe erledigen, dann Projektübersicht/Startseite aktualisieren oder zwischen den Ansichten wechseln. Erwartet: Anzahl und Quote ändern sich; Rückgängig stellt die vorherigen Werte wieder her, Wiederholen den erledigten Stand. Keine doppelte Aktualisierung oder veraltete Kennzahl.
+- [ ] Heute, Kalender, Projektzugang und Schnellerfassung auf schmaler und breiter Inhaltsfläche mit Tab, Shift+Tab, Enter, Leertaste und Escape bedienen. Danach Standardkacheln wiederherstellen und sicherstellen, dass eine eigene Kachelauswahl Sichtbarkeit und Reihenfolge über einen Neustart behält.
+
+**Paket 02 – einheitliche Erfassung**
+
+- [ ] Von Startseite › Schnellerfassung, Eingang, Listenzeile, Heute/Demnächst und Projektübersicht aus Aufgaben erfassen. Enter absenden und einmal schnell doppelt bestätigen. Erwartet: genau eine Aufgabe in der gewählten/angezeigten Zielliste, Eingabezeile für die nächste Eingabe bereit. Escape vor dem Absenden lässt den Bestand unverändert.
+- [ ] In einer Listenzeile `P02-Entwurf wiederfinden` eingeben, ohne Enter zwischen Listen/Ansichten wechseln und zurückkehren; danach Glide schließen und mit demselben `GLIDE_DATA_DIR` neu starten. Erwartet: derselbe ungesendete Entwurf in seiner Liste, genau eine Anlage nach Enter und geleerte Eingabe danach.
+- [ ] Zwei künstliche Zeilen in eine Listenzeile einfügen und „je Zeile eine Aufgabe“ wählen. Erwartet: zwei Aufgaben in derselben Liste, ein gemeinsamer Undo-Schritt; Wiederholen stellt beide einmal wieder her. „Als eine Aufgabe“ und Abbrechen gegenprüfen, Abbrechen ohne Datenänderung.
+- [ ] Mit `P02-Angebot morgen bis Freitag /wichtig` Eingabechips prüfen und absenden. Erwartet: `morgen` bleibt Bearbeitungstag, `bis Freitag` Fälligkeit, Wichtigkeit hoch. Die Aufgabe bleibt dieselbe, wenn sie in Heute, Demnächst, Projekt und Pinnwand betrachtet wird.
+- [ ] In der Pinnwand eine Karte auswählen und Strg+Enter (macOS: Cmd+Enter) drücken. `P02-Boardkarte morgen bis Freitag /wichtig` eingeben; Tab auf einem begonnenen `/`-Befehl vervollständigt den Vorschlag. Enter speichert einmal und fokussiert die neue Karte. Escape verwirft einen zweiten, nicht abgesendeten Entwurf; leeres Enter legt nichts an.
+- [ ] Bei erfolgreicher Pinnwand-Erfassung Ctrl/Cmd+Z einmal drücken: Karte und automatische Verbindung verschwinden, Aufgabe bleibt in der Zielliste. Zweites Ctrl/Cmd+Z nimmt die Aufgabe zurück. Ctrl/Cmd+Shift+Z (Windows zusätzlich Ctrl+Y) stellt erst die Aufgabe und dann Karte/Verbindung wieder her. Erwartet: keine Duplikate oder verwaisten Referenzen.
+- [ ] Nach einer Erfassung Startseite öffnen und zur Projektübersicht zurückkehren. Erwartet: betroffene Kennzahlen und Karten zeigen den aktuellen Aufgabenstand; nach Undo/Redo entsprechen sie wieder dem jeweiligen Datenstand. Schnell hintereinander mehrere künstliche Aufgaben erfassen und ihre Listen-/Projektzuordnung kontrollieren.
+- [ ] Schreibfehler und Schreibschutz nicht durch Manipulation echter Dateien erzeugen; dafür sind die isolierten automatisierten Fehlerinjektionen maßgeblich. Sichtbar prüfen, dass eine angezeigte Warnung Aufgabe und Pinnwandablage unterscheidet und bei „Aufgabe gespeichert, Karte nicht gespeichert“ nicht zur erneuten Eingabe auffordert.
+
+**Gemeinsame Darstellung und Eingabe**
+
+- [ ] Einstellungen › Darstellung und Bedienung › Sprache auf Deutsch, dann English stellen. Beschriftungen, Eingabehinweise und Fehlermeldungen wechseln; gespeicherte Aufgaben und Ziellisten bleiben unverändert.
+- [ ] In denselben Einstellungen das Design zwischen Hell und Dunkel wechseln. Bei 860 × 700 und 1280 × 900 Kontrast, abgeschnittene Texte, Eingabefeld, Slash-Vorschläge, Kartenrahmen, Auswahl-/Fokusmarkierung und Bedienbarkeit prüfen.
+- [ ] Fokus nach Erfolg, Escape und Sprach-/Ansichtswechsel kontrollieren; Tab darf nur bei einem passenden `/`-Vorschlag vervollständigen, andernfalls die normale Fokusnavigation fortsetzen. Menschliche Notizen, OS/Tk-Version, Sprache, Design, Fenstergröße und Ergebnis je Paket festhalten.

@@ -1,5 +1,7 @@
 # Glide – Arbeitsregeln
 
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0 · Aufgabenformat 27
+
 ## Produktgrenzen
 
 Glide ist eine lokale Desktop-Anwendung. Kernfunktionen müssen ohne Internet, Benutzerkonto oder Cloudservice funktionieren. Nutzerdaten bleiben außerhalb des Programm- und Installationsordners.

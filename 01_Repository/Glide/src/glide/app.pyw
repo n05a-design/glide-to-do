@@ -7632,6 +7632,7 @@ class ItemWorkspace:
                             "x": (x + w) / faktor + self.CARD_GAP, "y": y / faktor}
         eingabe.bind("<Return>", lambda _event: self.confirm_quick_card())
         eingabe.bind("<KP_Enter>", lambda _event: self.confirm_quick_card())
+        eingabe.bind("<Tab>", lambda event, field=eingabe: app.complete_slash_command(event, entry=field))
         eingabe.bind("<Escape>", lambda _event: self.cancel_quick_card(refocus=True))
         eingabe.focus_set()
         return "break"
@@ -7650,25 +7651,54 @@ class ItemWorkspace:
         return "break"
 
     def confirm_quick_card(self):
-        """Enter legt den Punkt an – ein normaler Punkt seiner Liste, ein Rückgängig-Schritt."""
+        """Erfasst neben einer Karte mit denselben Regeln wie die übrige Eingabe."""
         app = self.app
         entwurf = getattr(self, "_quick_card", None)
-        if not entwurf:
+        if not entwurf or entwurf.get("submitting"):
             return "break"
-        text = " ".join(entwurf["entry"].get().split())
-        self.cancel_quick_card()
+        erfassung = parse_capture(" ".join(entwurf["entry"].get().split()), app.labels)
+        text, felder = erfassung.titel, erfassung.felder
         if not text:
             # Leer bestätigt ist wie Escape: kein leerer Punkt bleibt zurück.
+            self.cancel_quick_card()
             self.canvas.focus_set()
             return "break"
-        neu = app.new_item(text)
-        ziel = entwurf["list"]
+        if app.refresh_data_lock() is False or getattr(app, "_data_read_only", False):
+            app.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"), app.read_only_notice())
+            return "break"
+        if len(text) > app.CONTAINER_TITLE_MAX:
+            app.show_warning(glide_i18n.t("ui.submit.title", "Titel"),
+                             glide_i18n.t("ui.add_item.the_title_has_characters_2",
+                                          "Der Titel hat {len} Zeichen; erlaubt sind höchstens {container_title_max}. Bitte kürzen – längere Inhalte gehören in die Beschreibung.",
+                                          len=len(text), container_title_max=app.CONTAINER_TITLE_MAX))
+            return "break"
+        try:
+            felder = app.capture_item_fields(felder)
+        except ValueError as error:
+            app.show_warning(glide_i18n.t("ui.reminder_notification_text.reminder", "Erinnerung"), str(error))
+            return "break"
+        kinds = tuple(kind for kind, info in tr_table(app.LIST_KINDS).items() if info["accepts_items"])
+        ziel_id = entwurf["list"].get("id")
+        ziel = glide_task_editing.creation_target(app.lists, ziel_id, kinds)
+        if ziel is None:
+            app.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"),
+                             glide_i18n.t("ui.add_item_advanced.the_chosen_target_list",
+                                          "Die gewählte Zielliste ist nicht mehr verfügbar. Bitte die Eingabe erneut öffnen."))
+            return "break"
+        neu = app.new_item(text, **felder)
         scope = self.context()
-        with app.item_change((), restore=False, update_sidebar=True) as change:
-            ziel.setdefault("items", []).append(neu)
-            change.mark()
+        entwurf["submitting"] = True
+        try:
+            with app.item_change((), restore=False, update_sidebar=True, lists={ziel["id"]},
+                                 rollback_failed=True) as change:
+                ziel.setdefault("items", []).append(neu)
+                change.mark(neu["id"])
+        finally:
+            if getattr(self, "_quick_card", None) is entwurf:
+                entwurf["submitting"] = False
         if change.saved is False:
             return "break"
+        self.cancel_quick_card()
         schritt = 24 if self.board()["snap"] else 1
         x = max(0, min(20000, round(entwurf["x"] / schritt) * schritt))
         y = max(0, min(20000, round(entwurf["y"] / schritt) * schritt))
@@ -7677,9 +7707,27 @@ class ItemWorkspace:
             board = app.settings["pinboards"].setdefault(scope, copy.deepcopy(self.board(scope)))
             board.setdefault("cards", []).append({"list_id": ziel["id"], "item_id": neu["id"], "x": int(x),
                                                   "y": int(y), "scale": self.CARD_SCALE_DEFAULT})
-        self.save_view_change(anheften)
-        if self.board().get("auto_connect"):
-            self.toggle_connection(entwurf["source"], neu["id"], umschalten=False)
+            if auto_connect and not connection_limit_reached:
+                board.setdefault("connections", []).append({
+                    "from": entwurf["source"],
+                    "to": neu["id"],
+                    "style": self.connection_style(),
+                })
+
+        board_before = self.board()
+        auto_connect = bool(board_before.get("auto_connect"))
+        connection_limit_reached = len(board_before.get("connections", [])) >= self.MAX_CONNECTIONS
+        if not self.board_view_change(anheften, glide_i18n.t("toast.cards_pinned", "Karten angeheftet")):
+            app.show_warning(
+                glide_i18n.t("board.quick_task.saved_title", "Aufgabe gespeichert"),
+                glide_i18n.t("board.quick_task.saved_without_card",
+                             "Die Aufgabe ist in der Zielliste verfügbar. Ihre Pinnwandkarte konnte nicht gespeichert werden; bitte nicht erneut erfassen."),
+            )
+            return "break"
+        if auto_connect and connection_limit_reached:
+            app.show_warning(glide_i18n.t("board.title", "Pinnwand"),
+                             glide_i18n.t("board.max_connections", "Je Pinnwand sind höchstens {max} Verbindungen möglich.",
+                                          max=self.MAX_CONNECTIONS))
         self.selected_id = neu["id"]
         self.selected_ids = [neu["id"]]
         self._signature = None
@@ -61284,10 +61332,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return "break"
 
     # --- „/“-Befehle in der Eingabezeile (27.09.2026) -----------------------
-    def slash_word(self):
+    def slash_word(self, entry=None):
         """Das angefangene „/wort“ links der Schreibmarke oder None."""
+        entry = entry or self.entry
         try:
-            links = self.entry.get()[:self.entry.index("insert")]
+            links = entry.get()[:entry.index("insert")]
         except tk.TclError:
             return None
         wort = links.split(" ")[-1] if links else ""
@@ -61480,18 +61529,20 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 pass
         return None
 
-    def complete_slash_command(self, event=None):
+    def complete_slash_command(self, event=None, *, entry=None):
         """Tab vervollständigt das angefangene „/wort“ zum ersten passenden Befehl."""
-        wort = self.slash_word()
+        field = entry or self.entry
+        wort = self.slash_word(field)
         if wort is None:
             return None
         vorschlaege = slash_suggestions(wort, self.labels)
         if not vorschlaege:
             return "break"
-        ende = self.entry.index("insert")
-        self.entry.delete(ende - len(wort), ende)
-        self.entry.insert(ende - len(wort), vorschlaege[0] + " ")
-        self.update_slash_hint()
+        ende = field.index("insert")
+        field.delete(ende - len(wort), ende)
+        field.insert(ende - len(wort), vorschlaege[0] + " ")
+        if field is self.entry:
+            self.update_slash_hint()
         return "break"
 
     def build_inline_task_entry(self):

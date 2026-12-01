@@ -791,7 +791,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         alt = app.normalize_personal_settings({"home_tile_order": ["welcome", "today"], "home_tiles_hidden": []})
         assert {"drawings", "pinned", "filters"} <= set(alt["home_tiles_hidden"]) and alt["home_tiles_330"] is True
         frisch = app.normalize_personal_settings({})
-        assert "drawings" not in frisch["home_tiles_hidden"] and frisch["home_tiles_330"] is True
+        assert "drawings" in frisch["home_tiles_hidden"] and frisch["home_tiles_330"] is True
         wieder = app.normalize_personal_settings(dict(alt, home_tiles_hidden=[]))
         assert wieder["home_tiles_hidden"] == []  # nur einmal ausblenden, danach entscheidet die Person
         bereinigt = app.normalize_personal_settings({
@@ -806,15 +806,17 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         assert app.normalize_personal_settings({"sidebar_sections_closed": ["views", "x", "views", "pinned"]})[
             "sidebar_sections_closed"] == ["views", "pinned"]
 
+        # Exercise optional legacy tiles in a user-owned selection, not the new default.
         app.settings["home_tiles_hidden"] = []
-        app.settings["home_tile_order"] = []
+        app.settings["home_tile_order"] = mod.glide_home.ordered([])
         zeichnung_start = app.create_new_drawing(size=16)
         assert zeichnung_start is not None
         app.set_home_view()
         root.update()
         texte = {str(widget.cget("text")) for widget in descendants(app.home_content)
                  if isinstance(widget, mod.tk.Label)}
-        assert any("Zeichnungen" in text for text in texte) and any("Angeheftet" in text for text in texte)
+        assert any("Zeichnungen" in text for text in texte) and any("Angeheftet" in text for text in texte), (
+            sorted(texte), app.settings.get("home_tiles_hidden"), app.home_tile_order())
         assert app._home_drawing_images
         # Anheften: Liste und Ordner, Reihenfolge, Grenze, Archiv fällt heraus.
         anheft_liste = app.new_list_object("Wichtige Seite", [app.new_item("Etwas")])

@@ -333,15 +333,15 @@ with tempfile.TemporaryDirectory(prefix="glide-features322-") as folder:
         assert not any("Eingeplant" in text for text in texte)
         assert not any("Heute fällig" in text for text in texte)
         assert "due" not in app.HOME_TILE_KEYS
-        # Reihenfolge und Normalisierung.
-        # 3.30: ohne „home_tiles_330“ blendete der Übergangsschritt die neuen
-        # Kacheln zusätzlich aus – hier geht es nur um die Bereinigung.
+        # Reihenfolge und Normalisierung. Neu hinzugekommene Karten bleiben in
+        # bestehenden persönlichen Auswahlen ausgeblendet; unbekannte Schlüssel
+        # fallen heraus.
         gepruft = app.normalize_personal_settings({"home_tile_order": ["stats", "gibtsnicht", "clock"],
                                                    "home_tiles_hidden": ["week", "falsch"],
                                                    "home_columns": "17", "home_tiles_330": True,
                                                    "home_tiles_gallery": True})  # B04: Übergang ebenso ausgenommen
         assert gepruft["home_tile_order"] == ["stats", "clock"]
-        assert gepruft["home_tiles_hidden"] == ["week"]
+        assert gepruft["home_tiles_hidden"] == ["week", "projects", "capture", "knowledge", "ai"]
         assert gepruft["home_columns"] == "auto"
         # Die Hilfsrechnungen der neuen Kacheln.
         assert len(app.home_week_overview()) == 7

@@ -1,6 +1,6 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `feat/glide-next-product-development` · Worktree `%USERPROFILE%\dev\glide-next` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.0 · Systemregister V1.104 (Fortschreibung bei Abschluss prüfen).
+Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `alexmendler333-lang-glide-phase-iii-dashboard` ab `e2f8b43e` (identisch mit `origin/main` vor Arbeitsänderungen) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.1 · Systemregister V1.107.
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
@@ -12,8 +12,8 @@ Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `feat/glide-next
 
 | # | Paket | Prio | Status | Umsetzung / Commits | Offen · nächste Aktion |
 |---|---|---|---|---|---|
-| 01 | Projektübersicht, Bento (`project_dashboard.py`, `app.pyw` `refresh_project_dashboard`, `open_project_from_dashboard`, `de/en.json`) | P1 | TEILWEISE UMGESETZT | Quote-/Wissenskarte, Tabellenspalten, Gesamtquote, Navigation Zeile→Projektordner; `67204889`, Navigation+Tests siehe `git log` | Sichtnachweise (Skript `scripts/sichtnachweis_projektuebersicht.py` braucht interaktiven Desktop – in Agentensitzung `screen grab failed`), Undo/Redo-Prüfung, Doku DE/EN, Systemregister/D104, Lieferabgleich 07 |
-| 02 | Aufgaben/Inline-Erfassung | P1 | OFFEN | – | Einsatzorte inventarisieren (`Select-String` „quick_add“, `capture`), Szenarien Enter/Esc/Entwurf/Doppelanlage prüfen |
+| 01 | Projektübersicht, Bento (`project_dashboard.py`, `app.pyw` `refresh_project_dashboard`, `open_project_from_dashboard`, `de/en.json`) | P1 | TEILWEISE UMGESETZT | Gesamt-/Projektquote, Wissensdokumente, Tabellenspalten und Navigation; T379/T380 dokumentieren Daten- und Undo/Redo-Aktualisierung; DE/EN-Doku und Systemregister V1.106 nachgeführt | Visuelle Sicht- und Bedienabnahme bleibt offen (Desktop-Bindung nicht verfügbar); 07-Lieferstand bleibt V1.103/Bento 0.5.0 und wird außerhalb einer Produktionsrunde nicht geändert; danach D51-Abnahme |
+| 02 | Aufgaben/Inline-Erfassung | P1 | TEILWEISE UMGESETZT | Pinnwand-Erfassung an gemeinsamen Capture-Parser, Zieleinordnung und Undo/Redo angeschlossen; Erfassungsmatrix und Regressionen für Inline, Entwürfe, Mutationen, Startseite, Notizen und DE/EN geprüft; Systemregister V1.107 | Menschliche Sicht-/Bedienabnahme und plattformnative Tastatur-/Fokusprüfung offen; Aufgaben- und Kartenablage bleiben getrennte Transaktionen; Paket 03 zurückgestellt |
 | 03 | Tageskapazität, Puffer, Wochenplanung (`planning.py`, `day_proposal.py`, `week_planning.py`, `day_relief.py`) | P1 | OFFEN | – | WA-Anforderungen lesen, Randfälle prüfen, abgeleitete Anzeige bevorzugen |
 | 04 | Editor/Blöcke/Kapitel (`page_markdown.py`, `chapters.py`) | P1 | OFFEN | – | Zwischenablage- und Blockgriff-Defekte reproduzieren |
 | 05 | Rechtschreibung M15 (`glide_shell/spellcheck.py`) | P1 | OFFEN | – | Entscheidungsmatrix, Backend-Erkennung |
@@ -35,10 +35,19 @@ Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `feat/glide-next
 | 21 | Paketierung/Distribution | P2 | TEILWEISE UMGESETZT | `ba629675` | Linux-PoC, Bauwerkzeuge |
 | 22 | Release/Lieferkette | P2 | OFFEN | – | Workflows: Pinning, Rechte, SBOM |
 | 23 | Testqualität | P1 | OFFEN | – | laufend mit jedem Paket |
-| 24 | Doku/Version/Ablage | P1 | TEILWEISE UMGESETZT | `16d02b39` | laufend; Systemregister V1.103 vs. Änderungen klären |
+| 24 | Doku/Version/Ablage | P1 | TEILWEISE UMGESETZT | `16d02b39` | laufend; aktuelle Quell-/Lieferstände V1.107 / V1.103 trennen |
 
 ## Prüfstand (30.11.2026)
 Bestanden: `tests.unit.test_project_dashboard` (7), `tests/integration/test_ecosystem_glide.py` (Tk, inkl. Quote, Wissensdokumente, Änderung bei offener Übersicht, Navigation), `tests/unit/test_i18n.py` (24). Nicht ausgeführt: Vollprüfung D51, Undo/Redo-Dashboard, Sichtnachweise.
+
+## Dashboard-Nachlauf (01.12.2026)
+Die aktuelle Projektübersicht prüft jetzt zusätzlich Aufgabenänderung und Aktualisierung nach globalem Undo/Redo. DE/EN-Funktionsbeschreibung und Systemregister V1.106 sind nachgeführt; genaue Befehle und Ergebnisse stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#projektübersicht-dashboard-paket-01-nachlauf-01122026).
+
+Offen bleiben menschliche Sicht-/Bedienabnahme und native Plattformmatrix. `07_Python-Versionen` wurde nur lesend geprüft und bleibt auf App 1.2.1 / System V1.103 / Bento 0.5.0; Lieferabgleich gehört in die freigegebene Produktionsrunde.
+
+## Aufgaben- und Inline-Erfassung – Paket 02 (01.12.2026)
+
+Die Inventur und die technische Abschlussrunde sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#aufgaben-und-inline-erfassung-paket-02-technische-abschlussrunde-01122026) dokumentiert. Die Pinnwand-Schnellerfassung nutzt den gemeinsamen Parser, den bestehenden Aufgabenmutationsweg und die getrennte Pinnwand-Undo-Historie. Die gezielten Regressionen für Inline, Entwürfe, Mutationen, Dashboard, Dokumentaufgaben, Lokalisierung und Systemregister sind bestanden. Aufgaben- und Kartenablage bleiben getrennte Transaktionen; ein Ablagefehler kann über die vorhandene Anheften-Aktion auf die gespeicherte Aufgabe wiederhergestellt werden. Ohne nutzbares Desktopfenster bleibt Paket 02 **teilweise umgesetzt**; die gemeinsame menschliche Abnahme für Paket 01 und 02 ist in der [Prüfliste](Glide_Manuelle_Pruefung.md#phase-iii--gemeinsame-abnahme-dashboard-pakete-01-und-02) beschrieben. `07_Python-Versionen` wurde nicht geändert. Paket 03 bleibt zurückgestellt.
 
 ## Startseitenauftrag Phase III
 
