@@ -19,12 +19,12 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
-### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.109, Aufgabenformat 27)
+### Nachfolgeentwicklung auf dem aktuellen Entwicklungsstand (Glide 1.2.1, Entwicklungsziel 1.3.0, V1.110, Aufgabenformat 27)
 
 - **Glide Bento Box System 0.5.1 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.109 · Glide Bento 0.5.1 · Glide Shell 0.12.0
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.110 · Glide Bento 0.5.1 · Glide Shell 0.12.1
 
 ### Thematische Navigation
 
@@ -733,6 +733,7 @@ Gültig für den aktuellen Quellstand Glide `1.2.1` (Entwicklungsziel `1.3.0`, A
 
 ### Rechtschreibprüfung (tatsächlicher Stand, Teil 03)
 - **Abgrenzung:** Das Shell-Modul `glide_shell/spellcheck.py` (Shell 0.8.0, T359) stellt den portablen Rechtschreibvertrag (`SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends`) bereit. **In Glides produktivem Seiten-/Notizeditor (`app.pyw`) ist derzeit noch keine Live-Rechtschreib-Engine aktiviert.** Es gibt dafür keinen Menüeintrag und keine automatische Korrektur im Editor.
+- **P05-Vorbereitung (01.12.2026):** Seit Shell 0.12.1 trennt `analyze()` getrennte Zustände für fehlendes oder fehlerhaftes Backend, nicht unterstützte Sprache, ungültigen Prüfbereich und unbekannte Wörter. `SpellCheckController` verwaltet Aktivierung, Dokumentwechsel, Sprachwechsel und veraltete Prüfergebnisse ohne Tk-Zugriff oder Hintergrundthread. M15 ist weiterhin nicht freigegeben; keine Engine, Option oder Pflichtkonfiguration ist produktiv sichtbar.
 
 ### Direkte Inline-Erfassung, Sechs-Punkte-Griff & dauerhafte Eingabeentwürfe (Teil 04 / Teil 05, D108)
 - **Inline-Erfassung & Zeilengriff:** Neue Aufgaben und Zeilen lassen sich direkt im Inhalt anlegen. Schmale Zeilengriffe (`⠿`, 20 px Breite) sitzen links in der Griffspalte und zeichnen ihre Glyphe mittig in ihrer tatsächlichen Knopfbreite. Scheitert beim Anlegen das Speichern der Hauptdatei, bleiben Dateibytes und Aufgabenbestand unverändert, der Eingabetext bleibt im Feld erhalten, und ein erneuter Speicherversuch legt genau eine Aufgabe mit einem Rückgängig-Schritt an (`test_mutationsreste`, `test_inline_teil04`).

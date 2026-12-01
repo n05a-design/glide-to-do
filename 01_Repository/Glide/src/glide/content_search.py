@@ -93,7 +93,9 @@ def content_excerpt(text, key, limit=100):
         if len(words) <= 1 or not all(word in normal for word in words):
             return ''
         candidates = [(normal.find(word), len(word)) for word in words]
-        position, match_len = min(candidates, key=lambda item: item[0])
+        starts = [item[0] for item in candidates]
+        ends = [item[0] + item[1] for item in candidates]
+        position, match_len = min(starts), max(ends) - min(starts)
     if len(normal) == len(plain):
         first, last = position, position + match_len
     else:

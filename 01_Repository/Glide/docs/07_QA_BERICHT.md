@@ -1,5 +1,18 @@
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
+### Rechtschreibvertrag und Suche – Paket 05-Vorbereitung / Paket 06-Inventur (01.12.2026)
+
+Lokaler Entwicklungszweig `glide-phase-iii-writing-intelligence`, Shell 0.12.1, künstliche Daten.
+
+| Befehl | Ergebnis |
+|---|---|
+| `tests.unit.test_shell_spellcheck` | PASSED; 29 Unitfälle |
+| `tests.unit.test_content_search` | PASSED; 19 Unitfälle |
+| Backendprobe | Keine der lokalen Engine-/Modultests verfügbar: `spylls`, `pyenchant`, `pyobjc-appkit`, `comtypes`, `hunspell` |
+| Performance | 1.000 Zeichen 0,236 ms Median; 10.000 Zeichen 2,356 ms Median / 2,773 ms P95; 50.000 Zeichen 12,108 ms Median |
+
+M15 ist nicht freigegeben. Keine produktive Rechtschreibprüfung oder externe Abhängigkeit wurde aktiviert. `glide-view-positions` und bestehende Editor-/Kapitelpfade sind davon unabhängig. Paket 06 ist auf vorhandene Suchvertragskorrekturen begrenzt.
+
 ### Editor Excellence – Paket 04, gezielte Randkorrekturen (01.12.2026)
 
 Lokaler Entwicklungszweig `glide-phase-iii-editor-excellence`, künstliche Daten in temporären `GLIDE_DATA_DIR`-Profilen. Keine Änderungen an Aufgabenformat, Austauschformat, Shell, Bento oder Rechtschreib-Engine.

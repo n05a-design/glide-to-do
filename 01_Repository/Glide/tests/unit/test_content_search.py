@@ -71,6 +71,7 @@ class ContentSearchTests(unittest.TestCase):
         text = 'Die große Straße wird am Montag auf Qualität geprüft.'
         excerpt = content_excerpt(text, search_key('strasse qualitaet'))
         self.assertIn('Straße', excerpt)
+        self.assertIn('Qualität', content_excerpt(text, search_key('qualitaet strasse')))
         self.assertEqual(content_excerpt(text, search_key('strasse fehlt')), '')
         # Exakter Treffer behält Vorrang
         exact_text = 'Anfang ohne Bezug, danach direkt Straße prüfen am Ende.'

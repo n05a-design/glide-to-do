@@ -51,6 +51,34 @@ class Pruefen(unittest.TestCase):
             sp.SpellChecker().check("x", "de")
         self.assertEqual(set(sp.probe_backends()), set(sp.OPTIONAL_BACKENDS))
 
+    def test_missing_backend_language_and_invalid_ranges(self):
+        self.assertEqual(sp.analyze(None, "Haus", "de").status, "unavailable")
+        self.assertEqual(sp.analyze(self.checker, "Haus", "fr").status, "unsupported_language")
+        for ranges in ([(-1, 2)], [(2, 1)], [(True, 3)], [(0, 99)], ["bad"], [(0, 2, 3)]):
+            self.assertEqual(sp.analyze(self.checker, "Haus", "de", ranges).status, "invalid_range")
+
+    def test_backend_exception_is_separate_from_unknown_words(self):
+        class Broken(sp.SpellChecker):
+            def languages(self):
+                return ("de",)
+            def check(self, word, language):
+                raise RuntimeError("backend failed")
+        result = sp.analyze(Broken(), "Haus", "de")
+        self.assertEqual(result.status, "backend_error")
+        self.assertIn("backend failed", result.message)
+
+    def test_controller_is_deterministic_and_discards_stale_results(self):
+        controller = sp.SpellCheckController(self.checker, "de", active=True)
+        result = controller.check("Das Hauss", revision=controller.revision)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual([entry[2] for entry in result.findings], ["Hauss"])
+        revision = controller.revision
+        controller.set_document("page-a")
+        stale = controller.check("Das Hauss", revision=revision)
+        self.assertEqual(stale.status, "stale")
+        controller.deactivate()
+        self.assertEqual(controller.check("Hauss").status, "disabled")
+
 
 if __name__ == "__main__":
     unittest.main()
