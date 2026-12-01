@@ -133,6 +133,9 @@ def match_spans(text, key, limit=500):
     """
     if not key:
         return []
+    key = search_key(key)
+    if not key:
+        return []
     original = str(text or '')
     normal, starts, ends = [], [], []
     leer = False
@@ -160,6 +163,32 @@ def match_spans(text, key, limit=500):
     spans = []
     position = flach.find(key)
     while position != -1 and len(spans) < limit:
-        spans.append((starts[position], ends[position + len(key) - 1]))
-        position = flach.find(key, position + len(key))
-    return spans
+        span = (starts[position], ends[position + len(key) - 1])
+        if not spans or span != spans[-1]:
+            spans.append(span)
+        position = flach.find(key, position + max(1, len(key)))
+
+    if spans:
+        return spans
+
+    words = key.split()
+    if len(words) <= 1 or not all(word in flach for word in words):
+        return []
+    candidates = []
+    seen_words = set()
+    for word in words:
+        if word in seen_words:
+            continue
+        seen_words.add(word)
+        position = flach.find(word)
+        while position != -1 and len(candidates) < limit:
+            candidates.append((starts[position], ends[position + len(word) - 1]))
+            position = flach.find(word, position + max(1, len(word)))
+    candidates.sort()
+    merged = []
+    for start, end in candidates:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged[:limit]

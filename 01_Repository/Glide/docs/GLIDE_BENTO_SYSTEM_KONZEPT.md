@@ -1,6 +1,6 @@
 # Glide Bento Box System – Architektur- und UI-Kompositionskonzept
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Glide Bento 0.5.1 · Glide Shell ≥ 0.12.0 · Glide-System V1.110 · Aufgabenformat 27 · Entscheidungen D100, D106, D110
+Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Glide Bento 0.5.1 · Glide Shell ≥ 0.12.0 · Glide-System V1.111 · Aufgabenformat 27 · Entscheidungen D100, D106, D110
 
 Das **Glide Bento Box System** (Kurzbezeichnung: **Glide Bento**, Paketname: `glide_bento`) ist eine wiederverwendbare, modulare UI-Kompositionsschicht für kartenbasierte Benutzeroberflächen, Bento-Dashboards und adaptive Inhaltsraster in Python/Tkinter. Es bildet die architektonische **Ebene B** im Glide-Gesamtsystem.
 

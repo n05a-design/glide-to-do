@@ -1,6 +1,6 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii-writing-intelligence` ab `a3fe452c` (Paket 04) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.110.
+Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii-connected-search` ab `6e65cb0a` (Paket 05) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.111.
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
@@ -17,7 +17,7 @@ Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii
 | 03 | Tageskapazität, Puffer, Wochenplanung (`planning.py`, `day_proposal.py`, `week_planning.py`, `day_relief.py`) | P1 | IN BEARBEITUNG | Pufferintervall-Vereinigung, Einstellung und Wochen-/Entlastungsintegration teilweise umgesetzt; gezielte Unit-Gegenproben grün | Spätstart-Fragestellung, Wochenziel-Entscheidung, Sicht-/Plattformabnahme und Abschlussrunde offen |
 | 04 | Editor/Blöcke/Kapitel (`page_markdown.py`, `chapters.py`) | P1 | IN BEARBEITUNG | Markdown-Einfügung ohne künstliche Leerzeilen; Kapitelanker-Positionsauflösung mit Testgegenprobe korrigiert | Vollständige Editorinventur, Produkt-/Leistungsprüfung, Rechtschreibentscheidung und Abschlussdoku |
 | 05 | Rechtschreibung M15 (`glide_shell/spellcheck.py`) | P1 | TEILWEISE UMGESETZT | Vertrag gehärtet, Analyse-/Controllerstatus und Rot-/Grün-Gegenproben; Shell 0.12.1 | M15-Inhaberfreigabe und produktive Backendintegration bleiben offen |
-| 06 | Suche (`content_search.py`) | P1 | TEILWEISE UMGESETZT | `d59df406` Mehrwort-Ausschnitt | Phrasen, Umlaute, Invalidierung, Navigation |
+| 06 | Suche (`content_search.py`) | P1 | IN BEARBEITUNG | Unicode-/Mehrwort-Trefferprojektion, Nebenansicht, Dokumentbibliothek und globale Integration mit Tests geprüft | Menschliche/native Tastatur- und Sichtabnahme sowie Paket-07-Entscheidung offen |
 | 07 | Dokumentenbibliothek/PDF | P1 | OFFEN | – | Ist-Analyse, PDF-Parser-Vergleich |
 | 08 | KI-Arbeitsbereich (`ai_workspace*.py`) | P2 | OFFEN | – | Workflow-Prüfung, Übergabepakete |
 | 09 | Designsystem/GUI-Prüfung | P1 | OFFEN | – | braucht Desktop-Aufnahme (siehe 01) |

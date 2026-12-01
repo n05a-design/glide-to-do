@@ -1,5 +1,28 @@
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
+### Connected Search – Paket 06 (01.12.2026)
+
+Lokaler Entwicklungszweig `glide-phase-iii-connected-search`, künstliche Daten, kein dauerhafter Suchindex.
+
+| Befehl / Prüfung | Ergebnis |
+|---|---|
+| `test_content_search`, `test_side_view`, `test_object_references` | PASSED, 71 Tests |
+| `test_suche3337.py` | PASSED, Ranking, Archiv, IDs, Mutation und Neustart |
+| `test_wissen3340.py` | PASSED, Unicode-Treffer, Nebenansicht und Navigation |
+| `test_ai_workspace.py` | PASSED, Dokumentbibliothekssuche mit NFC/Umlauten |
+
+Belegt:
+- Zusammenhängende Mehrwortphrasen werden bevorzugt.
+- Nicht zusammenhängende Begriffe werden als getrennte Originalbereiche markiert.
+- Nebenansicht und Dokumentbibliothek verwenden dieselbe Unicode-Gleichheit.
+- Keine Objektduplikation; Quick-Open behält stabile Objekt-IDs.
+- Treffer sind flüchtig, ohne neuen Suchindex oder Format.
+
+Performance 10.000 synthetische Aufgaben: Median 21,706 ms, P95 28,688 ms, Maximum 31,903 ms für vollständige Titel-/Inhaltsprojektion in 100 Läufen. Keine Paket-11-/12-Optimierung gestartet.
+
+**Paket-07-Entscheidungsmatrix (nur Vorbereitung):**
+PDF-Vorschau und HTML-PDF-Druck sind getrennt von Volltext/OCR. Die Dokumentbibliothek unterstützt TXT, MD, CSV, JSON, JS, TS, CSS, XML, YAML, HTML, SVG, RTF und DOCX über Standardbibliothek. PDF ist nicht durchsucht. Gescannte Dokumente bleiben außerhalb des Volltextvertrags. OCR erfordert M06; Empfehlung Status Quo (keine native OCR-Binärdatei). Keine PDF-/OCR-Abhängigkeit wurde installiert oder geändert.
+
 ### Rechtschreibvertrag und Suche – Paket 05-Vorbereitung / Paket 06-Inventur (01.12.2026)
 
 Lokaler Entwicklungszweig `glide-phase-iii-writing-intelligence`, Shell 0.12.1, künstliche Daten.

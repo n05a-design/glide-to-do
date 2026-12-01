@@ -170,6 +170,23 @@ class TrefferImDokument(unittest.TestCase):
         self.assertEqual(len(match_spans("a" * 50, "a", limit=7)), 7)
         self.assertEqual(match_spans("Glide 🎉 Glide", "glide"), [(0, 5), (8, 13)])
 
+    def test_contiguous_phrase_stays_preferred_over_separate_words(self):
+        from content_search import match_spans
+        text = "Das Design folgt einem modularen Konzept."
+        self.assertEqual(match_spans(text, "design konzept"),
+                         [(4, 10), (33, 40)])
+        self.assertEqual(match_spans(text, "das design"),
+                         [(0, 10)])
+
+    def test_repeated_and_overlapping_multiword_spans_are_bounded(self):
+        from content_search import match_spans
+        text = "Design x Design and alpha; Konzept"
+        self.assertEqual(match_spans(text, "design", limit=1),
+                         [(0, 6)])
+        spans = match_spans(text, "design konzept")
+        self.assertEqual([text[a:b] for a, b in spans],
+                         ["Design", "Design", "Konzept"])
+
 
 if __name__ == '__main__':
     unittest.main()

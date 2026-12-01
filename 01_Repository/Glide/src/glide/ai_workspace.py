@@ -37,6 +37,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 import local_json_store
+import content_search
 
 FORMAT = "glide-ai-workspace"
 VERSION = 1
@@ -721,17 +722,20 @@ class TextIndex:
         return self
 
     def search(self, workspace, query, limit=50):
-        q = (query or "").strip().casefold()
+        q = content_search.search_key(query)
         if not q:
             return []
+        words = q.split()
         treffer = []
         for did, d in workspace.documents.items():
-            felder = " ".join([d["title"], d["description"], d["category"], " ".join(d["labels"]),
-                               " ".join(v["name"] for v in d["versions"])]).casefold()
+            felder = content_search.search_key(" ".join([
+                d["title"], d["description"], d["category"], " ".join(d["labels"]),
+                " ".join(v["name"] for v in d["versions"])
+            ]))
             text = next((t for (x, _v), t in self.texts.items() if x == did and t), "") or ""
-            if q in felder:
+            if all(word in felder for word in words):
                 treffer.append((did, "meta"))
-            elif q in text.casefold():
+            elif all(word in content_search.search_key(text) for word in words):
                 treffer.append((did, "text"))
             if len(treffer) >= limit:
                 break

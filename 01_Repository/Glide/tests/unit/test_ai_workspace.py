@@ -131,13 +131,14 @@ class Dokumente(unittest.TestCase):
         self.journal.finish(v1["id"])
         self.assertTrue((self.dir / v1["storage"]).is_file())
         self.assertEqual(ws.find_by_sha(v1["sha256"]), [(did, v1["id"])])
-        self.quelle.write_text("# Audit v2\nGeändert", encoding="utf-8")
+        self.quelle.write_text("# Audit v2\nGeändert Straße Größe", encoding="utf-8")
         v2 = aw.store_document_file(str(self.quelle), str(self.dir), self.journal)
         ws.add_document_version(did, v2)
         self.assertEqual(len(ws.documents[did]["versions"]), 2)
         self.assertTrue((self.dir / v1["storage"]).is_file(), "alte Fassung überschrieben")
         index = aw.TextIndex().rebuild(ws, str(self.dir))
         self.assertEqual(ws and index.search(ws, "geändert"), [(did, "text")])
+        self.assertEqual(index.search(ws, "strasse groesse"), [(did, "text")])
         self.assertEqual(index.search(ws, "audit"), [(did, "meta")])
 
     def test_abbruch_zwischen_ablage_und_datensatz(self):
