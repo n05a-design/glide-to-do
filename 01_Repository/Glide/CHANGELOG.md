@@ -5,6 +5,8 @@ Stand 30.11.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## Unveröffentlicht (Entwicklungskandidat 1.3.0)
 
+- **Glide Bento 0.5.1 (`GLIDE_SYSTEM_VERSION` V1.105, relevant für Glide, STEPS und Chess & Chains):** Python-3.11-Importfehler behoben (`glide_bento/layout.py` importiert `BentoCardSpec`/`BentoTokens` vor `effective_span`; `glide_bento/card.py` nutzt `str | None` statt unimportiertem `Optional[str]` in `BentoCard.set_theme`). Durch AST-Regressionstest in `tests/unit/test_shell_konformitaet.py` abgesichert; `glide_shell` bleibt `0.12.0`.
+
 - Startseite: Heute und aktive Projekte erhalten mehr Platz. Schnellerfassung und Wissensbereiche öffnen vorhandene Produktfunktionen. Die Wochenvorschau führt zum Kalender. Eigene Kartenauswahl und Breiten bleiben erhalten. Alle bisherigen Karten sowie der neue lokale KI-Einstieg bleiben wählbar.
 - Gemeinsamer Startseitenvertrag mit Integrationsmanifest, produktiven Layoutprüfungen und künstlichen Referenzkompositionen für alle drei Anwendungen.
 

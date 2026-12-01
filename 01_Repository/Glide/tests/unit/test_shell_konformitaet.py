@@ -6,6 +6,8 @@ einem temporären Ordner: unzulässiger Import, privates Shell-Modul, Zyklus,
 inkompatible Version und fehlende Galerie-Registrierung müssen erkannt werden.
 """
 from pathlib import Path
+import ast
+import builtins
 import shutil
 import sys
 import tempfile
@@ -41,8 +43,71 @@ class Versionen(unittest.TestCase):
 
     def test_bento_verlangt_passende_shell(self):
         import glide_bento
-        self.assertEqual(glide_bento.BENTO_VERSION, "0.5.0")
+        self.assertEqual(glide_bento.BENTO_VERSION, "0.5.1")
         self.assertEqual(glide_bento.SHELL_MIN_VERSION, "0.12.0")
+
+    def test_framework_annotationen_sind_python311_kompatibel(self):
+        """Ohne `from __future__ import annotations` dürfen Annotationen keine später definierten Namen nutzen."""
+        for paket in ("glide_shell", "glide_bento"):
+            for datei in sorted((SRC / paket).glob("*.py")):
+                if "-TVT" in datei.name or "-DESKTOP" in datei.name:
+                    continue
+                baum = ast.parse(datei.read_text(encoding="utf-8"), filename=str(datei))
+                hat_future = any(
+                    isinstance(k, ast.ImportFrom)
+                    and k.module == "__future__"
+                    and any(a.name == "annotations" for a in k.names)
+                    for k in baum.body
+                )
+                if hat_future:
+                    continue
+                definiert = set(dir(builtins))
+                befunde = []
+                for anweisung in baum.body:
+                    if isinstance(anweisung, ast.Import):
+                        for a in anweisung.names:
+                            definiert.add((a.asname or a.name).split(".")[0])
+                    elif isinstance(anweisung, ast.ImportFrom):
+                        for a in anweisung.names:
+                            definiert.add(a.asname or a.name)
+                    elif isinstance(anweisung, (ast.Assign, ast.AnnAssign)):
+                        ziele = anweisung.targets if isinstance(anweisung, ast.Assign) else [anweisung.target]
+                        for ziel in ziele:
+                            if isinstance(ziel, ast.Name):
+                                definiert.add(ziel.id)
+                    elif isinstance(anweisung, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        for arg in (*anweisung.args.posonlyargs, *anweisung.args.args, *anweisung.args.kwonlyargs,
+                                    *([anweisung.args.vararg] if anweisung.args.vararg else []),
+                                    *([anweisung.args.kwarg] if anweisung.args.kwarg else [])):
+                            if arg.annotation:
+                                for name in (n.id for n in ast.walk(arg.annotation) if isinstance(n, ast.Name)):
+                                    if name not in definiert:
+                                        befunde.append((anweisung.lineno, anweisung.name, name))
+                        if anweisung.returns:
+                            for name in (n.id for n in ast.walk(anweisung.returns) if isinstance(n, ast.Name)):
+                                if name not in definiert:
+                                    befunde.append((anweisung.lineno, anweisung.name, name))
+                        definiert.add(anweisung.name)
+                    elif isinstance(anweisung, ast.ClassDef):
+                        for teil in anweisung.body:
+                            if isinstance(teil, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                                for arg in (*teil.args.posonlyargs, *teil.args.args, *teil.args.kwonlyargs,
+                                            *([teil.args.vararg] if teil.args.vararg else []),
+                                            *([teil.args.kwarg] if teil.args.kwarg else [])):
+                                    if arg.annotation:
+                                        for name in (n.id for n in ast.walk(arg.annotation) if isinstance(n, ast.Name)):
+                                            if name not in definiert:
+                                                befunde.append((teil.lineno, f"{anweisung.name}.{teil.name}", name))
+                                if teil.returns:
+                                    for name in (n.id for n in ast.walk(teil.returns) if isinstance(n, ast.Name)):
+                                        if name not in definiert:
+                                            befunde.append((teil.lineno, f"{anweisung.name}.{teil.name}", name))
+                            elif isinstance(teil, ast.AnnAssign) and teil.annotation:
+                                for name in (n.id for n in ast.walk(teil.annotation) if isinstance(n, ast.Name)):
+                                    if name not in definiert:
+                                        befunde.append((teil.lineno, anweisung.name, name))
+                        definiert.add(anweisung.name)
+                self.assertEqual(befunde, [], f"{paket}/{datei.name}: {befunde}")
 
 
 class Register(unittest.TestCase):

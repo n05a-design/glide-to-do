@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 30.11.2026 · Glide 1.2.1 (Phase-III-Entwicklungsbranch `feat/glide-next-product-development` ab `514e67d6`) · Aufgabenformat 27 · Glide-System V1.104 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
+Stand 01.12.2026 · Glide 1.2.1 (Phase-III-Entwicklungsbranch `feat/glide-next-product-development` ab `514e67d6`) · Aufgabenformat 27 · Glide-System V1.105 · Glide Bento 0.5.1 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -30,9 +30,9 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
 | **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.1` | Produktionswechsel `1.2.0 → 1.2.1` mit `versionswechsel.py` durchgeführt |
-| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.104` | Startseitenauftrag Phase III, Integrationsvertrag V1 |
+| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.105` | Startseitenauftrag Phase III, Python-3.11-Kompatibilitätsfix Bento `0.5.1` |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.0` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
-| **Glide Bento System (`BENTO_VERSION`)** | `0.5.0` (`SHELL_MIN_VERSION = "0.12.0"`) | Inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
+| **Glide Bento System (`BENTO_VERSION`)** | `0.5.1` (`SHELL_MIN_VERSION = "0.12.0"`) | Python-3.11-Importfix (`layout.py`, `card.py`) für Glide, STEPS und Chess & Chains (STEPS E07A direkt ab `0.5.1` übernehmen); inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
 | **Softwarekatalog (`ECOSYSTEM_CATALOG.json`)** | `2026.11.29` (Schema-`VERSION = 1`) | Alle 3 Produkte (Glide, STEPS, Chess & Chains) in fester Reihenfolge, DE/EN-Vollbeschreibungen, 6 Logos |
 | **Agent-Skill `glide-to-do`** | `1.5` (`abdeckung.json`: Format 27, 18 Dateien) | Produkt-Skill für Endnutzer/KI-Import |
 | **Aufgaben- / Austausch- / Vorlagen- / Einstellungsformat** | `27` / `2` / `2` / `2` | Produktiv im Quellstand |
