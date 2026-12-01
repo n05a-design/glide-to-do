@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""3.33.2: Startseite „Ruhig“ (D12), eigene Auswahl, Zurücksetzen und Aufbaukosten über echte Wege."""
+"""Startseite: Arbeitsüberblick, eigene Auswahl, Zurücksetzen und Aufbaukosten über echte Wege."""
 import importlib.machinery
 import importlib.util
 import os
@@ -13,8 +13,7 @@ import tempfile
 from unittest.mock import patch
 
 repo = Path(__file__).resolve().parents[2]
-# D12, seit B04 (15.10.2026) mit „Galeriebilder“ als achter Standardkachel.
-D12 = ['mascot', 'today', 'week', 'recent', 'boardpreview', 'drawings', 'gallery', 'pinned']
+STANDARD = ['today', 'capture', 'projects', 'week', 'recent', 'pinned', 'knowledge']
 
 
 def descendants(widget):
@@ -344,14 +343,86 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         return texts
 
     def button(text):
-        return next(w for w in descendants(app.home_content)
-                    if isinstance(w, mod.RoundedButton) and w.text == text)
+        buttons = [w for w in descendants(app.home_content) if isinstance(w, mod.RoundedButton)]
+        match = next((w for w in buttons if w.text == text), None)
+        assert match is not None, (text, [w.text for w in buttons])
+        return match
 
     try:
         idle()
-        # --- Neuer Bestand: Standard „Ruhig“ mit acht Kacheln (D12, B04) ----
-        assert visible() == D12, visible()
+        # --- Neuer Bestand: Arbeitsüberblick ----
+        assert visible() == STANDARD, visible()
         assert app.settings['home_tile_order'] == []
+        # Vertrag und Geometrie werden aus dem produktiven Satz von CardSpecs geprüft.
+        manifest = mod.json.loads((repo / "GLIDE_INTEGRATION_MANIFEST.json").read_text(encoding="utf-8"))
+        home = manifest["home"]
+        specs = app.home_card_specs()
+        assert [spec.key for spec in specs if spec.visible] == home["default_cards"]
+        assert len({spec.key for spec in specs}) == len(specs) == 24
+        planner = mod.glide_bento.BentoLayoutPlanner(app.glide_bento_context().tokens)
+        for width, columns in ((615, 1), (616, 2), (617, 2), (931, 2), (932, 3), (933, 3)):
+            plan = planner.plan(width, app.home_card_specs(columns), mod.glide_bento.BentoGridSpec(
+                columns="auto", gap=16, margin=0, card_min_width=300))
+            assert plan.column_count == columns, (width, plan.column_count)
+            placements = {key: (band, col, span, pos) for key, band, col, span, pos in plan.placements()}
+            assert set(placements) == set(home["default_cards"])
+            assert placements["today"][2] == placements["projects"][2] == min(columns, 2)
+            assert placements["capture"][2] == 1
+            if columns == 3:
+                assert placements["today"][0] == placements["week"][0]
+            for band in plan.bands:
+                cells = [col for lane in band.lanes for col in range(lane.column, lane.column + lane.span)]
+                assert len(cells) == len(set(cells)) and max(cells) < columns
+            assert not plan.issues
+        # Eine doppelte ID muss als Defekt sichtbar werden.
+        broken = planner.plan(932, [*specs, specs[0]], mod.glide_bento.BentoGridSpec(columns=3))
+        assert any("duplicate" in issue for issue in broken.issues), broken.issues
+        # Die Karte führt in die echte Schnellerfassung; zweiter Aufruf hebt denselben Dialog.
+        app.set_home_view()
+        idle()
+        capture_original_modal = app.run_modal
+        capture_observations = []
+
+        def capture_modal(dialog, *args, **kwargs):
+            def cancel():
+                capture_observations.append(app.show_quick_capture() == "break"
+                                            and app._quick_capture_dialog is dialog)
+                fields = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry)]
+                capture_observations.append(len(fields) >= 2)
+                dialog.destroy()
+            dialog.after_idle(cancel)
+            return capture_original_modal(dialog, *args, **kwargs)
+
+        with patch.object(app, "run_modal", side_effect=capture_modal):
+            button("Aufgabe erfassen").command()
+        assert capture_observations == [True, True] and app._quick_capture_dialog is None
+        idle()
+        # Eine Projektaktion öffnet den Originalordner. Strukturpunkte und Archivzweige zählen nicht.
+        project = app.new_folder_object("Startseitenprojekt")
+        archived = app.new_folder_object("Archivprojekt")
+        archived["archived"] = True
+        app.folders.extend((project, archived))
+        group = app.new_item("Gruppe", kind=app.ITEM_KIND_GROUP)
+        task = app.new_item("Projektaufgabe")
+        group["children"] = [task]
+        app.lists.extend((
+            app.new_list_object("Projektliste", [group], folder_id=project["id"]),
+            app.new_list_object("Archivliste", [app.new_item("Archivaufgabe")], folder_id=archived["id"]),
+        ))
+        assert app.save_items()
+        app.update_sidebar_list()
+        app.set_home_view()
+        idle()
+        assert any("1 offen · 0 überfällig · 0 % erledigt" in text for text in home_texts()), home_texts()
+        assert "Archivprojekt" not in home_texts()
+        button("Startseitenprojekt").command()
+        assert app.view_mode == "folder" and app.active_folder_id == project["id"]
+        app.set_home_view()
+        idle()
+        button("Kalender öffnen").command()
+        assert app.home_mode() == "calendar"
+        app.set_home_view()
+        idle()
         liste = app.lists[0] if not app.is_inbox_list(app.lists[0]) else app.ensure_inbox_list()
         app.set_active_list(liste['id'])
         heute = date.today().isoformat()
@@ -384,6 +455,7 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         # Neustart der Einstellungen: Die Auswahl bleibt (bis 3.33.1 fiel sie zurück).
         app.settings = app.load_settings()
         assert {'welcome', 'focus', 'clock'} <= set(visible()), visible()
+        assert next(spec for spec in app.home_card_specs() if spec.key == 'today').weight == 2
 
         # --- Zurücksetzen im Dialog „Startseite einrichten“ -------------------
         original_modal = app.run_modal
@@ -399,9 +471,9 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         app.show_home_tiles_dialog()
         app.run_modal = original_modal
         idle()
-        assert app.settings['home_tile_order'] == [] and visible() == D12, (app.settings['home_tile_order'], visible())
+        assert app.settings['home_tile_order'] == [] and visible() == STANDARD, (app.settings['home_tile_order'], visible())
         app.settings = app.load_settings()
-        assert visible() == D12
+        assert visible() == STANDARD
 
         # --- Größenmeldungen: Python sieht nur das Hauptfenster ---------------
         density_calls.clear()
@@ -444,13 +516,24 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
             idle()
             assert app.home_canvas.cget('bg') == app.theme['bg'] == app.home_content.cget('bg')
             assert app.home_scrollbar.bg_color == app.theme['bg']
+        assert app.complete_home_task(task["id"])
+        idle()
+        assert "Startseitenprojekt" not in home_texts()
+        app.undo_last_change()
+        idle()
+        assert "Startseitenprojekt" in home_texts()
+        app.redo_last_change()
+        idle()
+        assert "Startseitenprojekt" not in home_texts()
+        app.undo_last_change()
+        idle()
         check_dashboard_lifetime(app, mod, idle)
         actions = check_task_tile_actions(app, mod, idle, errors)
         if os.environ.get('GLIDE_HOME_ACTION_REPORT'):
             Path(os.environ['GLIDE_HOME_ACTION_REPORT']).write_text(
                 json.dumps(actions, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         assert not errors, errors
-        print('test_startseite3332: OK; D12-Standard, zusammengeführte Kachel Heute, eigene Auswahl nach Neustart, '
+        print('test_startseite3332: OK; Arbeitsüberblick, zusammengeführte Kachel Heute, eigene Auswahl nach Neustart, '
               'Zurücksetzen, Größenfilter Hauptfenster, gebündeltes Zeichnen, Designwechsel; '
               'Startseitenmodell: Archiv, Datum, Gleichstände, Erledigen/Undo, Objektwechsel, Renderabbruch')
     finally:

@@ -634,3 +634,7 @@ Nur mit dem Kandidatenstarter und künstlichen Daten prüfen. Fehler- und Grenzf
 
 - [ ] Datei › Sicherung › „Speicherstatus …“ öffnen: ohne offene Fehler klarer Status, Größen für Aufgaben/Einstellungen/Vorlagen, gemeinsames JSON-Budget und „Erneut speichern“/„Schließen“. Schließen bzw. Esc geben den Fokus zurück. Im normalen Hauptfenster entsteht bei gesundem Speicherstand keine zusätzliche Dauerzeile.
 - [ ] Im Kompaktmodus, mit großer Schrift sowie hell/dunkel den Dialog öffnen und verkleinern: Bericht scrollt, Fußknöpfe bleiben frei und erreichbar. Automatisch geprüft: Dialog 480 × 360 und Reservehinweis im Kompaktmodus 480 × 560; echte DPI-/Mac-Abnahme bleibt offen.
+
+### Phase III – Arbeitsüberblick
+
+In einem künstlichen Prüfprofil die Startseite in der tatsächlichen Inhaltsbreite schmal, mittel und breit prüfen. Auf DE/EN, hell/dunkel und bei großer Schrift die Heute-Vorschau, den direkten Projektzugang, Kalender und die Schnellerfassung vollständig mit Tab, Shift+Tab, Enter, Leertaste und Escape bedienen. Kopf- und Suchkanten mit Heute vergleichen. Mit gespeicherter Auswahl und nach Neustart Sichtbarkeit, Reihenfolge und Breiten prüfen. Danach den Standard wiederherstellen und die leere Ansicht prüfen. Windows-Aufnahmen und automatisierte Geometrie im QA-Bericht getrennt von menschlicher Tastatur-, Kontrast-, DPI- und Plattformabnahme führen.

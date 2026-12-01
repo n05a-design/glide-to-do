@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 30.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.1) · Glide-System V1.103 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.0 · Aufgabenformat 27
+Stand 30.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.1) · Glide-System V1.104 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.0 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -226,6 +226,8 @@ python3 -B 01_Repository/Glide/scripts/pflege/shell_uebernehmen.py --ersetzen <p
 - Danach im Folgeprojekt `python3 -m glide_shell.selftest` ausführen.
 
 ## 8. Glide als Host – wo die Shell eingebunden ist
+
+Die Anwendungskomposition der Startseite folgt dem [Bento-Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Host-Navigation, Einstellungen und Fokus nutzen vorhandene Shell-Verträge. Karten und Fachprojektionen sind Host-Kopplung oberhalb der Shell.
 
 | Glide-Modul | Shell-Baustein | Was beim Host bleibt |
 |---|---|---|

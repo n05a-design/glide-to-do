@@ -9,6 +9,7 @@ Die Prüfung beweist Vollständigkeit, nicht die erfolgreiche Ausführung der Te
 """
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -56,6 +57,28 @@ def actual_test_paths() -> set[str]:
 
 
 class SystemUndModulpflegeTests(unittest.TestCase):
+    def test_startseitenmanifest_deklariert_pruefbaren_hostvertrag(self):
+        manifest = json.loads((ROOT / "GLIDE_INTEGRATION_MANIFEST.json").read_text(encoding="utf-8"))
+        self.assertEqual((manifest["format"], manifest["version"], manifest["host"]),
+                         ("glide-integration-manifest", 1, "glide"))
+        provenance = manifest["provenance"]
+        self.assertRegex(provenance["framework_checkpoint"], r"^[a-f0-9]{16}$")
+        for package in ("shell", "bento"):
+            source = (ROOT / "src/glide" / f"glide_{package}" / "__init__.py").read_text(encoding="utf-8")
+            self.assertRegex(source, rf'{package.upper()}_VERSION = "{re.escape(provenance[package])}"')
+        home = manifest["home"]
+        self.assertEqual(home["contract"], 1)
+        self.assertEqual(home["exceptions"], [])
+        self.assertEqual(home["planner"], "glide_bento.BentoLayoutPlanner")
+        self.assertLessEqual(set(home["featured_cards"]), set(home["core_cards"]))
+        self.assertEqual(home["default_cards"][:len(home["core_cards"])], home["core_cards"])
+        for path in [*home["checks"], *home["host_data"],
+                     *(home[key].split("::")[0] for key in ("entry", "spec_provider", "host_actions"))]:
+            self.assertTrue((ROOT / path).is_file(), path)
+        design, anchor = home["design"].split("#")
+        document = (ROOT / design).read_text(encoding="utf-8").casefold()
+        self.assertIn(anchor.replace("-", " "), document)
+
     def test_summary_counts_match_the_actual_registers(self):
         document, parts = registry()
         counts = {

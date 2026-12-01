@@ -1,6 +1,6 @@
 # Glide Bento Box System – Architektur- und UI-Kompositionskonzept
 
-Stand 30.11.2026 · Glide 1.0.3 (Entwicklungskandidat 1.2.1) · Glide Bento 0.5.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.103 · Aufgabenformat 27 · Entscheidungen D100, D106, D110
+Stand 30.11.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Glide Bento 0.5.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.104 · Aufgabenformat 27 · Entscheidungen D100, D106, D110
 
 Das **Glide Bento Box System** (Kurzbezeichnung: **Glide Bento**, Paketname: `glide_bento`) ist eine wiederverwendbare, modulare UI-Kompositionsschicht für kartenbasierte Benutzeroberflächen, Bento-Dashboards und adaptive Inhaltsraster in Python/Tkinter. Es bildet die architektonische **Ebene B** im Glide-Gesamtsystem.
 
@@ -134,6 +134,23 @@ Die Startseite von Glide (`render_home` in `app.pyw`) wird schrittweise auf Bent
 - Keine Datenformatmigration durch Bento: Aufgabenformat 27 (historisch bei 0.1.0 noch Format 26) und Austauschformat 2 bleiben von der UI-Schicht unabhängig.
 
 ---
+
+### Verbindlicher Startseitenvertrag
+
+Vertragsstand **1** (Inhaberauftrag 30.11.2026). Neue Einbindungen verwenden eine produktive Bento-Startseite als reguläre Navigation der Anwendung. Die bevorzugte Startansicht und die Startseitenbelegung sind getrennte Host-Einstellungen. Der Kopf verwendet Titel, globale Suche und die vorhandenen Shell-Bedienrollen. Seltene Anpassung bleibt über die bestehende Einstellungen-/Ansichtsstruktur erreichbar. Titel, Suchfeld und Aktionsgruppe folgen derselben Inhaltsflucht wie die anderen Übersichten. Produktnamen, fachliche Begriffe und Daten bleiben beim Host.
+
+- **Komposition und Priorität.** Kernfunktionen stehen in der vorgesehenen Lesereihenfolge und erhalten ausreichend Platz für eine Vorschau und einen tatsächlichen nächsten Schritt. Sekundäre Übersichten sind einspaltig, Zusatzkarten kompakt und optional. Kartentitel, Inhaltsbereich und optionale Aktion folgen dem [Bento-Designvertrag](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md). Eine informative Karte überspringt den Tab-Fokus. Interaktive Steuerelemente brauchen eine klare Rolle, einen sichtbaren Fokus und erreichbare Tastaturaktionen. Bedeutung bleibt ohne Farbe verständlich.
+- **Planung.** Der Host stellt stabile, eindeutige Schlüssel und eine geordnete Auswahl über `BentoCardSpec` bereit. `BentoGridSpec` und `BentoLayoutPlanner` bestimmen Bänder und Spalten aus gemessener Inhaltsbreite. `span` bestimmt die Geometrie, `variant` die visuelle Behandlung, `weight` schätzt die Stapelhöhe. Glides automatische Schwellen sind 616 und 932 px. Zwei Spalten werden unter 932 px zur verfügbaren Rasterbreite, `wide` bleibt die ausdrückliche Vollbreite. Varianten `wide` und `full_width` implizieren im bestehenden Vertrag Vollbreite. Eine Option, die als Größenänderung angeboten wird, muss auch rückgängig zu machen sein.
+- **Daten und Aktionen.** Der Host liefert kurze Projektionen aus kanonischen Fachdaten und löst Aktionen über stabile IDs und bestehende Befehle auf. Leere und unbekannte Werte erhalten unterscheidbare Zustände. Das Framework kennt keine Projekt-, Musik- oder Schachfelder. Die Startseite schreibt über die bereits vorhandenen Host-Transaktionen. Navigation führt direkt zum Original oder zur Fachansicht.
+- **Aktualisierung und Besitz.** Ansichtsbezogene Projektionen enden mit dem Aufbau. Änderungen und Undo/Redo invalidieren den relevanten Datenstand. Unveränderte Ansichten dürfen einen Aufbau überspringen, sichtbare Steuerelemente bleiben bei inhaltsgleichem Abgleich möglichst erhalten. Der Besitzer der Ansicht gibt Timer, Bilder, Hintergrundrückgaben und Bindungen bei Abbau frei.
+- **Persönliche Auswahl.** Einen Standard für neue oder ausdrücklich zurückgesetzte Konfigurationen pflegen. Bestehende eigene Reihenfolge, Breiten und ausgeblendete Schlüssel erhalten. Neue Karten in einer persönlichen Auswahl zunächst ausgeblendet anbieten. Ein Reset benennt den Umfang und verwendet denselben Standard wie der Erststart.
+- **Prüfung.** Produktiven Einstieg, tatsächliche Karte, Breiten an den Schwellen, Überlappungsfreiheit, Tastatur, Hell/Dunkel, DE/EN, leere und umfangreiche Fake-Profile, Datenwechsel, Undo/Redo und wiederholten Abbau prüfen. Protokolliert werden verwendeter Commit, Runtime, Messwerte, Beschränkungen und offene menschliche Abnahme. Geometrie und echte Sichtaufnahme getrennt belegen.
+
+**Integrationsmanifest.** [Glides Manifest](../GLIDE_INTEGRATION_MANIFEST.json) definiert die gemeinsame Struktur. Der Host führt `format`, Schema-`version`, `host`, `provenance` (Checkpoint, Shell, Bento) und `home` (Vertragsstand, produktiver Einstieg, Spezifikationsprovider, Planner, Designquelle, Standard-, Kern- und hervorgehobene Karten, Daten-/Aktionsprovider, Prüfpfade und Ausnahmen). Die Listen enthalten stabile Host-IDs. Hervorgehobene Karten sind Teil der Kernkarten. Eine Ausnahme nennt Geltungsbereich, Grund, geprüfte Alternativen, Folgen und Abnahmestand. Folgeprojekte übernehmen das Schema und deklarieren eigene Pfade und IDs. Framework-Herkunft bleibt über den Checkpoint und die generierten Datei-Manifeste nachweisbar.
+
+**Kanonische Anwendung und Referenzhost.** Glide verwendet `ListApp.set_home_view` und `home_card_specs` im normalen App-Lauf. Der [isolierte Bento-Referenzhost](../tests/fixtures/bento_referenzhost/host.py) zeigt künstliche Kompositionen mit den öffentlichen Komponenten. Glide ordnet Heute und Projekte der Schnellerfassung, Woche und Wissen zu. STEPS ordnet Komposition und Progressionen Keyboard und Harmonik/Lernbibliothek zu. Chess & Chains ordnet Spielen/aktuelle Partie und Analyse Training und Partiearchiv zu. Diese Kompositionen sind Designnachweise. Der Produktivnachweis der Folgeprojekte kommt aus deren eigenen Integrationsläufen.
+
+**Seitengrenze.** Shell-Rollen, Workspace-Navigation, Eingabefokus und Einstellungen sind allgemeine Mechanik. Glides `sidebar_policy.py` bestimmt Dokumentarten, Heimat und Navigationsort, Archiv- und Platzierungsregeln sowie Haupt-/Nebenansicht aus seinen Daten. Diese Regeln gehen weder in Bento noch in den allgemeinen Startseitenvertrag über. Weitere Portierung von Bauminteraktionen braucht einen getrennten nachgewiesenen Bedarf und einen neutralen Host-Vertrag.
 
 ## 7. Qualitätssicherung und Nachweise
 

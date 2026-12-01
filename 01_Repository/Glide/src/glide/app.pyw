@@ -28960,6 +28960,7 @@ class ListApp:
         Standards. Spaltenzahl, Dichte und Kalenderdarstellung bleiben.
         """
         self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.standard_selection()
+        self.settings.pop("home_tile_span", None)
         self.settings["show_home_stats"] = "stats" not in self.settings["home_tiles_hidden"]
         self._home_tile_settings_changed()
         return "break"
@@ -28979,6 +28980,7 @@ class ListApp:
         order.remove(key)
         index = order.index(neighbour) + (1 if delta > 0 else 0)
         order.insert(index, key)
+        self._remember_home_tile_widths()
         self.settings["home_tile_order"] = order
         self._home_tile_focus = key
         self._home_tile_settings_changed()
@@ -28991,14 +28993,23 @@ class ListApp:
         return self.move_home_tile(key, max(0, min(len(visible) - 1, visible_index)) - visible.index(key))
 
     def set_home_tile_hidden(self, key, hidden=True):
+        self._remember_home_tile_widths()
         self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.own_selection(
             self.settings.get("home_tile_order"), self.settings.get("home_tiles_hidden"), key, hidden)
         if key == "stats":
             self.settings["show_home_stats"] = not hidden
         self._home_tile_settings_changed()
 
+    def _home_tile_spans(self):
+        return glide_home.effective_spans(self.settings.get("home_tile_order"), self.settings.get("home_tile_span"))
+
+    def _remember_home_tile_widths(self):
+        # Beim Übergang zur eigenen Auswahl werden die sichtbaren Standardbreiten eingefroren.
+        self.settings["home_tile_span"] = self._home_tile_spans()
+
     def set_home_tile_span(self, key, span):
-        spans = dict(self.settings.get("home_tile_span") or {})
+        spans = self._home_tile_spans()
+        self.settings["home_tile_order"] = self.home_tile_order()
         if span in ("wide", "double"):
             spans[key] = span
         else:
@@ -29016,7 +29027,7 @@ class ListApp:
         theme = self.theme
         titles = {key: title for key, title, _g, _b, _s in self.HOME_TILE_DEFINITIONS}
         fixed_wide = {key for key, _t, _g, breit, _s in self.HOME_TILE_DEFINITIONS if breit}
-        spans = self.settings.get("home_tile_span") or {}
+        spans = self._home_tile_spans()
         # Beschriftungen auf dem Grund sind `CanvasLabel`: Ein `tk.Label` in
         # der Grundfarbe stand auf dem Verlauf als dunkler Balken
         # (Rückmeldung 27.09.2026).
@@ -29077,7 +29088,7 @@ class ListApp:
             griff = tk.Label(row, text=self.ICONS["details"], bg=theme["card"], fg=theme["muted"],
                              font=icon_font(14), cursor="fleur")
             griff.pack(side="left", padx=(0, 10))
-            tk.Label(row, text=titles.get(key, key), bg=theme["card"], fg=theme["text"], font=app_font(11),
+            tk.Label(row, text=self.home_tile_title(key, titles), bg=theme["card"], fg=theme["text"], font=app_font(11),
                      anchor="w").pack(side="left", fill="x", expand=True)
             self._make_dialog_button(row, glide_i18n.t("ui.render_home_editor.hide", "Ausblenden"), lambda value=key: self.set_home_tile_hidden(value, True),
                                      "muted", width=110, height=30).pack(side="right")
@@ -29123,7 +29134,7 @@ class ListApp:
             flow = ButtonFlow(self.home_content, bg=theme["bg"], gap=8)
             flow.pack(fill="x")
             for key in versteckt:
-                flow.add(self._make_dialog_button(flow, f"+ {titles.get(key, key)}",
+                flow.add(self._make_dialog_button(flow, f"+ {self.home_tile_title(key, titles)}",
                                                   lambda value=key: self.set_home_tile_hidden(value, False),
                                                   "muted", width=max(140, len(titles.get(key, key)) * 8),
                                                   height=32))
@@ -29974,6 +29985,38 @@ class ListApp:
         """Reihenfolge der Kacheln; unbekannte Namen fallen still heraus."""
         return glide_home.ordered(self.settings.get("home_tile_order", []))
 
+    @staticmethod
+    def home_tile_title(key, titles):
+        if key == "projects":
+            return glide_i18n.t("home.projects.title", "Aktive Projekte")
+        if key == "capture":
+            return glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung")
+        if key == "knowledge":
+            return glide_i18n.t("home.knowledge.title", "Wissensbereiche")
+        if key == "ai":
+            return glide_i18n.t("home.ai.title", "KI-Arbeitsbereich")
+        return titles.get(key, key)
+
+    def home_card_specs(self, columns=None):
+        definitions = {key: (weight, wide) for key, _title, weight, wide, _default in self.HOME_TILE_DEFINITIONS}
+        spans = self._home_tile_spans()
+        order = self.home_tile_order()
+        standard = not self.settings.get("home_tile_order")
+        if columns == 3 and standard and self.home_tile_visible("today"):
+            # In der breiten Standardansicht füllt Woche die Bahn neben Heute und Schnellerfassung.
+            order.remove("week")
+            order.insert(order.index("capture") + 1, "week")
+        specs = []
+        for index, key in enumerate(order):
+            weight, wide = definitions[key]
+            specs.append(glide_bento.BentoCardSpec(
+                key=key, weight=5 if standard and key == "today" else weight,
+                order=index, visible=self.home_tile_visible(key),
+                span="wide" if wide else spans.get(key, "single"),
+                variant=("featured" if key in glide_home.DEFAULT_SPANS else
+                         "compact" if key in glide_home.COMPACT else "standard")))
+        return specs
+
     def home_calendar_mode(self):
         """Die gewählte Darstellung der Kalendervorschau."""
         wert = str(self.settings.get("home_calendar_mode", self.HOME_CALENDAR_DEFAULT))
@@ -30316,12 +30359,13 @@ class ListApp:
         liste.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         titel = {key: text for key, text, _gewicht, _breit, _sichtbar in self.HOME_TILE_DEFINITIONS}
         entwurf = [[key, self.home_tile_visible(key)] for key in self.home_tile_order()]
+        original_selection = [row.copy() for row in entwurf]
 
         def zeichnen(auswahl=0):
             liste.delete(0, tk.END)
             for key, sichtbar in entwurf:
                 marke = self.task_marker(sichtbar, liste.cget("font"))
-                liste.insert(tk.END, f"{marke}  {titel.get(key, key)}")
+                liste.insert(tk.END, f"{marke}  {self.home_tile_title(key, titel)}")
             if entwurf:
                 index = max(0, min(auswahl, len(entwurf) - 1))
                 liste.selection_clear(0, tk.END)
@@ -30349,9 +30393,11 @@ class ListApp:
             zeichnen(ziel)
             return "break"
 
+        reset_requested = [False]
+
         def standard():
-            # D12: Eine zurückgesetzte Startseite bekommt den Standard „Ruhig“.
-            entwurf[:] = [[key, key in glide_home.STANDARD] for key in glide_home.KEYS]
+            reset_requested[0] = True
+            entwurf[:] = [[key, key in glide_home.STANDARD] for key in glide_home.ordered([])]
             zeichnen(0)
             return "break"
 
@@ -30367,11 +30413,11 @@ class ListApp:
 
         def submit(_event=None):
             vorher = dict(self.settings)
-            if entwurf == [[key, key in glide_home.STANDARD] for key in glide_home.KEYS]:
-                # Entspricht die Auswahl dem Standard, bleibt die Startseite
-                # „nicht eingerichtet“ und folgt einem künftigen Standard.
+            if reset_requested[0] and entwurf == [[key, key in glide_home.STANDARD] for key in glide_home.ordered([])]:
+                self.settings.pop("home_tile_span", None)
                 self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.standard_selection()
-            else:
+            elif entwurf != original_selection:
+                self._remember_home_tile_widths()
                 self.settings["home_tile_order"] = [key for key, _sichtbar in entwurf]
                 self.settings["home_tiles_hidden"] = [key for key, sichtbar in entwurf if not sichtbar]
             self.settings["home_columns"] = next(
@@ -30633,7 +30679,18 @@ class ListApp:
         selection = glide_task_tiles.planning_selection(entries, state["selected"], state["page"]) if state else None
         if selection is not None:
             state.update(selected=set(selection["selected"]), page=selection["page"])
-        rows = selection["rows"] if selection is not None else glide_home_dashboard.planned_preview(entries)
+        compact = not self.settings.get("home_tile_order") and selection is None
+        preview = entries
+        if compact and next_item is not None:
+            preview = (entry for entry in entries if entry[-1]["id"] != next_item["id"])
+        rows = (selection["rows"] if selection is not None else
+                glide_home_dashboard.planned_preview(preview, limit=2 if compact else 5))
+        title = glide_task_tiles.day_title(day, date.today())
+        if is_today and compact:
+            title = f"{title} · {glide_task_tiles.dashboard_date(date.fromisoformat(day))}"
+        # Die breite Vorschau gibt die Fälligkeitszahl an. Die vollständige
+        # Aufschlüsselung bleibt im Tagesplan und in der persönlichen Ansicht.
+        due_lists = () if compact else summary["due_lists"][:self.home_row_limit()]
         return glide_task_tiles.TodayContent(
             planned_total=len(entries), open_total=sum(not entry[-1].get("done") for entry in entries),
             planning=planning, tasks=tuple(self.home_task_link(item, source, list_color,
@@ -30642,13 +30699,14 @@ class ListApp:
             next_task=self.home_task_link(next_item, next_source, list_color) if next_item is not None else None,
             show_goal=sections["goal"] and is_today, inbox_total=len(self.plan_inbox_items(apply_filters=False)),
             due_lists=tuple((glide_i18n.t("ui.home_today_content.open", '{list_path_title}  ·  {count} offen', list_path_title=self.list_path_title(entry), count=count), entry["id"], list_color(entry))
-                            for entry, count in summary["due_lists"]),
+                            for entry, count in due_lists),
             writable=not getattr(self, "_data_read_only", False), selecting=selection is not None,
             selected_total=len(selection["selected"]) if selection is not None else 0,
             available_total=len(selection["available"]) if selection is not None else 0,
             page=selection["page"] if selection is not None else 0,
             pages=selection["pages"] if selection is not None else 1,
-            day_title=glide_task_tiles.day_title(day, date.today()), is_today=is_today)
+            day_title=title, is_today=is_today, due_total=summary["due_today"],
+            overdue_total=summary["overdue"], compact_preview=compact)
 
     def home_selection_projection(self):
         state = getattr(self, "_home_plan_selection", None)
@@ -30994,7 +31052,7 @@ class ListApp:
         retained_context = (id(theme), app_font(10), self.home_column_count(), self.home_mode(),
                             bool(getattr(self, "_home_editing", False)),
                             tuple(key for key in self.home_tile_order() if self.home_tile_visible(key)),
-                            glide_retention.snapshot(self.settings.get("home_tile_span")))
+                            glide_retention.snapshot(self._home_tile_spans()))
         retained = getattr(self, "_home_retained", None)
         if (retained is None or retained[0] != retained_context
                 or not self.home_content.winfo_children()
@@ -31300,6 +31358,54 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
+        def kachel_projects(parent):
+            tile = card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
+            total, projects = glide_project_dashboard.active_preview(self.project_dashboard_data()["projects"])
+            if not projects:
+                label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
+                      color="muted")
+            for project in projects:
+                rate = f"{project['completion_rate']:g}"
+                if glide_i18n.get_language() == "de":
+                    rate = rate.replace(".", ",")
+                action(tile, project["title"],
+                       lambda pid=project["id"]: self.open_project_from_dashboard(pid), "ui_accent")
+                details = [glide_i18n.t("home.projects.status",
+                    "{open} offen · {overdue} überfällig · {rate} % erledigt", open=project["open"],
+                    overdue=project["overdue"], rate=rate)]
+                if project["next_due"]:
+                    due = date.fromisoformat(project["next_due"])
+                    details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
+                                                date=glide_task_tiles.dashboard_date(due)))
+                label(tile, " · ".join(details), size=10, color="muted")
+            if total > len(projects):
+                label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
+                                        count=total - len(projects)), size=10, color="muted")
+            action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
+                   self.show_project_dashboard, "muted")
+
+        def kachel_capture(parent):
+            tile = card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
+            if getattr(self, "_data_read_only", False):
+                label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
+                return
+            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture)
+            action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, "muted")
+
+        def kachel_knowledge(parent):
+            tile = card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
+            for caption, command in (
+                (glide_i18n.t("home.knowledge.pages", "Seiten"), self.set_pages_view),
+                (glide_i18n.t("home.knowledge.notes", "Notizen"), self.set_notes_view),
+                (glide_i18n.t("home.knowledge.documents", "Dokumentenbibliothek"), self.show_document_library),
+            ):
+                action(tile, caption, command, "muted")
+
+        def kachel_ai(parent):
+            tile = card(parent, glide_i18n.t("home.ai.title", "KI-Arbeitsbereich"))
+            action(tile, glide_i18n.t("home.ai.prompts", "Prompt-Bibliothek"), self.show_prompt_library, "muted")
+            action(tile, glide_i18n.t("home.ai.contexts", "Kontextbibliothek"), self.show_context_library, "muted")
+
         def kachel_week(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
             uebersicht = self.home_week_overview()
@@ -31321,6 +31427,7 @@ class ListApp:
                                      track_color=theme["input"], fill_color=theme["ui_accent"], height=8)
                 _ui.pack(balken, side="left", fill="x", expand=True, padx=(glide_design.SPACING[8], glide_design.SPACING[8]))
                 self._bind_home_wheel(balken)
+            action(tile, glide_i18n.t("home.week.calendar", "Kalender öffnen"), self.open_calendar_view, "muted")
 
         def kachel_labels(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_labels.labels_in_use", "Labels im Bestand"))
@@ -31916,7 +32023,7 @@ class ListApp:
                 selection_edit=self.show_home_batch_menu,
                 day_shift=lambda step: self.change_home_day(step=step), day_choose=self.choose_home_day,
                 day_today=self.change_home_day, day_open=self.open_home_day,
-                day_week=self.show_home_week_menu),
+                day_week=self.show_home_week_menu, overdue=self.set_overdue_view),
             self.ICONS, glide_design.SPACING)
 
         bauer = {"boardpreview": kachel_boardpreview, "mascot": kachel_mascot,
@@ -31926,12 +32033,9 @@ class ListApp:
                  "focus": kachel_focus, "week": kachel_week,
                  "labels": kachel_labels, "recent": kachel_recent, "templates": kachel_templates,
                  "impulse": kachel_impulse, "calendar": kachel_calendar, "overdue": kachel_overdue,
-                 "progress": kachel_progress, "boards": kachel_boards, "stats": kachel_stats}
-        gewichte = {key: gewicht for key, _t, gewicht, _b, _s in self.HOME_TILE_DEFINITIONS}
-        breite_kacheln = {key for key, _t, _g, breit, _s in self.HOME_TILE_DEFINITIONS if breit}
-        # Seit 3.30 darf jede Kachel die ganze Breite bekommen.
-        breite_kacheln |= {key for key, span in (self.settings.get("home_tile_span") or {}).items()
-                           if span == "wide"}
+                 "progress": kachel_progress, "boards": kachel_boards, "stats": kachel_stats,
+                 "projects": kachel_projects, "capture": kachel_capture, "knowledge": kachel_knowledge,
+                 "ai": kachel_ai}
         sichtbar = [key for key in self.home_tile_order() if self.home_tile_visible(key)]
         spalten_zahl = self.home_column_count()
         if getattr(self, "_home_editing", False):
@@ -31990,16 +32094,8 @@ class ListApp:
         # Bento 0.2.0: Bandmodell. „Ganze Breite“ bleibt wie bisher über dem
         # Raster (full_width_first); „Zwei Spalten“ (Pilot, home_tile_span
         # "double") belegt im Dreispaltenraster zwei Spalten an seinem Platz.
-        doppelte_kacheln = {key for key, span in (self.settings.get("home_tile_span") or {}).items()
-                            if span == "double"} - breite_kacheln
-        card_specs = [
-            glide_bento.BentoCardSpec(
-                key=k,
-                weight=gewichte.get(k, 2),
-                span="wide" if k in breite_kacheln else ("double" if k in doppelte_kacheln else "single"),
-            )
-            for k in sichtbar
-        ]
+        card_specs = self.home_card_specs(spalten_zahl)
+        breite_kacheln = {spec.key for spec in card_specs if spec.is_full_width}
         bento_grid_spec = glide_bento.BentoGridSpec(
             columns=spalten_zahl,
             card_min_width=self.HOME_TILE_MIN_WIDTH,
@@ -73375,8 +73471,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     # --- Projektübersicht (Ecosystem E04) -------------------------------------
     def project_dashboard_data(self, today=None):
         return glide_project_dashboard.summary(
-            self.lists, self.folders, today or date.today(),
-            no_project_title=glide_i18n.t("ui.project_dashboard.no_project", "Ohne Projekt"))
+            (entry for entry in self.lists if not self.is_archived_entry(entry)),
+            self.folders, today or date.today(),
+            no_project_title=glide_i18n.t("ui.project_dashboard.no_project", "Ohne Projekt"),
+            walk_items=self.walk_items, is_task=self.is_schedulable_item)
 
     def show_project_dashboard(self, event=None):
         """Projektübersicht mit Bento-Karten und Diagrammen aus den echten Aufgaben (ein Fenster, nicht modal)."""
@@ -73408,6 +73506,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self._center_dialog(fenster, min_width=900, min_height=700)
         self._schedule_windows_chrome_theme(fenster)
         return fenster
+
+    def open_project_from_dashboard(self, project_id):
+        """Tabellenzeile -> Projektordner im Hauptfenster (vorhandene Navigation); die Übersicht bleibt als Rückweg offen."""
+        if not project_id or project_id == glide_project_dashboard.NO_PROJECT or not self.get_folder(project_id):
+            return False
+        self.set_active_folder(project_id)
+        return True
 
     def refresh_project_dashboard(self):
         flaeche = getattr(self, "_project_dashboard_area", None)
@@ -73441,6 +73546,21 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                                       gesamt["overdue"], higher_is_better=False)
         widgets["overdue"].pack(fill="x")
         projekte = [p for p in daten["projects"] if p["open"] + p["done"]]
+        wiss = daten["knowledge_totals"]
+        k = karte("pd-rate", glide_i18n.t("ui.project_dashboard.rate", "Abschlussquote"))
+        rate = daten["completion_rate"]
+        widgets["rate"] = glide_charts.MetricTrend(
+            k.body, kontext, glide_i18n.t("ui.project_dashboard.rate_hint", "aller Aufgaben erledigt") if rate is not None
+            else glide_i18n.t("ui.project_dashboard.rate_none", "noch keine Aufgaben"), rate, unit="%")
+        widgets["rate"].pack(fill="x")
+        k = karte("pd-knowledge", glide_i18n.t("ui.project_dashboard.knowledge", "Wissensdokumente: %d") % wiss["total"])
+        wissen_reihe = glide_chart_data.Series("know", glide_i18n.t("ui.project_dashboard.knowledge_short", "Dokumente"), [
+            glide_chart_data.Point("know:pages", glide_i18n.t("ui.project_dashboard.k_pages", "Seiten"), wiss["pages"]),
+            glide_chart_data.Point("know:notes", glide_i18n.t("ui.project_dashboard.k_notes", "Notizen"), wiss["notes"]),
+            glide_chart_data.Point("know:drawings", glide_i18n.t("ui.project_dashboard.k_drawings", "Zeichnungen"), wiss["drawings"]),
+            glide_chart_data.Point("know:galleries", glide_i18n.t("ui.project_dashboard.k_galleries", "Galerien"), wiss["galleries"])])
+        widgets["knowledge"] = glide_charts.BarChart(k.body, [wissen_reihe], context=kontext, height=170)
+        widgets["knowledge"].pack(fill="x")
         k = karte("pd-progress", glide_i18n.t("ui.project_dashboard.progress", "Projektfortschritt"), span=2)
         widgets["progress"] = glide_charts.MultiProgress(k.body, [(p["id"], p["title"], p["done"], p["open"] + p["done"]) for p in projekte[:12]],
                                                          context=kontext)
@@ -73483,7 +73603,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         widgets["table"] = glide_charts.BentoTable(k.body, kontext, [
             ("title", glide_i18n.t("ui.project_dashboard.col_project", "Projekt"), "text"), ("open", glide_i18n.t("ui.project_dashboard.col_open", "Offen"), "number"),
             ("done", glide_i18n.t("ui.project_dashboard.col_done", "Erledigt"), "number"), ("overdue", glide_i18n.t("ui.project_dashboard.col_overdue", "Überfällig"), "number"),
-            ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text")], projekte)
+            ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
+            ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
+            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number")],
+            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte],
+            on_select=self.open_project_from_dashboard)
         widgets["table"].pack(fill="x")
         self._project_dashboard_widgets = widgets
         return widgets

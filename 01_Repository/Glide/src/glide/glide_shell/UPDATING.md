@@ -37,10 +37,10 @@ Glide Bento 0.5.0 requires shell ≥ 0.12.0. The tool refuses a Bento copy next 
 1. Secure the follow-up project's working state (Git commit or copy).
 2. Check without writing:
    `python3 -B tools/shell_uebernehmen.py --pruefen --mit-bento <project>/src`
-   The output lists outdated, missing and locally modified files. "Host-Vertrag" lists every import of a name the new shell does not have.
+   The output lists outdated, missing and locally modified files. "Host-Vertrag" lists every import of a name the new shell does not have (recursively across all host modules under `<project>/src`, excluding managed framework folders).
 3. Update with a backup:
    `python3 -B tools/shell_uebernehmen.py --mit-bento --sicherung <folder-outside> <project>/src`
-   The tool refuses on local changes to the copy, on a downgrade, on host imports of missing names, on an incompatible shell/Bento combination and on foreign files with the same name. Host product files are never overwritten; if a step fails, the folder is rolled back.
+   The tool refuses on local changes to the copy, on a downgrade, on host imports of missing names, on an incompatible shell/Bento combination and on foreign files with the same name. Host product files are never overwritten; if a step fails – including a failure during the subsequent Bento adoption – the entire previous state of shell and Bento is rolled back automatically.
 4. Verify: `python -m glide_shell.selftest` (16/16), `python -m glide_bento.selftest` (16/16), `python -m glide_shell.conformance <src>` (conform) and the project's own regression tests.
 5. Return if needed: `python3 -B tools/shell_uebernehmen.py --zurueck <backup-folder> <project>/src` restores the backed-up state byte for byte. A modified backup is refused. When returning to a backup without Bento, the tool removes the subsequently installed Bento package if its manifest matches the files. Local changes or unmanaged files block this rollback. Use the backup directory printed during adoption.
 

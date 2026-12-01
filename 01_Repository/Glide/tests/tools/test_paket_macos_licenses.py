@@ -89,6 +89,31 @@ class MacLicenseTests(unittest.TestCase):
             self.assertEqual(components[label]['version'], pinned[distribution],
                              f'manifest.json {label} version mismatch with build-macos.txt')
 
+    @staticmethod
+    def _parse_pinned(req_file):
+        pinned = {}
+        for line in req_file.read_text(encoding='utf-8').splitlines():
+            line = line.strip().rstrip('\\').strip()
+            if '==' in line and not line.startswith('#'):
+                pkg, ver = line.split('==', 1)
+                pinned[pkg.strip().lower()] = ver.strip()
+        return pinned
+
+    def test_windows_build_pins_and_cross_platform_parity(self):
+        req_dir = Path(__file__).resolve().parents[2] / 'requirements'
+        mac_pinned = self._parse_pinned(req_dir / 'build-macos.txt')
+        win_pinned = self._parse_pinned(req_dir / 'build-windows.txt')
+        win_script = (TOOLS / 'lizenzen_vorbereiten_windows.py').read_text(encoding='utf-8')
+        # Check Windows BUILD packages and PIN constant
+        for pkg in ('pyinstaller', 'pyinstaller-hooks-contrib', 'altgraph', 'packaging',
+                    'setuptools', 'pefile', 'pywin32-ctypes'):
+            self.assertIn(pkg, win_pinned, f'{pkg} missing in build-windows.txt')
+        self.assertIn(f'PIN = "{win_pinned["pyinstaller"]}"', win_script)
+        # Shared build dependencies must stay aligned across macOS and Windows
+        for shared in ('pyinstaller', 'pyinstaller-hooks-contrib', 'altgraph', 'packaging', 'setuptools'):
+            self.assertEqual(mac_pinned[shared], win_pinned[shared],
+                             f'Version mismatch for {shared} between build-macos.txt and build-windows.txt')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,24 @@
+{
+  "format": "glide-integration-manifest",
+  "version": 1,
+  "host": "glide",
+  "provenance": {
+    "framework_checkpoint": "75ec9e4f27811ea0",
+    "shell": "0.12.0",
+    "bento": "0.5.0"
+  },
+  "home": {
+    "contract": 1,
+    "entry": "src/glide/app.pyw::ListApp.set_home_view",
+    "spec_provider": "src/glide/app.pyw::ListApp.home_card_specs",
+    "planner": "glide_bento.BentoLayoutPlanner",
+    "design": "docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag",
+    "default_cards": ["today", "capture", "projects", "week", "recent", "pinned", "knowledge"],
+    "core_cards": ["today", "capture", "projects"],
+    "featured_cards": ["today", "projects"],
+    "host_data": ["src/glide/home_dashboard.py", "src/glide/project_dashboard.py"],
+    "host_actions": "src/glide/app.pyw::ListApp",
+    "checks": ["tests/integration/test_startseite3332.py", "tests/integration/test_bento_referenzhost.py"],
+    "exceptions": []
+  }
+}

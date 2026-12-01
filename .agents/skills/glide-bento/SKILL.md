@@ -36,3 +36,5 @@ Immer mit `python3 -B` ausführen:
 - Prüfkopien außerhalb OneDrive anlegen (CLAUDE.md); Werkzeugtests mit kopierten Dateien scheitern sonst am Löschen.
 
 Dieser Skill liegt wortgleich unter `.agents/skills/glide-bento/SKILL.md` (Antigravity, Codex, Gemini) und `.claude/skills/glide-bento/SKILL.md` (Claude Code, Copilot).
+
+Für eine produktive Startseite zusätzlich den [verbindlichen Startseitenvertrag](../../../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) anwenden. Das [kanonische Integrationsmanifest](../../../01_Repository/Glide/GLIDE_INTEGRATION_MANIFEST.json) beschreibt die gemeinsame Form, die echte Einbindung und die Pflichtprüfungen. Der Referenzhost ersetzt keine produktive Startseite.

@@ -38,6 +38,9 @@ class TodayContent:
     pages: int = 1
     day_title: str = 'Heute'
     is_today: bool = True
+    due_total: int | None = None
+    overdue_total: int = 0
+    compact_preview: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +86,7 @@ class TileCommands:
     day_today: Callable | None = None
     day_open: Callable | None = None
     day_week: Callable | None = None
+    overdue: Callable | None = None
 
 
 def shift_day(value, step):
@@ -92,6 +96,12 @@ def shift_day(value, step):
         return (current + timedelta(days=step)).isoformat()
     except OverflowError:
         return value
+
+
+def dashboard_date(day):
+    """Datum der Startseitenvorschauen in der gewählten Oberflächensprache."""
+    pattern = "%m/%d/%Y" if glide_i18n.get_language() == "en" else "%d.%m.%Y"
+    return day.strftime(pattern)
 
 
 def day_title(value, today):
@@ -172,17 +182,32 @@ class HomeTaskTiles:
             ui.goal(tile)
         if content.next_task is not None:
             ui.label(tile, glide_i18n.t("mod.home_task_tiles.render_today.next", 'Als Nächstes'), 10, True, 'muted', pady=(self.spacing[0], self.spacing[3]))
-            self.open_link(tile, content.next_task)
+            if content.compact_preview:
+                task = content.next_task
+                open_task, complete = self.commands.open_task, self.commands.complete
+                ui.task_row(tile, task,
+                            lambda lid=task.list_id, iid=task.item_id: open_task(lid, iid),
+                            (lambda iid=task.item_id: complete(iid)) if content.writable else None)
+            else:
+                self.open_link(tile, content.next_task)
         ui.label(tile, glide_i18n.t("mod.home_task_tiles.render_today.planned", 'Eingeplant'), 10, True, 'muted',
                  pady=(self.spacing[10] if content.next_task else self.spacing[0], self.spacing[3]))
         self.render_planned(tile, content)
         ui.label(tile, glide_i18n.t("ui.refresh_task_overview.due_today", 'Heute fällig') if content.is_today else glide_i18n.t("ui.refresh_task_overview.due_on_this_day", 'An diesem Tag fällig'), 10, True, 'muted',
                  pady=(self.spacing[10], self.spacing[3]))
-        self.render_due(tile, content.due_lists, content.is_today)
-        ui.action(tile, f"{self.icons['today']}  " + (glide_i18n.t("ui.show_daily_hints.open_today", 'Heute öffnen') if content.is_today else glide_i18n.t("mod.home_task_tiles.render_today.open_day_plan", 'Tagesplan öffnen')),
+        if content.due_total and (content.compact_preview or len(content.due_lists) > 1):
+            ui.label(tile, glide_i18n.t("home.today.due_open", "{count} offen",
+                                       count=content.due_total), color="muted")
+        if content.due_lists or not content.due_total:
+            self.render_due(tile, content.due_lists, content.is_today)
+        if content.is_today and content.overdue_total and self.commands.overdue is not None:
+            ui.action(tile, glide_i18n.t("home.today.overdue", "Überfällig: {count}",
+                                         count=content.overdue_total), self.commands.overdue, "due_action")
+        controls = ui.flow(tile, pady=(self.spacing[4], self.spacing[0])) if content.compact_preview else tile
+        ui.action(controls, f"{self.icons['today']}  " + (glide_i18n.t("ui.show_daily_hints.open_today", 'Heute öffnen') if content.is_today else glide_i18n.t("mod.home_task_tiles.render_today.open_day_plan", 'Tagesplan öffnen')),
                   self.commands.day_open or self.commands.today, 'accent')
         if content.is_today and content.writable and self.commands.proposal is not None:
-            ui.action(tile, glide_i18n.t("ui.render_day_proposal.what_fits_today", 'Was passt heute?'), self.commands.proposal, 'muted')
+            ui.action(controls, glide_i18n.t("ui.render_day_proposal.what_fits_today", 'Was passt heute?'), self.commands.proposal, 'muted')
         return tile
 
     def render_planned(self, tile, content):
@@ -216,7 +241,7 @@ class HomeTaskTiles:
                 for title, step in ((glide_i18n.t("mod.home_task_tiles.render_planned.previous_page", 'Vorige Seite'), -1), (glide_i18n.t("mod.home_task_tiles.render_planned.next_page", 'Weitere Seite'), 1)):
                     if turn is not None:
                         ui.action(controls, title, lambda value=step: turn(value), 'muted', side='left')
-            if content.writable and content.tasks and not content.selecting and self.commands.selection_start:
+            if content.writable and content.open_total and not content.selecting and self.commands.selection_start:
                 ui.action(tile, glide_i18n.t("mod.home_task_tiles.render_planned.select_several", 'Mehrere auswählen …'), self.commands.selection_start, 'muted')
         else:
             ui.label(tile, glide_i18n.t("mod.home_task_tiles.render_planned.nothing_is_planned_for", 'Für heute ist noch nichts eingeplant.') if content.is_today else

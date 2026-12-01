@@ -192,6 +192,7 @@ def fall_b03(lauf):
     app = lauf.app
     assert "mascot_name" not in app.settings and "mascot_playful" not in app.settings, "Altwerte bleiben"
     assert app.mascot_name() == "Gismo"
+    app.set_home_tile_hidden("mascot", False)
     app.set_home_view()
     lauf.idle(8)
     texte = [k.text for k in knoepfe(app.home_content, mod.RoundedButton)]
@@ -227,9 +228,8 @@ def fall_b04(lauf):
     """Galeriebilder als eigene Kachel; öffnet den Bildkontext."""
     app, mod = lauf.app, lauf.mod
     lauf.showcase()
-    assert "gallery" in mod.glide_home.STANDARD, "keine Kachel Galeriebilder im Standard"
-    app.settings["home_tile_order"] = []
-    app.settings["home_tiles_hidden"] = [k for k in mod.glide_home.KEYS if k not in mod.glide_home.STANDARD]
+    assert "gallery" in mod.glide_home.KEYS, "keine Kachel Galeriebilder im Angebot"
+    app.set_home_tile_hidden("gallery", False)
     app.set_home_view()
     lauf.idle(10)
     titel = [w.cget("text") for w in knoepfe(app.home_content, mod.tk.Label)]

@@ -1,3 +1,54 @@
+## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
+
+- **Release-Stand `v1.2.1` (A01):** `Glide-Prüfung` (`46435329761` auf `514e67d6`) und `Glide-Paket macOS arm64` (`46432879173` auf `1cfbaf26`) grün. Im Tag-Lauf `Glide-Release-Entwurf` (`46460481648` auf `v1.2.1`) waren `Tag, Version und Prüfstand` und `Windows-Paket` grün; `Mac-Paket` wurde von GitHub wegen `macos-15`-Runner-Kapazitätsengpass in der Warteschlange abgebrochen (*„The job was not acquired by Runner of type hosted even after multiple attempts“* → 1-Klick *Re-run failed jobs* durch Inhaber erforderlich).
+- **E07-Checkpoint (B01):** `framework_checkpoint.py --pruefen %USERPROFILE%\dev\e07-final-checkpoint` bestätigt `Checkpoint 75ec9e4f27811ea0 · Shell 0.12.0 · Bento 0.5.0 · unverändert`.
+- **Umgesetzte Verbesserungen (`feat/glide-next-product-development`):**
+  - **WP1 (`94f2baa2`):** Rekursiver `host-api`-Scan und atomarer Shell+Bento-Rollback in `shell_uebernehmen.py` (`test_framework_aktualisierung.py` 3/3 OK, `test_shell_uebernahme.py` 37/37 OK / 1 skipped).
+  - **WP2 (`ba629675`):** Windows-Pin- und Cross-Platform-Paritätstests in `test_paket_macos_licenses.py` (6/6 OK) sowie Bereinigung des `SyntaxWarning` in `test_shell_spellcheck.py` (7/7 OK). `test_paket_macos_build_run.py` (11/11 OK), `test_release_workflow.py` (7/7 OK).
+  - **WP3 (`86d9eff4`):** `project_dashboard.py` um Wissensdokument-Zählung (`pages`, `notes`, `drawings`, `galleries`, `knowledge_count`, `knowledge_totals`) und `completion_rate` erweitert (`test_project_dashboard.py` 6/6 OK).
+  - **WP4 (`d59df406`):** `content_search.py` (`content_excerpt`) um Mehrwort-Fallback erweitert (`test_content_search.py` 19/19 OK).
+
+## Phase III: Arbeitsüberblick auf der Startseite
+
+**Prüfstand 01.12.2026.** Lokaler Produktbranch `feat/glide-next-product-development`, Ausgang `e8177ab30f268c05ad884feccd01b825a169b67c`. Produktiver Zielcommit `89305cd524f18267d091105d4b97159557609d9c`. GitHub-`main` `9ec8f323`. Windows 11, CPython 3.14.7, Tk 9.0.4. Isolierte künstliche Profile, Originalfassung für den Vergleich aus dem Ausgangscommit per Git-Archiv. Das [Phase-III-Register](../../../00_Arbeitsvorbereitung/Glide_Phase3_Register.md#startseitenauftrag-phase-iii) führt das vollständige Karteninventar, die fachlichen Grenzen und die Integrationsstände.
+
+| Nachweis | Lokales Ergebnis |
+|---|---|
+| Gezielte Unit-/Werkzeug-Suite | 148 Tests, darunter Standard und eigene Auswahl, Marker, Planungsprojektionen, Projektvorschau, verwaiste Projektordner, Bento, Oberfläche DE/EN, Seitenleisten-Policy, Tageseinordnung, System- und Designspezifikation. |
+| Produktive Startseite | `test_startseite3332.py`: Standard und gespeichertes Layout, doppelter Aufruf der Schnellerfassung, echter Projekt- und Kalenderzugang, Auswertung von Gruppen/Kindaufgaben und Archivzweigen, Projektsichtbarkeit nach Erledigen/Undo/Redo, Wechsel von Theme und Spaltenzahl, Rückruf- und Retentionsprüfungen. |
+| Ergänzende Produktpfade | `test_glide_110.py`: 67 Prüfungen. `test_eingabe3333.py`: Erfassungsdialog, Return, Escape und bestehende Feldregeln. Zusätzliche Fehlerinjektion am Startseitenzugang: Ein Schreibfehler hält den Entwurf, der Wiederholungsversuch erzeugt genau eine Aufgabe und öffnet den Eingang. `test_ecosystem_glide.py`: Projektübersicht, Katalog, Symbolbibliothek, Aktualisierung und Designwechsel. |
+| Framework | `test_bento_referenzhost` und `test_bento_integration`: 5 Tests, darunter die drei künstlichen Startseitenkompositionen. Bento-Selbsttest 16/16. Shell-Konformität: `conform`. E07-Checkpoint `75ec9e4f27811ea0` aus gespeicherter Quelle byteweise geprüft. |
+| Geometrie und Defektgegenproben | Produktive `BentoCardSpec` bei 615/616/617 und 931/932/933 px verteilt, eine/zweifache Spanne verglichen und doppelte Schlüssel injiziert. Fehlender Elternordner führt zum bestehenden Sammelprojekt, archivierte Zweige und Gruppenüberschriften zählen im Produktivtest nicht. `test_arbeitsmodi`: 239 Suchbreiten-, 136 Unterzeilen- und 16 Seitenleisten-Geometrieprüfungen. B02/B03/B04 grün. B15: 1.532 Knopfprüfungen in sieben Ansichten und fünf Dialogen ohne Befund. |
+| Sichtnachweise | Je 17 tatsächliche PNGs mit `PrintWindow` aus dem eigenen Tk-Fenster, samt Rechtecken in `geometrie.json`. Alle 34 Dateien dekodiert und sämtliche Kartenrechtecke paarweise ohne Überlappung geprüft. DE/EN × hell/dunkel × schmal/mittel/breit, vergrößerte Schrift, Standardprofil (oben/Projektbereich), eigene Auswahl und leeres Profil. In der breiten Messansicht sind Heute und Projekte ungefähr doppelt so breit wie die jeweiligen Nebenkarten. Die Projektliste liegt beim großen Profil teilweise unter der ersten Fensterhöhe. |
+| Menschliche Abnahme | Tastaturdurchgang mit echtem Fokus, Screenreader, native macOS-/Linux-Matrix und DPI-Sichtprüfung offen. Die drei Referenzkompositionen belegen die übertragbare Anordnung im Testhost. Die produktive Übernahme liegt bei den Folgeprojekten. |
+
+### Leistung und Ressourcen
+
+Mit `scripts/pflege/messung_startseite.py --kacheln standard --items 1000 --rounds 12`. Vier künstliche Projektordner, zwölf Listen, 1.000 Aufgaben, 1.400 × 950 px, gleiche Python-/Tk-Laufzeit. Der Kaltlauf erfasst den ersten Tk-Leerlauf nach Öffnen der Startseite im neuen Profil. Jede Fassung verwendet ihren eigenen Standard.
+
+| Metrik | Ausgang | Ziel |
+|---|---:|---:|
+| Ansichtswechsel, Median / P95 (ms) | 301,341 / 435,936 | 177,352 / 195,316 |
+| Erzwungener Renderabgleich, Median / P95 (ms) | 41,792 / 53,659 | 24,001 / 25,132 |
+| Unveränderte Aktualisierung, Median (ms) | 0,178 | 0,132 |
+| Widgets im Startseiteninhalt | 137 | 111 |
+| Erste bedienbare Startseite im kalten Lauf (ms) | 1866,799 | 1590,441 |
+
+Beide Vergleichsdateien melden null Tk-Rückruffehler. Die Ziel-App hat SHA-256 `88d84225a53f2cdb4628a918d6bdcd68c678ae4122efbd4e7779c712eb3b57ba`. Die Zeitwerte schwankten unter paralleler Last. Ein früher Sichtlauf derselben Entwicklungsrunde lag beim Ansichtswechsel bei 167/298 ms (Ausgang/Ziel), ein ruhigerer Zwischenvergleich bei 166/146 ms. Daraus folgt kein plattformübergreifendes Latenzversprechen oder stabiler Kaltstartgewinn. Die Widgetzahl sank im finalen Vergleich von 137 auf 111.
+
+Die getrennte Lebensdauerprobe `messung_fundament3360.py --lebensdauer` hält über fünf Serien mit je 20 Aktualisierungen pro Bereich die Anzahl von Widgets, Tcl-Rückrufen und Tk-Aufträgen stabil. Für den Startseitenbereich misst sie 132 Widgets, 1.491 Tcl-Rückrufe und 6 offene Aufträge beim Ausgang sowie 102 / 971 / 5 beim Ziel. Python-Bytes stiegen nach Warm-up in beiden Ständen (69.869 → 98.146 bzw. 64.310 → 84.695). Diese Stichprobe belegt konstante Tk-Bestände, die Python-Speicherentwicklung bleibt beobachtungsbedürftig.
+
+Projektionen laufen im synchronen Aufbau. Die vorhandene Signatur überspringt unveränderte Aktualisierungen. `RetainedWidgets` erhält passende Widgets, die Projektionen halten keine dauerhaften Referenzen. Alte Vorschauwege und ihre begrenzten Caches bleiben für die optionalen Medienkarten in Gebrauch. Bei einem Spaltenwechsel kann der Host die Geometrie neu aufbauen. Geräte-RSS, Bild-Cache-Trefferraten und vollständige Tastaturabnahme sind separate Prüflücken.
+
+### Abschlussprüfung nach D51 und den 22 Punkten
+
+1. Anforderungen, Implementierung, Architektur und Design (1–4): Produktiver Einstieg, 24 stabile Karten und bestehende Hostwege umgesetzt. Vertrag, Designregister und dokumentierte Restabnahmen aktualisiert.
+2. Tests, Regressionen und Datenintegrität (5–7): Gezielte lokale Ergebnisse stehen oben. Aufgabenformat 27 und Einstellungen 2 bleiben maßgeblich. Alle Prüfmutationen liefen in isolierten Profilen.
+3. Versionen, Register, Doku, Handbücher und Skills (8–12): Systemregister V1.104 und Integrationsvertrag V1. App-Entwicklungsbasis 1.2.1, Ziel 1.3.0 zum Phasenschnitt. Shell 0.12.0, Bento 0.5.0 und Katalog 2026.11.29 als Runtime unverändert. Technische Vertragsdoku in Bento und Entwicklerskills im Gleichlauf. Der Produkt-Skill ist hier ohne Änderungsbedarf, weil Importformate und fachliche Feldzuordnung gleich bleiben.
+4. Manifeste, Ressourcen und Ablage (13–15): Gemeinsames Integrationsmanifest mit Verweisen, Herkunft und Startseitenprüfungen. Generierte Binär-, Paket- und Lizenzmanifeste gehören zum späteren Lieferschnitt, da Abhängigkeiten und Nutzdateiformate gleich bleiben. Neue DE/EN-Oberflächentexte stehen in den Lokalisierungen. Sicht- und Messbelege liegen lokal außerhalb OneDrive.
+5. Planung, Entscheidung, Änderungsverlauf, QA und Übergabe (16–20): Aktualisiert in Phase-III-Register, Entwicklungsplan, Arbeitsrichtung, CHANGELOG, diesem Bericht und Übergabe. Die kompakte Tagesvorschau und die vorrangige Projektkomposition sind im Standard verankert. Freie Kartengrößen und ein gespeichertes zweites Preset sind mögliche getrennte Entscheidungen.
+6. Sicherung und Lieferstatus (21–22): Ausgang im Git-Archiv gesichert, Ziel über lokalen Commit nachvollziehbar. Native Paketprüfung, Freigabe und Lieferabgleich mit `07_Python-Versionen` bleiben der eingefrorenen D51-Abnahme zugeordnet. Der aktuelle veröffentlichte Prerelease ist v1.2.1. Die Startseitenänderung liegt auf dem lokalen Phase-III-Branch.
+
 ## Release-Vorbereitung Glide 1.2.1 (30.11.2026)
 
 - **macOS-Paketbau (`Glide-Paket macOS arm64`):** Auf `d6504715` (nach Dependabot-PR #205) schlug Schritt 10 wegen `packaging==26.3` in `packaging/paket/lizenzen/macos/manifest.json` gegenüber `packaging==26.4` in `requirements/build-macos.txt` fehl. `manifest.json` wurde nach Prüfung der unveränderten PyPI-Lizenzhashes auf `26.4` aktualisiert und durch `test_repository_basis_matches_build_macos_requirements` in `tests/tools/test_paket_macos_licenses.py` (5/5 OK) abgesichert.

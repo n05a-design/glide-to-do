@@ -12,7 +12,7 @@ WOERTER = {"de": ["Das", "Haus", "ist", "schön", "und", "Garten", "siehe"], "en
 
 class Woerter(unittest.TestCase):
     def test_ausgeschlossene_bereiche(self):
-        text = "Haus https://x.example/Hauss www.hauss.de a@b.de C:\Pfad\Hauss /usr/hauss foo_bar API camelCase `Hauss` v2 Garten"
+        text = r"Haus https://x.example/Hauss www.hauss.de a@b.de C:\Pfad\Hauss /usr/hauss foo_bar API camelCase `Hauss` v2 Garten"
         gefunden = [w for _, _, w in sp.words(text)]
         self.assertEqual(gefunden, ["Haus", "Garten"])
 

@@ -1,6 +1,8 @@
-# Glide – Übergabe an eine neue Sitzung
+﻿# Glide – Übergabe an eine neue Sitzung
 
-Stand 30.11.2026 · Glide 1.2.1 (Entwicklungs- und Abnahmestand · kein öffentlicher Release) · Aufgabenformat 27 · Glide-System V1.103 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · Veröffentlichter Prerelease v1.0.2 (mit Paketen, 23.11.2026) / v1.0.3 (ohne Pakete, 25.11.2026) · Quellstand `main` ab `1cfbaf26`
+> **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
+
+Stand 30.11.2026 · Glide 1.2.1 (Phase-III-Entwicklungsbranch `feat/glide-next-product-development` ab `514e67d6`) · Aufgabenformat 27 · Glide-System V1.104 · Glide Bento 0.5.0 · Glide Shell 0.12.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -14,21 +16,21 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 | Achse | Aktueller Stand (30.11.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | `main` (nach PR #202–#205, Versionswechsel **1.2.0 → 1.2.1**) | Enthält macOS-Lizenzbasis-Fix (`packaging==26.4`), Doku-Abgleich und Release-Vorbereitung `1.2.1`. |
+| **1. Entwicklungsstand** | Phase-III-Branch `feat/glide-next-product-development`, Startseiten-Schnitt ab `e8177ab3` | Versionsbasis 1.2.1, Arbeitsüberblick und Integrationsvertrag V1. GitHub-`main` beim Abgleich `9ec8f323`. |
 | **2. Geprüfter Quellstand (GitHub CI)** | Der [macOS-Lauf zu `d6504715`](https://github.com/n05a-design/glide-to-do/actions/runs/46371234509) scheiterte an der Lizenzbasis. `1cfbaf26` enthält die Korrektur. | Laufstatus und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). |
 | **3. Framework-Integrationsstand** | Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.0** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Einheitlich im Quellstand; E07-Checkpoint `75ec9e4f27811ea0` in PR #203 verankert. |
 | **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Mit `abgleich_07.py` bytegleich (SHA-256) auf den `1.2.1`-Quellstand abgeglichen. |
 | **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
-| **6. Letzter GitHub-Prerelease** | `v1.0.3` (25.11.2026) | Ohne angehängte Downloaddateien. |
-| **7. Letzter GitHub-Prerelease mit Paketen** | `v1.0.2` (23.11.2026, Commit `7dcd8dc0`) | 5 geprüfte Hauptartefakte + SHA-256-Prüfsummen (Windows Setup/ZIP, macOS DMG/TAR.GZ, Agent-Skill ZIP). |
-| **8. Aktueller Release-Kandidat** | **Glide 1.2.1** auf `main`. Am 30.11.2026 ohne GitHub-Tag und Release-Eintrag für diese Version verifiziert. | Tag, Entwurf und Veröffentlichung folgen der [Freigabeprozedur](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md). |
+| **6. Letzter GitHub-Prerelease** | `v1.2.1` (30.11.2026) | Per GitHub-Release-API als veröffentlicht und als Prerelease bestätigt. |
+| **7. Letzter GitHub-Prerelease mit Paketen** | `v1.2.1` (30.11.2026, Commit `514e67d6`) | Fünf Paket-/Skill-Dateien und fünf SHA-256-Beilagen laut Release-API. |
+| **8. Phase-III-Kandidatenziel** | **Glide 1.3.0** als Entwicklungsziel, Versionsbasis 1.2.1. | Versionswechsel, D51-Phasenprüfung und [Freigabe](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md) stehen aus. |
 
 ### 1.2 Vollständige Versionsmatrix
 
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
 | **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.1` | Produktionswechsel `1.2.0 → 1.2.1` mit `versionswechsel.py` durchgeführt |
-| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.103` | Konsolidierter Registerstand (E06-M + E06-V) |
+| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.104` | Startseitenauftrag Phase III, Integrationsvertrag V1 |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.0` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
 | **Glide Bento System (`BENTO_VERSION`)** | `0.5.0` (`SHELL_MIN_VERSION = "0.12.0"`) | Inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
 | **Softwarekatalog (`ECOSYSTEM_CATALOG.json`)** | `2026.11.29` (Schema-`VERSION = 1`) | Alle 3 Produkte (Glide, STEPS, Chess & Chains) in fester Reihenfolge, DE/EN-Vollbeschreibungen, 6 Logos |
@@ -39,24 +41,23 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 ### 1.3 Fertiggestellte & geprüfte Arbeiten, offene Abnahmen, Fehler & Zurückgestelltes
 
-- **Fertiggestellt & lokal geprüft (E06-M & E06-V, 29.11.2026):**
-  - E06-Abschlusskorrektur (`11188a48`): Windows Python 3.14 `-I`/`cp1252`-Fix in `glide_bento/selftest.py`, GitHub CI vollständig grün.
-  - E06-M: Alle 3 Original-SVGs (`Logo_Glide-03.svg`, `Logo_Steps-03.svg`, `Logo_Chess-&-Chains-03.svg`) per SHA-256 verifiziert und als `glide_shell/brand_assets/*.{svg,png}` eingebunden; `CatalogLogoProvider` (`BoundedCache`, DPI-Skalierung, PNG-Fallback, strenge SVG-/PNG-Prüfung), `ProductCard` (80-px-Logo, Vollbeschreibung DE/EN vom 29.11.2026, eigene Zeile für „Diese Anwendung“/„This app“), `PortfolioView` (`include_current=True`), produktiv in Glide („Hilfe › Weitere Programme …“, „Über Glide“, Komponenten-Galerie); 9 Sichtnachweise visuell geprüft.
-  - E06-V: Versionsmatrix & 8-Achsen-Trennung konsolidiert, GitHub-READMEs (`README.md`/`README.de.md`) abgeglichen, Übergabe erneuert, dauerhafte **22-Punkte-Abschlussregel** in `AGENTS.md`, `CLAUDE.md`, `01_Repository/Glide/AGENTS.md`, `DOKUMENTENPFLEGE.md` und portabel in `glide_shell` verankert, Konsistenzprüfungen & Defektgegenproben in `test_glide_system.py` erweitert.
-- **Offene Abnahmen:**
-  - Push von E06-M + E06-V auf `claude/glide-sync-master-auftrag-ef27c1` (PR #201) nach Inhaberfreigabe; anschließende grüne GitHub-CI-Matrix (Linux/Windows Tk 9.1, PyInstaller) auf dem finalen Commit.
-  - Erstellung des **finalen `git-blobs`-Checkpoints** aus dem grün geprüften Commit und Eintrag der finalen Checkpoint-ID in `E07A_STEPS_Integration.md` und `E07B_Chess_and_Chains_Integration.md`.
-  - Inhaberentscheidung zur Produktionsrunde **`1.0.3 -> 1.2.0`** (`versionswechsel.py`, `abgleich_07.py`, Paketbau).
-  - Menschliche Sicht- und Bedienabnahme (u. a. native Plattformen, Barrierefreiheit/Screenreader nach Bedarf).
-- **Bekannte Grenzen / zurückgestellte Anforderungen:**
-  - `07_Python-Versionen` steht noch auf `1.0.3` / Format 26 / `V1.87` / Shell `0.6.2` / Bento `0.1.0` bis zur Produktionsrunde.
-  - Historische Vorgängerbefunde aus Teil 03/04 (`test_mindestgroesse330`, `test_kompression330`, `test_aufgaben3380`, Vertragskonflikt `test_mutationsreste` – Status siehe `07_QA_BERICHT.md`) sowie zurückgestellte Features (Kanban, erweiterte Pinnwand, Mindmap-Editor, PDF-Volltext, Signierung/Notarisierung, Paketmanager-Einreichung nach I3/D43).
-- **Aktueller Checkpoint-Stand:**
-  - Historische Nachweise: `a75783840fa855fe` (aus `a5662506`), `4e8758439cf3ffe7` (vor E06-Commit), `11188a482886d777cf70ce597a79d6ebb854cb53` (grün auf GitHub für E06-Stand `Shell 0.11.0 / Bento 0.4.1`).
-  - Finaler E07-Checkpoint: wird nach Push-Freigabe und grüner GitHub-CI aus dem finalen E06-M/E06-V-Commit über `scripts/pflege/framework_checkpoint.py` erzeugt (`source_byte_contract: git-blobs`, `source_has_local_changes: false`).
+- **Abgeschlossen auf `origin/main` (`514e67d6`, 30.11.2026):**
+  - `1cfbaf26` + PR #206 (`514e67d6`): `packaging==26.4` in `lizenzen/macos/manifest.json` + Regressionstest, aktive Doku-Korrekturen, Produktionsrunde `1.2.0 → 1.2.1`, `abgleich_07.py` auf `07_Python-Versionen` (`Glide-Aufgaben-und-Listen_v1.2.1.pyw`).
+  - Vollständige GitHub-CI-Matrix grün: `Glide-Paket macOS arm64` (`46432879173` auf `1cfbaf26`), `Glide-Prüfung` (`46435329761` auf `514e67d6`, inkl. Linux Tk 9.1, Windows Tk 9.1, Windows PyInstaller), `Glide-Dokumentation` (`46435329591`) und `Push on main` (`46435328622`).
+  - Tag `v1.2.1` auf `514e67d6` gepusht; Release-Lauf [`46460481648`](https://github.com/n05a-design/glide-to-do/actions/runs/46460481648) hat `Tag, Version und Prüfstand` sowie `Windows-Paket` grün abgeschlossen, `Mac-Paket` wurde wegen `macos-15`-Runner-Kapazität in der Warteschlange abgebrochen (1-Klick *Re-run failed jobs* durch Inhaber offen).
+  - Finaler E07-Checkpoint `75ec9e4f27811ea0` (`93bd1124`) unter `%USERPROFILE%\dev\e07-final-checkpoint` lokal verifiziert (`Shell 0.12.0 · Bento 0.5.0 · unverändert`) und in PR #203 (`E07A_STEPS_Integration.md`, `E07B_Chess_and_Chains_Integration.md`) verankert.
+- **Fertiggestellt & lokal geprüft auf Branch `feat/glide-next-product-development` (Phase III, 30.11.2026):**
+  - **WP1 (B02):** Rekursiver `host-api`-Scan in `shell_uebernehmen.py` (`host_vertrag`) sowie atomarer Shell+Bento-Rollback bei Bento-Fehlern (mit und ohne `--sicherung`), dokumentiert in `AKTUALISIERUNG.md`/`UPDATING.md`, geprüft in `test_framework_aktualisierung.py` & `test_shell_uebernahme.py`.
+  - **WP2 (A03/K):** Windows-Bauabhängigkeits- und plattformübergreifende Paritätsprüfungen (`build-macos.txt` ↔ `build-windows.txt` ↔ `PIN`) in `test_paket_macos_licenses.py`; `SyntaxWarning` in `test_shell_spellcheck.py` behoben.
+  - **WP3 (C03/D03):** `project_dashboard.py` um echte Wissensdokument-Zählung je Projekt (`pages`, `notes`, `drawings`, `galleries`, `knowledge_count`, `knowledge_totals`) und `completion_rate` erweitert (`test_project_dashboard.py` 6/6 OK).
+  - **WP4 (C06):** `content_search.py` (`content_excerpt`) um Mehrwort-Fallback bei nicht benachbarten Treffern erweitert (`test_content_search.py` 19/19 OK).
+- **Offene Abnahmen & bekannte Grenzen:**
+  - `Glide-Release-Entwurf` (`46460481648`): *Re-run failed jobs* auf GitHub für `Mac-Paket` und anschließende Veröffentlichung des `v1.2.1`-Entwurfs durch den Inhaber.
+  - Native macOS-Vollprüfung & menschliche Sicht-/Bedienabnahme für `1.2.1` sowie Integration E07A/E07B in den getrennten Repositories (`steps`, `chess-and-chains`).
+  - Zurückgestellte Features (Kanban, erweiterte Pinnwand, Mindmap-Editor, PDF-Volltext, Code-Signierung/Notarisierung, Paketmanager-Einreichung nach I3/D43).
 - **Sicherungsstand & Ablage:**
-  - Sauberer dedizierter Arbeitsbaum `%USERPROFILE%\dev\glide-e06m`; `main` (`6c3a64eb`), `.claude/worktrees/*` und Codex-Worktrees bleiben unberührt.
-  - **Ablage-Schutz:** Unberührt und NICHT in Git: `20_Grafik_Master/09_Inspiration/`, `GLIDE_STEPS_GESAMTAUDIT_V2_2026-11-10/`, `glide_master_audit_bericht.md` und `SQLite-Copyright.md`.
+  - Isolierter Entwicklungsworktree: `%USERPROFILE%\dev\glide-next` (`feat/glide-next-product-development`). `OneDrive\Github\glide-to-do` (`main` @ `514e67d6`), `%USERPROFILE%\dev\e07-final-checkpoint`, `.claude/worktrees/*` und `.codex/worktrees/*` bleiben unberührt.
+  - **Ablage-Schutz:** Unberührt und NICHT in Git: `20_Grafik_Master/09_Inspiration/`, `GLIDE_STEPS_GESAMTAUDIT_V2_2026-11-10/`, `glide_master_audit_bericht.md`, `SQLite-Copyright.md` sowie `2026-11-27-GLIDE_Claude_Master_Prompt_Paket/`.
 
 ---
 
@@ -69,7 +70,7 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 | [`01_Repository/Glide/AGENTS.md`](../01_Repository/Glide/AGENTS.md) | Verbindliche Arbeitsregeln, Versionierung je Komponente (D104), 10-Punkte-Vorabprüfung, **22-Punkte-Abschlussregel**, Abschlusskriterium |
 | [`01_Repository/Glide/docs/ARBEITSRICHTUNG.md`](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Verbindliche Architektur- und Prozessentscheidungen (`D01–D110`) |
 | [`00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md`](Glide_Entwicklungsplan.md) | Einziges Planungsdokument (Arbeitsvorrat, Umsetzungsnachweise, E01–E08) |
-| [`01_Repository/Glide/src/glide/README.md`](../01_Repository/Glide/src/glide/README.md) | Einziges vollständiges System-, Modul-, Feature-, Test- und Kompatibilitätsregister (`V1.103`) |
+| [`01_Repository/Glide/src/glide/README.md`](../01_Repository/Glide/src/glide/README.md) | Einziges vollständiges System-, Modul-, Feature-, Test- und Kompatibilitätsregister (`V1.104`) |
 | [`01_Repository/Glide/docs/07_QA_BERICHT.md`](../01_Repository/Glide/docs/07_QA_BERICHT.md) | Datierte Prüfergebnisse, GitHub-CI-Status, Plattformnachweise und bekannte Grenzen |
 | [`01_Repository/Glide/docs/DOKUMENTENPFLEGE.md`](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix und Konsistenzregeln |
 | [`01_Repository/Glide/docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) & [`user-guide/README.md`](../01_Repository/Glide/docs/user-guide/README.md) | Führende Funktionsreferenz (DE) und kontrollierte englische Übersetzung (EN) |

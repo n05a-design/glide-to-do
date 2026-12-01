@@ -1137,12 +1137,33 @@ def _conformance_modul():
     return modul
 
 
+_HOST_SKIP_DIRS = frozenset({
+    "glide_shell", "glide_bento", "__pycache__", ".git",
+    ".venv", "venv", "build", "dist", "node_modules", ".tox", ".pytest_cache",
+})
+
+
 def host_vertrag(ordner, shell_dir=QUELLE):
-    """Befunde der Regel `host-api` für die Host-Module neben `ordner` gegen die Shell unter `shell_dir`."""
+    """Befunde der Regel `host-api` für alle Host-Module unter `ordner.parent` gegen `shell_dir`."""
     modul = _conformance_modul()
-    host = sorted(list(ordner.parent.glob("*.py")) + list(ordner.parent.glob("*.pyw")))
+    wurzel = ordner.parent.resolve()
+    kandidaten = []
+    for muster in ("*.py", "*.pyw"):
+        for pfad in wurzel.rglob(muster):
+            if pfad.is_symlink():
+                continue
+            rel = pfad.relative_to(wurzel)
+            if any(teil in _HOST_SKIP_DIRS for teil in rel.parts[:-1]):
+                continue
+            try:
+                aufgeloest = pfad.resolve(strict=True)
+            except OSError:
+                continue
+            if not aufgeloest.is_relative_to(wurzel):
+                continue
+            kandidaten.append(pfad)
     befunde = []
-    for datei in host:
+    for datei in sorted(set(kandidaten)):
         try:
             befunde.extend(modul.host_api_findings(shell_dir, datei))
         except SyntaxError as fehler:
@@ -1340,27 +1361,54 @@ def main(argv=None):
         for befund in befunde:
             print(f"  {befund.path}:{befund.line}: {befund.message}")
         return VERWEIGERT
-    if args.sicherung and (ordner.is_dir() or (ordner.parent / BENTO_PAKET).is_dir()):
-        try:
-            print(f"Sicherung angelegt: {sicherung_anlegen(ordner, args.sicherung)} (Rückkehr mit --zurueck)")
-        except (OSError, ValueError, RuntimeError) as fehler:
-            print(f"Sicherung fehlgeschlagen, nichts übernommen: {fehler}")
-            return ABWEICHUNG
-    code, meldungen = uebernehmen(ordner, ersetzen=args.ersetzen, quelle=quelle,
-                                  agenten_bootstrap=args.agenten_bootstrap,
-                                  projekt_root=projekt_root_dir)
-    for zeile in meldungen:
-        print(zeile)
-    if code == OK and args.mit_bento:
+    bento_quelle = None
+    if args.mit_bento:
         try:
             bento_quelle = bento_quelle_lesen(args.commit)
         except QuellFehler as fehler:
             print(f"Bento-Quelle unbrauchbar: {fehler}")
             return QUELLFEHLER
-        code, meldungen = bento_uebernehmen(ordner, bento_quelle, ersetzen=args.ersetzen)
+    hat_vorstand = ordner.is_dir() or (ordner.parent / BENTO_PAKET).is_dir()
+    sicherungs_ordner = None
+    auto_tempdir = None
+    if args.sicherung and hat_vorstand:
+        try:
+            sicherungs_ordner = sicherung_anlegen(ordner, args.sicherung)
+            print(f"Sicherung angelegt: {sicherungs_ordner} (Rückkehr mit --zurueck)")
+        except (OSError, ValueError, RuntimeError) as fehler:
+            print(f"Sicherung fehlgeschlagen, nichts übernommen: {fehler}")
+            return ABWEICHUNG
+    elif args.mit_bento and hat_vorstand:
+        auto_tempdir = tempfile.TemporaryDirectory(prefix="glide-framework-rollback-")
+        try:
+            sicherungs_ordner = sicherung_anlegen(ordner, auto_tempdir.name)
+        except (OSError, ValueError, RuntimeError) as fehler:
+            auto_tempdir.cleanup()
+            print(f"Interne Rückfall-Sicherung fehlgeschlagen, nichts übernommen: {fehler}")
+            return ABWEICHUNG
+    try:
+        code, meldungen = uebernehmen(ordner, ersetzen=args.ersetzen, quelle=quelle,
+                                      agenten_bootstrap=args.agenten_bootstrap,
+                                      projekt_root=projekt_root_dir)
         for zeile in meldungen:
             print(zeile)
-    return code
+        if code == OK and args.mit_bento:
+            code, meldungen = bento_uebernehmen(ordner, bento_quelle, ersetzen=args.ersetzen)
+            for zeile in meldungen:
+                print(zeile)
+            if code != OK:
+                if sicherungs_ordner is not None:
+                    for zeile in sicherung_zurueckspielen(sicherungs_ordner, ordner):
+                        print(f"Rollback: {zeile}")
+                else:
+                    for pfad in (ordner.parent / BENTO_PAKET, ordner):
+                        if pfad.is_dir() and not pfad.is_symlink():
+                            shutil.rmtree(pfad)
+                    print("Rollback: neu angelegte Shell-/Bento-Ordner nach Bento-Fehler entfernt")
+        return code
+    finally:
+        if auto_tempdir is not None:
+            auto_tempdir.cleanup()
 
 
 if __name__ == "__main__":

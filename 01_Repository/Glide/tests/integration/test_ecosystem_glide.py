@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MPL-2.0
+﻿# SPDX-License-Identifier: MPL-2.0
 """Ecosystem E03 in Glide: Über, Weitere Programme, Symbolbibliothek, Pixelsymbol, Sicherung (T379).
 
 Künstliche Daten in einem temporären GLIDE_DATA_DIR. Kein Dialog wartet auf
@@ -100,7 +100,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     schritte.append(f"Import: PNG{' und SVG' if svg_ok else ' (SVG von dieser Tk-Fassung nicht lesbar, gemeldet)'}, Skript-SVG abgewiesen, Duplikat erkannt")
 
     # Gemeinsame Symbolauswahl produktiv: Pixelsymbol einer Seite aus der Bibliothek setzen.
-    seite = app.new_list_object("Probe-Seite", [], list_kind="page", list_id="eco-seite")
+    seite = app.new_list_object("Probe-Seite", [], list_kind="page", list_id="eco-dash-seite")
     app.lists.append(seite)
     zeichnung = app.new_list_object("Probe-Zeichnung", [], list_kind=app.LIST_KIND_DRAWING, list_id="eco-zeichnung")
     zeichnung["drawing"] = mod.glide_drawing.DrawingModel.blank(32).to_document()
@@ -170,6 +170,23 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
                                 next(c for (r, c), pkt in w["activity"].cells.items() if pkt.id == f"day:{(heute - timedelta(days=1)).isoformat()}"))].number == 1
     assert [s.id for s in w["due"].spans] == ["due:o2"], [s.id for s in w["due"].spans]
     assert [r["id"] for r in w["table"].rows].count(projekt["id"]) == 1
+    assert daten["completion_rate"] == 25.0 and kunde["completion_rate"] == 25.0, daten["completion_rate"]
+    assert "rate" in w and "knowledge" in w 
+    seiten_vorher = daten["knowledge_totals"]["pages"]
+    # Änderung bei geöffneter Übersicht: neue Seite im Projekt erscheint nach der Aktualisierung.
+    seite = app.new_page_from_markdown("Inhalt", title="Projektseite", folder_id=projekt["id"])
+    assert seite is not None, "Seite im Projektordner angelegt"
+    app.refresh_project_dashboard()
+    pump()
+    assert app._project_dashboard_last["knowledge_totals"]["pages"] == seiten_vorher + 1
+    kunde = next(p for p in app._project_dashboard_last["projects"] if p["id"] == projekt["id"])
+    assert kunde["knowledge_count"] == 1 and (kunde["open"], kunde["done"]) == (3, 1), kunde
+    # Navigation: Tabellenzeile -> Projektordner; "Ohne Projekt" und unbekannte Ids führen nirgends hin.
+    assert app.open_project_from_dashboard(projekt["id"]) is True
+    assert (app.view_mode, app.active_folder_id) == ("folder", projekt["id"])
+    assert app.open_project_from_dashboard("__none__") is False and app.open_project_from_dashboard("gibt-es-nicht") is False
+    assert app.active_folder_id == projekt["id"]
+    assert dash.winfo_exists(), "Rückweg: die Übersicht bleibt geöffnet"
     assert app.show_project_dashboard() is dash
     app.toggle_theme()
     pump()

@@ -3,16 +3,8 @@
 
 # (Schlüssel, Titel, Gewicht im Raster, volle Breite, Teil des Standards)
 #
-# Der Standard „Ruhig“ (Entscheidung D12, 01.10.2026) zeigt sieben Kacheln:
-# Heute, Gismo, Woche, Zuletzt bearbeitet, Angeheftet, Zeichnungen und die
-# Pinnwand-Vorschau. Bis 3.33.1 waren es zwölf; „Heute“ erschien dabei
-# viermal (Begrüßung mit Tagesziel, Heute, Nächste Aufgabe, Uhr mit nächstem
-# Termin). Alle übrigen Kacheln bleiben wählbar.
-#
-# B04 (15.10.2026, D50): Galeriebilder bekommen eine eigene Kachel neben den
-# Zeichnungen. Sie gehört zum Standard, der damit acht Kacheln zeigt. Eine
-# eigene, gespeicherte Auswahl bleibt unverändert: Dort steht die neue Kachel
-# zunächst ausgeblendet und lässt sich über „Startseite anpassen“ einblenden.
+# D12 bleibt als historische Auswahl dokumentiert. Die Standardreihenfolge
+# steht explizit unten; die Reihenfolge der Kennungen bleibt für Altprofile stabil.
 DEFINITIONS = (
     ("clock", "Uhr, Datum und nächster Termin", 1, True, False),
     ("welcome", "Begrüßung, Tagesziel und Schnellzugriff", 3, True, False),
@@ -22,7 +14,7 @@ DEFINITIONS = (
     # sein –, aber zwei Kacheln beantworten sie schlechter als eine mit
     # zwei Abschnitten: Erst nebeneinander wird sichtbar, ob das eine zum
     # anderen passt. Seit D12 trägt sie auch Tagesziel und nächste Aufgabe.
-    ("mascot", "Gismo – Begleiter", 1, False, True),
+    ("mascot", "Gismo – Begleiter", 1, False, False),
     ("today", "Heute – Tagesziel, nächste Aufgabe, eingeplant und fällig", 2, False, True),
     ("focus", "Nächste Aufgabe – der konkrete nächste Schritt", 2, False, False),
     ("week", "Die nächsten sieben Tage", 2, False, True),
@@ -40,23 +32,31 @@ DEFINITIONS = (
     ("progress", "Fortschritt heute und diese Woche", 2, False, False),
     ("boards", "Pinnwände", 2, False, False),
     # Die Pinnwand als Bild statt als
-    # Zeile. Standardmäßig sichtbar, weil sie genau das leistet, was der
-    # Startseite fehlte: eine Fläche, die man ansieht statt liest.
-    ("boardpreview", "Pinnwand-Vorschau", 2, False, True),
+    # Zeile. Als optionale Karte bleibt die Bildvorschau verfügbar.
+    ("boardpreview", "Pinnwand-Vorschau", 2, False, False),
     # 3.30: Zeichnungen als Bilder, angeheftete Seiten und Filter.
-    ("drawings", "Zeichnungen", 2, False, True),
-    ("gallery", "Galeriebilder", 2, False, True),
+    ("drawings", "Zeichnungen", 2, False, False),
+    ("gallery", "Galeriebilder", 2, False, False),
     ("pinned", "Angeheftet", 2, False, True),
     ("filters", "Angeheftete Filter", 2, False, False),
     ("stats", "Dein aktueller Bestand", 6, False, False),
+    ("projects", "Aktive Projekte", 4, False, True),
+    ("capture", "Schnellerfassung", 2, False, True),
+    ("knowledge", "Wissensbereiche", 2, False, True),
+    ("ai", "KI-Arbeitsbereich", 2, False, False),
 )
 KEYS = tuple(key for key, _titel, _gewicht, _breit, _standard in DEFINITIONS)
-STANDARD = tuple(key for key, _titel, _gewicht, _breit, standard in DEFINITIONS if standard)
+STANDARD = ("today", "capture", "projects", "week", "recent", "pinned", "knowledge")
+DEFAULT_SPANS = {"today": "double", "projects": "double"}
+COMPACT = frozenset(("clock", "mascot", "capture", "impulse", "filters"))
 # Kacheln, die nach dem Entstehen eigener Auswahlen hinzukamen – mit einer
 # Marke je Generation wie `home_tiles_330` (3.30). Fehlt eine solche Kachel in
 # einer gespeicherten Reihenfolge, kannte die Auswahl sie noch nicht: Sie wird
 # dort genau einmal ausgeblendet, danach entscheidet die Person.
-NEW_TILE_MARKERS = (("home_tiles_gallery", ("gallery",)),)
+NEW_TILE_MARKERS = (
+    ("home_tiles_gallery", ("gallery",)),
+    ("home_tiles_work_dashboard", ("projects", "capture", "knowledge", "ai")),
+)
 
 # B03 (15.10.2026, D50): Der Begleiter heißt fest Gismo und behält seine
 # Spielereien. Wer ihn nicht möchte, blendet seine Kachel aus; damit steht er
@@ -94,7 +94,16 @@ def normalize(order, hidden, show_stats=True):
 def ordered(order):
     """Alle Kacheln in gespeicherter Reihenfolge; unbekannte Namen fallen still heraus."""
     result = _known(order)
+    if not result:
+        result = list(STANDARD)
     return result + [key for key in KEYS if key not in result]
+
+
+def effective_spans(order, spans):
+    """Ergänzt Standardbreiten nur für die unpersonalisierte Ansicht."""
+    effective = dict(DEFAULT_SPANS) if not _known(order) else {}
+    effective.update(spans or {})
+    return effective
 
 
 def own_selection(order, hidden, key=None, hide=None):
@@ -111,7 +120,7 @@ def own_selection(order, hidden, key=None, hide=None):
 
 
 def standard_selection():
-    """Die Startseite nach D12, wie nach einem Zurücksetzen: ``(order, hidden)``."""
+    """Die Standardauswahl nach einem Zurücksetzen: ``(order, hidden)``."""
     return [], [key for key in KEYS if key not in STANDARD]
 
 
