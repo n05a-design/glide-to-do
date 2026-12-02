@@ -22,6 +22,35 @@
 
 **Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, Prozessisolation, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, Dialoglebensdauer und Speicherentwicklung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Paket 09 ist nur als Prüfübersicht vorbereitet; kein GUI-Flächenumbau begonnen.
 
+**P08-Schließungsprüfung 02.12.2026:**
+
+| 22-Punkte-Kriterium | Ergebnis | Begründung |
+|---|---|---|
+| 1 Anforderungen | BESTANDEN | P08-A bis P08-K gegen den Auftrag abgeglichen; P09 nicht begonnen. |
+| 2 Implementierung | BESTANDEN | P08-Integritätscommit und isolierter PDF-Worker auf dem aktuellen Main integriert. |
+| 3 Architektur | BESTANDEN | Tk-freie Fachlogik bleibt in `ai_workspace.py`; die UI liefert nur Worker-Ergebnisse auf den Tk-Thread. |
+| 4 Designsystem | NICHT AUSGEFÜHRT | Keine großflächigen UI-Arbeiten; P09 bleibt vorbereitet. |
+| 5 Tests | NICHT BESTANDEN | Automatisierte Unit-, Integration- und i18n-Suiten bestehen; native PDF-/GUI-Nachweise fehlen. |
+| 6 Regressionen | BESTANDEN | 29 Workspace-Unit-Tests, KI-Integration, i18n und Systemregister bestehen auf macOS/Tk 9.0. |
+| 7 Datenintegrität | BESTANDEN | Künstliche Daten, Export-/Versions-/Pakettests und verwaltete Pfade bestehen. |
+| 8 Versionierung | BEGRÜNDET NICHT ANWENDBAR | Keine App-, Format-, Shell- oder Bento-Änderung; App bleibt 1.2.1. |
+| 9 Systemregister | BESTANDEN | V1.113 und `src/glide/README.md` beschreiben PDF-Worker und offenen Nachweisumfang. |
+| 10 Dokumentation | BESTANDEN | Übergabe, Register, QA, CHANGELOG und Systemregister aktualisiert. |
+| 11 Benutzerhandbücher | NICHT AUSGEFÜHRT | Keine Bedienänderung mit neuer freigegebener Nutzerfunktion; bestehender PDF-Fehlervertrag lokalisiert. |
+| 12 Agent-Skills | BEGRÜNDET NICHT ANWENDBAR | Keine Änderung des Datenformats oder des Skillvertrags. |
+| 13 Manifeste | NICHT BESTANDEN | Kein native PyInstaller-/PDF-Manifest-Nachweis auf Windows/macOS ausgeführt. |
+| 14 Ressourcen | NICHT AUSGEFÜHRT | Keine Grafik-, Schrift- oder neue Ressourcänderung. |
+| 15 Projektablage | BESTANDEN | Keine Dubletten oder privaten Nutzdaten in den Änderungen. |
+| 16 Entwicklungsplanung | BESTANDEN | P08-Rest und P09-Übergabe werden getrennt geführt. |
+| 17 Entscheidungsregister | BESTANDEN | Keine zurückgestellte Produktentscheidung eigenständig freigegeben. |
+| 18 CHANGELOG | BESTANDEN | PDF-Worker-Härtung ist dort eingetragen. |
+| 19 Qualitätssicherung | NICHT BESTANDEN | Native Plattform-/Speicher-/Lebensdauerabnahmen fehlen. |
+| 20 Übergabedokumentation | BESTANDEN | Aktueller Branch, Commits, CI und Blocker sind dokumentiert. |
+| 21 Sicherung | BESTANDEN | Änderungen sind in drei lokalen P08-Commits auf dem Integrationsbranch gesichert. |
+| 22 Git-/Lieferstatus | NICHT BESTANDEN | Kein Push/Release/Paket; native Lieferung und Inhaberfreigabe fehlen. |
+
+**P08-Abschlussklassifikation: BLOCKIERT.** Der PDF-Worker ist technisch implementiert und automatisiert geprüft, aber Produktionsfreigabe bleibt wegen fehlender Windows/macOS/PyInstaller-Ressourcen- und Lebensdauerabnahmen blockiert.
+
 ### Dokumentenbibliothek – Paket 07 (02.12.2026)
 
 Lokaler Entwicklungszweig `glide-phase-iii-document-workspace`, künstliche Daten.

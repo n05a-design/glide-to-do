@@ -51,6 +51,7 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Arbeitsbranch `ishayei-
 | P08-I/J Product Experience & Datenschutz | TEILWEISE UMGESETZT | Vollständiger JSON-Sicherungsumfang, fehlende Quellen und Grenzen heuristischer Inhaltswarnungen werden gekennzeichnet; manuelle Vorschauänderungen aktualisieren Warnung und Umfangskennzahlen. Keine umfassende UI-Neugestaltung. Originaldateien werden nicht als vollständig geprüft behauptet. |
 | P08-K Performance | TEILWEISE GEPRÜFT | Synthetische Render-/Auswahl-/Sensitivitätsscan-Probe mit 50 Quellen und 20 Auswahlwechseln liegt vor; Bibliotheksöffnung, PDF-Extraktion, große Pakete, Speicher und Dialoglebensdauer bleiben offen. |
 | P08-QA & Dokumentation | IN BEARBEITUNG | 29 Workspace-Unit-Tests, End-to-End-Arbeitsablauf, 24 i18n-Tests und 14 Systemregistertests grün. PDF-Worker-Gegenproben automatisiert; Native PyInstaller-/Windows-/macOS-Abnahmen und 22-Punkte-Abschluss noch offen. |
+| P08-Abschlussklassifikation | BLOCKIERT | PDF-Spawn-Worker und asynchrone Vorschau sind implementiert und synthetisch geprüft. Produktionsfreigabe bleibt wegen fehlender native Windows/macOS/PyInstaller-Ressourcen- und Lebensdauerabnahme blockiert; P09 nicht begonnen. |
 
 **Bestandsmatrix (Ist, nicht Soll):**
 
