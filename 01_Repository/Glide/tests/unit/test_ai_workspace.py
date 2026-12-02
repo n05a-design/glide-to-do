@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "glide"))
 
@@ -246,6 +247,13 @@ class Dokumente(unittest.TestCase):
         status = aw.extract_text_status(str(pdf))
         self.assertEqual(status.status, "encrypted")
 
+    def test_pdf_parser_remains_optional(self):
+        pdf = self.dir / "ohne_parser.pdf"
+        minimal_pdf(pdf)
+        with mock.patch.dict(sys.modules, {"pypdf": None}):
+            status = aw.extract_text_status(str(pdf))
+        self.assertEqual(status.status, "backend_missing")
+
     def test_textformate(self):
         docx = self.dir / "a.docx"
         with zipfile.ZipFile(docx, "w") as z:
@@ -261,7 +269,7 @@ class Dokumente(unittest.TestCase):
         pdf_datei = self.dir / "d.pdf"
         minimal_pdf(pdf_datei)
         status = aw.extract_text_status(str(pdf_datei))
-        self.assertIn(status.status, ("ok", "parse_error"))
+        self.assertIn(status.status, ("ok", "parse_error", "backend_missing"))
         if status.status == "ok":
             self.assertIn("Hallo PDF", status.text or "")
 
