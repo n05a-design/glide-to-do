@@ -28,7 +28,7 @@
 
 **P09-B Dashboard-Nachweis 02.12.2026:** Projektstatus und nächste Aktion werden ausschließlich aus kanonischen Aufgabenfeldern und dem Projektordner abgeleitet. Die Projektübersicht führt Status- und Aktionsspalten, die Startseite führt eine nächstsinnvolle Aktion je aktiver Projektkarte. Bestehend: `test_project_dashboard.py` 10/10, Projekt-/Bento-/Lokalisierungsunit-Suite 65/65, `test_startseite3332.py`, `test_ecosystem_glide.py` und `git diff --check`. Nicht ausgeführt: P09-Screenshot, native Desktop-Sichtprüfung, helldunkle Screenshots, echte Tastatur-/Screenreaderabnahme und DPI-Matrix.
 
-**P09-C – Designsystem-Tokenintegration (02.12.2026):** Im produktiven `ListApp.bento_host_providers()` liefen kompakte Karteninnenabstände und zwei Schriftrollen (`small`, `subtitle`) bislang nicht über `ui_design.bento_token_values()`. Bento nutzte dafür gleiche, aber eigenständig gepflegte Fallbackzahlen. Der Host übergibt diese bestehenden Skalen jetzt ausdrücklich; die numerischen Standardwerte und nutzergewählten Schriftstile bleiben unverändert. `test_ui_design.py` löst die Hostwerte mit `BentoTokens.from_host()` auf und prüft die vier zuvor fehlenden Rollen. Keine Shell-/Bento-API-, Datenformat- oder Laufzeitabhängigkeitsänderung.
+**P09-C – Designsystem-Tokenintegration (02.12.2026, Commit `02003a4e`):** Im produktiven `ListApp.bento_host_providers()` liefen kompakte Karteninnenabstände und zwei Schriftrollen (`small`, `subtitle`) bislang nicht über `ui_design.bento_token_values()`. Bento nutzte dafür gleiche, aber eigenständig gepflegte Fallbackzahlen. Der Host übergibt diese bestehenden Skalen jetzt ausdrücklich; die numerischen Standardwerte und nutzergewählten Schriftstile bleiben unverändert. `test_ui_design.py` löst die Hostwerte mit `BentoTokens.from_host()` auf und prüft die vier zuvor fehlenden Rollen. Keine Shell-/Bento-API-, Datenformat- oder Laufzeitabhängigkeitsänderung.
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -68,7 +68,7 @@ CI-Hinweise, keine Regression: 16 erwartete Unterschiede zwischen Entwicklungsqu
 | 18 CHANGELOG | BESTANDEN | P09-C-Änderung unter dem unveränderten App-Entwicklungsstand ergänzt. |
 | 19 Qualitätssicherung | TEILWEISE | Automatisierte Prüfrunde bestanden; native Sicht-/Bedienabnahme offen. |
 | 20 Übergabe | BESTANDEN | Aktueller Branch und verbleibende P09-C-Arbeit dokumentiert. |
-| 21 Sicherung | BESTANDEN | Bestehende P08/P09-Commits erhalten; Änderungen werden lokal versioniert. |
+| 21 Sicherung | BESTANDEN | Bestehende P08/P09-Commits erhalten; Umsetzung lokal in `02003a4e` gesichert. |
 | 22 Git-/Lieferstatus | BESTANDEN | Kein Push/Merge/Tag/Release; `07_Python-Versionen` unverändert. |
 
 **P08 noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Die P08-PDF-Produktionssperre bleibt bestehen.
