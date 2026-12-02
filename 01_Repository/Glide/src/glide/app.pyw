@@ -31441,7 +31441,8 @@ class ListApp:
 
         def kachel_projects(parent):
             tile = card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
-            total, projects = glide_project_dashboard.active_preview(self.project_dashboard_data()["projects"])
+            project_data = self.project_dashboard_data()
+            total, projects = glide_project_dashboard.active_preview(project_data["projects"])
             if not projects:
                 label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
                       color="muted")
@@ -31463,18 +31464,26 @@ class ListApp:
                 label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
                                         count=total - len(projects)), size=10, color="muted")
             action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
-                   self.show_project_dashboard, "muted")
+                   self.show_project_dashboard, "accent" if not projects else "muted")
 
         def kachel_capture(parent):
             tile = card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
             if getattr(self, "_data_read_only", False):
                 label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
                 return
-            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture)
+            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture, "accent")
             action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, "muted")
 
         def kachel_knowledge(parent):
             tile = card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
+            knowledge = self.project_dashboard_data()["knowledge_totals"]
+            label(tile, glide_i18n.t(
+                "home.knowledge.status",
+                "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
+                pages=knowledge["pages"],
+                notes=knowledge["notes"],
+                documents=knowledge["galleries"] + knowledge["drawings"],
+            ), size=10, color="muted")
             for caption, command in (
                 (glide_i18n.t("home.knowledge.pages", "Seiten"), self.set_pages_view),
                 (glide_i18n.t("home.knowledge.notes", "Notizen"), self.set_notes_view),

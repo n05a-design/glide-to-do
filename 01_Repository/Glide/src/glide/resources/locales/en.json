@@ -5972,6 +5972,7 @@
   "home.capture.read_only": "This profile is read-only.",
   "home.capture.task": "Capture task",
   "home.knowledge.title": "Knowledge",
+  "home.knowledge.status": "{pages} pages · {notes} notes · {documents} documents",
   "home.knowledge.pages": "Pages",
   "home.knowledge.notes": "Notes",
   "home.knowledge.documents": "Document library",

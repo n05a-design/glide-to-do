@@ -24,7 +24,9 @@
 
 **PDF-Sicherheitsmatrix:** Konfigurierte Grenzen: Datei 64 MB, Seiten 500, Ausgabe 200.000 Zeichen, 10 Sekunden, 512 MB. POSIX: CPU-Limit ist in Modell- und macOS-Mechanik verfügbar, `RLIMIT_AS` wird auf macOS bei Absenkung abgewiesen; bei Setupfehler erfolgt `limit_error` und keine unsichere Extraktion. Windows: Job Object ist implementiert, Zuordnung und Durchsetzung sind nicht auf Windows ausgeführt. Prozesskommunikation, Timeoutbeendigung und Workerfehlpfade sind unit-seitig geprüft, native Prozess-/Handle-/GUI-Nachweise fehlen.
 
-**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Paket 09 ist nur als Prüfübersicht vorbereitet; kein GUI-Flächenumbau begonnen.
+**P09-Startseitennachweis 02.12.2026:** Der erste produktive Schnitt verbessert Projektstatus, Wissensbestand und primäre Handlungsrollen auf der vorhandenen Bento-Startseite. `test_startseite3332.py` besteht, ebenso 64 gezielte Projekt-/Bento-/Lokalisierungs-Unittests und `test_glide_system.py` mit 14 Systemregisterprüfungen. Keine neue Abhängigkeit, kein Datenformat- oder Framework-Schnitt. Offener Desktop-Nachweis bleibt für Hell/Dunkel, Fenstergrößen, Schriftgrößen, Tastatur/Fokus und menschliche Sichtbedienung.
+
+**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme.
 
 **P08-Schließungsprüfung 02.12.2026:**
 

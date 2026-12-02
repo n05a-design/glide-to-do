@@ -43,6 +43,8 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 **Aktualisierung 02.12.2026 – P08:** Lokale `test_ai_workspace.py` (27 Tests), `test_ki_arbeitsablauf.py` (Darwin/Tk 9.0, künstliche Daten), `test_paket_license_contract.py` (13 Tests), `test_paket_macos_licenses.py` (6 Tests), `test_glide_system.py` (14 Tests) und `test_i18n` (24 Tests) bestanden. Der Registerlauf deckte zunächst veraltete aktive Versionszeilen in dieser Übergabe und `01_Repository/Glide/AGENTS.md` auf; beide wurden nachgeführt und der Wiederholungslauf ist grün. Keine Performance-, vollständige PDF-Ressourcen-, PyInstaller-, Screenreader- oder menschliche P08-Abnahme behauptet. P08-QA bleibt offen; P09 wird nur vorbereitet.
 
+**Aktualisierung 02.12.2026 – P09 erster Startseiten-Schnitt:** Die bestehende Startseite verwendet jetzt echte Wissensbestände in der Wissenskarte und klarere primäre Handlungsrollen für Schnellerfassung und Projektübersicht. `test_startseite3332.py`, 64 gezielte Unit-Tests und `test_glide_system.py` mit 14 Tests bestehen. Die automatische Prüfung ersetzt keine Desktop-Sicht-, Tastatur-, Kontrast-, Hell/Dunkel- oder native Plattformabnahme.
+
 - **Aktueller GitHub-Hinweis:** PR #209 ist auf GitHub gemergt; der aktuelle Hauptstand `b4db5349` ist ein Commit vor diesem lokalen Arbeitsbranch. Keine Integration wurde in diesem Worktree vorgenommen. Der fehlgeschlagene macOS-Paketlauf ist kein P08-Unit-Testfehler; Ursache und lokale Gegenprobe stehen im P08-Abschnitt des [Phase-III-Registers](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026).
 
 - **Abgeschlossen auf `origin/main` (`514e67d6`, 30.11.2026):**

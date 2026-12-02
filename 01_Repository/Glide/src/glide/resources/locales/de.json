@@ -5972,6 +5972,7 @@
   "home.capture.read_only": "Das Profil ist schreibgeschützt.",
   "home.capture.task": "Aufgabe erfassen",
   "home.knowledge.title": "Wissensbereiche",
+  "home.knowledge.status": "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
   "home.knowledge.pages": "Seiten",
   "home.knowledge.notes": "Notizen",
   "home.knowledge.documents": "Dokumentenbibliothek",
