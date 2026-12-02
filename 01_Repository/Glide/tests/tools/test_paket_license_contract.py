@@ -100,11 +100,12 @@ class LicenseContractTests(unittest.TestCase):
                       ['resources/../outside'],['resources/logo/icon.png','resources/logo/icon.png']):
             with self.subTest(names=names),self.assertRaises(ValueError):resource_components(names)
 
-    def test_cpython_queue_is_attributed_to_python_and_not_unknown_extensions(self):
-        name='Contents/Frameworks/python3__dot__14/lib-dynload/_queue.cpython-314-darwin.so'
-        self.assertEqual(macos_native_components([name]),{name:['Python']})
+    def test_cpython_extensions_are_attributed_to_python_and_not_unknown_extensions(self):
+        prefix = 'Contents/Frameworks/python3__dot__14/lib-dynload/'
+        names = [prefix + module + '.cpython-314-darwin.so' for module in ('_queue', '_hmac')]
+        self.assertEqual(macos_native_components(names), {name: ['Python'] for name in names})
         with self.assertRaisesRegex(ValueError,'belegte Lizenzzuordnung'):
-            macos_native_components([name.replace('_queue','_unknown_queue')])
+            macos_native_components([names[0].replace('_queue','_unknown_queue')])
 
     def test_windows_tcl_external_arithmetic_and_runtime_have_separate_licenses(self):
         names = ['Glide.exe', '_internal/tcl90.dll', '_internal/tcl9tk90.dll',
