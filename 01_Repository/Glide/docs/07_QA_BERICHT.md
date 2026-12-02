@@ -1,3 +1,55 @@
+## Phase III Integrationscheckpoint PR #211 (02.12.2026)
+
+**Status:** PR [#211](https://github.com/n05a-design/glide-to-do/pull/211) ist offen, nicht gemergt und als **OWNER REVIEW REQUIRED – DO NOT MERGE** gekennzeichnet. Keine Merge-, Auto-Merge-, Force-Push-, Tag- oder Release-Aktion. Der PR friert die P08/P09-Arbeiten ein; P08 bleibt BLOCKIERT, P09-C ist ohne native Abnahme teilweise abgeschlossen, P09-D nicht beauftragt.
+
+**Git-Basis:** `origin/main` `8359e44a`; Integrationsbranch `feat/glide-p09-product-excellence`; ursprünglicher PR-Head `8fe5135d1fb050f16b4311406503168175f69d9b` war 11 Commits voraus/0 zurück und sauber. Die elf beauftragten Commits sind vollständig in der Branch-Abstammung: P08 `cdb0154c`, `289e37c2`, `2b6fd8d7`, `0e74b8bc`, `b390b53d`, `391eac03`; P09 `ea1794ff`, `51f89a10`, `02003a4e`, `678dde23`, `8fe5135d`. Die macOS-Paketprüfung deckte danach eine fehlende, aber belegbare Lizenzzuordnung auf; commit `bc3df903` ordnet CPythons `_multiprocessing` ausdrücklich der vorhandenen Python-/PSF-Lizenz zu. Unbekannte native Dateien bleiben abgewiesen. Lokale Gegenproben: `python3 -B -m unittest discover -s 01_Repository/Glide/tests/tools -p 'test_paket_license_contract.py'` — **PASSED, 13**; gleicher Aufruf mit `test_paket_macos_licenses.py` — **PASSED, 6**. Kein PDF-Fail-close-, Produktivfreigabe- oder Sicherheitsverhalten wurde geändert.
+
+**Branch-/Worktree-Inventar:** `feat/glide-phase-iii-p08-closure` enthält keine dem PR fehlenden P08-Commits. `ishayei-glide-phase-iii-ai-workspace` hat die drei nicht übernommenen Commits `f2e548ca`, `3d39e42c`, `80712cda`; identische P08-Codepfade wurden nicht dupliziert, übrige Paketierungs-/Dokumentänderungen blieben außerhalb des PR. Historische/Backup-Branches und prunable Worktrees wurden weder veröffentlicht noch verändert. Der separate Hauptcheckout ist modifiziert; nur sein Status wurde festgestellt, seine Dateien wurden nicht gelesen oder verändert und sind nicht Bestandteil des PR. E07-Checkpoint `75ec9e4f27811ea0` bleibt unberührt; STEPS und Chess & Chains wurden nicht geändert.
+
+**GitHub-Actions – nachgewiesene Läufe auf dem ursprünglichen Head `8fe5135d`:**
+
+| Workflow / Lauf | Ergebnis und Quellstand | Aussage |
+|---|---|---|
+| [Glide-Dokumentation `46928913227`](https://github.com/n05a-design/glide-to-do/actions/runs/46928913227) | **success**, Head `8fe5135d` | Dokumentations-, YAML- und Standprüfung bestanden; kein Nachweis für spätere Heads. |
+| [Glide-Prüfung `46928913608`](https://github.com/n05a-design/glide-to-do/actions/runs/46928913608) | Auf `8fe5135d`; Grundstufe und Windows-Bootstrap erfolgreich, Linux/Tk-9.1-Vollprüfung bei letzter Abfrage **in progress**. NVDA, UI-Diagnose und AT-SPI/Orca **skipped**. | Nicht als vollständige grüne CI oder native Bedienabnahme werten. |
+| [macOS-arm64-Paket `46928635084`](https://github.com/n05a-design/glide-to-do/actions/runs/46928635084) | **failure**, Head `8fe5135d` | PyInstaller enthielt `_multiprocessing.cpython-314-darwin.so`; die explizite CPython-Allowlist kannte das PSF-lizenzierte Modul nicht. Ursache behoben in `bc3df903`; dieser alte Fehllauf wird nicht als Ergebnis des korrigierten Heads behandelt. |
+| [CodeQL `46928589185`](https://github.com/n05a-design/glide-to-do/actions/runs/46928589185) | Dynamischer Default-Setup-Lauf, Head `8fe5135d`; Actions- und Ruby-Analyse **success**, Python-Analyse bei letzter Abfrage **in progress**. Aggregat nicht als bestanden bestätigt. | GitHub meldet den eigenen Workflow `codeql.yml` als `disabled_manually`. Default Setup lief tatsächlich; die Repository-Einstellungen und `.pyw`-Abdeckung waren per API nicht lesbar (403). I12/WA-43 bleibt Owner-Entscheidung. |
+
+Die Workflows `Glide-Dokumentation` und `Glide-Prüfung` wurden für den PR-Head manuell dispatcht; trotz deklarierter PR-Trigger erschienen sie beim PR-Erstellen/Ready-Schalten nicht automatisch. Der Mac-Paketworkflow ist für den Featurebranch kein PR-Trigger und wurde separat dispatcht. Kein Release-Workflow wurde gestartet. Die GitHub-API für Branch-Protection-/Required-Check-Konfiguration lieferte 403/404; die Required-Checks-Policy bleibt daher unbekannt. Die obigen Ergebnisse sind ausdrücklich an `8fe5135d` gebunden; spätere Heads benötigen eigene Läufe.
+
+**Lokale Gegenproben und Grenzen:** Die gemeinsame P08/P09-Gegenprobe bestand mit **98 Tests** (AI Workspace, Projekt-Dashboard, Design, Lizenzvertrag und Systemregister); außerdem bestanden `test_ki_arbeitsablauf.py`, `test_startseite3332.py` und `test_ecosystem_glide.py`. P09-C-Shell-/Bento-/Theme-/Lokalisierungsprüfungen stehen im unmittelbar folgenden datierten Abschnitt. Der lokale CI-Grundstufenlauf meldete 16 erwartete Unterschiede zwischen Entwicklungsquelle und unverändertem Lieferstand `07_Python-Versionen`; kein automatischer Lieferabgleich. Ein lokaler Download von `tkinterdnd2` scheiterte an der TLS-Zertifikatsprüfung; TLS wurde nicht abgeschaltet oder umgangen. Dieser lokale Abruf ist kein GitHub-CI- oder Sicherheitsumgehungsnachweis.
+
+**Versionsmatrix (Quellstand):** App 1.2.1 · System V1.114 · Shell 0.12.1 · Bento 0.5.1 · Aufgabenformat 27. Unveränderter Python-Lieferstand: App 1.2.1 · System V1.103 · Shell 0.12.0 · Bento 0.5.0. Kein Versionswechsel auf 1.3.0 und kein Abgleich mit `07_Python-Versionen`.
+
+**22-Punkte-Abschlussprüfung dieses Integrationsauftrags** (PR offen; Gesamtabschluss noch nicht bestätigt):
+
+| # | Ergebnis | Befund / Grenze |
+|---|---|---|
+| 1 Anforderungen | BESTANDEN | Integrationsscope eingefroren; keine P09-D- oder PDF-Freigabe. |
+| 2 Implementierung | BESTANDEN | Elf beauftragte Commits vollständig; einzige CI-Korrektur ist die belegte CPython-Lizenzzuordnung. |
+| 3 Architektur | BESTANDEN | Shell-/Bento-Grenzen, E07 und Fremdprojekte unverändert. |
+| 4 Designsystem | TEILWEISE | P09-A/B/C umgesetzt; native Produkt- und Geometrieabnahme offen. |
+| 5 Tests | TEILWEISE | Gezielte lokale Tests bestanden; finaler PR-Head-CI-Nachweis noch offen. |
+| 6 Regressionen | TEILWEISE | 98 lokale P08/P09-Tests und gezielte Startseiten-/Dashboardprüfungen bestanden; vollständige PR-Matrix nicht abgeschlossen. |
+| 7 Datenintegrität | BESTANDEN | Keine Datenformatänderung; synthetische/temporäre Testdaten, keine echten Nutzerdaten. |
+| 8 Versionierung | BESTANDEN | D104 befolgt; Versionen und Lieferstand unverändert. |
+| 9 Systemregister | BESTANDEN | System V1.114 und bestehender Modulkatalog bleiben konsistent; kein neues Produktmodul. |
+| 10 Dokumentation | BESTANDEN | Übergabe, Register, Entwicklungsplan, QA und Changelog aktualisiert. |
+| 11 Benutzerhandbücher DE/EN | BEGRÜNDET NICHT ANWENDBAR | Keine neue freigegebene Bedienfunktion; P09 native Abnahme bleibt separat offen. |
+| 12 Agenten-/Entwickler-Skills | BEGRÜNDET NICHT ANWENDBAR | Datenformat und Skillvertrag unberührt. |
+| 13 Manifeste | TEILWEISE | Bestehender Lizenzvertrag enger und explizit korrigiert; nativer Mac-Paketwiederholungslauf steht aus. |
+| 14 Ressourcen | BEGRÜNDET NICHT ANWENDBAR | Keine neuen Schriften, Grafiken, Lokalisierungen oder Laufzeitabhängigkeiten. |
+| 15 Projektablage | BESTANDEN | Kein Nutzerdaten-/Geheimnisfund; unverwandte/ausgeschlossene Worktrees nicht verändert. |
+| 16 Entwicklungsplanung | BESTANDEN | P08/P09 und Integrationssperre nachgeführt; P09-D nicht beauftragt. |
+| 17 Entscheidungsregister | BESTANDEN | Keine neue Produktentscheidung; offene D-/I-Punkte bleiben unentschieden. |
+| 18 CHANGELOG | BESTANDEN | Paketierungs-CI-Korrektur ohne App-Versionsbump dokumentiert. |
+| 19 Qualitätssicherung | TEILWEISE | CI und native Prüfungen auf dem korrigierten/finalen Head noch ausstehend; übersprungene Screenreaderjobs nicht bestanden behauptet. |
+| 20 Übergabe | BESTANDEN | PR, Blocker, Entscheidungsvorlage und Prüfliste verlinkt. |
+| 21 Sicherung | BESTANDEN | Ursprüngliche Commits und CI-Korrektur sind lokal/remote auf dem Integrationsbranch erhalten. |
+| 22 Git-/Lieferstatus | TEILWEISE | PR offen; kein Merge/Auto-Merge/Tag/Release. Lieferabgleich nicht freigegeben. |
+
+**Offene Owner-Entscheidungen und Abnahmen:** D68 Ansichtsfarbe; I6/D42 Windows-/macOS-Sicht- und Tastaturabnahme; D58/D96 Screenreader-Neupriorisierung; I12/WA-43 CodeQL-Workflow vs. Default Setup; D43/I3 Signierung/Notarisierung als separates späteres Release-Tor; D51 sowie E-P1–E-P5 Umfangsauswahl; D104 Produktionsrunde/Lieferabgleich. P08 PDF bleibt gesperrt, bis Ressourcenlimits, Workerlebensdauer, PyInstaller und native Windows/macOS-Tests samt menschlicher Abnahme belegt sind. P09-D ist nicht beauftragt. Die detaillierte Owner-Frage/Option/Nachweis-Matrix steht in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#32-owner-entscheidungsvorlage-keine-entscheidung-hiermit-getroffen).
+
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
 ### KI-Arbeitsbereich – Paket 08, Zwischenstand (02.12.2026)
@@ -63,7 +115,7 @@ CI-Hinweise, keine Regression: 16 erwartete Unterschiede zwischen Entwicklungsqu
 | 13 Manifeste | BEGRÜNDET NICHT ANWENDBAR | Keine Framework-API, Abhängigkeit oder Ressource geändert. |
 | 14 Ressourcen | BEGRÜNDET NICHT ANWENDBAR | Keine Schriftdatei, Grafik oder Lokalisierung geändert. |
 | 15 Projektablage | BESTANDEN | Keine echten Nutzerdaten, privaten Pfade oder neuen Ablagekopien. |
-| 16 Entwicklungsplanung | BESTANDEN | P09-C-Status und P09-D-Folgeauftrag nachgeführt. |
+| 16 Entwicklungsplanung | BESTANDEN | P09-C-Status nachgeführt; P09-D ausdrücklich nicht beauftragt. |
 | 17 Entscheidungsregister | BEGRÜNDET NICHT ANWENDBAR | Keine neue Produktentscheidung; D104 befolgt. |
 | 18 CHANGELOG | BESTANDEN | P09-C-Änderung unter dem unveränderten App-Entwicklungsstand ergänzt. |
 | 19 Qualitätssicherung | TEILWEISE | Automatisierte Prüfrunde bestanden; native Sicht-/Bedienabnahme offen. |
@@ -77,10 +129,10 @@ CI-Hinweise, keine Regression: 16 erwartete Unterschiede zwischen Entwicklungsqu
 
 | 22-Punkte-Kriterium | Ergebnis | Begründung |
 |---|---|---|
-| 1 Anforderungen | BESTANDEN | P08-A bis P08-K gegen den Auftrag abgeglichen; P09 nicht begonnen. |
+| 1 Anforderungen | BESTANDEN | P08-A bis P08-K gegen den P08-Auftrag abgeglichen; die getrennte P09-Arbeit ändert weder Scope noch Status von P08. |
 | 2 Implementierung | BESTANDEN | P08-Integritätscommit und isolierter PDF-Worker auf dem aktuellen Main integriert. |
 | 3 Architektur | BESTANDEN | Tk-freie Fachlogik bleibt in `ai_workspace.py`; die UI liefert nur Worker-Ergebnisse auf den Tk-Thread. |
-| 4 Designsystem | NICHT AUSGEFÜHRT | Keine großflächigen UI-Arbeiten; P09 bleibt vorbereitet. |
+| 4 Designsystem | NICHT AUSGEFÜHRT | Keine P08-Designänderung; P09 ist ein separater Arbeitsschnitt. |
 | 5 Tests | NICHT BESTANDEN | Automatisierte Unit-, Integration- und i18n-Suiten bestehen; native PDF-/GUI-Nachweise fehlen. |
 | 6 Regressionen | BESTANDEN | 29 Workspace-Unit-Tests, KI-Integration, i18n und Systemregister bestehen auf macOS/Tk 9.0. |
 | 7 Datenintegrität | BESTANDEN | Künstliche Daten, Export-/Versions-/Pakettests und verwaltete Pfade bestehen. |
