@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 02.12.2026 · Glide 1.2.1 (Phase-III-Branch `glide-phase-iii-document-workspace`, Basis `b6ff1aa7` = Paket 06) · Aufgabenformat 27 · Glide-System V1.112 · Glide Bento 0.5.1 · Glide Shell 0.12.1 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
+Stand 02.12.2026 · Glide 1.2.1 (Arbeitsbranch `ishayei-glide-phase-iii-ai-workspace`, Basis `ffed2a6f` = PR-208-Merge) · Aufgabenformat 27 · lokaler Arbeitsstand Glide-System V1.113; integriertes `origin/main` V1.112 · Glide Bento 0.5.1 · Glide Shell 0.12.1 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -14,11 +14,11 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 ### 1.1 Entwicklungs-, Prüf-, Liefer- und Veröffentlichungsachsen (strikt getrennt)
 
-| Achse | Aktueller Stand (01.12.2026) | Einordnung / Hinweis |
+| Achse | Aktueller Stand (02.12.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | Phase-III-Dashboard-Branch `alexmendler333-lang-glide-phase-iii-dashboard`; Paket 01 ist im lokalen Commit `7d2df7bd` gesichert, Paket 02 ist lokal committed, `origin/main` steht auf `e2f8b43e`; zu Beginn der Paket-02-Runde war der Branch einen Commit voraus und hatte kein Upstream. | Versionsbasis 1.2.1. Kein Push, Rebase, Merge oder Branchwechsel. |
-| **2. Geprüfter Quellstand (GitHub CI)** | `origin/main` ist der letzte GitHub-CI-Stand; für die lokalen Phase-III-Änderungen gibt es keinen GitHub-CI-Lauf. | Lokal bestanden `test_features330.py` nach Korrektur seiner veralteten Standardkachelerwartung sowie die im QA-Bericht gelisteten Erfassungs-, Dokumentations- und Frameworkprüfungen. Kein Remote-Ergebnis behauptet. |
-| **3. Framework-Integrationsstand** | Quellstand: Shell **0.12.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.1** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Der historische E07-Checkpoint `75ec9e4f27811ea0` führt Bento 0.5.0; nicht mit dem aktuellen Quellstand verwechseln. |
+| **1. Entwicklungsstand** | Arbeitsbranch `ishayei-glide-phase-iii-ai-workspace` auf `ffed2a6fed95e7a660e0010d9c58d45621f1bd2d` (PR #208 Merge); nach Fetch ist `origin/main` `b4db534967e4969c8189f0d83aafdfca57ae0ca8` (PR #209 Merge, Commit `3027e80e` zusätzlich). | Lokale Änderungen uncommitted. Branch wurde nicht integriert, gerebased oder gepusht; `origin/main` liegt einen Paketierungscommit voraus. |
+| **2. Geprüfter Quellstand (GitHub CI)** | PR-208-Lauf `46824245271`: Grundstufe und Windows-Bootstrap erfolgreich; Vollprüfung Linux/Xvfb/Tk 9.1 beim letzten Abruf noch aktiv. Mac-Paketlauf `46824467225` scheiterte zunächst an `_hmac`; PR #209 (`3027e80e`) korrigierte die CPython-Zuordnung. Auf `main` scheitert der Folgelauf `46826449661` nun an `pypdf`; Prüfmatrix `46826449690` noch aktiv. | Aktueller Mac-Paketfehler: `pypdf`-PYMODULE ohne Herkunftszuordnung, obwohl der pypdf-Lizenzbeleg im Manifest vorliegt. Lokale Zuordnung und Regression ergänzt, Mac-PyInstaller-Wiederholung nicht ausgeführt. Lokale KI-Workspace-Unit-/Integrationstests sind separat im QA-Bericht belegt. |
+| **3. Framework-Integrationsstand** | Quellstand: Shell **0.12.1** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.1** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Der historische E07-Checkpoint `75ec9e4f27811ea0` führt Bento 0.5.0; nicht mit dem aktuellen Quellstand verwechseln. |
 | **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Nur lesend geprüft; älter als der Quellstand. Kein Lieferabgleich außerhalb einer freigegebenen Produktionsrunde. |
 | **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
 | **6. Letzter GitHub-Prerelease** | `v1.2.1` (30.11.2026) | Per GitHub-Release-API als veröffentlicht und als Prerelease bestätigt. |
@@ -30,7 +30,7 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
 | **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.1` | Produktionswechsel `1.2.0 → 1.2.1` mit `versionswechsel.py` durchgeführt |
-| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.112` | Paket 07: sichere Dokumentpfade, fehlersicherer Export, pypdf-Textschichtvorbereitung |
+| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.113` lokal / `V1.112` integriertes main | P08-Änderungen lokal; nicht mit `origin/main` oder dem Lieferstand gleichsetzen |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.1` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
 | **Glide Bento System (`BENTO_VERSION`)** | `0.5.1` (`SHELL_MIN_VERSION = "0.12.0"`) | Python-3.11-Importfix (`layout.py`, `card.py`) für Glide, STEPS und Chess & Chains (STEPS E07A direkt ab `0.5.1` übernehmen); inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
 | **Softwarekatalog (`ECOSYSTEM_CATALOG.json`)** | `2026.11.29` (Schema-`VERSION = 1`) | Alle 3 Produkte (Glide, STEPS, Chess & Chains) in fester Reihenfolge, DE/EN-Vollbeschreibungen, 6 Logos |
@@ -40,6 +40,10 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | **Entscheidungsregister** | `D01–D110` | In `docs/ARBEITSRICHTUNG.md` |
 
 ### 1.3 Fertiggestellte & geprüfte Arbeiten, offene Abnahmen, Fehler & Zurückgestelltes
+
+**Aktualisierung 02.12.2026 – P08:** Lokale `test_ai_workspace.py` (27 Tests), `test_ki_arbeitsablauf.py` (Darwin/Tk 9.0, künstliche Daten), `test_paket_license_contract.py` (13 Tests), `test_paket_macos_licenses.py` (6 Tests), `test_glide_system.py` (14 Tests) und `test_i18n` (24 Tests) bestanden. Der Registerlauf deckte zunächst veraltete aktive Versionszeilen in dieser Übergabe und `01_Repository/Glide/AGENTS.md` auf; beide wurden nachgeführt und der Wiederholungslauf ist grün. Keine Performance-, vollständige PDF-Ressourcen-, PyInstaller-, Screenreader- oder menschliche P08-Abnahme behauptet. P08-QA bleibt offen; P09 wird nur vorbereitet.
+
+- **Aktueller GitHub-Hinweis:** PR #209 ist auf GitHub gemergt; der aktuelle Hauptstand `b4db5349` ist ein Commit vor diesem lokalen Arbeitsbranch. Keine Integration wurde in diesem Worktree vorgenommen. Der fehlgeschlagene macOS-Paketlauf ist kein P08-Unit-Testfehler; Ursache und lokale Gegenprobe stehen im P08-Abschnitt des [Phase-III-Registers](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026).
 
 - **Abgeschlossen auf `origin/main` (`514e67d6`, 30.11.2026):**
   - `1cfbaf26` + PR #206 (`514e67d6`): `packaging==26.4` in `lizenzen/macos/manifest.json` + Regressionstest, aktive Doku-Korrekturen, Produktionsrunde `1.2.0 → 1.2.1`, `abgleich_07.py` auf `07_Python-Versionen` (`Glide-Aufgaben-und-Listen_v1.2.1.pyw`).

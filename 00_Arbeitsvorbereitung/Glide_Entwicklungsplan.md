@@ -10,7 +10,9 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0 · Phase III / E07
+Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.113 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Phase III / Paket 08
+
+**Aktiver Folgeauftrag (02.12.2026):** Phase III, Paket 08 – AI Workspace, Kontextintegrität & Product Experience. Der ausführbare Teilstatus und die aktuelle Git-/CI-Basis stehen im [Phase-III-Register](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026) und in der [Übergabe](Glide_Uebergabe.md). Dieses Paket 08 ist nicht mit dem historischen Ecosystem-Paket E08 in §4.8 gleichzusetzen; ältere datierte Roadmap-Snapshots bleiben an ihren damaligen Ständen gebunden.
 
 ---
 

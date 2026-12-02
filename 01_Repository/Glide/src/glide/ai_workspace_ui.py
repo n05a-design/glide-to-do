@@ -133,8 +133,14 @@ def resolver(app):
             d = ws.documents.get(did)
             if not d or not d["versions"]:
                 return None, None
-            v = next((x for x in d["versions"] if x["id"] == vid), d["versions"][-1])
-            text = aw.extract_text(app.ai_data_path(v["storage"])) or T("doc_not_text", "[Dokument ohne erschließbaren Text: {name}]", name=v["name"])
+            v = aw.Workspace.document_version(d, vid if "@" in str(item["id"]) else None)
+            if v is None:
+                return None, None
+            try:
+                text = aw.extract_text(app.ai_data_path(v["storage"]))
+            except (TypeError, ValueError, OSError):
+                return None, None
+            text = text or T("doc_not_text", "[Dokument ohne erschließbaren Text: {name}]", name=v["name"])
             return f"{d['title']} ({v['name']})", text
         return None, None
     return aufloesen
@@ -522,6 +528,14 @@ class ExportDialog:
         d = self.d = dialog(app, T("export.title", "Übergabe und Export – {title}", title=page_title(app, list_id)), "1080x760")
         label(app, d, T("export.intro", "1. Anbieter wählen · 2. Inhalt prüfen · 3. Quellen und Anhänge wählen · 4. Kopieren oder exportieren · "
                         "5. Anbieter bewusst öffnen und manuell einfügen. Glide überträgt nichts selbst."), muted=True, size=9, wrap=1000).pack(fill="x", padx=16, pady=(12, 4))
+        json_hinweis = ("JSON und prompt.json im ZIP sind vollständige Prompt-Sicherungen: Sie enthalten auch ausgeblendete strukturierte Felder. "
+                        "Kopieren sowie Markdown/Text und PROMPT.md enthalten dagegen die Vorschau mit der gewählten Quellenauswahl. "
+                        "Originaldateien werden nicht auf sensible Inhalte geprüft."
+                        if lang() == "de" else
+                        "JSON and prompt.json in the ZIP are full prompt backups, including hidden structured fields. "
+                        "Copy, Markdown/text, and PROMPT.md contain the preview with the selected sources. "
+                        "Original files are not checked for sensitive content.")
+        label(app, d, T("export.json_contract", json_hinweis), muted=True, size=9, wrap=1000).pack(fill="x", padx=16, pady=(0, 4))
         fuss = flow(app, d)
         fuss.pack(side="bottom", fill="x", padx=16, pady=10)
         haupt = tk.PanedWindow(d, orient="horizontal", bg=app.theme["bg"], sashwidth=6)
@@ -534,6 +548,10 @@ class ExportDialog:
         self.anbieter = Auswahl(app, innen, [n for n, _u in PROVIDERS] + [T("export.other", "Anderer Agent / lokal")], len(PROVIDERS))
         self.anbieter.pack(fill="x", pady=(0, 8))
         _md, info = render(app, list_id)
+        self.snapshot = aw.Workspace(ws.to_payload())
+        self.snapshot_title = page_title(app, list_id)
+        self.snapshot_body = page_body(app, list_id)
+        self.snapshot_frozen = self.snapshot.freeze_sources(info)
         label(app, innen, T("export.sources", "Kontextquellen"), bold=True).pack(fill="x")
         self.quellen = []
         for schluessel, kopf, _text in info["sources"]:
@@ -542,10 +560,15 @@ class ExportDialog:
             self.quellen.append((schluessel, v))
         label(app, innen, T("export.attachments", "Anhänge und Dokumente (nur im Paket)"), bold=True).pack(fill="x", pady=(8, 0))
         self.anhaenge = []
-        for name, pfad in app.ai_prompt_files(list_id):
+        try:
+            prompt_files = app.ai_prompt_files(list_id)
+        except (OSError, TypeError, ValueError) as exc:
+            prompt_files = []
+            app.show_error(T("export.attachments", "Anhänge und Dokumente (nur im Paket)"), str(exc))
+        for name, pfad in prompt_files:
             v = tk.BooleanVar(value=False)
             kaestchen(app, innen, name, v, self.aktualisieren).pack(fill="x", anchor="w")
-            self.anhaenge.append((name, pfad, v))
+            self.anhaenge.append((name, pfad, v, aw.package_file_signature(pfad)))
         if not self.anhaenge:
             label(app, innen, T("context.empty", "Keine Einträge."), muted=True, size=9).pack(fill="x")
         self.info = label(app, rechts, "", muted=True, size=9, wrap=640)
@@ -554,11 +577,12 @@ class ExportDialog:
         self.warnung.pack(fill="x")
         self.vorschau = text_field(app, rechts, height=28)
         self.vorschau.pack(fill="both", expand=True)
+        self.vorschau.bind("<<Modified>>", self._vorschau_geaendert)
         for text, befehl, rolle in ((T("export.copy", "Kopieren"), self.kopieren, "accent"),
                                     (T("export.copy_plain", "Ohne Kontext kopieren"), self.ohne_kontext, "muted"),
                                     (T("export.save_md", "Als Markdown …"), lambda: self.speichern(".md"), "muted"),
                                     (T("export.save_txt", "Als Text …"), lambda: self.speichern(".txt"), "muted"),
-                                    (T("export.save_json", "Als JSON …"), self.json_speichern, "muted"),
+                                    (T("export.save_json_full", "Vollständiges JSON-Backup …" if lang() == "de" else "Full JSON backup …"), self.json_speichern, "muted"),
                                     (T("export.package", "Kontextpaket (ZIP) …"), self.paket, "muted"),
                                     (T("export.open_provider", "Anbieter öffnen"), self.anbieter_oeffnen, "muted"),
                                     (T("export.mark", "Als übergeben markieren"), self.markieren, "muted"),
@@ -568,24 +592,48 @@ class ExportDialog:
 
     def text(self, ohne_kontext=False):
         """Ausgehender Text: nur ausgewählte Quellen; ohne Kontext gar keine."""
-        aus = {k for k, v in self.quellen if not v.get()}
+        return self.projektion(self.quellen_ausgeschlossen(ohne_kontext))[0]
+
+    def quellen_ausgeschlossen(self, ohne_kontext=False):
+        aus = {key for key, value in self.quellen if not value.get()}
         if ohne_kontext:
-            aus |= {k for k, _v in self.quellen}
-        return render(self.app, self.list_id, exclude=aus)[0]
+            aus.update(key for key, _value in self.quellen)
+        return aus
+
+    def projektion(self, exclude=()):
+        return self.snapshot.render(self.list_id, self.snapshot_title, self.snapshot_body,
+                                    resolve=lambda _item: (None, None), lang=lang(),
+                                    frozen=self.snapshot_frozen, exclude=exclude)
 
     def aktualisieren(self):
-        md = self.text()
-        b = aw.budget(md)
-        dateien = [n for n, _p, v in self.anhaenge if v.get()]
-        self.info.configure(text=T("export.summary", "{chars} Zeichen · {words} Wörter · ca. {tokens} Token (Schätzung) · Quellen {src} · Dateien im Paket {files}",
-                                   chars=b["chars"], words=b["words"], tokens=b["tokens_estimate"],
-                                   src=sum(1 for _k, v in self.quellen if v.get()), files=len(dateien)))
-        funde = aw.sensitive_findings(md)
+        md, info = self.projektion(self.quellen_ausgeschlossen())
+        self.snapshot_info = info
+        self.vorschau.delete("1.0", "end")
+        self.vorschau.insert("1.0", md)
+        self.vorschau.edit_modified(False)
+        self._anzeige_aktualisieren(md, info)
+
+    def _vorschau_geaendert(self, _event=None):
+        if not self.vorschau.edit_modified():
+            return
+        self.vorschau.edit_modified(False)
+        self._anzeige_aktualisieren(self.ausgabe(), self.snapshot_info)
+
+    def _anzeige_aktualisieren(self, text, info):
+        b = aw.budget(text)
+        dateien = [n for n, _p, v, _signature in self.anhaenge if v.get()]
+        zusammenfassung = T("export.summary", "{chars} Zeichen · {words} Wörter · ca. {tokens} Token (Schätzung) · Quellen {src} · Dateien im Paket {files}",
+                            chars=b["chars"], words=b["words"], tokens=b["tokens_estimate"],
+                            src=sum(1 for _k, v in self.quellen if v.get()), files=len(dateien))
+        if info["missing"]:
+            hinweis = T("export.missing_sources", "Fehlende Quellen: {n}" if lang() == "de" else "Missing sources: {n}",
+                        n=len(info["missing"]))
+            zusammenfassung += "\n" + hinweis
+        self.info.configure(text=zusammenfassung)
+        funde = aw.sensitive_findings(text)
         self.warnung.configure(fg=self.app.theme["flag"],
                                text=(T("export.sensitive", "Möglicherweise sensible Inhalte ({n}): {list} – bitte prüfen. Keine vollständige Erkennung.",
                                        n=len(funde), list=", ".join(sorted({a for a, _ in funde}))) if funde else ""))
-        self.vorschau.delete("1.0", "end")
-        self.vorschau.insert("1.0", md)
 
     def ausgabe(self):
         return self.vorschau.get("1.0", "end-1c")
@@ -605,8 +653,8 @@ class ExportDialog:
                 f.write(self.ausgabe())
 
     def json_daten(self):
-        p = self.ws.prompt(self.list_id)
-        return {"format": "glide-prompt", "version": 1, "title": page_title(self.app, self.list_id), "status": p["status"],
+        p = self.snapshot.prompt(self.list_id)
+        return {"format": "glide-prompt", "version": 1, "title": self.snapshot_title, "status": p["status"],
                 "mode": p["mode"], "fields": p["fields"], "custom": p["custom"], "markdown": self.ausgabe()}
 
     def json_speichern(self):
@@ -616,15 +664,21 @@ class ExportDialog:
                 json.dump(self.json_daten(), f, ensure_ascii=False, indent=2)
 
     def paket(self, ziel=None):
-        dateien = [(f"dateien/{n}", pfad) for n, pfad, v in self.anhaenge if v.get()]
-        nicht = [k for k, v in self.quellen if not v.get()] + [n for n, _p, v in self.anhaenge if not v.get()]
+        dateien = [(f"dateien/{n}", pfad, signature) for n, pfad, v, signature in self.anhaenge if v.get()]
+        _md, info = self.projektion(self.quellen_ausgeschlossen())
+        nicht = list(info.get("excluded", [])) + [f"missing:{k}" for k in info.get("missing", [])]
+        nicht += [n for n, _p, v, _signature in self.anhaenge if not v.get()]
         ziel = ziel or filedialog.asksaveasfilename(defaultextension=".zip", initialfile="kontextpaket.zip")
         if not ziel:
             return None
         try:
-            manifest = aw.build_package(ziel, self.ausgabe(), dateien + [("prompt.json", json.dumps(self.json_daten(), ensure_ascii=False, indent=2).encode("utf-8"))],
-                                        {"title": page_title(self.app, self.list_id), "generator": "Glide"}, not_included=nicht)
-        except (OSError, ValueError) as exc:
+            manifest = aw.build_package(
+                ziel, self.ausgabe(), dateien,
+                {"title": self.snapshot_title, "generator": "Glide"},
+                not_included=nicht,
+                prompt_json=json.dumps(self.json_daten(), ensure_ascii=False, indent=2).encode("utf-8"),
+            )
+        except (OSError, TypeError, ValueError) as exc:
             self.app.show_error(T("export.package", "Kontextpaket (ZIP) …"), str(exc))
             return None
         self.app.show_undo_toast(T("export.package_done", "Paket mit {n} Dateien geschrieben", n=len(manifest["files"])))
@@ -638,12 +692,19 @@ class ExportDialog:
 
     def markieren(self):
         md = self.ausgabe()
-        _m, info = render(self.app, self.list_id)
+        _m, info = self.projektion(self.quellen_ausgeschlossen())
+        prompt = self.ws.prompt(self.list_id)
+        previous_status = prompt["status"]
+        previous_version_count = len(prompt["versions"])
         self.ws.set_status(self.list_id, "handed_over")
-        nr = self.ws.create_version(self.list_id, md, page_body(self.app, self.list_id), info,
+        nr = self.ws.create_version(self.list_id, md, self.snapshot_body, info,
                                     T("export.version_note", "übergeben an {who}", who=self.anbieter.get()))
-        self.app.save_ai_workspace()
+        if not self.app.save_ai_workspace():
+            prompt["status"] = previous_status
+            del             prompt["versions"][previous_version_count:]
+            return False
         self.app.show_undo_toast(T("export.marked", "Als übergeben markiert (Version {n} eingefroren)", n=nr))
+        return True
 
 
 def report_import(app, list_id, text=None, title=None, kind="report"):
@@ -800,7 +861,25 @@ class PromptLibrary:
     def kette(self):
         if self.gewaehlt():
             ws = self.app.ai_workspace()
-            zeilen = [f"{i + 1}. {page_title(self.app, x)} – {status_label(ws.prompt(x)['status'])}" for i, x in enumerate(ws.chain(self.gewaehlt()))]
+            bericht = ws.chain_report(self.gewaehlt())
+            zeilen = []
+            for i, prompt_id in enumerate(bericht["path"]):
+                prompt = ws.prompts.get(prompt_id)
+                titel = page_title(self.app, prompt_id)
+                status = status_label(prompt["status"]) if prompt else (T("library.missing_prompt", "fehlend" if lang() == "de" else "missing"))
+                zeilen.append(f"{i + 1}. {titel} [{prompt_id}] – {status}")
+            if bericht["branches"]:
+                zeilen.append(T("library.chain_branches", "Verzweigungen:" if lang() == "de" else "Branches:"))
+                for source, targets in bericht["branches"]:
+                    zeilen.append(f"  {source} → {', '.join(targets)}")
+            if bericht["missing"]:
+                zeilen.append(T("library.chain_missing", "Fehlende Beziehungen:" if lang() == "de" else "Missing relations:"))
+                zeilen.extend(f"  {fund}" for fund in bericht["missing"])
+            if bericht["cycles"]:
+                zeilen.append(T("library.chain_cycles", "Zyklische Folgebeziehungen:" if lang() == "de" else "Cyclic follow-up relations:"))
+                zeilen.extend(f"  {quelle} → {ziel}" for quelle, ziel in bericht["cycles"])
+            if bericht["truncated"]:
+                zeilen.append(T("library.chain_truncated", "Kette am Anzeigelimit abgeschnitten." if lang() == "de" else "Chain truncated at the display limit."))
             self.app.show_info(T("library.chain", "Auftragskette"), "\n".join(zeilen))
 
 
@@ -1010,8 +1089,13 @@ class DocumentLibrary:
             if treffer is not None and did not in treffer:
                 continue
             v = doc["versions"][-1] if doc["versions"] else None
-            pfad = self.app.ai_data_path(v["storage"]) if v else None
-            zustand = T("docs.ok", "vorhanden") if pfad and os.path.isfile(pfad) else T("docs.missing", "Datei fehlt")
+            try:
+                pfad = self.app.ai_data_path(v["storage"]) if v else None
+            except (TypeError, ValueError):
+                pfad = None
+                zustand = T("docs.invalid_path", "Ungültiger verwalteter Pfad" if lang() == "de" else "Invalid managed path")
+            else:
+                zustand = T("docs.ok", "vorhanden") if pfad and os.path.isfile(pfad) else T("docs.missing", "Datei fehlt")
             if doc["archived"]:
                 zustand += " · " + T("docs.archived", "archiviert")
             if treffer is not None:
@@ -1036,9 +1120,13 @@ class DocumentLibrary:
         self.detail.configure(text=T("docs.detail", "{title}\nVersion {n} von {total} · {name} · SHA-256 {sha}…\nVerwendet in: {where}",
                                      title=doc["title"], n=len(doc["versions"]), total=len(doc["versions"]), name=v["name"],
                                      sha=v["sha256"][:12], where=orte_text))
-        pfad = self.app.ai_data_path(v["storage"])
         self.bild.configure(image="")
         self.vorschau.delete("1.0", "end")
+        try:
+            pfad = self.app.ai_data_path(v["storage"])
+        except (TypeError, ValueError):
+            self.vorschau.insert("1.0", T("docs.invalid_path", "Ungültiger verwalteter Pfad" if lang() == "de" else "Invalid managed path"))
+            return
         if pfad.lower().endswith((".png", ".gif")) and os.path.isfile(pfad):
             try:
                 foto = tk.PhotoImage(file=pfad)
@@ -1074,7 +1162,12 @@ class DocumentLibrary:
     def oeffnen(self):
         if self.gewaehlt():
             v = self.app.ai_workspace().documents[self.gewaehlt()]["versions"][-1]
-            self.app.open_external_path(self.app.ai_data_path(v["storage"]))
+            try:
+                pfad = self.app.ai_data_path(v["storage"])
+            except (TypeError, ValueError) as exc:
+                self.app.show_error(T("docs.open", "Öffnen"), str(exc))
+                return
+            self.app.open_external_path(pfad)
 
     def exportieren(self):
         if not self.gewaehlt():

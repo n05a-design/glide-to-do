@@ -21369,7 +21369,7 @@ class ListApp:
         return BASE_DIR
 
     def ai_data_path(self, storage):
-        return os.path.join(BASE_DIR, *str(storage).split("/"))
+        return glide_ai.managed_storage_path(BASE_DIR, storage)
 
     def ai_workspace(self):
         ws = getattr(self, "_ai_workspace", None)
@@ -21547,10 +21547,12 @@ class ListApp:
                 dateien.append((str(a.get("name") or os.path.basename(pfad)), pfad))
         for c in ws.prompt(list_id)["context"] + [{"kind": "doc", "id": r["target"]} for r in ws.prompt(list_id)["relations"] if r["kind"] == "document"]:
             if c["kind"] == "doc":
-                did, _, vid = str(c["id"]).partition("@")
+                did, trenner, vid = str(c["id"]).partition("@")
                 d = ws.documents.get(did)
                 if d and d["versions"]:
-                    v = next((x for x in d["versions"] if x["id"] == vid), d["versions"][-1])
+                    v = glide_ai.Workspace.document_version(d, vid if trenner else None)
+                    if v is None:
+                        continue
                     eintrag = (v["name"], self.ai_data_path(v["storage"]))
                     if os.path.isfile(eintrag[1]) and eintrag not in dateien:
                         dateien.append(eintrag)

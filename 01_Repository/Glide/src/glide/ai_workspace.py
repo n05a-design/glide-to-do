@@ -32,6 +32,9 @@ import math
 import os
 import re
 import shutil
+import stat
+import tempfile
+import unicodedata
 import uuid
 import zipfile
 import xml.etree.ElementTree as ET
@@ -50,6 +53,9 @@ MAX_VERSIONS = 100
 MAX_FILE_BYTES = 64 * 1024 * 1024  # Versionen mit eingefrorenem Kontext; Komfortdateien bleiben bei 2 MB
 PDF_MAX_BYTES = 64 * 1024 * 1024
 PDF_MAX_PAGES = 500
+MAX_PACKAGE_FILES = 100
+MAX_PACKAGE_FILE_BYTES = 128 * 1024 * 1024
+MAX_PACKAGE_BYTES = 512 * 1024 * 1024
 
 # (Gruppe, deutscher Titel, englischer Titel, [(Feld, de, en)]). Reihenfolge = Ausgabereihenfolge.
 FIELD_GROUPS = (
@@ -338,23 +344,72 @@ class Workspace:
 
     def chain(self, list_id, limit=50):
         """Vorgänger-/Nachfolgerkette (z. B. eine 13-teilige Serie), vom Anfang her."""
+        if not isinstance(limit, int) or limit < 1:
+            raise ValueError("Kettenlimit muss positiv sein")
         anfang, gesehen = list_id, {list_id}
-        while True:
+        while len(gesehen) < limit:
             vor = [x for x in self.predecessors(anfang) if x not in gesehen]
-            if not vor or len(gesehen) > limit:
+            if not vor:
                 break
             anfang = vor[0]
             gesehen.add(anfang)
-        kette, aktuell, gesehen = [anfang], anfang, {anfang}
-        while len(kette) < limit:
-            nach = [r["target"] for r in self.prompt(aktuell, create=False)["relations"]
+
+        pfad = [anfang]
+        stapel = [(anfang, [anfang])]
+        bis_ziel = None
+        while stapel:
+            aktuell, kandidat = stapel.pop()
+            if aktuell == list_id:
+                bis_ziel = kandidat
+                break
+            if len(kandidat) >= limit or aktuell not in self.prompts:
+                continue
+            nachfolger = [r["target"] for r in self.prompts[aktuell]["relations"]
+                          if r["kind"] == "follow_up" and r["target"] not in kandidat]
+            for ziel in reversed(nachfolger):
+                stapel.append((ziel, kandidat + [ziel]))
+        if bis_ziel:
+            pfad = bis_ziel
+        aktuell, gesehen = pfad[-1], set(pfad)
+        while len(pfad) < limit:
+            nach = [r["target"] for r in self.prompts[aktuell]["relations"]
                     if r["kind"] == "follow_up" and r["target"] not in gesehen] if aktuell in self.prompts else []
             if not nach:
                 break
             aktuell = nach[0]
             gesehen.add(aktuell)
-            kette.append(aktuell)
-        return kette
+            pfad.append(aktuell)
+        return pfad
+
+    def chain_report(self, list_id, limit=50):
+        """Liefert den stabilen Kettenpfad plus sichtbare Verzweigungs-/Fehlbezüge."""
+        path = self.chain(list_id, limit)
+        position = {prompt_id: index for index, prompt_id in enumerate(path)}
+        branches, missing, cycles = [], [], []
+        truncated = False
+        for prompt_id in path:
+            prompt = self.prompts.get(prompt_id)
+            if prompt is None:
+                missing.append(prompt_id)
+                continue
+            follow_ups = []
+            for relation in prompt["relations"]:
+                if relation["kind"] not in ("follow_up", "correction", "review"):
+                    continue
+                target = relation["target"]
+                if target not in self.prompts:
+                    missing.append((prompt_id, relation["kind"], target))
+                if relation["kind"] == "follow_up":
+                    if target not in follow_ups:
+                        follow_ups.append(target)
+                    if target in position and position[target] <= position[prompt_id]:
+                        cycles.append((prompt_id, target))
+            if len(follow_ups) > 1:
+                branches.append((prompt_id, tuple(follow_ups)))
+            if prompt_id == path[-1] and len(path) == limit and any(target not in position for target in follow_ups):
+                truncated = True
+        return {"path": path, "missing": tuple(missing), "branches": tuple(branches),
+                "cycles": tuple(cycles), "truncated": truncated}
 
     # --- Projekte, Anweisungen, Kontext -------------------------------------
     def project(self, folder_id, create=True):
@@ -419,6 +474,13 @@ class Workspace:
         d["updated"] = now()
         return d["versions"][-1]["id"]
 
+    @staticmethod
+    def document_version(document, version_id=None):
+        versions = document.get("versions") or []
+        if version_id is None:
+            return versions[-1] if versions else None
+        return next((version for version in versions if version.get("id") == version_id), None)
+
     def find_by_sha(self, sha256):
         return [(did, v["id"]) for did, d in self.documents.items() for v in d["versions"] if v["sha256"] == sha256]
 
@@ -478,8 +540,13 @@ class Workspace:
                 teile.append(f"## {titel}\n\n" + "\n\n".join(zeilen))
                 info["sections"].append(g)
         kontext = []
+        seen = set()
         for item in self.context_items(list_id):
             schluessel = f"{item['kind']}:{item['id']}"
+            if schluessel in seen:
+                info.setdefault("duplicates", []).append(schluessel)
+                continue
+            seen.add(schluessel)
             if schluessel in exclude:
                 info.setdefault("excluded", []).append(schluessel)
                 continue
@@ -815,6 +882,7 @@ class TextIndex:
 
     def rebuild(self, workspace, data_dir):
         neu = {}
+        self.errors = {}
         for did, d in workspace.documents.items():
             if not d["versions"]:
                 continue
@@ -823,7 +891,13 @@ class TextIndex:
             if schluessel in self.texts:
                 neu[schluessel] = self.texts[schluessel]
                 continue
-            neu[schluessel] = extract_text(os.path.join(data_dir, *v["storage"].split("/")))
+            try:
+                path = managed_storage_path(data_dir, v["storage"])
+            except (TypeError, ValueError):
+                neu[schluessel] = None
+                self.errors[schluessel] = "invalid_path"
+                continue
+            neu[schluessel] = extract_text(path)
         self.texts = neu
         return self
 
@@ -849,37 +923,162 @@ class TextIndex:
 
 
 # --- Export ------------------------------------------------------------------------
-def build_package(target, prompt_markdown, files, metadata, not_included=()):
-    """ZIP-Kontextpaket mit PROMPT.md, Dateien und Manifest (SHA-256); atomar geschrieben.
+def package_file_signature(path):
+    """Unveränderliche Dateikennung für die Prüfung zwischen Auswahl und ZIP-Export."""
+    try:
+        info = os.lstat(os.fspath(path))
+    except OSError:
+        raise
+    if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+        raise ValueError("Paketdatei muss eine reguläre Datei und darf kein Symlink sein")
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
-    `files`: [(Name im Paket, Quellpfad oder Bytes)]. `not_included` nennt
-    referenzierte, aber bewusst nicht mitgelieferte Inhalte.
+
+def _package_name(name):
+    if not isinstance(name, str):
+        raise ValueError("Paketname muss Text sein")
+    name = unicodedata.normalize("NFC", name.replace("\\", "/"))
+    teile = name.split("/")
+    if (not name or name.startswith("/") or ":" in name or "\x00" in name or
+            any(teil in ("", ".", "..") or teil.rstrip(" .") != teil for teil in teile)):
+        raise ValueError(f"unzulässiger Paketname: {name}")
+    if re.match(r"^[A-Za-z]:", name):
+        raise ValueError(f"unzulässiger Paketname: {name}")
+    for teil in teile:
+        basis = teil.split(".", 1)[0].upper()
+        if basis in {"CON", "PRN", "AUX", "NUL"} or re.fullmatch(r"(COM|LPT)[1-9]", basis):
+            raise ValueError(f"reservierter Paketname: {name}")
+    return name
+
+
+def _write_package_entry(archive, name, source, expected_signature, manifest_files, total_size):
+    digest = hashlib.sha256()
+    size = 0
+    with archive.open(name, "w", force_zip64=True) as output:
+        if isinstance(source, bytes):
+            chunks = (source,)
+            source_file = None
+        else:
+            path = os.fspath(source)
+            signature = package_file_signature(path)
+            if expected_signature is not None and signature != expected_signature:
+                raise OSError(f"Datei seit Auswahl verändert: {os.path.basename(path)}")
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(path, flags)
+            source_file = os.fdopen(fd, "rb")
+            opened_signature = package_file_signature_from_stat(os.fstat(source_file.fileno()))
+            if opened_signature != signature:
+                source_file.close()
+                raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
+            chunks = iter(lambda: source_file.read(1024 * 1024), b"")
+        try:
+            for chunk in chunks:
+                size += len(chunk)
+                if size > MAX_PACKAGE_FILE_BYTES or total_size[0] + size > MAX_PACKAGE_BYTES:
+                    raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+                output.write(chunk)
+                digest.update(chunk)
+            if source_file is not None:
+                if package_file_signature_from_stat(os.fstat(source_file.fileno())) != signature \
+                        or package_file_signature(path) != signature:
+                    raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
+        finally:
+            if source_file is not None:
+                source_file.close()
+    total_size[0] += size
+    manifest_files.append({"path": name, "size": size, "sha256": digest.hexdigest()})
+
+
+def package_file_signature_from_stat(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def build_package(target, prompt_markdown, files, metadata, not_included=(), prompt_json=None):
+    """Begrenzt und blockweise erstelltes ZIP mit Prüfsummen über die exportierten Bytes.
+
+    `files`: (Paketname, Bytes/Quellpfad) oder zusätzlich eine bei Auswahl
+    erfasste Dateikennung. `prompt_json` ist der optionale vollständige
+    Prompt-Backup-Eintrag. `not_included` nennt referenzierte, bewusst
+    ausgelassene Inhalte. Das Ziel wird erst nach ZIP-Prüfung ersetzt.
     """
-    target = os.fspath(target)
-    verzeichnis = os.path.dirname(os.path.abspath(target)) or "."
-    bedarf = len(prompt_markdown.encode("utf-8")) + sum(len(q) if isinstance(q, bytes) else os.path.getsize(q) for _n, q in files)
+    if not isinstance(prompt_markdown, str) or not isinstance(metadata, dict):
+        raise ValueError("Ungültige Paketdaten")
+    if {"format", "version", "created", "files", "not_included"} & metadata.keys():
+        raise ValueError("Paketmetadaten dürfen Manifestfelder nicht überschreiben")
+    try:
+        dateien = list(files)
+        ausgelassen = list(not_included)
+    except TypeError:
+        raise ValueError("Ungültige Paketdateiliste") from None
+    prompt_bytes = prompt_markdown.encode("utf-8")
+    intern = [("PROMPT.md", prompt_bytes, None)]
+    if prompt_json is not None:
+        if not isinstance(prompt_json, bytes):
+            raise ValueError("JSON-Backup muss als Bytes vorliegen")
+        intern.append(("prompt.json", prompt_json, None))
+    if len(dateien) + len(intern) + 1 > MAX_PACKAGE_FILES:
+        raise ValueError("Zu viele Dateien für ein Kontextpaket")
+
+    ziel = os.path.abspath(os.fspath(target))
+    verzeichnis = os.path.dirname(ziel) or "."
+    if not os.path.isdir(verzeichnis):
+        raise OSError("Zielordner für das Kontextpaket ist nicht verfügbar")
+
+    normalisierte_dateien = []
+    for eintrag in dateien:
+        if not isinstance(eintrag, (tuple, list)) or len(eintrag) not in (2, 3):
+            raise ValueError("Ungültiger Paketeintrag")
+        name, quelle = eintrag[:2]
+        signature = eintrag[2] if len(eintrag) == 3 else None
+        normalisierte_dateien.append((name, quelle, signature))
+
+    reserviert = {"prompt.md", "prompt.json", "manifest.json"}
+    namen = set(reserviert)
+    gepruefte = list(intern)
+    bedarf = sum(len(daten) for _name, daten, _signature in intern)
+    if any(len(daten) > MAX_PACKAGE_FILE_BYTES for _name, daten, _signature in intern):
+        raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+    for name, quelle, signature in normalisierte_dateien:
+        name = _package_name(name)
+        schluessel = name.casefold()
+        if schluessel in namen:
+            raise ValueError(f"doppelter oder reservierter Paketname: {name}")
+        namen.add(schluessel)
+        if isinstance(quelle, bytes):
+            groesse = len(quelle)
+        else:
+            quellpfad = os.path.abspath(os.fspath(quelle))
+            if quellpfad == ziel:
+                raise ValueError("Paketdatei darf nicht zugleich das Exportziel sein")
+            aktuelle_signatur = package_file_signature(quelle)
+            groesse = aktuelle_signatur[2]
+            if signature is not None and aktuelle_signatur != signature:
+                raise OSError(f"Datei seit Auswahl verändert: {os.path.basename(os.fspath(quelle))}")
+        if groesse > MAX_PACKAGE_FILE_BYTES or bedarf + groesse > MAX_PACKAGE_BYTES:
+            raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+        bedarf += groesse
+        gepruefte.append((name, quelle, signature))
+
     if shutil.disk_usage(verzeichnis).free < bedarf + 16 * 1024 * 1024:
         raise OSError("Zu wenig freier Speicher für das Paket")
-    eintraege = [("PROMPT.md", prompt_markdown.encode("utf-8"))] + list(files)
-    namen = set()
-    manifest = {"format": "glide-context-package", "version": 1, "created": now(), **metadata, "files": [],
-                "not_included": list(not_included)}
-    temp = f"{target}.{os.getpid()}.tmp"
+    manifest = {"format": "glide-context-package", "version": 1, "created": now(), **metadata,
+                "files": [], "not_included": ausgelassen}
+    json.dumps(manifest, ensure_ascii=False)
+    fd, temp = tempfile.mkstemp(prefix=f".{os.path.basename(ziel)}.", suffix=".tmp", dir=verzeichnis)
+    os.close(fd)
+    gesamt = [0]
     try:
-        with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as z:
-            for name, quelle in eintraege:
-                name = name.replace("\\", "/").lstrip("/")
-                if ".." in name.split("/") or name in namen:
-                    raise ValueError(f"unzulässiger Paketname: {name}")
-                namen.add(name)
-                daten = quelle if isinstance(quelle, bytes) else open(quelle, "rb").read()
-                z.writestr(name, daten)
-                manifest["files"].append({"path": name, "size": len(daten), "sha256": hashlib.sha256(daten).hexdigest()})
-            z.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
-        with zipfile.ZipFile(temp) as pruef:
-            if pruef.testzip() is not None:
+        with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, quelle, signature in gepruefte:
+                _write_package_entry(archive, name, quelle, signature, manifest["files"], gesamt)
+            manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
+            if gesamt[0] + len(manifest_bytes) > MAX_PACKAGE_BYTES:
+                raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+            archive.writestr("manifest.json", manifest_bytes)
+        with zipfile.ZipFile(temp) as pruefung:
+            if pruefung.testzip() is not None:
                 raise OSError("Paket beschädigt")
-        os.replace(temp, target)
+        os.replace(temp, ziel)
     finally:
         if os.path.exists(temp):
             os.remove(temp)

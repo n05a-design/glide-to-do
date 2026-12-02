@@ -1,5 +1,27 @@
 ## Phase III – Post-1.2.1 Entwicklung & Framework-Härtung (30.11.2026)
 
+### KI-Arbeitsbereich – Paket 08, Zwischenstand (02.12.2026)
+
+**Arbeitsbasis:** `ffed2a6fed95e7a660e0010d9c58d45621f1bd2d` (PR #208 Merge), lokale Änderungen uncommitted. Nach Fetch steht `origin/main` auf `b4db534967e4969c8189f0d83aafdfca57ae0ca8` (PR #209 Merge, Commit `3027e80e`); der Arbeitsbranch wurde nicht integriert.
+
+| Prüfung | Befehl / Ergebnis |
+|---|---|
+| Workspace-Unitregressionen | `GLIDE_DATA_DIR=<temporärer Ordner> PYTHONPATH=src/glide python3 -B tests/unit/test_ai_workspace.py` — **PASSED, 27 Tests** |
+| AI-End-to-End-Arbeitsablauf | `python3 -B tests/integration/test_ki_arbeitsablauf.py` — **PASSED**, Darwin / Tk 9.0, ausschließlich künstliche Daten; der Test richtet selbst ein temporäres `GLIDE_DATA_DIR` ein und prüft nun auch Sensitivitätshinweise nach manueller Vorschauänderung |
+| macOS-Lizenzvertrag | `python3 -B tests/tools/test_paket_license_contract.py` — **PASSED, 13 Tests** |
+| macOS-Lizenzmanifest | `python3 -B tests/tools/test_paket_macos_licenses.py` — **PASSED, 6 Tests** |
+| Systemregister und Lokalisierung | `python3 -B tests/tools/test_glide_system.py` — **PASSED, 14 Tests**; `python3 -B -m unittest discover -s tests/unit -p 'test_i18n.py'` — **PASSED, 24 Tests** |
+
+**P0-Befunde und Korrekturen:** Abgewählte Quellen wurden beim Einfrieren erneut gerendert; explizite fehlende Dokumentfassungen konnten auf die neueste wechseln; Kontextpakete lasen Quelldateien unbeschränkt; `TextIndex.rebuild()` und ein Hostadapter umgingen die zentrale verwaltete Pfadauflösung. Exportprojektion, feste Versionsauflösung, Paketgrenzen/Streaming/Hash-/Namen-/Zielschutz, Quellenabgleich und verwaltete Pfade sind korrigiert. Der Integrationstest prüft zusätzlich fehlende Quellen sichtbar, Ausschluss über Text/ZIP/eingefrorene Übergabe, JSON-Sicherungsumfang, nachträglich veränderte Projektanweisung, passive Berichte, Folgeauftrag und Sicherungsrundlauf.
+
+**Paketierung/PDF:** PR-208-Mac-Paketlauf [`46824467225`](https://github.com/n05a-design/glide-to-do/actions/runs/46824467225) stoppte bei CPython `_hmac`; PR #209 (`3027e80e`) ergänzte die Python-Lizenzzuordnung. Der `main`-Lauf [`46826449661`](https://github.com/n05a-design/glide-to-do/actions/runs/46826449661) für `b4db5349` schlug anschließend fehl, weil `pure_components` das bereits lizenzierte optionale Modul `pypdf` keiner Herkunft zuordnen konnte. PR #210 auf Branch `glide-phase-iii-document-workspace` adressiert diese Paketierungsursache; sein macOS-arm64-Bau mit isoliertem Start [`46827286149`](https://github.com/n05a-design/glide-to-do/actions/runs/46827286149) bestand auf Head `718d5dd1`. Die übrigen PR-Prüfungen waren bei der letzten Abfrage noch aktiv. Die gleichartige lokale Korrektur dieses Worktrees wurde nicht selbst in PyInstaller gebaut. Eingabegröße, Seitenzahl und ausgegebene Zeichen begrenzen die Arbeit während `page.extract_text()` nicht zuverlässig; PDF-Produktionsfreigabe bleibt blockiert.
+
+**GitHub-CI:** Lauf `46824245271` (`cd24550f`) hat Grundstufe und Linux/Tk-9.1-Vollprüfung bestanden; Windows/Tk-9.1 war bei der letzten Abfrage noch aktiv. Für `main` (`b4db5349`, PR #209) waren Grundstufe und Windows-Bootstrap erfolgreich, Linux/Tk-9.1-Vollprüfung noch aktiv. Native Windows-Screenreader-/UI-Prüfungen waren übersprungen. PR #210 (`718d5dd1`): Dokumentationsprüfung, CodeQL und macOS-Paketbau mit isoliertem Start erfolgreich; Linux/Tk-9.1-Vollprüfung noch aktiv. Native macOS-/Windows-Abnahmen bleiben offen.
+
+**P08-K Diagnoseprobe (künstliche Daten):** macOS 27.2.1 arm64, Python 3.14.5; 50 synthetische Kontextquellen mit je 2.048 Zeichen (Gesamtausgabe 105.787 Zeichen), 3 Vorwärm- und 31 Messläufe. Vollständiges Rendern: Median/P95/Maximum 0,058/0,063/0,063 ms; Auswahlprojektion aus eingefrorenem Kontext (50 Quellen, davon 25 ausgeschlossen): 0,030/0,031/0,031 ms; Budget- und Sensitivitätsscan der 52.917-Zeichen-Vorschau: 2,515/2,612/2,732 ms. Zwanzig Wechsel der eingefrorenen Quellenauswahl riefen den Resolver (Dokumenttextextraktion) nullmal auf. Das ist eine reproduzierbare Modelldiagnose, keine UI-Latenz-, Speicher-, Bibliotheksöffnungs- oder Lebensdauerabnahme.
+
+**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, Prozessisolation, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, Dialoglebensdauer und Speicherentwicklung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Paket 09 ist nur als Prüfübersicht vorbereitet; kein GUI-Flächenumbau begonnen.
+
 ### Dokumentenbibliothek – Paket 07 (02.12.2026)
 
 Lokaler Entwicklungszweig `glide-phase-iii-document-workspace`, künstliche Daten.

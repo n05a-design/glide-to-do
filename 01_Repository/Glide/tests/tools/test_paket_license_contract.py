@@ -30,6 +30,20 @@ class LicenseContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'belegte Herkunft'):
                 pure_components([('pypdf', str(root/'foreign/pypdf/__init__.py'), 'PYMODULE')], **options)
 
+    def test_optional_pypdf_module_uses_its_separate_license_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            options = dict(stage=root/'source', stdlib=root/'python',
+                           site_packages=root/'python/site-packages', pyinstaller=root/'builder/PyInstaller')
+            records = [
+                ('pypdf', str(root/'python/site-packages/pypdf/__init__.py'), 'PYMODULE'),
+                ('pypdf._reader', str(root/'python/site-packages/pypdf/_reader.py'), 'PYMODULE'),
+            ]
+            self.assertEqual(pure_components(records, **options),
+                             {'pypdf': ['pypdf'], 'pypdf._reader': ['pypdf']})
+            with self.assertRaisesRegex(ValueError, 'belegte Herkunft'):
+                pure_components([('pypdf', str(root/'foreign/pypdf.py'), 'PYMODULE')], **options)
+
     def test_shell_package_modules_are_glide_only_at_their_exact_place(self):
         """D95: `glide_shell` und genau eine Ebene darunter gehören zu Glide."""
         with tempfile.TemporaryDirectory() as folder:
