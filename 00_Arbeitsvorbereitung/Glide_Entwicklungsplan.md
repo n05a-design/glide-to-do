@@ -10,7 +10,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.113 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Phase III / Paket 08
+Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.114 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Phase III / Paket 09-C
 
 **Aktiver Folgeauftrag (02.12.2026):** Phase III, Paket 08 – AI Workspace, Kontextintegrität & Product Experience. Der ausführbare Teilstatus und die aktuelle Git-/CI-Basis stehen im [Phase-III-Register](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026) und in der [Übergabe](Glide_Uebergabe.md). Dieses Paket 08 ist nicht mit dem historischen Ecosystem-Paket E08 in §4.8 gleichzusetzen; ältere datierte Roadmap-Snapshots bleiben an ihren damaligen Ständen gebunden.
 
@@ -20,6 +20,7 @@ Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · A
 
 ### 1. Aktueller Status
 - **Master-Serie ab 27.11.2026:** Arbeitssteuerung, Versionsinventar, Versionsmatrix und Anforderungsmatrix in [§4.7](#47-master-serie-in-13-teilen-ab-27112026). Prerelease `v1.0.3` ist öffentlich, trägt aber keine Dateien; `main` enthält PR #199/#200 (Bento 0.2.0, Glide-System V1.89).
+- **Phase III P09-C:** Produktiver Host-Tokenvertrag auf `feat/glide-p09-product-excellence` ergänzt; Ausgangs-HEAD `51f89a10`, Basis `origin/main` `8359e44a`. Umsetzung, Prüfstatus und verbleibende native Abnahmen stehen im [Phase-III-Register](Glide_Phase3_Register.md) und [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
 - **Veröffentlichter Prerelease:** **Glide 1.0.2** (Tag `v1.0.2`, Commit `7dcd8dc0`) ist mit vollständigen Windows- und macOS-Paketen sowie dem Agent-Skill `glide-to-do` auf GitHub Releases publiziert.
 - **Integrierter Entwicklungsstand (`main`, Glide 1.2.1, V1.87):** Das **Glide Bento Box System 0.1.0** (`glide_bento`, D100, Ebene B) ist als modulare Kompositionsbibliothek integriert und treibt das adaptive 1–3-Spalten-Raster der Startseite (`render_home`).
 - **Verifizierte Qualität:** 19/19 CI-Grundstufenprüfungen, 20 T340-Regressionstests mit echter Tk-Widget-Integration, 36 Shell-Übernahmetests, 23 Bento-Tests T341–T344 und 13/13 Bento-Selbsttest bestanden.

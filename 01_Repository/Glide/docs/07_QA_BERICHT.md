@@ -28,7 +28,50 @@
 
 **P09-B Dashboard-Nachweis 02.12.2026:** Projektstatus und nächste Aktion werden ausschließlich aus kanonischen Aufgabenfeldern und dem Projektordner abgeleitet. Die Projektübersicht führt Status- und Aktionsspalten, die Startseite führt eine nächstsinnvolle Aktion je aktiver Projektkarte. Bestehend: `test_project_dashboard.py` 10/10, Projekt-/Bento-/Lokalisierungsunit-Suite 65/65, `test_startseite3332.py`, `test_ecosystem_glide.py` und `git diff --check`. Nicht ausgeführt: P09-Screenshot, native Desktop-Sichtprüfung, helldunkle Screenshots, echte Tastatur-/Screenreaderabnahme und DPI-Matrix.
 
-**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme.
+**P09-C – Designsystem-Tokenintegration (02.12.2026):** Im produktiven `ListApp.bento_host_providers()` liefen kompakte Karteninnenabstände und zwei Schriftrollen (`small`, `subtitle`) bislang nicht über `ui_design.bento_token_values()`. Bento nutzte dafür gleiche, aber eigenständig gepflegte Fallbackzahlen. Der Host übergibt diese bestehenden Skalen jetzt ausdrücklich; die numerischen Standardwerte und nutzergewählten Schriftstile bleiben unverändert. `test_ui_design.py` löst die Hostwerte mit `BentoTokens.from_host()` auf und prüft die vier zuvor fehlenden Rollen. Keine Shell-/Bento-API-, Datenformat- oder Laufzeitabhängigkeitsänderung.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `python3 -B -m unittest discover -s tests/unit -p 'test_ui_design.py'` | **PASSED, 27 Tests** |
+| `python3 -B -m unittest discover -s tests/unit -p 'test_bento_layout.py'` | **PASSED, 22 Tests** |
+| `python3 -B -m unittest discover -s tests/unit -p 'test_bento*.py'` | **PASSED, 37 Tests** |
+| `test_font_catalog.py` / `test_appearance.py` / `test_i18n.py` | **PASSED, 8 / 10 / 24 Tests** |
+| `tests/tools/test_design_vertrag_konsistenz.py` / `tests/tools/test_glide_system.py` | **PASSED, 9 / 14 Tests** |
+| `python3 -B -m glide_bento.selftest` / `python3 -B -m glide_shell.selftest` | **PASSED, jeweils 16/16** |
+| `python3 -B -m glide_shell.conformance src/glide` | **PASSED, conform** |
+| `test_startseite3332.py`, `test_ecosystem_glide.py`, `test_ecosystem_bausteine.py`, `test_bento_integration.py` | **PASSED**; Startseite, Projektübersicht, Themewechsel, Galerie-/Bento-Bausteine und bestehende P09-A/B-Wege blieben grün |
+| `GLIDE_DATA_DIR=<temporärer Ordner> python3 -B tests/tools/ci_grundstufe.py --protokoll <temporärer Ordner>` | **PASSED**, macOS / CPython 3.14.5; Syntax, 1.168 Markdown-Links, Werkzeuge, Fach-Unit-Tests, statische Analysen, Standprüfung, Tk-Startprobe, Datenschutz und Ablage bestanden |
+
+CI-Hinweise, keine Regression: 16 erwartete Unterschiede zwischen Entwicklungsquelle und `07_Python-Versionen`; `tkinterdnd2` konnte wegen eines Zertifikatsfehlers nicht abgerufen werden. Der Lieferstand wurde nicht angeglichen. In der Computer-Use-Inventur waren nur ChatGPT und GitHub Copilot geöffnet, keine Glide-Anwendung. Daher gibt es für diese Einheit keine Vorher-/Nachher-Screenshots und keine native Hell-/Dunkel-, Mindestfenster-, Großschrift-, Tastatur-/Fokus- oder Sichtabnahme. Die Standardwerte sind numerisch gleich geblieben; dieser Schnitt konsolidiert ihre Quelle, nicht das sichtbare Design.
+
+**22-Punkte-Abschlussprüfung für diesen P09-C-Schnitt** (nicht gleichbedeutend mit Abschluss von P09-C):
+
+| # | Ergebnis | Begründung |
+|---|---|---|
+| 1 Anforderungen | TEILWEISE | Tokenlücke behoben; restliche P09-C-Designprüfung bleibt offen. |
+| 2 Implementierung | BESTANDEN | Produktiver Hostadapter und Regression umgesetzt. |
+| 3 Architektur | BESTANDEN | App liefert Werte an Bento; keine Frameworkgrenze oder öffentliche API geändert. |
+| 4 Designsystem | TEILWEISE | Skalenquelle konsolidiert; native visuelle Prüfung offen. |
+| 5 Tests | BESTANDEN | Gezielt betroffene Unit-, Framework-, Integrations- und CI-Grundstufentests bestanden. |
+| 6 Regressionen | BESTANDEN | Startseite, Projektübersicht, Bento und Shell bestanden. |
+| 7 Datenintegrität | BESTANDEN | Temporäres `GLIDE_DATA_DIR`; kein gespeicherter Nutzerdaten- oder Datenformatpfad geändert. |
+| 8 Versionierung | BESTANDEN | Nur Glide-System V1.114; App 1.2.1, Format 27, Shell 0.12.1 und Bento 0.5.1 unverändert. |
+| 9 Systemregister | BESTANDEN | M007 und Versionsverlauf in `src/glide/README.md` aktualisiert. |
+| 10 Dokumentation | BESTANDEN | Führende Versionseinstiege, Design-/Framework-Kopfzeilen, Register und QA abgeglichen. |
+| 11 Benutzerhandbücher DE/EN | BEGRÜNDET NICHT ANWENDBAR | Keine neue oder geänderte Bedienfunktion; Tokenwerte bleiben gleich. |
+| 12 Agenten-Skills | BEGRÜNDET NICHT ANWENDBAR | Daten-/Austauschformat und Skillvertrag unberührt. |
+| 13 Manifeste | BEGRÜNDET NICHT ANWENDBAR | Keine Framework-API, Abhängigkeit oder Ressource geändert. |
+| 14 Ressourcen | BEGRÜNDET NICHT ANWENDBAR | Keine Schriftdatei, Grafik oder Lokalisierung geändert. |
+| 15 Projektablage | BESTANDEN | Keine echten Nutzerdaten, privaten Pfade oder neuen Ablagekopien. |
+| 16 Entwicklungsplanung | BESTANDEN | P09-C-Status und P09-D-Folgeauftrag nachgeführt. |
+| 17 Entscheidungsregister | BEGRÜNDET NICHT ANWENDBAR | Keine neue Produktentscheidung; D104 befolgt. |
+| 18 CHANGELOG | BESTANDEN | P09-C-Änderung unter dem unveränderten App-Entwicklungsstand ergänzt. |
+| 19 Qualitätssicherung | TEILWEISE | Automatisierte Prüfrunde bestanden; native Sicht-/Bedienabnahme offen. |
+| 20 Übergabe | BESTANDEN | Aktueller Branch und verbleibende P09-C-Arbeit dokumentiert. |
+| 21 Sicherung | BESTANDEN | Bestehende P08/P09-Commits erhalten; Änderungen werden lokal versioniert. |
+| 22 Git-/Lieferstatus | BESTANDEN | Kein Push/Merge/Tag/Release; `07_Python-Versionen` unverändert. |
+
+**P08 noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Die P08-PDF-Produktionssperre bleibt bestehen.
 
 **P08-Schließungsprüfung 02.12.2026:**
 

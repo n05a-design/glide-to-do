@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 02.12.2026 · Glide 1.2.1 · Aufgabenformat 27 · Glide-System V1.113 · Shell 0.12.1 · Bento 0.5.1
+Stand 02.12.2026 · Glide 1.2.1 · Aufgabenformat 27 · Glide-System V1.114 · Shell 0.12.1 · Bento 0.5.1
 
 ## Phase III – Paket 08: KI-Arbeitsbereich (noch offen)
 

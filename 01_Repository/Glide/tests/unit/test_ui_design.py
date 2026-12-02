@@ -91,6 +91,20 @@ class DesignTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             design.SPACING[12] = 14
 
+    def test_bento_host_tokens_follow_glide_scales(self):
+        from glide_bento.tokens import BentoTokens
+
+        tokens = BentoTokens.from_host(design.bento_token_values())
+        expected = {
+            "card_compact_padding_x": design.SPACING[12],
+            "card_compact_padding_y": design.SPACING[10],
+            "font_size_small": design.FONT_SIZES["small"],
+            "font_size_subtitle": design.FONT_SIZES["subtitle"],
+        }
+        for name, value in expected.items():
+            with self.subTest(token=name):
+                self.assertEqual(getattr(tokens, name), value)
+
     def test_fit_text_at_edges(self):
         for text in ("", "Heute", "äöüß", "Aufgabe   mit Rand", "x" * 10000):
             for width in range(30):
