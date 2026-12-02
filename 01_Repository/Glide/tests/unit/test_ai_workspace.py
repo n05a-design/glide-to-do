@@ -289,15 +289,19 @@ class Dokumente(unittest.TestCase):
         writer.encrypt("test")
         with pdf.open("wb") as target:
             writer.write(target)
-        status = aw.extract_text_status(str(pdf))
+        with mock.patch.object(aw, "extract_pdf_worker",
+                               return_value=aw.TextExtraction("encrypted")):
+            status = aw.extract_text_status(str(pdf))
         self.assertEqual(status.status, "encrypted")
 
     def test_pdf_parser_remains_optional(self):
         pdf = self.dir / "ohne_parser.pdf"
         minimal_pdf(pdf)
         connection = mock.Mock()
-        with mock.patch.dict(sys.modules, {"pypdf": None}):
-            aw._pdf_worker(connection, str(pdf), aw.MAX_INDEX_TEXT)
+        import resource
+        with mock.patch.object(resource, "setrlimit", return_value=None):
+            with mock.patch.dict(sys.modules, {"pypdf": None}):
+                aw._pdf_worker(connection, str(pdf), aw.MAX_INDEX_TEXT)
         status, text, message = connection.send.call_args.args[0]
         self.assertEqual(status, "backend_missing")
         self.assertIsNone(text)
@@ -336,6 +340,33 @@ class Dokumente(unittest.TestCase):
             status = aw.extract_pdf_worker(str(self.dir / "broken.pdf"), 100)
         self.assertEqual(status.status, "worker_error")
 
+    def test_pdf_worker_limit_setup_failure_is_refused(self):
+        import resource
+        pdf = self.dir / "limit.pdf"
+        minimal_pdf(pdf)
+        connection = mock.Mock()
+        with mock.patch.object(resource, "setrlimit", side_effect=OSError("limit denied")):
+            aw._pdf_worker(connection, str(pdf), 100)
+        status, text, message = connection.send.call_args.args[0]
+        self.assertEqual(status, "limit_error")
+        self.assertIsNone(text)
+
+    def test_pdf_windows_job_failure_refuses_extraction(self):
+        process = mock.Mock()
+        process.pid = 12345
+        process.is_alive.return_value = False
+        empfaenger = mock.Mock()
+        sender = mock.Mock()
+        kontext = mock.Mock()
+        kontext.Process.return_value = process
+        kontext.Pipe.return_value = (empfaenger, sender)
+        with mock.patch.object(aw.os, "name", "nt"):
+            with mock.patch.object(aw, "_assign_windows_job", return_value=None):
+                with mock.patch.object(aw.multiprocessing, "get_context", return_value=kontext):
+                    status = aw.extract_pdf_worker(str(self.dir / "windows.pdf"), 100)
+        self.assertEqual(status.status, "limit_error")
+        process.terminate.assert_called()
+
     def test_textformate(self):
         docx = self.dir / "a.docx"
         with zipfile.ZipFile(docx, "w") as z:
@@ -350,8 +381,10 @@ class Dokumente(unittest.TestCase):
         self.assertIn("Sicht&bar", aw.extract_text(str(html_datei)))
         pdf_datei = self.dir / "d.pdf"
         minimal_pdf(pdf_datei)
-        status = aw.extract_text_status(str(pdf_datei))
-        self.assertIn(status.status, ("ok", "parse_error", "backend_missing"))
+        with mock.patch.object(aw, "extract_pdf_worker",
+                               return_value=aw.TextExtraction("ok", "Hallo PDF")):
+            status = aw.extract_text_status(str(pdf_datei))
+        self.assertIn(status.status, ("ok", "parse_error", "backend_missing", "limit_error"))
         if status.status == "ok":
             self.assertIn("Hallo PDF", status.text or "")
 

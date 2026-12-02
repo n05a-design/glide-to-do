@@ -822,7 +822,9 @@ def _pdf_worker(connection, path, limit):
                     else:
                         resource.setrlimit(welche, (PDF_MAX_SECONDS, PDF_MAX_SECONDS))
                 except (ValueError, OSError):
-                    pass
+                    connection.send(("limit_error", None,
+                                     "POSIX-Ressourcenlimit konnte nicht aktiviert werden."))
+                    return
 
         try:
             from pypdf import PdfReader
@@ -936,6 +938,15 @@ def extract_pdf_worker(path, limit):
 
     sender.close()
     job = _assign_windows_job(process)
+    if os.name == "nt" and job is None:
+        process.terminate()
+        process.join(timeout=1)
+        if process.is_alive():
+            process.kill()
+            process.join(timeout=1)
+        empfaenger.close()
+        return TextExtraction("limit_error",
+                              message="Das Windows-Job-Object konnte nicht eingerichtet werden.")
     try:
         if empfaenger.poll(PDF_MAX_SECONDS):
             try:

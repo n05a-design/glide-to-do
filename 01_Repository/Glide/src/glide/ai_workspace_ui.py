@@ -1159,6 +1159,8 @@ class DocumentLibrary:
             text = T("docs.pdf_timeout", "Die PDF-Auswertung wurde wegen der Zeitgrenze sicher beendet.")
         elif extraction.status == "worker_error":
             text = T("docs.pdf_worker_error", "Der isolierte PDF-Prozess konnte nicht vollständig ausgeführt werden.")
+        elif extraction.status == "limit_error":
+            text = T("docs.pdf_limit_error", "Die Ressourcenbegrenzung konnte nicht sicher aktiviert werden; die Extraktion wurde verweigert.")
         elif extraction.status == "missing":
             text = T("docs.missing_preview", "Die verwaltete Dokumentdatei fehlt.")
         else:
@@ -1211,6 +1213,8 @@ class DocumentLibrary:
             text = T("docs.pdf_timeout", "Die PDF-Auswertung wurde wegen der Zeitgrenze sicher beendet.")
         elif extraction.status == "worker_error":
             text = T("docs.pdf_worker_error", "Der isolierte PDF-Prozess konnte nicht vollständig ausgeführt werden.")
+        elif extraction.status == "limit_error":
+            text = T("docs.pdf_limit_error", "Die Ressourcenbegrenzung konnte nicht sicher aktiviert werden; die Extraktion wurde verweigert.")
         elif extraction.status == "missing":
             text = T("docs.missing_preview", "Die verwaltete Dokumentdatei fehlt.")
         else:
