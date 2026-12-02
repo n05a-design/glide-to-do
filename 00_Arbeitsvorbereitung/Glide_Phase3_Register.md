@@ -1,6 +1,6 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `alexmendler333-lang-glide-phase-iii-dashboard` ab `e2f8b43e` (identisch mit `origin/main` vor Arbeitsänderungen) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.0 · Bento 0.5.1 · Systemregister V1.107.
+Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii-document-workspace` ab `b6ff1aa7` (Paket 06) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.112.
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
@@ -14,11 +14,11 @@ Stand 01.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `alexmendler333-
 |---|---|---|---|---|---|
 | 01 | Projektübersicht, Bento (`project_dashboard.py`, `app.pyw` `refresh_project_dashboard`, `open_project_from_dashboard`, `de/en.json`) | P1 | TEILWEISE UMGESETZT | Gesamt-/Projektquote, Wissensdokumente, Tabellenspalten und Navigation; T379/T380 dokumentieren Daten- und Undo/Redo-Aktualisierung; DE/EN-Doku und Systemregister V1.106 nachgeführt | Visuelle Sicht- und Bedienabnahme bleibt offen (Desktop-Bindung nicht verfügbar); 07-Lieferstand bleibt V1.103/Bento 0.5.0 und wird außerhalb einer Produktionsrunde nicht geändert; danach D51-Abnahme |
 | 02 | Aufgaben/Inline-Erfassung | P1 | TEILWEISE UMGESETZT | Pinnwand-Erfassung an gemeinsamen Capture-Parser, Zieleinordnung und Undo/Redo angeschlossen; Erfassungsmatrix und Regressionen für Inline, Entwürfe, Mutationen, Startseite, Notizen und DE/EN geprüft; Systemregister V1.107 | Menschliche Sicht-/Bedienabnahme und plattformnative Tastatur-/Fokusprüfung offen; Aufgaben- und Kartenablage bleiben getrennte Transaktionen; Paket 03 zurückgestellt |
-| 03 | Tageskapazität, Puffer, Wochenplanung (`planning.py`, `day_proposal.py`, `week_planning.py`, `day_relief.py`) | P1 | OFFEN | – | WA-Anforderungen lesen, Randfälle prüfen, abgeleitete Anzeige bevorzugen |
-| 04 | Editor/Blöcke/Kapitel (`page_markdown.py`, `chapters.py`) | P1 | OFFEN | – | Zwischenablage- und Blockgriff-Defekte reproduzieren |
-| 05 | Rechtschreibung M15 (`glide_shell/spellcheck.py`) | P1 | OFFEN | – | Entscheidungsmatrix, Backend-Erkennung |
-| 06 | Suche (`content_search.py`) | P1 | TEILWEISE UMGESETZT | `d59df406` Mehrwort-Ausschnitt | Phrasen, Umlaute, Invalidierung, Navigation |
-| 07 | Dokumentenbibliothek/PDF | P1 | OFFEN | – | Ist-Analyse, PDF-Parser-Vergleich |
+| 03 | Tageskapazität, Puffer, Wochenplanung (`planning.py`, `day_proposal.py`, `week_planning.py`, `day_relief.py`) | P1 | IN BEARBEITUNG | Pufferintervall-Vereinigung, Einstellung und Wochen-/Entlastungsintegration teilweise umgesetzt; gezielte Unit-Gegenproben grün | Spätstart-Fragestellung, Wochenziel-Entscheidung, Sicht-/Plattformabnahme und Abschlussrunde offen |
+| 04 | Editor/Blöcke/Kapitel (`page_markdown.py`, `chapters.py`) | P1 | IN BEARBEITUNG | Markdown-Einfügung ohne künstliche Leerzeilen; Kapitelanker-Positionsauflösung mit Testgegenprobe korrigiert | Vollständige Editorinventur, Produkt-/Leistungsprüfung, Rechtschreibentscheidung und Abschlussdoku |
+| 05 | Rechtschreibung M15 (`glide_shell/spellcheck.py`) | P1 | TEILWEISE UMGESETZT | Vertrag gehärtet, Analyse-/Controllerstatus und Rot-/Grün-Gegenproben; Shell 0.12.1 | M15-Inhaberfreigabe und produktive Backendintegration bleiben offen |
+| 06 | Suche (`content_search.py`) | P1 | IN BEARBEITUNG | Unicode-/Mehrwort-Trefferprojektion, Nebenansicht, Dokumentbibliothek und globale Integration mit Tests geprüft | Menschliche/native Tastatur- und Sichtabnahme sowie Paket-07-Entscheidung offen |
+| 07 | Dokumentenbibliothek/PDF | P1 | IN BEARBEITUNG | Pfad- und Journalintegrität, atomarer Export, Prüfsummenprüfung, Index-Neubau und pypdf 7.2.0 vorbereitet | Native Paketprüfung, PDF-Vollproben und menschliche Sicht-/Bedienabnahme offen |
 | 08 | KI-Arbeitsbereich (`ai_workspace*.py`) | P2 | OFFEN | – | Workflow-Prüfung, Übergabepakete |
 | 09 | Designsystem/GUI-Prüfung | P1 | OFFEN | – | braucht Desktop-Aufnahme (siehe 01) |
 | 10 | Accessibility/Tastatur | P1 | OFFEN | – | Bedienwege ohne Maus |

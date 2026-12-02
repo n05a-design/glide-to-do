@@ -53,7 +53,7 @@ def specification(stage, target, product, icon, *, modules=()):
         '    binaries=[],',
         '    datas='+repr([(str(stage/'resources'),'resources'),(str(stage/'licenses'),'licenses'),
                            (str(stage/'glide-input.json'),'.')])+',',
-        "    hiddenimports="+repr(sorted(set(modules) | {"tkinterdnd2"}))+",",
+        "    hiddenimports="+repr(sorted(set(modules) | {"tkinterdnd2", "pypdf"}))+",",
         '    hookspath=[], hooksconfig={}, runtime_hooks=[],',
         "    excludes=['pip','setuptools','PyInstaller','drawing_prototype'],",
         '    noarchive=False, optimize=0,',

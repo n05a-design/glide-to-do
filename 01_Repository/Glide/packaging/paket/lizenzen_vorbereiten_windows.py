@@ -28,7 +28,7 @@ from runtime_provenance import validate_runtime_proof
 from project_license import stage_project_license
 
 PIN = "6.22.3"
-BUILD = ("pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging", "setuptools", "pefile", "pywin32-ctypes")
+BUILD = ("pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging", "setuptools", "pefile", "pywin32-ctypes", "pypdf")
 
 
 def sha(path):

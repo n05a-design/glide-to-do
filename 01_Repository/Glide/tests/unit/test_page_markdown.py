@@ -35,6 +35,16 @@ class MarkdownTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             markdown.insert_blocks(doc, addition, True, {})
 
+    def test_block_insertion_has_no_leading_or_trailing_blank_line(self):
+        doc = dict(text='Bestehend', spans=[], links={}, images={})
+        addition = dict(text='Neuer Block', spans=[], links={})
+        self.assertEqual(
+            markdown.insert_blocks(doc, addition, 0, {})['text'],
+            'Neuer Block\nBestehend')
+        self.assertEqual(
+            markdown.insert_blocks(doc, addition, len(doc['text']), {})['text'],
+            'Bestehend\nNeuer Block')
+
 
 class BilderImRundlauf(unittest.TestCase):
     """B4 (3.34.0): Bildverweise werden mit gefundener Datei wieder Seitenbilder."""

@@ -35,8 +35,10 @@ import shutil
 import uuid
 import zipfile
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 
 import local_json_store
+import content_search
 
 FORMAT = "glide-ai-workspace"
 VERSION = 1
@@ -46,6 +48,8 @@ MAX_TEXT = 200_000
 MAX_INDEX_TEXT = 200_000
 MAX_VERSIONS = 100
 MAX_FILE_BYTES = 64 * 1024 * 1024  # Versionen mit eingefrorenem Kontext; Komfortdateien bleiben bei 2 MB
+PDF_MAX_BYTES = 64 * 1024 * 1024
+PDF_MAX_PAGES = 500
 
 # (Gruppe, deutscher Titel, englischer Titel, [(Feld, de, en)]). Reihenfolge = Ausgabereihenfolge.
 FIELD_GROUPS = (
@@ -102,7 +106,7 @@ STATUSES = ("draft", "prepared", "handed_over", "in_progress", "result_received"
 RELATION_KINDS = ("follow_up", "correction", "review", "report", "document", "agent", "task")
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.-]{1,40})\s*\}\}")
 TEXT_SUFFIXES = (".txt", ".md", ".markdown", ".csv", ".json", ".py", ".js", ".ts", ".css", ".xml", ".yml", ".yaml",
-                 ".toml", ".ini", ".log", ".svg", ".html", ".htm", ".rtf", ".docx")
+                 ".toml", ".ini", ".log", ".svg", ".html", ".htm", ".rtf", ".docx", ".pdf")
 PREVIEW_IMAGE_SUFFIXES = (".png", ".gif", ".jpg", ".jpeg", ".webp", ".bmp", ".svg")
 
 
@@ -575,11 +579,64 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def export_document(source, destination, expected_sha=None, allow_overwrite=False, fail_after_copy=None):
+    """Blockweiser, atomarer Export; ein bestehendes Ziel wird nie still überschrieben."""
+    if not isinstance(destination, str) or not destination:
+        raise OSError("Kein Exportziel gewählt")
+    if os.path.islink(destination):
+        raise OSError("Symbolische Linkziele sind für Exporte nicht erlaubt")
+    if os.path.lexists(destination) and not allow_overwrite:
+        raise FileExistsError(destination)
+    target_dir = os.path.dirname(os.path.abspath(destination)) or os.curdir
+    if not os.path.isdir(target_dir):
+        raise OSError("Exportzielordner fehlt")
+    temporary = os.path.join(target_dir, f".glide-export-{uuid.uuid4().hex}.part")
+    try:
+        with open(source, "rb") as quelle, open(temporary, "xb") as ziel:
+            for teil in iter(lambda: quelle.read(1 << 20), b""):
+                ziel.write(teil)
+            ziel.flush()
+            os.fsync(ziel.fileno())
+        if fail_after_copy:
+            fail_after_copy()
+        if expected_sha is not None and sha256_file(temporary) != expected_sha:
+            raise OSError("Prüfsumme des Exports stimmt nicht")
+        os.replace(temporary, destination)
+        return True
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+
+
 def safe_name(name):
     stamm, endung = os.path.splitext(os.path.basename(str(name or "datei")))
     stamm = re.sub(r"[^\w .()-]+", "_", stamm, flags=re.UNICODE).strip(" .")[:40] or "datei"
     endung = re.sub(r"[^A-Za-z0-9.]", "", endung)[:16]
     return f"{stamm}{endung}"
+
+
+def managed_storage_path(data_dir, relative):
+    """Sicherer Pfad unter data_dir/attachments; verhindert Fremdpfade und Symlinks."""
+    if not isinstance(relative, str) or not relative:
+        raise ValueError("Ungültiger verwalteter Dokumentpfad")
+    normalized = relative.replace("\\", "/")
+    parts = normalized.split("/")
+    if (parts[0] != "attachments" or any(part in ("", ".", "..") for part in parts)
+            or any(part.endswith(":") for part in parts)):
+        raise ValueError("Ungültiger verwalteter Dokumentpfad")
+    root = os.path.realpath(os.path.abspath(os.fspath(data_dir)))
+    result = os.path.realpath(os.path.abspath(os.path.join(root, *parts)))
+    try:
+        if os.path.commonpath((root, result)) != root:
+            raise ValueError("Dokumentpfad verlässt den Datenordner")
+    except ValueError:
+        raise ValueError("Ungültiger verwalteter Dokumentpfad") from None
+    current = root
+    for part in parts:
+        current = os.path.join(current, part)
+        if os.path.lexists(current) and os.path.islink(current):
+            raise ValueError("Symbolische Links sind für verwaltete Dokumentpfade nicht erlaubt")
+    return result
 
 
 class Journal:
@@ -612,13 +669,20 @@ class Journal:
         """Abgebrochene Vorgänge auflösen; Rückgabe: Liste von Befunden für die Anzeige."""
         befunde = []
         for op in list(self.ops):
-            teil = os.path.join(data_dir, *str(op.get("part", "")).split("/")) if op.get("part") else None
-            ziel = op.get("storage")
+            try:
+                teil = managed_storage_path(data_dir, op.get("part")) if op.get("part") else None
+                ziel = managed_storage_path(data_dir, op.get("storage")) if op.get("storage") else None
+            except (TypeError, ValueError):
+                befunde.append(("invalid_journal_path", str(op.get("id") or "unbekannt")))
+                self.ops.remove(op)
+                continue
+            relative_part = str(op.get("part") or "")
+            relative_ziel = str(op.get("storage") or "")
             if teil and os.path.isfile(teil):
                 os.remove(teil)
-                befunde.append(("removed_partial", op.get("part")))
-            if ziel and ziel not in known_storages and os.path.isfile(os.path.join(data_dir, *ziel.split("/"))):
-                befunde.append(("orphan_kept", ziel))
+                befunde.append(("removed_partial", relative_part))
+            if relative_ziel and relative_ziel not in known_storages and ziel and os.path.isfile(ziel):
+                befunde.append(("orphan_kept", relative_ziel))
             self.ops.remove(op)
         if befunde or not self.ops:
             self._write()
@@ -630,6 +694,8 @@ def store_document_file(source, data_dir, journal, max_bytes=512 * 1024 * 1024, 
 
     `fail_after_copy` ist nur für Prüfstände: wird nach dem Kopieren aufgerufen.
     """
+    if os.path.islink(source):
+        raise OSError("Symbolische Linkquellen sind für Dokumentimporte nicht erlaubt")
     groesse = os.path.getsize(source)
     if groesse > max_bytes:
         raise OSError("Datei zu groß für die verwaltete Ablage")
@@ -642,8 +708,8 @@ def store_document_file(source, data_dir, journal, max_bytes=512 * 1024 * 1024, 
     part = f"attachments/.{vid}.part"
     os.makedirs(os.path.join(data_dir, "attachments"), exist_ok=True)
     journal.begin({"id": vid, "kind": "document_import", "storage": storage, "part": part})
-    teil_pfad = os.path.join(data_dir, *part.split("/"))
-    ziel_pfad = os.path.join(data_dir, *storage.split("/"))
+    teil_pfad = managed_storage_path(data_dir, part)
+    ziel_pfad = managed_storage_path(data_dir, storage)
     soll = sha256_file(source)
     with open(source, "rb") as quelle, open(teil_pfad, "xb") as ziel:
         shutil.copyfileobj(quelle, ziel, 1 << 20)
@@ -664,30 +730,65 @@ def store_document_file(source, data_dir, journal, max_bytes=512 * 1024 * 1024, 
             "created": now(), "note": ""}
 
 
-def extract_text(path, limit=MAX_INDEX_TEXT):
-    """Text für die lokale Suche aus sicher unterstützten Formaten; sonst None.
+@dataclass(frozen=True)
+class TextExtraction:
+    status: str
+    text: str | None = None
+    message: str = ""
 
-    Ohne neue Abhängigkeiten: Text-/Quelldateien, Markdown, CSV, JSON, HTML,
-    SVG, RTF (grob) und DOCX (ZIP + XML der Standardbibliothek). PDF braucht
-    einen Parser und ist nicht unterstützt (Inhaberentscheidung).
-    """
+
+def extract_text_status(path, limit=MAX_INDEX_TEXT):
+    """Sichere Extraktionsprojektion mit getrennten Backend-, Dateiformat- und Fehlerzuständen."""
+    if not isinstance(path, str) or not path:
+        return TextExtraction("missing", message="Keine Dokumentdatei angegeben.")
+    try:
+        groesse = os.path.getsize(path)
+    except OSError:
+        return TextExtraction("missing", message="Die Dokumentdatei fehlt oder ist nicht lesbar.")
     endung = os.path.splitext(path)[1].lower()
     if endung not in TEXT_SUFFIXES:
-        return None
+        return TextExtraction("unsupported")
+    if groesse > (PDF_MAX_BYTES if endung == ".pdf" else MAX_FILE_BYTES):
+        return TextExtraction("resource_limit")
+    if endung == ".pdf":
+        try:
+            from pypdf import PdfReader
+        except (ImportError, ModuleNotFoundError):
+            return TextExtraction("backend_missing")
+        try:
+            reader = PdfReader(path, strict=False)
+            if reader.is_encrypted:
+                return TextExtraction("encrypted")
+            seiten = len(reader.pages)
+            if seiten > PDF_MAX_PAGES:
+                return TextExtraction("resource_limit")
+            teile = []
+            rest = max(0, int(limit))
+            for page in reader.pages:
+                if rest <= 0:
+                    break
+                text = page.extract_text() or ""
+                if text:
+                    teile.append(text[:rest])
+                    rest -= min(rest, len(text))
+            return TextExtraction("ok", "".join(teile)[:limit])
+        except Exception as exc:
+            return TextExtraction("parse_error", message=str(exc)[:500])
+    endung = os.path.splitext(path)[1].lower()
     try:
         if endung == ".docx":
             with zipfile.ZipFile(path) as z:
                 info = z.getinfo("word/document.xml")
                 if info.file_size > 20 * 1024 * 1024:
-                    return None
+                    return TextExtraction("resource_limit")
                 roh = z.read(info)
                 # Keine DTD: schließt Entity-Expansion und externe Entitäten aus,
                 # ohne neue Abhängigkeit (defusedxml wäre freigabepflichtig).
                 if b"<!DOCTYPE" in roh or b"<!ENTITY" in roh:
-                    return None
+                    return TextExtraction("unsafe")
                 wurzel = ET.fromstring(roh)
             teile = [t.text or "" for t in wurzel.iter() if t.tag.endswith("}t")]
-            return " ".join(teile)[:limit]
+            return TextExtraction("ok", " ".join(teile)[:limit])
         with open(path, "rb") as f:
             roh = f.read(limit * 4)
         text = roh.decode("utf-8", errors="replace")
@@ -695,9 +796,15 @@ def extract_text(path, limit=MAX_INDEX_TEXT):
             text = html.unescape(re.sub(r"<[^>]+>", " ", text))
         elif endung == ".rtf":
             text = re.sub(r"\\[a-z]+-?\d* ?|[{}]", " ", text)
-        return text[:limit]
+        return TextExtraction("ok", text[:limit])
     except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError, ValueError):
-        return None
+        return TextExtraction("parse_error")
+
+
+def extract_text(path, limit=MAX_INDEX_TEXT):
+    """Bestehender Schnitt: nur Text bei Erfolg, sonst None."""
+    result = extract_text_status(path, limit)
+    return result.text if result.status == "ok" else None
 
 
 class TextIndex:
@@ -721,17 +828,20 @@ class TextIndex:
         return self
 
     def search(self, workspace, query, limit=50):
-        q = (query or "").strip().casefold()
+        q = content_search.search_key(query)
         if not q:
             return []
+        words = q.split()
         treffer = []
         for did, d in workspace.documents.items():
-            felder = " ".join([d["title"], d["description"], d["category"], " ".join(d["labels"]),
-                               " ".join(v["name"] for v in d["versions"])]).casefold()
+            felder = content_search.search_key(" ".join([
+                d["title"], d["description"], d["category"], " ".join(d["labels"]),
+                " ".join(v["name"] for v in d["versions"])
+            ]))
             text = next((t for (x, _v), t in self.texts.items() if x == did and t), "") or ""
-            if q in felder:
+            if all(word in felder for word in words):
                 treffer.append((did, "meta"))
-            elif q in text.casefold():
+            elif all(word in content_search.search_key(text) for word in words):
                 treffer.append((did, "text"))
             if len(treffer) >= limit:
                 break
@@ -798,6 +908,28 @@ def consistency(workspace, page_ids, trash_page_ids=()):
             if r["kind"] in ("follow_up", "correction", "review") and r["target"] not in seiten | papierkorb:
                 befunde["missing_relations"].append((pid, r["target"]))
     return befunde
+
+
+def document_integrity(workspace, data_dir):
+    """Abgeleitete Datei-/Prüfsummenprüfung; ändert keine Dokumente oder Dateien."""
+    befunde = []
+    for did, document in workspace.documents.items():
+        if not isinstance(document, dict):
+            continue
+        for version in document.get("versions") or []:
+            storage = version.get("storage") if isinstance(version, dict) else None
+            try:
+                path = managed_storage_path(data_dir, storage) if storage else None
+            except (TypeError, ValueError):
+                befunde.append(("invalid_path", did, version.get("id")))
+                continue
+            if not path or not os.path.isfile(path):
+                befunde.append(("missing_file", did, version.get("id")))
+                continue
+            expected = version.get("sha256")
+            if not isinstance(expected, str) or sha256_file(path) != expected:
+                befunde.append(("checksum_mismatch", did, version.get("id")))
+    return tuple(befunde)
 
 
 def load(path):

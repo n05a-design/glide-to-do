@@ -48,6 +48,39 @@ class OccupancyTests(unittest.TestCase):
     def test_free_intervals(self):
         result=busy.free_intervals([busy.Block(self.at(9),self.at(10)),busy.Block(self.at(11),self.at(12))],self.at(8),self.at(13))
         self.assertEqual(tuple((b-a).total_seconds()/60 for a,b in result),(60,60,60))
+    def test_buffer_union_overlaps_and_adjacent(self):
+        overlapping = (
+            busy.Block(self.at(10), self.at(11)),
+            busy.Block(self.at(10,30), self.at(11,30)),
+        )
+        result = busy.day_occupancy(overlapping, self.day, self.zone, 480, 15)
+        self.assertEqual(result["base_minutes"], 90)
+        self.assertEqual(result["buffer_minutes"], 15)
+        self.assertEqual(result["minutes"], 105)
+
+        adjacent = (
+            busy.Block(self.at(10), self.at(11)),
+            busy.Block(self.at(11), self.at(12)),
+        )
+        result = busy.day_occupancy(adjacent, self.day, self.zone, 480, 15)
+        self.assertEqual(result["minutes"], 135)
+        self.assertEqual(result["buffer_minutes"], 15)
+
+    def test_buffer_all_day_midnight_and_day_end(self):
+        start, end = busy.day_bounds(self.day, self.zone)
+        all_day = busy.day_occupancy(
+            [busy.Block(start, end, all_day=True)], self.day, self.zone, 480, 15)
+        self.assertEqual(all_day["minutes"], all_day["day_minutes"])
+        self.assertEqual(all_day["buffer_minutes"], 0)
+
+        overnight = busy.Block(
+            datetime(2026,10,9,23,30,tzinfo=self.zone),
+            datetime(2026,10,10,1,30,tzinfo=self.zone),
+        )
+        result = busy.day_occupancy([overnight], self.day, self.zone, 480, 15)
+        self.assertEqual(result["base_minutes"], 90)
+        self.assertEqual(result["buffer_minutes"], 15)
+        self.assertEqual(result["minutes"], 105)
     def test_validation_and_seconds(self):
         with self.assertRaises(ValueError): busy.Block(datetime(2026,1,1),datetime(2026,1,2))
         with self.assertRaises(ValueError): busy.Block(self.at(9),self.at(9))

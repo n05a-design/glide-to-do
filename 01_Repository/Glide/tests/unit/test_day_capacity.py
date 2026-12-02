@@ -177,6 +177,33 @@ class DayCapacityAnalysisTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             relief.validate(plan, modified_items, lambda i: True)
 
+    def test_effective_buffer_is_added_once_to_calendar_capacity(self):
+        items = [task("t1", 60)]
+        busy_blocks = (
+            Block(datetime(2026, 11, 12, 10, 0, tzinfo=UTC), datetime(2026, 11, 12, 11, 0, tzinfo=UTC)),
+            Block(datetime(2026, 11, 12, 10, 30, tzinfo=UTC), datetime(2026, 11, 12, 11, 30, tzinfo=UTC)),
+        )
+        summary = relief.day_summary(items, DAY, 480, busy_blocks, UTC, lambda item: True, 15)
+        analysis = relief.capacity_analysis(summary)
+
+        self.assertEqual(analysis["occupied_minutes"], 105)
+        self.assertEqual(analysis["buffer_minutes"], 15)
+        self.assertEqual(analysis["net_capacity"], 375)
+        self.assertEqual(analysis["remaining_minutes"], 315)
+        self.assertIn("Terminpuffer 15 min", analysis["summary_text"])
+
+    def test_disabled_buffer_preserves_existing_capacity(self):
+        items = [task("t1", 60)]
+        busy_blocks = (
+            Block(datetime(2026, 11, 12, 10, 0, tzinfo=UTC), datetime(2026, 11, 12, 11, 0, tzinfo=UTC)),
+        )
+        summary = relief.day_summary(items, DAY, 480, busy_blocks, UTC, lambda item: True, 0)
+        analysis = relief.capacity_analysis(summary)
+
+        self.assertEqual(analysis["occupied_minutes"], 60)
+        self.assertEqual(analysis["buffer_minutes"], 0)
+        self.assertEqual(analysis["net_capacity"], 420)
+
     def test_multiple_tasks_with_same_due_date(self):
         # Mehrere Aufgaben mit exakt gleicher Fälligkeit
         items = [task("t1", 30, due="2026-11-20"), task("t2", 45, due="2026-11-20"), task("t3", 60, due="2026-11-20")]

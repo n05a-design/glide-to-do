@@ -41,6 +41,42 @@ def merged_intervals(blocks, start, end):
             result.append((left, right))
     return tuple(result)
 
+
+def buffer_intervals(blocks, day, zone, buffer_minutes=0):
+    """Originalbelegung plus wirksamen Puffer; Mehrfachzählung wird vereitelt."""
+    if type(buffer_minutes) is not int or buffer_minutes < 0:
+        buffer_minutes = 0
+    if buffer_minutes == 0:
+        return tuple(merged_intervals(blocks, *day_bounds(day, zone)))
+
+    day_start, day_end = day_bounds(day, zone)
+    base = merged_intervals(blocks, day_start, day_end)
+    all_day = any(
+        block.all_day
+        and utc(block.start) < utc(day_end)
+        and utc(block.end) > utc(day_start)
+        for block in blocks
+    )
+    if all_day:
+        return base
+
+    extended = []
+    for left, right in base:
+        right_with_buffer = min(utc(day_end), right + timedelta(minutes=buffer_minutes))
+        extended.append((left, right_with_buffer))
+    return merged_intervals_from_pairs(extended)
+
+
+def merged_intervals_from_pairs(pairs):
+    """Vereinigt bereits UTC-geclipte Paare, ohne erneute Kalendergrenzen."""
+    result = []
+    for left, right in sorted(pairs):
+        if result and left <= result[-1][1]:
+            result[-1] = result[-1][0], max(right, result[-1][1])
+        else:
+            result.append((left, right))
+    return tuple(result)
+
 @dataclass(frozen=True)
 class BlockIndex:
     blocks: tuple
@@ -167,20 +203,26 @@ def day_bounds(day, zone):
     return start, end
 
 
-def day_occupancy(blocks, day, zone, capacity):
+def day_occupancy(blocks, day, zone, capacity, buffer_minutes=0):
     if type(capacity) is not int or not 0 <= capacity <= 1440:
         raise ValueError(glide_i18n.t("mod.occupied_time.day_occupancy.the_daily_capacity_must", "Die Tageskapazität muss zwischen 0 und 1440 Minuten liegen."))
     blocks = tuple(blocks)
     start, end = day_bounds(day, zone)
-    intervals = merged_intervals(blocks, start, end)
-    seconds = sum((right - left).total_seconds() for left, right in intervals)
+    base_intervals = merged_intervals(blocks, start, end)
+    intervals = buffer_intervals(blocks, day, zone, buffer_minutes)
+    base_seconds = sum((right - left).total_seconds() for left, right in base_intervals)
+    effective_seconds = sum((right - left).total_seconds() for left, right in intervals)
     all_day = any(block.all_day and utc(block.start) < utc(end) and utc(block.end) > utc(start)
                   for block in blocks)
-    minutes = ceil(seconds / 60)
-    return {"minutes": minutes, "all_day": all_day, "capacity_before": capacity,
+    base_minutes = ceil(base_seconds / 60)
+    minutes = ceil(effective_seconds / 60)
+    effective_buffer_minutes = max(0, minutes - base_minutes)
+    return {"minutes": minutes, "base_minutes": base_minutes,
+            "buffer_minutes": effective_buffer_minutes,
+            "all_day": all_day, "capacity_before": capacity,
             "capacity": 0 if all_day else max(0, capacity - minutes),
             "day_minutes": int((utc(end) - utc(start)).total_seconds() / 60),
-            "intervals": intervals}
+            "intervals": intervals, "base_intervals": base_intervals}
 
 
 def overlaps(blocks, start, end):
