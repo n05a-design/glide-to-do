@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import os
+import queue
+import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 import webbrowser
@@ -1034,6 +1036,9 @@ class ContextLibrary:
 class DocumentLibrary:
     def __init__(self, app):
         self.app = app
+        self._vorschau_generation = 0
+        self._vorschau_results = queue.Queue()
+        self._vorschau_done = None
         ws = app.ai_workspace()
         d = self.d = dialog(app, T("docs.title", "Dokumentenbibliothek"), "1180x760")
         kopf = tk.Frame(d, bg=app.theme["bg"])
@@ -1136,6 +1141,9 @@ class DocumentLibrary:
                 self.bild.image = foto
             except tk.TclError:
                 pass
+        if pfad.lower().endswith(".pdf"):
+            self._pdf_vorschau(pfad)
+            return
         extraction = aw.extract_text_status(pfad)
         if extraction.status == "ok":
             text = extraction.text or T("docs.empty_preview", "Das Dokument enthält keinen erschließbaren Text.")
@@ -1147,11 +1155,65 @@ class DocumentLibrary:
             text = T("docs.resource_limit", "Das Dokument überschreitet die sicheren Vorschaubegrenzen.")
         elif extraction.status == "parse_error":
             text = T("docs.parse_error", "Die Datei ist beschädigt oder konnte nicht sicher ausgewertet werden.")
+        elif extraction.status == "timeout":
+            text = T("docs.pdf_timeout", "Die PDF-Auswertung wurde wegen der Zeitgrenze sicher beendet.")
+        elif extraction.status == "worker_error":
+            text = T("docs.pdf_worker_error", "Der isolierte PDF-Prozess konnte nicht vollständig ausgeführt werden.")
         elif extraction.status == "missing":
             text = T("docs.missing_preview", "Die verwaltete Dokumentdatei fehlt.")
         else:
             text = T("docs.no_preview", "Keine interne Vorschau für dieses Format; „Öffnen“ nutzt das Standardprogramm.")
         self.vorschau.insert("1.0", text[:20000])
+
+    def _pdf_vorschau(self, pfad):
+        self._vorschau_generation += 1
+        generation = self._vorschau_generation
+        self.vorschau.delete("1.0", "end")
+        self.vorschau.insert("1.0", T("docs.pdf_extracting", "PDF wird isoliert ausgewertet …"))
+
+        def worker():
+            try:
+                result = aw.extract_pdf_worker(pfad, 20000)
+            except BaseException as exc:
+                result = aw.TextExtraction("worker_error", message=str(exc)[:500])
+            self._vorschau_results.put((generation, pfad, result))
+
+        threading.Thread(target=worker, name="glide-pdf-preview", daemon=True).start()
+        self._vorschau_done = self.d.after(30, self._pdf_vorschau_ergebnis)
+
+    def _pdf_vorschau_ergebnis(self):
+        self._vorschau_done = None
+        try:
+            generation, pfad, extraction = self._vorschau_results.get_nowait()
+        except queue.Empty:
+            if getattr(self, "_vorschau_generation", 0):
+                self._vorschau_done = self.d.after(30, self._pdf_vorschau_ergebnis)
+            return
+        if generation != self._vorschau_generation:
+            self._vorschau_done = self.d.after(30, self._pdf_vorschau_ergebnis)
+            return
+        self.vorschau.delete("1.0", "end")
+        if extraction.status == "ok":
+            text = extraction.text or T("docs.empty_preview", "Das Dokument enthält keinen erschließbaren Text.")
+        elif extraction.status == "backend_missing":
+            text = T("docs.pdf_backend_missing", "PDF-Text liegt vor, der lokale PDF-Parser ist in dieser Laufzeit nicht verfügbar.")
+        elif extraction.status == "encrypted":
+            text = T("docs.pdf_encrypted", "Das PDF ist verschlüsselt und kann ohne Passwort nicht ausgewertet werden.")
+        elif extraction.status == "resource_limit":
+            text = T("docs.resource_limit", "Das Dokument überschreitet die sicheren Vorschaubegrenzen.")
+        elif extraction.status == "parse_error":
+            text = T("docs.parse_error", "Die Datei ist beschädigt oder konnte nicht sicher ausgewertet werden.")
+        elif extraction.status == "timeout":
+            text = T("docs.pdf_timeout", "Die PDF-Auswertung wurde wegen der Zeitgrenze sicher beendet.")
+        elif extraction.status == "worker_error":
+            text = T("docs.pdf_worker_error", "Der isolierte PDF-Prozess konnte nicht vollständig ausgeführt werden.")
+        elif extraction.status == "missing":
+            text = T("docs.missing_preview", "Die verwaltete Dokumentdatei fehlt.")
+        else:
+            text = T("docs.no_preview", "Keine interne Vorschau für dieses Format.")
+        self.vorschau.insert("1.0", text[:20000])
+        if not self._vorschau_results.empty():
+            self._vorschau_done = self.d.after(30, self._pdf_vorschau_ergebnis)
 
     def neue_version(self):
         if self.gewaehlt():

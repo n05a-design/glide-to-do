@@ -2,11 +2,11 @@
 
 ### KI-Arbeitsbereich – Paket 08, Zwischenstand (02.12.2026)
 
-**Arbeitsbasis:** `ffed2a6fed95e7a660e0010d9c58d45621f1bd2d` (PR #208 Merge), lokale Änderungen uncommitted. Nach Fetch steht `origin/main` auf `b4db534967e4969c8189f0d83aafdfca57ae0ca8` (PR #209 Merge, Commit `3027e80e`); der Arbeitsbranch wurde nicht integriert.
+**Arbeitsbasis:** `8359e44a` (PR #210 gemergt), Integrationbranch `feat/glide-phase-iii-p08-closure`; P08-Implementierung `f2e548ca` als `cdb0154c` übernommen. PDF-Worker-Härtung wird gegen synthetische und Integrationstests geprüft.
 
 | Prüfung | Befehl / Ergebnis |
 |---|---|
-| Workspace-Unitregressionen | `GLIDE_DATA_DIR=<temporärer Ordner> PYTHONPATH=src/glide python3 -B tests/unit/test_ai_workspace.py` — **PASSED, 27 Tests** |
+| Workspace-Unitregressionen | `GLIDE_DATA_DIR=<temporärer Ordner> PYTHONPATH=src/glide python3 -B tests/unit/test_ai_workspace.py` — **PASSED, 29 Tests** |
 | AI-End-to-End-Arbeitsablauf | `python3 -B tests/integration/test_ki_arbeitsablauf.py` — **PASSED**, Darwin / Tk 9.0, ausschließlich künstliche Daten; der Test richtet selbst ein temporäres `GLIDE_DATA_DIR` ein und prüft nun auch Sensitivitätshinweise nach manueller Vorschauänderung |
 | macOS-Lizenzvertrag | `python3 -B tests/tools/test_paket_license_contract.py` — **PASSED, 13 Tests** |
 | macOS-Lizenzmanifest | `python3 -B tests/tools/test_paket_macos_licenses.py` — **PASSED, 6 Tests** |

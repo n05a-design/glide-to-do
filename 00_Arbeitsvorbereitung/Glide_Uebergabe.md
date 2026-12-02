@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 02.12.2026 · Glide 1.2.1 (Arbeitsbranch `ishayei-glide-phase-iii-ai-workspace`, Basis `ffed2a6f` = PR-208-Merge) · Aufgabenformat 27 · lokaler Arbeitsstand Glide-System V1.113; integriertes `origin/main` V1.112 · Glide Bento 0.5.1 · Glide Shell 0.12.1 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
+Stand 02.12.2026 · Glide 1.2.1 (Integrationbranch `feat/glide-phase-iii-p08-closure` auf `origin/main` `8359e44a`) · Aufgabenformat 27 · lokaler Arbeitsstand Glide-System V1.113 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 

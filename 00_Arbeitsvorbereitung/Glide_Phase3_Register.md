@@ -39,18 +39,18 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Arbeitsbranch `ishayei-
 
 ## Paket 08 – AI Workspace, Kontextintegrität & Product Experience (02.12.2026)
 
-**Arbeitsbasis:** `HEAD ffed2a6f` (PR #208 integriert), sauberer Arbeitsbereich zu Beginn; aktueller Branch `ishayei-glide-phase-iii-ai-workspace`. PR-208-Mac-Paketlauf `46824467225` stoppte bei einer fehlenden `_hmac`-CPython-Lizenzzuordnung; PR #209 (`3027e80e`) ergänzte diese Zuordnung und wurde auf `origin/main` zu `b4db5349` integriert. Der Arbeitsbranch wurde nicht rebaset oder zusammengeführt; die `_hmac`-Korrektur ist für denselben Quellvertrag lokal berücksichtigt. Die aktuelle Mac-Paketprüfung auf `main`, Lauf `46826449661`, scheitert nun an einer fehlenden Herkunftszuordnung für das bereits in der Mac-Lizenzmanifestdatei enthaltene `pypdf`-Modul. Eine genaue lokale Zuordnung plus Gegenprobe ist vorhanden; der CI-Lauf für diesen lokalen Stand steht aus. PR-208-Lauf `46824245271` und aktuelle Prüfung `46826449690` waren beim letzten Abruf noch in der Vollprüfung.
+**Arbeitsbasis:** Integrationbranch `feat/glide-phase-iii-p08-closure`, erstellt auf `origin/main` `8359e44a` (PR #210 gemergt). Übernommen wurde der P08-Implementierungscommit `f2e548ca` als `cdb0154c`; lokaler P08-Statuscommit `80712cda` war bereits inhaltlich in den führenden Dokumenten enthalten und wurde nicht erneut angewendet. Danach wurden PDF-Worker- und Dokumentbibliothekshärtungen auf denselben Branch übernommen. Kein Push, Merge oder Rebase.
 
 | Teil | Status | Nachweis / Rest |
 |---|---|---|
 | P08-A Integration & Status | IN BEARBEITUNG | PR #208 integriert; PR #209 zwischenzeitlich auf `main` gemergt. Paketierungsfehler auf `b4db5349` lokalisiert; der Quell-/Lieferstand bleibt getrennt (`07_Python-Versionen` unverändert). |
 | P08-B Inventur | UMGESETZT | Aktuelle Funktionen in `ai_workspace.py`, `ai_workspace_ui.py`, Hostadaptern und Testabläufen abgeglichen; bestehende Prompt-/Projekt-/Kontext-/Berichts-/Dokumentfunktionen nicht dupliziert. |
 | P08-C/D/E Integrität | UMGESETZT, gezielt geprüft | Einheitliche Dialogprojektion, Quellenabwahl, fehlende feste Dokumentversionen, deduplizierte Quellen, sichere Paketnamen, Größenlimits, blockweiser Export, SHA-256 und Zielerhalt bei Fehlern. Unit und End-to-End grün. |
-| P08-F PDF | BLOCKIERT | Kein belastbarer plattformübergreifender Laufzeit-/Speicherschutz während pypdf-Extraktion nachgewiesen; keine Produktionsfreigabe. Mac-PyInstaller-Lauf auf `main` zusätzlich fehlgeschlagen (pypdf-Herkunft). |
+| P08-F PDF | TEILWEISE UMGESETZT | Spawn-Worker trennt pypdf vom Tk-Prozess, begrenzt Ausgabe, Seiten, Dateigröße und Laufzeit, beendet überschreitende Prozesse und meldet Timeout/Kommunikationsfehler. POSIX setzt Speicher-/CPU-Grenzen, Windows vorbereitet ein Job Object. Native PyInstaller-/Windows-/macOS-Abnahmen bleiben offen. |
 | P08-G/H Workflows & Berichte | TEILWEISE UMGESETZT | Verzweigte, fehlende und zyklische Auftragsbeziehungen sind diagnostizierbar; bestehende Berichte bleiben passive Daten. Vollständige Workflow-Ergonomie, Dateiimportvarianten und Beziehungsfallmatrix noch offen. |
 | P08-I/J Product Experience & Datenschutz | TEILWEISE UMGESETZT | Vollständiger JSON-Sicherungsumfang, fehlende Quellen und Grenzen heuristischer Inhaltswarnungen werden gekennzeichnet; manuelle Vorschauänderungen aktualisieren Warnung und Umfangskennzahlen. Keine umfassende UI-Neugestaltung. Originaldateien werden nicht als vollständig geprüft behauptet. |
 | P08-K Performance | TEILWEISE GEPRÜFT | Synthetische Render-/Auswahl-/Sensitivitätsscan-Probe mit 50 Quellen und 20 Auswahlwechseln liegt vor; Bibliotheksöffnung, PDF-Extraktion, große Pakete, Speicher und Dialoglebensdauer bleiben offen. |
-| P08-QA & Dokumentation | IN BEARBEITUNG | 27 Unit-Tests und der End-to-End-Arbeitsablauf grün; Packaging-Gegenprobe und Konsistenz-/Abschlussprüfung noch ausstehend. Native, menschliche und CI-Abnahmen getrennt. |
+| P08-QA & Dokumentation | IN BEARBEITUNG | 29 Workspace-Unit-Tests, End-to-End-Arbeitsablauf, 24 i18n-Tests und 14 Systemregistertests grün. PDF-Worker-Gegenproben automatisiert; Native PyInstaller-/Windows-/macOS-Abnahmen und 22-Punkte-Abschluss noch offen. |
 
 **Bestandsmatrix (Ist, nicht Soll):**
 

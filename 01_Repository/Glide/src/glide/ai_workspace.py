@@ -29,11 +29,14 @@ import html
 import io
 import json
 import math
+import multiprocessing
 import os
 import re
 import shutil
 import stat
+import sys
 import tempfile
+import time
 import unicodedata
 import uuid
 import zipfile
@@ -53,6 +56,8 @@ MAX_VERSIONS = 100
 MAX_FILE_BYTES = 64 * 1024 * 1024  # Versionen mit eingefrorenem Kontext; Komfortdateien bleiben bei 2 MB
 PDF_MAX_BYTES = 64 * 1024 * 1024
 PDF_MAX_PAGES = 500
+PDF_MAX_SECONDS = 10
+PDF_MAX_WORKER_MEMORY = 512 * 1024 * 1024
 MAX_PACKAGE_FILES = 100
 MAX_PACKAGE_FILE_BYTES = 128 * 1024 * 1024
 MAX_PACKAGE_BYTES = 512 * 1024 * 1024
@@ -804,6 +809,159 @@ class TextExtraction:
     message: str = ""
 
 
+def _pdf_worker(connection, path, limit):
+    """Isolierter PDF-Parser. Sendet nur ein begrenztes Textpaket zurück."""
+    try:
+        if os.name == "posix":
+            import resource
+            speicher = min(PDF_MAX_WORKER_MEMORY, 512 * 1024 * 1024)
+            for welche in (resource.RLIMIT_AS, resource.RLIMIT_CPU):
+                try:
+                    if welche == resource.RLIMIT_AS:
+                        resource.setrlimit(welche, (speicher, speicher))
+                    else:
+                        resource.setrlimit(welche, (PDF_MAX_SECONDS, PDF_MAX_SECONDS))
+                except (ValueError, OSError):
+                    pass
+
+        try:
+            from pypdf import PdfReader
+        except (ImportError, ModuleNotFoundError):
+            connection.send(("backend_missing", None, ""))
+            return
+
+        reader = PdfReader(path, strict=False)
+        if reader.is_encrypted:
+            connection.send(("encrypted", None, ""))
+            return
+        seiten = len(reader.pages)
+        if seiten > PDF_MAX_PAGES:
+            connection.send(("resource_limit", None, ""))
+            return
+
+        teile = []
+        rest = max(0, int(limit))
+        ausgegeben = 0
+        for page in reader.pages:
+            if rest <= 0:
+                break
+            text = page.extract_text() or ""
+            if text:
+                anteil = text[:rest]
+                teile.append(anteil)
+                ausgegeben += len(anteil)
+                rest -= len(anteil)
+        text = "".join(teile)[:limit]
+        connection.send(("ok", text, ""))
+    except Exception as exc:
+        connection.send(("parse_error", None, str(exc)[:500]))
+    finally:
+        try:
+            connection.close()
+        except Exception:
+            pass
+
+
+def _assign_windows_job(process):
+    """Begrenzt einen Worker über ein Windows-Job-Object. Kein zusätzliches Paket nötig."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        job = kernel.CreateJobObjectW(None, None)
+        if not job:
+            return None
+        class BasicLimit(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_int64),
+                ("PerJobUserTimeLimit", ctypes.c_int64),
+                ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t),
+                ("LimitFlags", ctypes.c_uint32),
+                ("ActiveProcessLimit", ctypes.c_uint32),
+                ("Affinity", ctypes.c_size_t),
+                ("PriorityClass", ctypes.c_uint32),
+                ("SchedulingClass", ctypes.c_uint32),
+            ]
+        class IOAccount(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_uint64) for n in (
+                "ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+                "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+        class ExtendedLimit(ctypes.Structure):
+            _fields_ = [("BasicLimitInformation", BasicLimit),
+                        ("IoInfo", IOAccount),
+                        ("ProcessMemoryLimit", ctypes.c_size_t),
+                        ("JobMemoryLimit", ctypes.c_size_t),
+                        ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                        ("PeakJobMemoryUsed", ctypes.c_size_t)]
+        info = ExtendedLimit()
+        # 0x00000001 aktive Prozesse | 0x00000100 JobMemory
+        info.BasicLimitInformation.LimitFlags = 0x00000101
+        info.BasicLimitInformation.ActiveProcessLimit = 1
+        info.JobMemoryLimit = PDF_MAX_WORKER_MEMORY
+        if not kernel.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+            kernel.CloseHandle(job)
+            return None
+        handle = kernel.OpenProcess(0x1F0FFF, False, int(process.pid))
+        if not handle or not kernel.AssignProcessToJobObject(job, handle):
+            if handle:
+                kernel.CloseHandle(handle)
+            kernel.CloseHandle(job)
+            return None
+        kernel.CloseHandle(handle)
+        return job
+    except Exception:
+        return None
+
+
+def extract_pdf_worker(path, limit):
+    """Spawned PDF worker with bounded output and enforced process termination."""
+    try:
+        kontext = multiprocessing.get_context("spawn")
+    except ValueError:
+        return TextExtraction("worker_error", message="Der PDF-Worker konnte nicht erstellt werden.")
+
+    empfaenger, sender = kontext.Pipe(duplex=False)
+    process = kontext.Process(target=_pdf_worker, args=(sender, path, int(limit)), name="glide-pdf-extractor")
+    process.daemon = True
+    try:
+        process.start()
+    except (OSError, RuntimeError):
+        sender.close()
+        empfaenger.close()
+        return TextExtraction("worker_error", message="Der PDF-Worker konnte nicht gestartet werden.")
+
+    sender.close()
+    job = _assign_windows_job(process)
+    try:
+        if empfaenger.poll(PDF_MAX_SECONDS):
+            try:
+                status, text, message = empfaenger.recv()
+                process.join(timeout=1)
+                if process.is_alive():
+                    process.terminate()
+                    process.join(timeout=1)
+                return TextExtraction(status, text, message)
+            except (EOFError, OSError, TypeError, ValueError):
+                return TextExtraction("worker_error", message="Die PDF-Worker-Kommunikation war ungültig.")
+
+        process.terminate()
+        process.join(timeout=1)
+        if process.is_alive():
+            process.kill()
+            process.join(timeout=1)
+        return TextExtraction("timeout", message="Die PDF-Auswertung wurde wegen der Zeitgrenze beendet.")
+    finally:
+        empfaenger.close()
+        if job is not None:
+            try:
+                import ctypes
+                ctypes.windll.kernel32.CloseHandle(job)
+            except Exception:
+                pass
+
+
 def extract_text_status(path, limit=MAX_INDEX_TEXT):
     """Sichere Extraktionsprojektion mit getrennten Backend-, Dateiformat- und Fehlerzuständen."""
     if not isinstance(path, str) or not path:
@@ -818,29 +976,7 @@ def extract_text_status(path, limit=MAX_INDEX_TEXT):
     if groesse > (PDF_MAX_BYTES if endung == ".pdf" else MAX_FILE_BYTES):
         return TextExtraction("resource_limit")
     if endung == ".pdf":
-        try:
-            from pypdf import PdfReader
-        except (ImportError, ModuleNotFoundError):
-            return TextExtraction("backend_missing")
-        try:
-            reader = PdfReader(path, strict=False)
-            if reader.is_encrypted:
-                return TextExtraction("encrypted")
-            seiten = len(reader.pages)
-            if seiten > PDF_MAX_PAGES:
-                return TextExtraction("resource_limit")
-            teile = []
-            rest = max(0, int(limit))
-            for page in reader.pages:
-                if rest <= 0:
-                    break
-                text = page.extract_text() or ""
-                if text:
-                    teile.append(text[:rest])
-                    rest -= min(rest, len(text))
-            return TextExtraction("ok", "".join(teile)[:limit])
-        except Exception as exc:
-            return TextExtraction("parse_error", message=str(exc)[:500])
+        return extract_pdf_worker(path, limit)
     endung = os.path.splitext(path)[1].lower()
     try:
         if endung == ".docx":
@@ -896,6 +1032,11 @@ class TextIndex:
             except (TypeError, ValueError):
                 neu[schluessel] = None
                 self.errors[schluessel] = "invalid_path"
+                continue
+            if os.path.splitext(path)[1].lower() == ".pdf":
+                # Die GUI startet PDF-Vorschauen über einen isolierten Prozess.
+                # Der Suchindex bleibt synchron ohne blockierende PDF-Extraktion.
+                neu[schluessel] = None
                 continue
             neu[schluessel] = extract_text(path)
         self.texts = neu

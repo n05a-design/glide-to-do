@@ -295,9 +295,46 @@ class Dokumente(unittest.TestCase):
     def test_pdf_parser_remains_optional(self):
         pdf = self.dir / "ohne_parser.pdf"
         minimal_pdf(pdf)
+        connection = mock.Mock()
         with mock.patch.dict(sys.modules, {"pypdf": None}):
-            status = aw.extract_text_status(str(pdf))
-        self.assertEqual(status.status, "backend_missing")
+            aw._pdf_worker(connection, str(pdf), aw.MAX_INDEX_TEXT)
+        status, text, message = connection.send.call_args.args[0]
+        self.assertEqual(status, "backend_missing")
+        self.assertIsNone(text)
+
+    def test_pdf_worker_timeout_terminates_process(self):
+        kontext = aw.multiprocessing.get_context("spawn")
+        with mock.patch.object(kontext, "Process") as process_type:
+            process = process_type.return_value
+            process.start.return_value = None
+            process.pid = 12345
+            process.is_alive.return_value = True
+            empfaenger, sender = kontext.Pipe(duplex=False)
+            sender.close()
+            with mock.patch.object(aw.multiprocessing, "get_context",
+                                   return_value=mock.Mock(Process=mock.Mock(return_value=process),
+                                                         Pipe=mock.Mock(return_value=(empfaenger, sender)))) :
+                with mock.patch.object(empfaenger, "poll", return_value=False):
+                    status = aw.extract_pdf_worker(str(self.dir / "timeout.pdf"), 100)
+            empfaenger.close()
+        self.assertEqual(status.status, "timeout")
+        process.terminate.assert_called()
+        process.join.assert_called()
+
+    def test_pdf_worker_rejects_invalid_communication(self):
+        process = mock.Mock()
+        process.pid = 12345
+        process.is_alive.return_value = False
+        empfaenger = mock.Mock()
+        empfaenger.poll.return_value = True
+        empfaenger.recv.side_effect = EOFError()
+        sender = mock.Mock()
+        kontext = mock.Mock()
+        kontext.Process.return_value = process
+        kontext.Pipe.return_value = (empfaenger, sender)
+        with mock.patch.object(aw.multiprocessing, "get_context", return_value=kontext):
+            status = aw.extract_pdf_worker(str(self.dir / "broken.pdf"), 100)
+        self.assertEqual(status.status, "worker_error")
 
     def test_textformate(self):
         docx = self.dir / "a.docx"

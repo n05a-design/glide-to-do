@@ -33,6 +33,9 @@ import weakref
 import zipfile
 import zlib
 from tkinter import messagebox, filedialog
+
+import multiprocessing
+multiprocessing.freeze_support()
 from datetime import datetime, date, timedelta, timezone
 
 # Die Zeichenfläche besteht aus zwei eigenständigen Modulen neben app.pyw:
