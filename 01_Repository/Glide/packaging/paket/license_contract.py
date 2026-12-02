@@ -22,8 +22,10 @@ def _shell_path(stage, name):
     return stage / parts[0] / (parts[1] + ".py")
 
 
-def pure_components(records, *, stage, stdlib, pyinstaller):
-    stage, stdlib, pyinstaller = map(lambda p: Path(p).resolve(), (stage, stdlib, pyinstaller))
+def pure_components(records, *, stage, stdlib, site_packages, pyinstaller):
+    stage, stdlib, site_packages, pyinstaller = map(
+        lambda p: Path(p).resolve(), (stage, stdlib, site_packages, pyinstaller)
+    )
     result = {}
     for name, origin, kind in records:
         if kind != "PYMODULE" or name in result:
@@ -35,6 +37,10 @@ def pure_components(records, *, stage, stdlib, pyinstaller):
             component = "Glide"
         elif path.is_relative_to(stage / "vendor/tkinterdnd2"):
             component = "tkinterdnd2"
+        elif name == "pypdf" or name.startswith("pypdf."):
+            if not path.is_relative_to(site_packages / "pypdf"):
+                raise ValueError("Python-Modul ohne belegte Herkunft: " + name)
+            component = "pypdf"
         elif path.is_relative_to(stdlib) and not {"site-packages", "dist-packages"} & set(path.relative_to(stdlib).parts):
             component = "Python"
         elif path.is_relative_to(pyinstaller):

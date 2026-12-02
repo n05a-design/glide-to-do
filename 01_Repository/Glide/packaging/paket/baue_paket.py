@@ -210,7 +210,7 @@ def build(source, repo_version, destination, target, licenses, runtime_manifest=
     analysis = ast.literal_eval((destination / "arbeit/Glide/Analysis-00.toc").read_text(encoding="utf-8"))
     if not isinstance(analysis, tuple) or len(analysis) != 20:
         raise ValueError("Unbekanntes PyInstaller-Analyseformat")
-    origins = dict(stage=stage, stdlib=sysconfig.get_path("stdlib"),
+    origins = dict(stage=stage, stdlib=sysconfig.get_path("stdlib"), site_packages=sysconfig.get_path("purelib"),
                    pyinstaller=Path(PyInstaller.__file__).parent)
     pure = pure_components(analysis[14], **origins)
     base = pure_components(analysis[19], **origins)

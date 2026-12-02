@@ -13,22 +13,29 @@ class LicenseContractTests(unittest.TestCase):
     def test_vendor_and_site_packages_never_inherit_python_license(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            options = dict(stage=root/'source', stdlib=root/'python', pyinstaller=root/'builder/PyInstaller')
+            options = dict(stage=root/'source', stdlib=root/'python',
+                           site_packages=root/'python/site-packages', pyinstaller=root/'builder/PyInstaller')
             records = [('glide_app', str(root/'source/glide_app.py'), 'PYMODULE'),
                        ('json', str(root/'python/json/__init__.py'), 'PYMODULE'),
+                       ('pypdf', str(root/'python/site-packages/pypdf/__init__.py'), 'PYMODULE'),
+                       ('pypdf._reader', str(root/'python/site-packages/pypdf/_reader.py'), 'PYMODULE'),
                        ('tkinterdnd2', str(root/'source/vendor/tkinterdnd2/__init__.py'), 'PYMODULE')]
             self.assertEqual(pure_components(records, **options),
-                             {'glide_app':['Glide'], 'json':['Python'], 'tkinterdnd2':['tkinterdnd2']})
+                             {'glide_app':['Glide'], 'json':['Python'], 'pypdf':['pypdf'],
+                              'pypdf._reader':['pypdf'], 'tkinterdnd2':['tkinterdnd2']})
             for path in ('source/vendor/alien/__init__.py', 'python/site-packages/alien.py',
                          'source/untracked/nested.py', 'foreign/alien.py'):
                 with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'belegte Herkunft'):
                     pure_components([('alien', str(root/path), 'PYMODULE')], **options)
+            with self.assertRaisesRegex(ValueError, 'belegte Herkunft'):
+                pure_components([('pypdf', str(root/'foreign/pypdf/__init__.py'), 'PYMODULE')], **options)
 
     def test_shell_package_modules_are_glide_only_at_their_exact_place(self):
         """D95: `glide_shell` und genau eine Ebene darunter gehören zu Glide."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            options = dict(stage=root/'source', stdlib=root/'python', pyinstaller=root/'builder/PyInstaller')
+            options = dict(stage=root/'source', stdlib=root/'python',
+                           site_packages=root/'python/site-packages', pyinstaller=root/'builder/PyInstaller')
             records = [('glide_shell', str(root/'source/glide_shell/__init__.py'), 'PYMODULE'),
                        ('glide_shell.window_lifetime', str(root/'source/glide_shell/window_lifetime.py'), 'PYMODULE')]
             self.assertEqual(pure_components(records, **options),
