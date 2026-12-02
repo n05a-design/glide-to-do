@@ -22,8 +22,10 @@ def _shell_path(stage, name):
     return stage / parts[0] / (parts[1] + ".py")
 
 
-def pure_components(records, *, stage, stdlib, pyinstaller):
-    stage, stdlib, pyinstaller = map(lambda p: Path(p).resolve(), (stage, stdlib, pyinstaller))
+def pure_components(records, *, stage, stdlib, site_packages, pyinstaller):
+    stage, stdlib, site_packages, pyinstaller = map(
+        lambda p: Path(p).resolve(), (stage, stdlib, site_packages, pyinstaller)
+    )
     result = {}
     for name, origin, kind in records:
         if kind != "PYMODULE" or name in result:
@@ -36,15 +38,7 @@ def pure_components(records, *, stage, stdlib, pyinstaller):
         elif path.is_relative_to(stage / "vendor/tkinterdnd2"):
             component = "tkinterdnd2"
         elif name == "pypdf" or name.startswith("pypdf."):
-            if not path.is_relative_to(stdlib):
-                raise ValueError("Python-Modul ohne belegte Herkunft: " + name)
-            parts = tuple(part.casefold() for part in path.relative_to(stdlib).parts)
-            in_pypdf_distribution = any(
-                part in {"site-packages", "dist-packages"} and index + 1 < len(parts)
-                and parts[index + 1] == "pypdf"
-                for index, part in enumerate(parts)
-            )
-            if not in_pypdf_distribution:
+            if not path.is_relative_to(site_packages / "pypdf"):
                 raise ValueError("Python-Modul ohne belegte Herkunft: " + name)
             component = "pypdf"
         elif path.is_relative_to(stdlib) and not {"site-packages", "dist-packages"} & set(path.relative_to(stdlib).parts):

@@ -13,7 +13,8 @@ class LicenseContractTests(unittest.TestCase):
     def test_vendor_and_site_packages_never_inherit_python_license(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            options = dict(stage=root/'source', stdlib=root/'python', pyinstaller=root/'builder/PyInstaller')
+            options = dict(stage=root/'source', stdlib=root/'python',
+                           site_packages=root/'python/site-packages', pyinstaller=root/'builder/PyInstaller')
             records = [('glide_app', str(root/'source/glide_app.py'), 'PYMODULE'),
                        ('json', str(root/'python/json/__init__.py'), 'PYMODULE'),
                        ('pypdf', str(root/'python/site-packages/pypdf/__init__.py'), 'PYMODULE'),
@@ -33,7 +34,8 @@ class LicenseContractTests(unittest.TestCase):
         """D95: `glide_shell` und genau eine Ebene darunter gehören zu Glide."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            options = dict(stage=root/'source', stdlib=root/'python', pyinstaller=root/'builder/PyInstaller')
+            options = dict(stage=root/'source', stdlib=root/'python',
+                           site_packages=root/'python/site-packages', pyinstaller=root/'builder/PyInstaller')
             records = [('glide_shell', str(root/'source/glide_shell/__init__.py'), 'PYMODULE'),
                        ('glide_shell.window_lifetime', str(root/'source/glide_shell/window_lifetime.py'), 'PYMODULE')]
             self.assertEqual(pure_components(records, **options),
