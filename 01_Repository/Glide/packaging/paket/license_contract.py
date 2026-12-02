@@ -35,6 +35,18 @@ def pure_components(records, *, stage, stdlib, pyinstaller):
             component = "Glide"
         elif path.is_relative_to(stage / "vendor/tkinterdnd2"):
             component = "tkinterdnd2"
+        elif name == "pypdf" or name.startswith("pypdf."):
+            if not path.is_relative_to(stdlib):
+                raise ValueError("Python-Modul ohne belegte Herkunft: " + name)
+            parts = tuple(part.casefold() for part in path.relative_to(stdlib).parts)
+            in_pypdf_distribution = any(
+                part in {"site-packages", "dist-packages"} and index + 1 < len(parts)
+                and parts[index + 1] == "pypdf"
+                for index, part in enumerate(parts)
+            )
+            if not in_pypdf_distribution:
+                raise ValueError("Python-Modul ohne belegte Herkunft: " + name)
+            component = "pypdf"
         elif path.is_relative_to(stdlib) and not {"site-packages", "dist-packages"} & set(path.relative_to(stdlib).parts):
             component = "Python"
         elif path.is_relative_to(pyinstaller):
