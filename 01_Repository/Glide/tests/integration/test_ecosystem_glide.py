@@ -163,6 +163,8 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     daten = app._project_dashboard_last
     kunde = next(p for p in daten["projects"] if p["id"] == projekt["id"])
     assert (kunde["open"], kunde["done"], kunde["overdue"]) == (3, 1, 1), kunde
+    assert kunde["status"] == "at_risk", kunde
+    assert kunde["next_action"]["id"] == "o1", kunde["next_action"]
     w = app._project_dashboard_widgets
     assert {e[0] for e in w["progress"].items} >= {projekt["id"]}
     assert len(w["activity"].cells) == 56, "jeder Tag des Zeitraums ist ein bekannter Wert (auch 0)"

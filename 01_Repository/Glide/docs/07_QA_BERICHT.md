@@ -26,6 +26,8 @@
 
 **P09-Startseitennachweis 02.12.2026:** Der erste produktive Schnitt verbessert Projektstatus, Wissensbestand und primäre Handlungsrollen auf der vorhandenen Bento-Startseite. `test_startseite3332.py` besteht, ebenso 64 gezielte Projekt-/Bento-/Lokalisierungs-Unittests und `test_glide_system.py` mit 14 Systemregisterprüfungen. Keine neue Abhängigkeit, kein Datenformat- oder Framework-Schnitt. Offener Desktop-Nachweis bleibt für Hell/Dunkel, Fenstergrößen, Schriftgrößen, Tastatur/Fokus und menschliche Sichtbedienung.
 
+**P09-B Dashboard-Nachweis 02.12.2026:** Projektstatus und nächste Aktion werden ausschließlich aus kanonischen Aufgabenfeldern und dem Projektordner abgeleitet. Die Projektübersicht führt Status- und Aktionsspalten, die Startseite führt eine nächstsinnvolle Aktion je aktiver Projektkarte. Bestehend: `test_project_dashboard.py` 10/10, Projekt-/Bento-/Lokalisierungsunit-Suite 65/65, `test_startseite3332.py`, `test_ecosystem_glide.py` und `git diff --check`. Nicht ausgeführt: P09-Screenshot, native Desktop-Sichtprüfung, helldunkle Screenshots, echte Tastatur-/Screenreaderabnahme und DPI-Matrix.
+
 **Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme.
 
 **P08-Schließungsprüfung 02.12.2026:**

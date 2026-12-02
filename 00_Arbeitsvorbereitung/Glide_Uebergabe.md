@@ -45,6 +45,8 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 **Aktualisierung 02.12.2026 – P09 erster Startseiten-Schnitt:** Die bestehende Startseite verwendet jetzt echte Wissensbestände in der Wissenskarte und klarere primäre Handlungsrollen für Schnellerfassung und Projektübersicht. `test_startseite3332.py`, 64 gezielte Unit-Tests und `test_glide_system.py` mit 14 Tests bestehen. Die automatische Prüfung ersetzt keine Desktop-Sicht-, Tastatur-, Kontrast-, Hell/Dunkel- oder native Plattformabnahme.
 
+**Aktualisierung 02.12.2026 – P09-B Dashboard:** Die Projektübersicht enthält jetzt abgeleitete Projektstatuswerte und eine nächste Aktion aus echten Aufgabenfeldern. Die Startseiten-Projektvorschau zeigt denselben nächsten relevanten Schritt. Unit-, Startseiten- und Ecosystem-Dashboard-Suiten bestehen. P09-C beginnt priorisiert mit Typografie, Abständen, Zustandstexten, Kontrast und Kontextaktionen; appweiter Umbau bleibt danach ausgeschlossen.
+
 - **Aktueller GitHub-Hinweis:** PR #209 ist auf GitHub gemergt; der aktuelle Hauptstand `b4db5349` ist ein Commit vor diesem lokalen Arbeitsbranch. Keine Integration wurde in diesem Worktree vorgenommen. Der fehlgeschlagene macOS-Paketlauf ist kein P08-Unit-Testfehler; Ursache und lokale Gegenprobe stehen im P08-Abschnitt des [Phase-III-Registers](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026).
 
 - **Abgeschlossen auf `origin/main` (`514e67d6`, 30.11.2026):**

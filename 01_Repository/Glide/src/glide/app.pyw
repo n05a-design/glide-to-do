@@ -31459,6 +31459,12 @@ class ListApp:
                     due = date.fromisoformat(project["next_due"])
                     details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
                                                 date=glide_task_tiles.dashboard_date(due)))
+                if project.get("next_action"):
+                    details.append(glide_i18n.t(
+                        "home.projects.next_action",
+                        "Als Nächstes: {title}",
+                        title=project["next_action"]["title"],
+                    ))
                 label(tile, " · ".join(details), size=10, color="muted")
             if total > len(projects):
                 label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
@@ -73723,8 +73729,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ("done", glide_i18n.t("ui.project_dashboard.col_done", "Erledigt"), "number"), ("overdue", glide_i18n.t("ui.project_dashboard.col_overdue", "Überfällig"), "number"),
             ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
             ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
-            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number")],
-            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte],
+            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number"),
+            ("status_text", glide_i18n.t("ui.project_dashboard.col_status", "Status"), "text"),
+            ("next_action_text", glide_i18n.t("ui.project_dashboard.col_next_action", "Nächste Aktion"), "text")],
+            [dict(p,
+                  rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %"),
+                  status_text=glide_i18n.t(
+                      f"ui.project_dashboard.status_{p['status']}",
+                      {"completed": "Abgeschlossen", "at_risk": "Überfällig", "active": "Aktiv", "empty": "Ohne Aufgaben"}[p["status"]],
+                  ),
+                  next_action_text=(p["next_action"]["title"] if p.get("next_action") else "–"))
+             for p in projekte],
             on_select=self.open_project_from_dashboard)
         widgets["table"].pack(fill="x")
         self._project_dashboard_widgets = widgets

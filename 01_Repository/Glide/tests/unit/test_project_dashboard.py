@@ -105,6 +105,22 @@ class Uebersicht(unittest.TestCase):
                           [{"id": "a", "title": "A"}], dt.date(2026, 1, 10))
         self.assertEqual(alle["completion_rate"], 100.0)
 
+    def test_abgeleitete_projektstatus_und_naechste_aktion(self):
+        heute = dt.date(2026, 1, 10)
+        s = pd.summary([
+            {"id": "risk", "list_kind": "tasks", "folder_id": "a", "items": [
+                punkt(1, due="2026-01-08", importance="medium"),
+                punkt(2, due="2026-01-12", importance="high"),
+            ]},
+            {"id": "done", "list_kind": "tasks", "folder_id": "b", "items": [punkt(3, done=True, done_at="2026-01-10")]},
+        ], [{"id": "a", "title": "A"}, {"id": "b", "title": "B"}], heute)
+        projekte = {p["id"]: p for p in s["projects"]}
+        self.assertEqual(projekte["a"]["status"], "at_risk")
+        self.assertEqual(projekte["a"]["next_action"]["id"], "p1")
+        self.assertTrue(projekte["a"]["next_action"]["overdue"])
+        self.assertEqual(projekte["b"]["status"], "completed")
+        self.assertIsNone(projekte["b"]["next_action"])
+
 
 if __name__ == "__main__":
     unittest.main()
