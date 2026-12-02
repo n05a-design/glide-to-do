@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Teil 06: vollständiger KI-Arbeitsablauf in der echten App (Windows-Tk, künstliche Daten).
+"""Teil 06: vollständiger KI-Arbeitsablauf in der echten App (Tk, künstliche Daten).
 
 Projekt mit Anweisung → Agent → Prompt aus Vorlage → Dokumentimport mit
 Duplikaterkennung → Kontext → Vorschau → Kontextpaket mit Manifest →
@@ -12,7 +12,9 @@ import argparse
 import importlib.machinery
 import importlib.util
 import json
+import hashlib
 import os
+import platform
 from pathlib import Path
 import sys
 import tempfile
@@ -133,7 +135,8 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     app.lists.append(notiz)
     assert app.save_items()
     ws.prompt(pid)["context"] += [{"kind": "instruction", "id": iid}, {"kind": "doc", "id": did},
-                                  {"kind": "ref", "id": f"glide://list/{notiz['id']}"}]
+                                  {"kind": "ref", "id": f"glide://list/{notiz['id']}"},
+                                  {"kind": "doc", "id": "missing-document"}]
     ws.relate(pid, "document", bid)
     md, info = ui.render(app, pid)
     assert "Kein Push ohne Freigabe." in md and "Befund überarbeitet." in md and "Glide nutzt Bento." in md, md
@@ -142,26 +145,58 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     schritte.append("Kontext aus Anweisung, Dokumentversion und Seitenverweis")
 
     # 5. Übergabe: Exportdialog, Paket, Markierung.
+    ws.prompt(pid)["fields"].setdefault("technical", {})["environment"] = "PRIVATE-STRUCTURED-CONTEXT"
+    ws.prompt(pid)["hidden"].append("technical")
     export = ui.ExportDialog(app, pid)
     ruhe(root, 0.4)
     assert len(export.anhaenge) >= 2
-    for _n, _p, var in export.anhaenge:
+    for _n, _p, var, _signature in export.anhaenge:
         var.set(True)
     export.quellen[-1][1].set(False)  # Seitenverweis abwählen
     export.aktualisieren()
+    assert "Fehlende Quellen: 1" in export.info.cget("text"), "fehlende Kontextquelle nicht angezeigt"
     assert "Glide nutzt Bento." not in export.ausgabe(), "abgewählte Quelle exportiert"
+    assert "PRIVATE-STRUCTURED-CONTEXT" not in export.ausgabe(), "ausgeblendetes Feld im ausgehenden Text"
+    vorschau_vorher = export.ausgabe()
+    export.vorschau.insert("end", "\nSynthetic key sk-abcdefghijklmnopqrstu")
+    ruhe(root, 0.1)
+    assert "api_key" in export.warnung.cget("text"), "manuelle Vorschauänderung aktualisiert sensible Hinweise nicht"
+    export.vorschau.delete("1.0", "end")
+    export.vorschau.insert("1.0", vorschau_vorher + "\nManual preview note")
+    ruhe(root, 0.1)
+    assert not export.warnung.cget("text"), "Hinweis bleibt nach Entfernen des synthetischen Testschlüssels bestehen"
+    assert "Manual preview note" in export.ausgabe(), "manuelle Vorschauänderung wird nicht als Ausgabe verwendet"
+    assert "PRIVATE-STRUCTURED-CONTEXT" in export.json_daten()["fields"]["technical"]["environment"], \
+        "JSON-Backup-Vertrag enthält nicht mehr alle strukturierten Felder"
     bild(export.d, "11_exportvorschau")
     paket = extern / "kontextpaket.zip"
     manifest = export.paket(str(paket))
     with zipfile.ZipFile(paket) as z:
         namen = set(z.namelist())
         gelesen = json.loads(z.read("manifest.json"))
+        prompt_text = z.read("PROMPT.md").decode("utf-8")
+        json_prompt = json.loads(z.read("prompt.json"))
+        paket_hashes = {f["path"]: hashlib.sha256(z.read(f["path"])).hexdigest() for f in gelesen["files"]}
     assert {"PROMPT.md", "prompt.json", "manifest.json"} <= namen and any(n.startswith("dateien/") for n in namen)
     assert gelesen["not_included"] and all(len(f["sha256"]) == 64 for f in gelesen["files"])
+    assert prompt_text == export.ausgabe(), "PROMPT.md entspricht nicht der geprüften Vorschau"
+    assert all(paket_hashes[f["path"]] == f["sha256"] for f in gelesen["files"])
+    assert "Glide nutzt Bento." not in prompt_text, "abgewählte Quelle im Kontextpaket"
+    assert "PRIVATE-STRUCTURED-CONTEXT" in json_prompt["fields"]["technical"]["environment"], \
+        "prompt.json ist als vollständige Prompt-Sicherung gekennzeichnet"
+    assert "Manual preview note" in prompt_text, "manuelle Vorschauänderung fehlt im Kontextpaket"
     assert "geheim" not in (extern / "kontextpaket.zip").read_bytes().decode("latin-1"), "privater Pfad im Paket"
+    ws.set_instruction(ordner["id"], "Git-Regeln", "Während des geöffneten Dialogs geändert.", iid)
     export.markieren()
     assert ws.prompt(pid)["status"] == "handed_over" and ws.prompt(pid)["versions"]
     eingefroren = ws.prompt(pid)["versions"][-1]
+    assert "Glide nutzt Bento." not in eingefroren["markdown"], "abgewählte Quelle in eingefrorener Übergabe"
+    assert "Manual preview note" in eingefroren["markdown"], "manuelle Vorschauänderung fehlt im eingefrorenen Übergabestand"
+    assert "Kein Push ohne Freigabe." in eingefroren["markdown"]
+    assert "Während des geöffneten Dialogs geändert." not in eingefroren["markdown"], \
+        "geänderte Quelle unbemerkt in bereits geöffnete Übergabe übernommen"
+    assert all(not key.startswith("ref:") for key in eingefroren["frozen"]), \
+        "abgewählte Quelle im eingefrorenen Kontext"
     export.d.destroy()
     schritte.append("Exportvorschau, Quelle abgewählt, Kontextpaket mit Manifest und Prüfsummen, Übergabe eingefroren")
 
@@ -265,4 +300,4 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     app.on_close()
     schritte.append("Abbruch zwischen Ablage und Datensatz: Teildatei beim Neustart entfernt, Bestand konsistent")
     assert not fehler, fehler
-print("test_ki_arbeitsablauf: OK (Windows-Tk, künstliche Daten)\n  " + "\n  ".join(schritte))
+print(f"test_ki_arbeitsablauf: OK ({platform.system()}/Tk {mod.tk.TkVersion}, künstliche Daten)\n  " + "\n  ".join(schritte))

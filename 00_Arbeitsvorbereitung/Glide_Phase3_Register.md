@@ -1,6 +1,8 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii-document-workspace` ab `b6ff1aa7` (Paket 06) · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.112.
+Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `feat/glide-p09-product-excellence`, PR #211 offen gegen `main` auf Basis `8359e44a` · elf ursprüngliche P08/P09-Commits vollständig enthalten; CI-Korrektur `bc3df903` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.114.
+
+**Integrationssperre:** Keine weitere Produktentwicklung. PR #211 ist **OWNER REVIEW REQUIRED – DO NOT MERGE**; kein Merge, Auto-Merge, Tag oder Release. P08 bleibt BLOCKIERT; P09-C bleibt bis zu nativer Sicht-/Bedienabnahme teilweise abgeschlossen. P09-D wurde nicht begonnen. Details, Owner-Fragen und tatsächliche CI-Stände stehen in der [Übergabe](Glide_Uebergabe.md) und im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-integrationscheckpoint-pr-211-02122026).
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
@@ -18,9 +20,9 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii
 | 04 | Editor/Blöcke/Kapitel (`page_markdown.py`, `chapters.py`) | P1 | IN BEARBEITUNG | Markdown-Einfügung ohne künstliche Leerzeilen; Kapitelanker-Positionsauflösung mit Testgegenprobe korrigiert | Vollständige Editorinventur, Produkt-/Leistungsprüfung, Rechtschreibentscheidung und Abschlussdoku |
 | 05 | Rechtschreibung M15 (`glide_shell/spellcheck.py`) | P1 | TEILWEISE UMGESETZT | Vertrag gehärtet, Analyse-/Controllerstatus und Rot-/Grün-Gegenproben; Shell 0.12.1 | M15-Inhaberfreigabe und produktive Backendintegration bleiben offen |
 | 06 | Suche (`content_search.py`) | P1 | IN BEARBEITUNG | Unicode-/Mehrwort-Trefferprojektion, Nebenansicht, Dokumentbibliothek und globale Integration mit Tests geprüft | Menschliche/native Tastatur- und Sichtabnahme sowie Paket-07-Entscheidung offen |
-| 07 | Dokumentenbibliothek/PDF | P1 | IN BEARBEITUNG | Pfad- und Journalintegrität, atomarer Export, Prüfsummenprüfung, Index-Neubau und pypdf 7.2.0 vorbereitet | Native Paketprüfung, PDF-Vollproben und menschliche Sicht-/Bedienabnahme offen |
-| 08 | KI-Arbeitsbereich (`ai_workspace*.py`) | P2 | OFFEN | – | Workflow-Prüfung, Übergabepakete |
-| 09 | Designsystem/GUI-Prüfung | P1 | OFFEN | – | braucht Desktop-Aufnahme (siehe 01) |
+| 07 | Dokumentenbibliothek/PDF | P1 | IN BEARBEITUNG | Pfad- und Journalintegrität, blockweiser Export, Prüfsummenprüfung, Index-Neubau und optionales pypdf 7.2.0 im Quellstand | Laufzeit-/Speicherisolation des Parsers fehlt; PDF-Produktionsfreigabe bleibt blockiert; native Paketprüfung und menschliche Sicht-/Bedienabnahme offen |
+| 08 | KI-Arbeitsbereich (`ai_workspace*.py`) | P0 | BLOCKIERT | P08-A–E/J: Exportprojektion, Ausschlüsse, Versionsauflösung, Paketgrenzen und Pfadschutz korrigiert; Kettenbefunde ergänzt; gezielte Tests grün | P08-F/H/K und Produkt-Experience, vollständige Abschlussprüfung und Dokumentnachlauf offen; PDF-Produktionssperre und fehlende native Abnahmen bleiben bestehen |
+| 09 | Designsystem/GUI-Prüfung | P1 | TEILWEISE UMGESETZT | P09-A/B produktiv: Startseite, Projektstatus und nächste Aktion aus kanonischen Aufgabenfeldern; P09-C konsolidiert die produktive Bento-Tokenübergabe für Kartenabstände und Schriftrollen in `ui_design.py`; gezielte Regressionen grün. Keine Shell-/Bento-API- oder Datenformatänderung. | Native Sicht-/Bedienabnahme (Hell/Dunkel, Geometrie, Sprache, Tastatur/Fokus) offen; kein P09-D-Auftrag |
 | 10 | Accessibility/Tastatur | P1 | OFFEN | – | Bedienwege ohne Maus |
 | 11 | Performance | P1 | OFFEN | – | Baseline mit vorhandenen Skripten |
 | 12 | Rendering/Caching | P1 | OFFEN | – | Wiederholungsläufe auf Ressourcenwachstum |
@@ -36,6 +38,48 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Branch `glide-phase-iii
 | 22 | Release/Lieferkette | P2 | OFFEN | – | Workflows: Pinning, Rechte, SBOM |
 | 23 | Testqualität | P1 | OFFEN | – | laufend mit jedem Paket |
 | 24 | Doku/Version/Ablage | P1 | TEILWEISE UMGESETZT | `16d02b39` | laufend; aktuelle Quell-/Lieferstände V1.107 / V1.103 trennen |
+
+## Paket 08 – AI Workspace, Kontextintegrität & Product Experience (02.12.2026)
+
+**Arbeitsbasis:** Integrationbranch `feat/glide-phase-iii-p08-closure`, erstellt auf `origin/main` `8359e44a` (PR #210 gemergt). Übernommen wurde der P08-Implementierungscommit `f2e548ca` als `cdb0154c`; lokaler P08-Statuscommit `80712cda` war bereits inhaltlich in den führenden Dokumenten enthalten und wurde nicht erneut angewendet. Danach wurden PDF-Worker- und Dokumentbibliothekshärtungen auf denselben Branch übernommen. Kein Push, Merge oder Rebase.
+
+| Teil | Status | Nachweis / Rest |
+|---|---|---|
+| P08-A Integration & Status | IN BEARBEITUNG | PR #208 integriert; PR #209 zwischenzeitlich auf `main` gemergt. Paketierungsfehler auf `b4db5349` lokalisiert; der Quell-/Lieferstand bleibt getrennt (`07_Python-Versionen` unverändert). |
+| P08-B Inventur | UMGESETZT | Aktuelle Funktionen in `ai_workspace.py`, `ai_workspace_ui.py`, Hostadaptern und Testabläufen abgeglichen; bestehende Prompt-/Projekt-/Kontext-/Berichts-/Dokumentfunktionen nicht dupliziert. |
+| P08-C/D/E Integrität | UMGESETZT, gezielt geprüft | Einheitliche Dialogprojektion, Quellenabwahl, fehlende feste Dokumentversionen, deduplizierte Quellen, sichere Paketnamen, Größenlimits, blockweiser Export, SHA-256 und Zielerhalt bei Fehlern. Unit und End-to-End grün. |
+| P08-F PDF | TECHNISCH BLOCKIEREND GEHÄRTET | Spawn-Worker trennt pypdf vom Tk-Prozess, begrenzt Ausgabe, Seiten, Dateigröße und Laufzeit. Bei fehlgeschlagenem POSIX-/Windows-Limit wird kontrolliert verweigert. macOS-Quelllauf verweigert normale und beschädigte PDFs, weil `RLIMIT_AS` nicht auf 512 MB abgesenkt werden kann; native .app/DMG/Windows/PyInstaller-Lastnachweise fehlen. |
+| P08-G/H Workflows & Berichte | TEILWEISE UMGESETZT | Verzweigte, fehlende und zyklische Auftragsbeziehungen sind diagnostizierbar; bestehende Berichte bleiben passive Daten. Vollständige Workflow-Ergonomie, Dateiimportvarianten und Beziehungsfallmatrix noch offen. |
+| P08-I/J Product Experience & Datenschutz | TEILWEISE UMGESETZT | Vollständiger JSON-Sicherungsumfang, fehlende Quellen und Grenzen heuristischer Inhaltswarnungen werden gekennzeichnet; manuelle Vorschauänderungen aktualisieren Warnung und Umfangskennzahlen. Keine umfassende UI-Neugestaltung. Originaldateien werden nicht als vollständig geprüft behauptet. |
+| P08-K Performance | TEILWEISE GEPRÜFT | Synthetische Render-/Auswahl-/Sensitivitätsscan-Probe mit 50 Quellen und 20 Auswahlwechseln liegt vor; Bibliotheksöffnung, PDF-Extraktion, große Pakete, Speicher und Dialoglebensdauer bleiben offen. |
+| P08-QA & Dokumentation | IN BEARBEITUNG | 29 Workspace-Unit-Tests, End-to-End-Arbeitsablauf, 24 i18n-Tests und 14 Systemregistertests grün. PDF-Worker-Gegenproben automatisiert; Native PyInstaller-/Windows-/macOS-Abnahmen und 22-Punkte-Abschluss noch offen. |
+| P08-Abschlussklassifikation | BLOCKIERT | PDF-Spawn-Worker und asynchrone Vorschau sind implementiert und synthetisch geprüft. Produktionsfreigabe bleibt wegen fehlender nativer Windows/macOS/PyInstaller-Ressourcen- und Lebensdauerabnahme blockiert; die getrennte P09-Arbeit ändert diese Sperre nicht. |
+
+**Bestandsmatrix (Ist, nicht Soll):**
+
+| Funktion | Datenquelle / Einstieg | Identität und Mutation | Version / Export | Test / verbleibende Lücke |
+|---|---|---|---|---|
+| Prompt-Bibliothek und 20 Vorlagen | `ai_workspace.json` + Format-27-Seiten; Datei › KI-Arbeitsbereich | Prompt = Seiten-ID; reguläre Seiten-/Promptaktionen | Prompt-Versionen; Markdown/Text, JSON-Backup, ZIP | `test_ai_workspace.py`, `test_ki_arbeitsablauf.py`; Bibliotheks-UX noch nicht umfassend geprüft |
+| Einfacher/erweiterter Editor, Platzhalter, Live-Vorschau | Prompt-Felder und Seiteninhalt; Prompt-Editor | Gleiche Seiten-ID; Moduswechsel erhält Felder; manuelle Eingaben ändern Felder/Seite | Vorschau aus aktuellem Prompt und ausgewähltem Kontext; ungelöste Platzhalter sichtbar | Workflow-Test deckt Moduswechsel ab; vollständige Tastatur-/Fokusabnahme offen |
+| Projektprofile und versionierte Anweisungen | `ai_workspace.json`; Projektordner/Profilzugang | Ordner-ID; Anweisungs-ID je Profil | Anweisungsfassungen; dynamische oder feste Auswahl, anschließend eingefrorener Übergabetext | Workflow prüft Änderung nach Dialogöffnung; fehlende Anweisung wird nicht als aktuelle ersetzt |
+| Agentenprofile | `ai_workspace.json`; Profilverwaltung | stabile 32-hex-ID; lokale Mutation | keine separate Versionshistorie; keine Schlüssel-/Credential-Felder | Workflow prüft Profilanlage; Anbieterkommunikation nicht implementiert |
+| Kontextbausteine und -pakete | `ai_workspace.json`; Kontextbibliothek | 32-hex-IDs; Pakete verweisen auf Bausteine/Quellen | Revisionszähler; ausgewählte Quellen im Export, ausgeschlossene im `not_included`-Manifest | Unit-/Integrationstests; beschädigte/zyklische Beziehungsmatrix noch ausstehend |
+| Dokumentbibliothek und Anhänge | Dokumentmetadaten in `ai_workspace.json`, Dateien unter `attachments/`; Bibliothek | Dokument-/Versions-ID; neue Datei erzeugt neue Fassung | SHA-256 und Größe je Dokumentversion; ausgewählte Originaldateien optional im ZIP | T373/T374; PDF-Ressourcenisolation und native Verpackung blockiert |
+| Exportvorschau, Ausschluss und Übergabemarkierung | Dialog-Snapshot von Prompt, Quellen und ausgewählten Anhängen | Prompt-ID plus Auswahlzustand; Exportdialog mutiert nicht die Quelle | gemeinsame Projektion für Text-/Markdown/Kopieren/Übergabe; vollständige JSON-Sicherung separat gekennzeichnet | Workflowtest; gleicher geprüfter Snapshot belegt, Quelländerungen gelangen nicht hinein |
+| Ergebnisberichte | `ai_workspace.json`; Berichtübernahme aus bestehendem Dialog | Bericht = 32-hex-ID, Promptbezug | Berichttext als `untrusted`; keine Ausführung | Integration prüft passive Daten; Dateiimport-/Herkunftsmatrix noch zu vervollständigen |
+| Folgeaufträge und Auftragskette | Prompt-Relationen `follow_up`, `correction`, `review` u. a. | stabile Prompt-IDs; explizite Beziehungsmutation, keine Titelzuordnung | Einzelne Prompt-Versionen bleiben getrennt | Kettenbericht meldet Verzweigung, fehlendes Ziel und Zyklus; vollständige Reihenfolge-/Archivfalltests offen |
+
+## Integrationscheckpoint P08/P09 – PR #211 (02.12.2026)
+
+Der vollständige Git-Abgleich ergab am Ausgangs-HEAD `8fe5135d`: Branch `feat/glide-p09-product-excellence`, `origin/main` `8359e44a`, sauberer Worktree, 11 Commits voraus/0 zurück. Alle elf beauftragten Commits sind in der Abstammung enthalten. Branch und PR wurden regulär gepusht/erstellt; der PR bleibt offen und nicht gemergt. Eine nachgewiesene macOS-Paketlizenzlücke wurde in `bc3df903` behoben, ohne die Ablehnung unbekannter nativer Komponenten abzuschwächen. Die laufenden und abgeschlossenen GitHub-Prüfungen sowie die vollständige 22-Punkte-Matrix stehen im QA-Bericht; nur dessen tatsächliche Head-/Run-Paare gelten als Nachweis.
+
+Weitere lokale Branches/Worktrees wurden nur inventarisiert und nicht verändert. `feat/glide-phase-iii-p08-closure` enthält keine gegenüber dem Integrationsbranch fehlenden P08-Commits. `ishayei-glide-phase-iii-ai-workspace` enthält drei nicht übernommene Commits (`f2e548ca`, `3d39e42c`, `80712cda`); gleiche P08-Codepfade wurden nicht dupliziert, übrige Paketierungs-/Dokumentänderungen blieben außerhalb des PR. Der separate Hauptcheckout ist modifiziert und wurde nicht inspiziert oder verändert; seine Inhalte sind kein Bestandteil dieses PR. E07-Checkpoint `75ec9e4f27811ea0` wurde erhalten. Die Arbeitskopien zu STEPS und Chess & Chains wurden nicht geändert.
+
+**Die elf ursprünglichen Commits** (P08: `cdb0154c`, `289e37c2`, `2b6fd8d7`, `0e74b8bc`, `b390b53d`, `391eac03`; P09: `ea1794ff`, `51f89a10`, `02003a4e`, `678dde23`, `8fe5135d`) sowie spätere Integrationskorrekturen sind im QA-Bericht einzeln aufgeführt.
+
+**P09-C – produktive Tokenkonsolidierung (lokal gesichert in `02003a4e`):** Der Hostadapter `ui_design.bento_token_values()` übergibt jetzt kompakte Karteninnenabstände und alle verwendeten kleinen/Untertitel-Schriftrollen an `BentoTokens.from_host()`. Damit nutzen Bento-Karte, Metric-/Action-Komponenten und Hostknöpfe für diese Rollen die Glide-Skalen statt gleichlautender Bento-Fallbackwerte. Die numerischen Werte bleiben unverändert; Shell/Bento-Vertrag, Nutzerpräferenzen und individuelle Kacheleinstellungen bleiben erhalten. Gezielte Regressionen und Framework-/Dashboardprüfungen stehen im QA-Bericht. Der P09-C-Rest bleibt: Kontrast und Nicht-Farb-Signale in Hell/Dunkel, tatsächliche Zustands-/Action-Konsistenz, Komponenten-Galerie und native Maß-/Fokusprüfung. P09-D ist ein möglicher späterer Auftrag, aktuell aber nicht beauftragt. Keine P08- oder PDF-Arbeit wird wiederaufgenommen.
+
+**Frühere Vorschlagsliste P09-D (nicht beauftragt):** Aufgaben-/Planungsansichten, Wissensnavigation, Editor/Inspektor, KI-Arbeitsbereich und vorhandene Shell-/Bento-Komponenten bleiben mögliche spätere Arbeitsfelder. Diese Liste ist keine Freigabe und wird erst nach gesonderter Owner-Auswahl und Abgrenzung ausführbar.
 
 ## Prüfstand (30.11.2026)
 Bestanden: `tests.unit.test_project_dashboard` (7), `tests/integration/test_ecosystem_glide.py` (Tk, inkl. Quote, Wissensdokumente, Änderung bei offener Übersicht, Navigation), `tests/unit/test_i18n.py` (24). Nicht ausgeführt: Vollprüfung D51, Undo/Redo-Dashboard, Sichtnachweise.

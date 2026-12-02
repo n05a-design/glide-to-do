@@ -10,7 +10,9 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.107 · Glide Bento 0.5.1 · Glide Shell 0.12.0 · Phase III / E07
+Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.114 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Phase III / Paket 09-C
+
+**Aktueller Auftrag (02.12.2026):** Phase III Integrationscheckpoint PR #211 für die eingefrorenen P08/P09-A/B/C-Arbeiten. Keine neue Produktentwicklung. P08 bleibt BLOCKIERT; P09-C bleibt bis zur nativen Sicht-/Bedienabnahme teilweise abgeschlossen; P09-D ist nicht beauftragt. Tatsächlicher Branch-, CI- und Abnahmestand stehen in [Phase-III-Register](Glide_Phase3_Register.md) und [Übergabe](Glide_Uebergabe.md); ältere datierte Roadmap-Snapshots bleiben an ihren damaligen Ständen gebunden.
 
 ---
 
@@ -18,6 +20,7 @@ Stand 01.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · A
 
 ### 1. Aktueller Status
 - **Master-Serie ab 27.11.2026:** Arbeitssteuerung, Versionsinventar, Versionsmatrix und Anforderungsmatrix in [§4.7](#47-master-serie-in-13-teilen-ab-27112026). Prerelease `v1.0.3` ist öffentlich, trägt aber keine Dateien; `main` enthält PR #199/#200 (Bento 0.2.0, Glide-System V1.89).
+- **Phase III Integration:** PR #211 bündelt die elf ursprünglichen P08/P09-Commits. CI-Korrektur `bc3df903` ergänzt eine eng begrenzte PSF-Lizenzzuordnung für die durch P08 eingebundene CPython-Erweiterung `_multiprocessing`; keine Sicherheits- oder PDF-Grenze wurde gelockert. Kein P09-D-Auftrag.
 - **Veröffentlichter Prerelease:** **Glide 1.0.2** (Tag `v1.0.2`, Commit `7dcd8dc0`) ist mit vollständigen Windows- und macOS-Paketen sowie dem Agent-Skill `glide-to-do` auf GitHub Releases publiziert.
 - **Integrierter Entwicklungsstand (`main`, Glide 1.2.1, V1.87):** Das **Glide Bento Box System 0.1.0** (`glide_bento`, D100, Ebene B) ist als modulare Kompositionsbibliothek integriert und treibt das adaptive 1–3-Spalten-Raster der Startseite (`render_home`).
 - **Verifizierte Qualität:** 19/19 CI-Grundstufenprüfungen, 20 T340-Regressionstests mit echter Tk-Widget-Integration, 36 Shell-Übernahmetests, 23 Bento-Tests T341–T344 und 13/13 Bento-Selbsttest bestanden.
@@ -1733,7 +1736,7 @@ Die Spalte „Stand“ nennt datierte Messungen mit ihrer Version; keine Zeile i
 | I9 | Rechte an Fremdbildern im öffentlichen Repository (`20_Grafik_Master/05_Inspiration`, `06_Beispielbilder`, die sechs Showcase-Motive) | ✅ 21.11.2026 (V1.79): alle Fremd- und Stockbilder aus dem aktuellen Stand entfernt; Showcase „Stadtlicht“ mit 14 eigenen Fotos des Inhabers neu erzeugt (DE/EN). Ältere Versionen in der Git-Historie behalten sie; laut Inhaber unerheblich, keine Historienbereinigung |
 | I10 | Git-Historie bereinigen (gelöschte Protokolle mit Benutzerpfaden, frühere Archivkopien) | ○ eigener Auftrag; ändert alle Commit-Kennungen ([Veröffentlichung](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#github-auftritt)) |
 | I11 | GitHub-Auftritt: Beschreibung, Tags, Wiki, Issues, KI-Codeprüfung | ○ Empfehlungen in der [Veröffentlichung](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#github-auftritt) |
-| I12 | CodeQL-Einrichtung festlegen: Der eigene Workflow mit `.pyw`-Spiegelung ist seit 01.10.2026 deaktiviert, die Standardeinrichtung analysiert die Hauptdatei voraussichtlich nicht | ○ in den Repository-Einstellungen prüfen; Empfehlung: eigenen Workflow wieder einschalten und die Standardeinrichtung abschalten (nie beide) – [Analyse §13.12](Glide_Analyse.md#1312-sicherheits--und-architekturgutachten-vom-25102026), WA-43 |
+| I12 | CodeQL-Einrichtung festlegen: GitHub erzeugte für PR #211 einen dynamischen Default-Setup-Lauf mit Python, Actions und Ruby; der eigene Workflow `.github/workflows/codeql.yml` ist `disabled_manually`. Die Repository-Einstellungen waren per API nicht einsehbar; Abdeckung der `.pyw`-Hauptdatei bleibt unbestätigt. | ○ Owner-Entscheidung offen: Default Setup beibehalten oder später bewusst durch den eigenen `.pyw`-Spiegelworkflow ersetzen; nie beide ungeprüft aktivieren. Keine Konfiguration geändert – [Analyse §13.12](Glide_Analyse.md#1312-sicherheits--und-architekturgutachten-vom-25102026), WA-43 |
 | A–H | Bearbeitungstiefe der Auswahl vom 30.09.2026 (A Tempo · B Planen und Fokus · C Aufgaben im Text · D Suchen und Wissen · E Projektseiten · F Austausch und Sicherungen · G Pixel-Werkstatt · H Bedienkontrolle und Auslieferung) | beauftragte Teile umgesetzt (Aufgaben A-01 bis H-03 mit Status oben); weitere Tiefe je Richtung entscheidet der Inhaber |
 
 **Entscheidungen und Auswahlstand** (Stand 12.10.2026; Empfehlungen sind keine Entscheidungen):

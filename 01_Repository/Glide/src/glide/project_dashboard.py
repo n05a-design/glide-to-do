@@ -14,7 +14,9 @@ mit `projects` (je Projekt: id, title, open, done, overdue, next_due), `totals`,
 `completions` (ISO-Datum → Anzahl, nur Tage mit Erledigungen im Zeitraum),
 `due_soon` (Liste von (project id, item id, title, Tage bis Fälligkeit)),
 `importance` (Stufe → offene Anzahl) und `week` (erledigt in den letzten 7
-Tagen und in den 7 Tagen davor).
+Tagen und in den 7 Tagen davor). Je Projekt enthält die Projektion zusätzlich
+`status` und `next_action`; beide werden aus den aktuellen Aufgabenfeldern
+abgeleitet und führen keine persistierten Zusatzwerte ein.
 """
 from __future__ import annotations
 
@@ -62,6 +64,7 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
     bald = []
     wichtigkeit = {}
     woche = {"last_7": 0, "previous_7": 0}
+    naechste_aktionen = {}
     start = today - dt.timedelta(days=days - 1)
     for liste in lists:
         if not isinstance(liste, dict) or liste.get("archived"):
@@ -102,6 +105,27 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
             stufe = punkt.get("importance") or "none"
             wichtigkeit[stufe] = wichtigkeit.get(stufe, 0) + 1
             faellig = _date(punkt.get("due"))
+            geplant = _date(punkt.get("planned_date"))
+            due_rank = faellig or geplant
+            if faellig is not None and faellig < today:
+                handlungsrang = 0
+            elif faellig is not None:
+                handlungsrang = 1
+            elif geplant is not None:
+                handlungsrang = 2
+            else:
+                handlungsrang = 3
+            wichtigkeitsrang = {"high": 0, "medium": 1, "low": 2, "none": 3}.get(stufe, 3)
+            kandidat = ((handlungsrang, wichtigkeitsrang,
+                         due_rank.isoformat() if due_rank is not None else "9999-12-31",
+                         str(punkt.get("text") or "").casefold(), str(punkt.get("id") or "")),
+                        {"id": punkt.get("id"), "title": punkt.get("text") or "",
+                         "due": faellig.isoformat() if faellig is not None else None,
+                         "planned": geplant.isoformat() if geplant is not None else None,
+                         "overdue": faellig is not None and faellig < today})
+            bisher = naechste_aktionen.get(projekt["id"])
+            if bisher is None or kandidat[0] < bisher[0]:
+                naechste_aktionen[projekt["id"]] = kandidat
             if faellig is None:
                 continue
             if faellig < today:
@@ -117,6 +141,11 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
         projekt["knowledge_count"] = sum(projekt[key] for key in ("pages", "notes", "drawings", "galleries"))
         gesamt_aufgaben = projekt["open"] + projekt["done"]
         projekt["completion_rate"] = round(projekt["done"] / gesamt_aufgaben * 100, 1) if gesamt_aufgaben > 0 else None
+        projekt["status"] = ("completed" if gesamt_aufgaben and projekt["open"] == 0 else
+                             "at_risk" if projekt["overdue"] else
+                             "active" if projekt["open"] else "empty")
+        naechste = naechste_aktionen.get(projekt["id"])
+        projekt["next_action"] = naechste[1] if naechste is not None else None
     liste_projekte = sorted(projekte.values(), key=lambda p: (p["id"] == NO_PROJECT, p["title"].casefold()))
     gesamt = {k: sum(p[k] for p in liste_projekte) for k in ("open", "done", "overdue")}
     aufgaben_gesamt = gesamt["open"] + gesamt["done"]

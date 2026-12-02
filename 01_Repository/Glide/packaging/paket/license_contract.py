@@ -70,7 +70,7 @@ def macos_native_components(names):
     extension = re.compile(r"Contents/Frameworks/python3__dot__14/lib-dynload/([A-Za-z_][A-Za-z_0-9]*)\.cpython-314-darwin\.so")
     # Aus der nativen CPython-3.14-Analyse; unbekannte Erweiterungen brauchen
     # eine eigene Herkunftsprüfung statt pauschal die Python-Lizenz zu erben.
-    allowed = set("_bisect _blake2 _bz2 _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw _csv _ctypes _decimal _elementtree _hashlib _heapq _hmac _json _lzma _md5 _multibytecodec _pickle _posixsubprocess _queue _random _scproxy _sha1 _sha2 _sha3 _socket _ssl _statistics _struct _tkinter _uuid _zoneinfo _zstd array binascii fcntl grp math pyexpat resource select unicodedata zlib _sqlite3".split())
+    allowed = set("_bisect _blake2 _bz2 _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw _csv _ctypes _decimal _elementtree _hashlib _heapq _hmac _json _lzma _md5 _multibytecodec _multiprocessing _pickle _posixsubprocess _queue _random _scproxy _sha1 _sha2 _sha3 _socket _ssl _statistics _struct _tkinter _uuid _zoneinfo _zstd array binascii fcntl grp math pyexpat resource select unicodedata zlib _sqlite3".split())
     for name in names:
         path = PurePosixPath(name)
         if path.as_posix() != name or path.is_absolute() or ".." in path.parts or "\\" in name or name in result:

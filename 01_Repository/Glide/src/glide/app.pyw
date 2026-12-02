@@ -33,6 +33,9 @@ import weakref
 import zipfile
 import zlib
 from tkinter import messagebox, filedialog
+
+import multiprocessing
+multiprocessing.freeze_support()
 from datetime import datetime, date, timedelta, timezone
 
 # Die Zeichenfläche besteht aus zwei eigenständigen Modulen neben app.pyw:
@@ -21369,7 +21372,7 @@ class ListApp:
         return BASE_DIR
 
     def ai_data_path(self, storage):
-        return os.path.join(BASE_DIR, *str(storage).split("/"))
+        return glide_ai.managed_storage_path(BASE_DIR, storage)
 
     def ai_workspace(self):
         ws = getattr(self, "_ai_workspace", None)
@@ -21547,10 +21550,12 @@ class ListApp:
                 dateien.append((str(a.get("name") or os.path.basename(pfad)), pfad))
         for c in ws.prompt(list_id)["context"] + [{"kind": "doc", "id": r["target"]} for r in ws.prompt(list_id)["relations"] if r["kind"] == "document"]:
             if c["kind"] == "doc":
-                did, _, vid = str(c["id"]).partition("@")
+                did, trenner, vid = str(c["id"]).partition("@")
                 d = ws.documents.get(did)
                 if d and d["versions"]:
-                    v = next((x for x in d["versions"] if x["id"] == vid), d["versions"][-1])
+                    v = glide_ai.Workspace.document_version(d, vid if trenner else None)
+                    if v is None:
+                        continue
                     eintrag = (v["name"], self.ai_data_path(v["storage"]))
                     if os.path.isfile(eintrag[1]) and eintrag not in dateien:
                         dateien.append(eintrag)
@@ -31436,7 +31441,8 @@ class ListApp:
 
         def kachel_projects(parent):
             tile = card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
-            total, projects = glide_project_dashboard.active_preview(self.project_dashboard_data()["projects"])
+            project_data = self.project_dashboard_data()
+            total, projects = glide_project_dashboard.active_preview(project_data["projects"])
             if not projects:
                 label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
                       color="muted")
@@ -31453,23 +31459,37 @@ class ListApp:
                     due = date.fromisoformat(project["next_due"])
                     details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
                                                 date=glide_task_tiles.dashboard_date(due)))
+                if project.get("next_action"):
+                    details.append(glide_i18n.t(
+                        "home.projects.next_action",
+                        "Als Nächstes: {title}",
+                        title=project["next_action"]["title"],
+                    ))
                 label(tile, " · ".join(details), size=10, color="muted")
             if total > len(projects):
                 label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
                                         count=total - len(projects)), size=10, color="muted")
             action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
-                   self.show_project_dashboard, "muted")
+                   self.show_project_dashboard, "accent" if not projects else "muted")
 
         def kachel_capture(parent):
             tile = card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
             if getattr(self, "_data_read_only", False):
                 label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
                 return
-            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture)
+            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture, "accent")
             action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, "muted")
 
         def kachel_knowledge(parent):
             tile = card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
+            knowledge = self.project_dashboard_data()["knowledge_totals"]
+            label(tile, glide_i18n.t(
+                "home.knowledge.status",
+                "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
+                pages=knowledge["pages"],
+                notes=knowledge["notes"],
+                documents=knowledge["galleries"] + knowledge["drawings"],
+            ), size=10, color="muted")
             for caption, command in (
                 (glide_i18n.t("home.knowledge.pages", "Seiten"), self.set_pages_view),
                 (glide_i18n.t("home.knowledge.notes", "Notizen"), self.set_notes_view),
@@ -73709,8 +73729,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ("done", glide_i18n.t("ui.project_dashboard.col_done", "Erledigt"), "number"), ("overdue", glide_i18n.t("ui.project_dashboard.col_overdue", "Überfällig"), "number"),
             ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
             ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
-            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number")],
-            [dict(p, rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %")) for p in projekte],
+            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number"),
+            ("status_text", glide_i18n.t("ui.project_dashboard.col_status", "Status"), "text"),
+            ("next_action_text", glide_i18n.t("ui.project_dashboard.col_next_action", "Nächste Aktion"), "text")],
+            [dict(p,
+                  rate_text=("–" if p["completion_rate"] is None else f"{p['completion_rate']:g} %"),
+                  status_text=glide_i18n.t(
+                      f"ui.project_dashboard.status_{p['status']}",
+                      {"completed": "Abgeschlossen", "at_risk": "Überfällig", "active": "Aktiv", "empty": "Ohne Aufgaben"}[p["status"]],
+                  ),
+                  next_action_text=(p["next_action"]["title"] if p.get("next_action") else "–"))
+             for p in projekte],
             on_select=self.open_project_from_dashboard)
         widgets["table"].pack(fill="x")
         self._project_dashboard_widgets = widgets
