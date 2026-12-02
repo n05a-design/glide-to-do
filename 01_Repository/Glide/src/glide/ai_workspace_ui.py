@@ -1184,6 +1184,10 @@ class DocumentLibrary:
     def _pdf_vorschau_ergebnis(self):
         self._vorschau_done = None
         try:
+            self.d.winfo_exists()
+        except tk.TclError:
+            return
+        try:
             generation, pfad, extraction = self._vorschau_results.get_nowait()
         except queue.Empty:
             if getattr(self, "_vorschau_generation", 0):

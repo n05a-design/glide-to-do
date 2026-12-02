@@ -896,9 +896,11 @@ def _assign_windows_job(process):
                         ("PeakProcessMemoryUsed", ctypes.c_size_t),
                         ("PeakJobMemoryUsed", ctypes.c_size_t)]
         info = ExtendedLimit()
-        # 0x00000001 aktive Prozesse | 0x00000100 JobMemory
-        info.BasicLimitInformation.LimitFlags = 0x00000101
+        # ACTIVE_PROCESS 0x8, JOB_MEMORY 0x200,
+        # JOB_TIME 0x4 und KILL_ON_JOB_CLOSE 0x2000.
+        info.BasicLimitInformation.LimitFlags = 0x0000200C
         info.BasicLimitInformation.ActiveProcessLimit = 1
+        info.BasicLimitInformation.PerJobUserTimeLimit = PDF_MAX_SECONDS * 10_000_000
         info.JobMemoryLimit = PDF_MAX_WORKER_MEMORY
         if not kernel.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
             kernel.CloseHandle(job)
