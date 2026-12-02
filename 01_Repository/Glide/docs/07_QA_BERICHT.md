@@ -6,7 +6,7 @@
 
 | Prüfung | Befehl / Ergebnis |
 |---|---|
-| Workspace-Unitregressionen | `GLIDE_DATA_DIR=<temporärer Ordner> PYTHONPATH=src/glide python3 -B tests/unit/test_ai_workspace.py` — **PASSED, 29 Tests** |
+| Workspace-Unitregressionen | `GLIDE_DATA_DIR=<temporärer Ordner> PYTHONPATH=src/glide python3 -B tests/unit/test_ai_workspace.py` — **PASSED, 31 Tests** |
 | AI-End-to-End-Arbeitsablauf | `python3 -B tests/integration/test_ki_arbeitsablauf.py` — **PASSED**, Darwin / Tk 9.0, ausschließlich künstliche Daten; der Test richtet selbst ein temporäres `GLIDE_DATA_DIR` ein und prüft nun auch Sensitivitätshinweise nach manueller Vorschauänderung |
 | macOS-Lizenzvertrag | `python3 -B tests/tools/test_paket_license_contract.py` — **PASSED, 13 Tests** |
 | macOS-Lizenzmanifest | `python3 -B tests/tools/test_paket_macos_licenses.py` — **PASSED, 6 Tests** |
@@ -20,7 +20,11 @@
 
 **P08-K Diagnoseprobe (künstliche Daten):** macOS 27.2.1 arm64, Python 3.14.5; 50 synthetische Kontextquellen mit je 2.048 Zeichen (Gesamtausgabe 105.787 Zeichen), 3 Vorwärm- und 31 Messläufe. Vollständiges Rendern: Median/P95/Maximum 0,058/0,063/0,063 ms; Auswahlprojektion aus eingefrorenem Kontext (50 Quellen, davon 25 ausgeschlossen): 0,030/0,031/0,031 ms; Budget- und Sensitivitätsscan der 52.917-Zeichen-Vorschau: 2,515/2,612/2,732 ms. Zwanzig Wechsel der eingefrorenen Quellenauswahl riefen den Resolver (Dokumenttextextraktion) nullmal auf. Das ist eine reproduzierbare Modelldiagnose, keine UI-Latenz-, Speicher-, Bibliotheksöffnungs- oder Lebensdauerabnahme.
 
-**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, Prozessisolation, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, Dialoglebensdauer und Speicherentwicklung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Paket 09 ist nur als Prüfübersicht vorbereitet; kein GUI-Flächenumbau begonnen.
+**PDF-Nativeprüfung macOS 02.12.2026:** Reproduzierbarer Quellstart auf macOS 27.2.1 arm64, Python 3.14.5, Commit `b390b53d`, Paketidentität `source-checkout-macos`, keine PyInstaller-.app. Normale und beschädigte synthetische PDFs wurden kontrolliert mit `limit_error` verweigert, weil macOS `RLIMIT_AS` nicht auf 512 MB abgesenkt werden kann. Die Eingabegrößenüberschreitung wurde direkt mit `resource_limit` abgewiesen. Zehn Wiederholungen des Verweigerungspfads lagen zwischen 60 und 61 ms. Der Peak des Parent-Prozesses lag bei etwa 41 MB. Keine worker process, peak worker memory, Tk 9.1, GUI responsiveness, macOS bundle, DMG, Windows, Linux native or PyInstaller-Paketnachweise erfunden. Tk 9.0 ist kein Tk-9.1-Nachweis.
+
+**PDF-Sicherheitsmatrix:** Konfigurierte Grenzen: Datei 64 MB, Seiten 500, Ausgabe 200.000 Zeichen, 10 Sekunden, 512 MB. POSIX: CPU-Limit ist in Modell- und macOS-Mechanik verfügbar, `RLIMIT_AS` wird auf macOS bei Absenkung abgewiesen; bei Setupfehler erfolgt `limit_error` und keine unsichere Extraktion. Windows: Job Object ist implementiert, Zuordnung und Durchsetzung sind nicht auf Windows ausgeführt. Prozesskommunikation, Timeoutbeendigung und Workerfehlpfade sind unit-seitig geprüft, native Prozess-/Handle-/GUI-Nachweise fehlen.
+
+**Noch offen:** vollständige Zweig-/Zyklus-/Restore-Matrix, große/komplexe PDF-Ressourcenfälle, vollständiger PyInstaller-Bau und native Paketstarts auf Windows/macOS, native Tk-9.1-/DMG-/GUI-Lebensdauer, Speicher-/Handle-/Workerprozessmessung sowie menschliche Hell-/Dunkel-/DE-/EN-/Tastatur-/Screenreaderabnahme. Paket 09 ist nur als Prüfübersicht vorbereitet; kein GUI-Flächenumbau begonnen.
 
 **P08-Schließungsprüfung 02.12.2026:**
 
