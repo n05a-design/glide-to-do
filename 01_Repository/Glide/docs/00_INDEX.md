@@ -34,7 +34,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 | [20 Funktionen](20_FUNKTIONEN.md) | Gültiges Verhalten je Bereich mit Pflichtsuiten und Herkunft (frühere Verträge 45–79, Master-Serie 01–06 und Ecosystem E01–E05) |
 | [English user guide](user-guide/README.md) | Kontrollierte englische Übersetzung von 20 Funktionen für Nutzer (1 Einstiegsseite `README.md` + 12 Themenseiten = 13 Dateien), keine zweite Fachautorität |
 | [27 Vorlagen im Unternehmensalltag](27_VORLAGEN_PRAXISANLEITUNG.md) | Praxisanleitung zum Vorlagenkatalog |
-| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D110 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
+| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D111 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
 | [Dokumentenpflege](DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix mit führenden Quellen und Änderungsbezügen; Konsolidierung, Aufbewahrung und Prüfgrenzen |
 | [Gemini-Wissensbasis (historischer Stand 19.–22.11.2026)](ai/gemini/README.md) | Eingefrorener, historischer Wissensstand vor Bento 0.2–0.4, Master-Serie 01–06 und Ecosystem E01–E06; nicht als aktuelle Entwicklungsgrundlage verwenden |
 | [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.11.0): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |

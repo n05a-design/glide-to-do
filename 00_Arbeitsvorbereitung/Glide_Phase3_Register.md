@@ -14,10 +14,15 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `fea
 - Aufgabenzeilen: Griff vor dem Erledigungszustand, Checkbox vor der Nummer, Nummerierung nachgeordnet; Griffzone begrenzt Dragging; sichtbarer Einfügehinweis an der Zielzeile.
 - Mehr-Menü: „Einstellungen …“ steht vor den übrigen Aktionen mit visueller Trennung.
 - Seitenleiste: persistenter Mehr-/Weniger-Zustand für Labels, Vorlagen und Papierkorb; aktive sekundäre Ansicht öffnet die Gruppe weiterhin verständlich.
+- Navigation/Aufgaben: Mehr-Symbolschaltfläche nutzt denselben gerahmten Symbolknopfvertrag; erweiterte Eingabe sperrt Vorlagen und Papierkorb als reguläre Zielbereiche.
+- Einstellungen: produktionsthree kategorisierte Seitennavigation innerhalb des bestehenden Einstellungsdialogs; bestehender Speicher-/Abbruchvertrag bleibt erhalten.
+- Startseite: neue produktive Hero-Kachel „Hier starten“ mit Themenakzent, Gismo, Schnellerfassung, erweiterter Eingabe und Tagesplanung; bestehende Kachelpersonalisierung bleibt erhalten.
+- Über-Dialog: grafische Produktidentität mit lokalem Logo, persönlicher Entstehungsgeschichte, Code-/Design-Credit-Kacheln, GitHub/Webseite/Instagram und getrennter technischer Verwaltung.
 
 **OFFEN / FÜR MENSCHLICHE ABNAHME**
 - About-Dialog, Startseiten-Hero, Gismo-Komposition, Einstellungen-/Eingabe-Kategorien, vollständige adaptive Screenshots und native macOS-Bedienabnahme.
 - P08 bleibt BLOCKIERT. Keine PDF-, Merge-, Push-, Tag- oder Release-Aktion.
+- STEPS und Chess & Chains haben getrennte lokale Repositories und Arbeitskopien. Der gemeinsame About-/Credit-/Markenkachel-Vertrag ist in Glide dokumentiert; direkte Anpassungen wurden wegen ihrer bereits umfangreichen eigenen Änderungen noch nicht vorgenommen.
 
 **Status:** OFFEN · IN BEARBEITUNG · TEILWEISE UMGESETZT · IMPLEMENTIERT · GEPRÜFT · ABGESCHLOSSEN · BLOCKIERT · ZURÜCKGESTELLT. IMPLEMENTIERT ≠ ABGESCHLOSSEN (Abschluss erst mit Abnahme, Tests, Doku, Versionspflege).
 **Prioritäten:** P0 Datenintegrität/Sicherheit/Abstürze/Framework · P1 Projektübersicht, Inline-Erfassung, Editor, Tagesplanung, Suche, Performance, Rendering, Accessibility, Dokumente · P2 KI, Konkurrenzanalyse, Code, Marketing, GitHub, Paketierung, Signierung · P3 große neue Bereiche.
