@@ -65,6 +65,10 @@ def main():
             root.destroy()
             return 1
     if restore_only:
+        app._recovery_loaded = True
+        app.dirty = False
+        app.finish_recovery_session()
+        app.release_data_lock()
         root.destroy()
         return 0
     root.mainloop()

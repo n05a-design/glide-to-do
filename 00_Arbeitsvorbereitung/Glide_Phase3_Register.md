@@ -6,6 +6,19 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `fea
 
 **Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
 
+## Owner-Review 03.12.2026 – laufender Umsetzungsstand
+
+**UMGESETZT**
+- Showcase: DE/EN `.command`-Starter für macOS, Unicode-/Leerzeichenpfade, Python-Auswahl, verständliche Fehlermeldung und saubere Sitzungsfreigabe des Wiederherstellungsprozesses.
+- Showcase: beide Wiederherstellungswege und die gleiche Sicherungsgrundlage bleiben erhalten; erster/startender Arbeitsbestand wird nicht überschrieben.
+- Aufgabenzeilen: Griff vor dem Erledigungszustand, Checkbox vor der Nummer, Nummerierung nachgeordnet; Griffzone begrenzt Dragging; sichtbarer Einfügehinweis an der Zielzeile.
+- Mehr-Menü: „Einstellungen …“ steht vor den übrigen Aktionen mit visueller Trennung.
+- Seitenleiste: persistenter Mehr-/Weniger-Zustand für Labels, Vorlagen und Papierkorb; aktive sekundäre Ansicht öffnet die Gruppe weiterhin verständlich.
+
+**OFFEN / FÜR MENSCHLICHE ABNAHME**
+- About-Dialog, Startseiten-Hero, Gismo-Komposition, Einstellungen-/Eingabe-Kategorien, vollständige adaptive Screenshots und native macOS-Bedienabnahme.
+- P08 bleibt BLOCKIERT. Keine PDF-, Merge-, Push-, Tag- oder Release-Aktion.
+
 **Status:** OFFEN · IN BEARBEITUNG · TEILWEISE UMGESETZT · IMPLEMENTIERT · GEPRÜFT · ABGESCHLOSSEN · BLOCKIERT · ZURÜCKGESTELLT. IMPLEMENTIERT ≠ ABGESCHLOSSEN (Abschluss erst mit Abnahme, Tests, Doku, Versionspflege).
 **Prioritäten:** P0 Datenintegrität/Sicherheit/Abstürze/Framework · P1 Projektübersicht, Inline-Erfassung, Editor, Tagesplanung, Suche, Performance, Rendering, Accessibility, Dokumente · P2 KI, Konkurrenzanalyse, Code, Marketing, GitHub, Paketierung, Signierung · P3 große neue Bereiche.
 **Grenzen (gelten immer):** kein Push/Merge/Tag/Release, keine echten Nutzerdaten (`GLIDE_DATA_DIR` temporär), keine Formatänderung ohne Auftrag, Checkpoint `75ec9e4f27811ea0` unverändert, STEPS/Chess & Chains unberührt, kein Data Agent Kit/GCP, keine neuen Abhängigkeiten ohne Freigabe. Die Master-Aufträge (III, III-B, III-C) liegen nur im Chatverlauf; ihr Inhalt ist je Paket unten verdichtet. `app.pyw` nie ganz lesen – per `Select-String`/Zeilenbereich.

@@ -21995,6 +21995,7 @@ class ListApp:
         # history_enabled ist additiv: Das Einstellungsformat bleibt 2, ein
         # fehlender Wert bedeutet „protokollieren".
         for key, default in (("sidebar_visible", True), ("sidebar_narrow", False),
+                             ("sidebar_secondary_expanded", False),
                              ("show_moon_phase", True), ("show_yearly_stats", True),
                              ("show_seconds", True), ("reminder_attention", True), ("history_enabled", True),
                              # Seit 27.09.2026: echte Systembenachrichtigung über Tk 9
@@ -41277,6 +41278,25 @@ class ListApp:
             self.sidebar_rows.append(("view", self.PLAN_DAY_VIEW))
             self.sidebar_iid_to_row[self.PLAN_DAY_ROW_ID] = ("view", self.PLAN_DAY_VIEW)
 
+            secondary_expanded = bool(self.settings.get("sidebar_secondary_expanded", False)) or self.view_mode in (
+                self.LABELS_VIEW, self.TEMPLATE_VIEW, "trash"
+            )
+            more_text = (
+                glide_i18n.t("sidebar.show_less", "Weniger anzeigen")
+                if secondary_expanded
+                else glide_i18n.t("sidebar.show_more", "Mehr anzeigen")
+            )
+            more_marker = "▾ " if secondary_expanded else "▸ "
+            more_iid = "sidebar:secondary"
+            self.system_listbox.insert(
+                "", "end", iid=more_iid,
+                text=more_marker + more_text,
+                values=("", ""),
+                tags=("system",),
+            )
+            self.sidebar_rows.append(("view", "secondary"))
+            self.sidebar_iid_to_row[more_iid] = ("view", "secondary")
+
             # „Seiten“ stand vom 26. bis 27.09.2026 hier als Systemzeile. Seit
             # dem 27.09.2026 haben Seiten einen eigenen Bereich „Seiten +“ über
             # den Listen; seine Überschrift öffnet dieselbe Übersicht.
@@ -41332,8 +41352,6 @@ class ListApp:
             # Der Änderungsverlauf ist seit dem 26.09.2026 ein Knopf in der
             # Kopfzeile neben „Drucken“: Er ist ein Werkzeug über alles, kein
             # Bestand, den man wie eine Liste öffnet.
-            self.system_listbox.configure(height=5 + int(inbox_visible))
-
             self.system_listbox.insert(
                 "",
                 "end",
@@ -41347,6 +41365,16 @@ class ListApp:
             )
             self.sidebar_rows.append(("view", "trash"))
             self.sidebar_iid_to_row[self.TRASH_ROW_ID] = ("view", "trash")
+
+            if not secondary_expanded:
+                for iid in (self.LABELS_ROW_ID, self.TEMPLATE_ROW_ID, self.TRASH_ROW_ID):
+                    if self.system_listbox.exists(iid):
+                        self.system_listbox.delete(iid)
+
+            visible_secondary = 3 if secondary_expanded else 0
+            self.system_listbox.configure(
+                height=3 + int(inbox_visible) + int(bool(secondary_expanded)) * 1 + visible_secondary
+            )
 
             # Seitenbereich: Seiten ohne Ordner, dann Bibliotheken mit Inhalt.
             # Notizbereich (29.09.2026): Notizen ohne Ordner, dann Notizbücher.
@@ -42895,6 +42923,14 @@ class ListApp:
             return
         selection = self.system_listbox.selection()
         if not selection:
+            return
+        if selection[0] == "sidebar:secondary":
+            expanded = bool(self.settings.get("sidebar_secondary_expanded", False))
+            self.settings["sidebar_secondary_expanded"] = not expanded
+            if self.save_settings(show_error=True):
+                self.update_sidebar_list()
+            else:
+                self.settings["sidebar_secondary_expanded"] = expanded
             return
         for baum in self.sidebar_trees():
             if baum.selection():
@@ -47726,11 +47762,12 @@ class ListApp:
     def show_header_overflow_menu(self, event=None):
         """Die bei schmalem Fenster ausgeblendeten Aktionen als Menü."""
         menu = self._new_themed_popup_menu()
+        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen …"), command=self.show_settings_dialog)
+        menu.add_separator()
         if not self.capture_button.winfo_manager():
             menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung …"), command=self.show_quick_capture)
         menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), command=self.show_print_dialog)
         menu.add_command(label=glide_i18n.t("ui.get_display_title.change_history", "Änderungsverlauf"), command=self.open_history_view)
-        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen …"), command=self.show_settings_dialog)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.delete_completed_items", "Erledigte Punkte löschen"), command=lambda: self.remove_done_items())
         menu.add_command(label=glide_i18n.t("ui.show_side_recent_searches.clear_list", "Liste leeren"), command=self.clear_list)
@@ -59849,7 +59886,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             importance = 0 if is_group else self.clamp_importance(item.get("importance", 0))
             item["importance"] = importance
             flag_prefix = self.IMPORTANCE_MARKERS.get(importance, "")
-            done_prefix = "✓ " if item.get("done") and not is_group else ""
+            done_prefix = "" if is_group else ("✓ " if item.get("done") else "□ ")
+            grip_prefix = f"{self.ICONS['block_handle']}  "
             due_state = "" if is_group else self.due_status(item)
             due_text = "" if is_group else self.format_due_column(item.get("due"), item.get("due_time"))
             due_value = "" if is_group else self.item_date_text(item)
@@ -59887,12 +59925,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 # es besser mit einem Wort.
                 group_suffix = f"   ({contained})" if contained else "   (leer)"
                 row_text = (
-                    f"{number_text}. {self.GROUP_MARKER}{self.item_display_text(item)}"
+                    f"{grip_prefix}{number_text}. {self.GROUP_MARKER}{self.item_display_text(item)}"
                     f"{group_suffix}{description_suffix}{attachment_suffix}{repeat_suffix}"
                 )
             else:
                 row_text = (
-                    f"{number_text}. {flag_prefix}{done_prefix}{self.item_display_text(item)}"
+                    f"{grip_prefix}{done_prefix}{number_text}. {flag_prefix}{self.item_display_text(item)}"
                     f"{description_suffix}{checklist_suffix}{attachment_suffix}{repeat_suffix}"
                 )
             item_id = item.get("id") or uuid.uuid4().hex
@@ -59937,7 +59975,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 # Der Langtext zeigt seinen vollständigen Text. Zahl und
                 # Symbole stehen in der ersten Zeile, die übrigen Zeilen
                 # beginnen bündig darunter.
-                prefix = f"{number_text}. {flag_prefix}{done_prefix}"
+                prefix = f"{grip_prefix}{done_prefix}{number_text}. {flag_prefix}"
                 lines = self.wrap_long_task_text(
                     # Bewusst der ungekürzte Text: nur hier dürfen die eigenen
                     # Zeilenumbrüche eines Langtexts wirken.
@@ -64417,6 +64455,26 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.drag_start_id=None;self.drag_item_ids=[];self.drag_has_moved=False
             self.tree.selection_set(row);self.tree.focus(row)
             return self.edit_task_field(item_id,field,(event.x_root,event.y_root))
+        row_id = self.tree.identify_row(event.y)
+        if self.view_mode == "list" and row_id and row_id != self.EMPTY_ROW_ID:
+            found = self.find_item(row_id)
+            item = found[0] if found else None
+            # Linke Checkbox: unmittelbar Erledigt/Unerledigt umschalten.
+            if item is not None and not self.is_group_item(item) and 28 <= event.x <= 58:
+                self.tree.selection_set(row_id)
+                self.tree.focus(row_id)
+                self.drag_start_id = None
+                self.drag_item_ids = []
+                self.toggle_item_done_anywhere(row_id)
+                return "break"
+            # Nur der sichtbare Verschiebegriff startet einen Reorder-Drag.
+            # Klicks auf Titel, Nummer oder Metadaten bleiben normale Auswahl-
+            # und Bearbeitungsklicks und lösen kein unbeabsichtigtes Verschieben aus.
+            if event.x > 28:
+                self.drag_start_id = None
+                self.drag_item_ids = []
+                self.drag_has_moved = False
+                return "break"
         # Die eigene Drag-Auswahl beantwortet den Klick mit "break" und
         # unterdrückt damit die native Class-Bindung – einschließlich der Zeile,
         # die den Baum fokussiert. Ohne den folgenden Aufruf bliebe der Baum
@@ -64724,7 +64782,47 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 n=len(moved_items), target=target.get("title", glide_i18n.t("editor.toolbar.list", "Liste"))))
         return bool(moved_items)
 
+    def show_task_insert_hint(self, target_id, event):
+        """Zeigt eine durchgehende Einfügemarke vor oder nach der Zielzeile."""
+        hint = getattr(self, "_task_insert_hint", None)
+        try:
+            if hint is None or not hint.winfo_exists():
+                hint = tk.Frame(
+                    self.list_frame,
+                    bg=self.theme.get("ui_accent", self.theme["accent"]),
+                    height=3,
+                    bd=0,
+                    highlightthickness=0,
+                )
+                self._task_insert_hint = hint
+            bbox = self.tree.bbox(target_id)
+            if not bbox:
+                hint.place_forget()
+                return
+            _x, y, _width, height = bbox
+            before = event.y < y + height / 2
+            tree_x = self.tree.winfo_rootx() - self.list_frame.winfo_rootx()
+            hint_y = y - 2 if before else y + height - 1
+            hint.place(
+                x=max(0, tree_x),
+                y=max(0, hint_y),
+                width=max(1, self.tree.winfo_width()),
+                height=3,
+            )
+            hint.lift()
+        except tk.TclError:
+            pass
+
+    def clear_task_insert_hint(self):
+        hint = getattr(self, "_task_insert_hint", None)
+        if hint is not None:
+            try:
+                hint.place_forget()
+            except tk.TclError:
+                pass
+
     def on_drag_motion(self, event):
+        self.clear_task_insert_hint()
         if self.view_mode == "folder":
             return self.on_folder_overview_drag_motion(event)
         if self.view_mode == self.PLAN_DAY_VIEW:
@@ -64760,6 +64858,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         target_id = self.identify_tree_drop_row(event)
         if target_id and target_id not in (self.EMPTY_ROW_ID, self.drag_start_id):
+            self.show_task_insert_hint(target_id, event)
             try:
                 current_tags = set(self.tree.item(target_id, "tags"))
                 current_tags.add("drop_target")
@@ -64768,6 +64867,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 pass
 
     def on_drag_end(self, event):
+        self.clear_task_insert_hint()
         if self.tree.identify_region(event.x, event.y) in ("heading", "separator") and not self.drag_start_id:
             return
         if getattr(self, "_planning_drop_hint", False):

@@ -55,7 +55,7 @@ def main():
             if alt.name != canvas[0].name:
                 alt.unlink()
         names = ["Glide-Showcase.glidebackup","Glide-Showcase_App.glideapp","Glide-Showcase.glidetemplates",
-                 canvas[0].name,"manifest.json","Showcase_starten.pyw","README.md"]
+                 canvas[0].name,"manifest.json","Showcase_starten.pyw","Showcase_Start.command","README.md"]
         for name in names:
             source, target = source_dir/name, target_dir/name
             assert source.is_file(), source
