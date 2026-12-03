@@ -6,7 +6,6 @@
 # D12 bleibt als historische Auswahl dokumentiert. Die Standardreihenfolge
 # steht explizit unten; die Reihenfolge der Kennungen bleibt für Altprofile stabil.
 DEFINITIONS = (
-    ("start", "Hier starten – Schnellzugang, Planung und Begleiter", 3, True, True),
     ("clock", "Uhr, Datum und nächster Termin", 1, True, False),
     ("welcome", "Begrüßung, Tagesziel und Schnellzugriff", 3, True, False),
     # „Mein Tag“ und „Heute fällig“ standen bis 3.22
@@ -45,6 +44,7 @@ DEFINITIONS = (
     ("capture", "Schnellerfassung", 2, False, True),
     ("knowledge", "Wissensbereiche", 2, False, True),
     ("ai", "KI-Arbeitsbereich", 2, False, False),
+    ("start", "Hier starten – Schnellzugang, Planung und Begleiter", 3, True, True),
 )
 KEYS = tuple(key for key, _titel, _gewicht, _breit, _standard in DEFINITIONS)
 STANDARD = ("start", "today", "capture", "projects", "week", "recent", "pinned", "knowledge")

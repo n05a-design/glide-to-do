@@ -5,7 +5,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'src/glide'))
 import home_tiles as h
 
 # Der Arbeitsüberblick ist die Voreinstellung, alte Karten bleiben wählbar.
-STANDARD=['today','capture','projects','week','recent','pinned','knowledge']
+STANDARD=['start','today','capture','projects','week','recent','pinned','knowledge']
+HISTORICAL_KEYS_20 = (
+ 'clock','welcome','mascot','today','focus','week','labels','recent','templates','impulse',
+ 'calendar','overdue','progress','boards','boardpreview','drawings','gallery','pinned','filters','stats',
+)
+HISTORICAL_KEY_ORDER = HISTORICAL_KEYS_20 + ('projects','capture','knowledge','ai')
 ALT12=['clock','welcome','mascot','today','focus','week','recent','templates','boardpreview','drawings','pinned','stats']
 
 def sichtbar(order,hidden):
@@ -13,11 +18,12 @@ def sichtbar(order,hidden):
 
 class HomeTileTests(unittest.TestCase):
  def test_standard_prioritizes_work(self):
-  self.assertEqual(sorted(h.STANDARD),sorted(STANDARD));self.assertEqual(len(h.KEYS),24)
-  self.assertEqual(len({d[0] for d in h.DEFINITIONS}),24)
+  self.assertEqual(sorted(h.STANDARD),sorted(STANDARD));self.assertEqual(len(h.KEYS),25)
+  self.assertEqual(tuple(h.KEYS),HISTORICAL_KEY_ORDER+('start',))
+  self.assertEqual(len({d[0] for d in h.DEFINITIONS}),25)
  def test_new_and_untouched_start_page_get_standard(self):
   # Altbestand vor B04 kannte die Galeriekachel nicht und kann sie nicht ausgeblendet haben.
-  for order,hidden in [(None,None),([],[]),([], [k for k in h.KEYS[:20] if k not in ALT12 and k!='gallery'])]:
+  for order,hidden in [(None,None),([],[]),([], [k for k in HISTORICAL_KEYS_20 if k not in ALT12 and k!='gallery'])]:
    o,hid=h.normalize(order,hidden);self.assertEqual(o,[]);self.assertEqual(sichtbar(o,hid),STANDARD)
  def test_own_selection_survives(self):
   order=list(h.KEYS);hidden=[k for k in h.KEYS if k not in ALT12]
@@ -35,7 +41,7 @@ class HomeTileTests(unittest.TestCase):
  def test_reset_restores_standard(self):
   o,hid=h.normalize(*h.standard_selection());self.assertEqual(sichtbar(o,hid),STANDARD)
  def test_ordered_keeps_saved_order_and_appends_new(self):
-  self.assertEqual(h.ordered(['week','clock','x','week'])[:2],['week','clock']);self.assertEqual(len(h.ordered(['week'])),24)
+  self.assertEqual(h.ordered(['week','clock','x','week'])[:2],['week','clock']);self.assertEqual(len(h.ordered(['week'])),25)
  def test_today_sections_avoid_duplicates(self):
   self.assertEqual(h.today_sections(STANDARD),{'goal':True,'next':True})
   self.assertEqual(h.today_sections(ALT12),{'goal':False,'next':False})
@@ -56,16 +62,17 @@ class B03B04Tests(unittest.TestCase):
    neu=h.hide_new_tiles_once(alt)
    self.assertIs(neu['home_tiles_gallery'],True);self.assertNotIn('gallery',neu.get('home_tiles_hidden',[]))
  def test_new_work_cards_respect_old_selections(self):
-  old = {"home_tile_order": list(h.KEYS[:20]), "home_tiles_hidden": ["today", "gallery"]}
+  old = {"home_tile_order": list(HISTORICAL_KEYS_20), "home_tiles_hidden": ["today", "gallery"]}
   adapted = h.hide_new_tiles_once(old)
   self.assertEqual(adapted["home_tile_order"], old["home_tile_order"])
   self.assertEqual(adapted["home_tiles_hidden"],
-                   ["today", "gallery", "projects", "capture", "knowledge", "ai"])
+                   ["today", "gallery", "projects", "capture", "knowledge", "ai", "start"])
+  self.assertIs(adapted["home_tiles_owner_phase3"], True)
   adapted["home_tiles_hidden"].remove("projects")
   self.assertNotIn("projects", h.hide_new_tiles_once(adapted)["home_tiles_hidden"])
 
  def test_default_spans_keep_personal_layout_and_honor_override(self):
-  self.assertEqual(h.effective_spans([], None), {"today": "double", "projects": "double"})
+  self.assertEqual(h.effective_spans([], None), {"start": "double", "today": "double", "projects": "double"})
   self.assertEqual(h.effective_spans(["today"], {"week": "wide"}), {"week": "wide"})
   self.assertEqual(h.effective_spans([], {"today": "wide"})["today"], "wide")
 
@@ -82,4 +89,8 @@ class B03B04Tests(unittest.TestCase):
  def test_gismo_visibility_follows_only_his_tile(self):
   self.assertTrue(h.mascot_visible([]));self.assertTrue(h.mascot_visible(['clock']))
   self.assertFalse(h.mascot_visible(['mascot']));self.assertTrue(h.mascot_visible('kaputt'))
+  old = {"home_tile_order": list(HISTORICAL_KEYS_20), "home_tiles_hidden": ["mascot"]}
+  migrated = h.hide_new_tiles_once(old)
+  self.assertIn("mascot", migrated["home_tiles_hidden"])
+  self.assertFalse(h.mascot_visible(migrated["home_tiles_hidden"]))
 if __name__=='__main__':unittest.main()
