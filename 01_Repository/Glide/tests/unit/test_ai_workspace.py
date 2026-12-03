@@ -298,9 +298,12 @@ class Dokumente(unittest.TestCase):
         pdf = self.dir / "ohne_parser.pdf"
         minimal_pdf(pdf)
         connection = mock.Mock()
-        import resource
-        with mock.patch.object(resource, "setrlimit", return_value=None):
-            with mock.patch.dict(sys.modules, {"pypdf": None}):
+        with mock.patch.dict(sys.modules, {"pypdf": None}):
+            if os.name == "posix":
+                import resource
+                with mock.patch.object(resource, "setrlimit", return_value=None):
+                    aw._pdf_worker(connection, str(pdf), aw.MAX_INDEX_TEXT)
+            else:
                 aw._pdf_worker(connection, str(pdf), aw.MAX_INDEX_TEXT)
         status, text, message = connection.send.call_args.args[0]
         self.assertEqual(status, "backend_missing")
@@ -315,15 +318,20 @@ class Dokumente(unittest.TestCase):
             process.is_alive.return_value = True
             empfaenger, sender = kontext.Pipe(duplex=False)
             sender.close()
+            job = object()
+            ctypes_module = mock.MagicMock()
             with mock.patch.object(aw.multiprocessing, "get_context",
                                    return_value=mock.Mock(Process=mock.Mock(return_value=process),
                                                          Pipe=mock.Mock(return_value=(empfaenger, sender)))) :
-                with mock.patch.object(empfaenger, "poll", return_value=False):
-                    status = aw.extract_pdf_worker(str(self.dir / "timeout.pdf"), 100)
+                with mock.patch.dict(sys.modules, {"ctypes": ctypes_module}):
+                    with mock.patch.object(aw, "_assign_windows_job", return_value=job):
+                        with mock.patch.object(empfaenger, "poll", return_value=False):
+                            status = aw.extract_pdf_worker(str(self.dir / "timeout.pdf"), 100)
             empfaenger.close()
         self.assertEqual(status.status, "timeout")
         process.terminate.assert_called()
         process.join.assert_called()
+        ctypes_module.windll.kernel32.CloseHandle.assert_called_once_with(job)
 
     def test_pdf_worker_rejects_invalid_communication(self):
         process = mock.Mock()
@@ -336,10 +344,16 @@ class Dokumente(unittest.TestCase):
         kontext = mock.Mock()
         kontext.Process.return_value = process
         kontext.Pipe.return_value = (empfaenger, sender)
-        with mock.patch.object(aw.multiprocessing, "get_context", return_value=kontext):
-            status = aw.extract_pdf_worker(str(self.dir / "broken.pdf"), 100)
+        job = object()
+        ctypes_module = mock.MagicMock()
+        with mock.patch.dict(sys.modules, {"ctypes": ctypes_module}):
+            with mock.patch.object(aw, "_assign_windows_job", return_value=job):
+                with mock.patch.object(aw.multiprocessing, "get_context", return_value=kontext):
+                    status = aw.extract_pdf_worker(str(self.dir / "broken.pdf"), 100)
         self.assertEqual(status.status, "worker_error")
+        ctypes_module.windll.kernel32.CloseHandle.assert_called_once_with(job)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX RLIMIT setup is not available on Windows")
     def test_pdf_worker_limit_setup_failure_is_refused(self):
         import resource
         pdf = self.dir / "limit.pdf"
