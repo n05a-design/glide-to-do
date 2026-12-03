@@ -13,7 +13,7 @@ import tempfile
 from unittest.mock import patch
 
 repo = Path(__file__).resolve().parents[2]
-STANDARD = ['today', 'capture', 'projects', 'week', 'recent', 'pinned', 'knowledge']
+STANDARD = ['start', 'today', 'capture', 'projects', 'week', 'recent', 'pinned', 'knowledge']
 
 
 def descendants(widget):
@@ -353,12 +353,14 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         # --- Neuer Bestand: Arbeitsüberblick ----
         assert visible() == STANDARD, visible()
         assert app.settings['home_tile_order'] == []
+        assert "start" in visible()
+        assert "mascot" not in visible() or app.mascot_visible()
         # Vertrag und Geometrie werden aus dem produktiven Satz von CardSpecs geprüft.
         manifest = mod.json.loads((repo / "GLIDE_INTEGRATION_MANIFEST.json").read_text(encoding="utf-8"))
         home = manifest["home"]
         specs = app.home_card_specs()
         assert [spec.key for spec in specs if spec.visible] == home["default_cards"]
-        assert len({spec.key for spec in specs}) == len(specs) == 24
+        assert len({spec.key for spec in specs}) == len(specs) == len(mod.glide_home.KEYS)
         planner = mod.glide_bento.BentoLayoutPlanner(app.glide_bento_context().tokens)
         for width, columns in ((615, 1), (616, 2), (617, 2), (931, 2), (932, 3), (933, 3)):
             plan = planner.plan(width, app.home_card_specs(columns), mod.glide_bento.BentoGridSpec(

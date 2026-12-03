@@ -31399,6 +31399,48 @@ class ListApp:
                 fill_color=theme["confirm"] if erreicht else theme["ui_accent"],
             ), fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[10]))
 
+        def kachel_start(parent):
+            accent = theme.get("ui_accent", theme["accent"])
+            hero = card(parent)
+            hero_frame = _ui.make(tk.Frame, hero, bg=accent)
+            _ui.pack(hero_frame, fill="both", expand=True)
+            hero_inner = _ui.make(tk.Frame, hero_frame, bg=accent)
+            _ui.pack(hero_inner, fill="both", expand=True, padx=18, pady=16)
+
+            content = _ui.make(tk.Frame, hero_inner, bg=accent)
+            _ui.pack(content, side="left", fill="both", expand=True)
+            title_text = glide_i18n.t("home.start.title", "Hier starten")
+            title = _ui.make(tk.Label, content, text=title_text,
+                             bg=accent, fg=readable_text_color(accent),
+                             font=app_font(24, "bold"), anchor="w")
+            _ui.pack(title, fill="x")
+            subtitle = _ui.make(tk.Label, content,
+                                text=glide_i18n.t("home.start.subtitle", "Was möchtest du als Nächstes bewegen?"),
+                                bg=accent, fg=readable_text_color(accent),
+                                font=app_font(11), anchor="w", justify="left")
+            _ui.pack(subtitle, fill="x", pady=(4, 14))
+
+            actions = flow(hero_inner)
+            actions.compact_keys = {"capture", "today", "advanced"}
+            actions.compact_below = 760
+            capture = action(actions, glide_i18n.t("home.start.capture", "Aufgabe erfassen"),
+                             self.show_quick_capture, "confirm")
+            actions.entries[-1] = (capture, "capture")
+            advanced = action(actions, glide_i18n.t("home.start.advanced", "Erweiterte Eingabe"),
+                              lambda: self.add_item_advanced(initial_text=self.get_entry_text()),
+                              "muted")
+            actions.entries[-1] = (advanced, "advanced")
+            today = action(actions, glide_i18n.t("home.start.today", "Heute planen"),
+                           self.set_plan_day_view, "muted")
+            actions.entries[-1] = (today, "today")
+            actions.reflow()
+
+            if self.mascot_visible():
+                mascot = _ui.make(MascotCanvas, hero_inner, self, size=112, bg_key="accent")
+                mascot.set_state("ruhig")
+                _ui.pack(mascot, side="right", padx=(14, 0), pady=(0, 0))
+                self.add_tooltip(mascot, glide_i18n.t("home.start.mascot", "Gismo begleitet deinen Einstieg"))
+
         def kachel_welcome(parent):
             welcome = card(parent)
             gruss_zeile = _ui.make(tk.Frame, welcome, bg=theme["card"])
@@ -32123,7 +32165,7 @@ class ListApp:
                 day_week=self.show_home_week_menu, overdue=self.set_overdue_view),
             self.ICONS, glide_design.SPACING)
 
-        bauer = {"boardpreview": kachel_boardpreview, "mascot": kachel_mascot,
+        bauer = {"start": kachel_start, "boardpreview": kachel_boardpreview, "mascot": kachel_mascot,
                  "drawings": kachel_drawings, "gallery": kachel_gallery,
                  "filters": kachel_filters, "pinned": kachel_pinned,
                  "clock": kachel_clock, "welcome": kachel_welcome, "today": kachel_today,
