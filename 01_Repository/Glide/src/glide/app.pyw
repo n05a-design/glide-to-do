@@ -33590,8 +33590,77 @@ class ListApp:
         self.bind_mousewheel(dialog, target=canvas)
         tk.Label(body, text=glide_i18n.t("settings.header", "Glide persönlich machen"), font=app_font(16, "bold"),
                  bg=self.theme["bg"], fg=self.theme["text"], anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[16]))
-        columns = tk.Frame(body, bg=self.theme["bg"])
-        columns.pack(fill="both", expand=True)
+        layout = tk.Frame(body, bg=self.theme["bg"])
+        layout.pack(fill="both", expand=True)
+        navigation = tk.Frame(layout, bg=self.theme["card"], width=190)
+        navigation.pack(side="left", fill="y", padx=(0, glide_design.SPACING[18]))
+        navigation.pack_propagate(False)
+        active_category = tk.StringVar(value="general")
+        category_buttons = {}
+
+        def activate_category(category):
+            active_category.set(category)
+            for key, button in category_buttons.items():
+                button.configure(
+                    fg=self.theme["text"] if key == category else self.theme["muted"],
+                    bg=self.theme["selection"] if key == category else self.theme["card"],
+                )
+            positions = {
+                "general": 0.0,
+                "profile": 0.0,
+                "home": 0.10,
+                "appearance": 0.18,
+                "navigation": 0.32,
+                "tasks": 0.42,
+                "planning": 0.52,
+                "notifications": 0.64,
+                "language": 0.76,
+                "data": 0.88,
+            }
+            canvas.yview_moveto(positions.get(category, 0.0))
+
+        categories = (
+            ("general", glide_i18n.t("settings.category.general", "Allgemein")),
+            ("profile", glide_i18n.t("settings.category.profile", "Profil")),
+            ("home", glide_i18n.t("settings.category.home", "Startseite")),
+            ("appearance", glide_i18n.t("settings.category.appearance", "Darstellung")),
+            ("navigation", glide_i18n.t("settings.category.navigation", "Navigation")),
+            ("tasks", glide_i18n.t("settings.category.tasks", "Aufgaben")),
+            ("planning", glide_i18n.t("settings.category.planning", "Tagesplanung")),
+            ("notifications", glide_i18n.t("settings.category.notifications", "Benachrichtigungen")),
+            ("language", glide_i18n.t("settings.category.language", "Sprache")),
+            ("data", glide_i18n.t("settings.category.data", "Daten")),
+        )
+        tk.Label(
+            navigation,
+            text=glide_i18n.t("settings.categories", "Einstellungen"),
+            bg=self.theme["card"],
+            fg=self.theme["muted"],
+            font=app_font(10, "bold"),
+            anchor="w",
+        ).pack(fill="x", padx=12, pady=(12, 8))
+        for key, title in categories:
+            button = tk.Label(
+                navigation,
+                text=title,
+                bg=self.theme["card"],
+                fg=self.theme["muted"],
+                font=app_font(10),
+                anchor="w",
+                cursor="hand2",
+                takefocus=True,
+                padx=10,
+                pady=7,
+            )
+            button.pack(fill="x", pady=1)
+            button.bind("<Button-1>", lambda _event, category=key: activate_category(category))
+            button.bind("<Return>", lambda _event, category=key: activate_category(category))
+            button.bind("<space>", lambda _event, category=key: activate_category(category))
+            category_buttons[key] = button
+        activate_category("general")
+
+        columns = tk.Frame(layout, bg=self.theme["bg"])
+        columns.pack(side="left", fill="both", expand=True)
         columns.columnconfigure((0, 1), weight=1, uniform="settings")
         personal = tk.Frame(columns, bg=self.theme["bg"])
         personal.grid(row=0, column=0, sticky="new", padx=(glide_design.SPACING[0], glide_design.SPACING[18]))
@@ -46903,9 +46972,16 @@ class ListApp:
         # schmalem Fenster aus der Kopfzeile und den Aktionsreihen weicht.
         # Es erscheint nur dann – bei breitem Fenster wäre es ein Knopf ohne
         # Inhalt.
-        self.header_overflow_button = self.make_button(
-            self.header_controls, self.ICONS["overflow"], self.show_header_overflow_menu,
-            "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=app_font(16))
+        self.header_overflow_button = self.make_square_symbol_button(
+            self.header_controls,
+            self.ICONS["overflow"],
+            self.show_header_overflow_menu,
+            size=42,
+            color_key="muted",
+            surface="card",
+            outline=True,
+        )
+        self.header_overflow_button.pack(side="right")
         self.add_tooltip(self.header_overflow_button, glide_i18n.t("ui.create_ui.more_actions_in_this", "Weitere Aktionen dieser Ansicht"))
 
         # Kennzahlenzeile. Die Labels der geöffneten Seite stehen seit dem
@@ -62129,6 +62205,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         inbox_id = self.ensure_inbox_list()["id"]
         default = ""
         for index, source in enumerate(self.lists, 1):
+            if (source.get("archived")
+                    or source.get("trash")
+                    or source.get("list_kind") in ("template", "drawing")
+                    or not self.list_accepts_items(source)):
+                continue
             name = self.list_path_title(source)
             if name in choices:
                 name += f" ({index})"
@@ -62267,7 +62348,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     def add_item_advanced(self, event=None, *, initial_text=None, clear_text=None):
         """Vollständige Eingabemaske; Ziel und Schreibbesitz nach dem Dialog neu prüfen."""
-        if self.view_mode not in self.DERIVED_ITEM_VIEWS and not self.require_list_view():
+        if self.view_mode in (self.TEMPLATE_VIEW, "trash"):
+            self.show_warning(
+                glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"),
+                glide_i18n.t("ui.add_item_advanced.choose_task_list", "Vorlagen und Papierkorb sind keine Ablageorte für neue Aufgaben. Wähle eine reguläre Aufgabenliste."),
+            )
             return "break"
         if self.refresh_data_lock() is False or getattr(self, '_data_read_only', False):
             self.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", 'Neuer Punkt'), self.read_only_notice())
