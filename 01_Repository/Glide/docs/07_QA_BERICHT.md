@@ -1,3 +1,86 @@
+## Phase III PR #212 CI-Recovery und Integrationshärtung (03.12.2026)
+
+**Auftrag und Stand:** CI-Korrekturen am bestehenden Draft-PR [#212](https://github.com/n05a-design/glide-to-do/pull/212) sowie die priorisierte Inhaberkorrektur der Startseiten-Hero-Fläche. Keine neue Produktfunktion. Der geprüfte PR-Head vor den Korrekturen war `4c949df440257a26964901916659814dca09820a`; `main` stand auf `99489541009d41b33297a6728d86526d9ca99e3a`. Branch `design-by-shaye-owner-review-phase3`; PR bleibt Draft, kein Merge/Auto-Merge/Tag/Release. Aktueller lokaler Versionsstand: App 1.2.1, Datenformat 27, Glide-System V1.115, Shell 0.12.1, Bento 0.5.2. `07_Python-Versionen` unverändert: App 1.2.1, System V1.103, Shell 0.12.0, Bento 0.5.0. Kein Lieferabgleich und kein Wechsel auf App 1.3.0.
+
+**Nachtrag 03.12.2026 – Startseiten-Hero:** In der vorherigen Struktur lag eine helle Bento-Außenkarte um ein eingerücktes violettes Panel. Die Inhaberkorrektur lässt `BentoCard.fill_key` nun Außenfläche, Innenbereich sowie Header/Body/Footer gemeinsam füllen und aktualisiert sie mit dem Theme. „Hier starten“ verwendet dafür `ui_accent`; Außenradius, Abstände und vorhandene Komposition bleiben bestehen. Gezielte Nachweise auf macOS arm64, CPython 3.14.5/Tk 9.0, künstliche Daten:
+
+| Prüfung | Ergebnis |
+|---|---|
+| `python3 -B -m unittest 01_Repository/Glide/tests/unit/test_bento_components.py` | **PASSED**, 10 Tests, einschließlich Füllrolle und Themewechsel |
+| `PYTHONPATH=01_Repository/Glide/src/glide python3 -B -m glide_bento.selftest` | **PASSED**, 16/16 Prüfungen |
+| `python3 -B -m unittest 01_Repository/Glide/tests/unit/test_shell_konformitaet.py` | **PASSED**, 18 Tests |
+| `python3 -B 01_Repository/Glide/tests/integration/test_startseite3332.py` | Ältere Fassung **PASSED** mit produktiver Hero-Außenfläche; danach um innere Flächen und echten Themewechsel erweitert, diese aktuelle Fassung noch nicht ausgeführt |
+
+Auf dem aktuellen Stand bestanden Bento-Selbsttest (16/16), Bento-Komponententests (10), Shell-/Bento-Konformität (18), Syntaxprüfung der geänderten Python-Dateien und `git diff --check`. Die erweiterte T199-Integration wurde nicht ausgeführt, da sie ein temporäres Testdatenverzeichnis anlegt. Der zuvor gestartete Voll-Schnelllauf wurde nach Nutzerpriorisierung während `test_features330` beendet; es liegt dafür kein Endstatus vor. Frühere Schnellläufe stehen im folgenden CI-Nachweis und werden nicht als Ergebnis des aktuellen Quellstands umgedeutet. Bento `0.5.2` und Systemregister `V1.115`; App/Datenformat und Lieferstand bleiben unverändert.
+
+**Tatsächliche PR-Prüfungen vor den Korrekturen:**
+
+| Prüfung | Lauf / Head | Ergebnis |
+|---|---|---|
+| [Glide-Prüfung `47078922198`](https://github.com/n05a-design/glide-to-do/actions/runs/47078922198) | `4c949df` | **failure**. [Linux-Grundstufe](https://github.com/n05a-design/glide-to-do/actions/runs/47078922198/job/144157392619): acht Unit-Testfehler, vor allem D111-Kachelbestand und fehlende i18n-Schlüssel. [Linux/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47078922198/job/144158497421): dieselben Unit-Fehler, Vollsuiten danach nicht ausgeführt. [Windows/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47078922198/job/144160218177): zehn Fehler und zwei Fehlerausnahmen, gleiche Ursachengruppen. |
+| PowerShell-Bootstrap | derselbe Lauf, Job `144157391238` | **success**. |
+| Eigenständige Windows-Paketierung | derselbe Lauf, Job `144163724562` | **skipped** nach der fehlgeschlagenen Windows-Vollprüfung; kein Paketnachweis. |
+| [Glide-Dokumentation `47078922157`](https://github.com/n05a-design/glide-to-do/actions/runs/47078922157) | `4c949df` | **success**, gilt nur für den unveränderten Ausgangs-Head. |
+| [CodeQL `47078918357`](https://github.com/n05a-design/glide-to-do/actions/runs/47078918357) | `4c949df`, dynamischer Default Setup | **success**. Kein Nachweis der Abdeckung von `app.pyw`; kein eigener CodeQL-Workflow geändert. |
+| [Nativer macOS-Paketlauf `46936907043`](https://github.com/n05a-design/glide-to-do/actions/runs/46936907043) | `main` `9948954` | **failure**, nicht durch PR-Änderungen entstanden: PyInstaller-Datei `_posixshmem.cpython-314-darwin.so` fehlte in der engen CPython-Erweiterungs-Allowlist. |
+
+Die ausgelesene aktive Repository-Regel `basic` enthält keine erforderlichen Statuschecks; `gh pr checks --required` meldete keine required checks. Das ist keine CI-Freigabe: die konkreten PR-Workflows bleiben für die technische Abnahme maßgeblich. Automatisch relevante Workflows sind `Glide-Prüfung` und `Glide-Dokumentation`; CodeQL läuft für diesen PR als dynamischer Default-Setup-Workflow. Der macOS-Paketworkflow hat keinen PR-Trigger und ist separat zu dispatchen. Die UI-/Screenreader-Jobs waren im ursprünglichen Lauf **skipped** und sind nicht als bestanden anzurechnen.
+
+**Ursachen und gezielte Korrekturen:**
+
+| Komplex | Nachgewiesene Ursache | Korrektur / erhaltene Grenze |
+|---|---|---|
+| CI-01 – Startseitenverträge | Die bestätigte D111-Kachel `start` erhöht den Bestand auf 25 und gehört zur sichtbaren Standardauswahl. Tests nutzten veränderliche Ausschnitte wie `KEYS[:20]`; die Platzierung am Anfang verschob damit historische Referenzen. | `start` bleibt in der Standardreihenfolge; die historische Schlüsselreihenfolge bleibt stabil. Historische Testbestände verwenden explizite Kennungen. Altprofile, Migration, persönliche Reihenfolgen, Größen, Ausblenden und Gismo-Verträge bleiben erhalten. |
+| CI-02 – Lokalisierung | Direkte App-Schlüssel und deutsche Standardtexte aus dem Owner-UI fehlten in den Locale-Katalogen; dadurch scheiterten Schlüssel-, Standardtext- und DE/EN-Paritätstests. | Deutsche und englische Texte für Startseite, Seitenleiste, Einstellungskategorien, About-Dialog und erweiterte Eingabe ergänzt. Platzhalterparität, D93, deutsche Code-Defaults und strenge Tests bleiben erhalten. |
+| CI-03 – PDF-Worker-Modelltests | Tests importierten POSIX-`resource` direkt unter Windows. Timeout- und Kommunikationsmodelle hatten zudem keine erfolgreiche simulierte Windows-Job-Object-Zuordnung und erreichten deshalb vorzeitig `limit_error`. | POSIX- und Windows-Prüfpfade getrennt; reine Timeout-/Kommunikationstests simulieren erfolgreiche Sicherheitsgrenzen. Setupfehler, Job-Zuordnungsfehler, unbegrenzte Extraktion, Abbruch, Bereinigung, Kommunikationsfehler und fehlende Backends bleiben Gegenproben. Produktions-Fail-close unverändert. |
+| CI-04 – Native macOS-Lizenzzuordnung | CPython 3.14.5 arm64 bündelt `_posixshmem` im `lib-dynload`; `multiprocessing.shared_memory` nutzt es. Der konkrete native Binärpfad fehlte in der Allowlist. | Nur `_posixshmem` wurde nach Herkunft und bestehendem Python-/PSF-Lizenzbeleg ergänzt; Regression prüft den fehlgeschlagenen Pfad. Windows `_multiprocessing` war bereits zugeordnet. Unbekannte Binärdateien bleiben abgewiesen. |
+
+Fehlende Locale-Schlüssel aus den CI-Befunden: `home.start.{title,subtitle,capture,advanced,today,mascot}`, `sidebar.{show_more,show_less}`, `settings.categories`, `settings.category.{general,profile,home,appearance,navigation,tasks,planning,notifications,language,data}`, `about.status.prerelease`, `about.version_status`, `about.story.{title,text}`, `about.credit.{code,code_detail,design,design_detail}`, `about.brands`, `about.data_folder` und `ui.add_item_advanced.choose_task_list`. Die Tests wurden nicht gelockert.
+
+**Weitere tatsächlich gefundene Integrationsregressionen:** Der vollständige lokale Testlauf deckte veraltete UI-Testannahmen gegenüber D111 und den aktuellen Dialog-, Seitenleisten-, About- und Aufgabeninteraktionsverträgen auf. Die betreffenden Integrationstests wurden angepasst. Drei eng begrenzte Produktkorrekturen in `app.pyw` beheben die Präfixsuche bei nummerierten Aufgaben, die Auswahl nach Griffklick und den About-Akzent-Fallback bei unvollständigem Theme. Diese Änderungen sind Regressionserholung, keine neuen Owner-Features. `test_notizbereich330.py` stoppte in zwei vollständigen Schnellläufen an einer sofortigen Messung der asynchron aufgebauten Seitenübersicht; der Test wartet jetzt höchstens eine Sekunde auf weiterhin unveränderte Stern-/Titelpaare und Ausrichtung. Fünf isolierte Wiederholungen mit der Wartebedingung bestanden; ein frischer vollständiger Lauf ist als nächster Nachweis erforderlich.
+
+**Lokale Nachweise bisher:** macOS arm64, CPython 3.14.5, System-Tk 9.0. Die CI-Grundstufe bestand mit Exitcode 0; sie meldete 16 Unterschiede zwischen Entwicklungsquelle und unverändertem Lieferstand sowie einen wegen TLS-Zertifikatsprüfung nicht verifizierbaren `tkinterdnd2`-Abruf. TLS wurde nicht umgangen; der Lieferstand wurde nicht geändert. Der erste und zweite `pruefen.py --modus schnell --timeout 900`-Vollversuch endeten jeweils mit Exitcode 1 bei `test_notizbereich330.py`; nachfolgende Prüfungen wurden gemäß Prüfwächter übersprungen. Ein dritter Lauf führte 1.525 Unit-Tests erfolgreich aus (ein Skip), wurde aber nach der Suite mit Exitcode 1 vom WA-42-Integritätswächter beendet, da `Glide_Phase3_Register.md` währenddessen geändert wurde; dies ist kein Unit-Testfehler, aber auch kein gültiger Voll-Lauf. Die Tk- und Folgesuiten wurden deshalb übersprungen. Der 300-Sekunden-Vorlauf war zuvor beim Mindestgrößentest abgelaufen und zählt nicht als Regressionsergebnis. Gezielt bestandene frühere UI-, Dialog-, Lokalisierungs- und Startseitenprüfungen ersetzen den noch ausstehenden frischen Volllauf nicht. Alle Testdaten sind künstlich; jeder Prüfprozess setzt ein temporäres `GLIDE_DATA_DIR`.
+
+**Lokale Fix-Commits (noch nicht gepusht zum Zeitpunkt dieses Nachtrags):**
+
+| Commit | Änderung |
+|---|---|
+| `e570e13e` | `fix(glide): preserve home tile key history` |
+| `0f342992` | `fix(i18n): complete owner review translations` |
+| `8c404de2` | `fix(tests): make PDF worker tests platform aware` |
+| `578b7ac6` | `fix(packaging): attribute verified CPython shared memory extension` |
+
+Zusätzliche Integrationskorrekturen an `app.pyw` und vorhandenen UI-Tests sowie Dokumentationsnachträge sind lokal noch uncommittet. Es wurde kein nativer Mac-Paketlauf auf dem korrigierten Stand ausgeführt; der Main-Fehllauf ersetzt diesen nicht. Kein neuer GitHub-Run existiert auf einem korrigierten PR-Head, da bis hierhin kein Push erfolgt ist.
+
+**22-Punkte-Abschlussprüfung – vorläufiger Stand dieses Nachtrags:**
+
+| # | Aspekt | Status | Nachweis / Grenze |
+|---|---|---|---|
+| 1 | Anforderungen | BESTANDEN | Vier CI-Komplexe gezielt bearbeitet; keine Feature- oder PDF-Freigabe. |
+| 2 | Implementierung | TEILWEISE | Fix-Commits lokal vorhanden; Integrationskorrekturen noch uncommittet und unpusht. |
+| 3 | Architektur | BESTANDEN | Ebenen, Shell/Bento-Grenzen, Worker-Sicherheitsgrenzen unverändert. |
+| 4 | Designsystem | TEILWEISE | Inhaberkorrektur zur durchgehenden Hero-Fläche dokumentiert und umgesetzt; native Owner-Abnahme weiterhin offen. |
+| 5 | Tests | TEILWEISE | T343 (10 Unit-Tests), Bento-Selbsttest (16/16), Shell-/Bento-Konformität (18 Tests), Syntax und Diff-Prüfung bestanden; die erweiterte T199-Integration prüft nun innere Hero-Flächen und Themewechsel, wurde aber noch nicht ausgeführt. Kein gültiger vollständiger Schnelllauf auf dem finalen lokalen Stand. |
+| 6 | Regressionen | TEILWEISE | Bento-Flächen-/Theme-Unitregression bestanden; T199-Vorversion bestand, aktuelle Themewechsel-Erweiterung und Vollsuite offen. |
+| 7 | Datenintegrität | BESTANDEN | Temporäre, synthetische Testdaten; kein Datenformatwechsel. |
+| 8 | Versionierung | BESTANDEN | D104 eingehalten: Bento 0.5.2/System V1.115; App 1.2.1, Format 27, Shell 0.12.1 und Lieferstand unverändert. |
+| 9 | Systemregister | BESTANDEN | M117, T343/T199 und `GLIDE_SYSTEM_VERSION` V1.115 nachgeführt. |
+| 10 | Dokumentation | TEILWEISE | Führende Nachträge begonnen; finale Ergebnisse und GitHub-Run-Links folgen. |
+| 11 | Benutzerhandbücher DE/EN | BEGRÜNDET NICHT ANWENDBAR | Keine freigegebene Bedienfunktion geändert; nur fehlende UI-Lokalisierung nachgeführt. |
+| 12 | Agenten-/Entwickler-Skills | BESTANDEN | Bento-Einstieg in `.agents` und `.claude` auf 0.5.2 und die Flächenrolle nachgeführt; Produkt-Skill unverändert. |
+| 13 | Manifeste | TEILWEISE | Bento-Integrationsmanifest aktualisiert; nativer korrigierter Paketlauf steht für den CI-Schnitt aus. |
+| 14 | Ressourcen | BEGRÜNDET NICHT ANWENDBAR | Keine neue Ressource oder Runtime-Abhängigkeit. |
+| 15 | Projektablage | BESTANDEN | Keine echten Nutzerdaten; Prüfablage außerhalb OneDrive. |
+| 16 | Entwicklungsplanung | BESTANDEN | Priorisierte Hero-Korrektur und ausstehender CI-Nachlauf sind getrennt eingetragen. |
+| 17 | Entscheidungsregister | BESTANDEN | Keine neue D-Entscheidung; direkte Inhaberkorrektur im Gestaltungsregister dokumentiert. |
+| 18 | CHANGELOG | TEILWEISE | CI-Korrekturen und Hero-Flächenkorrektur als unveröffentlichte Änderungen eingetragen. |
+| 19 | Qualitätssicherung | TEILWEISE | Frischer Volllauf, finale GitHub-Matrix und nativer Mac-Bau offen. |
+| 20 | Übergabe | TEILWEISE | Hero-Korrektur samt gezielten Ergebnissen nachgeführt; finale CI-Prüfergebnisse folgen. |
+| 21 | Sicherung | BESTANDEN | Vier lokale Commits erhalten; regulärer Push noch ausstehend. |
+| 22 | Git-/Lieferstatus | TEILWEISE | PR Draft; kein Merge/Tag/Release; korrigierter Head noch nicht remote. |
+
+**Offene Grenzen:** P08 bleibt BLOCKIERT, die PDF-Produktionssperre und Fail-close bleiben bestehen. Keine neue Produktentscheidung, keine M15-Aktivierung, kein Lieferabgleich oder App-Versionswechsel. E07 `75ec9e4f27811ea0`, STEPS und Chess & Chains bleiben unverändert. Die menschliche P09-Abnahme bleibt unabhängig von der CI-Recovery offen. Finaler Test-/GitHub-/Paketstatus und aktualisierte 22-Punkte-Bewertung werden in diesem Abschnitt ergänzt.
+
 ## Phase III Integrationscheckpoint PR #211 (02.12.2026)
 
 **Status:** PR [#211](https://github.com/n05a-design/glide-to-do/pull/211) ist offen, nicht gemergt und als **OWNER REVIEW REQUIRED – DO NOT MERGE** gekennzeichnet. Keine Merge-, Auto-Merge-, Force-Push-, Tag- oder Release-Aktion. Der PR friert die P08/P09-Arbeiten ein; P08 bleibt BLOCKIERT, P09-C ist ohne native Abnahme teilweise abgeschlossen, P09-D nicht beauftragt.

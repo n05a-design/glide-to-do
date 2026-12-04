@@ -8,7 +8,13 @@ Alle Fotos sind eigene Aufnahmen von Tim von Trostorff (shaye Design) und stehen
 
 ## Öffnen und bearbeiten
 
-Im Projektordner `py -3.14 05_Probelisten_Testdaten/Showcase/Showcase_starten.pyw` (Windows) oder `python3 05_Probelisten_Testdaten/Showcase/Showcase_starten.pyw` (macOS) ausführen. Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsstand-Stadtlicht`; eigene Änderungen bleiben dort gespeichert. Die Beispieldaten sind auf Freitag, den 20.11.2026, bezogen. In Heute und Kalender lässt sich dieser Tag direkt auswählen.
+Unter macOS `Showcase_Start.command` direkt aus dem Finder öffnen. Unter Windows `py -3.14 05_Probelisten_Testdaten/Showcase/Showcase_starten.pyw` ausführen. Als Terminalweg unter macOS:
+
+```bash
+/usr/bin/env python3 -B ./05_Probelisten_Testdaten/Showcase/Showcase_starten.pyw
+```
+
+Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsstand-Stadtlicht`; eigene Änderungen bleiben dort gespeichert. Die Beispieldaten sind auf Freitag, den 20.11.2026, bezogen. In Heute und Kalender lässt sich dieser Tag direkt auswählen.
 
 | Datei | Verwendung |
 |---|---|

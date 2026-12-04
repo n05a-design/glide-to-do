@@ -8,7 +8,13 @@ All photos were taken by Tim von Trostorff (shaye Design) and, like the source c
 
 ## Open and edit
 
-From the project folder, run `py -3.14 05_Probelisten_Testdaten/Showcase/en/Showcase_starten.pyw` (Windows) or `python3 05_Probelisten_Testdaten/Showcase/en/Showcase_starten.pyw` (macOS). On first launch the starter loads the app backup into the folder `Workspace-City-Light`; your own changes stay there. The sample data refers to Friday, 20 Nov 2026. You can select this day directly in Today and Calendar.
+On macOS, open `Showcase_Start.command` directly from Finder. On Windows, run `py -3.14 05_Probelisten_Testdaten/Showcase/en/Showcase_starten.pyw`. For a macOS terminal start:
+
+```bash
+/usr/bin/env python3 -B ./05_Probelisten_Testdaten/Showcase/en/Showcase_starten.pyw
+```
+
+On first launch the starter loads the app backup into the folder `Workspace-City-Light`; your own changes stay there. The sample data refers to Friday, 20 Nov 2026. You can select this day directly in Today and Calendar.
 
 | File | Use |
 |---|---|

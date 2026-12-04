@@ -317,15 +317,21 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
         # Seitenübersicht: dieselbe Tabelle, Sterne davor.
         app.set_pages_view()
         ruhe()
-        zeilenknoepfe, stapel = [], [app.home_content]
-        while stapel:
-            widget = stapel.pop()
-            stapel.extend(widget.winfo_children())
-            if isinstance(widget, mod.RoundedButton) and widget.winfo_manager() == "grid" \
-                    and not isinstance(widget.master, mod.ButtonFlow):
-                zeilenknoepfe.append(widget)
-        sterne = [knopf for knopf in zeilenknoepfe if knopf.text in ("☆", "★")]
-        titel = [knopf for knopf in zeilenknoepfe if knopf not in sterne]
+        frist = time.monotonic() + 1
+        while True:
+            zeilenknoepfe, stapel = [], [app.home_content]
+            while stapel:
+                widget = stapel.pop()
+                stapel.extend(widget.winfo_children())
+                if isinstance(widget, mod.RoundedButton) and widget.winfo_manager() == "grid" \
+                        and not isinstance(widget.master, mod.ButtonFlow):
+                    zeilenknoepfe.append(widget)
+            sterne = [knopf for knopf in zeilenknoepfe if knopf.text in ("☆", "★")]
+            titel = [knopf for knopf in zeilenknoepfe if knopf not in sterne]
+            if (sterne and len(sterne) == len(titel)) or time.monotonic() >= frist:
+                break
+            time.sleep(0.01)
+            ruhe(2)
         assert sterne and len(sterne) == len(titel)
         assert len({knopf.winfo_rootx() + knopf.winfo_width() for knopf in titel}) == 1, "rechte Kanten"
         app.set_active_list(eintrag["id"])

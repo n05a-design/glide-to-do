@@ -433,7 +433,9 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
         root.update()
         vorschauen = [w for w in descendants(app.home_content) if isinstance(w, mod.BoardPreview)]
         figuren = [w for w in descendants(app.home_content) if isinstance(w, mod.MascotCanvas)]
-        assert len(vorschauen) == 1 and len(figuren) == 1
+        # Bei eingeblendeten „Hier starten“ und „Gismo“ erscheinen beide
+        # Begleiterdarstellungen; die Pinnwandvorschau bleibt einmalig.
+        assert len(vorschauen) == 1 and len(figuren) == 2
         # Die Vorschau zeigt die echten Karten der globalen Fläche.
         flaechen, verbindungen, anzahl = app.global_board_preview()
         assert anzahl == len(flaechen)

@@ -225,21 +225,21 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
             logo.has_svg = echt_svg
             leinwand.destroy()
 
-        # --- „Über Glide“ mit Logo --------------------------------------------
+        # --- „Über Glide“ mit offiziellem Kataloglogo -------------------------
         gesehen = {}
 
         def pruefen(dialog, *args, **kwargs):
             dialog.update_idletasks()
-            zeichen_dialog = None
-            for kind in dialog.winfo_children():
-                stapel = [kind]
-                while stapel:
-                    widget = stapel.pop()
-                    stapel.extend(widget.winfo_children())
-                    if widget.winfo_name() == "about_logo":
-                        zeichen_dialog = widget
-            gesehen["logo"] = zeichen_dialog
-            gesehen["farbe"] = logo_farbe(zeichen_dialog) if zeichen_dialog is not None else None
+            stack = list(dialog.winfo_children())
+            logos = []
+            while stack:
+                widget = stack.pop()
+                stack.extend(widget.winfo_children())
+                if isinstance(widget, mod.tk.Label) and widget.cget("image"):
+                    logos.append(widget)
+            gesehen["logo"] = logos[0] if logos else None
+            if logos:
+                gesehen["logo_size"] = (logos[0].image.width(), logos[0].image.height())
             dialog.destroy()
 
         echt_modal = app.run_modal
@@ -248,8 +248,8 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
             app.show_about_dialog()
         finally:
             app.run_modal = echt_modal
-        assert gesehen.get("logo") is not None, "Logo in „Über Glide“"
-        assert nahe(gesehen["farbe"], app.header_logo_color())
+        assert gesehen.get("logo") is not None, "Offizielles Produktlogo in „Über Glide“"
+        assert min(gesehen["logo_size"]) >= 80
 
         # Klick auf das Logo öffnet „Über Glide“.
         geoeffnet = []

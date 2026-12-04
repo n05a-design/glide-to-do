@@ -1,14 +1,46 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `feat/glide-p09-product-excellence`, PR #211 offen gegen `main` auf Basis `8359e44a` · elf ursprüngliche P08/P09-Commits vollständig enthalten; CI-Korrektur `bc3df903` · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.1 · Systemregister V1.114.
+Stand 03.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `design-by-shaye-owner-review-phase3`, Draft-PR #212 gegen `main` auf Basis `99489541009d41b33297a6728d86526d9ca99e3a` · vier lokal gesicherte CI-Korrekturen plus gezielte Hero-Flächenkorrektur, Push und erneute GitHub-Prüfungen ausstehend · Ziel: Glide 1.3.0 als Entwicklungskandidat (Version erst bei tatsächlichem Umfang, D104) · Format 27 · Shell 0.12.1 · Bento 0.5.2 · Systemregister V1.115.
 
-**Integrationssperre:** Keine weitere Produktentwicklung. PR #211 ist **OWNER REVIEW REQUIRED – DO NOT MERGE**; kein Merge, Auto-Merge, Tag oder Release. P08 bleibt BLOCKIERT; P09-C bleibt bis zu nativer Sicht-/Bedienabnahme teilweise abgeschlossen. P09-D wurde nicht begonnen. Details, Owner-Fragen und tatsächliche CI-Stände stehen in der [Übergabe](Glide_Uebergabe.md) und im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-integrationscheckpoint-pr-211-02122026).
+**Integrationssperre:** Keine weitere Produktentwicklung außer der ausdrücklich angeforderten Hero-Flächenkorrektur. PR #212 bleibt **Draft**; kein Merge, Auto-Merge, Tag oder Release. Für die ausdrücklich genehmigte CI-Recovery sind lokale Commits und regulärer Push auf denselben Branch erlaubt; kein Force-Push. P08 bleibt BLOCKIERT; PDF-Fail-close und Produktionssperre bleiben unverändert. Die menschliche P09-Abnahme bleibt separat offen. Details und tatsächliche CI-Stände stehen in der [Übergabe](Glide_Uebergabe.md) und im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-pr-212-ci-recovery-und-integrationshaertung-03122026).
 
-**Fortsetzungsbefehl:** „Setze das persistente Glide-Phase-III-Entwicklungsprogramm im bestehenden Worktree fort. Lies zuerst die aktuelle Übergabe und das Entwicklungsregister. Beginne unmittelbar mit der nächsten offenen konkreten Implementierungsaufgabe. Führe die 24 Entwicklungspakete nach ihren tatsächlichen Anforderungen und Abnahmekriterien weiter. Sichere und dokumentiere den Fortschritt vor Erreichen der Kontextgrenze.“
+**Fortsetzungsbefehl:** „Die Inhaberkorrektur der Startseiten-Hero-Fläche ist umgesetzt; T343/T199 und die führende Doku prüfen. Setze danach die CI-Recovery auf dem bestehenden Draft-PR #212 fort. Lies zuerst die aktuelle Übergabe, dieses Register und den neuesten QA-Abschnitt. Prüfe nur offene lokale/GitHub-Nachweise und nachgewiesene Fehler. Kein Merge/Auto-Merge/Tag/Release; P08 bleibt BLOCKIERT.“
+
+## PR #212 – CI Recovery & Integration Hardening (03.12.2026)
+
+**Git-Abgleich:** PR #212 offen und Draft; PR-Head `4c949df440257a26964901916659814dca09820a`, `main` `99489541009d41b33297a6728d86526d9ca99e3a`. Lokaler Branch ist vier Commits vor dem PR-Remote und neun Commits vor `main`; gemeinsame Basis ist der aktuelle `main`. Worktree enthält zusätzliche Integrationskorrekturen. Die vier CI-Fix-Commits liegen lokal, noch nicht gepusht.
+
+**Korrekturkomplexe:**
+1. D111: Kachel `start` bleibt in der sichtbaren Standardreihenfolge, historische Kachelkennungen behalten ihre Reihenfolge; historische Tests verwenden explizite Kennungen statt eines veränderlichen Slices.
+2. DE/EN-Lokalisierung: fehlende direkte Startseiten-, Seitenleisten-, Einstellungs-, About- und erweiterte Eingabeschlüssel ergänzt, Platzhalter-/Fallback-Verträge bleiben streng.
+3. PDF-Worker-Modelltests: POSIX-`resource` nicht mehr ungeprüft auf Windows importieren; erfolgreiche Windows-Job-Zuordnung für reine Timeout-/Kommunikationsmodelle simulieren, negative Limit-/Fail-close-Tests erhalten.
+4. macOS-Paketvertrag: ausschließlich CPython `_posixshmem.cpython-314-darwin.so` mit belegter Python-/PSF-Lizenz der bestehenden Allowlist zugeordnet; Windows `_multiprocessing` war bereits explizit lizenziert. Unbekannte Binärdateien werden weiter abgewiesen.
+
+**Lokale Regression:** Die erste CI-Grundstufe bestand unter macOS arm64, CPython 3.14.5/Tk 9.0. Der erste und zweite vollständige Schnelllauf wurden bei `test_notizbereich330.py` an einer sofortigen UI-Zeilenmessung gestoppt; der Test erhält nun eine begrenzte Wartebedingung, ohne seine Paar-/Ausrichtungsassertions abzuschwächen. Ein weiterer Lauf bestand 1.525 Unit-Tests (ein Skip), wurde aber vom Integritätswächter beendet, weil sich dieses Register währenddessen änderte; die Tk- und Folgesuiten wurden übersprungen. Ein frischer vollständiger Lauf nach dem Dokumentationsabschluss steht aus. Die initiale CI auf PR-Head `4c949df` ist rot; korrigierte GitHub-Läufe und der native macOS-Paketlauf stehen nach dem Push aus. Einzelheiten und 22-Punkte-Abschlussprüfung: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-pr-212-ci-recovery-und-integrationshaertung-03122026).
+
+**Unverändert:** Keine neue Produktentscheidung oder Laufzeitabhängigkeit; App-, Datenformat- und Lieferstand bleiben unverändert. Die nötige Bento-Korrektur hebt Bento auf 0.5.2 und das Systemregister auf V1.115; kein Glide-App-Versionswechsel. P08/PDF-Sperre, M15, E07 `75ec9e4f27811ea0`, STEPS und Chess & Chains bleiben unberührt.
+
+## Owner-Review 03.12.2026 – laufender Umsetzungsstand
+
+**UMGESETZT**
+- Showcase: DE/EN `.command`-Starter für macOS, Unicode-/Leerzeichenpfade, Python-Auswahl, verständliche Fehlermeldung und saubere Sitzungsfreigabe des Wiederherstellungsprozesses.
+- Showcase: beide Wiederherstellungswege und die gleiche Sicherungsgrundlage bleiben erhalten; erster/startender Arbeitsbestand wird nicht überschrieben.
+- Aufgabenzeilen: Griff vor dem Erledigungszustand, Checkbox vor der Nummer, Nummerierung nachgeordnet; Griffzone begrenzt Dragging; sichtbarer Einfügehinweis an der Zielzeile.
+- Mehr-Menü: „Einstellungen …“ steht vor den übrigen Aktionen mit visueller Trennung.
+- Seitenleiste: persistenter Mehr-/Weniger-Zustand für Labels, Vorlagen und Papierkorb; aktive sekundäre Ansicht öffnet die Gruppe weiterhin verständlich.
+- Navigation/Aufgaben: Mehr-Symbolschaltfläche nutzt denselben gerahmten Symbolknopfvertrag; erweiterte Eingabe sperrt Vorlagen und Papierkorb als reguläre Zielbereiche.
+- Einstellungen: produktionsthree kategorisierte Seitennavigation innerhalb des bestehenden Einstellungsdialogs; bestehender Speicher-/Abbruchvertrag bleibt erhalten.
+- Startseite: produktive Hero-Kachel „Hier starten“ mit Themenakzent bis zur gerundeten Bento-Außenkante (keine helle Außenkarte/kein inset Banner), Gismo, Schnellerfassung, erweiterter Eingabe und Tagesplanung; bestehende Kachelpersonalisierung bleibt erhalten. T343 prüft Flächen und Themewechsel, T199 prüft die produktive Startseite.
+- Über-Dialog: grafische Produktidentität mit lokalem Logo, persönlicher Entstehungsgeschichte, Code-/Design-Credit-Kacheln, GitHub/Webseite/Instagram und getrennter technischer Verwaltung.
+
+**OFFEN / FÜR MENSCHLICHE ABNAHME**
+- About-Dialog, Startseiten-Hero, Gismo-Komposition, Einstellungen-/Eingabe-Kategorien, vollständige adaptive Screenshots und native macOS-Bedienabnahme.
+- P08 bleibt BLOCKIERT. Keine PDF-Freigabe, kein Merge, Auto-Merge, Tag oder Release. Der reguläre Push der genehmigten CI-Korrekturen auf PR #212 ist ausdrücklich erlaubt.
+- STEPS und Chess & Chains haben getrennte lokale Repositories und Arbeitskopien. Der gemeinsame About-/Credit-/Markenkachel-Vertrag ist in Glide dokumentiert; direkte Anpassungen wurden wegen ihrer bereits umfangreichen eigenen Änderungen noch nicht vorgenommen.
 
 **Status:** OFFEN · IN BEARBEITUNG · TEILWEISE UMGESETZT · IMPLEMENTIERT · GEPRÜFT · ABGESCHLOSSEN · BLOCKIERT · ZURÜCKGESTELLT. IMPLEMENTIERT ≠ ABGESCHLOSSEN (Abschluss erst mit Abnahme, Tests, Doku, Versionspflege).
 **Prioritäten:** P0 Datenintegrität/Sicherheit/Abstürze/Framework · P1 Projektübersicht, Inline-Erfassung, Editor, Tagesplanung, Suche, Performance, Rendering, Accessibility, Dokumente · P2 KI, Konkurrenzanalyse, Code, Marketing, GitHub, Paketierung, Signierung · P3 große neue Bereiche.
-**Grenzen (gelten immer):** kein Push/Merge/Tag/Release, keine echten Nutzerdaten (`GLIDE_DATA_DIR` temporär), keine Formatänderung ohne Auftrag, Checkpoint `75ec9e4f27811ea0` unverändert, STEPS/Chess & Chains unberührt, kein Data Agent Kit/GCP, keine neuen Abhängigkeiten ohne Freigabe. Die Master-Aufträge (III, III-B, III-C) liegen nur im Chatverlauf; ihr Inhalt ist je Paket unten verdichtet. `app.pyw` nie ganz lesen – per `Select-String`/Zeilenbereich.
+**Grenzen (gelten immer):** Für PR #212 sind reguläre CI-Fix-Commits und Pushes auf den bestehenden Branch genehmigt; kein Force-Push, Merge, Auto-Merge, Tag oder Release. Keine echten Nutzerdaten (`GLIDE_DATA_DIR` temporär), keine Formatänderung ohne Auftrag, Checkpoint `75ec9e4f27811ea0` unverändert, STEPS/Chess & Chains unberührt, kein Data Agent Kit/GCP, keine neuen Abhängigkeiten ohne Freigabe. Die Master-Aufträge (III, III-B, III-C) liegen nur im Chatverlauf; ihr Inhalt ist je Paket unten verdichtet. `app.pyw` nie ganz lesen – per `Select-String`/Zeilenbereich.
 
 ## Pakete
 
@@ -22,7 +54,7 @@ Stand 02.12.2026 · Glide 1.2.1 als Entwicklungsbasis · Integrationsbranch `fea
 | 06 | Suche (`content_search.py`) | P1 | IN BEARBEITUNG | Unicode-/Mehrwort-Trefferprojektion, Nebenansicht, Dokumentbibliothek und globale Integration mit Tests geprüft | Menschliche/native Tastatur- und Sichtabnahme sowie Paket-07-Entscheidung offen |
 | 07 | Dokumentenbibliothek/PDF | P1 | IN BEARBEITUNG | Pfad- und Journalintegrität, blockweiser Export, Prüfsummenprüfung, Index-Neubau und optionales pypdf 7.2.0 im Quellstand | Laufzeit-/Speicherisolation des Parsers fehlt; PDF-Produktionsfreigabe bleibt blockiert; native Paketprüfung und menschliche Sicht-/Bedienabnahme offen |
 | 08 | KI-Arbeitsbereich (`ai_workspace*.py`) | P0 | BLOCKIERT | P08-A–E/J: Exportprojektion, Ausschlüsse, Versionsauflösung, Paketgrenzen und Pfadschutz korrigiert; Kettenbefunde ergänzt; gezielte Tests grün | P08-F/H/K und Produkt-Experience, vollständige Abschlussprüfung und Dokumentnachlauf offen; PDF-Produktionssperre und fehlende native Abnahmen bleiben bestehen |
-| 09 | Designsystem/GUI-Prüfung | P1 | TEILWEISE UMGESETZT | P09-A/B produktiv: Startseite, Projektstatus und nächste Aktion aus kanonischen Aufgabenfeldern; P09-C konsolidiert die produktive Bento-Tokenübergabe für Kartenabstände und Schriftrollen in `ui_design.py`; gezielte Regressionen grün. Keine Shell-/Bento-API- oder Datenformatänderung. | Native Sicht-/Bedienabnahme (Hell/Dunkel, Geometrie, Sprache, Tastatur/Fokus) offen; kein P09-D-Auftrag |
+| 09 | Designsystem/GUI-Prüfung | P1 | TEILWEISE UMGESETZT | P09-A/B produktiv; P09-C konsolidiert Bento-Tokenübergabe und korrigiert `BentoCard.fill_key` für Außenfläche und Innenbereiche; die Hero-Kachel nutzt `ui_accent`. T343 besteht; die erweiterte T199-Prüfung der inneren Flächen und des Themewechsels ist noch auszuführen. Bento 0.5.2, System V1.115; App, Datenformat und Lieferstand unverändert. | Native Sicht-/Bedienabnahme (Hell/Dunkel, Geometrie, Sprache, Tastatur/Fokus) offen; kein P09-D-Auftrag |
 | 10 | Accessibility/Tastatur | P1 | OFFEN | – | Bedienwege ohne Maus |
 | 11 | Performance | P1 | OFFEN | – | Baseline mit vorhandenen Skripten |
 | 12 | Rendering/Caching | P1 | OFFEN | – | Wiederholungsläufe auf Ressourcenwachstum |

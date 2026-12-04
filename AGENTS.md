@@ -1,13 +1,13 @@
 # Glide – Einstieg für KI-Agenten (Repository-Wurzel)
 
-Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis und veröffentlichter Prerelease; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.114 · Glide Bento 0.5.1 · Glide Shell 0.12.1
+Stand 03.12.2026 · Glide 1.2.1 (Entwicklungsbasis und veröffentlichter Prerelease; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.115 · Glide Bento 0.5.2 · Glide Shell 0.12.1
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
 ## Verbindliche Quellen (gezielt lesen, nicht das ganze Repository)
 
 1. [`01_Repository/Glide/AGENTS.md`](01_Repository/Glide/AGENTS.md) – Arbeitsregeln, Produktgrenzen, Abschlusskriterium.
-2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D110 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
+2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D111 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 3. [`docs/DOKUMENTENPFLEGE.md`](01_Repository/Glide/docs/DOKUMENTENPFLEGE.md) – führende Quelle je Thema; zusammenführen statt parallel pflegen.
 4. **Gestaltung:** [`docs/DESIGN_RICHTLINIEN.md`](01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md) ist für jede neue oder angefasste Oberfläche verbindlich.
 

@@ -1,6 +1,6 @@
 ---
 name: glide-bento
-description: Arbeit am Glide Bento Box System (Unterpaket src/glide/glide_bento) oder seine Nutzung in Glide und Folgeprojekten. Verwenden bei Änderungen an BentoCard, BentoGrid, BentoLayoutPlanner, BentoTokens, BentoContext, BentoHeader, BentoMetric, BentoActions, BentoEmptyState, BentoDivider, beim Erstellen oder Überarbeiten von Bento-Karten, bei der Startseitenkomposition (render_home), BENTO_VERSION 0.2.0 (Bandmodell mit span=2, Host-Token-Vertrag Variante C), dem Bento-Selbsttest, der Bento-Demo, dem Referenzhost oder den Bento-Tests T341–T344 und T349 sowie dem Bento-Designvertrag.
+description: Arbeit am Glide Bento Box System (Unterpaket src/glide/glide_bento) oder seine Nutzung in Glide und Folgeprojekten. Verwenden bei Änderungen an BentoCard, BentoGrid, BentoLayoutPlanner, BentoTokens, BentoContext, BentoHeader, BentoMetric, BentoActions, BentoEmptyState, BentoDivider, beim Erstellen oder Überarbeiten von Bento-Karten, bei der Startseitenkomposition (render_home), BENTO_VERSION 0.5.2 (Bandmodell mit span=2, Host-Token-Vertrag Variante C), dem Bento-Selbsttest, der Bento-Demo, dem Referenzhost oder den Bento-Tests T341–T344 und T349 sowie dem Bento-Designvertrag.
 ---
 
 # Glide Bento Box System
@@ -13,7 +13,7 @@ Dieser Skill dient als verbindlicher Einstieg für KI-Agenten bei jeder Arbeit a
 2. **Designvertrag:** `01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md` – Verbindliche visuelle und ergonomische Vorgaben für Bento-Komponenten (P1–P6, B11, B15, Maßskalen, Breakpoints 616/932 px).
 3. **Dokumentation:** `01_Repository/Glide/src/glide/glide_bento/README.de.md` (deutsch, führend) und `README.md` (englisch).
 4. **Entscheidungen:** D100 und D106 (Shell-First) in `01_Repository/Glide/docs/ARBEITSRICHTUNG.md`.
-5. **Version und Shell:** `BENTO_VERSION` 0.5.0 verlangt `SHELL_MIN_VERSION` 0.12.0 (Prüfung beim Import über `glide_shell.compat`). Neue Komponenten bekommen einen Eintrag in `glide_bento/showcase.py` und einen Einsatzort in `src/glide/component_gallery.py`. Übernahme in Folgeprojekte nur mit `shell_uebernehmen.py --mit-bento`.
+5. **Version und Shell:** `BENTO_VERSION` 0.5.2 verlangt `SHELL_MIN_VERSION` 0.12.0 (Prüfung beim Import über `glide_shell.compat`). `BentoCard.fill_key` steuert Außenfläche und Innenbereiche gemeinsam und wird beim Themewechsel synchron aktualisiert. Neue Komponenten bekommen einen Eintrag in `glide_bento/showcase.py` und einen Einsatzort in `src/glide/component_gallery.py`. Übernahme in Folgeprojekte nur mit `shell_uebernehmen.py --mit-bento`.
 6. **Visualisierungen & Marketing (ab 0.4.0, erweitert 0.5.0):** `glide_bento.charts`, `glide_bento.data`, `glide_bento.marketing` (`CatalogLogoProvider`, `ProductCard`, `PortfolioView` mit Standard `include_current=True` und offiziellen Markenressourcen aus `glide_shell/brand_assets/`) und `glide_bento.gallery` explizit importieren; Datenvertrag und Farbregeln im [Bento-Designvertrag](../../../01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#visualisierungen-bento-040); Tests T378, T379, T353.
 
 ## Harte Architektur- und Importgrenzen (D100)

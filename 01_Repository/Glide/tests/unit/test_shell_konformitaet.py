@@ -43,7 +43,7 @@ class Versionen(unittest.TestCase):
 
     def test_bento_verlangt_passende_shell(self):
         import glide_bento
-        self.assertEqual(glide_bento.BENTO_VERSION, "0.5.1")
+        self.assertEqual(glide_bento.BENTO_VERSION, "0.5.2")
         self.assertEqual(glide_bento.SHELL_MIN_VERSION, "0.12.0")
 
     def test_framework_annotationen_sind_python311_kompatibel(self):

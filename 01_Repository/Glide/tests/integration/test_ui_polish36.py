@@ -199,6 +199,9 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.set_home_view()
         root.update()
         tree = app.system_listbox
+        tree.selection_set("sidebar:secondary")
+        app.on_system_select()
+        root.update()
         target = next(i for i in tree.get_children() if tree.set(i, 'title').strip() == 'Vorlagen')
         x, y, width, height = tree.bbox(target, 'icon')
         tree.icon_canvas.event_generate('<ButtonPress-1>', x=10, y=y+height//2)
@@ -206,11 +209,10 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         root.update()
         assert app.view_mode == app.TEMPLATE_VIEW
         drawn = [item for item in tree.icon_canvas.find_all() if tree.icon_canvas.type(item) == 'text']
-        # Startseite, Mein Tag, Labels, Vorlagen, Papierkorb – seit dem
-        # 26.09.2026: „In Bearbeitung“ ist ein Abschnitt in „Mein Tag“, der
-        # Verlauf ein Knopf in der Kopfzeile; seit dem 27.09.2026 hat „Seiten“
-        # einen eigenen Bereich über den Listen.
-        assert len(drawn) == 5
+        # Startseite, Mein Tag, Mehr anzeigen, Labels, Vorlagen, Papierkorb –
+        # „In Bearbeitung“ ist ein Abschnitt in „Mein Tag“, der Verlauf ein
+        # Knopf in der Kopfzeile; „Seiten“ hat einen eigenen Bereich über den Listen.
+        assert len(drawn) == 6
         # Das Symbol der angeklickten Zeile sitzt auf deren Zeilenmitte; der
         # Index folgt der Baumreihenfolge, damit eine Umsortierung der
         # Navigation den Test nicht zufällig richtig oder falsch macht.

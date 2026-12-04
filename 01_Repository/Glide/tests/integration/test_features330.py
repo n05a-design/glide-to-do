@@ -997,12 +997,24 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         app.set_active_list(kopfliste["id"])
         app.workspace.set_mode("list")
         root.update()
-        ungruppiert = {k["id"]: app.tree.item(k["id"], "text").split(".")[0] for k in (k_a, k_b, k_c)}
+        def sichtbare_nummer(item_id):
+            text = app.tree.item(item_id, "text")
+            for token in text.replace("  ", " ").split():
+                if token.endswith(".") and token[:-1].isdigit():
+                    return token[:-1]
+            return ""
+        ungruppiert = {k["id"]: sichtbare_nummer(k["id"]) for k in (k_a, k_b, k_c)}
         assert ungruppiert == {k_a["id"]: "1", k_b["id"]: "1", k_c["id"]: "2"}
+        for k in (k_a, k_b, k_c):
+            row_text = app.tree.item(k["id"], "text")
+            assert row_text.startswith(app.ICONS["block_handle"] + "  ")
+            nummer_position = row_text.find(ungruppiert[k["id"]] + ".")
+            checkbox_position = row_text.find("□ ")
+            assert checkbox_position >= 0 and checkbox_position < nummer_position
         app.set_list_group("importance")
         root.update()
         for k in (k_a, k_b, k_c):
-            assert app.tree.item(k["id"], "text").split(".")[0] == ungruppiert[k["id"]], "Nummern laufen durch"
+            assert sichtbare_nummer(k["id"]) == ungruppiert[k["id"]], "Nummern laufen durch"
         kopfzeilen = [iid for iid in app.tree.get_children(app.group_section_iid("0")) + app.tree.get_children(app.group_section_iid("1"))
                       if app.GROUP_HEADING_IID_MARKER in iid]
         assert len(kopfzeilen) == 2 and all(app.tree.item(iid, "text").endswith("Phase zwei") for iid in kopfzeilen)

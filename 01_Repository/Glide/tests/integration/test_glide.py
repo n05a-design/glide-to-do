@@ -124,16 +124,29 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     # Aufgaben mit Bearbeitungstag, die frühere Doppelung ist entfallen.
     assert app.TODAY_PLAN_ROW_ID == app.PLAN_DAY_ROW_ID
     assert app.TODAY_PLAN_VIEW == app.PLAN_DAY_VIEW
-    # Punkte 1 und 2 (3.24.0): Der Systembereich zeigt sechs Zeilen. Eingang
-    # und „Verspätet“ sind keine eigenen Zeilen mehr, sondern Abschnitte in
-    # „Mein Tag“ beziehungsweise „In Bearbeitung“. Die Ansichten selbst und
-    # die Eingangsliste bleiben über Menü und App-Aktionen erreichbar.
+    # Eingang und „Verspätet“ sind keine eigenen Zeilen mehr. Sekundäre
+    # Ansichten liegen standardmäßig hinter „Mehr anzeigen“.
     # 26.09.2026: „In Bearbeitung“ ist ein Abschnitt von „Mein Tag“, der
     # Änderungsverlauf ein Knopf in der Kopfzeile – beide ohne eigene Zeile.
-    # 27.09.2026: „Seiten“ ist ein eigener Bereich über den Listen.
+    # „Seiten“ ist ein eigener Bereich über den Listen.
+    more_iid = "sidebar:secondary"
+    assert app.settings["sidebar_secondary_expanded"] is False
     assert app.system_listbox.get_children("") == (
         app.HOME_ROW_ID,
         app.PLAN_DAY_ROW_ID,
+        more_iid,
+    )
+    assert not app.system_listbox.exists(app.LABELS_ROW_ID)
+    assert not app.system_listbox.exists(app.TEMPLATE_ROW_ID)
+    assert not app.system_listbox.exists(app.TRASH_ROW_ID)
+    assert int(app.system_listbox.cget("height")) == 3
+    app.system_listbox.selection_set(more_iid)
+    app.on_system_select()
+    assert app.settings["sidebar_secondary_expanded"] is True
+    assert app.system_listbox.get_children("") == (
+        app.HOME_ROW_ID,
+        app.PLAN_DAY_ROW_ID,
+        more_iid,
         app.LABELS_ROW_ID,
         app.TEMPLATE_ROW_ID,
         app.TRASH_ROW_ID,
@@ -149,7 +162,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert not app.system_listbox.exists(app.OVERDUE_ROW_ID)
     assert not app.system_listbox.item(app.PLAN_DAY_ROW_ID, "text").startswith(" ")
     assert not app.sidebar_listbox.exists(inbox_iid)
-    assert int(app.system_listbox.cget("height")) == 5
+    assert int(app.system_listbox.cget("height")) == 7
     assert not hasattr(app, "sidebar_divider")
     # Seit 3.0 traegt jede Systemzeile ein Symbol aus app.ICONS. Der Test
     # liest es von dort, damit ein Wechsel des Zeichens nur eine Stelle trifft.
@@ -2432,11 +2445,11 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
 
     app.refresh_tree()
     # Die Nummerierung beginnt unter einer Ueberschrift wieder bei 1.
-    assert app.tree.item(plain["id"], "text").startswith("1. ")
-    assert app.tree.item(long_task["id"], "text").startswith("2. ")
+    assert "1. Erster Punkt" in app.tree.item(plain["id"], "text")
+    assert "2. " in app.tree.item(long_task["id"], "text")
     assert app.tree.item(heading["id"], "text") == "Abschnitt"
-    assert app.tree.item(after_heading["id"], "text").startswith("1. ")
-    assert app.tree.item(tail["id"], "text").startswith("2. ")
+    assert "1. Nach der Ueberschrift" in app.tree.item(after_heading["id"], "text")
+    assert "2. Letzter Punkt" in app.tree.item(tail["id"], "text")
     assert app.tree.item(heading["id"], "tags") == ("heading_item",)
     heading_tag = app.tree.tag_configure("heading_item")
     assert tuple(root.tk.splitlist(heading_tag["font"]))[1:] == tuple(
@@ -2476,7 +2489,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert not any(iid in app.iter_tree_ids() for iid in continuation_ids)
     assert not any(iid in app.iter_tree_ids() for iid in (gap_iid,))
     # Zahl und Symbole stehen ausschliesslich in der ersten Zeile.
-    assert app.tree.item(long_task["id"], "text").startswith("2. ")
+    assert "2. " in app.tree.item(long_task["id"], "text")
     for iid in continuation_ids:
         assert not app.tree.item(iid, "text").lstrip().startswith("2.")
         assert app.tree.set(iid, "due") == ""
@@ -2929,7 +2942,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         for iid in app.tree.get_children("")
         if iid.startswith(f"{multi['id']}{app.CONTINUATION_IID_MARKER}")
     ]
-    assert multi_rows[0].startswith("1. Erste Zeile"), multi_rows
+    assert "1. Erste Zeile" in multi_rows[0], multi_rows
     assert any(row.strip().startswith("Zweite Zeile") for row in multi_rows[1:]), multi_rows
 
     # TXT-Rundlauf erhält den mehrzeiligen Text und die Art.

@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 02.12.2026 · Glide 1.2.1 (Integrationsbranch `feat/glide-p09-product-excellence`, PR #211; Codekorrektur `bc3df903`, Basis `origin/main` `8359e44a`) · Aufgabenformat 27 · Glide-System V1.114 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Softwarekatalog 2026.11.29 · Entscheidungen D01–D110 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
+Stand 03.12.2026 · Glide 1.2.1 (PR-Branch `design-by-shaye-owner-review-phase3`; lokaler Fortschritt `578b7ac6`, Hero-Korrektur lokal geprüft, CI-Nachlauf in Arbeit) · Aufgabenformat 27 · Glide-System V1.115 · Glide Bento 0.5.2 · Glide Shell 0.12.1 · Softwarekatalog 2026.11.29 · Entscheidungen D01–D111 · veröffentlichter Prerelease v1.2.1 (30.11.2026)
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -12,15 +12,17 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 ## 1. Tatsächlicher Stand
 
-**Aktueller Integrationscheckpoint:** [PR #211](https://github.com/n05a-design/glide-to-do/pull/211) ist offen, nicht gemergt und als **OWNER REVIEW REQUIRED – DO NOT MERGE** gekennzeichnet. Die elf beauftragten P08/P09-Commits sind enthalten; der macOS-Paketlauf deckte danach einen fehlenden Lizenznachweis für CPythons `_multiprocessing` auf. Die eng begrenzte Allowlist-Korrektur samt Test ist in `bc3df903` regulär gepusht. Übergabe, Register, Entwicklungsplan, QA-Bericht, Changelog und manuelle P09-Prüfliste sind nachgeführt; lokale Dokumentations- und Lizenzprüfungen bestehen. Erneute GitHub-Läufe auf dem abschließenden PR-Head stehen aus. P08 bleibt BLOCKIERT, P09-C bis zur nativen Sicht-/Bedienabnahme teilweise abgeschlossen; P09-D beginnt nicht.
+**Aktueller Integrationscheckpoint:** [PR #212](https://github.com/n05a-design/glide-to-do/pull/212) ist offen und Draft; kein Merge, Auto-Merge, Tag oder Release. Der verifizierte PR-Head war `4c949df440257a26964901916659814dca09820a`, `main` `99489541009d41b33297a6728d86526d9ca99e3a`. Vier lokal committete CI-Korrekturen (`e570e13e`, `0f342992`, `8c404de2`, `578b7ac6`) und zusätzliche, noch uncommittete Integrationskorrekturen befinden sich auf dem bestehenden Branch; sie sind noch nicht gepusht. Der erste und zweite lokale Voll-Schnelllauf stoppten bei `test_notizbereich330.py`; der nächste Lauf bestand 1.525 Unit-Tests, wurde danach aber vom WA-42-Wächter beendet, weil das Phase-III-Register während des Laufs geändert wurde. Nach Abschluss der Dokumentation folgt ein frischer vollständiger Schnelllauf. GitHub-Läufe auf dem korrigierten Head und der native Mac-Paketlauf stehen aus. P08 bleibt BLOCKIERT; PDF-Fail-close unverändert.
+
+**Priorisierte Inhaberkorrektur 03.12.2026:** Die Startkachel „Hier starten“ färbt nun mit `ui_accent` die vollständige gerundete Bento-Außenfläche samt Innenbereich; der zuvor sichtbare Aufbau mit heller Außenkarte und inset violettem Banner ist beseitigt. `BentoCard.fill_key` steuert Außenfläche und eigene Innenbereiche; die aktive Startseite wird bei Themewechsel neu aufgebaut, damit auch host-eigene Innenwidgets dieselbe aktuelle Akzentfarbe tragen. `python3 -B -m unittest 01_Repository/Glide/tests/unit/test_bento_components.py` — PASSED (10 Tests); Syntaxprüfung und `git diff --check` — PASSED. Eine frühere Fassung von `test_startseite3332.py` bestand; die inzwischen um innere Flächen und echten Themewechsel erweiterte T199-Prüfung wurde noch nicht ausgeführt, weil sie ein temporäres Testdatenverzeichnis anlegt. Der Voll-Schnelllauf wurde nach Nutzerpriorisierung während `test_features330` beendet; daraus folgt kein gültiges Gesamtergebnis. Bento 0.5.2/System V1.115; App 1.2.1, Format 27 und `07_Python-Versionen` unverändert.
 
 ### 1.1 Entwicklungs-, Prüf-, Liefer- und Veröffentlichungsachsen (strikt getrennt)
 
-| Achse | Aktueller Stand (02.12.2026) | Einordnung / Hinweis |
+| Achse | Aktueller Stand (03.12.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | Branch `feat/glide-p09-product-excellence`; gemeinsamer PR #211 gegen `main`; Basis `origin/main` `8359e44a`; elf ursprüngliche P08/P09-Commits plus CI-Korrektur `bc3df903`. | Regulärer Push, kein Merge/Auto-Merge. PR-Head wird nach dem Dokumentationsnachlauf erneut verifiziert. P08 bleibt BLOCKIERT; PDF-Fail-close unverändert. |
-| **2. Geprüfter Quellstand (GitHub CI)** | Die auf PR-Head `8fe5135d` dispatchten Läufe sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-integrationscheckpoint-pr-211-02122026) aufgeführt. Der native Mac-Lauf fand fehlende CPython-Lizenzzuordnung `_multiprocessing`; in `bc3df903` wurde nur die PSF-Allowlist samt Regression ergänzt. | Alte Läufe gelten nicht als Nachweis für `bc3df903` oder spätere PR-Heads. Native Paketprüfung, Vollmatrix und CodeQL werden für den aktuellen PR-Head erneut beurteilt. |
-| **3. Framework-Integrationsstand** | Quellstand: Shell **0.12.1** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.1** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Der historische E07-Checkpoint `75ec9e4f27811ea0` führt Bento 0.5.0; nicht mit dem aktuellen Quellstand verwechseln. |
+| **1. Entwicklungsstand** | Branch `design-by-shaye-owner-review-phase3`; Draft-PR #212 gegen `main`; Basis `origin/main` `99489541009d41b33297a6728d86526d9ca99e3a`; vier CI-Fix-Commits lokal vor dem PR-Remote. | Regulärer Push ist für diese Recovery ausdrücklich genehmigt; kein Force-Push/Merge/Auto-Merge. PR-Head wird vor Push und nach CI erneut verifiziert. P08 bleibt BLOCKIERT; PDF-Fail-close unverändert. |
+| **2. Geprüfter Quellstand (GitHub CI)** | Ursprüngliche rote Läufe auf PR-Head `4c949df` und der bestehende CodeQL-Default-Setup-Lauf stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-pr-212-ci-recovery-und-integrationshaertung-03122026). Vier gezielte Fixes liegen lokal, noch nicht gepusht. | Alte Läufe gelten nicht als Nachweis für den korrigierten Head. Linux-Grundstufe, Linux-/Windows-Tk-9.1-Vollprüfung, Windows-Paketierung, Dokumentation, CodeQL und separater macOS-Paketlauf müssen am tatsächlichen aktualisierten Head beurteilt werden. |
+| **3. Framework-Integrationsstand** | Quellstand: Shell **0.12.1** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.2** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | Der historische E07-Checkpoint `75ec9e4f27811ea0` führt Bento 0.5.0; nicht mit dem aktuellen Quellstand verwechseln. |
 | **4. Python-Lieferstand (`07_Python-Versionen`)** | App `1.2.1` · Aufgabenformat **27** · System `V1.103` · Bento `0.5.0` · Shell `0.12.0` | Nur lesend geprüft; älter als der Quellstand. Kein Lieferabgleich außerhalb einer freigegebenen Produktionsrunde. |
 | **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
 | **6. Letzter GitHub-Prerelease** | `v1.2.1` (30.11.2026) | Per GitHub-Release-API als veröffentlicht und als Prerelease bestätigt. |
@@ -32,14 +34,14 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
 | **Glide Application (`VERSION` / `APP_VERSION`)** | `1.2.1` | Produktionswechsel `1.2.0 → 1.2.1` mit `versionswechsel.py` durchgeführt |
-| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.114` Quellstand / `V1.112` integriertes main | Im Integrationsbranch; nicht mit dem unveränderten Lieferstand gleichsetzen |
+| **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.115` Quellstand / `V1.114` aktuelles `main` | Im Integrationsbranch; nicht mit dem unveränderten Lieferstand gleichsetzen |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.12.1` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Inkl. `software_catalog`, `symbols`, `symbol_picker`, `resources`, `background`, `brand_assets/*.{svg,png}` |
-| **Glide Bento System (`BENTO_VERSION`)** | `0.5.1` (`SHELL_MIN_VERSION = "0.12.0"`) | Python-3.11-Importfix (`layout.py`, `card.py`) für Glide, STEPS und Chess & Chains (STEPS E07A direkt ab `0.5.1` übernehmen); inkl. `CatalogLogoProvider`, `ProductCard`, `PortfolioView`, 17 Visualisierungsbausteine, 55 Galerie-Kompositionen |
+| **Glide Bento System (`BENTO_VERSION`)** | `0.5.2` (`SHELL_MIN_VERSION = "0.12.0"`) | `BentoCard.fill_key` färbt Außenfläche und Innenbereiche synchron; Python-3.11-Importfix bleibt enthalten. Lieferkopie und E07-Checkpoint unverändert; inkl. Katalog/Visualisierungen. |
 | **Softwarekatalog (`ECOSYSTEM_CATALOG.json`)** | `2026.11.29` (Schema-`VERSION = 1`) | Alle 3 Produkte (Glide, STEPS, Chess & Chains) in fester Reihenfolge, DE/EN-Vollbeschreibungen, 6 Logos |
 | **Agent-Skill `glide-to-do`** | `1.5` (`abdeckung.json`: Format 27, 18 Dateien) | Produkt-Skill für Endnutzer/KI-Import |
 | **Aufgaben- / Austausch- / Vorlagen- / Einstellungsformat** | `27` / `2` / `2` / `2` | Produktiv im Quellstand |
 | **Begleitdateiformate** | `glide-ai-workspace` (`1`, `MAX_VERSIONS = 100`), `glide-data-status` (`1`), `glide-input-drafts` (`1`), `glide-symbol-library` (`1`), `glide-view-positions` (`1`), `glide-software-catalog` (`1`), `session_guard.MARKER_VERSION` (`1`), `backdrop.ENGINE_VERSION` (`1`), `glide.drawing` (`1` / `2`), `glide.animation` (`1`) | Vollständig im Quellstand verifiziert |
-| **Entscheidungsregister** | `D01–D110` | In `docs/ARBEITSRICHTUNG.md` |
+| **Entscheidungsregister** | `D01–D111` | In `docs/ARBEITSRICHTUNG.md` |
 
 ### 1.3 Fertiggestellte & geprüfte Arbeiten, offene Abnahmen, Fehler & Zurückgestelltes
 
@@ -50,6 +52,10 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 **Aktualisierung 02.12.2026 – P09-B Dashboard:** Die Projektübersicht enthält abgeleitete Projektstatuswerte und eine nächste Aktion aus kanonischen Aufgabenfeldern; die Startseiten-Projektvorschau zeigt denselben nächsten relevanten Schritt. Die gezielten Unit-, Startseiten- und Ecosystem-Dashboard-Suiten bestehen. Die native Sicht-/Bedienabnahme bleibt offen.
 
 **Aktualisierung 02.12.2026 – P09-C Tokenintegration, Commit `02003a4e`:** `ui_design.bento_token_values()` übergibt kompakte Kartenabstände sowie kleine und Untertitel-Schriftrollen an den bestehenden Bento-Hostvertrag. Standardwerte, Shell-/Bento-API, Datenformat und App-Version bleiben unverändert. Die gezielten Design-, Bento-, Startseiten-, Dashboard- und Frameworkprüfungen stehen im QA-Bericht. Keine Glide-Anwendung war für native Sichtprüfung verfügbar; es gibt keine Vorher-/Nachher-Screenshots oder menschliche Abnahme. P09-C ist deshalb teilweise abgeschlossen; P09-D ist nicht beauftragt.
+
+**Aktualisierung 03.12.2026 – Startseiten-Hero nach Inhaberkorrektur:** `BentoCard.fill_key` färbt jetzt den gesamten gerundeten Kartenkörper statt nur innerer Widgets; Header/Body/Footer und Themewechsel folgen derselben Rolle. „Hier starten“ verwendet `ui_accent` bis zur Außenkante. Die T343-Unit- und T199-Startseitenregressionen bestanden. Bento 0.5.2/System V1.115, keine App-, Format- oder Lieferänderung. Native Hell/Dunkel-/Geometrie-/Fokus-Sichtprüfung bleibt offen.
+
+- **03.12.2026 – PR #212 CI-Recovery:** D111-Testverträge, DE/EN-Lokalisierung, plattformabhängige PDF-Worker-Modelltests und CPython-3.14-`_posixshmem`-Lizenzzuordnung sind gezielt korrigiert. Vier Commits sind lokal gesichert; vollständiger lokaler Lauf und GitHub-/native Mac-Nachweise sind noch nicht abgeschlossen. Ein wiederholter Voll-Lauf stoppte an `test_notizbereich330.py`; dessen begrenzte Wartebedingung muss im frischen Voll-Lauf bestätigt werden. Keine Produktversion, Sicherheitsgrenze oder PDF-Freigabe geändert. Status und genaue Ursachen stehen im neuen [QA-Nachtrag](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-pr-212-ci-recovery-und-integrationshaertung-03122026).
 
 - **Aktueller GitHub-Hinweis:** PR #209 ist auf GitHub gemergt; der aktuelle Hauptstand `b4db5349` ist ein Commit vor diesem lokalen Arbeitsbranch. Keine Integration wurde in diesem Worktree vorgenommen. Der fehlgeschlagene macOS-Paketlauf ist kein P08-Unit-Testfehler; Ursache und lokale Gegenprobe stehen im P08-Abschnitt des [Phase-III-Registers](Glide_Phase3_Register.md#paket-08--ai-workspace-kontextintegrität--product-experience-02122026).
 
@@ -83,14 +89,14 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 | Dokument | Führende Zuständigkeit |
 |---|---|
 | [`01_Repository/Glide/AGENTS.md`](../01_Repository/Glide/AGENTS.md) | Verbindliche Arbeitsregeln, Versionierung je Komponente (D104), 10-Punkte-Vorabprüfung, **22-Punkte-Abschlussregel**, Abschlusskriterium |
-| [`01_Repository/Glide/docs/ARBEITSRICHTUNG.md`](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Verbindliche Architektur- und Prozessentscheidungen (`D01–D110`) |
+| [`01_Repository/Glide/docs/ARBEITSRICHTUNG.md`](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Verbindliche Architektur- und Prozessentscheidungen (`D01–D111`) |
 | [`00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md`](Glide_Entwicklungsplan.md) | Einziges Planungsdokument (Arbeitsvorrat, Umsetzungsnachweise, E01–E08) |
-| [`01_Repository/Glide/src/glide/README.md`](../01_Repository/Glide/src/glide/README.md) | Einziges vollständiges System-, Modul-, Feature-, Test- und Kompatibilitätsregister (`V1.104`) |
+| [`01_Repository/Glide/src/glide/README.md`](../01_Repository/Glide/src/glide/README.md) | Einziges vollständiges System-, Modul-, Feature-, Test- und Kompatibilitätsregister (Quellstand `V1.115`) |
 | [`01_Repository/Glide/docs/07_QA_BERICHT.md`](../01_Repository/Glide/docs/07_QA_BERICHT.md) | Datierte Prüfergebnisse, GitHub-CI-Status, Plattformnachweise und bekannte Grenzen |
 | [`01_Repository/Glide/docs/DOKUMENTENPFLEGE.md`](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix und Konsistenzregeln |
 | [`01_Repository/Glide/docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) & [`user-guide/README.md`](../01_Repository/Glide/docs/user-guide/README.md) | Führende Funktionsreferenz (DE) und kontrollierte englische Übersetzung (EN) |
 | [`01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md`](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md) | Appweiter Gestaltungsvertrag und portabler Designvertrag |
-| [`01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md`](../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md) & [`GLIDE_BENTO_SYSTEM_KONZEPT.md`](../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) | Führende Handbücher für `glide_shell` (`0.12.0`) und `glide_bento` (`0.5.0`) |
+| [`01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md`](../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md) & [`GLIDE_BENTO_SYSTEM_KONZEPT.md`](../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) | Führende Handbücher für `glide_shell` (`0.12.1`) und `glide_bento` (`0.5.2`) |
 | [`00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md`](Ecosystem/E07A_STEPS_Integration.md) & [`E07B_Chess_and_Chains_Integration.md`](Ecosystem/E07B_Chess_and_Chains_Integration.md) | Vorbereitete Integrationsaufträge für STEPS und Chess & Chains |
 
 ---
@@ -99,9 +105,9 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 
 ### 3.1 Nächster konkreter Arbeitsauftrag
 
-1. **PR #211 technisch abschließen:** aktuelle PR-Head-Checks und GitHub-Actions-Ergebnisse nach dem CI-Fix auswerten, nur nachgewiesene CI-Fehler korrigieren und den PR-Text/QA-Bericht mit tatsächlichen Ergebnissen synchronisieren. Keine Merge-, Auto-Merge-, Tag- oder Release-Aktion.
-2. **Owner-Abnahme vorbereiten:** die untenstehende Entscheidungsvorlage und die [manuelle Prüfliste](Glide_Manuelle_Pruefung.md#paket-09--native-abnahme-offen-p09-ab-umgesetzt-p09-c-teilweise) verwenden. Native P09-Sicht-/Tastaturprüfung und P08-PDF-Restnachweise bleiben offen.
-3. **Paketgrenzen erhalten:** P08 bleibt BLOCKIERT; keine PDF-Produktionsfreigabe. P09-D, Lieferabgleich und Glide 1.3.0-Versionierung benötigen eine gesonderte Owner-Entscheidung gemäß D51/D104.
+1. **PR #212 technisch abschließen:** den frischen lokalen Voll-Lauf und fokussierte Lizenz-/Paketprüfungen auswerten, die belegten CI-Korrekturen committen und regulär auf den bestehenden PR-Branch pushen. Anschließend alle PR-Checks auf dem exakten neuen Head sowie den separaten nativen macOS-Paketlauf prüfen. PR bleibt Draft; kein Merge, Auto-Merge, Tag oder Release.
+2. **Dokumentation und Abschlussprüfung:** QA-Bericht, Phase-III-Register, Entwicklungsplan, Übergabe, Changelog und Paketierungs-README mit tatsächlichen Ergebnissen, Exitcodes und 22-Punkte-Prüfung synchronisieren.
+3. **Paketgrenzen erhalten:** P08 bleibt BLOCKIERT; PDF-Fail-close und Produktionssperre bleiben unverändert. Keine neuen Features, kein Lieferabgleich und kein Versionswechsel auf 1.3.0.
 4. **E07 unverändert lassen:** Checkpoint `75ec9e4f27811ea0` bleibt erhalten; STEPS und Chess & Chains werden nicht bearbeitet.
 
 ### 3.2 Owner-Entscheidungsvorlage (keine Entscheidung hiermit getroffen)

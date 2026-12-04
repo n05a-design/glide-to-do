@@ -271,19 +271,28 @@ with tempfile.TemporaryDirectory(prefix="glide-planen-") as folder:
             # Real drag bindings announce projected capacity at minimum size.
             root.geometry("860x700+20+20")
             select("list", [a["id"]])
-            bbox = app.tree.bbox(a["id"])
-            app.tree.event_generate("<ButtonPress-1>", x=110, y=bbox[1] + bbox[3] // 2)
+            app.show_quick_plan_row()
+            idle()
+            grip = next(button for button in app._row_action_buttons
+                        if button._row_owner == a["id"])
+            grip_x = grip.winfo_width() // 2
+            grip_y = grip.winfo_height() // 2
+            grip.event_generate("<ButtonPress-1>", x=grip_x, y=grip_y,
+                                rootx=grip.winfo_rootx() + grip_x,
+                                rooty=grip.winfo_rooty() + grip_y)
             idle()
             target = app.system_listbox.bbox(app.PLAN_DAY_ROW_ID)
-            x = app.system_listbox.winfo_rootx() + target[0] + 40 - app.tree.winfo_rootx()
-            y = app.system_listbox.winfo_rooty() + target[1] + target[3] // 2 - app.tree.winfo_rooty()
-            app.tree.event_generate("<B1-Motion>", x=x, y=y)
+            root_x = app.system_listbox.winfo_rootx() + target[0] + 40
+            root_y = app.system_listbox.winfo_rooty() + target[1] + target[3] // 2
+            grip.event_generate("<B1-Motion>", x=root_x - grip.winfo_rootx(),
+                                y=root_y - grip.winfo_rooty(), rootx=root_x, rooty=root_y)
             idle()
             assert app._stats_full_text.startswith("Einplanen auf "), app._stats_full_text
             assert "frei 30 min" in app._stats_full_text, app._stats_full_text
             assert "frei 30 min" in app.stats_label.cget("text"), app.stats_label.cget("text")
             count = len(app.undo_stack)
-            app.tree.event_generate("<ButtonRelease-1>", x=x, y=y)
+            grip.event_generate("<ButtonRelease-1>", x=root_x - grip.winfo_rootx(),
+                                y=root_y - grip.winfo_rooty(), rootx=root_x, rooty=root_y)
             idle()
             assert len(app.undo_stack) == count, "Ziehen auf bestehenden Tag muss wirkungslos sein"
             # Selection filter and day navigation never change the capacity basis.

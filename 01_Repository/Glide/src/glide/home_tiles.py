@@ -44,10 +44,11 @@ DEFINITIONS = (
     ("capture", "Schnellerfassung", 2, False, True),
     ("knowledge", "Wissensbereiche", 2, False, True),
     ("ai", "KI-Arbeitsbereich", 2, False, False),
+    ("start", "Hier starten – Schnellzugang, Planung und Begleiter", 3, True, True),
 )
 KEYS = tuple(key for key, _titel, _gewicht, _breit, _standard in DEFINITIONS)
-STANDARD = ("today", "capture", "projects", "week", "recent", "pinned", "knowledge")
-DEFAULT_SPANS = {"today": "double", "projects": "double"}
+STANDARD = ("start", "today", "capture", "projects", "week", "recent", "pinned", "knowledge")
+DEFAULT_SPANS = {"start": "double", "today": "double", "projects": "double"}
 COMPACT = frozenset(("clock", "mascot", "capture", "impulse", "filters"))
 # Kacheln, die nach dem Entstehen eigener Auswahlen hinzukamen – mit einer
 # Marke je Generation wie `home_tiles_330` (3.30). Fehlt eine solche Kachel in
@@ -56,6 +57,7 @@ COMPACT = frozenset(("clock", "mascot", "capture", "impulse", "filters"))
 NEW_TILE_MARKERS = (
     ("home_tiles_gallery", ("gallery",)),
     ("home_tiles_work_dashboard", ("projects", "capture", "knowledge", "ai")),
+    ("home_tiles_owner_phase3", ("start",)),
 )
 
 # B03 (15.10.2026, D50): Der Begleiter heißt fest Gismo und behält seine

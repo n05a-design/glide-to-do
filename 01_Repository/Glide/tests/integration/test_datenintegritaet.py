@@ -359,18 +359,30 @@ def center(row_id):
     return (bbox[0] + bbox[2] // 2, bbox[1] + bbox[3] // 2) if bbox else None
 
 
+def task_grip(row_id):
+    app.show_quick_plan_row()
+    root.update_idletasks()
+    return next((button for button in app._row_action_buttons
+                 if getattr(button, "_row_owner", None) == row_id), None)
+
+
 def drag(source_ids, target_id, shift=False, place="after"):
-    """Zieht eine Auswahl auf einen Zielpunkt – wie mit der Maus."""
+    """Zieht eine Auswahl vom sichtbaren Griff auf einen Zielpunkt."""
     app.tree.selection_set(list(source_ids))
     app.tree.focus(source_ids[0])
-    start = center(source_ids[0])
-    app.on_drag_start(FakeEvent(*start))
+    button = task_grip(source_ids[0])
+    check(button is not None, f"Kein Aufgaben-Griff fuer {source_ids[0]}")
+    if button is None:
+        return
+    app.begin_task_grip(FakeEvent(button.winfo_width() // 2,
+                                  button.winfo_height() // 2, widget=button), button)
     bbox = app.tree.bbox(target_id)
     x = bbox[0] + bbox[2] // 2
     y = bbox[1] + 1 if place == "before" else bbox[1] + bbox[3] - 1
     state = 0x0001 if shift else 0
-    app.on_drag_motion(FakeEvent(x, y, state))
-    app.on_drag_end(FakeEvent(x, y, state))
+    event = FakeEvent(x, y, state)
+    app.move_task_grip(event, button)
+    app.release_task_grip(event, button)
 
 
 ids = setup([leaf("A"), leaf("B"), leaf("C"), leaf("D"), leaf("E")])

@@ -147,14 +147,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features323-") as folder:
         root.update()
         eingang = app.ensure_inbox_list()
         reihenfolge = app.system_listbox.get_children("")
-        # Punkte 1 und 2 (3.24.0): Die beiden eingerückten Zeilen aus 3.23 sind
-        # Abschnitte ihrer Ansicht geworden. Die Reihenfolge der verbliebenen
-        # sechs Zeilen folgt weiterhin dem Tagesablauf.
-        # Seit dem 26.09.2026 ohne „In Bearbeitung“ (Abschnitt in „Mein Tag“)
-        # und ohne „Verlauf“ (Knopf in der Kopfzeile).
+        # Sekundäre Ansichten sind standardmäßig hinter „Mehr anzeigen“;
+        # nach dem Öffnen entspricht ihre Reihenfolge weiterhin dem Tagesablauf.
+        # „In Bearbeitung“ ist ein Abschnitt in „Mein Tag“, „Verlauf“ ein
+        # Knopf in der Kopfzeile.
         assert reihenfolge == (
-            app.HOME_ROW_ID, app.PLAN_DAY_ROW_ID, app.LABELS_ROW_ID,
-            app.TEMPLATE_ROW_ID, app.TRASH_ROW_ID,
+            app.HOME_ROW_ID, app.PLAN_DAY_ROW_ID, "sidebar:secondary",
         ), reihenfolge
         assert app.system_row_depth(("view", app.PLAN_DAY_VIEW)) == 0
         # Der Eingang bleibt eine echte Liste und bleibt erreichbar.

@@ -234,6 +234,50 @@ class TestBentoComponents(unittest.TestCase):
         self.assertEqual(card.cget("bg"), "#000000")
         self.assertEqual(card.inner.cget("bg"), "#111111")
 
+    def test_fill_key_faerbt_gesamte_karte_und_themewechsel(self):
+        """Die Host-Füllrolle erreicht Kartenfläche, Inhalt und Kopfbereich."""
+        accent = "#7650B8"
+        context = self.context.clone_with(
+            theme={**self.context.theme, "ui_accent": accent}
+        )
+        card = BentoCard(
+            self.container,
+            context=context,
+            title="Akzentkarte",
+            fill_key="ui_accent",
+        )
+        card.pack()
+        body = card.body
+        footer = card.footer
+        self.root.update_idletasks()
+
+        def surface_fill():
+            polygons = [item for item in card.find_withtag("surface")
+                        if card.type(item) == "polygon"]
+            return card.itemcget(polygons[-1], "fill")
+
+        self.assertEqual(surface_fill(), accent)
+        self.assertEqual(card.inner.cget("bg"), accent)
+        self.assertEqual(card.header.cget("bg"), accent)
+        self.assertEqual(body.cget("bg"), accent)
+        self.assertEqual(footer.cget("bg"), accent)
+
+        card.set_theme("#101010", "#202020", "#303030")
+        self.assertEqual(card.inner.cget("bg"), "#202020")
+        self.assertEqual(context.theme["card"], "#FFFFFF")
+
+        next_accent = "#4C72A8"
+        next_context = context.clone_with(
+            theme={**context.theme, "ui_accent": next_accent}
+        )
+        card.set_theme(next_context)
+        self.root.update_idletasks()
+        self.assertEqual(surface_fill(), next_accent)
+        self.assertEqual(card.inner.cget("bg"), next_accent)
+        self.assertEqual(card.header.cget("bg"), next_accent)
+        self.assertEqual(body.cget("bg"), next_accent)
+        self.assertEqual(footer.cget("bg"), next_accent)
+
 
 class TestBentoSelftestEncoding(unittest.TestCase):
     """Regression und Gegenprobe für cp1252 / -I Ausgaben im Bento-Selbsttest."""

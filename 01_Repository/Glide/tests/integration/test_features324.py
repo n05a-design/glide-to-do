@@ -48,8 +48,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features324-") as folder:
         root.update()
         eingang = app.ensure_inbox_list()
         zeilen = app.system_listbox.get_children("")
-        assert zeilen == (app.HOME_ROW_ID, app.PLAN_DAY_ROW_ID,
-                          app.LABELS_ROW_ID, app.TEMPLATE_ROW_ID, app.TRASH_ROW_ID), zeilen
+        assert zeilen == (app.HOME_ROW_ID, app.PLAN_DAY_ROW_ID, "sidebar:secondary"), zeilen
         assert int(app.system_listbox.cget("height")) == len(zeilen)
         assert app.SYSTEM_NESTED_VIEWS == ()
         assert app.system_row_depth(("view", "overdue")) == 0

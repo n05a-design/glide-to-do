@@ -124,7 +124,7 @@ class LicenseContractTests(unittest.TestCase):
     def test_cpython_extensions_are_attributed_to_python_and_not_unknown_extensions(self):
         prefix = 'Contents/Frameworks/python3__dot__14/lib-dynload/'
         names = [prefix + module + '.cpython-314-darwin.so'
-                 for module in ('_queue', '_hmac', '_multiprocessing')]
+                 for module in ('_queue', '_hmac', '_multiprocessing', '_posixshmem')]
         self.assertEqual(macos_native_components(names), {name: ['Python'] for name in names})
         with self.assertRaisesRegex(ValueError,'belegte Lizenzzuordnung'):
             macos_native_components([names[0].replace('_queue','_unknown_queue')])
@@ -132,13 +132,14 @@ class LicenseContractTests(unittest.TestCase):
     def test_windows_tcl_external_arithmetic_and_runtime_have_separate_licenses(self):
         names = ['Glide.exe', '_internal/tcl90.dll', '_internal/tcl9tk90.dll',
                  '_internal/libtommath.dll', '_internal/libffi-8.dll', '_internal/VCRUNTIME140.dll',
-                 '_internal/_ctypes.pyd', '_internal/_lzma.pyd']
+                 '_internal/_ctypes.pyd', '_internal/_lzma.pyd', '_internal/_multiprocessing.pyd']
         matrix = windows_native_components(names)
         self.assertEqual(matrix['_internal/tcl90.dll'], ['Tcl', 'Henry-Spencer-Regex'])
         self.assertEqual(matrix['_internal/tcl9tk90.dll'], ['Tk', 'NanoSVG'])
         self.assertEqual(matrix['_internal/libtommath.dll'], ['libtommath'])
         self.assertEqual(matrix['_internal/libffi-8.dll'], ['libffi'])
         self.assertEqual(matrix['_internal/_lzma.pyd'], ['Python', 'liblzma'])
+        self.assertEqual(matrix['_internal/_multiprocessing.pyd'], ['Python'])
         records = [dict(name=name,version='native pin',source='official source',files={'license':'digest'})
                    for name in {v for values in matrix.values() for v in values} - {'Microsoft-VC-Runtime'}]
         with self.assertRaisesRegex(ValueError, 'Microsoft-VC-Runtime'):
