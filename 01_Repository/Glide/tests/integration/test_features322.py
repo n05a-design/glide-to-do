@@ -341,7 +341,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features322-") as folder:
                                                    "home_columns": "17", "home_tiles_330": True,
                                                    "home_tiles_gallery": True})  # B04: Übergang ebenso ausgenommen
         assert gepruft["home_tile_order"] == ["stats", "clock"]
-        assert gepruft["home_tiles_hidden"] == ["week", "projects", "capture", "knowledge", "ai"]
+        assert gepruft["home_tiles_hidden"] == ["week", "projects", "capture", "knowledge", "ai", "start"]
         assert gepruft["home_columns"] == "auto"
         # Die Hilfsrechnungen der neuen Kacheln.
         assert len(app.home_week_overview()) == 7

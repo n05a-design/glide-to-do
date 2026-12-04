@@ -2,9 +2,11 @@
 
 **Layer B Component & Composition System for Python/Tkinter**
 
-Status as of 02.12.2026 · Glide 1.2.1 · Bento 0.5.1 · Glide Shell ≥ 0.12.0 · Glide-System V1.114 · Layer B (D100)
+Status as of 03.12.2026 · Glide 1.2.1 · Bento 0.5.2 · Glide Shell ≥ 0.12.0 · Glide-System V1.115 · Layer B (D100)
 
 **Since 0.5.1 (Python 3.11 compatibility for Glide, STEPS, and Chess & Chains):** `layout.py` imports `BentoCardSpec`/`BentoTokens` before `effective_span`, and `card.py` (`BentoCard.set_theme`) uses `str | None` instead of unimported `Optional[str]`, ensuring clean imports on Python 3.11 (eager annotation evaluation before PEP 649).
+
+**Since 0.5.2:** `BentoCard.fill_key` consistently controls the rounded outer surface and inner content areas, including header, body, and footer. `set_theme()` updates all these surfaces together.
 
 **Since 0.5.0 (Ecosystem E06-M):** `glide_bento.marketing` loads official product logos via `CatalogLogoProvider` (backed by `glide_shell.resources.BoundedCache`, strict SVG/PNG inspection, DPI scaling and PNG fallback) from `glide_shell/brand_assets/`. `ProductCard` renders the 80 px original logo, product name, non-clipping "This app" / "Diese Anwendung" badge in the host accent, full official GitHub description (EN/DE), concise summary, feature overview, licence and click-only links. `PortfolioView` defaults to `include_current=True` (preserving `include_current=False` for other-programs-only views). Requires shell ≥ `0.12.0`.
 

@@ -1695,6 +1695,7 @@ def fall_seitenleiste_kontext(lauf):
     app.lists.extend((zweite, notiz, zeichnung))
     app.folders.append(ordner)
     assert app.save_items()
+    app.settings["sidebar_secondary_expanded"] = True
     app.update_sidebar_list()
     idle(lauf)
 

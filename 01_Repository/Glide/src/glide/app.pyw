@@ -24614,7 +24614,7 @@ class ListApp:
             if marker_at < 0 and marker and self.view_mode == "list" and self.is_long_item(found[0]):
                 # Beim umgebrochenen Langtext steht nur der Anfang in der
                 # Kopfzeile. Die Nummer liefert hier die eindeutige Präfixkante.
-                number = re.match(r"^\d+(?:\.\d+)*\. ", display)
+                number = re.search(r"\d+(?:\.\d+)*\. ", display)
                 if number and display.startswith(marker, number.end()):
                     marker_at = number.end()
             if marker_at >= 0:
@@ -31208,10 +31208,10 @@ class ListApp:
             self._bind_home_wheel(widget)
             return widget
 
-        def card(parent, title=None, pad_y=None, heading_action=None):
+        def card(parent, title=None, pad_y=None, heading_action=None, fill_key="card"):
             container = _ui.make(self.make_bento_card,
                 parent,
-                fill_key="card",
+                fill_key=fill_key,
                 outline_key="line",
                 radius=self.HOME_CARD_RADIUS,
                 inner_pad_x=self.HOME_CARD_PAD_X,
@@ -31293,8 +31293,8 @@ class ListApp:
                     _ui.bind(widget, sequenz, lambda _event, b=befehl: (b(), "break")[1])
             return widget
 
-        def flow(parent, pady=(0, 0)):
-            row = make_flow(parent, bg=theme["card"])
+        def flow(parent, pady=(0, 0), background=None):
+            row = make_flow(parent, bg=theme["card"] if background is None else background)
             _ui.pack(row, fill="x", pady=pady)
             self._bind_home_wheel(row)
             return row
@@ -31401,7 +31401,7 @@ class ListApp:
 
         def kachel_start(parent):
             accent = theme.get("ui_accent", theme["accent"])
-            hero = card(parent)
+            hero = card(parent, fill_key="ui_accent")
             hero_frame = _ui.make(tk.Frame, hero, bg=accent)
             _ui.pack(hero_frame, fill="both", expand=True)
             hero_inner = _ui.make(tk.Frame, hero_frame, bg=accent)
@@ -31420,7 +31420,7 @@ class ListApp:
                                 font=app_font(11), anchor="w", justify="left")
             _ui.pack(subtitle, fill="x", pady=(4, 14))
 
-            actions = flow(hero_inner)
+            actions = flow(hero_inner, background=accent)
             actions.compact_keys = {"capture", "today", "advanced"}
             actions.compact_below = 760
             capture = action(actions, glide_i18n.t("home.start.capture", "Aufgabe erfassen"),
@@ -48663,6 +48663,12 @@ class ListApp:
         self._schedule_windows_chrome_theme(self.root)
         self.rebuild_backdrop_menu()
         self.refresh_backdrop()
+        if (getattr(self, "view_mode", None) == self.HOME_VIEW
+                and hasattr(self, "home_content")):
+            # Startseiten-Kacheln können Host-Akzentfarben direkt in ihre
+            # inneren Widgets übernehmen; ein Themewechsel baut sie neu auf.
+            self._home_signature = None
+            self._refresh_home()
 
     def _on_windows_window_map(self, event=None):
         if event is None or event.widget is self.root:
@@ -64601,6 +64607,19 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.drag_start_id = None
                 self.drag_item_ids = []
                 self.drag_has_moved = False
+                if row_id and row_id != self.EMPTY_ROW_ID:
+                    if event.state & 0x0001:
+                        self.select_range_from_click(event)
+                    else:
+                        if self.selection_modifier_pressed(event):
+                            if row_id in self.tree.selection():
+                                self.tree.selection_remove(row_id)
+                            else:
+                                self.tree.selection_add(row_id)
+                        elif row_id not in self.tree.selection():
+                            self.tree.selection_set(row_id)
+                        self.tree.focus(row_id)
+                        self.selection_anchor_id = row_id
                 return "break"
         # Die eigene Drag-Auswahl beantwortet den Klick mit "break" und
         # unterdrückt damit die native Class-Bindung – einschließlich der Zeile,
@@ -73747,7 +73766,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                  text=glide_i18n.t("about.version_status",
                                    "Version {version} · {status}",
                                    version=APP_VERSION, status=status),
-                 bg=self.theme["card"], fg=self.theme["ui_accent"],
+                 bg=self.theme["card"],
+                 fg=(self.theme["ui_accent"] if "ui_accent" in self.theme
+                     else self.theme["accent"]),
                  font=app_font(10, "bold"), anchor="w").pack(fill="x")
 
         body = tk.Frame(shell, bg=self.theme["bg"])

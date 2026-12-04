@@ -10,9 +10,9 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 02.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.114 · Glide Bento 0.5.1 · Glide Shell 0.12.1 · Phase III / Paket 09-C
+Stand 03.12.2026 · Glide 1.2.1 (Entwicklungsbasis; Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.115 · Glide Bento 0.5.2 · Glide Shell 0.12.1 · Phase III / PR #212
 
-**Aktueller Auftrag (02.12.2026):** Phase III Integrationscheckpoint PR #211 für die eingefrorenen P08/P09-A/B/C-Arbeiten. Keine neue Produktentwicklung. P08 bleibt BLOCKIERT; P09-C bleibt bis zur nativen Sicht-/Bedienabnahme teilweise abgeschlossen; P09-D ist nicht beauftragt. Tatsächlicher Branch-, CI- und Abnahmestand stehen in [Phase-III-Register](Glide_Phase3_Register.md) und [Übergabe](Glide_Uebergabe.md); ältere datierte Roadmap-Snapshots bleiben an ihren damaligen Ständen gebunden.
+**Aktueller Auftrag (03.12.2026):** zuerst die direkte Inhaberkorrektur der Startseiten-Hero-Kachel ausführen: Themenakzent bis zur gerundeten Außenkante, ohne helle Außenkarte oder inset Banner. T343 besteht; die erweiterte T199-Prüfung für innere Flächen und Themewechsel ist noch auszuführen. Glide Bento 0.5.2 und Glide-System V1.115, App- und Datenformat unverändert. Anschließend die CI-Recovery des bestehenden Draft-PR #212 auf `design-by-shaye-owner-review-phase3` mit eingefrorenen Dokumenten fortsetzen. Vier CI-Korrekturcommits sind lokal gesichert; der vollständige Schnelllauf hat noch kein gültiges Endergebnis. Kein Merge/Auto-Merge/Tag/Release; P08/PDF bleibt BLOCKIERT, kein Lieferabgleich und kein Versionswechsel auf Glide 1.3.0. Details in [Phase-III-Register](Glide_Phase3_Register.md) und [Übergabe](Glide_Uebergabe.md); ältere datierte Roadmap-Snapshots bleiben an ihren damaligen Ständen gebunden.
 
 ---
 

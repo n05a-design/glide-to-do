@@ -496,18 +496,18 @@ def klicks(app_path, report, *, gross=False, tempo=False):
             app.tree.see(row)
             idle()
             box = app.tree.bbox(row, '#0')
-            y = box[1] + box[3] / 2
             display = app.tree.item(row, 'text')
             assert app.item_display_text(long_task) not in display
-            number = m.re.match(r'^\d+(?:\.\d+)*\. ', display)
+            number = m.re.search(r'\d+(?:\.\d+)*\. ', display)
             assert number
+            font = app.task_row_font()
+            y = box[1] + font.metrics('linespace') // 2
             start = next(x for x in range(box[0], box[0] + box[2])
                          if app.tree.identify_element(x, round(y)) == 'text')
-            font = app.task_row_font()
             x = start + font.measure(display[:number.end()]) + font.measure(app.IMPORTANCE_MARKERS[2].rstrip()) / 2
             before = len(calls)
             click(app.tree, x, y)
-            assert calls[before:] == [(long_task['id'], 'importance')]
+            assert calls[before:] == [(long_task['id'], 'importance')], (display, box, x, y, calls[before:])
             checks.append('Umgebrochener Langtext: sichtbarer Wichtigkeitsmarker trifft die Kopfaufgabe')
             app.set_active_list(sid)
             app.workspace.pin([tid, other['id']])

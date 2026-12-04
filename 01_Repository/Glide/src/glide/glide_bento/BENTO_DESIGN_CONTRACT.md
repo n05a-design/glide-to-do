@@ -1,6 +1,6 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Stand 02.12.2026 · Glide 1.2.1 · Bento Version 0.5.1 · Glide Shell ≥ 0.12.0 · Glide-System V1.114 · Entscheidungen D100, D106, D110
+Stand 03.12.2026 · Glide 1.2.1 · Bento Version 0.5.2 · Glide Shell ≥ 0.12.0 · Glide-System V1.115 · Entscheidungen D100, D106, D110
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
@@ -44,6 +44,7 @@ Jede Bento-Karte (`BentoCard`) folgt einer dreiteiligen Grundstruktur:
 - **Header-Aktionen:** Knöpfe im Header stehen rechtsbündig (`side="right"`) und haben eine Höhe von 28–32 px.
 - **Buttonschutz (B15):** Interaktive Elemente dürfen bei Breitenänderungen niemals abgeschnitten oder überdeckt werden. Bei Platzmangel umbrechen Aktionen oder ordnen sich vertikal an.
 - **Informationshierarchie (B11):** Primärinhalt (Body) ist visuell dominant. Sekundäre Texte nutzen `text_muted` und Schriftgröße 9–10 pt.
+- **Füllrolle:** `BentoCard.fill_key` steuert sowohl die gerundete Canvas-Außenfläche als auch den inneren Inhaltsbereich einschließlich Header, Body und Footer. Ein Themewechsel aktualisiert diese Flächen gemeinsam; die Standardrolle `card` bleibt unverändert.
 
 ---
 

@@ -140,7 +140,7 @@ with tempfile.TemporaryDirectory(prefix='glide-release36-') as tmp, tempfile.Tem
     app.run_modal = create_dialog
     app.create_container_dialog('list', parent_id=folder['id'])
     created = app.current_list()
-    assert created['title'] == 'Neue Maske' and created['note'] == 'Notiz bei Anlage'
+    assert created['title'] == 'Neue Maske' and created['note'] == 'Notiz bei Anlage', created
     assert created['folder_id'] == folder['id'] and created['labels']
 
     app.settings['week_start'] = 'sunday'

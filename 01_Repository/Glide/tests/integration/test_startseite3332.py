@@ -348,6 +348,33 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         assert match is not None, (text, [w.text for w in buttons])
         return match
 
+    def assert_start_hero_fill():
+        hero_cards = [
+            widget for widget in descendants(app.home_content)
+            if isinstance(widget, mod.glide_bento.BentoCard)
+            and widget.fill_key == "ui_accent"
+        ]
+        assert len(hero_cards) == 1, len(hero_cards)
+        hero = hero_cards[0]
+        accent = app.theme["ui_accent"]
+        surface = [
+            item for item in hero.find_withtag("surface")
+            if hero.type(item) == "polygon" and hero.itemcget(item, "fill")
+        ]
+        assert surface, "Startkachel hat keine gerundete Außenfläche"
+        assert hero.itemcget(surface[-1], "fill") == accent
+        assert hero.fill_color == accent
+        assert hero.inner.cget("bg") == accent
+        hero_frame = hero.inner.winfo_children()[0]
+        hero_inner = hero_frame.winfo_children()[0]
+        content = hero_inner.winfo_children()[0]
+        assert hero_frame.cget("bg") == accent
+        assert hero_inner.cget("bg") == accent
+        assert content.cget("bg") == accent
+        action_rows = [widget for widget in hero_inner.winfo_children()
+                       if isinstance(widget, mod.ButtonFlow)]
+        assert len(action_rows) == 1 and action_rows[0].cget("bg") == accent
+
     try:
         idle()
         # --- Neuer Bestand: Arbeitsüberblick ----
@@ -382,6 +409,18 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         # Die Karte führt in die echte Schnellerfassung; zweiter Aufruf hebt denselben Dialog.
         app.set_home_view()
         idle()
+        assert_start_hero_fill()
+        original_accent = app.settings.get("accent_color", "accent")
+        original_color = app.theme["ui_accent"]
+        app.settings["accent_color"] = "warning"
+        app.apply_theme()
+        idle()
+        assert app.theme["ui_accent"] != original_color
+        assert_start_hero_fill()
+        app.settings["accent_color"] = original_accent
+        app.apply_theme()
+        idle()
+        assert_start_hero_fill()
         capture_original_modal = app.run_modal
         capture_observations = []
 

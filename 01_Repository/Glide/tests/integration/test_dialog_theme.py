@@ -91,20 +91,20 @@ with tempfile.TemporaryDirectory(prefix="glide-dialog-test-") as temp_root:
                 assert not errors, errors
 
             def check_about(dialog):
-                check_message(dialog)
-                text = next(widget for widget in descendants(dialog) if isinstance(widget, mod.tk.Text))
-                content = text.get("1.0", "end-1c")
-                assert "Danke, dass du meine App benutzt." in content
-                assert "Shaye.de – mailme@shaye.de" in content
-                assert f"Version {mod.APP_VERSION}" in content
-                assert "Warum mir Glide wichtig ist" in content
-                assert mod.BASE_DIR in content
-                # Auch auf niedrigem Bildschirm bleiben Text und Knopf erreichbar.
-                dialog.geometry("600x340")
+                labels = [widget for widget in descendants(dialog)
+                          if isinstance(widget, mod.tk.Label)]
+                label_text = "\n".join(str(widget.cget("text")) for widget in labels)
+                assert f"Version {mod.APP_VERSION}" in label_text
+                assert "Warum mir Glide wichtig ist" in label_text
+                assert "Mit Herz programmiert" in label_text
+                assert "Mit Herz gestaltet" in label_text
+                assert "GitHub" in label_text and "Webseite" in label_text
+                assert "Instagram" in label_text
+                assert mod.BASE_DIR in label_text
+                # Die minimale Dialoggeometrie hält alle Aktionen erreichbar.
+                dialog.geometry("760x620")
                 dialog.update()
                 dialog.update_idletasks()
-                assert text.winfo_height() > 60, (dialog.winfo_height(), text.winfo_height())
-                assert text.yview()[1] < 1
                 knoepfe = [widget for widget in descendants(dialog)
                            if isinstance(widget, mod.RoundedButton)]
                 for button in knoepfe:
@@ -119,8 +119,8 @@ with tempfile.TemporaryDirectory(prefix="glide-dialog-test-") as temp_root:
                 for button in knoepfe:
                     assert int(button.cget("width")) >= button.text_width() + 8, button.text
 
-            errors = inspect_next_dialog(check_about, choice="OK")
-            assert app.show_about_dialog() == "ok"
+            errors = inspect_next_dialog(check_about, choice="Schließen")
+            assert app.show_about_dialog() == "break"
             assert not errors, errors
 
             def check_shortcuts(dialog):
