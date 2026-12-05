@@ -22,6 +22,7 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "glide"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from _quellbaum import quellbaum
 import i18n
 import backdrop
 from glide_shell import desktop_adapter
@@ -182,7 +183,7 @@ class I18nTests(unittest.TestCase):
 
     def test_app_translation_keys_exist_in_both_catalogs(self):
         source_path = SRC / "app.pyw"
-        tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+        tree = quellbaum(source_path)
         app_keys = {
             node.args[0].value
             for node in ast.walk(tree)
@@ -209,7 +210,7 @@ class I18nTests(unittest.TestCase):
     def test_ui_defaults_match_german_catalog_and_are_translated(self):
         """D93-Volllokalisierung: `ui.*`-Vorgaben im Code gleichen de.json, en.json übersetzt sie."""
         source_path = SRC / "app.pyw"
-        tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+        tree = quellbaum(source_path)
         locales_dir = i18n.get_locales_dir()
         de = json.loads((locales_dir / "de.json").read_text(encoding="utf-8"))
         en = json.loads((locales_dir / "en.json").read_text(encoding="utf-8"))
@@ -420,7 +421,7 @@ class I18nTests(unittest.TestCase):
 
     def test_action_feedback_translation_keys_cover_every_action(self):
         source_path = SRC / "app.pyw"
-        tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+        tree = quellbaum(source_path)
         tables = [
             node.value
             for node in ast.walk(tree)
@@ -447,7 +448,7 @@ class I18nTests(unittest.TestCase):
 
     def test_undo_toasts_use_translated_or_prepared_text(self):
         source_path = SRC / "app.pyw"
-        tree = ast.parse(source_path.read_text(encoding="utf-8"), filename=str(source_path))
+        tree = quellbaum(source_path)
         calls = [
             node for node in ast.walk(tree)
             if isinstance(node, ast.Call)

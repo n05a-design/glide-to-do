@@ -152,7 +152,8 @@ class Unterzeile(unittest.TestCase):
         """Neue Ansichten brauchen einen Ersatztext; sonst bleibt der Kopf neben dem Logo leer."""
         import ast
         app = Path(__file__).resolve().parents[2] / "src/glide/app.pyw"
-        baum = ast.parse(app.read_text(encoding="utf-8-sig"))
+        from _quellbaum import quellbaum
+        baum = quellbaum(app)
         klasse = next(n for n in baum.body if isinstance(n, ast.ClassDef) and n.name == "ListApp")
         ansichten = {n.value.value for n in klasse.body if isinstance(n, ast.Assign)
                      and any(isinstance(z, ast.Name) and z.id.endswith("_VIEW") for z in n.targets)
