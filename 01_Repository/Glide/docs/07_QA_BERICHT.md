@@ -24,6 +24,20 @@ Main-Prüfungen auf `114d99aa`: [Glide-Prüfung](https://github.com/n05a-design/
 
 Die [aktiven Regeln für Main](https://github.com/n05a-design/glide-to-do/rules) wiesen nur den Ruleset-Eintrag für Copilot-Code-Review aus. Die API meldete keine klassischen Schutzregeln, keine verpflichtenden Checks, keine verpflichtende menschliche Review und keine expliziten Bypass-Akteure im Ruleset. Copilot-Review für Drafts und Pushes war deaktiviert. Die PR-Timeline zeigt, dass #212 fünf Sekunden vor dem Merge aus dem Draft-Status genommen wurde. Für #213 ist eine kommentierende Review belegt. Merge-Commit, Squash, Rebase und Auto-Merge waren als Repository-Optionen zugelassen. Damit konnten rote oder ausstehende optionale Jobs einen Merge nicht sperren. Die Einstellungsabfrage zeigt den heutigen Zustand; der historische Regelstand zum Mergezeitpunkt ist nicht unabhängig belegt. Für eine Owner-Freigabe empfiehlt sich ein Main-Ruleset mit PR-Pflicht, Review und verbindlichen Checks für Grundstufe, Linux-/Windows-Vollprüfung, beide nativen Paketläufe, Dokumentation, CodeQL und Bootstrap. Der finale PR-Head muss konfliktfrei sein und alle verpflichtenden Jobs müssen tatsächlich ausgeführt und erfolgreich sein. Menschliche Abnahme getrennt protokollieren.
 
+### Windows-Zeichnungswerkzeuge bei Mindestgröße
+
+Main auf Windows/Tk 9.1 meldete in `drawing_controls_locale` bei 860 × 700 eine Werkzeugspalte von 40 × 291 px und blendete das Werkzeug „Auswahl“ aus. Acht 40-px-Knöpfe benötigen in einer senkrechten Spalte bereits 320 px zuzüglich der 2-px-Abstände. Zuvor lagen Palette und Status ober- und unterhalb der gesamten Werkbank und belegten damit auch die Höhe der Werkzeugspalte.
+
+Die Zeichnungsfläche, Palette und Status teilen jetzt den rechten Bereich der Werkbank. Die Werkzeugspalte bleibt links mit derselben Reihenfolge, Bedienlogik und 40-px-Knopfgröße. Die lokale Rot-/Grün-Probe bei 860 × 700 reservierte in beiden Ständen gleich viel künstliche Zusatzhöhe, sodass der Basisstand die Windows-Geometrie reproduzierte.
+
+| Probe | Werkzeugspalte | Werkzeughöhe |
+|---|---:|---|
+| Windows/Tk 9.1, Main | 291 px | Auswahl verborgen |
+| macOS/Tk 9.0.3, Basis mit reduziertem Platz | 291 px | Ellipse 37 px, Auswahl verborgen |
+| macOS/Tk 9.0.3, Kandidat mit derselben Reduktion | 370 px | Alle acht sichtbar, je 40 px |
+
+`drawing_controls_locale` prüft weiterhin alle Sprachen und Anzeigeprofile im vorhandenen Testfall und prüft zusätzlich die zugewiesene gegen die angeforderte Knopfhöhe. Der native Windows-GitHub-Lauf entscheidet über die Plattformgegenprobe.
+
 ### Nachweise, Lieferung und Produktabnahme
 
 Die privaten Rohbelege liegen projektbezogen unter `01_Repository/Glide/tests/qa-1.3.0/d112-2026-12-05/screenshots-und-rohprotokolle/`, mit `SHA256SUMS` für die Kopierprüfung. Der historische macOS-Lauf zählt 152 erfolgreiche Schritte und 71 native PNGs. Die historische strenge Grundstufe zählt 19/19 und umfasst die Prüfung der 116 tkinterdnd2-Dateien. Der Python-Lieferabgleich des Korrekturkandidaten ergab 158 Code-Dateien und 169 Ressourcen ohne SHA-256-Abweichung. Entwicklungsartefakte für 1.3.0 gehören zum jeweiligen Commit. Die öffentlichen Downloadartefakte bleiben dem Prerelease [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) zugeordnet.

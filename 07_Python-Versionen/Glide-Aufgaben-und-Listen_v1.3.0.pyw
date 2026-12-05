@@ -14570,7 +14570,17 @@ class DrawingEditor(tk.Frame):
         self.apply_display_profile()
         self.context_row.bind("<Configure>", self._schedule_context_rows, add="+")
 
-        colors = tk.Frame(self, bg=theme["card"])
+        # Palette und Status teilen rechts die Breite der Zeichenfläche.
+        # Die linke Spalte kann deren Höhe für alle acht Werkzeuge mitnutzen.
+        werkbank = tk.Frame(self, bg=theme["card"])
+        werkbank.pack(fill="both", expand=True)
+        self.tool_column = tk.Frame(werkbank, bg=theme["card"])
+        self.tool_column.pack(side="left", fill="y", padx=(0, 8))
+        self._build_tool_column()
+        drawing_area = tk.Frame(werkbank, bg=theme["card"])
+        drawing_area.pack(side="left", fill="both", expand=True)
+
+        colors = tk.Frame(drawing_area, bg=theme["card"])
         colors.pack(fill="x", pady=(0, 6))
         self.swatch = tk.Canvas(colors, width=30, height=30, highlightthickness=1,
                                 highlightbackground=theme["line"], bg=self.color, cursor="hand2",
@@ -14604,19 +14614,14 @@ class DrawingEditor(tk.Frame):
         self.strip.bind("<Leave>", lambda _event: self.update_status())
         self._strip_hits = []
 
-        self.status = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
+        self.status = tk.Label(drawing_area, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
                                anchor="w", justify="left")
         self.status.pack(side="bottom", fill="x", pady=(6, 0))
         self.reference_label = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"],
                                         font=app_font(9), anchor="w", justify="left")
 
-        werkbank = tk.Frame(self, bg=theme["card"])
-        werkbank.pack(fill="both", expand=True)
-        self.tool_column = tk.Frame(werkbank, bg=theme["card"])
-        self.tool_column.pack(side="left", fill="y", padx=(0, 8))
-        self._build_tool_column()
-        surface = tk.Frame(werkbank, bg=theme["card"])
-        surface.pack(side="left", fill="both", expand=True)
+        surface = tk.Frame(drawing_area, bg=theme["card"])
+        surface.pack(fill="both", expand=True)
         self.surface = surface
         # Um die Zeichnung herum steht die Kartenfarbe, nicht die Eingabefarbe:
         # links und rechts der Fläche war sonst ein grauer Streifen zu sehen,
