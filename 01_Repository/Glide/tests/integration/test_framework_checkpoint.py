@@ -58,6 +58,10 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
             assert (gepinnt / datei).read_bytes() == blob, datei
     if not daten["source_has_local_changes"]:
         assert daten["snapshot_id"] == pin["snapshot_id"]
+    # Format 2: Manifest in Codepunktreihenfolge der POSIX-Pfade, damit die Kennung auf allen Systemen gleich ist.
+    for stand in (daten, pin):
+        assert stand["version"] == 2 and stand["manifest_order"] == "posix-path-codepoint", stand["manifest_order"]
+        assert [e["path"] for e in stand["files"]] == sorted(e["path"] for e in stand["files"])
     rc, out = lauf(str(REPO / "scripts/pflege/framework_checkpoint.py"), "--pruefen", str(ziel))
     assert rc == 0 and "unverändert" in out, out
     rc, out = lauf(str(REPO / "scripts/pflege/shell_uebernehmen.py"), "--pruefen", "--mit-bento", str(src))

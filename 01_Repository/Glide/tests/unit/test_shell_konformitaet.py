@@ -110,6 +110,126 @@ class Versionen(unittest.TestCase):
                 self.assertEqual(befunde, [], f"{paket}/{datei.name}: {befunde}")
 
 
+# Python-3.11-Importprobe (Testvertrag seit 05.12.2026): ergänzt die AST-Prüfung oben um einen echten
+# Interpreter vor PEP 649. Tk ist durch einen Stub ersetzt; die Probe belegt nur die Importierbarkeit
+# aller `glide_shell`-/`glide_bento`-Module, keine Tk-Laufzeit. Interpreter: `GLIDE_PYTHON311`, sonst
+# `python3.11` aus PATH, außerdem der laufende Interpreter, wenn er älter als 3.14 ist. Ohne passenden
+# Interpreter wird übersprungen; `GLIDE_PY311_PFLICHT=1` macht das Fehlen zum Fehler (für eine CI-Stufe).
+IMPORTPROBE = r'''
+import importlib, pathlib, sys, types, traceback
+src = pathlib.Path(sys.argv[1])
+
+class _Stub:
+    def __init__(self, *a, **k): pass
+    def __getattr__(self, name): return _Stub()
+    def __call__(self, *a, **k): return _Stub()
+
+class _StubModul(types.ModuleType):
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        wert = type(name, (Exception,) if name.endswith("Error") else (_Stub,), {})
+        setattr(self, name, wert)
+        return wert
+
+for name in ("tkinter", "tkinter.ttk", "tkinter.font", "tkinter.filedialog", "tkinter.messagebox",
+             "tkinter.simpledialog", "tkinter.colorchooser", "tkinter.dnd", "_tkinter"):
+    modul = _StubModul(name)
+    modul.__path__ = []
+    sys.modules[name] = modul
+    if "." in name:
+        setattr(sys.modules[name.rsplit(".", 1)[0]], name.rsplit(".", 1)[1], modul)
+sys.path.insert(0, str(src))
+fehler, ok = [], 0
+for paket in ("glide_shell", "glide_bento"):
+    for datei in sorted((src / paket).glob("*.py")):
+        if "-TVT" in datei.name or "-DESKTOP" in datei.name:
+            continue
+        name = paket if datei.stem == "__init__" else f"{paket}.{datei.stem}"
+        try:
+            importlib.import_module(name)
+            ok += 1
+        except BaseException as exc:
+            fehler.append(f"{name}: {type(exc).__name__}: {exc}")
+print(f"Python {sys.version.split()[0]} · {ok} Module importiert · {len(fehler)} Fehler")
+for f in fehler:
+    print("FEHLER", f)
+sys.exit(1 if fehler else 0)
+'''
+GEGENPROBE_COMMIT = "93bd1124a8d5e275edbe3d09365154b9ce327049"  # Bento 0.5.0, vor dem 3.11-Importfix (V1.105)
+
+
+def interpreter_vor_314():
+    import os
+    import shutil
+    import subprocess
+    kandidaten = [os.environ.get("GLIDE_PYTHON311"), shutil.which("python3.11")]
+    if sys.version_info < (3, 14):
+        kandidaten.append(sys.executable)
+    gefunden = {}
+    for pfad in filter(None, kandidaten):
+        try:
+            version = subprocess.run([pfad, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"],
+                                     capture_output=True, text=True, timeout=60).stdout.strip()
+        except OSError:
+            continue
+        if version and tuple(map(int, version.split("."))) < (3, 14):
+            gefunden.setdefault(version, pfad)
+    return gefunden
+
+
+class Python311Importprobe(unittest.TestCase):
+    def interpreter(self):
+        import os
+        gefunden = interpreter_vor_314()
+        if not gefunden:
+            if os.environ.get("GLIDE_PY311_PFLICHT") == "1":
+                self.fail("GLIDE_PY311_PFLICHT=1, aber kein Python < 3.14 gefunden (GLIDE_PYTHON311 setzen)")
+            self.skipTest("kein Python < 3.14 verfügbar (GLIDE_PYTHON311 oder python3.11)")
+        return gefunden
+
+    def probe(self, python, quelle):
+        import subprocess
+        with tempfile.TemporaryDirectory() as boden:
+            skript = Path(boden) / "importprobe.py"
+            skript.write_text(IMPORTPROBE, encoding="utf-8")
+            e = subprocess.run([python, "-B", "-I", str(skript), str(quelle)],
+                               capture_output=True, text=True, encoding="utf-8", timeout=300)
+        return e.returncode, e.stdout + e.stderr
+
+    def test_framework_importiert_vor_pep649_mit_tk_stub(self):
+        anzahl = len([d for p in ("glide_shell", "glide_bento") for d in (SRC / p).glob("*.py")
+                      if "-TVT" not in d.name and "-DESKTOP" not in d.name])
+        for version, python in self.interpreter().items():
+            with self.subTest(python=version):
+                rc, out = self.probe(python, SRC)
+                self.assertEqual(rc, 0, out)
+                self.assertIn(f"{anzahl} Module importiert · 0 Fehler", out)
+
+    def test_gegenprobe_bento_050_ist_rot(self):
+        import subprocess
+        import tarfile
+        gefunden = self.interpreter()
+        wurzel = SRC.parents[1]
+        if subprocess.run(["git", "-C", str(wurzel), "rev-parse", "--verify", "--quiet", GEGENPROBE_COMMIT + "^{commit}"],
+                          capture_output=True).returncode != 0:
+            self.skipTest("Gegenprobe-Commit 93bd1124 nicht verfügbar (flacher Klon)")
+        with tempfile.TemporaryDirectory() as boden:
+            archiv = Path(boden) / "alt.tar"
+            subprocess.run(["git", "-C", str(wurzel), "archive", "-o", str(archiv), GEGENPROBE_COMMIT,
+                            "src/glide/glide_shell", "src/glide/glide_bento"], check=True, capture_output=True)
+            with tarfile.open(archiv) as tar:
+                if hasattr(tarfile, "data_filter"):
+                    tar.extractall(boden, filter="data")
+                else:
+                    tar.extractall(boden)
+            for version, python in gefunden.items():
+                with self.subTest(python=version):
+                    rc, out = self.probe(python, Path(boden) / "src/glide")
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("glide_bento.layout: NameError: name 'BentoCardSpec' is not defined", out)
+
+
 class Register(unittest.TestCase):
     def test_shell_eintraege_vollstaendig(self):
         registry = ShowcaseRegistry(shell_entries())

@@ -26,6 +26,17 @@ Der Checkpoint enthält keine Nutzerdaten, Sicherungen, Berichte oder
 Referenzbilder; nur Framework-Quellen, ihre Verträge und den Lizenztext.
 `--pruefen <Ordner>` berechnet Manifest und Kennung neu und vergleicht.
 
+Manifestreihenfolge (Format-Version 2): Die Einträge sind nach dem relativen
+POSIX-Pfad in Unicode-Codepunktreihenfolge sortiert (`manifest_order`
+`posix-path-codepoint`). Damit erzeugen Windows, macOS und Linux für dieselben
+Bytes dieselbe Snapshot-Kennung. Version-1-Checkpoints ohne `manifest_order`
+sortierten nach `pathlib`-Vergleich des erzeugenden Systems (Windows:
+Pfadteile ohne Groß-/Kleinschreibung, POSIX: Pfadteile mit). Ihre Kennungen
+(z. B. E07 `75ec9e4f…`, Folgeprojekte `8a63d166…`) bleiben auf jedem System
+prüfbar: `--pruefen` erkennt die gespeicherte Altreihenfolge und rechnet die
+Kennung über genau diese Reihenfolge nach. Neue Checkpoints entstehen nur noch
+in Version 2.
+
     python3 -B scripts/pflege/framework_checkpoint.py <Zielordner>
     python3 -B scripts/pflege/framework_checkpoint.py --commit <Rev> <Zielordner>
     python3 -B scripts/pflege/framework_checkpoint.py --pruefen <Zielordner>
@@ -46,6 +57,14 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FRAMEWORKS = ("glide_shell", "glide_bento")
 NAME = "CHECKPOINT.json"
+FORMAT_VERSION = 2
+REIHENFOLGE = "posix-path-codepoint"
+# Version 1 kannte kein Feld `manifest_order`; je nach erzeugendem System galt eine dieser Reihenfolgen.
+ALT_REIHENFOLGEN = {
+    "windows-path-casefold": lambda pfad: [teil.lower() for teil in pfad.split("/")],
+    "posix-path-parts": lambda pfad: pfad.split("/"),
+}
+REIHENFOLGEN = {REIHENFOLGE: lambda pfad: pfad, **ALT_REIHENFOLGEN}
 EINSCHRAENKUNGEN = [
     "Lokaler Entwicklungscheckpoint, keine Veröffentlichung; Quelle kann ein uncommitteter Arbeitsbaum sein (siehe source_has_local_changes).",
     "Geprüft unter Windows 11 mit Tk 9 und künstlichen Daten; macOS und Linux nativ offen.",
@@ -146,11 +165,32 @@ def schnittstellen_vergleich(basis, shell_quelle):
     return ergebnis
 
 
-def manifest(ziel):
-    eintraege = []
-    for datei in sorted(p for p in ziel.rglob("*") if p.is_file() and p.name != NAME):
-        eintraege.append({"path": datei.relative_to(ziel).as_posix(), "size": datei.stat().st_size, "sha256": sha(datei)})
-    return eintraege
+def manifest(ziel, reihenfolge=REIHENFOLGE):
+    """Manifest aller Checkpoint-Dateien in einer plattformunabhängigen Reihenfolge.
+
+    Sortiert wird ausschließlich über den relativen POSIX-Pfad als Zeichenkette,
+    nie über `pathlib`-Vergleiche (die unter Windows Groß-/Kleinschreibung ignorieren).
+    """
+    eintraege = [{"path": datei.relative_to(ziel).as_posix(), "size": datei.stat().st_size, "sha256": sha(datei)}
+                 for datei in ziel.rglob("*") if datei.is_file() and datei.name != NAME]
+    schluessel = REIHENFOLGEN[reihenfolge]
+    return sorted(eintraege, key=lambda e: (schluessel(e["path"]), e["path"]))
+
+
+def gespeicherte_reihenfolge(daten, eintraege):
+    """Reihenfolge, in der `daten["files"]` vorliegt, oder None.
+
+    Version 2 nennt sie in `manifest_order`. Für Version 1 wird geprüft, ob die
+    gespeicherte Liste einer der historischen Reihenfolgen der aktuell
+    gefundenen Einträge entspricht (Windows zuerst, weil E07 dort entstand).
+    """
+    if "manifest_order" in daten:
+        return daten["manifest_order"] if daten["manifest_order"] in REIHENFOLGEN else None
+    gespeichert = [e.get("path") for e in daten.get("files", [])]
+    for name, schluessel in ALT_REIHENFOLGEN.items():
+        if gespeichert == [e["path"] for e in sorted(eintraege, key=lambda e: (schluessel(e["path"]), e["path"]))]:
+            return name
+    return None
 
 
 def kennung(commit, abw, eintraege):
@@ -196,7 +236,8 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
     eintraege = manifest(ziel)
     shell_version = konstante(shell_kopf, "SHELL_VERSION")
     daten = {
-        "format": "glide-framework-checkpoint", "version": 1,
+        "format": "glide-framework-checkpoint", "version": FORMAT_VERSION,
+        "manifest_order": REIHENFOLGE,
         "created": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
         "shell_version": shell_version,
         "shell_compat_since": konstante(shell_kopf, "SHELL_COMPAT_SINCE"),
@@ -230,8 +271,12 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
 def pruefen(ziel):
     ziel = pathlib.Path(ziel)
     daten = json.loads((ziel / NAME).read_text(encoding="utf-8"))
-    eintraege = manifest(ziel)
+    reihenfolge = gespeicherte_reihenfolge(daten, manifest(ziel))
+    daten["_manifest_order_verified"] = reihenfolge
+    eintraege = manifest(ziel, reihenfolge or REIHENFOLGE)
     fehler = []
+    if "manifest_order" in daten and reihenfolge is None:
+        fehler.append(f"unbekannte Manifestreihenfolge: {daten['manifest_order']}")
     if eintraege != daten["files"]:
         alt = {e["path"]: e for e in daten["files"]}
         neu = {e["path"]: e for e in eintraege}
@@ -255,7 +300,10 @@ def main(argv=None):
         daten, fehler = pruefen(args.ziel)
         for f in fehler:
             print(f)
-        print(f"Checkpoint {daten['snapshot_id'][:16]} · Shell {daten['shell_version']} · Bento {daten['bento_version']} · "
+        reihenfolge = daten.get("_manifest_order_verified")
+        art = (f"Format {daten.get('version')} · Reihenfolge {reihenfolge}"
+               + (" (Altkennung)" if reihenfolge in ALT_REIHENFOLGEN else "") if reihenfolge else f"Format {daten.get('version')}")
+        print(f"Checkpoint {daten['snapshot_id'][:16]} · Shell {daten['shell_version']} · Bento {daten['bento_version']} · {art} · "
               + ("unverändert" if not fehler else f"{len(fehler)} Abweichung(en)"))
         return 1 if fehler else 0
     daten = erstellen(args.ziel, args.basis, args.ergebnisse, args.commit)
