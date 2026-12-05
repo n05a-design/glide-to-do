@@ -12,7 +12,7 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 
 ## 1. Tatsächlicher Stand
 
-**Aktueller Integrationscheckpoint (05.12.2026, Nachlauf):** PR #214 ist gemergt; Main steht auf `b310520a9be5c6bd8a77f6af72e4678eeb317488`. Linux-Vollprüfung, Grundstufe, Bootstrap, macOS-Paket, Dokumentation und CodeQL sind auf Main grün. Die Windows-Vollprüfung scheiterte zeitabhängig in T325 an der KI-Anzeigeablesung (Prüfwerkzeug, kein Produktfehler). Der Draft-Korrektur-PR auf `fix/glide-phase3-windows-rendering` korrigiert nur das Prüfwerkzeug; Ursache und Gegenproben stehen im [QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026). Merge erst, wenn am finalen PR-Head Windows-Vollprüfung und Windows-Paket tatsächlich grün sind.
+**Aktueller Integrationscheckpoint (05.12.2026, Nachlauf):** PR #214 ist gemergt; Main steht auf `b310520a9be5c6bd8a77f6af72e4678eeb317488`. Linux-Vollprüfung, Grundstufe, Bootstrap, macOS-Paket, Dokumentation und CodeQL sind auf Main grün. Die Windows-Vollprüfung scheiterte zeitabhängig in T325 an der KI-Anzeigeablesung (Prüfwerkzeug, kein Produktfehler). PR #215 (nur Prüfwerkzeug) wurde um 09:32 UTC gemergt, während Windows noch lief; Main steht jetzt auf `287a3a14`. Windows bestätigte T325 grün und scheiterte danach neu in `test_ki_arbeitsablauf` (Kontextpaket nicht geschrieben, Ursache in Klärung). Details im [QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#stand-nach-dem-merge-von-pr-215-und-neuer-windows-befund). Der Folgestand auf `claude/glide-ki-pruefung-nachlauf-*` schließt zwei Lücken der Ablesung und liefert die Windows-Diagnose. Merge erst, wenn am finalen PR-Head Windows-Vollprüfung und Windows-Paket tatsächlich grün sind.
 
 **Vorheriger Integrationscheckpoint:** PR #212 und #213 sind gemergt. Main stand auf `114d99aae81c9109be76178b417f682d187cdc3b`. Der Korrekturbranch `fix/glide-d112-cross-platform-stability` (PR #214) entfernte den redundanten Höhenpixel im Glide-Host. Rot-/Grün-Messung, Plattformmatrix und Merge-Schutzbefunde stehen im [D112-QA-Nachtrag](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-plattformübergreifende-stabilisierung-05122026). Private Belege mit SHA-256 liegen in der OneDrive-Projektablage unter `01_Repository/Glide/tests/qa-1.3.0/d112-2026-12-05/screenshots-und-rohprotokolle/`. Für den nächsten technischen Stand den finalen Korrektur-PR-Head gegen die vollständige Matrix prüfen.
 
@@ -29,6 +29,18 @@ Offen seit 05.12.2026. Bei Tk-Skalierung 1,501 (macOS-Probe, mittlere Schrift, 1
 | C | D32 bleibt absolut; der Befund wird als bekannte DPI-Grenze dokumentiert und in der menschlichen Abnahme beurteilt. | Keine Code- oder Vertragsänderung. Ein nativer Lauf mit hoher DPI bliebe rot, falls er die Flächenprüfung ausführt. |
 
 Native Linux- und Windows-DPI-Läufe über 1,45 gibt es bisher nicht. Die CI-Läufe nutzen Skalierung 1,3873.
+
+**Umsetzungsvorbereitung Option A (nicht beschlossen, eigener Auftrag nach Owner-Freigabe):**
+
+- **Referenz:** Skalierung `s_ref = 1,3873`, gemessen in der Linux- und Windows-CI mit eigener Tk 9.1 bei 1280 × 800 und mittlerer Schrift. macOS liegt mit Standardskalierung um 1,335 darunter und behält 120 px.
+- **Formel und Rundung:** `Grenze(s) = max(120, floor(120 × s / s_ref))` in Tk-Pixeln. Abrunden hält die Grenze streng. Werte: 1,335 → 120; 1,3873 → 120; 1,501 → 129; 1,667 → 144; 2,0 → 172.
+- **Bezugsgröße:** Fensterhöhe 800 Tk-Pixel wie bisher. Unter Windows und Linux sind Tk-Pixel physische Pixel, `tk scaling` folgt den DPI. Unter macOS sind es Punkte, Retina verdoppelt ohne Änderung der Skalierung. Vergleichbar ist deshalb die Kante geteilt durch `s / s_ref`, nicht die rohe Pixelzahl.
+- **Windows-Einordnung:** Windows 100 % entspricht etwa `tk scaling` 1,333, 125 % etwa 1,667 und 150 % etwa 2,0. Die absolute 120-px-Regel würde schon bei 125 % jede Kopfzeile mit lesbarer Schrift ausschließen. Sie gilt deshalb faktisch nur für die Referenz.
+- **Schrift und Zugänglichkeit:** Gilt für mittlere Schrift. Große Schrift behält die D32-Regel „Erreichbarkeit und Lesbarkeit“ ohne Prozentgrenze (bei 1,3873 schon 122 px). Keine Verkleinerung von Titelschrift, 38-px-Suchrahmen, 40-px-Werkzeugslot oder Zielgrößen.
+- **Mindestfenster und Arbeitsfläche:** 860 × 700 bleibt ohne Prozentgrenze. Zusätzlich wird der tatsächliche Inhaltsbeginn je Skalierung berichtet (Messung bei 1,3868, mittlere Schrift: Liste 212 px, Heute 161 px), damit wachsende Kanten sichtbar bleiben.
+- **Technik:** ein Tk-freier Helfer in `glide_design` (zum Beispiel `d32_bedienkante_grenze(skala)`) mit Unit-Test für die obigen Werte. `test_aufgaben3380.py`, Fall `flaeche`, nutzt ihn mit der gemessenen Skalierung und gibt Skalierung, Grenze und Kante aus. Das DPI-Probenskript wird ein Pflegewerkzeug.
+- **Native Gegenproben:** Windows 125 % und 150 %, Linux mit Xft.dpi 120 und 144, macOS Standard und Retina. Jede Probe weist Plattform, Tk-Version, Skalierung, Schrift, Fenstermaß und Quellhash aus.
+- **Nachführung:** D32 in der Arbeitsrichtung, Glide-Systemregister, Design-Richtlinien und Shell-Designvertrag (Kopfbudget), Bento-Designvertrag und Komponenten-Galerie nur bei geänderter Kopfgeometrie, Skill `design-richtlinien`, QA-Testplan, Geometrie- und DPI-Prüfungen, Übernahmeverträge für STEPS und Chess & Chains.
 
 ### 1.1 Entwicklungs-, Prüf-, Liefer- und Veröffentlichungsachsen (strikt getrennt)
 

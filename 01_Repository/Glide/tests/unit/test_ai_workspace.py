@@ -444,6 +444,31 @@ class Pakete(unittest.TestCase):
             self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
             self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["paket.zip", "quelle.txt"])
 
+    def test_dateisignatur_pfad_und_geoeffnete_datei_gleich(self):
+        """Der Export vergleicht die Pfad- mit der Handle-Signatur (Windows-Befund 05.12.2026)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_text("Unveränderter Inhalt", encoding="utf-8")
+            ueber_pfad = aw.package_file_signature(quelle)
+            fd = os.open(quelle, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            try:
+                ueber_handle = aw.package_file_signature_from_stat(os.fstat(fd))
+            finally:
+                os.close(fd)
+            self.assertEqual(ueber_pfad, ueber_handle,
+                             "(st_dev, st_ino, st_size, st_mtime_ns, st_ctime_ns) über Pfad und Handle")
+
+    def test_unveraenderte_datei_wird_mit_signatur_exportiert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_text("Stand bei Auswahl", encoding="utf-8")
+            signatur = aw.package_file_signature(quelle)
+            ziel = Path(tmp) / "paket.zip"
+            manifest = aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, signatur)], {})
+            with zipfile.ZipFile(ziel) as z:
+                self.assertEqual(z.read("dateien/quelle.txt").decode("utf-8"), "Stand bei Auswahl")
+            self.assertIn("dateien/quelle.txt", [f["path"] for f in manifest["files"]])
+
     def test_paketdatei_und_gesamtgrenzen(self):
         with tempfile.TemporaryDirectory() as tmp:
             ziel = Path(tmp) / "paket.zip"

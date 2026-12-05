@@ -460,23 +460,31 @@ def warte_auf_umbruch(app, root, sekunden: float = 5.0) -> bool:
     return True
 
 
-def oeffnen(app, root, liste: dict) -> None:
-    """Öffnet die Liste oder Seite in der echten Oberfläche."""
+def oeffnen(app, root, liste: dict, sekunden: float = 5.0) -> bool:
+    """Öffnet die Liste oder Seite in der echten Oberfläche.
+
+    Liefert False, wenn ein Langtext-Umbruch in der Frist nicht zur Ruhe kam;
+    die Anzeigeprüfung meldet das als Abweichung, statt einen unruhigen Stand
+    als beruhigt abzulesen.
+    """
     app.set_active_list(liste["id"])
     ruhe(root)
-    warte_auf_umbruch(app, root)
+    return warte_auf_umbruch(app, root, sekunden)
+
+
+UMBRUCH_UNRUHIG = "der Langtext-Umbruch kam in 5 s nicht zur Ruhe; abgelesen wurde ein Zwischenstand"
 
 
 def _einzeilig(text) -> str:
     return " ".join(str(text or "").split())
 
 
-def angezeigter_zeilentext(app, punkt: dict) -> str:
+def angezeigte_zeilen(app, punkt: dict) -> list[str]:
     """Kopfzeile eines Punkts samt Folgezeilen eines umgebrochenen Langtexts.
 
     Ein Langtext steht in einer Kopfzeile mit Griff, Kästchen und Nummer und in
     höchstens vier Folgezeilen (`<id>::line<n>`). Gelesen wird alles, was zu dem
-    Punkt sichtbar ist, mit Leerraum und Umbrüchen zu einem Leerzeichen.
+    Punkt sichtbar ist, Zeile für Zeile.
     """
     teile = [app.tree.item(punkt["id"], "text")]
     marker = getattr(app, "CONTINUATION_IID_MARKER", "::line")
@@ -485,15 +493,22 @@ def angezeigter_zeilentext(app, punkt: dict) -> str:
         if not app.tree.exists(kennung):
             break
         teile.append(app.tree.item(kennung, "text"))
-    return _einzeilig(" ".join(str(teil) for teil in teile))
+    return [str(teil) for teil in teile]
 
 
-def zeile_zeigt_text(app, punkt: dict, angezeigt: str) -> tuple[bool, str]:
+def angezeigter_zeilentext(app, punkt: dict) -> str:
+    """Alle Zeilen eines Punkts, Leerraum und Umbrüche zu einem Leerzeichen."""
+    return _einzeilig(" ".join(angezeigte_zeilen(app, punkt)))
+
+
+def zeile_zeigt_text(app, punkt: dict, angezeigt: str, zeilen: int = 1) -> tuple[bool, str]:
     """Steht der fachliche Text des Punkts vollständig in seiner Anzeige?
 
-    Verlangt wird der ganze Text. Nur ein Langtext, den Glide nach fünf Zeilen
-    mit „…“ kürzt (`LONG_TASK_MAX_LINES`), muss bis zu dieser Kürzung stimmen:
-    dann muss alles Gezeigte ab dem Textanfang mit dem Text übereinstimmen.
+    Verlangt wird der ganze Text. Nur ein Langtext, den Glide nach genau
+    `LONG_TASK_MAX_LINES` Zeilen mit „…“ kürzt (`wrap_long_task_text` kürzt
+    nur, wenn diese Zeilenzahl erreicht ist), muss bis zu dieser Kürzung
+    stimmen: dann muss alles Gezeigte ab dem Textanfang mit dem Text
+    übereinstimmen. Eine Kürzung mit weniger Zeilen ist vorzeitig und rot.
     """
     erwartet = _einzeilig(app.item_display_text(punkt))
     if not erwartet:
@@ -501,7 +516,8 @@ def zeile_zeigt_text(app, punkt: dict, angezeigt: str) -> tuple[bool, str]:
     # Ganze Wörter: „Hinweis für alles“ zeigt nicht „Hinweis für alle“.
     if re.search(r"(?<!\S)" + re.escape(erwartet) + r"(?!\S)", angezeigt):
         return True, erwartet
-    if app.is_long_item(punkt) and angezeigt.endswith("…"):
+    grenze = max(1, int(getattr(app, "LONG_TASK_MAX_LINES", 5)))
+    if app.is_long_item(punkt) and angezeigt.endswith("…") and zeilen == grenze:
         # Ab dem Textanfang muss alles Gezeigte bis zur Kürzung stimmen.
         kurz = erwartet[:30]
         treffer = re.search(r"(?<!\S)" + re.escape(kurz), angezeigt)
@@ -537,8 +553,9 @@ def lies_anzeige(app, ergebnis: Ergebnis, liste: dict) -> None:
             if punkt["id"] not in zeilen:
                 ergebnis.melden(ABWEICHUNG, ort, f"„{punkt['text'][:30]}“ erscheint nicht in der Liste")
                 continue
-            anzeige = angezeigter_zeilentext(app, punkt)
-            passt, erwartet = zeile_zeigt_text(app, punkt, anzeige)
+            textzeilen = angezeigte_zeilen(app, punkt)
+            anzeige = _einzeilig(" ".join(textzeilen))
+            passt, erwartet = zeile_zeigt_text(app, punkt, anzeige, len(textzeilen))
             if not passt:
                 ergebnis.melden(ABWEICHUNG, ort, f"Zeile zeigt „{anzeige[:80]}“ statt „{erwartet[:80]}“")
     if art in (app.LIST_KIND_NOTE, app.LIST_KIND_PAGE):
@@ -754,7 +771,8 @@ def anzeige_phase(stand_pfad: Path) -> int:
             else:
                 if not gleichwertig(erwartet, geladen[liste["id"]]):
                     ergebnis.melden(ABWEICHUNG, "Neustart", f"„{liste['title']}“ ist nach dem Neustart verändert")
-                oeffnen(app, root, liste)
+                if not oeffnen(app, root, liste):
+                    ergebnis.melden(ABWEICHUNG, f"Anzeige „{liste['title']}“", UMBRUCH_UNRUHIG)
                 lies_anzeige(app, ergebnis, liste)
                 gefunden.append((zeile, liste))
             if fehler:

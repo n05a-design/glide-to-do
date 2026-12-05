@@ -19,7 +19,7 @@ Gespeicherter Titel, Punktkennung und Reihenfolge stimmen vor und nach dem Neust
 
 `lies_anzeige` liest jetzt Kopf- und Folgezeilen eines Punkts (`angezeigter_zeilentext`) und verlangt den vollständigen fachlichen Text als ganze Wörter (`zeile_zeigt_text`). Nur ein Langtext, den Glide nach fünf Zeilen mit „…“ kürzt, muss ab dem Textanfang bis zur Kürzung stimmen. Vorher prüfte die Ablesung nur die ersten 30 Zeichen als Teilzeichenkette. `oeffnen` wartet zusätzlich höchstens 5 s auf einen ausstehenden Nachumbruch (`warte_auf_umbruch`). Glide, Beispieldaten, Austauschformat, Skill und Importprüfung bleiben unverändert.
 
-`gegenprobe_zeilentext()` in T325 prüft ohne Tk sieben Fälle: einzeilig und umgebrochen grün; fehlende Folgezeile, veränderte Folgezeile („alles“ statt „alle“) und gekürzte Aufgabe rot; gekürzter Langtext mit richtigem Anfang grün, mit falschem Mittelteil rot. Gegen die alte Ablesung scheitert die Gegenprobe im Fall „umgebrochen“ mit genau dem Windows-Befund. Jede Ablesungsart besteht auch einzeln: nur Folgezeilen lesen ohne Warten, und nur Warten. Die bestehende Gegenprobe, die eine Zeile der echten Oberfläche entfernt, greift weiter für alle Listen.
+`gegenprobe_zeilentext()` in T325 prüft ohne Tk zunächst sieben Fälle (zwei weitere im Folgeabschnitt): einzeilig und umgebrochen grün; fehlende Folgezeile, veränderte Folgezeile („alles“ statt „alle“) und gekürzte Aufgabe rot; gekürzter Langtext mit richtigem Anfang grün, mit falschem Mittelteil rot. Gegen die alte Ablesung scheitert die Gegenprobe im Fall „umgebrochen“ mit genau dem Windows-Befund. Jede Ablesungsart besteht auch einzeln: nur Folgezeilen lesen ohne Warten, und nur Warten. Die bestehende Gegenprobe, die eine Zeile der echten Oberfläche entfernt, greift weiter für alle Listen.
 
 | Rot/Grün, macOS/Tk 9.0.3, künstliche Daten | Vorher | Nachher |
 |---|---|---|
@@ -31,13 +31,33 @@ Alle Skill-Beispiele (`einkaufsliste`, `projekt`, `notiz`, `zeichnung`, `recherc
 
 Gezielte Prüfungen am Korrekturstand, macOS 27.2 arm64, Python 3.14.5, Tk 9.0.3 (keine lokale Tk-9.1-Laufzeit vorhanden): `test_ki_ausgabe`, `test_agenten_skill`, `test_agent_einstieg`, `test_austausch_k4`, `test_ki_ausgabe_darstellung`, `test_ki_arbeitsablauf`, `test_ui39`, `test_aufgaben3380`, `test_mindestgroesse330`, `test_festlayout330`, `test_lokalisierung_d93` und `test_arbeitsmodi` jeweils Exitcode 0. Die strenge Grundstufe steht im Nachweisordner. Windows/Tk 9.1 entscheidet der GitHub-Lauf des Korrektur-PRs.
 
-### DPI-Grenze bei Skalierung 1,501 (offen, getrennt vom behobenen 121-px-Befund)
+### Nachprüfung der Korrektur: Umbruchfrist und zulässige Kürzung
+
+Eine Durchsicht des ersten PR-Stands `585801f3` fand zwei Lücken. Beide sind im Folgecommit geschlossen.
+
+**Frist des Nachumbruchs.** `warte_auf_umbruch()` lieferte nach 5 s ohne Ergebnis False, `oeffnen()` verwarf den Wert. Ein Umbruch, der nicht zur Ruhe kommt, wäre damit als beruhigter Stand abgelesen worden. Die vollständige Textprüfung hätte einen fehlenden Inhalt trotzdem gemeldet, den unruhigen Zustand selbst aber nicht. `oeffnen()` gibt das Ergebnis jetzt zurück, und `anzeige_phase()` meldet dann die Abweichung „der Langtext-Umbruch kam in 5 s nicht zur Ruhe“. `gegenprobe_umbruch_frist()` prüft beide Rückgaben mit einem dauerhaft ausstehenden Umbruch.
+
+**Zulässige Kürzung.** Glide kürzt einen Langtext nur, wenn `wrap_long_task_text()` genau `LONG_TASK_MAX_LINES` (5) Zeilen erreicht. Dann endet die letzte Zeile mit „…“. Bei weniger Zeilen gibt es keine Kürzung; ein einzelnes überlanges Wort steht ungekürzt in seiner Zeile. Die erste Fassung akzeptierte „…“ bei jedem Langtext unabhängig von der Zeilenzahl. Eine vorzeitige Kürzung nach zwei Zeilen wäre mit einem richtigen Textanfang grün gewesen. Die Ablesung verlangt jetzt Kopfzeile plus vier Folgezeilen. Zwei neue Fälle in `gegenprobe_zeilentext()` bleiben rot: zwei Zeilen mit „…“ und eine einzeilige Kürzung „Hinweis …“.
+
+| Rot/Grün, macOS/Tk 9.0.3 | Ablesung `585801f3` | Folgecommit |
+|---|---|---|
+| Vorzeitige Kürzung nach zwei Zeilen | unbemerkt (rot im Test) | erkannt |
+| Umbruch ohne Ruhe, `oeffnen()` | True (rot im Test) | False, Abweichung gemeldet |
+| T325 gesamt, Einzelprobe `projekt` 3× | grün | grün |
+
 
 Die D112-Korrektur des 121-px-Befunds bleibt bestätigt: Bei Skalierung 1,3868 und mittlerer Schrift liegen alle sechs Hauptansichten bei 1280 × 800 und 1280 × 840 auf 120 px (Kopf Y=25/55, Titel 38, Kennzahlen 17, Werkzeugslot Y=80/40). Bei 1,501 misst die Liste 122 px: Y=25 (9 px Fensterrand, 15 px Karteninnenrand, 1 px Kontur) + Titelzeile 40 + Kennzahlen 17 + Werkzeugslot 40. Die 40 px der Titelzeile kommen aus der gerasterten Titelschrift; die Kopfknöpfe bleiben 38 px. Keine Komponente enthält mehr eine Reserve.
 
 Innerhalb der Verträge lassen sich die 2 px nicht gewinnen. Jede Stellschraube berührt eine bestehende Vorgabe: Titelschrift (lesbare Typografie), Werkzeugslot (vollständige Werkzeughöhe, 38-px-Suchrahmen), Karteninnenrand (globale `HOME_CARD_PAD`-Werte nach D112) oder die D32-Grenze. Glide bleibt deshalb unverändert. Die Owner-Entscheidung steht in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung). Bei großer Schrift liegt die Kante schon bei 1,3868 auf 122 px; D32 verlangt dort Erreichbarkeit und Lesbarkeit, nicht 15 %.
 
-### Merge-Gate und Nachweise
+### Stand nach dem Merge von PR #215 und neuer Windows-Befund
+
+PR #215 wurde am 05.12.2026 um 09:32 UTC aus dem Draft-Status genommen und sieben Sekunden später als `287a3a14afa7597015346e918cfd1b59cb761f92` gemergt. Zu diesem Zeitpunkt lief die Windows-Vollprüfung des Heads `585801f3` noch; das Windows-Paket stand aus. Die technische Merge-Empfehlung lag nicht vor.
+
+Der [Windows-Lauf am Head](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475/job/145615069763) bestätigt die Korrektur: `test_ki_ausgabe_darstellung` endete mit Exitcode 0. 139 Schritte liefen erfolgreich. Danach scheiterte `test_ki_arbeitsablauf`, das in keinem Windows-Lauf seit dem 02.12.2026 erreicht wurde: `export.paket()` schrieb kein `kontextpaket.zip`. Das Windows-Paket wurde übersprungen.
+
+Die Ursache ist noch nicht belegt. `build_package()` vergleicht die Dateisignatur aus `os.lstat()` mit der aus `os.fstat()` des geöffneten Handles. Diese Prüfung kam am 02.12.2026 hinzu (`cdb0154c`), nach dem letzten grünen Windows-Lauf auf `8359e44a`. Unter Windows können beide Wege `st_dev` oder `st_ino` unterschiedlich liefern. Bisher prüfte kein Unit-Test einen erfolgreichen Export mit Dateipfad. Der Folgestand ergänzt zwei Unit-Tests (Signatur über Pfad und Handle gleich; unveränderte Datei wird exportiert) und lässt T-Arbeitsablauf die gesammelte Fehlermeldung ausgeben. Eine Produktänderung folgt erst mit dem Windows-Beleg.
+
 
 Main hat weiterhin keine klassische Schutzregel. Aktiv ist nur das Ruleset `basic` mit Copilot-Code-Review, ohne verpflichtende Checks. Auto-Merge, Merge-Commit, Squash und Rebase sind zugelassen. Eine technische Merge-Empfehlung setzt deshalb voraus, dass auf dem finalen PR-Head alle Pflichtläufe tatsächlich gelaufen und grün sind; `skipped` und `pending` zählen nicht.
 
