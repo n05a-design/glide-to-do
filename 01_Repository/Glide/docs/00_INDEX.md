@@ -34,10 +34,10 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 | [20 Funktionen](20_FUNKTIONEN.md) | Gültiges Verhalten je Bereich mit Pflichtsuiten und Herkunft (frühere Verträge 45–79, Master-Serie 01–06 und Ecosystem E01–E05) |
 | [English user guide](user-guide/README.md) | Kontrollierte englische Übersetzung von 20 Funktionen für Nutzer (1 Einstiegsseite `README.md` + 12 Themenseiten = 13 Dateien), keine zweite Fachautorität |
 | [27 Vorlagen im Unternehmensalltag](27_VORLAGEN_PRAXISANLEITUNG.md) | Praxisanleitung zum Vorlagenkatalog |
-| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D111 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
+| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D112 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
 | [Dokumentenpflege](DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix mit führenden Quellen und Änderungsbezügen; Konsolidierung, Aufbewahrung und Prüfgrenzen |
 | [Gemini-Wissensbasis (historischer Stand 19.–22.11.2026)](ai/gemini/README.md) | Eingefrorener, historischer Wissensstand vor Bento 0.2–0.4, Master-Serie 01–06 und Ecosystem E01–E06; nicht als aktuelle Entwicklungsgrundlage verwenden |
-| [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.11.0): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |
+| [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.13.0): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |
 | [Glide Shell Framework](GLIDE_SHELL_FRAMEWORK_KONZEPT.md) | Architektur- und Entkopplungskonzept für das wiederverwendbare Desktop-Fundament, Fensterorchestrierung und Migrationspfad |
 | [Glide Bento Box System](GLIDE_BENTO_SYSTEM_KONZEPT.md) | Architektur- und UI-Kompositionskonzept für das wiederverwendbare kartenbasierte Bento-System (Ebene B, D100) |
 | [Arbeitsvorlage zur Shell-Migration](FABLE_GLIDE_SHELL_MIGRATION_PROMPT.md) | Arbeitsübergabe für die Shell-Migration: Abschnitt 1 und die Pakete 1–2c sind mit 3.60.0 umgesetzt; jedes Folgepaket braucht eine eigene Freigabe ([Plan §21.89](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#2189-glide-3600-erste-shell-schnitte-start-baseline-und-beruhigter-einstellungsdialog-13112026)) |

@@ -67,7 +67,7 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 1. **Task Management:** Hierarchische Listen, Ordner, Unteraufgaben, Checklisten, Labels, Farbakzente, Fälligkeiten, Wiederholungen, Abhängigkeiten und gespeicherte Ansichten.
 2. **Day Planning:** Bearbeitungstage, Fristen, Zeitaufwand, Termine, Routinen, Fokusblöcke und Puffer getrennt verwalten; Tagesvorschläge vor der Übernahme prüfen.
 3. **Personal Knowledge:** Formatierte Seiten und Blöcke, Notizbücher, lokale Dateianhänge, Rückverweise und explizite Verwendungsorte.
-4. **Visueller Arbeitsplatz:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. Glide Bento 0.5.1 liefert einen responsiven Umbruch zwischen einer und drei Spalten (Python-3.11–3.14-kompatibel) sowie die Ökosystem-Softwareübersicht.
+4. **Visueller Arbeitsplatz:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. Glide Bento 0.5.2 liefert einen responsiven Umbruch zwischen einer und drei Spalten (Python-3.11–3.14-kompatibel) sowie die Ökosystem-Softwareübersicht.
 5. **Creative Tools:** Integrierte Pixel-Werkstatt für animierte Stempel, eigene Farbpaletten und visuelle Reisemotive als Seiten- oder Projektsymbol.
 6. **Open Data & AI Exchange:** Lokale Dateispeicherung, Import und Export für Markdown, CSV, iCalendar, JSON Canvas und `.glideexchange`; KI-Anbindung über den offenen [Agent-Skill](01_Repository/Glide/skills/glide-to-do/README.md) ohne Cloud-Zwang.
 
