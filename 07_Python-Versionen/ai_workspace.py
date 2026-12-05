@@ -1120,8 +1120,12 @@ def _write_package_entry(archive, name, source, expected_signature, manifest_fil
             flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
             fd = os.open(path, flags)
             source_file = os.fdopen(fd, "rb")
+            # Pfad gegen Handle nur über plattformgleiche Felder: Unter Windows
+            # liefern lstat und fstat für dieselbe Datei verschiedene st_ctime_ns
+            # (CPython 3.14, nativ bestätigt 05.12.2026). Vollständige Kennungen
+            # einschließlich ctime werden nur innerhalb derselben Quelle verglichen.
             opened_signature = package_file_signature_from_stat(os.fstat(source_file.fileno()))
-            if opened_signature != signature:
+            if package_file_identity(opened_signature) != package_file_identity(signature):
                 source_file.close()
                 raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
             chunks = iter(lambda: source_file.read(1024 * 1024), b"")
@@ -1133,7 +1137,7 @@ def _write_package_entry(archive, name, source, expected_signature, manifest_fil
                 output.write(chunk)
                 digest.update(chunk)
             if source_file is not None:
-                if package_file_signature_from_stat(os.fstat(source_file.fileno())) != signature \
+                if package_file_signature_from_stat(os.fstat(source_file.fileno())) != opened_signature \
                         or package_file_signature(path) != signature:
                     raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
         finally:
@@ -1145,6 +1149,16 @@ def _write_package_entry(archive, name, source, expected_signature, manifest_fil
 
 def package_file_signature_from_stat(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def package_file_identity(info):
+    """Plattformgleicher Teil einer Dateikennung: Gerät, Datei-ID, Größe, mtime.
+
+    Nimmt ein Stat-Ergebnis oder eine Kennung aus `package_file_signature`.
+    """
+    if hasattr(info, "st_ino"):  # os.stat_result ist selbst ein Tupel
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+    return tuple(info[:4])
 
 
 def build_package(target, prompt_markdown, files, metadata, not_included=(), prompt_json=None):
