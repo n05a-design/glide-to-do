@@ -574,6 +574,14 @@ def fall_drawing_controls_locale(lauf):
                 assert not editor.tool_choice.winfo_ismapped()
                 missing_tools = [key for key, button in editor.tool_buttons.items() if not button.winfo_ismapped()]
                 assert not missing_tools, (language, missing_tools, root.geometry(), editor.tool_column.winfo_geometry())
+                short_tools = {
+                    key: (button.winfo_height(), button.winfo_reqheight())
+                    for key, button in editor.tool_buttons.items()
+                    if button.winfo_height() < button.winfo_reqheight()
+                }
+                assert not short_tools, (
+                    language, profile, short_tools, root.geometry(), editor.tool_column.winfo_geometry()
+                )
             editor.display_profile = "extended"
             editor.refresh_locale()
 

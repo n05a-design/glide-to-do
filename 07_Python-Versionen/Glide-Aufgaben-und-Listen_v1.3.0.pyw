@@ -14570,7 +14570,17 @@ class DrawingEditor(tk.Frame):
         self.apply_display_profile()
         self.context_row.bind("<Configure>", self._schedule_context_rows, add="+")
 
-        colors = tk.Frame(self, bg=theme["card"])
+        # Palette und Status teilen rechts die Breite der Zeichenfläche.
+        # Die linke Spalte kann deren Höhe für alle acht Werkzeuge mitnutzen.
+        werkbank = tk.Frame(self, bg=theme["card"])
+        werkbank.pack(fill="both", expand=True)
+        self.tool_column = tk.Frame(werkbank, bg=theme["card"])
+        self.tool_column.pack(side="left", fill="y", padx=(0, 8))
+        self._build_tool_column()
+        drawing_area = tk.Frame(werkbank, bg=theme["card"])
+        drawing_area.pack(side="left", fill="both", expand=True)
+
+        colors = tk.Frame(drawing_area, bg=theme["card"])
         colors.pack(fill="x", pady=(0, 6))
         self.swatch = tk.Canvas(colors, width=30, height=30, highlightthickness=1,
                                 highlightbackground=theme["line"], bg=self.color, cursor="hand2",
@@ -14604,19 +14614,14 @@ class DrawingEditor(tk.Frame):
         self.strip.bind("<Leave>", lambda _event: self.update_status())
         self._strip_hits = []
 
-        self.status = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
+        self.status = tk.Label(drawing_area, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
                                anchor="w", justify="left")
         self.status.pack(side="bottom", fill="x", pady=(6, 0))
         self.reference_label = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"],
                                         font=app_font(9), anchor="w", justify="left")
 
-        werkbank = tk.Frame(self, bg=theme["card"])
-        werkbank.pack(fill="both", expand=True)
-        self.tool_column = tk.Frame(werkbank, bg=theme["card"])
-        self.tool_column.pack(side="left", fill="y", padx=(0, 8))
-        self._build_tool_column()
-        surface = tk.Frame(werkbank, bg=theme["card"])
-        surface.pack(side="left", fill="both", expand=True)
+        surface = tk.Frame(drawing_area, bg=theme["card"])
+        surface.pack(fill="both", expand=True)
         self.surface = surface
         # Um die Zeichnung herum steht die Kartenfarbe, nicht die Eingabefarbe:
         # links und rechts der Fläche war sonst ein grauer Streifen zu sehen,
@@ -33776,8 +33781,8 @@ class ListApp:
                               for key in glide_sidebar.SECTIONS}
         sidebar_targets = glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))
         rueckmeldung_namen = {
-            "auto": glide_i18n.t("settings.feedback.auto", "Automatisch · im Dopamin-Design zu jeder Aktion"),
-            "milestones": glide_i18n.t("settings.feedback.milestones", "Nur bei Erledigtem und erreichten Zielen"),
+            "auto": glide_i18n.t("settings.feedback.auto", "Automatisch"),
+            "milestones": glide_i18n.t("settings.feedback.milestones", "Bei Erfolgen"),
             "all": glide_i18n.t("settings.feedback.all", "Bei jeder Aktion"),
         }
         rueckmeldung_schluessel = {name: key for key, name in rueckmeldung_namen.items()}
@@ -34170,6 +34175,13 @@ class ListApp:
         rueckmeldung_frame, _rueckmeldung_button = self._make_option_menu(
             appearance, rueckmeldung, list(rueckmeldung_namen.values()))
         rueckmeldung_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
+        tk.Label(
+            appearance, text=glide_i18n.t("settings.feedback.help",
+                "Automatisch meldet im Dopamin-Design jede Aktion. In anderen Designs meldet es "
+                "Erledigtes und erreichte Ziele. „Bei Erfolgen“ meldet diese in jedem Design."),
+            bg=self.theme["bg"], fg=self.theme["placeholder"], font=app_font(9),
+            anchor="w", justify="left", wraplength=380,
+        ).pack(fill="x", pady=(0, glide_design.SPACING[7]))
         self._make_field_label(appearance, glide_i18n.t("settings.design", "Design")).pack(
             anchor="w", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
         design_frame, _design_button = self._make_option_menu(
@@ -58311,11 +58323,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.subtitle_row.pack_propagate(False)
             if int(self.subtitle_row.cget("height")) != chipzeile:
                 self.subtitle_row.configure(height=chipzeile)
-            # Die Glyphenmessung schützt bereits beide Textkanten. Ein Pixel
-            # zusätzlicher Abschluss genügt; die Werkzeugzeile hält darunter
-            # ihren eigenen Abstand und darf nicht um eine zweite Reserve wachsen.
+            # Die gemessenen Textzeilen enthalten bereits ihre vollständige
+            # Schrifthöhe. Der Werkzeugslot und die Kartenfläche führen ihre
+            # eigenen Abstände, daher braucht die Kopfzeile keinen Zuschlag.
             noetig = max(self.title_row.winfo_reqheight() + chipzeile,
-                         self.header_controls.winfo_reqheight() + 4) + 1
+                         self.header_controls.winfo_reqheight() + 4)
             hoehe = max(noetig, getattr(self, "_header_fixed_height", 0))
             self._header_fixed_height = hoehe
             if kopf.pack_propagate():

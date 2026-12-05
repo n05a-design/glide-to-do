@@ -1,10 +1,10 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 04.12.2026 · Glide 1.3.0 als lokaler Entwicklungskandidat · Branch `design-by-shaye-owner-review-phase3`, PR #212 gemergt · lokaler HEAD und `main` `6d6b43dd76b941b41610e38309fb99b07671e4ad` · lokale D112-/CI-/Versionskonsolidierung uncommittet · Python-Kandidatenstand in `07_Python-Versionen` per SHA-256 abgeglichen · Ziel: neuer PR nach lokaler Vollprüfung und Peer-Review · Format 27 · Shell 0.13.0 · Bento 0.5.2 · Systemregister V1.116.
+Stand 05.12.2026 · Glide 1.3.0 auf Main `114d99aa` · PR #212 und #213 gemergt · D112-Korrektur im separaten Branch · Format 27 · Shell 0.13.0 · Bento 0.5.2 · Systemregister V1.116.
 
-**Integrationsgrenzen:** PR #212 wurde von GitHub am 04.12.2026 gemergt; daran wird nichts nachträglich geändert. Die aktuelle Arbeit konsolidiert den beauftragten D112-Schnitt, die bereits lokalen CI-Korrekturen und die autorisierte Produktionsrunde auf 1.3.0. Der Nutzer hat Commit, regulären Push und einen neuen PR autorisiert. Kein Force-Push, Merge, Auto-Merge, Tag oder Release. P08 bleibt BLOCKIERT; PDF-Fail-close und Produktionssperre bleiben unverändert. Die menschliche P09-Abnahme bleibt separat offen. Details und tatsächliche CI-Stände stehen in der [Übergabe](Glide_Uebergabe.md) und im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+**Integrationsgrenzen:** P08 bleibt BLOCKIERT, PDF-Produktionssperre und Fail-close bleiben wirksam. M15 bleibt deaktiviert. P09-A/B sind implementiert und P09-C ist teilweise umgesetzt. Die menschliche P09-Abnahme und die Freigabe weiterer Arbeiten bleiben offen.
 
-**Fortsetzungsbefehl:** „Schließe D112 – Unified Header Card – anhand der verbindlichen Shell-, Bento- und Hostverträge ab. Prüfe gezielt die verbliebenen Versions-/Checkpoint-/Manifest-Verträge, Tests und Dokumentation; erfasse tatsächliche Prüfungen und offene native Sichtabnahme getrennt. Erhalte bestehende lokale Arbeiten. Commit, regulärer Push und neuer PR sind vom Inhaber autorisiert; kein Force-Push, Merge, Auto-Merge, Tag oder Release. P08 und PDF-Fail-close bleiben BLOCKIERT/unverändert.“
+**Fortsetzung:** Zuerst D112 am finalen Korrektur-PR-Head prüfen, anschließend die [menschliche Produktabnahme](Glide_Manuelle_Pruefung.md) durchführen. Die [Übergabe](Glide_Uebergabe.md) führt Quellstand und OneDrive-Nachweise.
 
 ## PR #212 – CI Recovery & Integration Hardening (historischer Arbeitsstand vor Merge)
 
@@ -31,14 +31,14 @@ Stand 04.12.2026 · Glide 1.3.0 als lokaler Entwicklungskandidat · Branch `desi
 - Mehr-Menü: „Einstellungen …“ steht vor den übrigen Aktionen mit visueller Trennung.
 - Seitenleiste: persistenter Mehr-/Weniger-Zustand für Labels, Vorlagen und Papierkorb; aktive sekundäre Ansicht öffnet die Gruppe weiterhin verständlich.
 - Navigation/Aufgaben: Mehr-Symbolschaltfläche nutzt denselben gerahmten Symbolknopfvertrag; erweiterte Eingabe sperrt Vorlagen und Papierkorb als reguläre Zielbereiche.
-- Einstellungen: produktionsthree kategorisierte Seitennavigation innerhalb des bestehenden Einstellungsdialogs; bestehender Speicher-/Abbruchvertrag bleibt erhalten.
+- Einstellungen: Kategorienavigation springt zu festen relativen Positionen in einem gemeinsamen Scrollbereich. Die bestehenden Optionen sowie Speichern und Abbrechen sind verfügbar. Eigenständig gerenderte Kategorieseiten bleiben offen.
 - Startseite: produktive Hero-Kachel „Hier starten“ mit Themenakzent bis zur gerundeten Bento-Außenkante (keine helle Außenkarte/kein inset Banner), Gismo, Schnellerfassung, erweiterter Eingabe und Tagesplanung; bestehende Kachelpersonalisierung bleibt erhalten. T343 prüft Flächen und Themewechsel, T199 prüft die produktive Startseite.
 - Über-Dialog: grafische Produktidentität mit lokalem Logo, persönlicher Entstehungsgeschichte, Code-/Design-Credit-Kacheln, GitHub/Webseite/Instagram und getrennter technischer Verwaltung.
 
 **OFFEN / FÜR MENSCHLICHE ABNAHME**
-- About-Dialog, Startseiten-Hero, Gismo-Komposition, Einstellungen-/Eingabe-Kategorien, vollständige adaptive Screenshots und native macOS-Bedienabnahme.
-- P08 bleibt BLOCKIERT. Keine PDF-Freigabe, kein Merge, Auto-Merge, Tag oder Release. Der reguläre Push der genehmigten CI-Korrekturen auf PR #212 ist ausdrücklich erlaubt.
-- STEPS und Chess & Chains haben getrennte lokale Repositories und Arbeitskopien. Der gemeinsame About-/Credit-/Markenkachel-Vertrag ist in Glide dokumentiert; direkte Anpassungen wurden wegen ihrer bereits umfangreichen eigenen Änderungen noch nicht vorgenommen.
+- Native Sicht- und Bedienabnahme für About-Dialog, Startseiten-Hero, Gismo und adaptive Layouts. Echte Einstellungsbereiche, Reiter für die erweiterte Eingabe, zusätzliche Infografiken und eine appübergreifend gemeinsam genutzte About-Komponente bleiben offene Produktarbeit. P09-D bis P09-F benötigen eine eigene Freigabe.
+- P08 bleibt BLOCKIERT. PDF-Fail-close und die PDF-Produktionssperre bleiben wirksam. M15 bleibt deaktiviert.
+- Die geprüften lokalen Integrationsmanifeste von STEPS und Chess & Chains führen Shell 0.12.0 und Bento 0.5.1. Die D112-Übernahme und der gemeinsame About-/Credit-/Markenkachel-Vertrag stehen dort zur gesonderten Integration an.
 
 **Status:** OFFEN · IN BEARBEITUNG · TEILWEISE UMGESETZT · IMPLEMENTIERT · GEPRÜFT · ABGESCHLOSSEN · BLOCKIERT · ZURÜCKGESTELLT. IMPLEMENTIERT ≠ ABGESCHLOSSEN (Abschluss erst mit Abnahme, Tests, Doku, Versionspflege).
 **Prioritäten:** P0 Datenintegrität/Sicherheit/Abstürze/Framework · P1 Projektübersicht, Inline-Erfassung, Editor, Tagesplanung, Suche, Performance, Rendering, Accessibility, Dokumente · P2 KI, Konkurrenzanalyse, Code, Marketing, GitHub, Paketierung, Signierung · P3 große neue Bereiche.
