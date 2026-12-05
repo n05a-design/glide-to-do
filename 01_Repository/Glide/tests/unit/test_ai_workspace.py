@@ -565,6 +565,34 @@ class Pakete(unittest.TestCase):
             self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
             self._paketablage_sauber(tmp, ["paket.zip", "quelle.txt"])
 
+    def test_windows_pfadkennung_unveraendert_inhalt_gleich_gross_veraendert(self):
+        """Windows-Gegenprobe des Inhabers (05.12.2026): lstat-Kennung bleibt nach AAAA→BBBB
+        mit zurückgesetzter mtime in allen fünf Feldern gleich. Nur der Inhaltshash schützt."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"AAAA")
+            auswahl = aw.capture_package_file(quelle)
+            info = os.lstat(quelle)
+            quelle.write_bytes(b"BBBB")
+            os.utime(quelle, ns=(info.st_atime_ns, info.st_mtime_ns))
+            echte_signatur = aw.package_file_signature
+            ziel = Path(tmp) / "paket.zip"
+            ziel.write_bytes(b"bestehendes Ziel")
+
+            def windows_lstat(pfad):
+                return auswahl.signature if Path(pfad) == quelle else echte_signatur(pfad)
+
+            with self._windows_fstat(), mock.patch.object(aw, "package_file_signature", windows_lstat), \
+                    self.assertRaisesRegex(aw.PackageFileContentChanged, "Dateiinhalt seit Auswahl verändert: quelle.txt"):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, auswahl)], {})
+            self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
+            self._paketablage_sauber(tmp, ["paket.zip", "quelle.txt"])
+            # Gegenprobe: ohne Inhaltshash (nur Kennung) liefe dieselbe Lage durch.
+            with self._windows_fstat(), mock.patch.object(aw, "package_file_signature", windows_lstat):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, auswahl.signature)], {})
+            with zipfile.ZipFile(ziel) as z:
+                self.assertEqual(z.read("dateien/quelle.txt"), b"BBBB")
+
     def test_auswahl_bindet_genau_die_stream_bytes_im_zip(self):
         with tempfile.TemporaryDirectory() as tmp:
             quelle = Path(tmp) / "quelle.bin"
