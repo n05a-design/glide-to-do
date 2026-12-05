@@ -103,6 +103,74 @@ FEHLERHAFT = {
                          {"type": "task", "title": "Uhrzeit allein", "due_time": "09:00"}]}],
 }
 
+def gegenprobe_zeilentext():
+    """Rot-/Grün-Gegenprobe der Zeilenablesung ohne Tk (Windows-Befund 05.12.2026).
+
+    Ein Langtext, der beim ersten Anlegen schmal umgebrochen wird, steht in Kopf- und
+    Folgezeile. Die Ablesung muss den vollständigen Text dort finden, eine fehlende
+    oder veränderte Folgezeile aber weiterhin als Abweichung melden.
+    """
+    class Baum:
+        def __init__(self, zeilen):
+            self.zeilen = dict(zeilen)
+
+        def item(self, kennung, feld):
+            assert feld == "text"
+            return self.zeilen[kennung]
+
+        def exists(self, kennung):
+            return kennung in self.zeilen
+
+    class App:
+        LIST_KIND_TASKS, LIST_KIND_NOTE, LIST_KIND_PAGE, LIST_KIND_DRAWING = "tasks", "note", "page", "drawing"
+        CONTINUATION_IID_MARKER, LONG_TASK_MAX_LINES = "::line", 5
+
+        def __init__(self, zeilen):
+            self.tree = Baum(zeilen)
+
+        def iter_tree_ids(self):
+            return [k for k in self.tree.zeilen if "::" not in k]
+
+        @staticmethod
+        def item_display_text(punkt):
+            return " ".join(str(punkt.get("text", "")).split())
+
+        @staticmethod
+        def is_long_item(punkt):
+            return punkt.get("kind") == "long"
+
+    lang = {"id": "p1", "kind": "long", "text": "Hinweis für alle"}
+    aufgabe = {"id": "p2", "kind": "task", "text": "Umzugsfirma empfangen"}
+    liste = {"title": "Umzugstag", "list_kind": "tasks", "items": [lang, aufgabe]}
+    faelle = {
+        "eine Zeile": ({"p1": "⠿  □ 2. Hinweis für alle ≡", "p2": "⠿  □ 1. Umzugsfirma empfangen"}, True),
+        "umgebrochen": ({"p1": "⠿  □ 2. Hinweis für", "p1::line0": "            alle ≡",
+                         "p2": "⠿  □ 1. Umzugsfirma empfangen"}, True),
+        "Folgezeile fehlt": ({"p1": "⠿  □ 2. Hinweis für", "p2": "⠿  □ 1. Umzugsfirma empfangen"}, False),
+        "Folgezeile verändert": ({"p1": "⠿  □ 2. Hinweis für", "p1::line0": "            alles ≡",
+                                  "p2": "⠿  □ 1. Umzugsfirma empfangen"}, False),
+        "Aufgabe gekürzt": ({"p1": "⠿  □ 2. Hinweis für alle", "p2": "⠿  □ 1. Umzugsfirma"}, False),
+    }
+    for name, (zeilen, soll) in faelle.items():
+        ergebnis = ki_ausgabe.Ergebnis("gegenprobe")
+        ki_ausgabe.lies_anzeige(App(zeilen), ergebnis, liste)
+        ist = not ergebnis.arten(ki_ausgabe.ABWEICHUNG)
+        assert ist == soll, (name, ki_ausgabe.bericht_text([ergebnis]))
+    # Nach fünf Zeilen kürzt Glide mit „…“; dann zählt der Anfang, ein falscher Anfang bleibt rot.
+    woerter = [f"Satz{n}" for n in range(120)]
+    langer = {"id": "p3", "kind": "long", "text": " ".join(woerter)}
+    gekuerzt = {"p3": "⠿  □ 1. " + " ".join(woerter[0:8]),
+                **{f"p3::line{n}": "    " + " ".join(woerter[8 * (n + 1):8 * (n + 2)]) for n in range(3)},
+                "p3::line3": "    " + " ".join(woerter[32:34]) + " …"}
+    falsch = {**gekuerzt, "p3::line1": "    Satz99 " + " ".join(woerter[17:24])}
+    for zeilen, soll in ((gekuerzt, True), (falsch, False)):
+        ergebnis = ki_ausgabe.Ergebnis("gegenprobe")
+        ki_ausgabe.lies_anzeige(App(zeilen), ergebnis, {"title": "Lang", "list_kind": "tasks", "items": [langer]})
+        assert (not ergebnis.arten(ki_ausgabe.ABWEICHUNG)) == soll, ki_ausgabe.bericht_text([ergebnis])
+    print("Gegenprobe Zeilenablesung: umgebrochene Langtexte vollständig, fehlende Inhalte erkannt")
+
+
+gegenprobe_zeilentext()
 arbeit = Path(tempfile.mkdtemp(prefix="glide-ki-darstellung-"))
 mod, ordner = ki_ausgabe.glide_laden()
 try:

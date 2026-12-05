@@ -1,3 +1,48 @@
+## D112-Nachlauf: Windows-KI-Darstellung und DPI-Grenze (05.12.2026)
+
+PR [#214](https://github.com/n05a-design/glide-to-do/pull/214) wurde als `b310520a9be5c6bd8a77f6af72e4678eeb317488` gemergt. Auf Main bestanden [Linux-Vollprüfung, Grundstufe und PowerShell-Bootstrap](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/47485785494), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/47485785485) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/47485785043). Die [Windows-Vollprüfung auf Main](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550/job/145581066346) scheiterte nach 127 erfolgreichen Schritten wie der [PR-Lauf](https://github.com/n05a-design/glide-to-do/actions/runs/47481096479/job/145563069687) in `test_ki_ausgabe_darstellung` (T325). 24 Folgeschritte und das Windows-Paket wurden übersprungen.
+
+### Ursache des Befunds „Hinweis für alle“
+
+Der Befund liegt im Prüfwerkzeug `tests/tools/ki_ausgabe.py` (T323), nicht in Glide. Glide legt eine Aufgabenliste zuerst mit der Spaltenbreite an, die beim Einfügen gilt. Langtexte bricht Glide in einer Kopfzeile mit Griff, Kästchen und Nummer und in Folgezeilen `<id>::line<n>` um. Nach der endgültigen Breite bricht `schedule_long_task_reflow` gesammelt neu um. Die Ablesung lief vor diesem Nachumbruch und wertete nur die Kopfzeile aus.
+
+| Probe, `projekt.glideexchange`, macOS/Tk 9.0.3 | Kopfzeile | Folgezeile | Spalte | Ergebnis |
+|---|---|---|---:|---|
+| Main `b310520a`, Einzelprobe, vor dem Nachumbruch | `⠿  □ 2. Hinweis für` | `alle ≡` | 622 px | rot, 3/3 |
+| Main `114d99aa` (vor PR #214), Einzelprobe | `::  □ 2. Hinweis für` | `alle ≡` | 622 px | rot, 2/2 |
+| Main `b310520a`, Gesamtfolge T325 | – | – | – | grün, 4/4 |
+| Nach dem Nachumbruch | `⠿  □ 2. Hinweis für alle ≡` | – | 624 px | vollständig |
+
+Gespeicherter Titel, Punktkennung und Reihenfolge stimmen vor und nach dem Neustart überein (Hypothese A widerlegt). Der Text ist weder gekürzt noch abgeschnitten (B widerlegt). Griff, Kästchen vor der Nummer und D111-Symbolreihenfolge sind korrekt; die Kopfzeile trägt sie unverändert (D widerlegt). Bestätigt ist C mit einer zeitlichen Ursache (E): Die Ablesung hing davon ab, ob der Nachumbruch schon gelaufen war. Unter Windows lief er in beiden Läufen zu spät. Das Ergebnis ist kein D112-Rückschritt; der Befund bestand schon vor PR #214.
+
+### Korrektur und Gegenproben
+
+`lies_anzeige` liest jetzt Kopf- und Folgezeilen eines Punkts (`angezeigter_zeilentext`) und verlangt den vollständigen fachlichen Text als ganze Wörter (`zeile_zeigt_text`). Nur ein Langtext, den Glide nach fünf Zeilen mit „…“ kürzt, muss ab dem Textanfang bis zur Kürzung stimmen. Vorher prüfte die Ablesung nur die ersten 30 Zeichen als Teilzeichenkette. `oeffnen` wartet zusätzlich höchstens 5 s auf einen ausstehenden Nachumbruch (`warte_auf_umbruch`). Glide, Beispieldaten, Austauschformat, Skill und Importprüfung bleiben unverändert.
+
+`gegenprobe_zeilentext()` in T325 prüft ohne Tk sieben Fälle: einzeilig und umgebrochen grün; fehlende Folgezeile, veränderte Folgezeile („alles“ statt „alle“) und gekürzte Aufgabe rot; gekürzter Langtext mit richtigem Anfang grün, mit falschem Mittelteil rot. Gegen die alte Ablesung scheitert die Gegenprobe im Fall „umgebrochen“ mit genau dem Windows-Befund. Jede Ablesungsart besteht auch einzeln: nur Folgezeilen lesen ohne Warten, und nur Warten. Die bestehende Gegenprobe, die eine Zeile der echten Oberfläche entfernt, greift weiter für alle Listen.
+
+| Rot/Grün, macOS/Tk 9.0.3, künstliche Daten | Vorher | Nachher |
+|---|---|---|
+| Einzelprobe `projekt.glideexchange` | 3/3 rot | 3/3 grün |
+| T325 gesamt | 4/4 grün (zeitabhängig) | 3/3 grün |
+| Neue Gegenprobe gegen alte Ablesung | rot im Fall „umgebrochen“ | grün |
+
+Alle Skill-Beispiele (`einkaufsliste`, `projekt`, `notiz`, `zeichnung`, `recherchebericht.md`), Vollprobe `.glideexchange` und `.md` bestehen. Die fehlerhafte Probe meldet weiter alle fünf erwarteten Abweichungen und beide Grenzen.
+
+Gezielte Prüfungen am Korrekturstand, macOS 27.2 arm64, Python 3.14.5, Tk 9.0.3 (keine lokale Tk-9.1-Laufzeit vorhanden): `test_ki_ausgabe`, `test_agenten_skill`, `test_agent_einstieg`, `test_austausch_k4`, `test_ki_ausgabe_darstellung`, `test_ki_arbeitsablauf`, `test_ui39`, `test_aufgaben3380`, `test_mindestgroesse330`, `test_festlayout330`, `test_lokalisierung_d93` und `test_arbeitsmodi` jeweils Exitcode 0. Die strenge Grundstufe steht im Nachweisordner. Windows/Tk 9.1 entscheidet der GitHub-Lauf des Korrektur-PRs.
+
+### DPI-Grenze bei Skalierung 1,501 (offen, getrennt vom behobenen 121-px-Befund)
+
+Die D112-Korrektur des 121-px-Befunds bleibt bestätigt: Bei Skalierung 1,3868 und mittlerer Schrift liegen alle sechs Hauptansichten bei 1280 × 800 und 1280 × 840 auf 120 px (Kopf Y=25/55, Titel 38, Kennzahlen 17, Werkzeugslot Y=80/40). Bei 1,501 misst die Liste 122 px: Y=25 (9 px Fensterrand, 15 px Karteninnenrand, 1 px Kontur) + Titelzeile 40 + Kennzahlen 17 + Werkzeugslot 40. Die 40 px der Titelzeile kommen aus der gerasterten Titelschrift; die Kopfknöpfe bleiben 38 px. Keine Komponente enthält mehr eine Reserve.
+
+Innerhalb der Verträge lassen sich die 2 px nicht gewinnen. Jede Stellschraube berührt eine bestehende Vorgabe: Titelschrift (lesbare Typografie), Werkzeugslot (vollständige Werkzeughöhe, 38-px-Suchrahmen), Karteninnenrand (globale `HOME_CARD_PAD`-Werte nach D112) oder die D32-Grenze. Glide bleibt deshalb unverändert. Die Owner-Entscheidung steht in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung). Bei großer Schrift liegt die Kante schon bei 1,3868 auf 122 px; D32 verlangt dort Erreichbarkeit und Lesbarkeit, nicht 15 %.
+
+### Merge-Gate und Nachweise
+
+Main hat weiterhin keine klassische Schutzregel. Aktiv ist nur das Ruleset `basic` mit Copilot-Code-Review, ohne verpflichtende Checks. Auto-Merge, Merge-Commit, Squash und Rebase sind zugelassen. Eine technische Merge-Empfehlung setzt deshalb voraus, dass auf dem finalen PR-Head alle Pflichtläufe tatsächlich gelaufen und grün sind; `skipped` und `pending` zählen nicht.
+
+Rohprotokolle dieses Nachlaufs liegen in der OneDrive-Projektablage unter `01_Repository/Glide/tests/qa-1.3.0/d112-2026-12-05/screenshots-und-rohprotokolle/nachlauf-windows-ki/` mit eigener `SHA256SUMS`. Die 3.392 vorhandenen Belege bestanden die SHA-256-Prüfung unverändert. P08 bleibt BLOCKIERT; PDF-Fail-close, M15 und der historische E07-Checkpoint `75ec9e4f27811ea0` bleiben unverändert.
+
 ## D112 plattformübergreifende Stabilisierung (05.12.2026)
 
 PR [#212](https://github.com/n05a-design/glide-to-do/pull/212) wurde als `6d6b43dd76b941b41610e38309fb99b07671e4ad` gemergt. PR [#213](https://github.com/n05a-design/glide-to-do/pull/213), Head `26faf88f08036048076b5476b3c17ed81dc75663`, wurde als `114d99aae81c9109be76178b417f682d187cdc3b` gemergt. Head und Merge von #213 haben denselben Git-Baum. Der vorangegangene macOS-Vollnachweis weist denselben App-Hash `7d87c224a14bbf8da9b07d1338c0d8af6f2fe8d311e391e55224ce3e17c3030b` aus. Die frühere Gesamtprüfung bleibt entsprechend ihrem ursprünglichen Laufkontext dokumentiert.
