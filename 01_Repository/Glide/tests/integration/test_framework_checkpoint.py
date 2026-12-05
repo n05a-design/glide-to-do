@@ -120,6 +120,8 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     for modul, erwartet in (("glide_shell.selftest", "16/16"), ("glide_bento.selftest", "16/16")):
         rc, out = im_host(src, f"import runpy; runpy.run_module({modul!r}, run_name='__main__')", host)
         assert rc == 0 and erwartet in out, (modul, out[-1500:])
+    rc, out = im_host(src, "from glide_shell.controls import HeaderCard; assert callable(HeaderCard); print('HeaderCard OK')", host)
+    assert rc == 0 and "HeaderCard OK" in out, out
     # Gegenprobe ohne -X utf8: fremder Host mit striktem cp1252-Kindprozess (-I) startet Bento-Selbsttest sauber.
     cp1252_probe = subprocess.run(
         [
@@ -152,4 +154,4 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert rc == 0 and "Referenzhosts OK" in out, out[-2500:]
     print(f"test_framework_checkpoint: OK – Checkpoint {daten['snapshot_id'][:16]} (Shell {daten['shell_version']}, "
           f"Bento {daten['bento_version']}, {len(daten['files'])} Dateien); Manifest, Übernahmeprüfung, Selbsttests, "
-          "Import-Isolation, Konformität, Bento-Referenzhost und Referenzhosts A/B/C aus der Kopie bestanden (Windows-Tk)")
+          "Import-Isolation, HeaderCard-API, Konformität, Bento-Referenzhost und Referenzhosts A/B/C aus der Kopie bestanden (Windows-Tk)")

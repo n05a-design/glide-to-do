@@ -16,7 +16,10 @@ import i18n as glide_i18n
 SPACING = MappingProxyType({value: value for value in
                            (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 22, 24, 28, 30)})
 RADII = MappingProxyType({"card": 18, "field": 16})
-FONT_SIZES = MappingProxyType({"caption": 9, "source": 9, "body": 12, "section": 16, "title": 22})
+FONT_SIZES = MappingProxyType({
+    "caption": 9, "source": 9, "small": 10, "body": 12, "subtitle": 13,
+    "section": 16, "title": 22,
+})
 ROW_HEIGHTS = MappingProxyType({"task": 36})
 TITLE_MAX_CHARS = 40
 BUTTON_TEXT_MAX_CHARS = 24
@@ -36,10 +39,14 @@ def bento_token_values(**layout):
         "grid_margin": SPACING[16],
         "card_padding_x": SPACING[18],
         "card_padding_y": SPACING[15],
+        "card_compact_padding_x": SPACING[12],
+        "card_compact_padding_y": SPACING[10],
         "card_radius": RADII["card"],
         "field_radius": RADII["field"],
         "font_size_caption": FONT_SIZES["caption"],
+        "font_size_small": FONT_SIZES["small"],
         "font_size_body": FONT_SIZES["body"],
+        "font_size_subtitle": FONT_SIZES["subtitle"],
         "font_size_title": FONT_SIZES["section"],
         "font_size_headline": FONT_SIZES["title"],
         "row_height_task": ROW_HEIGHTS["task"],

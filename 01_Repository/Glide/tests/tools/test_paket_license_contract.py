@@ -124,7 +124,7 @@ class LicenseContractTests(unittest.TestCase):
     def test_cpython_extensions_are_attributed_to_python_and_not_unknown_extensions(self):
         prefix = 'Contents/Frameworks/python3__dot__14/lib-dynload/'
         names = [prefix + module + '.cpython-314-darwin.so'
-                 for module in ('_queue', '_hmac', '_multiprocessing', '_posixshmem')]
+                 for module in ('_queue', '_hmac', '_multiprocessing', '_posixshmem', 'mmap')]
         self.assertEqual(macos_native_components(names), {name: ['Python'] for name in names})
         with self.assertRaisesRegex(ValueError,'belegte Lizenzzuordnung'):
             macos_native_components([names[0].replace('_queue','_unknown_queue')])

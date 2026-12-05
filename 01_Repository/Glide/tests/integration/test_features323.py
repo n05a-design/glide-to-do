@@ -585,12 +585,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features323-") as folder:
         root.update()
         assert arbeitsflaeche.board_focus_active() is True
         assert app.settings["sidebar_visible"] is False
-        assert app.header_frame.winfo_manager() != "pack"
+        assert app.header_card.winfo_manager() != "pack"
         arbeitsflaeche.board_escape()
         root.update()
         assert arbeitsflaeche.board_focus_active() is False
         assert app.settings["sidebar_visible"] is True
-        assert app.header_frame.winfo_manager() == "pack"
+        assert app.header_card.winfo_manager() == "pack"
         # Escape bricht zuerst das Verbinden ab.
         arbeitsflaeche.selected_id = k1["id"]
         arbeitsflaeche.start_connect_mode()

@@ -368,6 +368,10 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         hero_frame = hero.inner.winfo_children()[0]
         hero_inner = hero_frame.winfo_children()[0]
         content = hero_inner.winfo_children()[0]
+        assert hero_inner.winfo_rootx() == hero_frame.winfo_rootx()
+        assert hero_inner.winfo_rooty() == hero_frame.winfo_rooty()
+        assert hero_inner.winfo_width() == hero_frame.winfo_width()
+        assert hero_inner.winfo_height() == hero_frame.winfo_height()
         assert hero_frame.cget("bg") == accent
         assert hero_inner.cget("bg") == accent
         assert content.cget("bg") == accent
@@ -412,14 +416,23 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         assert_start_hero_fill()
         original_accent = app.settings.get("accent_color", "accent")
         original_color = app.theme["ui_accent"]
-        app.settings["accent_color"] = "warning"
-        app.apply_theme()
-        idle()
-        assert app.theme["ui_accent"] != original_color
-        assert_start_hero_fill()
-        app.settings["accent_color"] = original_accent
-        app.apply_theme()
-        idle()
+        accent_changed = False
+        try:
+            for _label, accent_key in app.ACCENT_COLOR_CHOICES:
+                if accent_key == original_accent:
+                    continue
+                app.settings["accent_color"] = accent_key
+                app.apply_theme()
+                idle()
+                if app.theme["ui_accent"] != original_color:
+                    accent_changed = True
+                    break
+            assert accent_changed, f"keine alternative Akzentfarbe zu {original_color!r} gefunden"
+            assert_start_hero_fill()
+        finally:
+            app.settings["accent_color"] = original_accent
+            app.apply_theme()
+            idle()
         assert_start_hero_fill()
         capture_original_modal = app.run_modal
         capture_observations = []

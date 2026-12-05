@@ -1,15 +1,16 @@
 # Veröffentlichung – Glide
 
-Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 
 ## Aktueller Veröffentlichungsstand
 
-Am 30.11.2026 gegen GitHub geprüft. `main` enthält Glide 1.2.1 (Aufgabenformat 27). Für `v1.2.1` gibt es auf GitHub weder einen Tag noch einen Release-Eintrag. GitHub-Actions-Pakete gehören zum geprüften Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
+Am 04.12.2026 gegen GitHub geprüft. Der jüngste veröffentlichte Prerelease ist `v1.2.1` (Aufgabenformat 27). Der Quellstand 1.3.0 ist ein Entwicklungskandidat. GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
 
 | Version | Öffentliche Verfügbarkeit |
 |---|---|
+| [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) | Prerelease vom 30.11.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Die fünf SHA-256-Beilagen stehen auf der Release-Seite; die [Installationsanleitung](user-guide/02-installation.md#checksum-verification-sha-256) führt dieselben Prüfsummen. |
 | [v1.0.2](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2) | Prerelease vom 23.11.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Zu allen fünf Dateien gibt es SHA-256-Belege. |
 | [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) | Prerelease vom 25.11.2026 ohne angehängte Pakete. |
 
@@ -24,7 +25,7 @@ Der erste öffentliche Prerelease **Glide 1.0.2** wurde am 23.11.2026 auf GitHub
 | `glide-to-do-skill-v1.0.2.zip` | Plattformunabhängig (KI-Agenten-Skill Paket) | `c1b35c21084c3848c7aae401f93720bcd6330728a74c7ea2caa51d80bc9c9ae6` | Veröffentlicht (Prerelease) |
 
 > [!NOTE]
-> Die veröffentlichte Version v1.0.2 enthält das Aufgabenformat 26, das Glide-System V1.86 und die Framework-Shell 0.6.2. Das **Glide Bento Box System 0.1.0** (D100) wurde nach dem Release v1.0.2 auf `main` integriert (Glide-System V1.87) Auf `main` enthält **Glide 1.2.1** das Bento-System 0.5.0. Externe Katalog-Einreichungen (Homebrew, winget) bleiben nach Inhaberentscheidung (I3 / D43) gesonderte Schritte.
+> Die veröffentlichte Version v1.0.2 enthält das Aufgabenformat 26, das Glide-System V1.86 und die Framework-Shell 0.6.2. Das **Glide Bento Box System 0.1.0** (D100) wurde nach dem Release v1.0.2 auf `main` integriert (Glide-System V1.87) Der veröffentlichte Stand **Glide 1.2.1** enthält Glide Bento 0.5.0 und Glide Shell 0.12.0. Externe Katalog-Einreichungen (Homebrew, winget) bleiben nach Inhaberentscheidung (I3 / D43) gesonderte Schritte.
 
 ## Befund v1.0.3 ohne Downloaddateien (26.11.2026)
 
@@ -58,7 +59,7 @@ Der Live-Nachweis des PR-#156-Heads `f1d00bc9461819e7d366230ac85c8d08079257d3` b
 
 Die Enum-Normalisierung wurde auf PR #156 geliefert. Der D93-Etappe-2-Schnitt V1.57 mit DE/EN-Statusmeldungen und Kernsteuerungen des Zeicheneditors wurde mit [PR #157](https://github.com/n05a-design/glide-to-do/pull/157) als `55ad7e95` nach `main` gemergt; V1.58 liegt in [PR #158](https://github.com/n05a-design/glide-to-do/pull/158). Das ist weder ein Release noch eine Änderung an About-Beschreibung, Homepage-, Wiki-, Tag- oder Veröffentlichungsstatus.
 
-**Stand 30.11.2026:** Zur ersten Veröffentlichung ist **1.2.1** vorgesehen; 1.0.0 wurde nie als Release veröffentlicht. Die Paketvorlagen (Inno Setup, Homebrew-Cask, winget unter `1.2.1/`) tragen diese Version, die Prüfsumme des Casks bleibt bis zum Release ein Platzhalter. Tag, Release und Einreichungen bleiben Freigaben des Inhabers.
+**Stand 04.12.2026:** Zur ersten Veröffentlichung ist **1.3.0** vorgesehen; 1.0.0 wurde nie als Release veröffentlicht. Die Paketvorlagen (Inno Setup, Homebrew-Cask, winget unter `1.3.0/`) tragen diese Version, die Prüfsumme des Casks bleibt bis zum Release ein Platzhalter. Tag, Release und Einreichungen bleiben Freigaben des Inhabers.
 
 ## Release-Cut-Prüfung vom 18.11.2026
 
@@ -123,7 +124,7 @@ Bisher wurde nichts signiert oder notarisiert außer der Ad-hoc-Signatur des Ent
 
 ## winget und Homebrew (Paketmanager-Strategie)
 
-**Stand 30.11.2026 (Glide 1.2.1):** Ziel ist die Bereitstellung von Glide über automatisierte Terminalbefehle, ohne dass Endanwender eine Python- oder Tcl/Tk-Laufzeit manuell konfigurieren müssen. Beide Paketmanager-Manifeste sind im Repository vorbereitet, bleiben jedoch bis zur formellen Einreichung durch den Projektinhaber (Entscheidung I3 / D43) interne Vorlagen:
+**Stand 04.12.2026 (Glide 1.3.0):** Ziel ist die Bereitstellung von Glide über automatisierte Terminalbefehle, ohne dass Endanwender eine Python- oder Tcl/Tk-Laufzeit manuell konfigurieren müssen. Beide Paketmanager-Manifeste sind im Repository vorbereitet, bleiben jedoch bis zur formellen Einreichung durch den Projektinhaber (Entscheidung I3 / D43) interne Vorlagen:
 
 | Parameter | Windows: winget | macOS: Homebrew Cask |
 |---|---|---|
@@ -318,7 +319,7 @@ Diese Rechte betreffen die Fontkomponenten. Glides eigene Nutzungs-/Vertriebsliz
 
 ## Linux-Distributionsstrategie
 
-**Stand 30.11.2026 (Glide 1.2.1):** Linux-Anwender schätzen Glides schlanke Architektur ohne Electron-Ballast (< 80 MB RAM). Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
+**Stand 04.12.2026 (Glide 1.3.0):** Linux-Anwender schätzen Glides schlanke Architektur ohne Electron-Ballast (< 80 MB RAM). Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
 
 ### Vergleich der Distributionswege für Linux
 

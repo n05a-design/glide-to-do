@@ -52,7 +52,12 @@ def insert_blocks(document, addition, position, link_map):
     """Blöcke einfügen, vorhandene Bilder und geteilte Formatbereiche bewahren."""
     if type(position) is not int or not 0 <= position <= len(document['text']):
         raise ValueError(glide_i18n.t("mod.page_markdown.insert_blocks.invalid_insert_position", 'Ungültige Einfügeposition.'))
-    delta = len(addition['text']) + 2
+    prefix = document['text'][:position]
+    suffix = document['text'][position:]
+    separator_before = "" if position == 0 or prefix.endswith("\n") else "\n"
+    separator_after = "" if position == len(document['text']) or suffix.startswith("\n") else "\n"
+    inserted = separator_before + addition['text'] + separator_after
+    delta = len(inserted)
     spans = []
     for span in document['spans']:
         start, end = span['start'], span['end']
@@ -63,12 +68,12 @@ def insert_blocks(document, addition, position, link_map):
         else:
             spans.append(dict(span, end=position))
             spans.append(dict(span, start=position + delta, end=end + delta))
-    spans.extend(dict(span, start=span['start'] + position + 1, end=span['end'] + position + 1,
+    addition_start = position + len(separator_before)
+    spans.extend(dict(span, start=span['start'] + addition_start, end=span['end'] + addition_start,
                       tag=link_map.get(span['tag'], span['tag'])) for span in addition['spans'])
     links = dict(document.get('links', {}))
     links.update({link_map.get(tag, tag): url for tag, url in addition.get('links', {}).items()})
-    ergebnis = dict(document, text=document['text'][:position] + '\n' + addition['text'] + '\n'
-                    + document['text'][position:], spans=spans, links=links)
+    ergebnis = dict(document, text=prefix + inserted + suffix, spans=spans, links=links)
     if addition.get('images'):
         ergebnis['images'] = dict(document.get('images') or {}, **addition['images'])
     return ergebnis

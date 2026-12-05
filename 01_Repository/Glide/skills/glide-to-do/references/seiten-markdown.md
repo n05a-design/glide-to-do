@@ -1,6 +1,6 @@
 # Seiten als Markdown
 
-Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
 
 Eine Glide-Seite ist für lange, formatierte Texte gedacht: Recherchen, Berichte, Übersichten, Protokolle. Der Nutzer importiert die Datei über Datei › Importieren › „Seite aus Datei …“ (`.md`, `.markdown`, `.txt`, bis 5 Mio. Zeichen) oder kopiert den Text und wählt „Seite aus Zwischenablage“. Die Seite entsteht auf oberster Ebene; der Nutzer verschiebt sie bei Bedarf in einen Ordner.
 

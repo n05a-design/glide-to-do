@@ -82,16 +82,16 @@ Glide's capabilities are structured across six cohesive product pillars:
 
 ## Download
 
-Glide 1.0.2 is available as an official **public prerelease** on [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Standalone packages bundle Python, Tk, typography, and required libraries; no separate runtime installation is needed.
+Glide 1.2.1 is available as an official **public prerelease** on [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Standalone packages bundle Python, Tk, typography, and required libraries; no separate runtime installation is needed.
 
-> **Source and downloads.** Glide 1.2.1 is available as source in this repository. For standalone installation, use the v1.2.1 packages linked below. The public [v1.0.3 prerelease](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) has no attached packages.
+> **Source and downloads.** The source in this checkout is the Glide 1.3.0 development candidate. For standalone installation, use the v1.2.1 packages linked below. The public [v1.0.3 prerelease](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) has no attached packages.
 
 | Platform | Download Asset | Size | Notes |
 |---|---|---|---|
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.0.2-windows-x64-setup.exe) | ~17.0 MiB | Setup wizard (installs unprivileged to `%LOCALAPPDATA%\Programs\Glide`) |
-| **Windows 10/11 (x64)** | [Glide-1.0.2-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.0.2-windows-x64.zip) | ~19.5 MiB | Portable zip (unzip and run `Glide.exe` directly) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.0.2-macos-arm64.dmg) | ~20.7 MiB | Disk image (drag `Glide.app` into `/Applications`) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.0.2-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.0.2-macos-arm64.tar.gz) | ~18.2 MiB | Portable archive |
+| **Windows 10/11 (x64)** | [Glide-1.2.1-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-windows-x64-setup.exe) | ~17.6 MiB | Setup wizard (installs unprivileged to `%LOCALAPPDATA%\Programs\Glide`) |
+| **Windows 10/11 (x64)** | [Glide-1.2.1-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-windows-x64.zip) | ~20.1 MiB | Portable zip (unzip and run `Glide.exe` directly) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.2.1-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-macos-arm64.dmg) | ~21.3 MiB | Disk image (drag `Glide.app` into `/Applications`) |
+| **macOS (Apple Silicon, arm64)** | [Glide-1.2.1-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-macos-arm64.tar.gz) | ~18.8 MiB | Portable archive |
 | **Agent Skill** | [glide-to-do-skill-v1.2.1.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/glide-to-do-skill-v1.2.1.zip) | ~39 KiB | Document exchange skill for AI developer agents |
 | **Linux (x64 / arm64)** | [Run from source](#quickstart-and-system-requirements) | — | Python 3.14 + Tk 9 recommended; no standalone binary yet |
 
@@ -162,7 +162,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 01.12.2026 · Glide 1.2.1 · Source on `main` · Task format 27 · Glide System V1.112 · Glide Shell 0.12.1 · Glide Bento 0.5.1
+Status as of 04.12.2026 · Glide 1.3.0 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.116 · Glide Shell 0.13.0 · Glide Bento 0.5.2
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

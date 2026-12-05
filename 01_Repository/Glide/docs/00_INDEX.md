@@ -1,6 +1,6 @@
 # Dokumentationsindex
 
-Stand 03.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.115 · Glide Bento 0.5.2 · Glide Shell 0.12.1
+Stand 04.12.2026 · Glide 1.3.0 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
 
 Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und historische Prioritäten aus dem Einstieg entfernt. Dieser Index beschreibt Zuständigkeiten; datierte Prüfungsergebnisse stehen im QA-Bericht.
 
@@ -12,7 +12,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 - **Aufgaben und nächste Auswahl:** [einzige Roadmap](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) und [Meilenstein-Plan v1.0](../../../00_Arbeitsvorbereitung/Glide_Meilenstein_v1_Plan.md).
 - **System-und-Modulpflege:** [Glide-System](../src/glide/README.md) – verbindliches vollständiges Modul-, Feature-, Baustein-, QA- und Testinventar; unabhängig versioniert über [`GLIDE_SYSTEM_VERSION`](../GLIDE_SYSTEM_VERSION) (Start V1.0), Änderungen samt Versionsverlauf im selben Commit.
 - **Prüfung und Lieferung:** [QA-Bericht](07_QA_BERICHT.md); Versionsnummer, gezielte Prüfung, Vollmatrix, Paketlieferung und menschliche Abnahme getrennt beurteilen.
-- **Produktentscheidungen und Gestaltung:** [Arbeitsrichtung](ARBEITSRICHTUNG.md), [Design Richtlinien](DESIGN_RICHTLINIEN.md).
+- **Produktentscheidungen und Gestaltung:** [Arbeitsrichtung](ARBEITSRICHTUNG.md) (D01–D112), [Design Richtlinien](DESIGN_RICHTLINIEN.md).
 - **Architektur, Bestand und Zielbild:** [Architektur](02_ARCHITECTURE.md), [Glide-System](../src/glide/README.md) und [Shell-Konzept](GLIDE_SHELL_FRAMEWORK_KONZEPT.md) haben getrennte Zuständigkeiten.
 - **An der Glide Shell arbeiten:** [Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md), Nutzung für Folgeprojekte in [`glide_shell/README.de.md`](../src/glide/glide_shell/README.de.md).
 - **Am Glide Bento Box System arbeiten:** [Bento-Konzept](GLIDE_BENTO_SYSTEM_KONZEPT.md), Gestaltungsvertrag in [`glide_bento/BENTO_DESIGN_CONTRACT.md`](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md), Nutzung für Folgeprojekte in [`glide_bento/README.de.md`](../src/glide/glide_bento/README.de.md).

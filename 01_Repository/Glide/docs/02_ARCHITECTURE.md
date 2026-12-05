@@ -6,9 +6,9 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 03.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Aufgabenformat 27 · Glide-System V1.115 · Glide Bento 0.5.2 · Glide Shell 0.12.1
+Stand 04.12.2026 · Glide 1.3.0 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
 
-Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Glide liefert Projektionen und Aktionen. Bento plant die Karten, die Shell stellt die gemeinsamen Bedienrollen.
+Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Glide liefert Projektionen und Aktionen. Bento plant Inhaltskarten, die Shell stellt gemeinsame Bedienrollen und seit D112 die strukturelle `HeaderCard` für globale Identität und vorhandene Such-/Werkzeugzeilen bereit.
 
 ## 0. Aktueller Architektur-Istzustand (Phase III, Pakete 01–08 & Ecosystem E01–E06)
 
@@ -21,20 +21,21 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
                     │                                    │
                     ▼                                    ▼
 ┌─────────────────────────────────────┐  ┌────────────────────────────────┐
-│ Ebene B – Glide Bento 0.5.2 (15 M.) │  │ Ebene C – Glide Shell 0.12.1   │
+│ Ebene B – Glide Bento 0.5.2 (15 M.) │  │ Ebene C – Glide Shell 0.13.0   │
 │ Karten, Multi-Span-Grid, Layout,    ├─►│ (29 Module, kompatibel ≥0.6.2) │
 │ 17 Visualisierungsbausteine,        │  │ AppHost, Workspaces, Controls, │
-│ 55 Kompositionen, PortfolioView     │  │ ColorRoles, Settings, Catalog, │
+│ 55 Kompositionen, PortfolioView     │  │ HeaderCard, Controls, Catalog, │
 └─────────────────────────────────────┘  │ Symbols, BoundedCache,         │
                                          │ TaskQueue, Modal, Conformance  │
                                          └────────────────┬───────────────┘
                                                           ▼
                                             Python ≥ 3.12 · Tkinter / Tk 9
 
-Ebene D – Glide-System (src/glide/README.md, V1.103): einzige vollständige Modul- und Testinventarliste (152 Python-Quelldateien).
+Ebene D – Glide-System (src/glide/README.md, V1.116): einzige vollständige Modul- und Testinventarliste.
 ```
 
-- **Abhängigkeits- und Konformitätsgrenzen (D100, D106):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.0) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.12.0) bleibt vollständig frei von Glide-Fachlogik und Bento (erzwungen durch `test_shell_importregel.py` T319 und `python3 -B -m glide_shell.conformance src/glide` T353).
+- **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.2) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.13.0) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353).
+- **Unified Header Card (D112):** `glide_shell.controls.HeaderCard` gruppiert die bestehende Identitäts- und Werkzeug-/Suchzeile in einer gemeinsamen Shell-Fläche. Der Host liefert Inhalte und Verhalten; optionale Slots bleiben ohne Leerraum. Glide übergibt Kopfkarte und Inhaltskacheln dieselben globalen Innenabstände (18 × 15 px), auch im Kompaktmodus; Überschrift-Widgets verwenden in Light/Dark dieselbe Kartenfläche wie ihr Träger. Bento bleibt unabhängig und beschreibt nur die gemeinsame Karten-, Flächen- und Fluchtsemantik. Im Kompaktmodus bleibt die bestehende einzeilige Struktur ohne zusätzliche Suche.
 - **Software-Ökosystem & Marketing (E03):** `glide_shell/software_catalog.py` liest das produktneutrale Manifest `ECOSYSTEM_CATALOG.json` (offline, geprüfte Links/Farben, Öffnen erst nach Klick) und liefert `system_info` für „Über Glide“; `glide_bento/marketing.py` (`ProductCard`, `PortfolioView`) stellt „Hilfe › Weitere Programme“ dar.
 - **Symbolsystem (E03):** Portabler Vertrag (`glide_shell/symbols.py` mit `inspect_svg`/`inspect_png` inkl. Skript-/Entity-/Größenabwehr, `SymbolRegistry`, `SymbolState`) und Auswahldialog (`glide_shell/symbol_picker.py`) in der Shell; Glide-spezifische Persistenz als `symbol_library.json` (Format `glide-symbol-library` 1, `symbol_library.py`) ohne Speicherung der PNG-/SVG-Rohdateien.
 - **Visualisierungen, Projektübersicht & Galerie (E04):** `glide_bento/data.py` (Tk-freie Datenverträge) und `glide_bento/charts.py` (Basisklasse `BentoChart` + 17 Visualisierungsbausteine) sowie `glide_bento/gallery.py` (55 Kompositionen). Produktive Glide-Einsatzorte: Startseite (`render_home`), Projektübersicht (`project_dashboard.py`, Ansicht › Projektübersicht) und Komponenten-Galerie (`component_gallery.py`, Hilfe › Komponenten-Galerie, 78 Einträge = 16 Shell + 62 Bento).
@@ -129,7 +130,7 @@ Die bereits additiv enthaltene P8-Vorbereitung bindet den sichtbaren Inspektorfo
 - **Feste Bestandteile:** Werkzeuge einer Ansicht gehören in `tool_band_host()`, ihr Hinweis in `surface_hint_text()`; `sync_tool_band` hält die Oberkante, `sync_card_foot` den Kartenfuß (Hinweis oder Auswahlleiste) bis zur Unterkante. Keine andere Stelle blendet sie aus. `test_festlayout330` und `test_kartenfuss330` messen es.
 - Zeichnung und Galerie sind Flächenlisten (`is_surface_list`): keine Punkte, keine Tabelle, keine Pinnwand; `hide_drawing_chrome` blendet Eingabe, Suche und Aufgabenbaum aus.
 - **Kleine Fenster** (Mindestgröße 860 × 700): `height_density` staffelt nach Höhe, `header_density` nach Breite; Knöpfe der Suchzeile werden vor `search_row_anchor()` gepackt. Jedes neue Bedienelement braucht eine Antwort, was bei Mindestgröße mit ihm geschieht (`test_mindestgroesse330`).
-- **Kopfzeile:** Kopfaktionen gehören in die Reihe von `pack_header_controls`, nie in ein eigenes `pack()`. Die vier beschrifteten Windows-Menüs stehen innerhalb von `title_row`; ihre Breite geht in die Titelkürzung ein, die Statuszeile bleibt davon frei. Das Logo hängt nur an der Breite.
+- **Kopfzeile:** Kopfaktionen gehören innerhalb der Identitätsebene in die Reihe von `pack_header_controls`, nie in ein eigenes `pack()`. Die vier beschrifteten Windows-Menüs stehen innerhalb von `title_row`; ihre Breite geht in die Titelkürzung ein, die Statuszeile bleibt davon frei. Das Logo hängt nur an der Breite. Die bestehende ansichtsabhängige Suche/Werkzeugzeile liegt im `HeaderCard.tools`-Slot; es wird keine neue Zeile erzeugt.
 
 ### Bausteine
 

@@ -88,12 +88,13 @@ def anchor_point(chapters, offset):
     """(Anker, Abstand) des Kapitels, in dem `offset` liegt; sonst (None, None)."""
     if type(offset) is not int:
         return None, None
-    kapitel = None
-    for k in chapters:
-        if k.start <= offset and k.anchor:
-            kapitel = k
-    if kapitel is None:
+    kapitel = [
+        k for k in chapters
+        if k.anchor and k.start <= offset < k.section_end
+    ]
+    if not kapitel:
         return None, None
+    kapitel = max(kapitel, key=lambda k: k.level)
     return kapitel.anchor, offset - kapitel.start
 
 

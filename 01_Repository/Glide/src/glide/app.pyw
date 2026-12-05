@@ -239,6 +239,7 @@ glide_resources = _LazyModule("glide_shell.resources")
 def SearchField(*args, **kwargs):  # noqa: N802 – Fabrik mit dem Namen der Shell-Klasse
     from glide_shell.controls import SearchField as _SearchField
     return _SearchField(*args, **kwargs)
+from glide_shell.controls import HeaderCard as GlideHeaderCard  # noqa: E402
 import font_catalog as glide_fonts  # noqa: E402
 import planning as glide_planning  # noqa: E402
 import day_proposal as glide_day_proposal  # noqa: E402
@@ -314,7 +315,7 @@ _ensure_streams()
 APP_NAME = "Glide"
 APP_TAGLINE = "Aufgaben und Listen"
 APP_PRODUCT_NAME = f"{APP_NAME} \u2013 {APP_TAGLINE}"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.3.0"
 APP_RELEASE_NAME = "Entwicklungsstand"
 # Feste Kennungen (entschieden am 26.09.2026, PRODUCT_IDENTITY). Sie ändern
 # sich nie mehr: Systembenachrichtigungen, Taskleistengruppe und
@@ -7119,9 +7120,8 @@ class ItemWorkspace:
         # unter der Liste statt über ihr. Gemerkt wird deshalb zusätzlich der
         # erste nachfolgende Nachbar, der sichtbar bleibt; an ihm richtet sich
         # der Rückweg wieder aus.
-        auszublenden = [widget for widget in (
-            getattr(app, "header_frame", None), getattr(app, "content_toolbar", None))
-            if widget is not None]
+        auszublenden = [widget for widget in (getattr(app, "header_card", None),)
+                        if widget is not None]
         versteckt = set(auszublenden)
         self._focus_hidden = []
         for widget in auszublenden:
@@ -10494,11 +10494,11 @@ class PageEditor(RichNoteEditor):
         self._image_push = {}
         self.selected_image = None
         theme = app.theme
-        # Die Werkzeuge stehen in der festen Leiste über der Fläche (27.09.2026),
-        # damit die Seite dort beginnt, wo jede Liste beginnt.
+        # Die feste Werkzeugleiste liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deshalb dieselbe Kartenfläche wie die übrigen Kopfbereiche.
         leiste_host = app.tool_band_host() if self.TOOLBAR_IN_BAND else None
         toolbar = ButtonFlow(leiste_host if leiste_host is not None else self,
-                             bg=theme['bg' if leiste_host is not None else 'card'], gap=6,
+                             bg=theme['card'], gap=6,
                              on_layout=app.schedule_fixed_layout_sync if leiste_host is not None else None,
                              single_line=True, required=(glide_i18n.t("editor.toolbar.more", 'Mehr'),))
         self.toolbar = toolbar
@@ -14028,9 +14028,10 @@ class GalleryView(tk.Frame):
         self._images = {}
         self.detail_index = None
         self.hits = []
-        # Die Leiste steht in der festen Werkzeugleiste über der Fläche (27.09.2026).
+        # Die Werkzeugleiste liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deren Kartenfläche.
         wirt = app.tool_band_host()
-        leiste = tk.Frame(wirt if wirt is not None else self, bg=theme["bg" if wirt is not None else "card"])
+        leiste = tk.Frame(wirt if wirt is not None else self, bg=theme["card"])
         leiste.pack(fill="x", pady=(0, 10))
         self.bind("<Destroy>", lambda e, w=leiste: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
@@ -14518,10 +14519,10 @@ class DrawingEditor(tk.Frame):
     def _build(self):
         theme = self.app.theme
         icons = self.app.ICONS
-        # Werkzeugreihe in der festen Leiste über der Fläche (27.09.2026);
-        # Kontextreihe und Farben bleiben bei der Zeichnung.
+        # Die feste Werkzeugreihe liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deshalb dieselbe Kartenfläche wie die übrigen Kopfbereiche.
         wirt = self.app.tool_band_host()
-        top = ButtonFlow(wirt if wirt is not None else self, theme["bg" if wirt is not None else "card"], gap=6,
+        top = ButtonFlow(wirt if wirt is not None else self, theme["card"], gap=6,
                          on_layout=self.app.schedule_fixed_layout_sync if wirt is not None else None,
                          single_line=True, required=("display", "more"))
         self.toolbar = top
@@ -14718,7 +14719,7 @@ class DrawingEditor(tk.Frame):
             knopf = app.make_button(self.tool_column, app.ICONS[symbol], lambda value=key: self.set_tool(value),
                                     "muted", width=self.TOOL_BUTTON_SIZE, height=self.TOOL_BUTTON_SIZE,
                                     radius=8, font=app.symbol_font(symbol, 12), bg_key="card", icon=True)
-            knopf.pack(pady=(0, 4))
+            knopf.pack(pady=(0, glide_design.SPACING[2]))
             self.tool_buttons[key] = knopf
         self.sync_tool_column()
 
@@ -18363,7 +18364,9 @@ class ListApp:
     # Senkrechter Ausgleich der Überschrift „Listen“ zum Knopf daneben.
     SIDEBAR_TITLE_BASELINE_SHIFT = 3
     WINDOW_PAD_X = glide_design.SPACING[22]
-    WINDOW_PAD_Y = (glide_design.SPACING[12], glide_design.SPACING[10])
+    # Der obere Rand hält Kopf und Werkzeugzeile innerhalb der D32-Grenze;
+    # unten bleibt der bestehende Abstand unverändert.
+    WINDOW_PAD_Y = (glide_design.SPACING[9], glide_design.SPACING[10])
     COMPACT_WINDOW_PAD_X = glide_design.SPACING[10]
     # Senkrechter Abstand zwischen den Abschnitten des rechten Bereichs.
     # Derselbe Wert wie der Abstand zur Seitenleiste, damit die Listenbox
@@ -29838,6 +29841,13 @@ class ListApp:
         self.template_actions.pack_forget()
         self.update_sidebar_heading()
         if self.view_mode in (self.HOME_VIEW, self.HISTORY_VIEW, self.PAGES_VIEW, self.NOTES_VIEW, self.DRAWINGS_VIEW, self.TEMPLATE_VIEW, self.LIBRARY_VIEW):
+            if getattr(self, "_header_toolbar_saved_pack", None) is None:
+                self._header_toolbar_saved_pack = []
+                for widget in (self.input_frame, self.search_frame, self.tool_band,
+                               self.header_action_fallback):
+                    if widget.winfo_manager() == "pack":
+                        self._header_toolbar_saved_pack.append((widget, widget.pack_info()))
+                        widget.pack_forget()
             if not self._home_saved_pack:
                 self._home_saved_pack = [(widget, widget.pack_info())
                                          for widget in self.content_frame.pack_slaves()
@@ -29853,6 +29863,11 @@ class ListApp:
             self._sync_home_scrollbar(*self.home_canvas.yview())
         else:
             self.home_scrollbar.place_forget()
+            if getattr(self, "_header_toolbar_saved_pack", None) is not None:
+                for widget, info in self._header_toolbar_saved_pack:
+                    if widget.winfo_exists():
+                        widget.pack(**info)
+                self._header_toolbar_saved_pack = None
             if self._home_saved_pack:
                 self.home_frame.pack_forget()
                 for widget, info in self._home_saved_pack:
@@ -29877,9 +29892,11 @@ class ListApp:
                 self._overview_search_mode = self.view_mode
                 self.overview_search_var.set(values.get(self.view_mode, ""))
             if not row.winfo_manager():
-                row.pack(fill="x", pady=(0, self.CONTENT_TOOLBAR_GAP), before=self.home_frame)
+                # Die Kopfkarte stellt den Außenabstand unter dem Suchfeld bereit.
+                row.pack(fill="x")
         elif row.winfo_manager():
             row.pack_forget()
+        self.sync_header_card_tools()
         self.sync_overview_search_hint()
 
     def sync_overview_search_hint(self, _event=None):
@@ -29924,7 +29941,8 @@ class ListApp:
         return border, entry
 
     def create_home_panel(self):
-        self.overview_search_row = self.register_theme_widget(tk.Frame(self.content_frame, bg=self.theme["bg"]), "bg")
+        self.overview_search_row = self.register_theme_widget(
+            tk.Frame(self.header_card.tools, bg=self.theme["card"]), "card")
         self.overview_search_var = tk.StringVar()
         self.overview_search_border, self.overview_search_entry = self.build_content_search_field(
             self.overview_search_row, self.overview_search_var)
@@ -31405,7 +31423,7 @@ class ListApp:
             hero_frame = _ui.make(tk.Frame, hero, bg=accent)
             _ui.pack(hero_frame, fill="both", expand=True)
             hero_inner = _ui.make(tk.Frame, hero_frame, bg=accent)
-            _ui.pack(hero_inner, fill="both", expand=True, padx=18, pady=16)
+            _ui.pack(hero_inner, fill="both", expand=True)
 
             content = _ui.make(tk.Frame, hero_inner, bg=accent)
             _ui.pack(content, side="left", fill="both", expand=True)
@@ -32322,10 +32340,11 @@ class ListApp:
                                    for t in self.templates), default=100) + 8)
         for template in templates:
             surface = self.make_rounded_container(
-                self.home_content, radius=self.HOME_CARD_RADIUS, inner_pad_x=10,
-                inner_pad_y=6, auto_height=True, register=False,
+                self.home_content, radius=self.HOME_CARD_RADIUS,
+                inner_pad_x=self.HOME_CARD_PAD_X, inner_pad_y=self.HOME_CARD_PAD_Y,
+                auto_height=True, register=False,
             )
-            surface.pack(fill="x", pady=(0, 8))
+            surface.pack(fill="x", pady=(0, self.HOME_CARD_GAP))
             self.template_cards.append(surface)
             card = surface.inner
             card.columnconfigure(1, minsize=title_width + 12)
@@ -32695,8 +32714,9 @@ class ListApp:
         _ui = cache["retained"]
         _ui.begin()
         old_order = list(getattr(self, "library_cards", []))
-        card_gap = 12
-        card_padding = 16
+        card_gap = self.HOME_CARD_GAP
+        card_padding_x = self.HOME_CARD_PAD_X
+        card_padding_y = self.HOME_CARD_PAD_Y
         self.library_cards = []
         self.library_open_buttons = {}
         self._library_images = []
@@ -32710,8 +32730,8 @@ class ListApp:
             top = target.winfo_rooty() - canvas.winfo_rooty()
             bottom = top + target.winfo_height()
             viewport_height = canvas.winfo_height()
-            offset = top - card_padding if top < card_padding else (
-                bottom - viewport_height + card_padding if bottom > viewport_height - card_padding else 0)
+            offset = top - card_padding_y if top < card_padding_y else (
+                bottom - viewport_height + card_padding_y if bottom > viewport_height - card_padding_y else 0)
             if offset:
                 height = max(viewport_height, self.home_content.winfo_reqheight())
                 canvas.yview_moveto(max(0, canvas.canvasy(0) + offset) / max(1, height))
@@ -32745,7 +32765,7 @@ class ListApp:
             _ui.scope_key = key
             image_start = len(self._library_images)
             surface = _ui.make(self.make_rounded_container, grid, radius=self.HOME_CARD_RADIUS,
-                width=1, inner_pad_x=card_padding, inner_pad_y=card_padding,
+                width=1, inner_pad_x=card_padding_x, inner_pad_y=card_padding_y,
                 auto_height=True, register=False)
             panel = surface.inner
             self.library_cards.append(surface)
@@ -40326,6 +40346,7 @@ class ListApp:
         self.selection_anchor_id = None
         self.update_window_title()
         self.update_header_title()
+        self.sync_view_switch_buttons()
         self.update_page_note_preview()
         self.update_page_labels()
         self.update_entry_mode()
@@ -46856,8 +46877,13 @@ class ListApp:
                                               "muted", height=32, font=app_font(9), bg_key="bg")
         self.refresh_storage_sizes()
 
-        # Der Kopf fluchtet mit dem Inhalt; die Seitenleiste belegt links die volle Höhe.
-        top_frame = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        # Kopfidentität und vorhandene Werkzeugzeile teilen dieselbe Kartenfläche.
+        self.header_card = GlideHeaderCard(
+            self.shell, self.theme, radius=self.HOME_CARD_RADIUS,
+            padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
+        self.header_card.pack(fill="x")
+        top_frame = self.register_theme_widget(
+            tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
         top_frame.pack(fill="x")
         self.header_frame = top_frame
         top_frame.bind("<Configure>", self.update_header_title, add="+")
@@ -46878,12 +46904,12 @@ class ListApp:
         # Ansicht – die Kopfzeile steht beim Wechseln still. Ein Klick öffnet
         # „Über Glide“, wo das Logo groß steht.
         self.header_logo = self.register_theme_widget(
-            tk.Canvas(top_frame, bg=self.theme["bg"], highlightthickness=0, bd=0, width=1, height=1,
-                      cursor="hand2", takefocus=0), "bg")
+            tk.Canvas(top_frame, bg=self.theme["card"], highlightthickness=0, bd=0, width=1, height=1,
+                      cursor="hand2", takefocus=0), "card")
         self.header_logo.bind("<Button-1>", lambda _event: self.show_about_dialog())
         self.add_tooltip(self.header_logo, glide_i18n.t("menu.help.about", 'Über {app_name}', app_name=APP_NAME))
 
-        title_block = self.register_theme_widget(tk.Frame(top_frame, bg=self.theme["bg"]), "bg")
+        title_block = self.register_theme_widget(tk.Frame(top_frame, bg=self.theme["card"]), "card")
         self.title_block = title_block
         # Kennzahlen verschiedener Ansichten dürfen den Titelblock nicht
         # innerhalb der festen Kopfhöhe um einen Pixel neu zentrieren.
@@ -46893,34 +46919,34 @@ class ListApp:
         # Ansicht von Seiten in Ordnern nach unten; der Nutzer will feste
         # Bestandteile, die sich beim Wechseln nie verschieben. Geblieben ist
         # nur der Rückweg zur Pinnwand – in der Titelzeile, die es immer gibt.
-        title_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["bg"]), "bg")
+        title_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["card"]), "card")
         title_row.pack(anchor="w", fill="x")
         self.title_row = title_row
         # Rechte Kennzahlen können ihre Breite ändern, ohne dass der äußere
         # Kopf ein Configure meldet. Den Titel nach seiner echten Zuteilung
         # nachführen, damit er auch dann rechtzeitig gekürzt wird.
         title_row.bind("<Configure>", self.update_header_title, add="+")
-        self.path_row = self.register_theme_widget(tk.Frame(title_row, bg=self.theme["bg"]), "bg")
+        self.path_row = self.register_theme_widget(tk.Frame(title_row, bg=self.theme["card"]), "card")
 
         self.title_label = self.register_theme_widget(
             CanvasLabel(
                 title_row,
                 text=self.app_title,
                 font=self.header_title_font(), inset_y=0, pady=0, fit_ink=True,
-                bg=self.theme["bg"],
+                bg=self.theme["card"],
                 fg=self.theme.get("view_title", self.theme["text"]),
                 cursor="hand2",
             ),
-            "bg",
+            "card",
             "view_title",
         )
         self.title_label.pack(side="left", anchor="w")
         self.title_label.bind("<Double-Button-1>", lambda event: self.edit_title())
         # U10: alle Kennzahlen und Eigenschaften in der vorhandenen Unterzeile.
-        self.subtitle_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["bg"]), "bg")
+        self.subtitle_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["card"]), "card")
         self.subtitle_row.pack(fill="x", anchor="w")
         self.subtitle_row.bind("<Configure>", self.fit_stats_text, add="+")
-        self.page_chip_row = self.register_theme_widget(tk.Frame(self.subtitle_row, bg=self.theme["bg"]), "bg")
+        self.page_chip_row = self.register_theme_widget(tk.Frame(self.subtitle_row, bg=self.theme["card"]), "card")
         self.page_chip_row.bind("<Configure>", self.fit_page_chips, add="+")
 
         # Bis 27.09.2026 stand darunter eine eigene Zeile für den
@@ -46935,9 +46961,9 @@ class ListApp:
         # Die Unterzeile behält die volle Breite.
         # Gemeinsamer Vorfahr erlaubt dieselben Knöpfe wahlweise in der
         # Titel- oder Eingabezeile, ohne eine zweite Instanz zu erzeugen.
-        self.header_controls = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        self.header_controls = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["card"]), "card")
         self.header_controls_slot = self.register_theme_widget(
-            tk.Frame(title_row, bg=self.theme["bg"], height=self.HEADER_CONTROL_HEIGHT), "bg")
+            tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
         self.create_menubar()
         self.settings_button = self.make_button(self.header_controls, self.ICONS["settings"],
@@ -47032,7 +47058,7 @@ class ListApp:
         # unter dem Titel neben dem Logo, nicht mehr rechts unter den Knöpfen;
         # sie werden nur gepackt, wenn sie Text tragen (`fit_stats_text`).
         self.header_meta = self.register_theme_widget(
-            tk.Frame(self.subtitle_row, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.subtitle_row, bg=self.theme["card"]), "card"
         )
 
 
@@ -47056,7 +47082,7 @@ class ListApp:
             width=250,
         )
         # Oben bündig mit der Suchzeile des rechten Bereichs.
-        self.sidebar_shell.pack(side="left", fill="y", before=top_frame,
+        self.sidebar_shell.pack(side="left", fill="y", before=self.header_card,
                                 padx=(glide_design.SPACING[0], glide_design.SPACING[18]),
                                 pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
         self.sidebar_shell.pack_propagate(False)
@@ -47080,20 +47106,18 @@ class ListApp:
         # Eingabe und Suche teilen bei ausreichender Breite eine Zeile.
         # Der Rahmen bleibt beim Ansichtswechsel erhalten; Seitenwerkzeuge
         # nutzen denselben Platz, statt zwei leere Zeilen zu reservieren.
-        self.content_toolbar = self.register_theme_widget(
-            tk.Frame(self.content_frame, bg=self.theme["bg"], height=40), "bg")
-        self.content_toolbar.pack(fill="x")
+        self.content_toolbar = self.header_card.tools
         self.content_toolbar.pack_propagate(False)
         self.content_toolbar.bind("<Configure>", self.schedule_fixed_layout_sync, add="+")
         self.header_action_fallback = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg")
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card")
 
         # Eingabezeile über der Liste. Sie stand bis 2.12.0 über die volle
         # Fensterbreite und schob damit die Listenübersicht nach unten. Jetzt
         # beginnt sie auf derselben Flucht wie das Suchfeld, und die
         # Seitenleiste startet auf ihrer Höhe.
         input_frame = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card"
         )
         self.input_frame = input_frame
         input_frame.pack(side="left", fill="both", expand=True, padx=(0, 8))
@@ -47185,22 +47209,22 @@ class ListApp:
 
         # Suche und Filter über der Liste.
         self.search_frame = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card"
         )
         self.search_frame.pack(side="left", fill="both", expand=True)
         # Gemeinsame kompakte Leiste: Eingabe und Suche teilen sich eine
         # Reihe. Ansichten ohne Eingabe/Suche tragen hier ihre Werkzeuge;
         # bei schmalen Fenstern wachsen nur die tatsächlich benötigten Reihen.
-        self.tool_band = self.register_theme_widget(tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg")
+        self.tool_band = self.register_theme_widget(tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card")
         self.tool_band.pack_propagate(False)
-        self.tool_band_inner = self.register_theme_widget(tk.Frame(self.tool_band, bg=self.theme["bg"]), "bg")
+        self.tool_band_inner = self.register_theme_widget(tk.Frame(self.tool_band, bg=self.theme["card"]), "card")
         self.tool_band_inner.pack(side="left", fill="both", expand=True)
         self.tool_band_inner.bind("<Configure>", self.schedule_fixed_layout_sync, add="+")
         # Kurzer Hinweis rechts neben den Werkzeugen; der vollständige Text
         # bleibt über den Tooltip erreichbar und beansprucht keine eigene Reihe.
         self.tool_band_hint = self.register_theme_widget(
-            CanvasLabel(self.tool_band, text="", font=app_font(9), bg=self.theme["bg"], fg=self.theme["muted"],
-                        justify="left", anchor="w"), "bg", "muted")
+            CanvasLabel(self.tool_band, text="", font=app_font(9), bg=self.theme["card"], fg=self.theme["muted"],
+                        justify="left", anchor="w"), "card", "muted")
         self.tool_band_hint.pack(side="right", anchor="center", padx=(8, 0))
         self.tool_band.bind("<Configure>", lambda _event: self.sync_tool_band_hint(), add="+")
         self.search_frame.bind("<Configure>", self.update_responsive_filter_visibility)
@@ -47215,6 +47239,9 @@ class ListApp:
             radius=12,
             font=app_font(9, "bold"),
         )
+        self.clear_search_button._accessible_name = glide_i18n.t(
+            "ui.create_ui.clear_search", "Suche löschen")
+        self.add_tooltip(self.clear_search_button, self.clear_search_button._accessible_name)
         self.clear_search_button.pack(side="right")
         # Liste, Tabelle und Pinnwand sind drei gleichwertige Darstellungen
         # derselben Punkte – ein fester Umschalter, die aktive hervorgehoben.
@@ -47583,12 +47610,12 @@ class ListApp:
                 self.header_meta,
                 text="",
                 font=app_font(glide_design.FONT_SIZES["caption"], "bold"), inset_y=0, padx=0, pady=0, fit_ink=True,
-                bg=self.theme["bg"],
+                bg=self.theme["card"],
                 fg=self.theme["muted"],
                 anchor="w",
                 justify="left",
             ),
-            "bg",
+            "card",
             "muted",
         )
         self.stats_label.pack(side="left", anchor="w")
@@ -47601,6 +47628,7 @@ class ListApp:
         self.update_header_title()
         self.create_home_panel()
         self.workspace = SavedViewWorkspace(self)
+        self.sync_header_card_tools()
 
     # ------------------------------------------------------------------
     # Was bei schmalem Fenster zuerst weicht.
@@ -47717,6 +47745,7 @@ class ListApp:
         # Flucht, ohne dass am Aufbau etwas zu sehen gewesen wäre.
         self.pack_header_controls()
         self.sync_header_action_host()
+        self.sync_header_card_tools()
         self.sync_header_logo()
         self.sync_action_density()
         self.update_header_title()
@@ -47761,14 +47790,10 @@ class ListApp:
                     fallback.pack(fill="both", expand=True)
             elif fallback.winfo_manager():
                 fallback.pack_forget()
-            if overview:
-                if docked and target is fallback and not self.content_toolbar.winfo_manager():
-                    self.content_toolbar.pack(fill="x", before=home)
-                elif target is not fallback and self.content_toolbar.winfo_manager():
-                    self.content_toolbar.pack_forget()
             controls = self.header_controls
             if docked:
                 if controls.winfo_manager() == "pack" and str(controls.pack_info()["in"]) == str(target):
+                    self.sync_header_card_tools()
                     return
                 controls.place_forget()
                 self.header_controls_slot.pack_forget()
@@ -47776,7 +47801,7 @@ class ListApp:
                 others = target.pack_slaves()
                 # Feste Oberkante in jeder Trägerzeile (Entscheidung 27.09.2026).
                 options = {"in_": target, "side": "right", "padx": (8, 0),
-                           "anchor": "n", "pady": (1, 0)}
+                           "anchor": "n", "pady": (self.DOCKED_HEADER_CONTROL_TOP_PAD, 0)}
                 if others:
                     options["before"] = others[0]
                 controls.pack(**options)
@@ -47796,7 +47821,28 @@ class ListApp:
                 return
             controls.tkraise()
             self.update_header_title()
+            self.sync_header_card_tools()
         except (tk.TclError, AttributeError):
+            return
+
+    def sync_header_card_tools(self):
+        """Show the card's second row only while an existing tool row is active."""
+        card = getattr(self, "header_card", None)
+        if card is None:
+            return
+        try:
+            visible = any(
+                getattr(self, name, None) is not None
+                and getattr(self, name).winfo_manager() == "pack"
+                for name in ("overview_search_row", "input_frame", "search_frame",
+                             "tool_band", "header_action_fallback")
+            )
+            if visible and not card.tools.winfo_manager():
+                card.tools.pack(fill="x")
+            elif not visible and card.tools.winfo_manager():
+                card.tools.pack_forget()
+            card.schedule_layout()
+        except tk.TclError:
             return
 
     def place_header_controls_in_title(self):
@@ -48373,6 +48419,10 @@ class ListApp:
                 widget.configure(**config)
             except tk.TclError:
                 pass
+        header_card = getattr(self, "header_card", None)
+        if header_card is not None:
+            header_card.set_theme(self.theme)
+            header_card.schedule_layout()
         # Der Restzähler der Eingabe trägt bei Überschreitung die Warnfarbe (D67).
         self.update_entry_limit()
 
@@ -53835,22 +53885,33 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         knopf = getattr(self, "clear_search_button", None)
         if knopf is None:
             return
+        label = glide_i18n.t("ui.create_ui.clear_search", "Suche löschen")
+        compact = (getattr(self, "view_mode", None) == self.PLAN_DAY_VIEW
+                   and self.header_density() == "minimal")
+        text = self.ICONS["remove"] if compact else label
+        breite = 42 if compact else 126
+        if getattr(knopf, "text", None) != text:
+            knopf.set_text(text)
+        if int(knopf.cget("width")) != breite:
+            knopf.configure(width=breite)
+        knopf._accessible_name = label
         gesucht = bool(self.current_search_query())
         sichtbar = gesucht
-        if sichtbar == getattr(self, "_clear_search_visible", None):
-            return
-        self._clear_search_visible = sichtbar
-        try:
-            if sichtbar:
-                # Vor den übrigen rechten Knöpfen und vor dem Suchfeld – so
-                # bleibt es ganz außen und wird nie gequetscht.
-                vorne = next((kind for kind in self.search_frame.pack_slaves() if kind is not knopf), None)
-                self.pack_relative(knopf, vorne, side="right")
-            else:
-                knopf.pack_forget()
-        except tk.TclError:
-            pass
-        self.sync_search_row_spacing()
+        if sichtbar != getattr(self, "_clear_search_visible", None):
+            self._clear_search_visible = sichtbar
+            try:
+                if sichtbar:
+                    # Vor den übrigen rechten Knöpfen und vor dem Suchfeld – so
+                    # bleibt es ganz außen und wird nie gequetscht.
+                    vorne = next((kind for kind in self.search_frame.pack_slaves() if kind is not knopf), None)
+                    self.pack_relative(knopf, vorne, side="right")
+                else:
+                    knopf.pack_forget()
+            except tk.TclError:
+                pass
+            self.sync_search_row_spacing()
+        if getattr(self, "view_mode", None) == self.PLAN_DAY_VIEW:
+            self.sync_today_search_layout()
 
     def sync_today_search_layout(self):
         """Heute: schmale Suche ganz ausblenden, Tagesschalter bündig links halten."""
@@ -58272,6 +58333,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     # B07: Die Kopfsymbole behalten ihre Bedienfläche. Das Textmenü hat
     # weniger vertikalen Innenraum und bleibt mittig in der Titelzeile.
     HEADER_CONTROL_HEIGHT = 38
+    DOCKED_HEADER_CONTROL_TOP_PAD = 1
     # D85: „…“-Knöpfe höchstens 28 px. Der Kompaktkopf übernimmt dieses Maß
     # für alle vier Knöpfe, damit Höhe und Mittellinie gleich bleiben (B07).
     OVERFLOW_BUTTON_HEIGHT = 28
@@ -58398,9 +58460,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 if children.index(rows[0]) > children.index(rows[1]):
                     rows[0].pack_configure(before=rows[1])
             stacked = len(rows) == 2 and host.winfo_width() < 850
-            row_height = max([40] + [widget.winfo_reqheight() for widget in rows])
+            overview_row = getattr(self, "overview_search_row", None)
+            overview_height = (overview_row.winfo_reqheight()
+                               if overview_row is not None and overview_row.winfo_manager() == "pack" else 0)
+            row_height = max([40, overview_height] + [widget.winfo_reqheight() for widget in rows])
             if not rows:
                 row_height = max(row_height, self.tool_band_inner.winfo_reqheight())
+                # Die Werkzeugzeile hat keine Pack-Propagation. Ihre Höhe
+                # muss angedockte Kopfknöpfe mitsamt Oberabstand aufnehmen.
+                if self.header_controls in self.tool_band.pack_slaves():
+                    controls_height = self.header_controls.winfo_reqheight() + self.DOCKED_HEADER_CONTROL_TOP_PAD
+                    row_height = max(row_height, controls_height)
             row_gap = glide_design.SPACING[8] if stacked else 0
             height = row_height * (2 if stacked else 1) + row_gap
             if int(host.cget("height")) != height:
@@ -58426,6 +58496,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         except (tk.TclError, ValueError):
             return
         self.sync_tool_band_hint()
+        self.sync_header_card_tools()
 
     def restore_note_chrome(self):
         """Die Notiz nutzt den Platz der auch im Aktionen-Menü verfügbaren Leisten."""
@@ -71913,13 +71984,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if rail is not None:
                 rail.pack_forget()
             self.sidebar_shell.pack(side="left", fill="y", padx=(0, 18), pady=(0, self.PAGE_BOTTOM_GAP),
-                                    before=self.header_frame)
+                                    before=self.header_card)
         else:
             self.sidebar_shell.pack_forget()
             if rail is not None:
                 if schmal:
                     rail.pack(side="left", fill="y", padx=(0, 12), pady=(0, self.PAGE_BOTTOM_GAP),
-                              before=self.header_frame)
+                              before=self.header_card)
                     self.refresh_sidebar_rail()
                 else:
                     rail.pack_forget()
@@ -72072,10 +72143,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         self._compact = {"normal_geometry": normal, "zoomed": gezoomt, "header": kopf_info}
         self.hide_side_view_pane()
-        self.header_frame.pack_forget()
+        self.header_card.identity.pack_forget()
+        self.header_card.compact.pack(fill="x")
         kopf = self.build_compact_header()
-        kopf.pack(fill="x", pady=(0, glide_design.SPACING[6]), before=self.shell.pack_slaves()[0]
-                  if self.shell.pack_slaves() else None)
+        kopf.pack(fill="x")
         # Weniger Seitenrand im schmalen Fenster; den Platz bekommt der Inhalt.
         self.shell.pack_configure(padx=self.COMPACT_WINDOW_PAD_X)
         self._apply_sidebar_visibility()
@@ -72103,14 +72174,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kopf = getattr(self, "compact_header", None)
         if kopf is not None:
             kopf.pack_forget()
-        info = dict(state.get("header") or {})
-        slaves = self.shell.pack_slaves()
-        if slaves:
-            info["before"] = slaves[0]
-        try:
-            self.header_frame.pack(**info)
-        except tk.TclError:
-            self.header_frame.pack(fill="x", before=slaves[0] if slaves else None)
+        self.header_card.compact.pack_forget()
+        self.header_card.identity.pack(fill="x")
         self.shell.pack_configure(padx=self.WINDOW_PAD_X)
         self._apply_sidebar_visibility()
         self.root.minsize(*glide_compact.NORMAL_MIN)
@@ -72143,15 +72208,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return kopf
         theme = self.theme
         hoehe = self.COMPACT_HEADER_CONTROL_HEIGHT
-        kopf = self.register_theme_widget(tk.Frame(self.shell, bg=theme["bg"], name="compact_header",
-                                                   height=hoehe), "bg")
+        kopf = self.register_theme_widget(tk.Frame(self.header_card.compact, bg=theme["card"], name="compact_header",
+                                                   height=hoehe), "card")
         self.compact_header = kopf
-        rechts = self.register_theme_widget(tk.Frame(kopf, bg=theme["bg"]), "bg")
+        rechts = self.register_theme_widget(tk.Frame(kopf, bg=theme["card"]), "card")
         rechts.pack(side="right")
         beschriftung = glide_i18n.t("ui.build_compact_header.normal_view", "Normalansicht")
         self.compact_exit_button = self.make_button(
             rechts, beschriftung, self.leave_compact_mode, "muted",
-            width=ui_font_object(font=app_font(9, "bold")).measure(beschriftung) + 30, height=hoehe,
+            width=ui_font_object(font=app_font(9, "bold")).measure(beschriftung)
+            + 2 * glide_design.SPACING[8], height=hoehe,
             font=app_font(9, "bold"))
         self.compact_menu_button = self.make_button(rechts, self.ICONS["overflow"], self.show_compact_menu, "muted",
                                                     width=42, height=hoehe, font=app_font(16))
@@ -72161,8 +72227,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.compact_search_button = self.make_button(rechts, self.ICONS["search"], self.show_quick_open, "muted",
                                                       width=42, height=hoehe,
                                                       font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
-        for knopf, rand in ((self.compact_exit_button, (0, 0)), (self.compact_menu_button, (0, 8)),
-                            (self.compact_capture_button, (0, 8)), (self.compact_search_button, (0, 8))):
+        kompakt_abstand = glide_design.SPACING[2]
+        for knopf, rand in ((self.compact_exit_button, (0, 0)),
+                            (self.compact_menu_button, (0, kompakt_abstand)),
+                            (self.compact_capture_button, (0, kompakt_abstand)),
+                            (self.compact_search_button, (0, kompakt_abstand))):
             knopf.pack(side="right", padx=rand)
         self.add_tooltip(self.compact_exit_button, glide_i18n.t("ui.build_compact_header.exit_compact_mode", 'Kompaktmodus beenden · {accel}', accel=self.accel("Shift", "K")))
         self.add_tooltip(self.compact_menu_button, glide_i18n.t("ui.build_compact_header.menu_search_all_commands", "Menü: alle Befehle durchsuchen"))
@@ -72173,10 +72242,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             knopf._accessible_name = name
             glide_core_accessibility.refresh(knopf)
         self.compact_title = self.register_theme_widget(
-            tk.Label(kopf, text="", bg=theme["bg"], fg=theme.get("view_title", theme["text"]), name="compact_title",
+            tk.Label(kopf, text="", bg=theme["card"], fg=theme.get("view_title", theme["text"]), name="compact_title",
                      font=app_font(glide_design.FONT_SIZES["section"], "bold"), anchor="w", padx=0, pady=0),
-            "bg", "view_title")
-        self.compact_title.pack(side="left", fill="x", expand=True, padx=(0, glide_design.SPACING[12]))
+            "card", "view_title")
+        # Der 4-px-Abstand hält Titel und Aktionsgruppe getrennt und bewahrt
+        # bei 18-px-Karteninnenrand mindestens 120 px Titelbreite.
+        self.compact_title.pack(side="left", fill="x", expand=True, padx=(0, glide_design.SPACING[4]))
         self.compact_title.bind("<Configure>", lambda _event: self.update_compact_title(), add="+")
         return kopf
 

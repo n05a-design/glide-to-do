@@ -113,12 +113,14 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-followup36-') as tmp:
                 insets = (inner.winfo_rootx() - x, inner.winfo_rooty() - y,
                           x + width - inner.winfo_rootx() - inner.winfo_width(),
                           y + height - inner.winfo_rooty() - inner.winfo_reqheight())
-                if min(insets) >= 12 and max(insets) - min(insets) <= 2 and \
+                if insets == (app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y,
+                              app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y) and \
                         all(knopf.winfo_ismapped() for knopf in kartenknoepfe):
                     break
             assert x >= app.home_content.winfo_rootx()
             assert x + width <= app.home_content.winfo_rootx() + app.home_content.winfo_width()
-            assert min(insets) >= 12 and max(insets) - min(insets) <= 2, ('Innenabstände', insets, (x, y, width, height))
+            assert insets == (app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y,
+                              app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y), ('Innenabstände', insets, (x, y, width, height))
             labels = [w.cget('text') for w in descendants(card) if isinstance(w, mod.tk.Label)]
             assert 'LISTE' not in labels and 'ORDNER' not in labels
             assert not [w for w in descendants(card) if isinstance(w, mod.RoundedButton)]
@@ -196,6 +198,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-followup36-') as tmp:
                         assert app.template_cards[0].winfo_width() == app.content_frame.winfo_width(), (theme, editing, width, app.template_cards[0].winfo_width(), app.content_frame.winfo_width(), app.home_canvas.winfo_width(), app.home_canvas.yview(), app.home_scrollbar.winfo_manager())
                     for card, row in zip(app.template_cards, app.template_rows):
                         assert isinstance(card, mod.RoundedContainer) and card.radius == app.HOME_CARD_RADIUS
+                        assert (card.inner_pad_x, card.inner_pad_y) == (app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y)
                         panel, title, note, actions = row
                         assert actions.winfo_x()+actions.winfo_width() <= panel.winfo_width()
                         if int(note.grid_info()['row']) == 0:
@@ -322,6 +325,8 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-followup36-') as tmp:
             assert app.sidebar_title.cget('bg') == app.theme['selection']
             assert set(app.library_open_buttons) == expected
             assert len(app.library_cards) == len(expected)
+            assert all((card.inner_pad_x, card.inner_pad_y) == (app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y)
+                       for card in app.library_cards)
             assert ('folder', nested['id']) in [(kind, entry['id']) for kind, entry in app.library_entries()]
             for width, expected_columns in ((860, 1), (1280, 2), (1660, 3)):
                 resize(width)
