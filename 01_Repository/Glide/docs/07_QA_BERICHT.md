@@ -1,3 +1,33 @@
+## Windows-Kontextpaket: Produktkorrektur (05.12.2026)
+
+Produktionsrunde, vom Inhaber am 05.12.2026 freigegeben (eng begrenzt auf den Kontextpaket-Export). Cloud-Klon (Linux-Container), Branch `claude/project-thread-bfumpv`: Head von PR [#216](https://github.com/n05a-design/glide-to-do/pull/216) `1870ec5b` + Doku-Nachlauf `5221e97` (hier als `26b1da6` eingespielt) + Fix-Commit `f148e5b`. Die vier Nachweisarten sind bewusst getrennt.
+
+**1. Historisches Merge-Tor (#215):** unverändert wie im [D112-Prüfnachlauf](#pr-215-zustand-beim-merge-und-endergebnis) dokumentiert. #215 wurde gemergt, während die Windows-Vollprüfung lief; sie endete rot, das Windows-Paket wurde übersprungen.
+
+**2. Aktuelles CI-Ergebnis Main `287a3a14`** ([Lauf 47504758416](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416)): Grundstufe, Bootstrap und Linux-Vollprüfung success. Windows-Vollprüfung ([Job 145637279642](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642)) beim letzten Abruf am 05.12.2026 gegen 11:15 UTC weiter `in_progress`. Ein rotes Ende ist wegen des unveränderten Produktcodes zu erwarten, bleibt aber bis zum Jobabschluss eine Prognose.
+
+**3. Native Reproduktion (Inhaber, Windows, CPython 3.14.7, künstliche Datei):** Für dieselbe unveränderte Datei lieferten `os.lstat()` und `os.fstat()` verschiedene `st_ctime_ns`. Gerätekennung, Datei-ID, Größe, `st_mtime_ns` und Erstellungszeit stimmten überein. Damit ist die Ursache aus dem [D112-Prüfnachlauf](#erster-fehler-unter-windows-test_ki_arbeitsablauf-produktfehler) nativ bestätigt. Der vollständige Kontextpaket-Export unter Windows am unveränderten Stand wurde nicht nativ ausgeführt; das Fehlerbild belegt der CI-Job von #215.
+
+**4. Nachweis der Korrektur (Linux/Tk 8.6, Python 3.12.3, Xvfb, künstliche Daten).** Die Windows-Semantik ist nachgebildet: `os.fstat` liefert dieselben Felder mit verschobener `st_ctime_ns`. Native Windows-Läufe des Fixes stehen aus.
+
+Korrektur in `ai_workspace._write_package_entry`: Pfad (`lstat`) und geöffnetes Handle (`fstat`) werden nur über die plattformgleichen Felder `st_dev`, `st_ino`, `st_size`, `st_mtime_ns` verglichen (`package_file_identity`). Vollständige Kennungen einschließlich `st_ctime_ns` vergleicht der Export weiter, aber nur innerhalb derselben Quelle: Auswahl gegen Pfad vor dem Lesen, Pfad vor gegen Pfad nach dem Lesen (`lstat`) sowie Handle beim Öffnen gegen Handle nach dem Lesen (`fstat`). So bleibt die ctime-Erkennung erhalten, statt sie ganz zu entfernen. Eine verdeckte Änderung zwischen `lstat` und Öffnen bei gleicher Größe und mtime fällt über den Pfad-Pfad-Vergleich auf. `schema_backups.file_signature` löst denselben Windows-Unterschied seit Python 3.12 über `st_birthtime_ns`; für den Export ist das nicht ausreichend, weil die Erstellungszeit Schreibzugriffe nicht anzeigt. ZIP-Prüfung (`testzip`), SHA-256 im Manifest, Größengrenzen und das Entfernen der Temp-Datei bei Fehlern sind unverändert.
+
+| Prüfung | alter Stand `26b1da6` | Fix `f148e5b` |
+|---|---|---|
+| `test_ai_workspace`, `Pakete.test_windows_ctime_abweichung_exportiert_unveraenderten_anhang` (Windows-Nachbildung) | **rot**: „Datei während des Paketexports verändert“ | grün |
+| `test_ai_workspace` gesamt | 34/34 (ohne neue Tests) | 39/39 |
+| Neu: Identität Pfad/Handle; Austausch bei gleicher Größe und mtime vor `open`; Inhaltsänderung vor `open` bei zurückgesetzter mtime; Anhängen während des Lesens (bestehendes Ziel bleibt) | – | grün; jeweils abgewiesen, keine Rest- oder Temp-Datei |
+| `test_ki_arbeitsablauf.py` unter Xvfb, ohne Nachbildung | Exit 0 | Exit 0 |
+| `test_ki_arbeitsablauf.py` unter Xvfb, mit Windows-Nachbildung | **Exit 1**, `AssertionError: Kontextpaket nicht geschrieben: [('Kontextpaket (ZIP) …', 'Datei während des Paketexports verändert: …_Auditbericht.md')]`; dieselbe Meldung wie im Windows-Job von #215 | Exit 0 |
+| CI-Grundstufe (`ci_grundstufe.py`, alle Schritte) | – | bestanden, Exit 0; Lieferstand `07_Python-Versionen` bytegleich |
+| `abgleich_07.py` | – | 158 Code-Dateien, 169 Ressourcen, keine Abweichung; `ai_workspace.py` SHA-256 `b2fe0012d939e488…` in `src/glide` und `07` |
+
+Die Nachbildung erzeugte ein Hilfsskript außerhalb des Repositorys, das `os.fstat` vor `runpy` ersetzt. Das Skript ist nicht versioniert.
+
+**Offen für die Merge-Freigabe** (am identischen finalen PR-Head): native Windows-Vollprüfung einschließlich `test_ki_arbeitsablauf`, Windows-Paket, Linux-Vollprüfung, macOS-Paketnachweis. Kein Push, kein PR-Update, kein Merge ohne Freigabe.
+
+**Hinweis zu PR [#217](https://github.com/n05a-design/glide-to-do/pull/217):** Dessen neuer Test `test_dateisignatur_pfad_und_geoeffnete_datei_gleich` verlangt die vollständige Kennung einschließlich `st_ctime_ns` gleich über Pfad und Handle. Unter Windows bleibt er auch nach diesem Fix rot, weil er genau den nativ belegten Unterschied prüft. Beim Zusammenführen ersetzt ihn `test_pfad_und_handle_kennung_stimmen_in_identitaetsfeldern`; sein Erfolgsfall-Test ist durch `test_windows_ctime_abweichung_exportiert_unveraenderten_anhang` abgedeckt. Die Assertion in `test_ki_arbeitsablauf.py` ist in #216 und #217 inhaltlich gleich; maßgeblich ist hier die Fassung aus #216.
+
 ## D112-Prüfnachlauf und E07-Provenienz (05.12.2026)
 
 Cloud-Klon (Linux-Container), lokaler Branch `nachlauf/d112-e07-provenienz` auf dem Head von PR [#216](https://github.com/n05a-design/glide-to-do/pull/216) (`1870ec5b`, Basis Main `287a3a14`); nichts gepusht. GitHub-Stände per REST-API am 05.12.2026 zwischen 10:10 und 10:40 UTC gelesen. Eigene Messungen: Linux, Python 3.12.3, Tk 8.6, Xvfb, künstliche Daten. Zeiten in UTC, in Klammern MEZ.
@@ -26,7 +56,7 @@ Beide Merge-Voraussetzungen der Übergabe waren beim Merge nicht erfüllt und si
 |---|---|
 | [Glide-Prüfung 47504758416](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416): Grundstufe, Bootstrap | success (09:35:56, 09:33:33) |
 | [Vollprüfung Linux/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145627387916) | success (10:13:06) |
-| [Vollprüfung Windows/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642) | läuft seit 10:13:11; Endstatus siehe Nachtrag unten |
+| [Vollprüfung Windows/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642) | läuft seit 10:13:11; Stand siehe [Produktkorrektur](#windows-kontextpaket-produktkorrektur-05122026) |
 | Eigenständiges Paket (Windows x64) | noch nicht erzeugt; hängt per `needs` an der Windows-Vollprüfung |
 | [Glide-Dokumentation 47504758328](https://github.com/n05a-design/glide-to-do/actions/runs/47504758328) | success (09:32:37) |
 | [CodeQL „Push on main“ 47504757399](https://github.com/n05a-design/glide-to-do/actions/runs/47504757399) | success (09:47:13) |
