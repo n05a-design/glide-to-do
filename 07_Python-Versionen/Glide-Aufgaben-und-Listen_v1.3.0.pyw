@@ -33781,8 +33781,8 @@ class ListApp:
                               for key in glide_sidebar.SECTIONS}
         sidebar_targets = glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))
         rueckmeldung_namen = {
-            "auto": glide_i18n.t("settings.feedback.auto", "Automatisch · im Dopamin-Design zu jeder Aktion"),
-            "milestones": glide_i18n.t("settings.feedback.milestones", "Nur bei Erledigtem und erreichten Zielen"),
+            "auto": glide_i18n.t("settings.feedback.auto", "Automatisch"),
+            "milestones": glide_i18n.t("settings.feedback.milestones", "Bei Erfolgen"),
             "all": glide_i18n.t("settings.feedback.all", "Bei jeder Aktion"),
         }
         rueckmeldung_schluessel = {name: key for key, name in rueckmeldung_namen.items()}
@@ -34175,6 +34175,13 @@ class ListApp:
         rueckmeldung_frame, _rueckmeldung_button = self._make_option_menu(
             appearance, rueckmeldung, list(rueckmeldung_namen.values()))
         rueckmeldung_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
+        tk.Label(
+            appearance, text=glide_i18n.t("settings.feedback.help",
+                "Automatisch meldet im Dopamin-Design jede Aktion. In anderen Designs meldet es "
+                "Erledigtes und erreichte Ziele. „Bei Erfolgen“ meldet diese in jedem Design."),
+            bg=self.theme["bg"], fg=self.theme["placeholder"], font=app_font(9),
+            anchor="w", justify="left", wraplength=380,
+        ).pack(fill="x", pady=(0, glide_design.SPACING[7]))
         self._make_field_label(appearance, glide_i18n.t("settings.design", "Design")).pack(
             anchor="w", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
         design_frame, _design_button = self._make_option_menu(

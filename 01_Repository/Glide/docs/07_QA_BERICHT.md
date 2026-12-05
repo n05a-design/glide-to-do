@@ -38,6 +38,12 @@ Die Zeichnungsfläche, Palette und Status teilen jetzt den rechten Bereich der W
 
 `drawing_controls_locale` prüft weiterhin alle Sprachen und Anzeigeprofile im vorhandenen Testfall und prüft zusätzlich die zugewiesene gegen die angeforderte Knopfhöhe. Der native Windows-GitHub-Lauf entscheidet über die Plattformgegenprobe.
 
+### Linux-Einstellungsregression im Folgelauf
+
+Linux/Tk 9.1 bestätigte im [ersten Lauf mit beiden Layoutkorrekturen](https://github.com/n05a-design/glide-to-do/actions/runs/47477547496/job/145541479769) die 120-px-Unterkante bei Skalierung 1,3873. Der Lauf erreichte 110 erfolgreiche Schritte und stoppte dann in `test_arbeitsmodi_geometrie`, Fall `altbestandteile`. Das Rückmeldungs-Auswahlfeld in den Einstellungen stellte 352 px bereit und der deutsche Automatiktext benötigte mit Rand 360 px. 41 weitere Schritte wurden übersprungen.
+
+Die Auswahl zeigt kurze DE/EN-Bezeichnungen. Die Bedeutung der automatischen und erfolgsbezogenen Modi steht als umbrechbarer Hinweis direkt unter dem Feld. Die vorhandenen Kategorien, Auswahlkennungen, Tastaturbedienung und gespeicherten Werte gelten weiter. Die isolierte macOS-Gegenprobe bei 720 und 1080 px Dialogbreite prüfte vor dem Pfeil alle drei Werte in DE und EN. Im Basisstand passten 7/12 Kombinationen, danach 12/12. Im deutschen 1080-px-Fall benötigte die Automatik-Auswahl vorher 350 px bei 338 px Feldbreite, danach 91 px bei gleicher Feldbreite.
+
 ### Nachweise, Lieferung und Produktabnahme
 
 Die privaten Rohbelege liegen projektbezogen unter `01_Repository/Glide/tests/qa-1.3.0/d112-2026-12-05/screenshots-und-rohprotokolle/`, mit `SHA256SUMS` für die Kopierprüfung. Der historische macOS-Lauf zählt 152 erfolgreiche Schritte und 71 native PNGs. Die historische strenge Grundstufe zählt 19/19 und umfasst die Prüfung der 116 tkinterdnd2-Dateien. Der Python-Lieferabgleich des Korrekturkandidaten ergab 158 Code-Dateien und 169 Ressourcen ohne SHA-256-Abweichung. Entwicklungsartefakte für 1.3.0 gehören zum jeweiligen Commit. Die öffentlichen Downloadartefakte bleiben dem Prerelease [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) zugeordnet.
