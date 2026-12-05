@@ -1,10 +1,10 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 04.12.2026 · Glide 1.3.0 als lokaler Entwicklungskandidat · Branch `design-by-shaye-owner-review-phase3`, PR #212 gemergt · lokaler HEAD und `main` `6d6b43dd76b941b41610e38309fb99b07671e4ad` · lokale D112-/CI-/Versionskonsolidierung uncommittet · Python-Kandidatenstand in `07_Python-Versionen` per SHA-256 abgeglichen · Ziel: neuer PR nach lokaler Vollprüfung und Peer-Review · Format 27 · Shell 0.13.0 · Bento 0.5.2 · Systemregister V1.116.
+Stand 05.12.2026 · Glide 1.3.0 auf Main `114d99aa` · PR #212 und #213 gemergt · D112-Korrektur im separaten Branch · Format 27 · Shell 0.13.0 · Bento 0.5.2 · Systemregister V1.116.
 
-**Integrationsgrenzen:** PR #212 wurde von GitHub am 04.12.2026 gemergt; daran wird nichts nachträglich geändert. Die aktuelle Arbeit konsolidiert den beauftragten D112-Schnitt, die bereits lokalen CI-Korrekturen und die autorisierte Produktionsrunde auf 1.3.0. Der Nutzer hat Commit, regulären Push und einen neuen PR autorisiert. Kein Force-Push, Merge, Auto-Merge, Tag oder Release. P08 bleibt BLOCKIERT; PDF-Fail-close und Produktionssperre bleiben unverändert. Die menschliche P09-Abnahme bleibt separat offen. Details und tatsächliche CI-Stände stehen in der [Übergabe](Glide_Uebergabe.md) und im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+**Integrationsgrenzen:** P08 bleibt BLOCKIERT, PDF-Produktionssperre und Fail-close bleiben wirksam. M15 bleibt deaktiviert. P09-A/B sind implementiert und P09-C ist teilweise umgesetzt. Die menschliche P09-Abnahme und die Freigabe weiterer Arbeiten bleiben offen.
 
-**Fortsetzungsbefehl:** „Schließe D112 – Unified Header Card – anhand der verbindlichen Shell-, Bento- und Hostverträge ab. Prüfe gezielt die verbliebenen Versions-/Checkpoint-/Manifest-Verträge, Tests und Dokumentation; erfasse tatsächliche Prüfungen und offene native Sichtabnahme getrennt. Erhalte bestehende lokale Arbeiten. Commit, regulärer Push und neuer PR sind vom Inhaber autorisiert; kein Force-Push, Merge, Auto-Merge, Tag oder Release. P08 und PDF-Fail-close bleiben BLOCKIERT/unverändert.“
+**Fortsetzung:** Zuerst D112 am finalen Korrektur-PR-Head prüfen, anschließend die [menschliche Produktabnahme](Glide_Manuelle_Pruefung.md) durchführen. Die [Übergabe](Glide_Uebergabe.md) führt Quellstand und OneDrive-Nachweise.
 
 ## PR #212 – CI Recovery & Integration Hardening (historischer Arbeitsstand vor Merge)
 

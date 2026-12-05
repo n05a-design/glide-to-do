@@ -18,6 +18,15 @@ Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichta
 
 Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
 
+## D111-/D112-Produktabnahme nach technischer Freigabe
+
+Den finalen Quellcommit und das dazugehörige geprüfte native Paket festhalten. Mit dem Finder-Showcase-Starter einen isolierten synthetischen Bestand öffnen. Für denselben Durchlauf Plattform, DPI, Theme, Sprache und tatsächliche Fenstermaße protokollieren.
+
+- [ ] **D112, Ansichten:** Startseite, Heute, Liste, Tabelle, Demnächst, Seite, Pinnwand, Zeichnung, Galerie und Projektübersicht öffnen. Bei 860 × 700, 1280 × 800 und 1400 × 700 zwischen den Ansichten und Fenstergrößen wechseln. In Light/Dark, einem weiteren Designprofil sowie mit mittlerer und großer Schrift auf zusammenhängende Kartenflächen, volle Such- und Werkzeughöhen, Beschneidung, Fokus und tatsächlich nutzbare Inhaltsfläche achten.
+- [ ] **D111, Arbeitsablauf:** Aufgabensortierung, Ziehen und Ablegen mit sichtbarem Einfügeindikator, Undo/Redo und Mehr anzeigen/Weniger anzeigen durchspielen. „Einstellungen“ im Mehr-Menü per Maus und Tastatur öffnen.
+- [ ] **D111, Startseite und Markenauftritt:** „Hier starten“ bis zur gerundeten Außenkante, Gismo, Bento-Visualisierungen, grafischen Über-Dialog und Markenlinks in DE und EN prüfen. Theme wechseln und mit dem Tastaturfokus zur Ausgangsansicht zurückkehren.
+- [ ] **Offener Produktumfang:** Kategorisierte Einstellungen, Eingabereiter, zusätzliche Infografiken und appübergreifende About-Komponenten gegen das Phase-III-Register abgleichen. STEPS, Chess & Chains und P09-D bis P09-F als getrennte spätere Freigaben festhalten.
+
 ## Phase III – Paket 08: KI-Arbeitsbereich (noch offen)
 
 Nur mit künstlichen Inhalten und einem leeren temporären `GLIDE_DATA_DIR`; keine echten Schlüssel, Pfade oder Nutzerdokumente. Automatisierte Tk-Prüfungen ersetzen diese menschliche/native Abnahme nicht. Für jeden Lauf Plattform, App-/Quellhash, Python, Tcl/Tk, Skalierung, Fenstergröße, Sprache, Design und Ergebnis festhalten.

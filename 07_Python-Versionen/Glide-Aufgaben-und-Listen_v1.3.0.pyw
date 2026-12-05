@@ -58311,11 +58311,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.subtitle_row.pack_propagate(False)
             if int(self.subtitle_row.cget("height")) != chipzeile:
                 self.subtitle_row.configure(height=chipzeile)
-            # Die Glyphenmessung schützt bereits beide Textkanten. Ein Pixel
-            # zusätzlicher Abschluss genügt; die Werkzeugzeile hält darunter
-            # ihren eigenen Abstand und darf nicht um eine zweite Reserve wachsen.
+            # Die gemessenen Textzeilen enthalten bereits ihre vollständige
+            # Schrifthöhe. Der Werkzeugslot und die Kartenfläche führen ihre
+            # eigenen Abstände, daher braucht die Kopfzeile keinen Zuschlag.
             noetig = max(self.title_row.winfo_reqheight() + chipzeile,
-                         self.header_controls.winfo_reqheight() + 4) + 1
+                         self.header_controls.winfo_reqheight() + 4)
             hoehe = max(noetig, getattr(self, "_header_fixed_height", 0))
             self._header_fixed_height = hoehe
             if kopf.pack_propagate():

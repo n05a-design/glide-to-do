@@ -1,4 +1,32 @@
-## Post-Merge-Status und 1.3.0-Kandidat (04.12.2026)
+## D112 plattformübergreifende Stabilisierung (05.12.2026)
+
+PR [#212](https://github.com/n05a-design/glide-to-do/pull/212) wurde als `6d6b43dd76b941b41610e38309fb99b07671e4ad` gemergt. PR [#213](https://github.com/n05a-design/glide-to-do/pull/213), Head `26faf88f08036048076b5476b3c17ed81dc75663`, wurde als `114d99aae81c9109be76178b417f682d187cdc3b` gemergt. Head und Merge von #213 haben denselben Git-Baum. Der vorangegangene macOS-Vollnachweis weist denselben App-Hash `7d87c224a14bbf8da9b07d1338c0d8af6f2fe8d311e391e55224ce3e17c3030b` aus. Die frühere Gesamtprüfung bleibt entsprechend ihrem ursprünglichen Laufkontext dokumentiert.
+
+### D32-Geometrie und Gegenprobe
+
+Die Linux-Läufe auf dem Head von #213 meldeten bei 1280 × 800 und mittlerer Schrift 121 px. Tk 9.1 nutzte Rubik 11 bei Skalierung 1,3873. Der Kopf beginnt nach 9 px Fensterinnenrand, 15 px Karteninnenrand und 1 px Kontur auf Y=25. Die Titelzeile fordert 38 px an, die Kennzahlenzeile 17 px. `ListApp.sync_header_height()` addierte zu den gemessenen 55 px eine pauschale Reserve von 1 px. Der 40-px-Werkzeugslot begann dadurch auf Y=81. Angeforderte und tatsächlich zugewiesene Höhen stimmten für Kopf und Werkzeugslot überein. Der Befund stammt aus der Hostberechnung, die auf die gerasterten Schriftmetriken reagiert. Bei macOS-Standardskalierung fällt die Geometrie geringer aus. Bei angeforderter Linux-Skalierung und effektiv 1,3868 reproduzierte macOS/Tk 9.0.3 denselben Fehler.
+
+| Probe, Liste bei 1280 × 800 | Kopf Y / Höhe | Werkzeuge Y / Höhe | Bedienkante | Inhaltsbeginn |
+|---|---:|---:|---:|---:|
+| Linux/Tk 9.1, PR #213 | 25 / 56 | 81 / 40 | **121** | 159 |
+| macOS/Tk 9.0.3, Skalierung 1,3868, Basis | 25 / 56 | 81 / 40 | **121** | 159 |
+| macOS/Tk 9.0.3, Skalierung 1,3868, Korrektur | 25 / 55 | 80 / 40 | **120** | 158 |
+
+Die Korrektur entfernt den pauschalen Abschluss aus der bestehenden Host-Höhenberechnung. Gemessene Zeilen, Mindesthöhe der globalen Knöpfe, 38-px-Suchrahmen, variable Höhe angedockter Werkzeuge, Kartenrolle und Abstände bleiben erhalten. Die unveränderte Flächenprüfung besteht bei dieser Skalierung für Liste, Tabelle, Heute, Demnächst, Seite und Pinnwand bei 1280 × 800 und 1280 × 840 sowie im Durchlauf mit 860 × 700 und großer Schrift. Die beiden ursprünglichen Linux-Logs und lokalen Rot-/Grün-Logs enthalten die vollständigen Geometrie-Einzelmessungen.
+
+### GitHub-Matrix und Merge-Regeln
+
+Main-Prüfungen auf `114d99aa`: [Glide-Prüfung](https://github.com/n05a-design/glide-to-do/actions/runs/47459682849), [macOS-arm64-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/47459682784), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/47459683132) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/47459682200). Grundstufe, PowerShell-Bootstrap, Dokumentation und macOS-Paket mit isoliertem Start waren bei der ersten Abfrage grün. Linux-Vollprüfung und Windows-Folgeprüfungen separat verfolgen. Die UI-Diagnose und dedizierten AT-SPI/Orca- und NVDA-Läufe wurden bei Main-Push erwartungsgemäß übersprungen.
+
+Die [aktiven Regeln für Main](https://github.com/n05a-design/glide-to-do/rules) wiesen nur den Ruleset-Eintrag für Copilot-Code-Review aus. Die API meldete keine klassischen Schutzregeln, keine verpflichtenden Checks, keine verpflichtende menschliche Review und keine expliziten Bypass-Akteure im Ruleset. Copilot-Review für Drafts und Pushes war deaktiviert. Merge-Commit, Squash, Rebase und Auto-Merge waren als Repository-Optionen zugelassen. Damit konnten rote oder ausstehende optionale Jobs einen Merge nicht sperren. Die Einstellungsabfrage zeigt den heutigen Zustand; der historische Regelstand zum Mergezeitpunkt ist nicht unabhängig belegt. Für eine Owner-Freigabe empfiehlt sich ein Main-Ruleset mit PR-Pflicht, Review und verbindlichen Checks für Grundstufe, Linux-/Windows-Vollprüfung, beide nativen Paketläufe, Dokumentation, CodeQL und Bootstrap. Der finale PR-Head muss konfliktfrei sein und alle verpflichtenden Jobs müssen tatsächlich ausgeführt und erfolgreich sein. Menschliche Abnahme getrennt protokollieren.
+
+### Nachweise, Lieferung und Produktabnahme
+
+Die privaten Rohbelege liegen projektbezogen unter `01_Repository/Glide/tests/qa-1.3.0/d112-2026-12-05/screenshots-und-rohprotokolle/`, mit `SHA256SUMS` für die Kopierprüfung. Der historische macOS-Lauf zählt 152 erfolgreiche Schritte und 71 native PNGs. Die historische strenge Grundstufe zählt 19/19 und umfasst die Prüfung der 116 tkinterdnd2-Dateien. Der Python-Lieferabgleich des Korrekturkandidaten ergab 158 Code-Dateien und 169 Ressourcen ohne SHA-256-Abweichung. Entwicklungsartefakte für 1.3.0 gehören zum jeweiligen Commit. Die öffentlichen Downloadartefakte bleiben dem Prerelease [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) zugeordnet.
+
+Die [manuelle D111-/D112-Abnahme](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md) folgt nach erfolgreicher technischer Matrix. P08 bleibt BLOCKIERT, PDF-Fail-close und M15 bleiben wirksam beziehungsweise deaktiviert. Folgeprojekte übernehmen den D112-Vertrag aus einem geprüften Framework-Checkpoint nach D109. Historischer E07-Checkpoint: `75ec9e4f27811ea0`.
+
+## Historischer Post-Merge-Status PR #212 und 1.3.0-Kandidat (04.12.2026)
 
 PR [#212](https://github.com/n05a-design/glide-to-do/pull/212) wurde am 04.12.2026 um 09:30 UTC gemergt. Der geprüfte GitHub-Basisstand war der Merge-Commit `6d6b43dd76b941b41610e38309fb99b07671e4ad`. Die GitHub-Läufe auf diesem Commit sind nicht vollständig grün:
 
