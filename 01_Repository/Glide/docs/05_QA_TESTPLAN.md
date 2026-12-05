@@ -97,6 +97,8 @@ Eigene Austauschaufträge zusätzlich an beiden Eingängen prüfen: Feldvalidier
 
 Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
 
+**1.3.0-Nachlauf 05.12.2026 (T323/T325):** Die KI-Anzeigeablesung wertet Kopf- und Folgezeilen umgebrochener Langtexte aus, verlangt den vollständigen Text als ganze Wörter und wartet den Nachumbruch ab; `gegenprobe_zeilentext()` sichert fehlende und veränderte Inhalte rot ab. [Nachweis](07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026).
+
 **3.69.0-Nachpflege:** Unit-Tests fassen keine Systemressourcen des Prüfrechners an; `test_desktop_adapter.py` prüft die Zwischenablage über eine Attrappe (Windows-CI-Absturz `0xC0000005`). `test_ki_ausgabe_darstellung.py` (T325) gehört zu `SUITEN` der Vollprüfung. In `test_modalvertrag.py` gibt `fall_fokus_drittes_fenster` vor dem Fokussieren des Drittfensters den Dialoggriff frei (`d.grab_release()`), sodass Windows-Tk den Fokuswechsel verarbeitet. [Nachweis](07_QA_BERICHT.md#nachpflege-3690--windows-ci-t325-und-vollprüfungsstand-16112026).
 
 **3.69.0 – Dokumentationskonsolidierung und Headless-CI-Absicherung:** `test_desktop_adapter.py` (T326, bis 17.11.2026 irrtümlich als T313 geführt) fängt fehlende Tk-Displays in headless Linux-CI mit `SkipTest` ab. Unit-Suite läuft headless (1.230 Tests, 3 Skips) sowie auf Desktopsystemen (13/13 Fälle) fehlerfrei durch. Vollständige Link- und Dokumentenprüfung über alle 85 Markdown-Dateien belegt 0 defekte Links. [Nachweis](07_QA_BERICHT.md#prüfstand-3690--dokumentations--und-übergabekonsolidierung-headless-ci-absicherung-16112026).

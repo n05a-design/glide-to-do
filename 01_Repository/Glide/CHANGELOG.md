@@ -5,6 +5,7 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 04.12.2026)
 
+- **KI-Darstellungsprüfung, Nachlauf 05.12.2026 (T323/T325, ohne Produktänderung):** Die Ablesung liest bei umgebrochenen Langtexten Kopf- und Folgezeilen, verlangt den vollständigen Text als ganze Wörter und wartet den gesammelten Nachumbruch ab. Eine Gegenprobe ohne Tk erkennt fehlende oder veränderte Folgezeilen. Behebt den zeitabhängigen Windows-Befund „Hinweis für alle“.
 - **D112/D32-Stabilisierung:** Glide berechnet die Kopfhöhe aus den gemessenen Titel- und Kennzahlenzeilen. Der überzählige Pixel bei Tk-Skalierungen um 1,387 entfällt. Suchrahmen und angedockte Werkzeuge behalten ihre vollständige Höhe.
 - **Zeichnungswerkzeuge bei kleiner Fensterhöhe:** Palette und Status teilen den Bereich rechts neben der senkrechten Werkzeugspalte. So bleibt die Höhe für alle acht Werkzeuge verfügbar.
 - **Rückmeldung in den Einstellungen:** Kompakte DE/EN-Auswahltexte bleiben auch in schmalen Dialogen lesbar. Ein Hinweis unter dem Feld erklärt die Modi.

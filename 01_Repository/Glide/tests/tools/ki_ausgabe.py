@@ -36,10 +36,12 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -440,10 +442,72 @@ def ruhe(root, runden: int = 6) -> None:
         root.update()
 
 
+def warte_auf_umbruch(app, root, sekunden: float = 5.0) -> bool:
+    """Wartet, bis ein ausstehender Langtext-Umbruch gelaufen ist (D112-Nachlauf 05.12.2026).
+
+    Glide legt eine Liste zuerst mit der Spaltenbreite an, die beim Einfügen gilt,
+    und bricht Langtexte nach der endgültigen Breite gesammelt neu um
+    (`schedule_long_task_reflow`). Abgelesen wird der beruhigte Stand, wie ihn der
+    Nutzer sieht. Liefert False, wenn der Umbruch in der Frist nicht zur Ruhe kam.
+    """
+    ende = time.monotonic() + sekunden
+    while getattr(app, "_long_reflow_id", None) is not None:
+        if time.monotonic() > ende:
+            return False
+        ruhe(root, 2)
+        time.sleep(0.02)
+    ruhe(root, 2)
+    return True
+
+
 def oeffnen(app, root, liste: dict) -> None:
     """Öffnet die Liste oder Seite in der echten Oberfläche."""
     app.set_active_list(liste["id"])
     ruhe(root)
+    warte_auf_umbruch(app, root)
+
+
+def _einzeilig(text) -> str:
+    return " ".join(str(text or "").split())
+
+
+def angezeigter_zeilentext(app, punkt: dict) -> str:
+    """Kopfzeile eines Punkts samt Folgezeilen eines umgebrochenen Langtexts.
+
+    Ein Langtext steht in einer Kopfzeile mit Griff, Kästchen und Nummer und in
+    höchstens vier Folgezeilen (`<id>::line<n>`). Gelesen wird alles, was zu dem
+    Punkt sichtbar ist, mit Leerraum und Umbrüchen zu einem Leerzeichen.
+    """
+    teile = [app.tree.item(punkt["id"], "text")]
+    marker = getattr(app, "CONTINUATION_IID_MARKER", "::line")
+    for index in range(max(1, int(getattr(app, "LONG_TASK_MAX_LINES", 5)))):
+        kennung = f"{punkt['id']}{marker}{index}"
+        if not app.tree.exists(kennung):
+            break
+        teile.append(app.tree.item(kennung, "text"))
+    return _einzeilig(" ".join(str(teil) for teil in teile))
+
+
+def zeile_zeigt_text(app, punkt: dict, angezeigt: str) -> tuple[bool, str]:
+    """Steht der fachliche Text des Punkts vollständig in seiner Anzeige?
+
+    Verlangt wird der ganze Text. Nur ein Langtext, den Glide nach fünf Zeilen
+    mit „…“ kürzt (`LONG_TASK_MAX_LINES`), muss bis zu dieser Kürzung stimmen:
+    dann muss alles Gezeigte ab dem Textanfang mit dem Text übereinstimmen.
+    """
+    erwartet = _einzeilig(app.item_display_text(punkt))
+    if not erwartet:
+        return True, erwartet
+    # Ganze Wörter: „Hinweis für alles“ zeigt nicht „Hinweis für alle“.
+    if re.search(r"(?<!\S)" + re.escape(erwartet) + r"(?!\S)", angezeigt):
+        return True, erwartet
+    if app.is_long_item(punkt) and angezeigt.endswith("…"):
+        # Ab dem Textanfang muss alles Gezeigte bis zur Kürzung stimmen.
+        kurz = erwartet[:30]
+        treffer = re.search(r"(?<!\S)" + re.escape(kurz), angezeigt)
+        gezeigt = angezeigt[treffer.start():-1].strip() if treffer else ""
+        return bool(gezeigt) and erwartet.startswith(gezeigt), kurz
+    return False, erwartet
 
 
 def verfaelschen(app, liste: dict) -> bool:
@@ -473,10 +537,10 @@ def lies_anzeige(app, ergebnis: Ergebnis, liste: dict) -> None:
             if punkt["id"] not in zeilen:
                 ergebnis.melden(ABWEICHUNG, ort, f"„{punkt['text'][:30]}“ erscheint nicht in der Liste")
                 continue
-            anzeige = str(app.tree.item(punkt["id"], "text"))
-            kurz = app.item_display_text(punkt).split("\n", 1)[0][:30]
-            if kurz and kurz not in anzeige:
-                ergebnis.melden(ABWEICHUNG, ort, f"Zeile zeigt „{anzeige[:40]}“ statt „{kurz}“")
+            anzeige = angezeigter_zeilentext(app, punkt)
+            passt, erwartet = zeile_zeigt_text(app, punkt, anzeige)
+            if not passt:
+                ergebnis.melden(ABWEICHUNG, ort, f"Zeile zeigt „{anzeige[:80]}“ statt „{erwartet[:80]}“")
     if art in (app.LIST_KIND_NOTE, app.LIST_KIND_PAGE):
         editor = getattr(app, "rich_note_editor", None)
         if editor is None:
