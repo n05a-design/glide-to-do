@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Teil 06 ohne Tk: Prompt-Modell, Kontexte, eingefrorene Fassungen, Dokumente, Journal, Pakete."""
+import hashlib
 import json
 import os
 import sys
@@ -443,6 +444,191 @@ class Pakete(unittest.TestCase):
                 aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, signatur)], {})
             self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
             self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), ["paket.zip", "quelle.txt"])
+
+    # Windows/CPython 3.14 (nativ bestätigt 05.12.2026): os.lstat() und os.fstat()
+    # liefern für dieselbe unveränderte Datei unterschiedliche st_ctime_ns; Gerät,
+    # Datei-ID, Größe und st_mtime_ns stimmen. Die Hilfen bilden das unter Linux nach.
+    class _WindowsStat:
+        def __init__(self, info):
+            self._info = info
+
+        def __getattr__(self, name):
+            return getattr(self._info, name)
+
+        @property
+        def st_ctime_ns(self):
+            return self._info.st_ctime_ns + 1_234_567
+
+    def _windows_fstat(self, nach_erstem_aufruf=None):
+        echt = os.fstat
+        aufrufe = []
+
+        def fstat(fd):
+            info = Pakete._WindowsStat(echt(fd))
+            aufrufe.append(fd)
+            if len(aufrufe) == 1 and nach_erstem_aufruf is not None:
+                nach_erstem_aufruf()
+            return info
+        return mock.patch.object(aw.os, "fstat", fstat)
+
+    def _paketablage_sauber(self, tmp, erwartet):
+        self.assertEqual(sorted(p.name for p in Path(tmp).iterdir()), sorted(erwartet))
+
+    def test_windows_ctime_abweichung_exportiert_unveraenderten_anhang(self):
+        """Rot vor dem Fix: „während des Paketexports verändert“ trotz unveränderter Datei."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_text("Unveränderter Inhalt", encoding="utf-8")
+            signatur = aw.capture_package_file(quelle)
+            ziel = Path(tmp) / "paket.zip"
+            with self._windows_fstat():
+                manifest = aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, signatur)], {})
+            with zipfile.ZipFile(ziel) as z:
+                self.assertIsNone(z.testzip())
+                self.assertEqual(z.read("dateien/quelle.txt").decode("utf-8"), "Unveränderter Inhalt")
+            eintrag = [f for f in manifest["files"] if f["path"] == "dateien/quelle.txt"][0]
+            self.assertEqual(eintrag["sha256"], __import__("hashlib").sha256(
+                "Unveränderter Inhalt".encode("utf-8")).hexdigest())
+            self._paketablage_sauber(tmp, ["paket.zip", "quelle.txt"])
+
+    def test_pfad_und_handle_kennung_stimmen_in_identitaetsfeldern(self):
+        """Plattformgleiche Felder (Gerät, Datei-ID, Größe, mtime) über Pfad und Handle."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_text("Unveränderter Inhalt", encoding="utf-8")
+            fd = os.open(quelle, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            try:
+                ueber_handle = aw.package_file_identity(os.fstat(fd))
+            finally:
+                os.close(fd)
+            self.assertEqual(aw.package_file_identity(os.lstat(quelle)), ueber_handle)
+            self.assertEqual(aw.package_file_signature(quelle)[:4], ueber_handle)
+
+    def test_ersetzte_datei_wird_trotz_gleicher_groesse_und_mtime_abgewiesen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"AAAA")
+            signatur = aw.capture_package_file(quelle)
+            info = os.lstat(quelle)
+            ziel = Path(tmp) / "paket.zip"
+            echt_open = os.open
+
+            def austauschen_vor_open(pfad, *args, **kwargs):
+                if os.fspath(pfad) == os.fspath(quelle):
+                    ersatz = Path(tmp) / "ersatz.txt"
+                    ersatz.write_bytes(b"BBBB")
+                    os.utime(ersatz, ns=(info.st_atime_ns, info.st_mtime_ns))
+                    os.replace(ersatz, quelle)
+                return echt_open(pfad, *args, **kwargs)
+
+            with self._windows_fstat(), mock.patch.object(aw.os, "open", austauschen_vor_open), \
+                    self.assertRaisesRegex(OSError, "während des Paketexports verändert"):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, signatur)], {})
+            self._paketablage_sauber(tmp, ["quelle.txt"])
+
+    def test_inhalt_vor_open_bei_gleicher_mtime_veraendert_wird_abgewiesen(self):
+        """Die bei Auswahl gelesenen Bytes schützen auch bei unveränderter Pfadkennung."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"AAAA")
+            signatur = aw.capture_package_file(quelle)
+            info = os.lstat(quelle)
+            echt_open = os.open
+
+            def verdeckt_aendern(pfad, *args, **kwargs):
+                if os.fspath(pfad) == os.fspath(quelle):
+                    quelle.write_bytes(b"BBBB")
+                    os.utime(quelle, ns=(info.st_atime_ns, info.st_mtime_ns))
+                return echt_open(pfad, *args, **kwargs)
+
+            with self._windows_fstat(), mock.patch.object(aw.os, "open", verdeckt_aendern), \
+                    self.assertRaisesRegex(OSError, r"Datei(?:inhalt)? (?:seit Auswahl|während des Paketexports) verändert: quelle.txt"):
+                aw.build_package(Path(tmp) / "paket.zip", "# P",
+                                 [("dateien/quelle.txt", quelle, signatur)], {})
+            self._paketablage_sauber(tmp, ["quelle.txt"])
+
+    def test_waehrend_des_lesens_veraenderte_datei_wird_abgewiesen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"Stand bei Auswahl")
+            signatur = aw.capture_package_file(quelle)
+            ziel = Path(tmp) / "paket.zip"
+            ziel.write_bytes(b"bestehendes Ziel")
+
+            def anhaengen():
+                with open(quelle, "ab") as f:
+                    f.write(b" und danach")
+
+            with self._windows_fstat(anhaengen), \
+                    self.assertRaisesRegex(OSError, "während des Paketexports verändert"):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, signatur)], {})
+            self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
+            self._paketablage_sauber(tmp, ["paket.zip", "quelle.txt"])
+
+    def test_windows_pfadkennung_unveraendert_inhalt_gleich_gross_veraendert(self):
+        """Windows-Gegenprobe des Inhabers (05.12.2026): lstat-Kennung bleibt nach AAAA→BBBB
+        mit zurückgesetzter mtime in allen fünf Feldern gleich. Nur der Inhaltshash schützt."""
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"AAAA")
+            auswahl = aw.capture_package_file(quelle)
+            info = os.lstat(quelle)
+            quelle.write_bytes(b"BBBB")
+            os.utime(quelle, ns=(info.st_atime_ns, info.st_mtime_ns))
+            echte_signatur = aw.package_file_signature
+            ziel = Path(tmp) / "paket.zip"
+            ziel.write_bytes(b"bestehendes Ziel")
+
+            def windows_lstat(pfad):
+                return auswahl.signature if Path(pfad) == quelle else echte_signatur(pfad)
+
+            with self._windows_fstat(), mock.patch.object(aw, "package_file_signature", windows_lstat), \
+                    self.assertRaisesRegex(aw.PackageFileContentChanged, "Dateiinhalt seit Auswahl verändert: quelle.txt"):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, auswahl)], {})
+            self.assertEqual(ziel.read_bytes(), b"bestehendes Ziel")
+            self._paketablage_sauber(tmp, ["paket.zip", "quelle.txt"])
+            # Gegenprobe: ohne Inhaltshash (nur Kennung) liefe dieselbe Lage durch.
+            with self._windows_fstat(), mock.patch.object(aw, "package_file_signature", windows_lstat):
+                aw.build_package(ziel, "# P", [("dateien/quelle.txt", quelle, auswahl.signature)], {})
+            with zipfile.ZipFile(ziel) as z:
+                self.assertEqual(z.read("dateien/quelle.txt"), b"BBBB")
+
+    def test_auswahl_bindet_genau_die_stream_bytes_im_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.bin"
+            inhalt = bytes(range(256)) * 8193  # überschreitet zwei Lese-Blöcke
+            quelle.write_bytes(inhalt)
+            auswahl = aw.capture_package_file(quelle)
+            self.assertEqual(auswahl.sha256, hashlib.sha256(inhalt).hexdigest())
+            ziel = Path(tmp) / "paket.zip"
+            manifest = aw.build_package(ziel, "# P", [("dateien/quelle.bin", quelle, auswahl)], {})
+            self.assertEqual(manifest["files"][-1]["sha256"], auswahl.sha256)
+            with zipfile.ZipFile(ziel) as z:
+                self.assertEqual(z.read("dateien/quelle.bin"), inhalt)
+
+            # Metadaten und Handle bleiben unverändert. Schon ein falsches
+            # Byte im Blockstrom darf trotzdem nicht im Ziel-ZIP ankommen.
+            original = ziel.read_bytes()
+            with mock.patch.object(aw, "_package_chunks", return_value=iter((b"Z", inhalt[1:]))):
+                with self.assertRaisesRegex(aw.PackageFileContentChanged, "quelle.bin"):
+                    aw.build_package(ziel, "# P", [("dateien/quelle.bin", quelle, auswahl)], {})
+            self.assertEqual(ziel.read_bytes(), original)
+            self._paketablage_sauber(tmp, ["paket.zip", "quelle.bin"])
+
+    def test_auswahl_greift_nicht_auf_symbolischen_link_zu(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            quelle = Path(tmp) / "quelle.txt"
+            quelle.write_bytes(b"AAAA")
+            link = Path(tmp) / "link.txt"
+            try:
+                link.symlink_to(quelle)
+            except (OSError, NotImplementedError):
+                self.skipTest("Plattform oder Berechtigung erlaubt keine symbolischen Links")
+            with self.assertRaisesRegex(ValueError, "kein Symlink"):
+                aw.capture_package_file(link)
+            with self.assertRaisesRegex(ValueError, "kein Symlink"):
+                aw.build_package(Path(tmp) / "paket.zip", "# P", [("dateien/link.txt", link)], {})
+            self._paketablage_sauber(tmp, ["link.txt", "quelle.txt"])
 
     def test_paketdatei_und_gesamtgrenzen(self):
         with tempfile.TemporaryDirectory() as tmp:
