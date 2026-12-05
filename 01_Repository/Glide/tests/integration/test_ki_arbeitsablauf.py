@@ -171,6 +171,9 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     bild(export.d, "11_exportvorschau")
     paket = extern / "kontextpaket.zip"
     manifest = export.paket(str(paket))
+    # Ein abgefangener Exportfehler landet nur in `fehler`; ohne diese Prüfung
+    # verschwiegen Windows-Läufe die eigentliche Ursache (05.12.2026).
+    assert manifest is not None and paket.is_file(), f"Kontextpaket nicht geschrieben: {fehler!r}"
     with zipfile.ZipFile(paket) as z:
         namen = set(z.namelist())
         gelesen = json.loads(z.read("manifest.json"))

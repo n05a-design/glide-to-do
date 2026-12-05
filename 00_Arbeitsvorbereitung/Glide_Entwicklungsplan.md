@@ -12,7 +12,7 @@
 
 Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0 · Phase III / D112-Stabilisierung
 
-**Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) bleibt Draft bis zur grünen Matrix am finalen Head und separater Owner-Freigabe. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](Glide_Uebergabe.md#konsolidierte-entscheidungen-af-stand-05122026-keine-davon-getroffen) und der [manuellen Prüfliste](Glide_Manuelle_Pruefung.md#interaktive-nachabnahme-phase-iii-05122026). Keine neue Feature-Arbeit vor diesem Checkpoint.
+**Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) ist vom Inhaber gemergt (Main `287a3a14`). Windows-Vollprüfung bleibt rot, jetzt in `test_ki_arbeitsablauf` (Kontextpaket); die Prüfung meldet die Ursache künftig ausdrücklich. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026).
 
 **Nachlauf (05.12.2026):** PR #214 ist gemergt (Main `b310520a`). Der Windows-Befund in T325 lag in der KI-Anzeigeablesung; die Korrektur betrifft nur das Prüfwerkzeug ([QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026)). Offen: Windows-Gate am PR-Head und die [D32-DPI-Entscheidung](Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung).
 
