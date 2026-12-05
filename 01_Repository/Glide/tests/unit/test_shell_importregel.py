@@ -260,6 +260,8 @@ SHELL_MODULE = {
         "Toolbar.add_group": ["name"],
         "Toolbar.plan": ["available"],
         "ToolGroup.add_button": ["text", "command"],
+        "HeaderCard.__init__": ["master", "roles", "radius", "padding_x", "padding_y"],
+        "HeaderCard.set_theme": ["roles"],
     },
     "workspaces": {
         "WorkspaceRegistry.__init__": ["workspaces"],

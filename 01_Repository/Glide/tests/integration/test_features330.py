@@ -92,9 +92,9 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         app.save_items()
         app.set_active_list(zweite["id"])
         root.update()
-        grundordnung = list(app.content_frame.pack_slaves())
-        assert app.content_toolbar in grundordnung
+        header_grundordnung = list(app.header_card.tools.pack_slaves())
         assert app.input_frame in app.content_toolbar.pack_slaves()
+        assert app.content_toolbar is app.header_card.tools
         app.set_home_view()
         app.create_new_drawing()
         root.update()
@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         root.update()
         app.set_active_list(zweite["id"])
         root.update()
-        assert list(app.content_frame.pack_slaves()) == grundordnung
+        assert list(app.header_card.tools.pack_slaves()) == header_grundordnung
         app.set_active_list(erste["id"])
         app.workspace.set_mode("board")
         app.create_new_drawing()
@@ -112,7 +112,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         assert app.workspace.visible and app.input_frame.winfo_manager() == ""
         app.workspace.set_mode("list")
         root.update()
-        assert list(app.content_frame.pack_slaves()) == grundordnung
+        assert list(app.header_card.tools.pack_slaves()) == header_grundordnung
 
         # ================================================================
         # Zeichen-Editor: Kontextleiste, zwei Farben, Aktions-Undo

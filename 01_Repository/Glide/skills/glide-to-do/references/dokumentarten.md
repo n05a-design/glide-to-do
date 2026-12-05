@@ -1,6 +1,6 @@
 # Rezepte je Dokumentart
 
-Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
 
 Kurze Muster für häufige Anfragen. Die Beispiele liegen in `assets/beispiele/`.
 

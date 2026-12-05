@@ -1,13 +1,13 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 03.12.2026 · Glide 1.2.1 (Entwicklungsziel 1.3.0) · Glide-System V1.115 · Glide Shell 0.12.1 (kompatibel seit 0.6.2) · Glide Bento 0.5.2 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.0 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.116 · Glide Shell 0.13.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.2 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
 | Frage | Führende Quelle |
 |---|---|
 | Was gehört zur Shell, was bleibt bei Glide, warum? | [Shell-Konzept](GLIDE_SHELL_FRAMEWORK_KONZEPT.md), §6 „Validierte Grenzen“ und §7 „Paket `glide_shell`“ |
-| Welche Entscheidungen gelten? | [Arbeitsrichtung](ARBEITSRICHTUNG.md), D86, D94–D110 |
+| Welche Entscheidungen gelten? | [Arbeitsrichtung](ARBEITSRICHTUNG.md), D86, D94–D112 |
 | Wie nutzt ein Folgeprojekt die Shell? | [`glide_shell/README.de.md`](../src/glide/glide_shell/README.de.md) (führend), [`README.md`](../src/glide/glide_shell/README.md) (englische Fassung) |
 | Welche Module und Tests gibt es (M-/T-Nummern)? | [Glide-System](../src/glide/README.md), Modultabelle und Testtabelle |
 | Wie ist die Shell in Glide eingebaut? | [Architektur](02_ARCHITECTURE.md), Abschnitt 0 & „Shell-Paket `glide_shell`“ |
@@ -16,13 +16,13 @@ Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell 
 
 ## 1. Zweck in einem Absatz
 
-Die Glide Shell (`0.11.0`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls und Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D110).
+Die Glide Shell (`0.13.0`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls einschließlich `HeaderCard` als neutraler Kopf-/Werkzeugfläche sowie Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D112).
 
 ## 2. Aufbau des Pakets (29 Python-Module + Verträge)
 
 ```text
 src/glide/glide_shell/
-  __init__.py          SHELL_VERSION (0.11.0), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
+  __init__.py          SHELL_VERSION (0.13.0), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
   modal_session.py     Shell-Paket 1   Dialogfabrik, modaler Warteweg, Fokusrückgabe
   window_lifetime.py   Shell-Paket 3c  Zeitgeber gehören einem Widget (AfterScope)
   custom_controls.py   Shell-Paket 4   Canvas-Bedienelemente mit Host-Hooks (inkl. ActionHandle, DropIndicator)
@@ -44,7 +44,7 @@ src/glide/glide_shell/
   spellcheck.py        Shell-Paket 20  Portabler Rechtschreibvertrag ohne feste Engine (0.8.0)
   color_roles.py       Shell-Paket 21  Farbrollen, Kontrastprüfung und ThemeProvider (0.10.0)
   settings_registry.py Shell-Paket 22  Einstellungsregister und Framework-Infos (0.10.0)
-  controls.py          Shell-Paket 23  Allgemeine Bedienelemente: ShellButton, SearchField, Tooltip, Toolbar (0.10.0)
+  controls.py          Shell-Paket 23  Allgemeine Bedienelemente und HeaderCard (0.13.0)
   workspaces.py        Shell-Paket 24  Arbeitsbereiche, Navigation und Ansichts-Host (0.10.0)
   software_catalog.py  Shell-Paket 25  Offline-Softwarekatalog, Produktmanifest, system_info (0.11.0)
   symbols.py           Shell-Paket 26  Symbolvertrag, Anbieter, Favoriten, sichere PNG-/SVG-Prüfung (0.11.0)
@@ -87,7 +87,7 @@ Die verbindliche Liste aller öffentlichen Funktionen und Methoden mit Parameter
 | `spellcheck` | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends` | **Nur portabler Vertrag & Basis-Wortlistenprüfer** (Tk-frei); *keine* produktiv in Glide integrierte Live-Rechtschreib-Engine (Host bindet bei Bedarf eigene Wörterbücher/Backends an) |
 | `color_roles` | `relative_luminance`, `contrast_ratio`, `neutral_theme`, `complete`, `with_accent`, `validate`, `ThemeProvider` | Markenakzentfarbe (`with_accent`); prüft Kontrastrollen (hell/dunkel) und benachrichtigt Subscriber bei Theme-Wechsel |
 | `settings_registry` | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` | deklarative Host-Einstellungen neben bestehendem Speicherformat; erzeugt keine eigene Datei |
-| `controls` | `ShellButton`, `SearchField`, `Tooltip`, `attach_tooltip`, `ToolGroup`, `Toolbar` | Theme-Rollen und Aktions-Rückrufe; `Toolbar` räumt Bindungen/Timer beim Widget-Abbau auf |
+| `controls` | `ShellButton`, `SearchField`, `Tooltip`, `attach_tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard` | Theme-Rollen und Aktions-Rückrufe; `HeaderCard` stellt seit 0.13.0 neutrale Identitäts-/Werkzeugslots bereit, `Toolbar` räumt Bindungen/Timer beim Widget-Abbau auf |
 | `workspaces` | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` | Fachbereichs-Definitionen und View-Fabriken; verwaltet Navigation, Zustand und sauberen Ansichtsabbau |
 | `software_catalog` | `text`, `validate_url`, `open_link`, `Product`, `Catalog`, `parse`, `load`, `load_ecosystem`, `AppInfo`, `system_info` | Offline-Katalog (`ECOSYSTEM_CATALOG.json`); weist unsichere URLs/Farben/Status ab, öffnet Links nur auf Klick; `system_info` liefert Technikstände für „Über“ |
 | `symbols` | `Symbol`, `SymbolRegistry`, `SymbolState`, `inspect_svg`, `inspect_png` | Anbieter mit Lizenz-/Herkunftsangabe; `inspect_svg`/`inspect_png` lehnen unsichere SVGs (Skripte, Event-Handler, externe Referenzen, DTD/Entities) und defekte PNGs ab |
@@ -198,9 +198,9 @@ Lokal auf dem Mac die Vollprüfung mit `--vordergrund` und ohne `tests/tools/hin
 
 | Zähler | Ort | Wann erhöhen |
 |---|---|---|
-| `SHELL_VERSION` (SemVer, derzeit 0.9.0; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
-| Glide-System-Version (derzeit 1.86) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
-| App-Version (1.0.1) | `VERSION`, `app.pyw` | nur in einer Produktionsrunde |
+| `SHELL_VERSION` (derzeit 0.13.0; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
+| Glide-System-Version (derzeit V1.116) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
+| App-Version (der Quellstand ist 1.3.0-Kandidat) | `VERSION`, `app.pyw` | nur in einer Produktionsrunde |
 | Aufgabenformat (26) | Datenformat | Shell-Arbeit ändert es nicht |
 | Entscheidungen | [Arbeitsrichtung](ARBEITSRICHTUNG.md) | jeder neue Baustein braucht eine Inhaberfreigabe (D96-Muster), festgehalten als neue Zeile D9x; dann Bereichsangabe „D01–D9x“ in `AGENTS.md`, `CLAUDE.md`, Übergabe und `docs/ai/gemini/*` mitziehen |
 

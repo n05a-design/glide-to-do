@@ -78,6 +78,16 @@ class SystemUndModulpflegeTests(unittest.TestCase):
         design, anchor = home["design"].split("#")
         document = (ROOT / design).read_text(encoding="utf-8").casefold()
         self.assertIn(anchor.replace("-", " "), document)
+        header = manifest["header"]
+        self.assertEqual(header["contract"], "D112")
+        self.assertEqual(header["component"], "glide_shell.controls.HeaderCard")
+        self.assertEqual(header["exceptions"], [])
+        self.assertIn("HeaderCard", (ROOT / "src/glide/glide_shell/controls.py").read_text(encoding="utf-8"))
+        for path in (header["host"].split("::")[0], header["tools_sync"].split("::")[0], *header["checks"]):
+            self.assertTrue((ROOT / path).is_file(), path)
+        design, anchor = header["design"].split("#")
+        document = (ROOT / design).read_text(encoding="utf-8").casefold()
+        self.assertIn(anchor.replace("-", " "), document)
 
     def test_summary_counts_match_the_actual_registers(self):
         document, parts = registry()

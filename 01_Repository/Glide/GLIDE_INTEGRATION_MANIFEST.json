@@ -3,8 +3,8 @@
   "version": 1,
   "host": "glide",
   "provenance": {
-    "framework_checkpoint": "75ec9e4f27811ea0",
-    "shell": "0.12.1",
+    "framework_checkpoint": "b7e9025efd705f08",
+    "shell": "0.13.0",
     "bento": "0.5.2"
   },
   "home": {
@@ -19,6 +19,15 @@
     "host_data": ["src/glide/home_dashboard.py", "src/glide/project_dashboard.py"],
     "host_actions": "src/glide/app.pyw::ListApp",
     "checks": ["tests/integration/test_startseite3332.py", "tests/integration/test_bento_referenzhost.py"],
+    "exceptions": []
+  },
+  "header": {
+    "contract": "D112",
+    "component": "glide_shell.controls.HeaderCard",
+    "host": "src/glide/app.pyw::ListApp",
+    "tools_sync": "src/glide/app.pyw::ListApp.sync_header_card_tools",
+    "design": "docs/DESIGN_RICHTLINIEN.md#unified-header-card-d112",
+    "checks": ["tests/integration/test_arbeitsmodi.py", "tests/integration/test_shell_demohost.py"],
     "exceptions": []
   }
 }

@@ -13,6 +13,24 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 class Pflege(unittest.TestCase):
+    def test_versionwechsel_regenerates_both_showcase_locales(self):
+        source = (REPO / 'scripts/pflege/versionswechsel.py').read_text(encoding='utf-8')
+        tree = ast.parse(source)
+        commands = next(
+            node.iter for node in tree.body
+            if isinstance(node, ast.For)
+            and isinstance(node.target, ast.Tuple)
+            and [element.id for element in node.target.elts if isinstance(element, ast.Name)]
+            == ['werkzeug', 'argumente']
+        )
+        invocations = [
+            (ast.literal_eval(entry.elts[0]), ast.literal_eval(entry.elts[1]))
+            for entry in commands.elts
+            if isinstance(entry, ast.Tuple) and ast.literal_eval(entry.elts[0]) == 'showcase.py'
+        ]
+        self.assertIn(('showcase.py', []), invocations)
+        self.assertIn(('showcase.py', ['--sprache', 'en']), invocations)
+
     def showcase_module(self):
         spec = importlib.util.spec_from_file_location('pflege_showcase_test', REPO / 'scripts/pflege/showcase_abgleich.py')
         mod = importlib.util.module_from_spec(spec)

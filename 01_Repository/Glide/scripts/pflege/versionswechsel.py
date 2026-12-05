@@ -59,7 +59,9 @@ for name in ("test_glide.py", "test_glide_36.py", "test_features329.py"):
     ersetze(REPO / "tests/integration" / name, f'APP_VERSION == "{ALT}"', f'APP_VERSION == "{NEU}"')
 
 beispiele = REPO / "tests/fixtures/beispiele"
-for werkzeug, argumente in (("beispieldaten.py", []), ("rundgang.py", []), ("showcase.py", []), ("vorlagendaten.py", []),
+for werkzeug, argumente in (("beispieldaten.py", []), ("rundgang.py", []),
+                            ("showcase.py", []), ("showcase.py", ["--sprache", "en"]),
+                            ("vorlagendaten.py", []),
                             ("releasedaten.py", ["--ziel", str(beispiele / f"glide_releaseplanung_{NEU}.glidebackup")])):
     lauf = subprocess.run([sys.executable, "-B", str(REPO / "tests/tools" / werkzeug), *argumente],
                           capture_output=True, text=True, timeout=900)

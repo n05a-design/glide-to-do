@@ -42,6 +42,7 @@ GLIDE_USAGE = {
     "shell.button": (GALLERY_ONLY,),
     "shell.tooltip": (GALLERY_ONLY,),
     "shell.toolbar": (GALLERY_ONLY,),
+    "shell.header_card": (("ui.component_gallery.usage.unified_header_card", "Glide: gemeinsame Kopf- und Werkzeugkachel"),),
     "shell.workspaces": (GALLERY_ONLY,),
     "shell.theme_provider": (GALLERY_ONLY,),
     "bento.card": (("ui.component_gallery.usage.home_cards", "Startseite: Kacheln"),),

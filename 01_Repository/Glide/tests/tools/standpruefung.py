@@ -190,6 +190,8 @@ GEPFLEGT: tuple[str, ...] = ()
 # der Lizenzgenerator aus dem gebauten Quellstand, nicht aus diesem Beleg.
 FESTGESCHRIEBEN: tuple[str, ...] = (
     "packaging/paket/lizenzen/macos/Glide-Lizenzstatus.md",
+    "00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md",
+    "00_Arbeitsvorbereitung/Ecosystem/E07B_Chess_and_Chains_Integration.md",
 )
 
 # Dateien ohne Standaussage. Arbeitsregeln und Änderungsverlauf tragen ihren

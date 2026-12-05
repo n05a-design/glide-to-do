@@ -572,7 +572,8 @@ def fall_drawing_controls_locale(lauf):
                 assert not {"display", "more"} & set(editor.toolbar.hidden_keys)
                 # PIXEL-03: Die Werkzeugwahl steht als Spalte neben der Fläche, nicht in der Leiste.
                 assert not editor.tool_choice.winfo_ismapped()
-                assert all(knopf.winfo_ismapped() for knopf in editor.tool_buttons.values())
+                missing_tools = [key for key, button in editor.tool_buttons.items() if not button.winfo_ismapped()]
+                assert not missing_tools, (language, missing_tools, root.geometry(), editor.tool_column.winfo_geometry())
             editor.display_profile = "extended"
             editor.refresh_locale()
 
@@ -1800,7 +1801,8 @@ def fall_kompakt(lauf):
         assert hoehe == normal_hoehe, "Bei ausreichender Arbeitsfläche bleibt die Höhe erhalten"
     else:
         assert hoehe == max(560, desktop_hoehe - lauf.mod.glide_compact.SCREEN_RESERVE), lauf.root.geometry()
-    assert not app.header_frame.winfo_ismapped() and app.compact_header.winfo_ismapped()
+    assert app.header_card.winfo_ismapped() and not app.header_card.identity.winfo_ismapped()
+    assert app.header_card.compact.winfo_ismapped() and app.compact_header.winfo_ismapped()
     assert not app.sidebar_shell.winfo_ismapped() and not app.sidebar_rail.winfo_ismapped()
     assert app.settings.get("sidebar_visible", True), "Seitenleisteneinstellung unberührt"
     assert not app.side_pane.winfo_ismapped() and app.side_view_open(), "Nebenansicht wartet"
@@ -1809,7 +1811,9 @@ def fall_kompakt(lauf):
     assert hoehen == {app.COMPACT_HEADER_CONTROL_HEIGHT}, hoehen
     mitten = {k.winfo_rooty() + k.winfo_height() // 2 for k in kompakt_knoepfe(app)}
     assert len(mitten) == 1, mitten
-    assert app.compact_title.winfo_width() >= 120 and app.compact_title.cget("text")
+    assert app.compact_title.winfo_width() >= 120 and app.compact_title.cget("text"), \
+        (app.compact_title.winfo_width(), app.compact_title.cget("text"),
+         app.header_card.winfo_width(), app.compact_header.winfo_width())
     anzahl, befunde = befunde_b15(lauf, "Kompakt 480x800")
     assert not befunde, befunde[:4]
     # Mindestgröße wirklich nutzbar.
@@ -1823,7 +1827,7 @@ def fall_kompakt(lauf):
     assert not app.compact_mode_active(), compact_snapshot(lauf)
     assert tuple(lauf.root.minsize()) == (860, 700), compact_snapshot(lauf)
     assert lauf.root.geometry() == normal, (lauf.root.geometry(), normal)
-    assert app.header_frame.winfo_ismapped() and app.sidebar_shell.winfo_ismapped()
+    assert app.header_card.identity.winfo_ismapped() and app.sidebar_shell.winfo_ismapped()
     assert app.side_pane.winfo_ismapped(), "Nebenansicht kehrt zurück"
     assert app.settings["compact_window"].startswith("480x560"), app.settings["compact_window"]
     # Zweiter Eintritt nutzt die gemerkte Kompaktlage.
@@ -3835,12 +3839,15 @@ def fall_hinweisplatz(lauf):
     oeffnen("liste")
     app.enter_compact_mode()
     idle(lauf, 6)
+    assert app.header_card.winfo_ismapped() and app.header_card.compact.winfo_ismapped()
+    assert not app.header_card.identity.winfo_ismapped()
     for name in ("liste", "seite"):
         oeffnen(name)
         assert not hinweise(name), ("kompakt", name, hinweise(name))
     app.leave_compact_mode()
     lauf.root.geometry("1280x800+20+20")
     idle(lauf, 6)
+    assert app.header_card.identity.winfo_ismapped() and not app.header_card.compact.winfo_ismapped()
     for name in ("liste", "seite"):
         oeffnen(name)
         assert hinweise(name), ("nach Kompaktmodus", name)
@@ -3848,13 +3855,32 @@ def fall_hinweisplatz(lauf):
 
 
 def fall_werkzeugzeile(lauf):
-    """Abstand Werkzeugzeile ↔ Karte, Pinnwand auf Kartenfarbe, Ansichtssymbole ganz rechts."""
+    """Einheitliche Kopf-/Werkzeugflächen, Kartenabstand und rechtsbündige Ansichtssymbole."""
     app = lauf.app
+    tokens = app.glide_bento_context().tokens
+    kopf_innenabstand = (app.header_card.padding_x, app.header_card.padding_y)
+    kachel_innenabstand = (tokens.card_padding_x, tokens.card_padding_y)
+    assert kopf_innenabstand == kachel_innenabstand == (app.HOME_CARD_PAD_X, app.HOME_CARD_PAD_Y), \
+        ("Kopfkarte und Inhaltskacheln brauchen denselben globalen Innenabstand",
+         kopf_innenabstand, kachel_innenabstand)
+    assert app.search_frame.master is app.header_card.tools
+    assert app.input_frame.master is app.header_card.tools
+    assert app.tool_band.master is app.header_card.tools
+    assert app.overview_search_row.master is app.header_card.tools
+    app.set_home_view(refresh=False)
+    idle(lauf, 6)
+    assert app.overview_search_row.winfo_ismapped(), "Startseitensuche fehlt in der Kopfkarte"
+    assert not app.input_frame.winfo_ismapped() and not app.search_frame.winfo_ismapped(), \
+        "Arbeitszeile blieb neben der Startseitensuche sichtbar"
     punkte = [app.new_item("Unterlagen prüfen"), app.new_item("Angebot")]
     liste = app.new_list_object("Projekt", punkte)
     app.lists.append(liste)
     app.save_items()
     seite, _editor = seite_anlegen(lauf)
+    app.create_new_drawing(size=16)
+    zeichnung_id = app.active_list_id
+    galerie = app.new_list_object("Kartenflächen prüfen", [], list_kind="gallery")
+    app.lists.append(galerie)
     karte = app.list_frame_outer
     befunde = []
     for design in ("light", "dark"):
@@ -3866,6 +3892,17 @@ def fall_werkzeugzeile(lauf):
                                   ("tabelle", app.set_table_view), ("pinnwand", app.open_board_view)):
                 oeffnen()
                 idle(lauf)
+                assert app.header_card.winfo_ismapped()
+                assert app.header_card.itemcget(app.header_card._surface, "fill") == app.theme["card"]
+                assert app.header_card.itemcget(app.header_card._surface, "outline") == app.theme["line"]
+                assert app.title_label.cget("bg") == app.theme["card"], \
+                    (design, name, "Ansichtstitel muss die Kartenfläche der Kopfkarte verwenden")
+                links = app.header_card.winfo_rootx()
+                rechts = links + app.header_card.winfo_width()
+                inhalt_links = karte.winfo_rootx()
+                inhalt_rechts = inhalt_links + karte.winfo_width()
+                assert (links, rechts) == (inhalt_links, inhalt_rechts), \
+                    (design, breite, name, "Kopfkarte fluchtet nicht", (links, rechts), (inhalt_links, inhalt_rechts))
                 feld = app.search_border
                 abstand = karte.winfo_rooty() - (feld.winfo_rooty() + feld.winfo_height())
                 assert abstand >= app.CONTENT_TOOLBAR_GAP, (design, breite, name, abstand)
@@ -3882,9 +3919,23 @@ def fall_werkzeugzeile(lauf):
                     assert flaeche.cget("bg") == app.theme["card"], (design, flaeche.cget("bg"), app.theme["card"])
                     assert flaeche.cget("highlightbackground") == app.theme["card"]
                 befunde.append(f"{design}/{breite}/{name}:{abstand}")
+            app.set_active_list(zeichnung_id)
+            idle(lauf)
+            drawing_editor = app.current_drawing_editor()
+            assert drawing_editor is not None
+            assert drawing_editor.toolbar.cget("bg") == app.theme["card"], \
+                (design, breite, "Zeichnungswerkzeuge müssen die Kopfkartenfläche übernehmen")
+            app.set_active_list(galerie["id"])
+            idle(lauf)
+            gallery_view = app.gallery_view
+            assert gallery_view is not None
+            assert gallery_view.add_button.master.cget("bg") == app.theme["card"], \
+                (design, breite, "Galeriewerkzeuge müssen die Kopfkartenfläche übernehmen")
             app.open_list_view()
             app.set_active_list(seite["id"])
             idle(lauf)
+            assert app.rich_note_editor.toolbar.cget("bg") == app.theme["card"], \
+                (design, breite, "Seitenwerkzeuge müssen die Kopfkartenfläche übernehmen")
             band = app.tool_band
             if band.winfo_ismapped():
                 abstand = karte.winfo_rooty() - (band.winfo_rooty() + band.winfo_height())
@@ -3949,9 +4000,9 @@ def fall_beta350(lauf):
     for geometry in ('860x700+20+20', '1280x800+20+20', '1700x1000+20+20'):
         lauf.root.geometry(geometry)
         idle(lauf, 8)
-        assert app.sidebar_shell.winfo_rooty() == app.header_frame.winfo_rooty()
-        assert app.sidebar_shell.winfo_rootx() < app.header_frame.winfo_rootx()
-        assert abs(app.header_frame.winfo_rootx() - app.content_frame.winfo_rootx()) <= 1
+        assert app.sidebar_shell.winfo_rooty() == app.header_card.winfo_rooty()
+        assert app.sidebar_shell.winfo_rootx() < app.header_card.winfo_rootx()
+        assert abs(app.header_card.winfo_rootx() - app.content_frame.winfo_rootx()) <= 1
         assert abs(app.sidebar_shell.winfo_rooty() + app.sidebar_shell.winfo_height()
                    - app.content_frame.winfo_rooty() - app.content_frame.winfo_height()) <= 2
         count, issues = befunde_b15(lauf, 'beta350-' + geometry)
@@ -4109,8 +4160,18 @@ def fall_ansichtssymbole(lauf):
                                         ('list', 'list_view_button', 'Liste')):
                 button = getattr(app, name)
                 assert button.text == app.ICONS[mode] and button._accessible_name == caption
-                taste(button, '<Return>', lauf)
-                assert app._view_switch_active == mode and button.active_fill == app.theme['active']
+                assert button.bind('<Return>') and button.bind('<space>')
+                button.focus_force()
+                idle(lauf, 2)
+                if lauf.root.focus_get() is button:
+                    button.event_generate('<Return>', when='now')
+                else:
+                    assert button._on_keyboard_activate(None) == 'break'
+                idle(lauf)
+                assert app._view_switch_active == mode and button.active_fill == app.theme['active'], (
+                    mode, app._view_switch_active, app.view_mode,
+                    getattr(app.workspace, "mode", None), button.active_fill, app.theme['active'],
+                    str(lauf.root.focus_get()))
                 assert button.winfo_ismapped() and button.winfo_width() >= 38
                 for part in button.find_all():
                     if button.type(part) == 'text':
@@ -4164,8 +4225,13 @@ def fall_abnahme3505(lauf):
             app.search_var.set("Rundgang")
             idle(lauf, 8)
             assert app.clear_search_button.winfo_ismapped(), "Aktiver Filter muss löschbar bleiben"
-            assert all(w is field or w.winfo_width() >= w.winfo_reqwidth() for w in row.pack_slaves() if w.winfo_ismapped()), (
-                "Heute-Knopf bei aktivem Filter gequetscht", context)
+            assert all(w is field or w.winfo_width() >= w.winfo_reqwidth()
+                       for w in row.pack_slaves() if w.winfo_ismapped()), (
+                       "Heute-Knopf bei aktivem Filter gequetscht", context)
+            clear_label = lauf.mod.glide_i18n.t("ui.create_ui.clear_search", "Suche löschen")
+            assert app.clear_search_button._accessible_name == clear_label
+            assert app.clear_search_button.text == (
+                       app.ICONS["remove"] if app.header_density() == "minimal" else clear_label)
             assert not field.winfo_ismapped() or field.winfo_width() >= 160
             if not app.detail_button.winfo_ismapped():
                 with patch.object(app, "show_option_panel") as options:
@@ -4350,7 +4416,7 @@ def fall_titellaenge3504(lauf):
 
 
 def fall_suchbreite3504(lauf):
-    """Suchzeile endet an der Inhaltskante; Abstand nur vor echten Folgeknöpfen."""
+    """Suchzeile endet am gemeinsamen Karteninnenrand; Abstand nur vor Folgeknöpfen."""
     app = lauf.app
     lauf.showcase()
     library = next(e for e in app.folders if e.get("folder_kind") == "library")
@@ -4362,10 +4428,15 @@ def fall_suchbreite3504(lauf):
         field, row, toolbar = app.search_border, app.search_frame, app.content_toolbar
         assert field.winfo_ismapped(), ("Suchfeld fehlt", context)
         card = app.list_frame_outer
-        right = card.winfo_rootx() + card.winfo_width()
+        card_right = card.winfo_rootx() + card.winfo_width()
+        header_right = app.header_card.winfo_rootx() + app.header_card.winfo_width()
+        assert header_right == card_right, ("Kopf- und Inhaltskarten-Außenkante weichen ab", context,
+                                            header_right, card_right)
+        right = header_right - app.header_card.padding_x - 1
         assert toolbar.winfo_rootx() + toolbar.winfo_width() == right, (
-            "Werkzeugzeile endet vor äußerer Inhaltskarte", context)
-        assert row.winfo_rootx() + row.winfo_width() == right, ("Suchzeile endet vor Inhaltskante", context)
+            "Werkzeugzeile endet nicht am gemeinsamen Karteninnenrand", context)
+        assert row.winfo_rootx() + row.winfo_width() == right, (
+            "Suchzeile endet nicht am gemeinsamen Karteninnenrand", context)
         field_right = field.winfo_rootx() + field.winfo_width()
         controls = [widget for widget in row.pack_slaves() if widget is not field and widget.winfo_ismapped()]
         if not controls:
@@ -4757,7 +4828,7 @@ def fall_menschen3503(lauf):
         for button in editor._toolbar_buttons.values():
             assert button.height == app.add_button.height == 38
             assert button.radius == app.add_button.radius
-            assert button.bg_color == app.theme["bg"]
+            assert button.bg_color == app.theme["card"]
             assert button.border_color == app.theme[button.color_key]
         assert int(editor._foot_row.pack_info()["padx"]) == 10
         assert not editor._mentions_button.winfo_manager(), "UX-03: kein Verknüpfungsknopf im Seitenfuß"

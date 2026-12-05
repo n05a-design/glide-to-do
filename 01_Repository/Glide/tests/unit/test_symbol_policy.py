@@ -38,6 +38,12 @@ class SymbolPolicyTests(unittest.TestCase):
             frozenset(("move_down", "sort_descending")),
         })
 
+    def test_capture_fallback_stays_distinct_from_plus(self):
+        icons = {key: "■" for key in TEXT_FALLBACKS}
+        icons.update(capture="↯", plus="+")
+        resolved, _ = resolve(icons, lambda text: text != "↯")
+        self.assertNotEqual(resolved["capture"], resolved["plus"])
+
     def test_caption_keeps_pixel_font_without_icon_font_fallback(self):
         icons = {"calendar": "▦", "search": "Su"}
         self.assertEqual(split_heading("▦  Kalender", icons), ("▦", "Kalender"))

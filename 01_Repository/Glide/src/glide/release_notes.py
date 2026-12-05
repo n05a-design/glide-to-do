@@ -21,6 +21,13 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.3.0": (
+        "Die Startseite bündelt Schnellerfassung, Tagesplanung und persönliche Zugänge in einer gestalteten, anpassbaren Kachelansicht.",
+        "Über Glide zeigt die Marke, die persönliche Entstehungsgeschichte, Credits und weitere Projekte in einer grafischen Komposition.",
+        "Einstellungen sind in klare Kategorien gegliedert; die vorhandenen Speichern- und Abbrechen-Wege bleiben erhalten.",
+        "Kopfidentität und vorhandene Suche oder Werkzeuge teilen eine responsive, themengerechte Kartenfläche.",
+        "Aufgaben lassen sich über den Griff gezielt verschieben; eine sichtbare Einfügemarke kennzeichnet die Ablageposition.",
+    ),
     "1.2.1": (
         "Der macOS-Paketbau nutzt die aktuelle Bauabhängigkeit `packaging` 26.4 samt geprüfter Lizenzbasis.",
         "Aktive Dokumentations-, Liefer- und Handbuchverträge sind einheitlich auf Aufgabenformat 27, Shell 0.12.0 und Bento 0.5.0 abgeglichen.",

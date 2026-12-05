@@ -841,9 +841,18 @@ def flaeche(app_path, report, *, gross=False, tempo=False):
                     surface = seitenflaeche if name == 'Seiten' else app.workspace.canvas if name == 'Pinnwand' else app.tree
                     content_y = surface.winfo_rooty() - root.winfo_rooty()
                     assert surface.winfo_ismapped(), (name, 'Inhalt unsichtbar')
+                    bedienflaeche = [
+                        widget for widget in (app.header_frame, app.content_toolbar)
+                        if widget is not None and widget.winfo_exists() and widget.winfo_ismapped()
+                    ]
+                    bedienflaeche_unterkante = max(
+                        (widget.winfo_rooty() + widget.winfo_height() - root.winfo_rooty()
+                         for widget in bedienflaeche),
+                        default=0,
+                    )
                     if name in ('Liste', 'Tabelle'):
                         assert app.input_frame.winfo_ismapped(), (name, 'Eingabe verloren')
-                    record = {'tatsaechlicher_inhalt': content_y, 'anteil_tatsaechlich': content_y / root.winfo_height(), 'ansicht': name, 'fenster': [root.winfo_width(), root.winfo_height()], 'schrift': app.settings.get('ui_font_size'), 'widgets': widgets, 'inhalt_oberkante': widgets['list_frame_outer']['y'], 'anteil_bis_inhalt': widgets['list_frame_outer']['y'] / root.winfo_height()}
+                    record = {'tatsaechlicher_inhalt': content_y, 'anteil_tatsaechlich': content_y / root.winfo_height(), 'bedienflaeche_unterkante': bedienflaeche_unterkante, 'anteil_bedienflaeche': bedienflaeche_unterkante / root.winfo_height(), 'ansicht': name, 'fenster': [root.winfo_width(), root.winfo_height()], 'schrift': app.settings.get('ui_font_size'), 'widgets': widgets, 'inhalt_oberkante': widgets['list_frame_outer']['y'], 'anteil_bis_inhalt': widgets['list_frame_outer']['y'] / root.winfo_height()}
                     print("Geometrie-Einzelmessung:", json.dumps(
                         dict(record, tk_scaling=float(root.tk.call("tk", "scaling")),
                              standardfont=root.tk.call("font", "actual", "TkDefaultFont")),
@@ -857,9 +866,11 @@ def flaeche(app_path, report, *, gross=False, tempo=False):
                                 assert knopf.winfo_rooty() >= app.content_toolbar.winfo_rooty()
                                 assert (knopf.winfo_rooty() + knopf.winfo_height()
                                         <= app.content_toolbar.winfo_rooty() + app.content_toolbar.winfo_height())
-                        # 15 % Bedienfläche plus der ausdrücklich verlangte Abstand
-                        # zwischen Werkzeugzeile und Inhaltskarte (Inhaber 02.11.2026).
-                        assert content_y <= 120 + app.CONTENT_TOOLBAR_GAP, (name, content_y, '15 Prozent überschritten')
+                        # D32 begrenzt die dauerhafte Bedienfläche; Karteninnenrand
+                        # und der äußere Abstand bleiben durch D112 unverändert.
+                        assert bedienflaeche_unterkante <= 120, (
+                            name, bedienflaeche_unterkante, '15 Prozent überschritten'
+                        )
                     out.append(record)
             assert not errors, errors
         finally:

@@ -11,7 +11,7 @@ TEXT_FALLBACKS = {
     "move_up": "Au", "move_down": "Ab", "history": "V", "bullet": "*",
     "actions": "Ak", "search": "Su", "details": "Dt", "home": "St",
     "today": "H", "pages": "Se", "planday": "Pl", "settings": "Ei",
-    "capture": "+", "notifications": "!", "sidebar": "Sl", "check": "OK",
+    "capture": "Er", "notifications": "!", "sidebar": "Sl", "check": "OK",
     "task_open": "[]", "templates": "Vo", "inbox": "E", "in_progress": "De",
     "overdue": "Vs", "trash": "Pk", "theme_to_dark": "Du", "theme_to_light": "He",
     "labels": "La", "calendar": "Ka", "attachment": "An", "repeat": "W",

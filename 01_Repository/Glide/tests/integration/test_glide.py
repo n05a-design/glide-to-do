@@ -113,7 +113,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     cleanup.callback(close_test_app, app)
     root.update_idletasks()
 
-    assert mod.APP_VERSION == "1.2.1"
+    assert mod.APP_VERSION == "1.3.0"
     assert (REPOSITORY_ROOT / "VERSION").read_text(encoding="utf-8").strip() == mod.APP_VERSION
     assert len([entry for entry in app.lists if entry.get("system_role") == "inbox"]) == 1
     inbox = next(entry for entry in app.lists if entry.get("system_role") == "inbox")
@@ -3184,9 +3184,9 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     # Suchzeile und Filter stehen ueber der Liste, nicht ueber der vollen
     # Fensterbreite – dadurch beginnt die Seitenleiste eine Zeile weiter oben.
     assert app.search_frame.master is app.content_toolbar
-    assert app.content_toolbar.master is app.content_frame
+    assert app.content_toolbar is app.header_card.tools
     assert app.sidebar_shell.master is app.shell
-    assert app.sidebar_shell.winfo_rooty() == app.header_frame.winfo_rooty()
+    assert app.sidebar_shell.winfo_rooty() == app.header_card.winfo_rooty()
     assert app.content_frame.master is app.main_area
     assert app.hide_done_box_border.master is app.search_frame
     assert app.clear_search_button.master is app.search_frame

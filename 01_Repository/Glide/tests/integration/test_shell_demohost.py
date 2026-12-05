@@ -43,6 +43,8 @@ root = tk.Tk()
 root.geometry("420x240+40+40")
 host = demo.DemoHost(root, colors={"bg": "#FAFAF0"})
 root.update()
+assert host.header_add.master is host.header_card.tools
+assert host.header_card.identity.winfo_ismapped() and host.header_card.tools.winfo_ismapped()
 ids = [m._glide_action_ids for m in host.menus]
 assert {"open_dialog", "quit", "undo", "redo"} <= {a for d in ids for a in d.values()}, ids
 assert host.clock.cget("text").count(":") == 2, host.clock.cget("text")

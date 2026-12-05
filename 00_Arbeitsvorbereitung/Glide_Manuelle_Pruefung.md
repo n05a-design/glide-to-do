@@ -1,6 +1,22 @@
 # Manuelle Prüfung – Glide
 
-Stand 02.12.2026 · Glide 1.2.1 · Aufgabenformat 27 · Glide-System V1.114 · Shell 0.12.1 · Bento 0.5.1
+Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.116 · Shell 0.13.0 · Bento 0.5.2
+
+## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
+
+Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichtabnahme. Ausschließlich synthetische Daten in einem temporären `GLIDE_DATA_DIR` verwenden. Vorher-/Nachherbilder müssen denselben Datensatz und Quellhash sowie Plattform, Python/Tk, Skalierung/DPI, Sprache, Theme, Fenstergröße und Ansichts-/Seitenleistenstatus ausweisen. Der historische E07-Checkpoint bleibt unverändert.
+
+- [ ] **Vorher/Nachher:** Kopfidentität, Such-/Werkzeugzeile und Inhaltskarte in identischen Ansichten erfassen. Gemeinsame Außenkanten, Flächenrollen, Radius, Inhaltseinstand und Abstand messen; keine bloße Mockup-/Demoaufnahme.
+- [ ] **Globale Innenabstände:** Kopfkarte und Inhaltskacheln vergleichen. In Glide müssen beide dieselben globalen `HOME_CARD_PAD_X/Y`-Werte (18 × 15 px) verwenden, auch im Kompaktmodus; keine ansichts- oder zeilenabhängigen Sonder-Innenränder.
+- [ ] **Breit und mittel:** 1280 × 800 und 860 × 700, Fenster maximiert sowie dynamisch über vorhandene responsive Schwellen ändern. Kopfkarte links/rechts bündig mit dem Hauptinhalt; kein Überdecken, Abschneiden, unnötiger Rest- oder zusätzlicher Leerraum.
+- [ ] **Kompakt:** 480 × 560 im Kompaktmodus. Einzeilige Struktur, Titelkürzung, gleich hohe Bedienelemente, Menüerreichbarkeit und globale Aktionen prüfen. Es darf keine neue Suchzeile erscheinen; Rückkehr in den Normalmodus muss Titel/Aktionen wiederherstellen.
+- [ ] **Varianten:** Light/Dark, alle vorhandenen Designprofile und Themenfarben, normale/große Schrift, lange Titel/Kennzahlen, volle/schmale/ausgeblendete Seitenleiste, offener/geschlossener Inspektor, leere/gefüllte Ansichten und Bedienhinweise an/aus.
+- [ ] **Ansichten und Verhalten:** Startseite, Liste, Tabelle, Pinnwand, Seite/Notiz sowie alle weiteren Ansichten mit vorhandener Kopfzeile. Sucheingabe, Leeren, Enter, Ansichtswechsel, Werkzeugaktionen und bestehende Tastaturkürzel müssen dieselben Handler auslösen; keine duplizierten oder verlorenen Aktionen.
+- [ ] **Fokus und Theme:** Tastatur-only von Menü über Suche/Werkzeuge bis Inhalt; sichtbarer Fokus und Rückkehr nach Größen-/Themewechsel. In Light/Dark und Themenfarben müssen Karten-/Konturrollen sofort aktualisieren.
+- [ ] **Überschrift-Flächen:** In Light und Dark dürfen Titel- oder Überschrift-Widgets keine andersfarbige Fensterfläche innerhalb der Kopf- oder Inhaltskarte zeigen; Hintergrund muss mit der semantischen Kartenfläche des Trägers übereinstimmen.
+- [ ] **Plattformen:** macOS, Windows und Linux nur getrennt als nativ geprüft protokollieren. Tk-/DPI-Simulation ist kein nativer Plattformnachweis. Screenshots, Geometriemessungen, Quellhash und tatsächliche Abweichungen dem QA-Bericht zuordnen.
+
+Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
 
 ## Phase III – Paket 08: KI-Arbeitsbereich (noch offen)
 
@@ -59,7 +75,7 @@ Künstliche Daten, eigener Datenordner (`GLIDE_DATA_DIR`). Je Schritt erwartetes
 4. Überschriften 1–3 anlegen: Kapitel erscheinen unter der Seite in der Seitenleiste, auf- und zuklappbar; Klick springt zur Überschrift; Rechtsklick (auch Ctrl-Klick) zeigt Kapitelaktionen; „Mit Inhalt nach oben“, danach **Cmd+Z** im Text stellt her.
 5. Galerie (Hilfe › Komponenten-Galerie …): Eintrag „spellcheck“ markiert „sentense“, die Adresse nicht.
 
-## Offene Sicht- und Bedienabnahme Entwicklungsstand nach Glide 1.2.1 (Ziel 1.1.0, 26.11.2026)
+## Offene Sicht- und Bedienabnahme Entwicklungsstand nach Glide 1.3.0 (Ziel 1.1.0, 26.11.2026)
 
 Prüfbasis: Branch `feature/glide-1-1-product-experience` aus einem kurzen lokalen Ordner außerhalb OneDrive, Start mit `GLIDE_DATA_DIR` auf einen leeren Testordner (nie echte Daten), je einmal Deutsch und English, hell und dunkel, Fenster 860 × 700 und 1500 × 950. Windows ist automatisiert und per Bildschirmfoto geprüft; **macOS (Tk 9.1, Apple Silicon) ist nicht geprüft** und für jeden Schritt nötig.
 

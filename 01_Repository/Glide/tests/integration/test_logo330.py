@@ -137,10 +137,14 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
         assert app.header_density() != "minimal"
         zeichen, titel = lage(app.header_logo), lage(app.title_label)
         assert zeichen and titel, (zeichen, titel)
-        assert zeichen[0] == lage(app.content_frame)[0] + 2, "Logo zwei Pixel rechts der Inhaltskante"
+        assert lage(app.header_card)[0] == lage(app.content_frame)[0], \
+            "Kopf- und Inhaltsbereich fluchten außen"
+        assert zeichen[0] == lage(app.header_card)[0] + app.header_card.padding_x + 1 + app.HEADER_LOGO_LEFT, \
+            "Logo folgt dem globalen Karteninnenabstand"
         lift = min(3, app.header_logo_top_inset())
         old_width = round((zeichen[3] - lift) * logo.aspect())
-        assert titel[0] == lage(app.content_frame)[0] + old_width + app.HEADER_LOGO_GAP
+        assert titel[0] == (lage(app.header_card)[0] + app.header_card.padding_x + 1
+                            + old_width + app.HEADER_LOGO_GAP)
         assert zeichen[1] == lage(app.header_frame)[1] + app.header_logo_top_inset() - lift
         # B05 folgt Titel und Unterzeilen-Grundlinie. Nach den ausdrücklich
         # verkleinerten Titeln ist die frühere feste 40-px-Grenze überholt.
@@ -197,7 +201,8 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
         ruhe(16)
         assert app.header_density() == "minimal"
         assert not app.header_logo.winfo_ismapped()
-        assert lage(app.title_label)[0] == lage(app.content_frame)[0], "Titel auf der Inhaltsflucht"
+        assert lage(app.title_label)[0] == lage(app.header_card)[0] + app.header_card.padding_x + 1, \
+            "Kompakttitel folgt dem globalen Karteninnenabstand"
         assert app.search_button.winfo_ismapped(), "Die Lupe bleibt auch schmal"
         root.geometry("860x700+0+30")
         ruhe(16)

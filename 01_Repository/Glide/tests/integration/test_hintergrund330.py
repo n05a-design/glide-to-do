@@ -98,7 +98,8 @@ with tempfile.TemporaryDirectory(prefix="glide-hintergrund-") as ordner:
             # Ausschnitte, auf der Startseite vorher rund siebenfach übereinander).
             sichtbar = [e for e in app.root._backdrop_labels if e.winfo_ismapped()]
             assert app.root in flaechen and sichtbar, "Rand des Hauptfensters"
-            assert app.title_label in flaechen and app.title_label.find_withtag("backdrop")
+            assert app.title_label not in flaechen
+            assert app.title_label.cget("bg").lower() == app.theme["card"].lower()
             knoepfe = [w for w in flaechen if isinstance(w, mod.RoundedButton)]
             assert knoepfe and all(w.find_withtag("backdrop") for w in knoepfe)
             # Jedes Stück eines Rahmens liegt innerhalb des Rahmens (bis auf die

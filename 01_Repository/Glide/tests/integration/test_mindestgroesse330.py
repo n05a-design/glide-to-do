@@ -126,7 +126,10 @@ with tempfile.TemporaryDirectory(prefix="glide-mindestgroesse-") as ordner:
             if flaeche is not None:
                 fx = flaeche.winfo_rootx() - rx
                 if x + ww > fx + flaeche.winfo_width() + 1:
-                    gefunden.append(f"SEITLICH {w.winfo_class()} ragt über die Scrollfläche")
+                    gefunden.append(
+                        f"SEITLICH {w.winfo_class()} {w} x={x}..{x + ww}, "
+                        f"Scrollfläche={fx}..{fx + flaeche.winfo_width()}"
+                    )
                 continue
             art = w.winfo_class()
             text = w.text if knopf else ""

@@ -101,7 +101,7 @@ with tempfile.TemporaryDirectory(prefix="glide-kartenfuss-") as ordner:
             "Galerie": (lambda: app.set_active_list(galerie["id"]), None),
             "Ordner": (lambda: app.set_active_folder(ordner_eintrag["id"]), "hint"),
         }
-        reihe = ["content_toolbar", "list_frame_outer"]
+        reihe = ["list_frame_outer"]
 
         def zeilen():
             namen = {str(getattr(app, name)): name for name in reihe + ["home_frame", "template_actions", "overview_search_row"]
@@ -114,6 +114,9 @@ with tempfile.TemporaryDirectory(prefix="glide-kartenfuss-") as ordner:
         def pruefen(von, nach):
             _oeffnen, erwartet = ansichten[nach]
             stand = zeilen()
+            search_expected = nach in ("Startseite", "Vorlagen")
+            assert app.overview_search_row.winfo_ismapped() == search_expected, \
+                (von, nach, "Startseitensuche in Kopfkarte", app.overview_search_row.winfo_ismapped())
             if nach in ("Liste", "Tabelle"):
                 children = app.content_toolbar.pack_slaves()
                 assert app.input_frame in children and app.search_frame in children
@@ -125,7 +128,8 @@ with tempfile.TemporaryDirectory(prefix="glide-kartenfuss-") as ordner:
                 assert not rest, f"{von} → {nach}: Listenzeilen in einer Seitenansicht {stand}"
                 return
             assert "home_frame" not in stand, f"{von} → {nach}: Startseite steht noch {stand}"
-            assert "overview_search_row" not in stand, f"{von} → {nach}: Startseitensuche steht noch {stand}"
+            assert not app.overview_search_row.winfo_ismapped(), \
+                f"{von} → {nach}: Startseitensuche steht noch in der Kopfkarte"
             folge = [reihe.index(name) for name in stand if name in reihe]
             assert folge == sorted(folge), f"{von} → {nach}: Zeilenfolge {stand}"
             assert not [name for name in stand if name not in reihe + ["workspace_body"]], (von, nach, stand)

@@ -1,6 +1,6 @@
 ---
 name: glide-shell
-description: Arbeit an der Glide Shell (Unterpaket src/glide/glide_shell) oder ihre Nutzung in einem Folgeprojekt. Verwenden bei Änderungen an modal_session, window_lifetime, custom_controls, desktop_adapter, motion, window_geometry, system_appearance, redo_history, text_fit, action_picker, runtime_paths, command_history, app_host, color_roles, settings_registry, controls, workspaces, selftest oder demo, bei der Nutzung der Shell in einem neuen Projekt, beim Herauslösen weiterer Bausteine aus Glide, bei SHELL_VERSION, dem Übernahmewerkzeug shell_uebernehmen.py, dem Framework-Checkpoint framework_checkpoint.py, der Aktualisierung einer vorhandenen Kopie, dem Selbsttest oder den Shell-Tests T319, T330–T334, T336–T338, T375, T376, dem Referenzhost oder dem portablen Designvertrag.
+description: Arbeit an der Glide Shell (Unterpaket src/glide/glide_shell) oder ihre Nutzung in einem Folgeprojekt. Verwenden bei Änderungen an modal_session, window_lifetime, custom_controls, desktop_adapter, motion, window_geometry, system_appearance, redo_history, text_fit, action_picker, runtime_paths, command_history, app_host, color_roles, settings_registry, controls (einschließlich HeaderCard), workspaces, selftest oder demo, bei der Nutzung der Shell in einem neuen Projekt, beim Herauslösen weiterer Bausteine aus Glide, bei SHELL_VERSION, dem Übernahmewerkzeug shell_uebernehmen.py, dem Framework-Checkpoint framework_checkpoint.py, der Aktualisierung einer vorhandenen Kopie, dem Selbsttest oder den Shell-Tests T319, T330–T334, T336–T338, T375, T376, dem Referenzhost oder dem portablen Designvertrag.
 ---
 
 # Glide Shell
@@ -16,6 +16,8 @@ Dieser Skill ist nur der Einstieg. Inhalt und Regeln stehen an ihren Quellen:
 7. **Shell-First (D106):** `01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md` §5 – Abhängigkeiten, Entscheidungsreihenfolge, Individualisierung, Ausnahmen. Bestehende Anwendungen: `KI_MIGRATION_BESTEHENDE_ANWENDUNG.md` im Paket. Durchsetzung: `python -m glide_shell.conformance src/glide` (T353), Versionsprüfung `compat.require_shell`, Galerie-Register `showcase` (jede neue Komponente braucht einen Eintrag; T354/T355).
 
 Arbeitsregeln und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md`, `AGENTS.md` (Wurzel) und `CLAUDE.md`. Dieser Skill liegt wortgleich unter `.claude/skills/glide-shell/` (Claude Code, Copilot) und `.agents/skills/glide-shell/` (Antigravity, Codex, Gemini); T338 prüft die Gleichheit. Nicht verwechseln mit dem Produkt-Skill `01_Repository/Glide/skills/glide-to-do` (Glide-Importdateien).
+
+Seit Shell 0.13.0 (D112): neutrale `HeaderCard` mit Identitäts-, Kompakt- und Werkzeugslots für vorhandene Inhalte; die Hostanwendung liefert Produktinhalt, Theme und Aktionen. Demo, Galerie und portabler Designvertrag zeigen die Integration ohne Bento-Abhängigkeit.
 
 Seit Shell 0.12.0 (E06-M): freigegebene Produktlogos unter `glide_shell/brand_assets/` (sichere SVGs + 256-px-PNG-Fallbacks), sichere Ressourcenauflösung (`validate_asset_path`, `resolve_logo_path`, `Catalog.logo_path`) und vervollständigter `ECOSYSTEM_CATALOG.json` (`2026.11.29`) mit vollständigen offiziellen GitHub-Beschreibungen (DE/EN) für Glide, STEPS und Chess & Chains.
 

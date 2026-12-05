@@ -16,6 +16,7 @@ import hashlib
 import re
 from dataclasses import dataclass, replace
 import object_references as objects
+from content_search import match_spans
 import i18n as glide_i18n
 
 IMAGE_ANCHOR = "￼"
@@ -152,25 +153,10 @@ def literal_matches(text, query, limit=MAX_MATCHES):
     """
     if not isinstance(text, str) or not isinstance(query, str) or not query or limit <= 0:
         return [], False
-    offsets, folded = [], []
-    for position, char in enumerate(text):
-        part = char.casefold()
-        folded.append(part)
-        offsets.extend([position] * len(part))
-    haystack, needle = ''.join(folded), query.casefold()
-    matches, position = [], 0
-    while needle:
-        found = haystack.find(needle, position)
-        if found < 0:
-            break
-        match = (offsets[found], offsets[found + len(needle) - 1] + 1)
-        position = found + len(needle)
-        if matches and match == matches[-1]:
-            continue
-        if len(matches) >= limit:
-            return matches, True
-        matches.append(match)
-    return matches, False
+    matches = match_spans(text, query, limit=limit + 1)
+    truncated = len(matches) > limit
+    matches = matches[:limit]
+    return matches, truncated
 
 
 def matching_rows(rows, query, limit=MAX_MATCHES):

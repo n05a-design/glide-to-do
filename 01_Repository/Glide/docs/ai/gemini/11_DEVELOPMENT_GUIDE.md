@@ -13,7 +13,7 @@ related_documents: [GLIDE-TESTING, GLIDE-ARCHITECTURE, GLIDE-PLAYBOOK]
 
 # Development guide
 
-Stand 30.11.2026 · Glide 1.2.1 · Aufgabenformat 27 · Quellstand 5631333a
+Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Quellstand 5631333a
 
 > [!WARNING]
 > **Historical snapshot (superseded, 19.–22.11.2026):** This Gemini knowledge-base file is a frozen historical snapshot (pre-Bento 0.2–0.4, pre-Master-Serie 01–06, pre-Ecosystem E01–E06; original `verified_at` preserved). Do **not** use it as current development truth. Authoritative current sources: [`AGENTS.md`](../../../../../AGENTS.md), [`Glide_Uebergabe.md`](../../../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md), [`src/glide/README.md`](../../../src/glide/README.md), [`02_ARCHITECTURE.md`](../../02_ARCHITECTURE.md), and [`20_FUNKTIONEN.md`](../../20_FUNKTIONEN.md).

@@ -255,6 +255,19 @@ class Einstiegspruefung(unittest.TestCase):
                 self.assertEqual(result.fehler, [])
                 self.assertEqual(result.festgeschrieben, 1)
 
+    def test_e07_integration_handoffs_keep_the_frozen_checkpoint_versions(self):
+        project = stand.REPO.parents[1]
+        for name in ("E07A_STEPS_Integration.md", "E07B_Chess_and_Chains_Integration.md"):
+            path = project / "00_Arbeitsvorbereitung/Ecosystem" / name
+            with self.subTest(name=name):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("Stand 30.11.2026 (E07 freigegeben)", text)
+                self.assertIn("Finaler Checkpoint **`75ec9e4f27811ea0`**", text)
+                self.assertIn("Glide 1.2.1 (Entwicklungs- und Abnahmestand)", text)
+                result = self.check(f"00_Arbeitsvorbereitung/Ecosystem/{name}", text)
+                self.assertEqual(result.fehler, [])
+                self.assertEqual(result.festgeschrieben, 1)
+
     def test_package_license_original_is_fixed_but_packaging_docs_are_live(self):
         for prefix in ("", "01_Repository/Glide/"):
             result = self.check(prefix + "packaging/paket/lizenzen/macos/Glide-Lizenzstatus.md",

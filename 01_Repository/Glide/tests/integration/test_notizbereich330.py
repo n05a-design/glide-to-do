@@ -319,20 +319,26 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
         ruhe()
         frist = time.monotonic() + 1
         while True:
-            zeilenknoepfe, stapel = [], [app.home_content]
+            zeilenknoepfe, alle_knoepfe, stapel = [], [], [app.home_content]
             while stapel:
                 widget = stapel.pop()
                 stapel.extend(widget.winfo_children())
-                if isinstance(widget, mod.RoundedButton) and widget.winfo_manager() == "grid" \
-                        and not isinstance(widget.master, mod.ButtonFlow):
-                    zeilenknoepfe.append(widget)
-            sterne = [knopf for knopf in zeilenknoepfe if knopf.text in ("☆", "★")]
+                if isinstance(widget, mod.RoundedButton):
+                    alle_knoepfe.append(widget)
+                    if widget.winfo_manager() == "grid" and not isinstance(widget.master, mod.ButtonFlow):
+                        zeilenknoepfe.append(widget)
+            sternzeichen = {app.ICONS["favorite_off"], app.ICONS["favorite_on"]}
+            sterne = [knopf for knopf in zeilenknoepfe if knopf.text in sternzeichen]
             titel = [knopf for knopf in zeilenknoepfe if knopf not in sterne]
             if (sterne and len(sterne) == len(titel)) or time.monotonic() >= frist:
                 break
             time.sleep(0.01)
             ruhe(2)
-        assert sterne and len(sterne) == len(titel)
+        assert sterne and len(sterne) == len(titel), (
+            f"Seitenübersicht unvollständig: {len(sterne)} Sterne, {len(titel)} Titel; "
+            f"Zeilenknöpfe: {[knopf.text for knopf in zeilenknoepfe]}; "
+            f"alle Knöpfe: {[(knopf.text, knopf.winfo_manager(), type(knopf.master).__name__) for knopf in alle_knoepfe]}"
+        )
         assert len({knopf.winfo_rootx() + knopf.winfo_width() for knopf in titel}) == 1, "rechte Kanten"
         app.set_active_list(eintrag["id"])
         root.geometry("860x700")
