@@ -31,14 +31,14 @@ Stand 05.12.2026 · Glide 1.3.0 auf Main `114d99aa` · PR #212 und #213 gemergt 
 - Mehr-Menü: „Einstellungen …“ steht vor den übrigen Aktionen mit visueller Trennung.
 - Seitenleiste: persistenter Mehr-/Weniger-Zustand für Labels, Vorlagen und Papierkorb; aktive sekundäre Ansicht öffnet die Gruppe weiterhin verständlich.
 - Navigation/Aufgaben: Mehr-Symbolschaltfläche nutzt denselben gerahmten Symbolknopfvertrag; erweiterte Eingabe sperrt Vorlagen und Papierkorb als reguläre Zielbereiche.
-- Einstellungen: produktionsthree kategorisierte Seitennavigation innerhalb des bestehenden Einstellungsdialogs; bestehender Speicher-/Abbruchvertrag bleibt erhalten.
+- Einstellungen: Kategorienavigation springt zu festen relativen Positionen in einem gemeinsamen Scrollbereich. Die bestehenden Optionen sowie Speichern und Abbrechen sind verfügbar. Eigenständig gerenderte Kategorieseiten bleiben offen.
 - Startseite: produktive Hero-Kachel „Hier starten“ mit Themenakzent bis zur gerundeten Bento-Außenkante (keine helle Außenkarte/kein inset Banner), Gismo, Schnellerfassung, erweiterter Eingabe und Tagesplanung; bestehende Kachelpersonalisierung bleibt erhalten. T343 prüft Flächen und Themewechsel, T199 prüft die produktive Startseite.
 - Über-Dialog: grafische Produktidentität mit lokalem Logo, persönlicher Entstehungsgeschichte, Code-/Design-Credit-Kacheln, GitHub/Webseite/Instagram und getrennter technischer Verwaltung.
 
 **OFFEN / FÜR MENSCHLICHE ABNAHME**
-- About-Dialog, Startseiten-Hero, Gismo-Komposition, Einstellungen-/Eingabe-Kategorien, vollständige adaptive Screenshots und native macOS-Bedienabnahme.
-- P08 bleibt BLOCKIERT. Keine PDF-Freigabe, kein Merge, Auto-Merge, Tag oder Release. Der reguläre Push der genehmigten CI-Korrekturen auf PR #212 ist ausdrücklich erlaubt.
-- STEPS und Chess & Chains haben getrennte lokale Repositories und Arbeitskopien. Der gemeinsame About-/Credit-/Markenkachel-Vertrag ist in Glide dokumentiert; direkte Anpassungen wurden wegen ihrer bereits umfangreichen eigenen Änderungen noch nicht vorgenommen.
+- Native Sicht- und Bedienabnahme für About-Dialog, Startseiten-Hero, Gismo und adaptive Layouts. Echte Einstellungsbereiche, Reiter für die erweiterte Eingabe, zusätzliche Infografiken und eine appübergreifend gemeinsam genutzte About-Komponente bleiben offene Produktarbeit. P09-D bis P09-F benötigen eine eigene Freigabe.
+- P08 bleibt BLOCKIERT. PDF-Fail-close und die PDF-Produktionssperre bleiben wirksam. M15 bleibt deaktiviert.
+- Die geprüften lokalen Integrationsmanifeste von STEPS und Chess & Chains führen Shell 0.12.0 und Bento 0.5.1. Die D112-Übernahme und der gemeinsame About-/Credit-/Markenkachel-Vertrag stehen dort zur gesonderten Integration an.
 
 **Status:** OFFEN · IN BEARBEITUNG · TEILWEISE UMGESETZT · IMPLEMENTIERT · GEPRÜFT · ABGESCHLOSSEN · BLOCKIERT · ZURÜCKGESTELLT. IMPLEMENTIERT ≠ ABGESCHLOSSEN (Abschluss erst mit Abnahme, Tests, Doku, Versionspflege).
 **Prioritäten:** P0 Datenintegrität/Sicherheit/Abstürze/Framework · P1 Projektübersicht, Inline-Erfassung, Editor, Tagesplanung, Suche, Performance, Rendering, Accessibility, Dokumente · P2 KI, Konkurrenzanalyse, Code, Marketing, GitHub, Paketierung, Signierung · P3 große neue Bereiche.
