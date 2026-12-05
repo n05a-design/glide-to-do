@@ -171,6 +171,7 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     bild(export.d, "11_exportvorschau")
     paket = extern / "kontextpaket.zip"
     manifest = export.paket(str(paket))
+    assert manifest is not None and paket.is_file(), ("Kontextpaket nicht geschrieben", fehler)
     with zipfile.ZipFile(paket) as z:
         namen = set(z.namelist())
         gelesen = json.loads(z.read("manifest.json"))

@@ -167,10 +167,43 @@ def gegenprobe_zeilentext():
         ergebnis = ki_ausgabe.Ergebnis("gegenprobe")
         ki_ausgabe.lies_anzeige(App(zeilen), ergebnis, {"title": "Lang", "list_kind": "tasks", "items": [langer]})
         assert (not ergebnis.arten(ki_ausgabe.ABWEICHUNG)) == soll, ki_ausgabe.bericht_text([ergebnis])
+    # Glide kürzt nur nach genau LONG_TASK_MAX_LINES Zeilen; eine frühere Kürzung bleibt rot.
+    vorzeitig = {"p3": "⠿  □ 1. " + " ".join(woerter[0:8]), "p3::line0": "    " + " ".join(woerter[8:10]) + " …"}
+    kurz_vorzeitig = {"p1": "⠿  □ 2. Hinweis …", "p2": "⠿  □ 1. Umzugsfirma empfangen"}
+    for zeilen, liste_probe in ((vorzeitig, {"title": "Lang", "list_kind": "tasks", "items": [langer]}),
+                                (kurz_vorzeitig, liste)):
+        ergebnis = ki_ausgabe.Ergebnis("gegenprobe")
+        ki_ausgabe.lies_anzeige(App(zeilen), ergebnis, liste_probe)
+        assert ergebnis.arten(ki_ausgabe.ABWEICHUNG), ("vorzeitige Kürzung unbemerkt", zeilen)
     print("Gegenprobe Zeilenablesung: umgebrochene Langtexte vollständig, fehlende Inhalte erkannt")
 
 
+def gegenprobe_umbruch_frist():
+    """Ein Nachumbruch, der nicht zur Ruhe kommt, gilt nicht als beruhigter Stand."""
+    class Wurzel:
+        def update_idletasks(self):
+            pass
+
+        def update(self):
+            pass
+
+    class App:
+        _long_reflow_id = "after#1"
+
+        def set_active_list(self, _kennung):
+            pass
+
+    app, wurzel = App(), Wurzel()
+    assert ki_ausgabe.oeffnen(app, wurzel, {"id": "l1"}, sekunden=0.1) is False
+    app._long_reflow_id = None
+    assert ki_ausgabe.oeffnen(app, wurzel, {"id": "l1"}, sekunden=0.1) is True
+    quelle = Path(ki_ausgabe.__file__).read_text(encoding="utf-8")
+    assert "if not oeffnen(app, root, liste):" in quelle and "UMBRUCH_UNRUHIG)" in quelle
+    print("Gegenprobe Umbruchfrist: unruhiger Umbruch wird gemeldet")
+
+
 gegenprobe_zeilentext()
+gegenprobe_umbruch_frist()
 arbeit = Path(tempfile.mkdtemp(prefix="glide-ki-darstellung-"))
 mod, ordner = ki_ausgabe.glide_laden()
 try:
