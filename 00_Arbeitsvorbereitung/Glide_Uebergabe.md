@@ -30,24 +30,36 @@ Offen seit 05.12.2026. Bei Tk-Skalierung 1,501 (macOS-Probe, mittlere Schrift, 1
 
 Native Linux- und Windows-DPI-Läufe über 1,45 gibt es bisher nicht. Die CI-Läufe nutzen Skalierung 1,3873.
 
+### Repository-Schutz und Merge-Tor (Befund 05.12.2026)
+
+Per GitHub-API am 05.12.2026 gelesen, nichts geändert: `main` hat keine klassische Branch-Schutzregel (`branches/main/protection` → 404). Aktiv ist nur das Ruleset `basic` (alle Branches, `enforcement: active`) mit der einzigen Regel Copilot-Code-Review; Drafts und Pushes werden nicht automatisch geprüft, Bypass-Akteure sind keine eingetragen. Es gibt keine verpflichtenden Statuschecks und keine Pflicht-Review. Auto-Merge, Merge-Commit, Squash und Rebase sind erlaubt. Folge: #212 wurde mit roter Matrix gemergt, #214 mit roter Windows-Vollprüfung.
+
+Drei Eigenheiten der Workflows verhindern, dass die bestehenden Jobs einzeln als Pflichtchecks taugen:
+
+1. Ein übersprungener Job zählt bei GitHub als bestandener Pflichtcheck. `Eigenständiges Paket (Windows x64)` wird bei roter Windows-Vollprüfung übersprungen und wäre damit „grün“.
+2. `Glide-Paket macOS arm64` hat keinen `pull_request`-Auslöser, sondern läuft für PRs nur per `workflow_dispatch`. Als Pflichtcheck bliebe er ohne manuellen Start dauerhaft ausstehend.
+3. `Glide-Dokumentation` und Teile der Matrix sind pfadgefiltert. Ein PR ohne passende Pfade erhielte den Check nie.
+
+**Empfehlung (Owner-Entscheidung B):** ein zusätzlicher Sammeljob `Merge-Tor` in `python-app.yml` mit `needs:` auf Grundstufe, Bootstrap, Linux- und Windows-Vollprüfung und Windows-Paket, `if: always()`, der nur bei `success` aller Abhängigkeiten grün wird (`skipped`, `failure`, `cancelled` → rot). Der macOS-Paketlauf bekommt einen `pull_request`-Auslöser oder wird über `workflow_call` in denselben Lauf gezogen und ebenfalls Abhängigkeit des Tors. Danach im bestehenden Ruleset `basic` (Ziel nur `main`) ergänzen: „Require a pull request before merging“, „Require status checks to pass“ mit `Merge-Tor` und `CodeQL`, „Block force pushes“, „Restrict deletions“. Keine Bypass-Akteure, damit die Regel auch für den Inhaber gilt; Auto-Merge darf bleiben, weil er dann auf das Tor wartet. Die Workflowänderung ist ein eigener kleiner PR nach Freigabe; die Ruleset-Einstellung nimmt der Inhaber selbst vor.
+
 ### 1.1 Entwicklungs-, Prüf-, Liefer- und Veröffentlichungsachsen (strikt getrennt)
 
 | Achse | Aktueller Stand (04.12.2026) | Einordnung / Hinweis |
 |---|---|---|
-| **1. Entwicklungsstand** | Main `114d99aa` nach PR #213. Der separate Korrekturbranch basiert darauf. | Korrektur und Main-Prüfstände getrennt verfolgen. |
+| **1. Entwicklungsstand** | Main `b310520a` nach PR #214 (PR #211–#214 gemergt). Draft-PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) auf `fix/glide-phase3-windows-rendering` basiert darauf und ändert nur Prüfwerkzeug und Doku. | Korrektur und Main-Prüfstände getrennt verfolgen. Main hat keine verpflichtenden Statuschecks (siehe [Repository-Schutz](#repository-schutz-und-merge-tor-befund-05122026)). |
 | **2. Geprüfter Quellstand (GitHub CI)** | Läufe zu Main und dem Korrekturstand im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-plattformübergreifende-stabilisierung-05122026). | Die vollständige Matrix auf dem finalen Head ist das technische Tor. |
 | **3. Framework-Integrationsstand** | Quellstand: Shell **0.13.0** (`SHELL_COMPAT_SINCE = "0.6.2"`), Bento **0.5.2** (`SHELL_MIN_VERSION = "0.12.0"`), Softwarekatalog `2026.11.29`, 6 `brand_assets/*.{svg,png}` | D112-Checkpoint `b7e9025efd705f08` (69 Dateien), nach den Vertragsnachträgen zu globalen Innenabständen und Überschriftflächen erzeugt und verifiziert; nicht aus einem Commit gepinnt oder für Übernahmen freigegeben. Historischer E07-Checkpoint `75ec9e4f27811ea0` bleibt unverändert. |
 | **4. Python-Lieferstand (`07_Python-Versionen`)** | Kandidat 1.3.0 · Format 27 · System V1.116 · Bento 0.5.2 · Shell 0.13.0. | Python-Abgleich auf dem Korrekturstand mit 158 Code-Dateien und 169 Ressourcen. |
 | **5. Gebauter Paketstand** | GitHub Actions baut Entwicklungsartefakte für die jeweiligen Quellcommits. | Der Workflow `Glide-Release-Entwurf` ist die anschließende Stufe nach Freigabe und Tag-Push. |
 | **6. Letzter GitHub-Prerelease** | `v1.2.1` (30.11.2026) | Per GitHub-Release-API als veröffentlicht und als Prerelease bestätigt. |
 | **7. Letzter GitHub-Prerelease mit Paketen** | `v1.2.1` (30.11.2026, Commit `514e67d6`) | Fünf Paket-/Skill-Dateien und fünf SHA-256-Beilagen laut Release-API. |
-| **8. Phase-III-Kandidat** | **Glide 1.3.0** nach lokalem Versionswechsel von 1.2.1. | D51-Phasenprüfung und [Freigabe](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md) stehen aus. |
+| **8. Phase-III-Kandidat** | **Glide 1.3.0** nach Versionswechsel von 1.2.1, auf Main integriert. | D51-Phasenprüfung und [Freigabe](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md) stehen aus. |
 
 ### 1.2 Vollständige Versionsmatrix
 
 | Komponente / Vertrag | Aktueller Wert | Status / Hinweis |
 |---|---|---|
-| **Glide Application (`VERSION` / `APP_VERSION`)** | `1.3.0` | Lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease `v1.2.1` |
+| **Glide Application (`VERSION` / `APP_VERSION`)** | `1.3.0` | Entwicklungskandidat auf Main, nicht veröffentlicht; letzter veröffentlichter Prerelease `v1.2.1` |
 | **Glide-Systemregister (`GLIDE_SYSTEM_VERSION`)** | `V1.116` auf Main und im Korrekturbranch | Der Host nutzt die bestehenden D112-Komponenten. |
 | **Glide Shell Framework (`SHELL_VERSION`)** | `0.13.0` (`SHELL_COMPAT_SINCE = "0.6.2"`) | Zusätzlich `controls.HeaderCard`; neue externe Übernahme erfolgt erst aus geprüftem Framework-Checkpoint |
 | **Glide Bento System (`BENTO_VERSION`)** | `0.5.2` (`SHELL_MIN_VERSION = "0.12.0"`) | `BentoCard.fill_key` färbt Außenfläche und Innenbereiche synchron; Python-3.11-Importfix bleibt enthalten. Lieferkopie und E07-Checkpoint unverändert; inkl. Katalog/Visualisierungen. |
@@ -121,12 +133,25 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 
 ### 3.1 Nächster konkreter Arbeitsauftrag
 
-1. **D112 technisch abschließen:** Grundstufe, Linux-/Windows-Vollprüfung, native Paketläufe, Dokumentation, CodeQL und Bootstrap auf dem finalen Korrektur-PR-Head auswerten. Status zu Main getrennt führen.
+1. **PR #215 technisch abschließen:** Grundstufe, Linux-/Windows-Vollprüfung, Windows- und macOS-Paket, Dokumentation, CodeQL und Bootstrap auf dem finalen PR-Head auswerten (`skipped`/`pending` zählen nicht). Merge nur mit separater Owner-Freigabe. Status zu Main getrennt führen.
 2. **Dokumentation und Abschlussprüfung:** QA-Bericht, Phase-III-Register, Entwicklungsplan, Übergabe, Changelog und Paketierungs-README mit tatsächlichen Ergebnissen, Exitcodes und 22-Punkte-Prüfung synchronisieren.
 3. **Paketgrenzen prüfen:** P08 bleibt BLOCKIERT. PDF-Fail-close und Produktionssperre bleiben wirksam. M15 bleibt deaktiviert. Nach der technischen Stabilisierung die [D111-/D112-Produktabnahme](Glide_Manuelle_Pruefung.md) durchführen.
 4. **E07 unverändert lassen:** Checkpoint `75ec9e4f27811ea0` bleibt erhalten; STEPS und Chess & Chains werden nicht bearbeitet.
 
 ### 3.2 Owner-Entscheidungsvorlage (keine Entscheidung hiermit getroffen)
+
+#### Konsolidierte Entscheidungen A–F (Stand 05.12.2026, keine davon getroffen)
+
+| | Frage | Optionen | Empfehlung und Begründung | Was danach passiert |
+|---|---|---|---|---|
+| **A** | D32 bei hoher DPI-Skalierung (1,501 → 122 px statt 120 px) | A: Grenze skaliert oberhalb 1,3873 proportional · B: absolut 120 px, Außenrand ab 1,45 von 9 auf 7 px · C: als bekannte Grenze dokumentieren | **A.** Typografie und Bedienhöhen bleiben; die Prüfung rechnet die Grenze aus der gemessenen Skalierung. B ändert die Design-Richtlinien, C lässt künftige High-DPI-Läufe rot. Details [oben](#owner-entscheidung-d32-bei-hoher-tk-skalierung). | D32-Nachtrag, Anpassung `test_aufgaben3380.py`, nativer High-DPI-Lauf |
+| **B** | Verpflichtende Statuschecks und Merge-Schutz für `main` | 1: Sammeljob `Merge-Tor` + Ruleset mit Pflichtcheck · 2: Einzeljobs als Pflichtchecks · 3: unverändert, manuelle Disziplin | **1.** Option 2 lässt übersprungene Jobs als grün durch und blockiert PRs bei pfadgefilterten oder manuell gestarteten Läufen. Option 3 hat zweimal versagt (#212, #214). Befund und Konfiguration [oben](#repository-schutz-und-merge-tor-befund-05122026). | Kleiner Workflow-PR, danach Ruleset-Änderung durch den Inhaber |
+| **C** | CodeQL: Default Setup oder eigener Workflow | 1: Default Setup behalten · 2: eigener Workflow mit `.pyw`-Abdeckung (`.github/workflows/codeql.yml`, derzeit `disabled_manually`) | **Zuerst Abdeckung belegen, dann entscheiden.** Default Setup ist laut API `configured` (actions, python, ruby; Suite `default`, seit 14.11.2026) und auf allen PRs grün. Offen ist, ob die Hauptdatei `src/glide/app.pyw` analysiert wird; nur dann bleibt 1 ausreichend. Nie beide gleichzeitig aktiv. | Abdeckungsnachweis aus der Analyse; bei fehlender `.pyw`-Abdeckung Option 2 |
+| **D** | Menschliche Freigabe von D111 und D112 | Freigeben · mit Befunden freigeben (Nachlaufliste) · zurückweisen | **Erst nach grüner Matrix am finalen PR-#215-Head** und interaktiver Abnahme nach [Prüfliste](Glide_Manuelle_Pruefung.md#interaktive-nachabnahme-phase-iii-05122026). Automatisierte Geometrie ersetzt keine Sichtprüfung. | Abnahmeprotokoll mit Quellhash, Plattform, DPI, Theme, Sprache |
+| **E** | Neuer Framework-Checkpoint zur Übernahme in STEPS und Chess & Chains | Checkpoint `b7e9025efd705f08` freigeben · neuen Checkpoint aus dem Main-Commit nach #215 erzeugen und freigeben · Übernahme zurückstellen | **Neuen Checkpoint aus einem Commit erzeugen.** `b7e9025efd705f08` stammt aus nicht committeten Änderungen auf `e884f021` und ist nicht reproduzierbar gepinnt. Freigabe erst nach D (D112 ist Teil des Vertrags). | `framework_checkpoint.py` auf dem Main-Commit, Prüfung, Manifest-Eintrag; Übernahme je Folgeprojekt als eigener Auftrag |
+| **F** | Weitere Produktentwicklung: echte Einstellungskategorien, erweiterte Eingabe, Startseiten-Excellence | Pausieren bis D · einen Schnitt freigeben · alle drei bündeln (D51) | **Pausieren bis D, dann ein Schnitt.** Reihenfolge: Einstellungskategorien (Struktur besteht bereits als Seitennavigation), dann erweiterte Eingabe, dann Startseite. Bündeln aller drei vergrößert den gemeinsamen Volllauf und das Risiko. | Scope- und Abnahmeanweisung je Schnitt; Volllauf nach D51 |
+
+Die folgende Tabelle führt die übrigen, länger laufenden Entscheidungen.
 
 | Thema / Kennung | Ausgangslage, Frage und Optionen | Empfehlung / Risiko | Erforderlicher Nachweis |
 |---|---|---|---|
@@ -137,7 +162,7 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 | Screenreader – D58, D96 | Screenreader-Gesamtabnahme bleibt bis zu konkretem Bedarf zurückgestellt; native CI-Aufträge „NVDA“/„Orca“ waren in der Vollmatrix übersprungen. | D58-Status nicht stillschweigend ändern; Owner kann den Bedarf neu priorisieren. | Explizite Owner-Auswahl und getrennte NVDA/Orca-Nachweise. |
 | PDF / P08 – D43, I3 | Fail-close-Verhalten bleibt zwingend; macOS-Quellprobe verweigert ohne Ressourcenlimit. Optionen für Produktion bestehen erst nach vollständigen Ressourcen-, Worker-, Paket- und Plattformnachweisen. | Produktionssperre beibehalten; keine einzelne grüne CI-Prüfung als Produktionsfreigabe werten. | Native Windows/macOS/PyInstaller-Speicher-, Zeit-, Abbruch-, Handle- und Prozesslebensdauernachweise sowie Owner-Abnahme. |
 | Python-Lieferabgleich – D104 | Kandidat und Python-Spiegel per SHA-256 abgeglichen. | Native Pakete dem jeweiligen Commit zuordnen. | Lieferabgleich und Paketnachweise im QA-Bericht. |
-| CodeQL – I12 / WA-43 | GitHub erzeugte für PR #211 einen dynamischen Default-Setup-Lauf (Python, Actions, Ruby); der eigene `.github/workflows/codeql.yml` ist `disabled_manually`. Die Repository-Einstellungen waren per API nicht lesbar; die `.pyw`-Abdeckung ist offen. | Keine Einstellung ändern; nicht beide Systeme ungeprüft aktivieren. | Owner-Auswahl zwischen Default Setup und späterem eigenem `.pyw`-Spiegelworkflow, plus nachgewiesene Analyseabdeckung der Hauptdatei. |
+| CodeQL – I12 / WA-43 | Siehe Entscheidung C oben. Default Setup ist per API seit 05.12.2026 lesbar: `configured`, actions/python/ruby, Suite `default`; der eigene `.github/workflows/codeql.yml` ist `disabled_manually`. Die `.pyw`-Abdeckung ist offen. | Keine Einstellung ändern; nicht beide Systeme ungeprüft aktivieren. | Owner-Auswahl zwischen Default Setup und späterem eigenem `.pyw`-Spiegelworkflow, plus nachgewiesene Analyseabdeckung der Hauptdatei. |
 | P09-D – D51 / E-P1–E-P5 | Vorschlagsliste im Register ist kein Auftrag. Optionen: hier pausieren oder nach Owner-Entscheidung einen abgegrenzten P09-D-Schnitt starten. | Für diesen Checkpoint pausieren; kein Folgepaket autorisiert. | Neue explizite Scope-/Abnahmeanweisung, bevor Implementierung startet. |
 | Glide 1.3.0 – D51, D104 | 1.3.0 ist Entwicklungsziel, nicht freigegebene Version. Optionen: nach Abschluss der ausgewählten Phase zur Produktionsrunde oder Ziel neu bewerten. | Keine vorzeitige Versionierung. | Gewählter Umfang, eingefrorene Vollprüfung, dokumentierte Abnahme, Versions- und Lieferfreigabe. |
 

@@ -4,7 +4,7 @@ Stand 05.12.2026 · Glide 1.3.0 auf Main `b310520a` · PR #212, #213 und #214 ge
 
 **Integrationsgrenzen:** P08 bleibt BLOCKIERT, PDF-Produktionssperre und Fail-close bleiben wirksam. M15 bleibt deaktiviert. P09-A/B sind implementiert und P09-C ist teilweise umgesetzt. Die menschliche P09-Abnahme und die Freigabe weiterer Arbeiten bleiben offen.
 
-**Fortsetzung:** Zuerst die Windows-Vollprüfung und das Windows-Paket am Head des Nachlauf-PRs prüfen ([QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026)). Die D32-DPI-Grenze bei Skalierung 1,501 wartet auf die [Owner-Entscheidung](Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung). Danach D112 am finalen Korrektur-PR-Head prüfen, anschließend die [menschliche Produktabnahme](Glide_Manuelle_Pruefung.md) durchführen. Die [Übergabe](Glide_Uebergabe.md) führt Quellstand und OneDrive-Nachweise.
+**Fortsetzung:** Zuerst die Windows-Vollprüfung und das Windows-Paket am Head von PR #215 prüfen ([QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026)). Die D32-DPI-Grenze bei Skalierung 1,501 wartet auf die [Owner-Entscheidung](Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung). Danach D112 am finalen Korrektur-PR-Head prüfen, anschließend die [menschliche Produktabnahme](Glide_Manuelle_Pruefung.md) durchführen. Die [Übergabe](Glide_Uebergabe.md) führt Quellstand und OneDrive-Nachweise.
 
 ## PR #212 – CI Recovery & Integration Hardening (historischer Arbeitsstand vor Merge)
 

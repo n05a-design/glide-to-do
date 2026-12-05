@@ -12,6 +12,8 @@
 
 Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0 · Phase III / D112-Stabilisierung
 
+**Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) bleibt Draft bis zur grünen Matrix am finalen Head und separater Owner-Freigabe. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](Glide_Uebergabe.md#konsolidierte-entscheidungen-af-stand-05122026-keine-davon-getroffen) und der [manuellen Prüfliste](Glide_Manuelle_Pruefung.md#interaktive-nachabnahme-phase-iii-05122026). Keine neue Feature-Arbeit vor diesem Checkpoint.
+
 **Nachlauf (05.12.2026):** PR #214 ist gemergt (Main `b310520a`). Der Windows-Befund in T325 lag in der KI-Anzeigeablesung; die Korrektur betrifft nur das Prüfwerkzeug ([QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026)). Offen: Windows-Gate am PR-Head und die [D32-DPI-Entscheidung](Glide_Uebergabe.md#owner-entscheidung-d32-bei-hoher-tk-skalierung).
 
 **Aktueller Auftrag (05.12.2026):** PR #212 und #213 sind gemergt. D112 plattformübergreifend stabilisieren, Nachweise in OneDrive sichern und anschließend die menschliche D111-/D112-Abnahme durchführen. Der Korrekturbranch basiert auf Main `114d99aa`. Die entfallene Höhenreserve und die technische Freigabematrix stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-plattformübergreifende-stabilisierung-05122026). Neue Produktarbeit folgt erst nach technischer Konsolidierung und Owner-Freigabe.

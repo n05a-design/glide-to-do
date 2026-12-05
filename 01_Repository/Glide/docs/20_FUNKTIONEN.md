@@ -26,7 +26,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Glide Bento Box System 0.5.2 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten. `BentoCard.fill_key` färbt die abgerundete Außenfläche und den inneren Inhaltsbereich durchgehend; die Startseitenkachel „Hier starten“ nutzt dafür den Themenakzent.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 04.12.2026 · Glide 1.3.0 (lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
+Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
 
 ### Thematische Navigation
 

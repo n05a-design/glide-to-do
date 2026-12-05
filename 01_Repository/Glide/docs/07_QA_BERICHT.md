@@ -1,3 +1,13 @@
+## Integrationsabschluss PR #215 (05.12.2026)
+
+Cloud-Sitzung (Linux-Container), nur GitHub-API und lokale Grundstufe; kein Zugriff auf die OneDrive-Ablage oder native Fenster. Main `b310520a`, PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) Draft auf `fix/glide-phase3-windows-rendering`.
+
+**GitHub-Matrix am PR-Head `585801f3`** (Lauf [47497115475](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475)): Grundstufe, PowerShell-Bootstrap, Linux/Tk-9.1-Vollprüfung, Dokumentation, CodeQL (Default Setup: actions, python, ruby) und [macOS-Paket mit isoliertem Start](https://github.com/n05a-design/glide-to-do/actions/runs/47497259992) grün. Windows/Tk-9.1-Vollprüfung und das davon abhängige Windows-Paket: Ergebnis im Abschlussbericht des Threads und im PR; NVDA-, Orca- und UI-Diagnose-Jobs sind planmäßig nur per `workflow_dispatch` aktiv und daher `skipped`.
+
+**Repository-Schutz:** Befund und Empfehlung stehen in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026). Kernpunkt: Ein übersprungener Job zählt bei GitHub als bestandener Pflichtcheck; deshalb ist ein Sammeljob `Merge-Tor` nötig, bevor Checks verpflichtend werden.
+
+**Doku-Konsolidierung:** Aktive Statuszeilen nennen 1.3.0 jetzt als Entwicklungskandidat auf Main statt „lokal“; Achsentabelle und Versionsmatrix der Übergabe auf Main `b310520a` und PR #215; Entscheidungen A–F konsolidiert; Abnahmevorbereitung in der [manuellen Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md#interaktive-nachabnahme-phase-iii-05122026). `src/glide`, `07_Python-Versionen`, Datenformat, Shell/Bento-Versionen und E07-Checkpoint `75ec9e4f27811ea0` unverändert. P08 bleibt BLOCKIERT, PDF-Fail-close und M15 unverändert.
+
 ## D112-Nachlauf: Windows-KI-Darstellung und DPI-Grenze (05.12.2026)
 
 PR [#214](https://github.com/n05a-design/glide-to-do/pull/214) wurde als `b310520a9be5c6bd8a77f6af72e4678eeb317488` gemergt. Auf Main bestanden [Linux-Vollprüfung, Grundstufe und PowerShell-Bootstrap](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/47485785494), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/47485785485) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/47485785043). Die [Windows-Vollprüfung auf Main](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550/job/145581066346) scheiterte nach 127 erfolgreichen Schritten wie der [PR-Lauf](https://github.com/n05a-design/glide-to-do/actions/runs/47481096479/job/145563069687) in `test_ki_ausgabe_darstellung` (T325). 24 Folgeschritte und das Windows-Paket wurden übersprungen.
