@@ -41,6 +41,7 @@ import unicodedata
 import uuid
 import zipfile
 import xml.etree.ElementTree as ET
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import local_json_store
@@ -1105,44 +1106,85 @@ def _package_name(name):
     return name
 
 
-def _write_package_entry(archive, name, source, expected_signature, manifest_files, total_size):
+@dataclass(frozen=True)
+class PackageFileSelection:
+    signature: tuple
+    sha256: str
+
+
+class PackageFileContentChanged(OSError):
+    def __init__(self, path):
+        self.file_name = os.path.basename(path)
+        super().__init__(f"Dateiinhalt seit Auswahl verändert: {self.file_name}")
+
+
+@contextmanager
+def _checked_package_file(path, expected_signature=None):
+    signature = package_file_signature(path)
+    name = os.path.basename(path)
+    if expected_signature is not None and signature != expected_signature:
+        raise OSError(f"Datei seit Auswahl verändert: {name}")
+    if signature[2] > MAX_PACKAGE_FILE_BYTES:
+        raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+
+    def opener(file_path, flags):
+        return os.open(file_path, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+    with open(path, "rb", opener=opener) as source:
+        opened = os.fstat(source.fileno())
+        opened_signature = package_file_signature_from_stat(opened)
+        # Windows liefert ctime für Pfad und Handle aus verschiedenen Quellen.
+        if not stat.S_ISREG(opened.st_mode) or package_file_identity(opened_signature) != package_file_identity(signature):
+            raise OSError(f"Datei während des Paketexports verändert: {name}")
+        yield source, signature
+        if (package_file_signature_from_stat(os.fstat(source.fileno())) != opened_signature
+                or package_file_signature(path) != signature):
+            raise OSError(f"Datei während des Paketexports verändert: {name}")
+
+
+def _package_chunks(file):
+    return iter(lambda: file.read(1 << 20), b"")
+
+
+def capture_package_file(path, expected_signature=None):
+    """Erfasst die bei Auswahl gelesenen Bytes blockweise und prüft das Handle."""
+    path = os.fspath(path)
+    digest = hashlib.sha256()
+    size = 0
+    with _checked_package_file(path, expected_signature) as (source, signature):
+        for chunk in _package_chunks(source):
+            size += len(chunk)
+            if size > MAX_PACKAGE_FILE_BYTES:
+                raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
+            digest.update(chunk)
+        if size != signature[2]:
+            raise PackageFileContentChanged(path)
+    return PackageFileSelection(signature, digest.hexdigest())
+
+
+def _write_package_entry(archive, name, source, expected, manifest_files, total_size):
     digest = hashlib.sha256()
     size = 0
     with archive.open(name, "w", force_zip64=True) as output:
-        if isinstance(source, bytes):
-            chunks = (source,)
-            source_file = None
-        else:
-            path = os.fspath(source)
-            signature = package_file_signature(path)
-            if expected_signature is not None and signature != expected_signature:
-                raise OSError(f"Datei seit Auswahl verändert: {os.path.basename(path)}")
-            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
-            fd = os.open(path, flags)
-            source_file = os.fdopen(fd, "rb")
-            # Pfad gegen Handle nur über plattformgleiche Felder: Unter Windows
-            # liefern lstat und fstat für dieselbe Datei verschiedene st_ctime_ns
-            # (CPython 3.14, nativ bestätigt 05.12.2026). Vollständige Kennungen
-            # einschließlich ctime werden nur innerhalb derselben Quelle verglichen.
-            opened_signature = package_file_signature_from_stat(os.fstat(source_file.fileno()))
-            if package_file_identity(opened_signature) != package_file_identity(signature):
-                source_file.close()
-                raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
-            chunks = iter(lambda: source_file.read(1024 * 1024), b"")
-        try:
+        def write_chunks(chunks):
+            nonlocal size
             for chunk in chunks:
                 size += len(chunk)
                 if size > MAX_PACKAGE_FILE_BYTES or total_size[0] + size > MAX_PACKAGE_BYTES:
                     raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")
                 output.write(chunk)
                 digest.update(chunk)
-            if source_file is not None:
-                if package_file_signature_from_stat(os.fstat(source_file.fileno())) != opened_signature \
-                        or package_file_signature(path) != signature:
-                    raise OSError(f"Datei während des Paketexports verändert: {os.path.basename(path)}")
-        finally:
-            if source_file is not None:
-                source_file.close()
+
+        if isinstance(source, bytes):
+            write_chunks((source,))
+        else:
+            path = os.fspath(source)
+            expected_signature = expected.signature if isinstance(expected, PackageFileSelection) else expected
+            with _checked_package_file(path, expected_signature) as (source_file, signature):
+                write_chunks(_package_chunks(source_file))
+            if size != signature[2] or (isinstance(expected, PackageFileSelection)
+                                        and digest.hexdigest() != expected.sha256):
+                raise PackageFileContentChanged(path)
     total_size[0] += size
     manifest_files.append({"path": name, "size": size, "sha256": digest.hexdigest()})
 
@@ -1165,7 +1207,7 @@ def build_package(target, prompt_markdown, files, metadata, not_included=(), pro
     """Begrenzt und blockweise erstelltes ZIP mit Prüfsummen über die exportierten Bytes.
 
     `files`: (Paketname, Bytes/Quellpfad) oder zusätzlich eine bei Auswahl
-    erfasste Dateikennung. `prompt_json` ist der optionale vollständige
+    erfasste `PackageFileSelection` oder eine ältere Dateikennung. `prompt_json` ist der optionale vollständige
     Prompt-Backup-Eintrag. `not_included` nennt referenzierte, bewusst
     ausgelassene Inhalte. Das Ziel wird erst nach ZIP-Prüfung ersetzt.
     """
@@ -1220,7 +1262,8 @@ def build_package(target, prompt_markdown, files, metadata, not_included=(), pro
                 raise ValueError("Paketdatei darf nicht zugleich das Exportziel sein")
             aktuelle_signatur = package_file_signature(quelle)
             groesse = aktuelle_signatur[2]
-            if signature is not None and aktuelle_signatur != signature:
+            erwartet = signature.signature if isinstance(signature, PackageFileSelection) else signature
+            if erwartet is not None and aktuelle_signatur != erwartet:
                 raise OSError(f"Datei seit Auswahl verändert: {os.path.basename(os.fspath(quelle))}")
         if groesse > MAX_PACKAGE_FILE_BYTES or bedarf + groesse > MAX_PACKAGE_BYTES:
             raise ValueError("Kontextpaket überschreitet die Größenbegrenzung")

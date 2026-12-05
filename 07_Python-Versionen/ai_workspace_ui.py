@@ -562,15 +562,23 @@ class ExportDialog:
             self.quellen.append((schluessel, v))
         label(app, innen, T("export.attachments", "Anhänge und Dokumente (nur im Paket)"), bold=True).pack(fill="x", pady=(8, 0))
         self.anhaenge = []
+        self.anhang_auswahl = {}
         try:
             prompt_files = app.ai_prompt_files(list_id)
         except (OSError, TypeError, ValueError) as exc:
             prompt_files = []
             app.show_error(T("export.attachments", "Anhänge und Dokumente (nur im Paket)"), str(exc))
         for name, pfad in prompt_files:
+            try:
+                signature = aw.package_file_signature(pfad)
+            except (OSError, ValueError) as exc:
+                app.show_error(T("export.attachments", "Anhänge und Dokumente (nur im Paket)"), str(exc))
+                continue
             v = tk.BooleanVar(value=False)
             kaestchen(app, innen, name, v, self.aktualisieren).pack(fill="x", anchor="w")
-            self.anhaenge.append((name, pfad, v, aw.package_file_signature(pfad)))
+            v.trace_add("write", lambda *_args, path=pfad, variable=v, initial=signature:
+                        self._anhang_gewaehlt(path, variable, initial))
+            self.anhaenge.append((name, pfad, v, signature))
         if not self.anhaenge:
             label(app, innen, T("context.empty", "Keine Einträge."), muted=True, size=9).pack(fill="x")
         self.info = label(app, rechts, "", muted=True, size=9, wrap=640)
@@ -665,8 +673,33 @@ class ExportDialog:
             with open(pfad, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(self.json_daten(), f, ensure_ascii=False, indent=2)
 
+    def _anhang_gewaehlt(self, path, variable, initial_signature):
+        key = str(variable)
+        self.anhang_auswahl.pop(key, None)
+        if variable.get():
+            try:
+                self.anhang_auswahl[key] = aw.capture_package_file(path, initial_signature)
+            except (OSError, ValueError) as exc:
+                variable.set(False)
+                self._paketfehler(exc)
+
+    def _paketfehler(self, exc):
+        meldung = str(exc)
+        if isinstance(exc, aw.PackageFileContentChanged):
+            meldung = T("export.file_content_changed",
+                        "Dateiinhalt seit Auswahl verändert: {name}. Öffne den Export erneut und prüfe den Anhang.",
+                        name=exc.file_name)
+        self.app.show_error(T("export.package", "Kontextpaket (ZIP) …"), meldung)
+
     def paket(self, ziel=None):
-        dateien = [(f"dateien/{n}", pfad, signature) for n, pfad, v, signature in self.anhaenge if v.get()]
+        dateien = []
+        for name, path, variable, _signature in self.anhaenge:
+            if variable.get():
+                selection = self.anhang_auswahl.get(str(variable))
+                if selection is None:
+                    self._paketfehler(aw.PackageFileContentChanged(path))
+                    return None
+                dateien.append((f"dateien/{name}", path, selection))
         _md, info = self.projektion(self.quellen_ausgeschlossen())
         nicht = list(info.get("excluded", [])) + [f"missing:{k}" for k in info.get("missing", [])]
         nicht += [n for n, _p, v, _signature in self.anhaenge if not v.get()]
@@ -681,7 +714,7 @@ class ExportDialog:
                 prompt_json=json.dumps(self.json_daten(), ensure_ascii=False, indent=2).encode("utf-8"),
             )
         except (OSError, TypeError, ValueError) as exc:
-            self.app.show_error(T("export.package", "Kontextpaket (ZIP) …"), str(exc))
+            self._paketfehler(exc)
             return None
         self.app.show_undo_toast(T("export.package_done", "Paket mit {n} Dateien geschrieben", n=len(manifest["files"])))
         return manifest
