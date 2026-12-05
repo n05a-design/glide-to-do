@@ -337,5 +337,19 @@ class ExchangePatchGapTests(unittest.TestCase):
                 ep.validate_value(field, value)
 
 
+    @unittest.expectedFailure
+    def test_impossible_calendar_dates_are_rejected(self):
+        """Befund 05.12.2026: `_DATUM` prüft nur die Form JJJJ-MM-TT.
+
+        Ein KI-Vorschlag mit `due: "2026-02-31"` wird unverändert angenommen
+        und über `apply_exchange_patch` in den Bestand geschrieben. Erwartet
+        ist ValueError wie bei jeder anderen ungültigen Feldangabe. Nach einer
+        Korrektur in einer Produktionsrunde wird dieser Test unerwartet grün.
+        """
+        for field in ("due", "planned_date"):
+            for value in ("2026-02-31", "2026-13-01", "2026-00-10"):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    ep.validate_value(field, value)
+
 if __name__ == "__main__":
     unittest.main()
