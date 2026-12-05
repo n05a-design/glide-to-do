@@ -22,6 +22,15 @@ on:
         default: keiner
         options: [keiner, kompakt_fokus, seitenkarten_arbeitsmodi]
   workflow_call:
+    # Gleiche Vorgaben wie beim manuellen Start: Aufrufe aus python-app.yml
+    # (auch bei dessen workflow_dispatch) und release.yml bauen nur das Paket.
+    inputs:
+      vollpruefung:
+        type: boolean
+        default: false
+      nachtest:
+        type: string
+        default: keiner
   push:
     branches: ["main", "codex/**"]
     paths:

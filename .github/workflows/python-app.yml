@@ -247,6 +247,15 @@ jobs:
     if: always() && !cancelled() && ((needs.vollpruefung-windows.result == 'success' && github.event.inputs.bereich != 'ui-nachlauf' && github.event.inputs.bereich != 'ui39') || (github.event_name == 'workflow_dispatch' && github.event.inputs.bereich == 'windows-paket'))
     uses: ./.github/workflows/windows-paket.yml
 
+  paket-macos:
+    # Merge-Tor (Owner-Empfehlung 2, 05.12.2026): Mac-Paketbau im selben Lauf
+    # und damit am selben geprüften Commit (github.sha) wie die Vollmatrix.
+    # Pushes bauen weiter über den eigenen Push-Trigger von macos-paket.yml.
+    name: Paket macOS arm64 (gleicher Lauf)
+    needs: grundstufe
+    if: always() && !cancelled() && needs.grundstufe.result == 'success' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')))
+    uses: ./.github/workflows/macos-paket.yml
+
   aufgaben-layout-windows:
     name: UI-Diagnose (Windows x64, Python 3.14)
     if: github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == 'aufgaben-layout' || github.event.inputs.bereich == 'tagesdialoge')
@@ -476,3 +485,27 @@ jobs:
             ${{ runner.temp }}/zugang-paket/bau/bau.log
           retention-days: 14
           if-no-files-found: ignore
+
+  merge-tor:
+    # Künftiger einziger Pflichtcheck für main (Ruleset aktiviert der Inhaber
+    # separat). Läuft mit always(), damit ein übersprungener oder abgebrochener
+    # Pflichtjob nicht als erfüllt gilt. Bewertung: .github/scripts/merge_tor.py.
+    # Name ohne Ausdrücke halten: Das Ruleset referenziert ihn wörtlich.
+    name: Merge-Tor (Vollmatrix)
+    needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos]
+    if: always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Selbsttest der Torlogik und Workflowbindung
+        run: python3 -B .github/scripts/test_merge_tor.py -v
+      - name: Pflichtjobs desselben Laufs bewerten
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          GLIDE_BEREICH: ${{ github.event.inputs.bereich }}
+          GLIDE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B .github/scripts/merge_tor.py
