@@ -1,0 +1,7 @@
+{
+  "_hinweis": "WA-50-Sperrklinke (Vorschlag 05.12.2026): Obergrenzen für app.pyw/ListApp. Senken ist erwünscht, Anheben nur mit Begründung im Commit.",
+  "app_zeilen": 75582,
+  "listapp_methoden": 2052,
+  "listapp_zeilen": 53066,
+  "listapp_methoden_ueber_50_zeilen": 208
+}
