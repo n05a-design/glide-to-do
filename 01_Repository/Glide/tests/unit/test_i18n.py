@@ -11,6 +11,7 @@ Prüft:
 """
 
 import ast
+import functools
 import json
 import os
 from pathlib import Path
@@ -22,10 +23,21 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "glide"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from _quellbaum import quellbaum
 import i18n
 import backdrop
 from glide_shell import desktop_adapter
+
+
+@functools.lru_cache(maxsize=4)
+def _quellbaum(pfad, groesse, mtime_ns):
+    """`ast.parse` von app.pyw kostet ~1,8 s; einmal je Prozess genügt (nur lesend nutzen)."""
+    return ast.parse(Path(pfad).read_text(encoding="utf-8-sig"), filename=pfad)
+
+
+def quellbaum(pfad):
+    pfad = Path(pfad).resolve()
+    stand = pfad.stat()
+    return _quellbaum(str(pfad), stand.st_size, stand.st_mtime_ns)
 
 
 class I18nTests(unittest.TestCase):
