@@ -58,6 +58,21 @@ def einordnung(item, tag, heute):
     return None
 
 
+def anzahl(geplant, bestand, heute):
+    """Zählt die Heute-Abschnitte ohne Eingang und ohne Sortierung."""
+    gesehen = set()
+    gesamt = 0
+    for eintrag in geplant:
+        gesehen.add(id(_punkt(eintrag)))
+        gesamt += 1
+    for eintrag in bestand:
+        item = _punkt(eintrag)
+        if id(item) not in gesehen and einordnung(item, heute, heute) is not None:
+            gesehen.add(id(item))
+            gesamt += 1
+    return gesamt
+
+
 def abschnitte(geplant, bestand, eingang, tag, heute, rang=None, hoechste_stufe=None):
     """Teilt die Einträge eines Tags auf die Abschnitte auf.
 

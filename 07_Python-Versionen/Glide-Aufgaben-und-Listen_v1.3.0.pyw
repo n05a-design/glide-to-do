@@ -40454,8 +40454,11 @@ class ListApp:
             lambda: self._collect_today_view_pool(apply_filters))
 
     def _collect_today_view_pool(self, apply_filters):
+        return sorted(self._iter_today_view_pool(apply_filters),
+                      key=lambda value: (value[0] or "9999-12-31", value[1], value[2]))
+
+    def _iter_today_view_pool(self, apply_filters):
         query = self.current_search_query() if apply_filters else ""
-        results = []
         for list_index, entry in enumerate(self.planning_lists()):
             for item_index, item in enumerate(self.walk_items(entry.get("items", []))):
                 # Ohne beide Rohwerte kann keiner ein Datum sein (WA-36).
@@ -40471,9 +40474,7 @@ class ListApp:
                     or not self.item_matches_status_filter(item)
                 ):
                     continue
-                results.append((due_value or "", list_index, item_index, entry, item))
-        results.sort(key=lambda value: (value[0] or "9999-12-31", value[1], value[2]))
-        return results
+                yield due_value or "", list_index, item_index, entry, item
 
     def plan_day_sections(self, geplant=None, apply_filters=True, day=None):
         """Die Abschnitte von „Heute“ für den gezeigten Tag (D14).
@@ -40583,8 +40584,14 @@ class ListApp:
         )
 
     def _collect_plan_day_entries(self, apply_filters, target):
+        return sorted(self._iter_plan_day_entries(apply_filters, target), key=lambda value: (
+            -self.clamp_importance(value[4].get("importance", 0)),
+            value[0],
+            str(value[4].get("text") or "").lower(),
+        ))
+
+    def _iter_plan_day_entries(self, apply_filters, target):
         query = self.current_search_query() if apply_filters else ""
-        results = []
         for list_index, entry in enumerate(self.planning_lists()):
             for item_index, item in enumerate(self.walk_items(entry.get("items", []))):
                 # Ohne Rohwert kein Bearbeitungstag; `target` ist nie leer (WA-36).
@@ -40597,14 +40604,7 @@ class ListApp:
                     or not self.item_matches_status_filter(item)
                 ):
                     continue
-                results.append((self.normalize_due(item.get("due")) or "9999-12-31",
-                                list_index, item_index, entry, item))
-        results.sort(key=lambda value: (
-            -self.clamp_importance(value[4].get("importance", 0)),
-            value[0],
-            str(value[4].get("text") or "").lower(),
-        ))
-        return results
+                yield self.normalize_due(item.get("due")) or "9999-12-31", list_index, item_index, entry, item
 
     def count_plan_day(self):
         return len(self.plan_day_entries(apply_filters=False))
@@ -40637,9 +40637,9 @@ class ListApp:
         """Zahl hinter „Heute“: alle Aufgaben, die „Heute“ ohne Filter zeigt – ohne den Eingang."""
         heute = date.today().isoformat()
         def count():
-            teile = self.plan_day_sections(apply_filters=False, day=heute)
-            return (len(teile.plan) + len(teile.verspaetet) + len(teile.liegen) + len(teile.faellig)
-                    + (1 if teile.naechste is not None else 0))
+            return glide_today.anzahl(
+                self._iter_plan_day_entries(False, heute), self._iter_today_view_pool(False), heute,
+            )
         return self.render_cached(("today_count", heute), count)
 
     def show_plan_day_mode_menu(self, event=None):

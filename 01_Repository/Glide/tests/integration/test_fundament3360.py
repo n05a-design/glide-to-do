@@ -65,12 +65,12 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
         task_id = app.lists[1]["items"][0]["id"]
 
         if args.fall in ("home", "alle"):
-            original_sections = app.plan_day_sections
+            original_sections = mod.glide_today.anzahl
             section_calls = []
             def sections(*a, **kw):
-                section_calls.append(kw)
+                section_calls.append(None)
                 return original_sections(*a, **kw)
-            app.plan_day_sections = sections
+            mod.glide_today.anzahl = sections
             try:
                 with app.render_pass():
                     count = app.count_today_view()
@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
                 app.count_today_view()
                 assert len(section_calls) == 2, "P03: Heute-Zahl über den Aufbau hinaus gespeichert"
             finally:
-                app.plan_day_sections = original_sections
+                mod.glide_today.anzahl = original_sections
             app.set_home_view()
             settle()
             before = tuple(app.home_content.winfo_children())
