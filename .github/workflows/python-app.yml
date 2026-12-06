@@ -14,8 +14,8 @@
 # Geheimnisse. Der Schritt „Fremdcode“ lädt das in vendor/provenance.json
 # genannte Originalpaket von PyPI und vergleicht jede Datei.
 #
-# Native Prüfstände laufen nacheinander. Linux/Xvfb prüft jede sachlich
-# ausführbare Suite verpflichtend; Windows verwendet denselben Vollprüfstand.
+# Linux und Windows starten nach der Grundstufe auf getrennten Runnern.
+# Beide prüfen alle auf ihrer Plattform ausführbaren Pflichtsuiten.
 # Eine grüne Automatik ersetzt keine menschliche Sichtprüfung.
 # Screenreader-Gesamtabnahme ist nach D58 bis Bedarf zurückgestellt.
 
@@ -115,7 +115,10 @@ jobs:
   integrationssuiten-linux:
     name: ${{ github.event.inputs.bereich == 'ui-nachlauf' && 'UI-Nachlauf (Linux/Xvfb, eigene Tk 9.1)' || github.event.inputs.bereich == 'ui39' && 'UI39 Diagnose (Linux/Xvfb, eigene Tk 9.1)' || 'Vollprüfung (Linux/Xvfb, eigene Tk 9.1)' }}
     needs: grundstufe
-    if: always() && !cancelled() && (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll' || github.event.inputs.bereich == 'ui-nachlauf' || github.event.inputs.bereich == 'ui39')
+    if: >-
+      always() && !cancelled() &&
+      (((github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll') && needs.grundstufe.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == 'ui-nachlauf' || github.event.inputs.bereich == 'ui39')))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
@@ -174,8 +177,11 @@ jobs:
 
   vollpruefung-windows:
     name: ${{ github.event.inputs.bereich == 'ui-nachlauf' && 'UI-Nachlauf (Windows x64, eigene Tk 9.1)' || github.event.inputs.bereich == 'ui39' && 'UI39 Diagnose (Windows x64, eigene Tk 9.1)' || 'Vollprüfung (Windows x64, eigene Tk 9.1)' }}
-    needs: integrationssuiten-linux
-    if: always() && !cancelled() && (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll' || github.event.inputs.bereich == 'ui-nachlauf' || github.event.inputs.bereich == 'ui39')
+    needs: grundstufe
+    if: >-
+      always() && !cancelled() &&
+      (((github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll') && needs.grundstufe.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == 'ui-nachlauf' || github.event.inputs.bereich == 'ui39')))
     runs-on: windows-2025
     timeout-minutes: 180
     defaults:
@@ -487,7 +493,7 @@ jobs:
           if-no-files-found: ignore
 
   merge-tor:
-    # Künftiger einziger Pflichtcheck für main (Ruleset aktiviert der Inhaber
+    # Sammelcheck für main (Ruleset aktiviert der Inhaber
     # separat). Läuft mit always(), damit ein übersprungener oder abgebrochener
     # Pflichtjob nicht als erfüllt gilt. Bewertung: .github/scripts/merge_tor.py.
     # Name ohne Ausdrücke halten: Das Ruleset referenziert ihn wörtlich.
