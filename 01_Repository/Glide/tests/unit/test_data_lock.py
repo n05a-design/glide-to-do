@@ -4,6 +4,7 @@
 Nur künstliche Sperrdateien in temporären Ordnern; das Rennen zweier Starts
 läuft mit zwei echten Prozessen.
 """
+from contextlib import ExitStack
 from datetime import datetime, timedelta
 import json
 import os
@@ -124,30 +125,53 @@ class CreateExclusive(unittest.TestCase):
         self.assertFalse(dl.create_exclusive(self.path, record()))
         self.assertEqual(self.path.read_text(encoding="utf-8"), "nicht json {")
 
+    @staticmethod
+    def _stop_race_process(process):
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=5)
+
     def test_two_processes_race(self):
-        # Erst wenn beide Kinder importiert haben, gibt es eine gemeinsame
-        # Startzeit 50 ms voraus (statt fester Sekunde je Runde).
         script = (
-            "import sys\n"
+            "from pathlib import Path\n"
+            "import sys, time\n"
             f"sys.path.insert(0, {str(SRC)!r})\n"
             "import data_lock as dl\n"
-            "print('bereit', flush=True)\n"
-            "import time\n"
+            "Path(sys.argv[2]).touch()\n"
             "start = float(sys.stdin.readline())\n"
-            "while time.time() < start: pass\n"
+            "while time.monotonic() < start: pass\n"
             "print(dl.create_exclusive(sys.argv[1], dl.new_record('HIER', 1, '2026-10-18T12:00:00+02:00')))\n"
         )
         for runde in range(5):
             path = Path(self.folder.name) / f"rennen{runde}.lock"
-            processes = [subprocess.Popen([sys.executable, "-B", "-c", script, str(path)],
-                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(2)]
-            for process in processes:
-                self.assertEqual(process.stdout.readline().strip(), "bereit")
-            start = time.time() + 0.05
-            for process in processes:
-                process.stdin.write(f"{start!r}\n")
-                process.stdin.flush()
-            results = [process.communicate(timeout=30)[0].strip() for process in processes]
+            with ExitStack() as stack:
+                children = []
+                for number in range(2):
+                    ready = path.with_suffix(f".{number}.bereit")
+                    process = subprocess.Popen(
+                        [sys.executable, "-B", "-c", script, str(path), str(ready)],
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                    )
+                    stack.enter_context(process.stdin)
+                    stack.enter_context(process.stdout)
+                    stack.callback(self._stop_race_process, process)
+                    children.append((process, ready))
+
+                # Start erst nach zwei erfolgreichen Imports. Der Poll wartet
+                # nur, solange mindestens ein Prozess noch nicht bereit ist.
+                deadline = time.monotonic() + 10
+                while not all(ready.is_file() for _, ready in children):
+                    self.assertTrue(all(process.poll() is None for process, _ in children),
+                                    (runde, "Kindprozess vor Bereitschaft beendet"))
+                    self.assertLess(time.monotonic(), deadline, (runde, "Bereitschaftsfrist überschritten"))
+                    time.sleep(0.01)
+
+                start = time.monotonic() + 0.05
+                for process, _ in children:
+                    process.stdin.write(f"{start!r}\n")
+                    process.stdin.flush()
+                results = [process.communicate(timeout=30)[0].strip() for process, _ in children]
+                self.assertEqual([process.returncode for process, _ in children], [0, 0])
             self.assertEqual(sorted(results), ["False", "True"], (runde, results))
             self.assertEqual(dl.read(path).kind, dl.VALID)
 
