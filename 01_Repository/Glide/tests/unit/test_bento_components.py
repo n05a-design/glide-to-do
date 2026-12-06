@@ -234,6 +234,21 @@ class TestBentoComponents(unittest.TestCase):
         self.assertEqual(card.cget("bg"), "#000000")
         self.assertEqual(card.inner.cget("bg"), "#111111")
 
+    def test_header_action_keeps_command_and_updates_theme_roles(self):
+        invoked = []
+        card = BentoCard(self.container, context=self.context, fill_key="selection")
+        header = card.set_header(title="Theme", action=("Öffnen", lambda: invoked.append(True), "accent"))
+        button = header._action_button
+        for palette in ({"accent": "#178650", "selection": "#aaccdd"},
+                        {"accent": "#f17762", "selection": "#112233"}):
+            context = BentoContext(theme=dict(self.context.theme, **palette))
+            card.set_theme(context)
+            self.assertIs(header._action_button, button)
+            self.assertEqual(button.cget("bg"), context.resolve_color("accent"))
+            self.assertEqual(header.cget("bg"), context.resolve_color("selection"))
+            button.invoke()
+        self.assertEqual(invoked, [True, True])
+
     def test_fill_key_faerbt_gesamte_karte_und_themewechsel(self):
         """Die Host-Füllrolle erreicht Kartenfläche, Inhalt und Kopfbereich."""
         accent = "#7650B8"

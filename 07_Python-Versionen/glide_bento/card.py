@@ -145,6 +145,14 @@ class BentoHeader(tk.Frame):
             self._title_label.configure(bg=bg, fg=fg, font=context.resolve_font(tokens.font_size_subtitle, "bold"))
         if self._subtitle_label:
             self._subtitle_label.configure(bg=bg, fg=fg_muted, font=context.resolve_font(tokens.font_size_caption))
+        if self._action_button is not None and self.action_spec:
+            color_role = self.action_spec[2]
+            btn_bg = context.resolve_color(color_role, context.resolve_color("accent"))
+            self._action_button.configure(
+                bg=btn_bg,
+                fg="#FFFFFF" if color_role in ("accent", "confirm", "danger") else fg,
+                font=context.resolve_font(tokens.font_size_caption, "bold"),
+            )
 
     @property
     def title(self) -> str:
@@ -157,10 +165,6 @@ class BentoHeader(tk.Frame):
     @property
     def icon(self) -> Any | None:
         return self.icon_data
-        if self._action_button and self.action_spec:
-            color_role = self.action_spec[2]
-            btn_bg = context.resolve_color(color_role, context.resolve_color("accent"))
-            self._action_button.configure(bg=btn_bg, fg="#FFFFFF" if color_role in ("accent", "confirm", "danger") else fg)
 
 
 class BentoCard(tk.Canvas):
