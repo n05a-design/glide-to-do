@@ -345,6 +345,27 @@ class CheckpointReihenfolge(unittest.TestCase):
                     rc, out = checkpoint_lauf("--pruefen", str(ziel))
                     self.assertEqual(rc, 0, out)
 
+    def test_format_und_reihenfolge_sind_verbindlich(self):
+        modul = checkpoint_modul()
+        with tempfile.TemporaryDirectory() as boden:
+            ziel = Path(boden)
+            manifest = ziel / "CHECKPOINT.json"
+            (ziel / "probe.txt").write_text("Probe", encoding="utf-8")
+            dateien = modul.manifest(ziel)
+            signatur = modul.kennung("commit", "", dateien)
+            basis = dict(version=2, manifest_order="posix-path-codepoint",
+                         source_commit="commit", local_changes_sha256="",
+                         files=dateien, snapshot_id=signatur)
+            varianten = [dict(basis, version=999), dict(basis, version=True),
+                         dict(basis, version=1), dict(basis, manifest_order="windows-path-casefold"),
+                         {key: value for key, value in basis.items() if key != "manifest_order"}]
+            manifest.write_text(json.dumps(basis), encoding="utf-8")
+            self.assertEqual(modul.pruefen(ziel)[1], [])
+            for daten in varianten:
+                with self.subTest(daten=daten):
+                    manifest.write_text(json.dumps(daten), encoding="utf-8")
+                    self.assertTrue(modul.pruefen(ziel)[1])
+
     def test_version_1_mit_fremder_reihenfolge_oder_veraenderter_datei_wird_abgewiesen(self):
         commit = HISTORISCHE_CHECKPOINTS[0][0]
         self.commit_oder_skip(commit)

@@ -110,11 +110,8 @@ class Versionen(unittest.TestCase):
                 self.assertEqual(befunde, [], f"{paket}/{datei.name}: {befunde}")
 
 
-# Python-3.11-Importprobe (Testvertrag seit 05.12.2026): ergänzt die AST-Prüfung oben um einen echten
-# Interpreter vor PEP 649. Tk ist durch einen Stub ersetzt; die Probe belegt nur die Importierbarkeit
-# aller `glide_shell`-/`glide_bento`-Module, keine Tk-Laufzeit. Interpreter: `GLIDE_PYTHON311`, sonst
-# `python3.11` aus PATH, außerdem der laufende Interpreter, wenn er älter als 3.14 ist. Ohne passenden
-# Interpreter wird übersprungen; `GLIDE_PY311_PFLICHT=1` macht das Fehlen zum Fehler (für eine CI-Stufe).
+# Tk ist in dieser Importprobe durch einen Stub ersetzt.
+# GLIDE_PY311_PFLICHT=1 verlangt einen tatsächlichen Python-3.11-Interpreter.
 IMPORTPROBE = r'''
 import importlib, pathlib, sys, types, traceback
 src = pathlib.Path(sys.argv[1])
@@ -159,12 +156,12 @@ sys.exit(1 if fehler else 0)
 GEGENPROBE_COMMIT = "93bd1124a8d5e275edbe3d09365154b9ce327049"  # Bento 0.5.0, vor dem 3.11-Importfix (V1.105)
 
 
-def interpreter_vor_314():
+def interpreter_311():
     import os
     import shutil
     import subprocess
     kandidaten = [os.environ.get("GLIDE_PYTHON311"), shutil.which("python3.11")]
-    if sys.version_info < (3, 14):
+    if sys.version_info[:2] == (3, 11):
         kandidaten.append(sys.executable)
     gefunden = {}
     for pfad in filter(None, kandidaten):
@@ -173,7 +170,7 @@ def interpreter_vor_314():
                                      capture_output=True, text=True, timeout=60).stdout.strip()
         except OSError:
             continue
-        if version and tuple(map(int, version.split("."))) < (3, 14):
+        if version == "3.11":
             gefunden.setdefault(version, pfad)
     return gefunden
 
@@ -181,11 +178,11 @@ def interpreter_vor_314():
 class Python311Importprobe(unittest.TestCase):
     def interpreter(self):
         import os
-        gefunden = interpreter_vor_314()
+        gefunden = interpreter_311()
         if not gefunden:
             if os.environ.get("GLIDE_PY311_PFLICHT") == "1":
-                self.fail("GLIDE_PY311_PFLICHT=1, aber kein Python < 3.14 gefunden (GLIDE_PYTHON311 setzen)")
-            self.skipTest("kein Python < 3.14 verfügbar (GLIDE_PYTHON311 oder python3.11)")
+                self.fail("GLIDE_PY311_PFLICHT=1, aber kein Python 3.11 gefunden (GLIDE_PYTHON311 setzen)")
+            self.skipTest("kein Python 3.11 verfügbar (GLIDE_PYTHON311 oder python3.11)")
         return gefunden
 
     def probe(self, python, quelle):
@@ -213,6 +210,9 @@ class Python311Importprobe(unittest.TestCase):
         wurzel = SRC.parents[1]
         if subprocess.run(["git", "-C", str(wurzel), "rev-parse", "--verify", "--quiet", GEGENPROBE_COMMIT + "^{commit}"],
                           capture_output=True).returncode != 0:
+            import os
+            if os.environ.get("GLIDE_PY311_PFLICHT") == "1":
+                self.fail("Gegenprobe-Commit 93bd1124 nicht verfügbar")
             self.skipTest("Gegenprobe-Commit 93bd1124 nicht verfügbar (flacher Klon)")
         with tempfile.TemporaryDirectory() as boden:
             archiv = Path(boden) / "alt.tar"

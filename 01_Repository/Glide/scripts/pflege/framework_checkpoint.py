@@ -271,12 +271,17 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
 def pruefen(ziel):
     ziel = pathlib.Path(ziel)
     daten = json.loads((ziel / NAME).read_text(encoding="utf-8"))
+    version = daten.get("version")
+    if type(version) is not int or version not in (1, FORMAT_VERSION):
+        return daten, [f"unbekannte Checkpoint-Formatversion: {version!r}"]
+    if version == FORMAT_VERSION and daten.get("manifest_order") != REIHENFOLGE:
+        return daten, [f"unbekannte Manifestreihenfolge für Format {version}: {daten.get('manifest_order')!r}"]
+    if version == 1 and "manifest_order" in daten:
+        return daten, ["Format 1 darf kein manifest_order enthalten"]
     reihenfolge = gespeicherte_reihenfolge(daten, manifest(ziel))
     daten["_manifest_order_verified"] = reihenfolge
     eintraege = manifest(ziel, reihenfolge or REIHENFOLGE)
     fehler = []
-    if "manifest_order" in daten and reihenfolge is None:
-        fehler.append(f"unbekannte Manifestreihenfolge: {daten['manifest_order']}")
     if eintraege != daten["files"]:
         alt = {e["path"]: e for e in daten["files"]}
         neu = {e["path"]: e for e in eintraege}
