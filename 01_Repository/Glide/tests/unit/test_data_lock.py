@@ -125,19 +125,28 @@ class CreateExclusive(unittest.TestCase):
         self.assertEqual(self.path.read_text(encoding="utf-8"), "nicht json {")
 
     def test_two_processes_race(self):
+        # Erst wenn beide Kinder importiert haben, gibt es eine gemeinsame
+        # Startzeit 50 ms voraus (statt fester Sekunde je Runde).
         script = (
-            "import sys, time\n"
+            "import sys\n"
             f"sys.path.insert(0, {str(SRC)!r})\n"
             "import data_lock as dl\n"
-            "start = float(sys.argv[2])\n"
+            "print('bereit', flush=True)\n"
+            "import time\n"
+            "start = float(sys.stdin.readline())\n"
             "while time.time() < start: pass\n"
             "print(dl.create_exclusive(sys.argv[1], dl.new_record('HIER', 1, '2026-10-18T12:00:00+02:00')))\n"
         )
         for runde in range(5):
             path = Path(self.folder.name) / f"rennen{runde}.lock"
-            start = time.time() + 1.0
-            processes = [subprocess.Popen([sys.executable, "-B", "-c", script, str(path), str(start)],
-                                          stdout=subprocess.PIPE, text=True) for _ in range(2)]
+            processes = [subprocess.Popen([sys.executable, "-B", "-c", script, str(path)],
+                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(2)]
+            for process in processes:
+                self.assertEqual(process.stdout.readline().strip(), "bereit")
+            start = time.time() + 0.05
+            for process in processes:
+                process.stdin.write(f"{start!r}\n")
+                process.stdin.flush()
             results = [process.communicate(timeout=30)[0].strip() for process in processes]
             self.assertEqual(sorted(results), ["False", "True"], (runde, results))
             self.assertEqual(dl.read(path).kind, dl.VALID)
