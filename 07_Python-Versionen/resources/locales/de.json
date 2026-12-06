@@ -6018,6 +6018,7 @@
   "settings.category.data": "Daten",
   "about.status.prerelease": "Entwicklungs- und Vorabstand",
   "about.version_status": "Version {version} · {status}",
+  "about.license": "Lizenz: {license}",
   "about.story.title": "Warum mir Glide wichtig ist",
   "about.story.text": "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.",
   "about.credit.code": "Mit Herz programmiert",

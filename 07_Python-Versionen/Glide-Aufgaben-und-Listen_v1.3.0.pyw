@@ -2772,7 +2772,7 @@ def _app_control_ink_provider(canvas, font_spec, text, wrap_width):
 
 def _app_control_font_provider(size, *styles):
     try:
-        return ui_font(size, *styles)
+        return app_font(size, *styles)
     except Exception:
         return "TkDefaultFont"
 
@@ -73864,6 +73864,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                  fg=(self.theme["ui_accent"] if "ui_accent" in self.theme
                      else self.theme["accent"]),
                  font=app_font(10, "bold"), anchor="w").pack(fill="x")
+        tk.Label(identity_text,
+                 text=glide_i18n.t("about.license", "Lizenz: {license}",
+                                   license=glide_brand.LICENSE_ID),
+                 bg=self.theme["card"], fg=self.theme["muted"],
+                 font=app_font(10), anchor="w").pack(fill="x", pady=(3, 0))
 
         body = tk.Frame(shell, bg=self.theme["bg"])
         body.pack(fill="both", expand=True)

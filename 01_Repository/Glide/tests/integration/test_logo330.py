@@ -240,8 +240,11 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
             while stack:
                 widget = stack.pop()
                 stack.extend(widget.winfo_children())
-                if isinstance(widget, mod.tk.Label) and widget.cget("image"):
-                    logos.append(widget)
+                if isinstance(widget, mod.tk.Label):
+                    if widget.cget("image"):
+                        logos.append(widget)
+                    if widget.winfo_ismapped() and mod.glide_brand.LICENSE_ID in widget.cget("text"):
+                        gesehen["lizenz"] = widget.cget("text")
             gesehen["logo"] = logos[0] if logos else None
             if logos:
                 gesehen["logo_size"] = (logos[0].image.width(), logos[0].image.height())
@@ -255,6 +258,10 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
             app.run_modal = echt_modal
         assert gesehen.get("logo") is not None, "Offizielles Produktlogo in „Über Glide“"
         assert min(gesehen["logo_size"]) >= 80
+        assert gesehen.get("lizenz") == mod.glide_i18n.t(
+            "about.license", "Lizenz: {license}", license=mod.glide_brand.LICENSE_ID)
+        for size in (8, 11, 14):
+            assert mod._app_control_font_provider(size, "bold") == mod.app_font(size, "bold")
 
         # Klick auf das Logo öffnet „Über Glide“.
         geoeffnet = []
