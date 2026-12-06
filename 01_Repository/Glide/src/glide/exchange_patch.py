@@ -11,6 +11,7 @@ Keine internen Kennungen: Verweise sind Prüfsummen über die Kennung, aus denen
 Glide die Aufgabe wiederfindet, die aber nichts über den Bestand verraten.
 Dieses Modul liest und schreibt keine Dateien und ändert keine Daten.
 """
+from datetime import date
 import hashlib
 import json
 import re
@@ -123,9 +124,14 @@ def validate_value(feld, wert):
     if feld in ("due", "planned_date"):
         if wert is None:
             return None
-        if not isinstance(wert, str) or not _DATUM.fullmatch(wert):
-            raise ValueError(glide_i18n.t("mod.exchange_patch.validate_value.date_in_the_format", "Datum im Format JJJJ-MM-TT oder null"))
-        return wert
+        if isinstance(wert, str) and _DATUM.fullmatch(wert):
+            try:
+                date.fromisoformat(wert)
+            except ValueError:
+                pass
+            else:
+                return wert
+        raise ValueError(glide_i18n.t("mod.exchange_patch.validate_value.date_in_the_format", "Datum im Format JJJJ-MM-TT oder null"))
     if feld == "due_time":
         if wert is None:
             return None
