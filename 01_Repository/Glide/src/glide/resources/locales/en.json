@@ -2820,6 +2820,7 @@
   "ai.export.open_provider": "Open provider",
   "ai.export.other": "Other agent / local",
   "ai.export.package": "Context package (ZIP) …",
+  "ai.export.file_content_changed": "File contents changed since selection: {name}. Reopen the export dialog and check the attachment.",
   "ai.export.package_done": "Package with {n} files written",
   "ai.export.provider": "Provider",
   "ai.export.save_json": "As JSON …",
