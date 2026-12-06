@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 import zipfile
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -171,7 +172,9 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
     bild(export.d, "11_exportvorschau")
     paket = extern / "kontextpaket.zip"
     manifest = export.paket(str(paket))
-    assert manifest is not None and paket.is_file(), ("Kontextpaket nicht geschrieben", fehler)
+    # Ein abgefangener Exportfehler landet nur in `fehler`; ohne diese Prüfung
+    # verschwiegen Windows-Läufe die eigentliche Ursache (05.12.2026).
+    assert manifest is not None and paket.is_file(), f"Kontextpaket nicht geschrieben: {fehler!r}"
     with zipfile.ZipFile(paket) as z:
         namen = set(z.namelist())
         gelesen = json.loads(z.read("manifest.json"))
@@ -187,6 +190,30 @@ with tempfile.TemporaryDirectory(prefix="glide-ki-", ignore_cleanup_errors=True)
         "prompt.json ist als vollständige Prompt-Sicherung gekennzeichnet"
     assert "Manual preview note" in prompt_text, "manuelle Vorschauänderung fehlt im Kontextpaket"
     assert "geheim" not in (extern / "kontextpaket.zip").read_bytes().decode("latin-1"), "privater Pfad im Paket"
+    # Windows-Pfadstat kann nach einem gleich großen Schreibzugriff mit
+    # zurückgesetzter mtime dieselbe Kennung liefern. Die Bytes ändern sich real.
+    _name, quellenpfad, _selected, _signature = export.anhaenge[0]
+    quelle = Path(quellenpfad)
+    original = quelle.read_bytes()
+    info_original = quelle.stat()
+    echte_signatur = ui.aw.package_file_signature
+    signatur_original = echte_signatur(quelle)
+    zip_original = paket.read_bytes()
+    fehler_vorher = len(fehler)
+    try:
+        quelle.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        os.utime(quelle, ns=(info_original.st_atime_ns, info_original.st_mtime_ns))
+        with patch.object(ui.aw, "package_file_signature",
+                          side_effect=lambda path: signatur_original if Path(path) == quelle else echte_signatur(path)):
+            assert export.paket(str(paket)) is None, "Inhaltlich veränderter Anhang wurde exportiert"
+        assert len(fehler) == fehler_vorher + 1 and quelle.name in str(fehler[-1]), fehler
+        fehler.pop()
+        assert paket.read_bytes() == zip_original, "Abgewiesener Anhang hat das Ziel ersetzt"
+        assert not list(extern.glob(".kontextpaket.zip.*.tmp")), "Temporärer Paketrest"
+    finally:
+        quelle.write_bytes(original)
+        os.utime(quelle, ns=(info_original.st_atime_ns, info_original.st_mtime_ns))
+    schritte.append("Kontextpaket weist gleich großen geänderten Anhang mit identischer Pfadkennung ab")
     ws.set_instruction(ordner["id"], "Git-Regeln", "Während des geöffneten Dialogs geändert.", iid)
     export.markieren()
     assert ws.prompt(pid)["status"] == "handed_over" and ws.prompt(pid)["versions"]

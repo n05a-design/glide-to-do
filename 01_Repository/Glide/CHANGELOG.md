@@ -3,8 +3,12 @@
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
-## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 04.12.2026)
+## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 05.12.2026)
 
+- **Kontextpaket:** Glide prüft ausgewählte Anhänge anhand ihres Inhalts. Bei einer Änderung bleibt ein vorhandenes Zielpaket erhalten.
+- **Kontextpaket mit Dateianhang unter Windows:** Der Export wies jede angehängte Datei als „während des Paketexports verändert“ ab, weil Windows für dieselbe Datei über Pfad und geöffnete Datei verschiedene Änderungszeiten (`st_ctime_ns`) meldet. Pfad und Datei werden jetzt über Gerät, Datei-ID, Größe und Änderungszeit verglichen; ausgetauschte oder während des Exports veränderte Dateien werden weiter abgewiesen, ohne ein Teilpaket zu hinterlassen. Keine Format- oder Versionsänderung.
+- **D112-Prüfnachlauf und E07-Provenienz 05.12.2026 (nur Dokumentation):** Zustand von PR #215 beim Merge und Endergebnis mit Joblinks; Ursache des Windows-Befunds im Kontextpaket aus der CPython-Quelle belegt (Dateikennung mit `st_ctime_ns`, unter Windows zwischen `os.lstat` und `os.fstat` verschieden; Produktkorrektur offen). Folgeprojektstand `8a63d166…` in E07A/E07B mit Byteprüfung aus Git-Blobs; Pflichtcheck-Vorschlag mit exakten Jobnamen; WA-50-Messung; DPI-Gegenprobe unter Linux. Keine Produkt-, Format- oder Versionsänderung.
+- **Integrationsabschluss 05.12.2026 (nur Dokumentation):** Aktive Statusangaben führen 1.3.0 als Entwicklungskandidat auf Main; Übergabe mit Repository-Schutzbefund, Owner-Entscheidungen A–F und Abnahmevorbereitung der Phase III. `test_ki_arbeitsablauf` meldet einen abgefangenen Kontextpaket-Fehler jetzt mit Ursache statt mit fehlender Datei.
 - **KI-Darstellungsprüfung, Nachlauf 05.12.2026 (T323/T325, ohne Produktänderung):** Die Ablesung liest bei umgebrochenen Langtexten Kopf- und Folgezeilen, verlangt den vollständigen Text als ganze Wörter und wartet den gesammelten Nachumbruch ab. Eine Gegenprobe ohne Tk erkennt fehlende oder veränderte Folgezeilen. Behebt den zeitabhängigen Windows-Befund „Hinweis für alle“.
 - **D112/D32-Stabilisierung:** Glide berechnet die Kopfhöhe aus den gemessenen Titel- und Kennzahlenzeilen. Der überzählige Pixel bei Tk-Skalierungen um 1,387 entfällt. Suchrahmen und angedockte Werkzeuge behalten ihre vollständige Höhe.
 - **Zeichnungswerkzeuge bei kleiner Fensterhöhe:** Palette und Status teilen den Bereich rechts neben der senkrechten Werkzeugspalte. So bleibt die Höhe für alle acht Werkzeuge verfügbar.

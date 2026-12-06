@@ -18,13 +18,36 @@ Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichta
 
 Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
 
+## Interaktive Nachabnahme Phase III (05.12.2026)
+
+Vorbereitung für die menschliche Abnahme nach grüner Matrix am finalen PR-#215-Head (Entscheidung D in der [Übergabe](Glide_Uebergabe.md#konsolidierte-entscheidungen-af-stand-05122026-keine-davon-getroffen)). Die Cloud-Sitzung konnte weder die OneDrive-Ablage noch ein natives Fenster erreichen; die Umgebung entsteht deshalb lokal auf dem Prüfrechner.
+
+**Testumgebung (isoliert, synthetisch):**
+
+1. Main nach dem Merge von #215 (oder den PR-Head) auschecken und den Commit-Hash notieren.
+2. `05_Probelisten_Testdaten/Showcase` in einen kurzen lokalen Ordner **außerhalb OneDrive** kopieren (zum Beispiel `~/gq/abn1205/Showcase`, unter Windows `%USERPROFILE%\gq\abn1205\Showcase`), zusammen mit `07_Python-Versionen` als Geschwisterordner, damit der Starter die passende 1.3.0-Laufzeit findet. Grund: Der Starter legt `Arbeitsstand-Stadtlicht` neben sich an; im OneDrive-Ordner würden Prüfdaten synchronisiert.
+3. macOS: `Showcase_Start.command` aus dem Finder öffnen. Windows: `py -3.14 -B Showcase_starten.pyw`. Der Starter setzt `GLIDE_DATA_DIR` auf den Arbeitsstand; echte Nutzerdaten bleiben unberührt. Bezugstag der Daten ist Freitag, 20.11.2026.
+4. Für einen frischen Durchgang den Ordner `Arbeitsstand-Stadtlicht` löschen; der nächste Start stellt den Bestand neu her.
+
+**Ablauf (je Plattform getrennt protokollieren, Kopf: Commit, Plattform, Python/Tk, Skalierung, Sprache, Theme, Fenstermaß):**
+
+- [ ] **D111:** Startkachel „Hier starten“ bis zur Außenkante, Gismo, Schnellerfassung, erweiterte Eingabe, Tagesplanung; Theme wechseln.
+- [ ] **D112:** Kopfkarte in Startseite, Heute, Liste, Tabelle, Demnächst, Seite, Pinnwand, Zeichnung, Galerie, Projektübersicht bei 860 × 700, 1280 × 800, 1400 × 700 und kompakt 480 × 560 (Punkte der Abschnitte oben).
+- [ ] **Dashboard:** Projektübersicht mit Status und nächster Aktion; Startseitenvorschau zeigt denselben nächsten Schritt.
+- [ ] **Aufgaben:** Griff vor Checkbox, Ziehen mit Einfügehinweis, Undo/Redo, lange umbrochene Aufgaben (Kopf- und Folgezeile vollständig sichtbar).
+- [ ] **Navigation:** Seitenleiste Mehr/Weniger für Labels, Vorlagen, Papierkorb über Neustart; Mehr-Menü mit „Einstellungen …“ oben.
+- [ ] **Einstellungen:** Kategorien-Navigation per Maus und Tastatur, Rückmeldungs-Auswahl in DE/EN bei 720 und 1080 px, Speichern/Abbrechen.
+- [ ] **About-Dialog:** Logo, Entstehungsgeschichte, Credit-Kacheln, Links (GitHub, Webseite, Instagram), technische Verwaltung, DE/EN.
+- [ ] **DPI:** Lauf mit normaler Skalierung und, falls verfügbar, mit hoher Skalierung (≥ 1,45, zum Beispiel Windows 150 %). Bedienflächenunterkante messen und gegen Entscheidung A (D32) festhalten.
+
+**Nachweise:** Screenshots und Protokoll unter `01_Repository/Glide/tests/qa-1.3.0/abnahme-2026-12/` in der OneDrive-Projektablage mit `SHA256SUMS`; vor dem Kopieren die längste Zielpfadlänge prüfen. Fensterbilder sind privat und werden nicht versioniert.
+
 ## D111-/D112-Produktabnahme nach technischer Freigabe
 
 Den finalen Quellcommit und das dazugehörige geprüfte native Paket festhalten. Mit dem Finder-Showcase-Starter einen isolierten synthetischen Bestand öffnen. Für denselben Durchlauf Plattform, DPI, Theme, Sprache und tatsächliche Fenstermaße protokollieren.
 
 - [ ] **D112, Ansichten:** Startseite, Heute, Liste, Tabelle, Demnächst, Seite, Pinnwand, Zeichnung, Galerie und Projektübersicht öffnen. Bei 860 × 700, 1280 × 800 und 1400 × 700 zwischen den Ansichten und Fenstergrößen wechseln. In Light/Dark, einem weiteren Designprofil sowie mit mittlerer und großer Schrift auf zusammenhängende Kartenflächen, volle Such- und Werkzeughöhen, Beschneidung, Fokus und tatsächlich nutzbare Inhaltsfläche achten.
 - [ ] **Zeichnung bei 860 × 700:** Alle acht Werkzeuge einschließlich Ellipse und Auswahl in jedem Anzeigeprofil per Maus und Tastatur erreichen. Palette, Status, Zeichenfläche und Wechsel zurück zum größeren Fenster prüfen.
-- [ ] **Aufgabenzeilen, vollständiger Text:** Eine Liste mit Langtexten bei 860 × 700 und 1280 × 800 öffnen und das Fenster schmaler und breiter ziehen. Der Text bricht bündig unter der Nummer um und steht vollständig da. „…“ erscheint erst nach fünf Zeilen. Griff, Kästchen und Nummer bleiben in der ersten Zeile.
 - [ ] **D111, Arbeitsablauf:** Aufgabensortierung, Ziehen und Ablegen mit sichtbarem Einfügeindikator, Undo/Redo und Mehr anzeigen/Weniger anzeigen durchspielen. „Einstellungen“ im Mehr-Menü per Maus und Tastatur öffnen.
 - [ ] **D111, Startseite und Markenauftritt:** „Hier starten“ bis zur gerundeten Außenkante, Gismo, Bento-Visualisierungen, grafischen Über-Dialog und Markenlinks in DE und EN prüfen. Theme wechseln und mit dem Tastaturfokus zur Ausgangsansicht zurückkehren.
 - [ ] **Offener Produktumfang:** Kategorisierte Einstellungen, Eingabereiter, zusätzliche Infografiken und appübergreifende About-Komponenten gegen das Phase-III-Register abgleichen. STEPS, Chess & Chains und P09-D bis P09-F als getrennte spätere Freigaben festhalten.
