@@ -1,3 +1,175 @@
+## P08-Nachlauf: Inhaltsintegrität ausgewählter ZIP-Anhänge (05.12.2026)
+
+Basis [PR #216](https://github.com/n05a-design/glide-to-do/pull/216) bei `43e848206fbb6a5db057ecb44b13441cf3a63f34` über Main `287a3a14`. Die Plattformkorrektur für den ursprünglichen ZIP-Export bleibt erhalten. Der [Windows-Vollprüflauf der Basis](https://github.com/n05a-design/glide-to-do/actions/runs/47511014295/job/145655985287) stoppt mit Exitcode 1 in der Fachlogik. Eine gleich große Inhaltsänderung mit wiederhergestellter mtime löst im betreffenden Unit-Test keinen Fehler aus. Unter Windows kann die Pfadkennung dabei auch über ctime unverändert bleiben.
+
+Der Dialog erfasst beim Ankreuzen SHA-256 und Dateikennung. Die Auswahl lebt im Dialog. Regelmäßige Dateien, Symlinks und Dateiaustausch werden weiterhin über Pfad-/Handle-Prüfungen behandelt. Die Auswahl liest in 1-MiB-Blöcken und hält keine vollständige Datei im Speicher. Der Export vergleicht den Hash derselben Bytes, die er in das temporäre ZIP schreibt, mit der Auswahl. Erst nach gültigem Manifest und ZIP-Prüfung ersetzt er das Ziel. Bei Abweichung bleiben das vorhandene Ziel erhalten und temporäre Dateien werden entfernt. Eine DE/EN-Meldung benennt den betroffenen Anhang und führt zur erneuten Prüfung im Exportdialog. ZIP- und Aufgabenformat, PDF-Produktionssperre, Fail-close und M15 bleiben in ihrem bisherigen Stand. P08 bleibt BLOCKIERT.
+
+Der macOS-Integrationsablauf reproduzierte auf der Basis ein unberechtigt erfolgreiches ZIP mit vorhandenem Ziel und einer echten gleich großen Inhaltsänderung, bei nachgebildeter unveränderter Windows-Pfadkennung. Auf dem Korrekturstand bleiben vorhandenes ZIP und Quelldaten erhalten. Der vollständige KI-Ablauf inklusive unverändertem Anhang, Exportmanifest, Neustart und Wiederherstellung besteht. Der zugehörige Unit-Lauf umfasst 41 Tests und prüft zusätzlich einen mehrblockigen Export, verfälschte Stream-Bytes, Dateiaustausch, Änderungen während des Lesens und Symlinks. Der native Windows-Nachweis auf dem neuen Head folgt über PR #216. Private Nachweise liegen projektbezogen unter `01_Repository/Glide/tests/qa-1.3.0/p08-216-2026-12-05/screenshots-und-rohprotokolle/`.
+
+**Gegenprüfung durch Claude (05.12.2026, Linux/Tk 8.6, Python 3.12.3, Xvfb, künstliche Daten):**
+
+| SHA | Prüfung | Ergebnis |
+|---|---|---|
+| `287a3a14` (Main) | [Windows-Vollprüfung, Job 145637279642](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642) | failure 11:32:11 UTC, `test_ki_arbeitsablauf` Exitcode 1 (erwarteter Exportfehler, jetzt belegt) |
+| `43e8482` | [Windows-Vollprüfung, Job 145655985287](https://github.com/n05a-design/glide-to-do/actions/runs/47511014295/job/145655985287) | failure 11:28 UTC, Fachlogik: `test_inhalt_vor_open_bei_gleicher_mtime_veraendert_wird_abgewiesen` – `OSError not raised` |
+| `aae8d14` | `test_ai_workspace` | 41 Tests OK |
+| `aae8d14` | `test_ki_arbeitsablauf` ohne und mit fstat-ctime-Nachbildung | jeweils Exit 0, Schritt „gleich großen geänderten Anhang … abgewiesen“ enthalten |
+| Head dieses Nachtrags | Neu `test_windows_pfadkennung_unveraendert_inhalt_gleich_gross_veraendert`: AAAA→BBBB, mtime zurückgesetzt, Pfadkennung wie unter Windows unverändert (Nachbildung von `package_file_signature`) | grün: `PackageFileContentChanged`, bestehendes Ziel erhalten, keine Temp-Datei; Gegenprobe im selben Test: nur mit Dateikennung (ohne Hash) wird `BBBB` exportiert. Gegen den Produktcode von `43e8482` rot (`capture_package_file` fehlt) |
+
+Der ältere Test `test_inhalt_vor_open_…` akzeptiert jetzt beide Meldungen. Unter Linux greift dort zuerst die ctime-Prüfung, unter Windows der Hash. Die neue Gegenprobe prüft den Hashweg auf jeder Plattform deterministisch.
+
+**Verbleibende Schutzgrenzen:** (1) Geschützt ist der Inhalt ab dem Ankreuzen im Exportdialog. Eine Änderung zwischen Dialogöffnung und Ankreuzen bei unveränderter Windows-Pfadkennung wird als neuer Auswahlstand gelesen; der Anhang wird dann so exportiert, wie er beim Ankreuzen war. (2) `build_package` nimmt weiterhin eine reine Dateikennung als Altform an. Dieser Weg hat unter Windows keinen Inhaltsschutz bei gleicher Größe und zurückgesetzter mtime. Der einzige Produktaufrufer (`ExportDialog.paket`) übergibt immer eine `PackageFileSelection`. (3) Jede Datei wird zweimal gelesen, beim Ankreuzen und beim Export, jeweils in 1-MiB-Blöcken bis zur Paketgrenze. Der Speicherbedarf bleibt konstant. (4) Ein absichtlicher SHA-256-Kollisionsangriff liegt außerhalb des Vertrags.
+
+## Windows-Kontextpaket: Produktkorrektur (05.12.2026)
+
+Produktionsrunde, vom Inhaber am 05.12.2026 freigegeben (eng begrenzt auf den Kontextpaket-Export). Cloud-Klon (Linux-Container), Branch `claude/project-thread-bfumpv`: Head von PR [#216](https://github.com/n05a-design/glide-to-do/pull/216) `1870ec5b` + Doku-Nachlauf `5221e97` (hier als `26b1da6` eingespielt) + Fix-Commit `f148e5b`. Die vier Nachweisarten sind bewusst getrennt.
+
+**1. Historisches Merge-Tor (#215):** unverändert wie im [D112-Prüfnachlauf](#pr-215-zustand-beim-merge-und-endergebnis) dokumentiert. #215 wurde gemergt, während die Windows-Vollprüfung lief; sie endete rot, das Windows-Paket wurde übersprungen.
+
+**2. Aktuelles CI-Ergebnis Main `287a3a14`** ([Lauf 47504758416](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416)): Grundstufe, Bootstrap und Linux-Vollprüfung success. Windows-Vollprüfung ([Job 145637279642](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642)) beim letzten Abruf am 05.12.2026 gegen 11:15 UTC weiter `in_progress`. Ein rotes Ende ist wegen des unveränderten Produktcodes zu erwarten, bleibt aber bis zum Jobabschluss eine Prognose.
+
+**3. Native Reproduktion (Inhaber, Windows, CPython 3.14.7, künstliche Datei):** Für dieselbe unveränderte Datei lieferten `os.lstat()` und `os.fstat()` verschiedene `st_ctime_ns`. Gerätekennung, Datei-ID, Größe, `st_mtime_ns` und Erstellungszeit stimmten überein. Damit ist die Ursache aus dem [D112-Prüfnachlauf](#erster-fehler-unter-windows-test_ki_arbeitsablauf-produktfehler) nativ bestätigt. Der vollständige Kontextpaket-Export unter Windows am unveränderten Stand wurde nicht nativ ausgeführt; das Fehlerbild belegt der CI-Job von #215.
+
+**4. Nachweis der Korrektur (Linux/Tk 8.6, Python 3.12.3, Xvfb, künstliche Daten).** Die Windows-Semantik ist nachgebildet: `os.fstat` liefert dieselben Felder mit verschobener `st_ctime_ns`. Native Windows-Läufe des Fixes stehen aus.
+
+Korrektur in `ai_workspace._write_package_entry`: Pfad (`lstat`) und geöffnetes Handle (`fstat`) werden nur über die plattformgleichen Felder `st_dev`, `st_ino`, `st_size`, `st_mtime_ns` verglichen (`package_file_identity`). Vollständige Kennungen einschließlich `st_ctime_ns` vergleicht der Export weiter, aber nur innerhalb derselben Quelle: Auswahl gegen Pfad vor dem Lesen, Pfad vor gegen Pfad nach dem Lesen (`lstat`) sowie Handle beim Öffnen gegen Handle nach dem Lesen (`fstat`). So bleibt die ctime-Erkennung erhalten, statt sie ganz zu entfernen. Eine verdeckte Änderung zwischen `lstat` und Öffnen bei gleicher Größe und mtime fällt über den Pfad-Pfad-Vergleich auf. **Korrektur 05.12.2026:** Diese Aussage gilt nur, wo `lstat` die ctime bei Schreibzugriffen fortschreibt (Linux, macOS). Unter Windows mit CPython 3.14.7 blieben nach AAAA→BBBB mit zurückgesetzter mtime alle fünf Felder der Pfadkennung gleich (native Gegenprobe des Inhabers); der Test `test_inhalt_vor_open_bei_gleicher_mtime_veraendert_wird_abgewiesen` scheiterte auf `43e8482` in der Windows-Vollprüfung. Den Inhaltsschutz liefert seit `aae8d14` die SHA-256-Bindung, siehe [P08-Nachlauf](#p08-nachlauf-inhaltsintegrität-ausgewählter-zip-anhänge-05122026). `schema_backups.file_signature` löst denselben Windows-Unterschied seit Python 3.12 über `st_birthtime_ns`; für den Export ist das nicht ausreichend, weil die Erstellungszeit Schreibzugriffe nicht anzeigt. ZIP-Prüfung (`testzip`), SHA-256 im Manifest, Größengrenzen und das Entfernen der Temp-Datei bei Fehlern sind unverändert.
+
+| Prüfung | alter Stand `26b1da6` | Fix `f148e5b` |
+|---|---|---|
+| `test_ai_workspace`, `Pakete.test_windows_ctime_abweichung_exportiert_unveraenderten_anhang` (Windows-Nachbildung) | **rot**: „Datei während des Paketexports verändert“ | grün |
+| `test_ai_workspace` gesamt | 34/34 (ohne neue Tests) | 39/39 |
+| Neu: Identität Pfad/Handle; Austausch bei gleicher Größe und mtime vor `open`; Inhaltsänderung vor `open` bei zurückgesetzter mtime; Anhängen während des Lesens (bestehendes Ziel bleibt) | – | grün; jeweils abgewiesen, keine Rest- oder Temp-Datei |
+| `test_ki_arbeitsablauf.py` unter Xvfb, ohne Nachbildung | Exit 0 | Exit 0 |
+| `test_ki_arbeitsablauf.py` unter Xvfb, mit Windows-Nachbildung | **Exit 1**, `AssertionError: Kontextpaket nicht geschrieben: [('Kontextpaket (ZIP) …', 'Datei während des Paketexports verändert: …_Auditbericht.md')]`; dieselbe Meldung wie im Windows-Job von #215 | Exit 0 |
+| CI-Grundstufe (`ci_grundstufe.py`, alle Schritte) | – | bestanden, Exit 0; Lieferstand `07_Python-Versionen` bytegleich |
+| `abgleich_07.py` | – | 158 Code-Dateien, 169 Ressourcen, keine Abweichung; `ai_workspace.py` SHA-256 `b2fe0012d939e488…` in `src/glide` und `07` |
+
+Die Nachbildung erzeugte ein Hilfsskript außerhalb des Repositorys, das `os.fstat` vor `runpy` ersetzt. Das Skript ist nicht versioniert.
+
+**Offen für die Merge-Freigabe** (am identischen finalen PR-Head): native Windows-Vollprüfung einschließlich `test_ki_arbeitsablauf`, Windows-Paket, Linux-Vollprüfung, macOS-Paketnachweis. Kein Push, kein PR-Update, kein Merge ohne Freigabe.
+
+**Hinweis zu PR [#217](https://github.com/n05a-design/glide-to-do/pull/217):** Dessen neuer Test `test_dateisignatur_pfad_und_geoeffnete_datei_gleich` verlangt die vollständige Kennung einschließlich `st_ctime_ns` gleich über Pfad und Handle. Unter Windows bleibt er auch nach diesem Fix rot, weil er genau den nativ belegten Unterschied prüft. Beim Zusammenführen ersetzt ihn `test_pfad_und_handle_kennung_stimmen_in_identitaetsfeldern`; sein Erfolgsfall-Test ist durch `test_windows_ctime_abweichung_exportiert_unveraenderten_anhang` abgedeckt. Die Assertion in `test_ki_arbeitsablauf.py` ist in #216 und #217 inhaltlich gleich; maßgeblich ist hier die Fassung aus #216.
+
+## D112-Prüfnachlauf und E07-Provenienz (05.12.2026)
+
+Cloud-Klon (Linux-Container), lokaler Branch `nachlauf/d112-e07-provenienz` auf dem Head von PR [#216](https://github.com/n05a-design/glide-to-do/pull/216) (`1870ec5b`, Basis Main `287a3a14`); nichts gepusht. GitHub-Stände per REST-API am 05.12.2026 zwischen 10:10 und 10:40 UTC gelesen. Eigene Messungen: Linux, Python 3.12.3, Tk 8.6, Xvfb, künstliche Daten. Zeiten in UTC, in Klammern MEZ.
+
+### PR #215: Zustand beim Merge und Endergebnis
+
+PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) wurde am 05.12.2026 um 09:32:15 UTC (10:32:15 MEZ) als `287a3a14afa7597015346e918cfd1b59cb761f92` gemergt. Head war `585801f3c69cda33780ae1be515456a9f443fb00`.
+
+| Lauf / Job am Head `585801f3` | Stand beim Merge | Endergebnis |
+|---|---|---|
+| [Glide-Prüfung 47497115475](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475) · Grundstufe (Linux, Python 3.14, Tk 8.6) | success (08:06:32) | success |
+| PowerShell-Bootstrap & Übernahme (Windows x64) | success (08:04:51) | success |
+| Vollprüfung (Linux/Xvfb, eigene Tk 9.1) | success (08:49:55) | success |
+| [Vollprüfung (Windows x64, eigene Tk 9.1)](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475/job/145615069763) | **in_progress** (Start 08:49:58) | **failure**, 10:06:59 (11:06:59 MEZ), Exit 1 |
+| [Eigenständiges Paket (Windows x64, PyInstaller 6.22.3)](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475/job/145635625116) | wartend (`needs: vollpruefung-windows`) | **skipped**, 10:06:59 |
+| UI-Diagnose Windows, Tk 9.1 + NVDA, Tk 9.1 + AT-SPI/Orca | skipped | skipped (nur `workflow_dispatch` bzw. D58) |
+| [Glide-Dokumentation 47497115393](https://github.com/n05a-design/glide-to-do/actions/runs/47497115393) | success (08:03:40) | success |
+| [CodeQL Default Setup 47497113595](https://github.com/n05a-design/glide-to-do/actions/runs/47497113595) (actions, ruby, python) | success (08:14:01) | success |
+| [Glide-Paket macOS arm64 47497259992](https://github.com/n05a-design/glide-to-do/actions/runs/47497259992), `workflow_dispatch` | success (08:08:46) | success; Bau, Prozesssandbox-Start, DMG; Schritt „Vollständige native macOS-Prüfung“ übersprungen. Artefakte `paket-macos-arm64-glide` (15923590151) und `paket-macos-arm64-belege` (15922924682), gültig bis 19.12.2026 |
+
+Beide Merge-Voraussetzungen der Übergabe waren beim Merge nicht erfüllt und sind es am Head auch nachträglich nicht: Die Windows-Vollprüfung ist rot, das Windows-Paket wurde nie gebaut.
+
+### Main `287a3a14`
+
+| Lauf / Job | Ergebnis |
+|---|---|
+| [Glide-Prüfung 47504758416](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416): Grundstufe, Bootstrap | success (09:35:56, 09:33:33) |
+| [Vollprüfung Linux/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145627387916) | success (10:13:06) |
+| [Vollprüfung Windows/Tk 9.1](https://github.com/n05a-design/glide-to-do/actions/runs/47504758416/job/145637279642) | läuft seit 10:13:11; Stand siehe [Produktkorrektur](#windows-kontextpaket-produktkorrektur-05122026) |
+| Eigenständiges Paket (Windows x64) | noch nicht erzeugt; hängt per `needs` an der Windows-Vollprüfung |
+| [Glide-Dokumentation 47504758328](https://github.com/n05a-design/glide-to-do/actions/runs/47504758328) | success (09:32:37) |
+| [CodeQL „Push on main“ 47504757399](https://github.com/n05a-design/glide-to-do/actions/runs/47504757399) | success (09:47:13) |
+| Glide-Paket macOS arm64 | kein Lauf: Der `push`-Auslöser filtert auf `src/**`, `packaging/**`, `requirements/**` und den Workflow; #215 änderte nur Tests und Doku |
+
+Der Workflow `Glide-Paket Windows x64` (`windows-paket.yml`) hat nur `workflow_call` und keinen eigenen Lauf. Getrennt auslösbar ist er über `Glide-Prüfung` mit `workflow_dispatch`, `bereich: windows-paket`; dann läuft nur der Bau-/Startnachweis ohne Vollmatrix.
+
+### Erster Fehler unter Windows: `test_ki_arbeitsablauf` (Produktfehler)
+
+Plattform: Runner `windows-2025` (Image `windows-2025-vs2026` 20261111.635), Python 3.14.7, eigene Tk 9.1. Alle 139 vorher ausgeführten Schritte bestehen, darunter T323/T325 (`test_ki_ausgabe_darstellung`, `test_vollpruefung325`). Erster Fehler ist `tests/integration/test_ki_arbeitsablauf.py:174`: `FileNotFoundError` für `kontextpaket.zip`. 11 Folgeschritte wurden nach dem Fehler gestoppt.
+
+**Ursache, aus Quelle belegt, noch nicht auf Windows ausgeführt:** `ai_workspace.package_file_signature()` nimmt `st_ctime_ns` in die Dateikennung auf. In CPython 3.14 setzt `os.stat`/`os.lstat` unter Windows `st_ctime` aus Kompatibilitätsgründen auf die Erstellungszeit ([`win32_xstat`, posixmodule.c](https://github.com/python/cpython/blob/3.14/Modules/posixmodule.c)); `os.fstat` (`_Py_fstat_noraise`, [fileutils.c](https://github.com/python/cpython/blob/3.14/Python/fileutils.c)) liefert dort die ChangeTime. `_write_package_entry` vergleicht die `lstat`-Kennung mit der `fstat`-Kennung und wirft „Datei während des Paketexports verändert“, sobald eine Datei nach ihrer Erstellung beschrieben wurde. Das trifft jede Dateianlage eines Kontextpakets unter Windows. `ExportDialog.paket()` fängt den `OSError` ab und meldet ihn über `show_error`; der Test sammelte die Meldung stumm in `fehler`. Unter Linux und macOS sind beide `st_ctime` gleich, deshalb bestehen dort Test und Funktion.
+
+Eingeführt mit `cdb0154` („Harden AI workspace integrity“, 02.12.2026). Letzte grüne Windows-Vollprüfung war [46830209308](https://github.com/n05a-design/glide-to-do/actions/runs/46830209308) auf `8359e44a`, vor `cdb0154`. Danach stoppten alle Windows-Läufe früher (Fachlogik-Unit-Tests, T199, Arbeitsmodi, T325) und erreichten diesen Test nie. Kein Unit-Test deckt den Erfolgsfall „unveränderte Datei als Pfad“ ab; `test_dateisignatur_und_exportfehler_erhalten_bestehendes_ziel` prüft nur den Fehlerfall.
+
+Minimale Gegenprobe auf Windows mit Python 3.14:
+
+```
+python -B -c "import os,tempfile;p=tempfile.mktemp();open(p,'w').write('x');a=os.lstat(p);f=open(p,'rb');b=os.fstat(f.fileno());print(a.st_ctime_ns==b.st_ctime_ns, a.st_birthtime_ns==b.st_birthtime_ns)"
+```
+
+Erwartet ist `False True`. Danach belegt PR #216 mit seiner Testdiagnose die Meldung im Lauf. Korrekturvorschlag für eine Produktionsrunde (nicht umgesetzt, `src/glide` bleibt unverändert): `st_ctime_ns` aus der Kennung entfernen oder plattformunabhängig ersetzen (`st_dev`, `st_ino`, `st_size`, `st_mtime_ns`), dazu ein Unit-Test für den Erfolgsfall mit Dateipfad. Bis dahin bleibt die Windows-Vollprüfung rot, und das Windows-Paket entsteht nicht.
+
+### Merge-Tor: Ruleset-Befund und Pflichtcheck-Vorschlag
+
+Per API gelesen, nichts geändert: Ruleset `basic` (27260514, alle Branches, aktiv) enthält nur `copilot_code_review`; `rules/branches/main` liefert nur diese Regel, `branches/main/protection` antwortet 404. Es gibt also keine Pflichtchecks. Befund und Sammeljob-Empfehlung stehen in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026). Exakte Jobnamen und Auslöser für die Entscheidung:
+
+| Check-Name | Workflow, Auslöser | Pfadfilter für PRs | Eignung als Pflichtcheck |
+|---|---|---|---|
+| `Grundstufe (Linux, Python 3.14, Tk 8.6)` | Glide-Prüfung: `pull_request` auf `main`, `push` auf `main`, `claude/**`, `codex/**`, `workflow_dispatch` | keiner | geeignet |
+| `PowerShell-Bootstrap & Übernahme (Windows x64)` | wie oben | keiner | geeignet |
+| `Vollprüfung (Linux/Xvfb, eigene Tk 9.1)` | wie oben, `needs: grundstufe`, `if: always()` | keiner | geeignet; Name per Ausdruck, für PRs fest |
+| `Vollprüfung (Windows x64, eigene Tk 9.1)` | wie oben, `needs` Linux | keiner | geeignet |
+| `Eigenständiges Paket (Windows x64, PyInstaller 6.22.3) / Eigenständiges Paket (Windows x64, PyInstaller 6.22.3)` | Reusable-Workflow, `needs` Windows-Vollprüfung | keiner | **nicht direkt**: wird bei rotem Vorgänger `skipped`, und `skipped` gilt bei GitHub als bestanden |
+| `Dokumentation, YAML und Stand` | Glide-Dokumentation: `pull_request` ohne Pfadfilter; nur `push` auf `main` ist pfadgefiltert | keiner | geeignet |
+| `Nativer Bau und isolierter Start (macOS arm64)` | Glide-Paket macOS: kein `pull_request`; `push` nur pfadgefiltert, sonst `workflow_dispatch` | – | nur mit Zusatz: Ein manueller Lauf auf demselben Head-SHA erfüllt einen gleichnamigen Pflichtcheck, ohne ihn bleibt er ausstehend |
+| `Analyze (python)`, `Analyze (actions)`, `Analyze (ruby)` | CodeQL Default Setup, dynamisch | keiner | geeignet |
+
+Reine Doku-PRs: Weil `Glide-Prüfung` und `Glide-Dokumentation` für PRs keinen Pfadfilter haben, erzeugt jeder PR alle Checks. Ein Doku-PR erfüllt das Tor also durch denselben Volllauf (rund zwei Stunden), nie durch Auslassung. Ein späterer Doku-Schnellweg darf nur innerhalb eines Laufs entscheiden (Klassifizierungsschritt, dessen Ergebnis das Tor ausdrücklich als „nicht nötig“ wertet), nie über einen Workflow-`paths`-Filter, weil ein Pflichtcheck dann ausstehend bliebe.
+
+Manuell ausgelöste Paketjobs: Sie passen als Pflichtcheck nur, wenn der Lauf am finalen Head-SHA gestartet wird. Empfohlen ist stattdessen, den macOS-Paketbau per `workflow_call` als weiteren `needs`-Eintrag des Sammeljobs `Merge-Tor` aufzurufen; die native macOS-Vollprüfung bleibt `workflow_dispatch`.
+
+### E07: Provenienz und Byteprüfung
+
+Consumer-Refs am 05.12.2026: STEPS `main` `04d0f17fede6442e83843e727954002f988ea277`, Chess & Chains `main` `e1b5140bb7d1dd14fec2e2c821f576db027ded4f`. Beide führen Snapshot `8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895` aus Glide `e950875776234c7409f163f8f2fc3cb3c16b4d8c` (Shell 0.12.0, Bento 0.5.1, Glide-System 1.105, App 1.2.1, `git-blobs`, ohne lokale Abweichungen, 69 Dateien). Manifeste: [STEPS `manifests/glide/CHECKPOINT.json`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/manifests/glide/CHECKPOINT.json), [STEPS `GLIDE_INTEGRATION_MANIFEST.json`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/GLIDE_INTEGRATION_MANIFEST.json), [Chess & Chains `GLIDE_INTEGRATION_MANIFEST.json`](https://github.com/n05a-design/chess-and-chains/blob/e1b5140bb7d1dd14fec2e2c821f576db027ded4f/GLIDE_INTEGRATION_MANIFEST.json). Übernommen in STEPS `b67e664` und Chess & Chains `463b268` (beide 01.12.2026).
+
+`framework_checkpoint.py --commit` erzeugte beide Checkpoints neu aus Git-Blobs, `--pruefen` meldete jeweils „unverändert“:
+
+| Neu erzeugt aus | Shell / Bento / System | Dateien | Kennung vom Werkzeug (Linux) | Kennung bei Windows-Pfadsortierung |
+|---|---|---|---|---|
+| `e9508757` | 0.12.0 / 0.5.1 / 1.105 | 69, alle Pfade, Größen und SHA-256 gleich dem STEPS-Manifest | `66dd7152446d9db4…` | `8a63d166a5f9ce85…` = dokumentiert |
+| `93bd1124` | 0.12.0 / 0.5.0 / 1.103 | 69 | `6832d61d1204ce58…` | `75ec9e4f27811ea0…` = dokumentiert |
+
+Die Bytes sind damit für beide Snapshots belegt. Die Abweichung der Kennung ist ein Prüfwerkzeugbefund: `manifest()` sortiert `pathlib`-Pfade, und die Kennung hängt von der Manifest-Reihenfolge ab. Unter Windows sortieren Pfade ohne Groß-/Kleinschreibung (`__init__.py` nach `BENTO_…`), unter Linux und macOS mit. Ein Checkpoint aus Windows ist auf Linux daher nicht mit derselben Kennung reproduzierbar, `--pruefen` eines vorhandenen Ordners aber schon. Korrektur in einem eigenen Werkzeugauftrag: Manifest nach `path` als Text sortieren und alte Kennungen als Windows-Reihenfolge dokumentieren.
+
+Die Folgeprojekte vendoren 65 der 69 Dateien bytegleich. Die zwei Werkzeuge liegen nicht im Projekt, und `SHELL_MANIFEST.json`/`BENTO_MANIFEST.json` sind die übernommenen Fassungen mit `framework_snapshot`; ihre SHA-256 stimmen mit `adopted_manifest_sha256` bzw. `manifest_sha256` in den Integrationsmanifesten überein.
+
+Unterschied `75ec9e4f` → `8a63d166`: 20 Dateien, nicht nur der Python-3.11-Importfix. Geändert sind Bento-Code (`__init__.py`, `card.py`, `layout.py`, `selftest.py`), Bento-Vertrag, Manifest und READMEs, die Shell-Dokumente und `SHELL_MANIFEST.json` sowie `tools/shell_uebernehmen.py`. Shell-Python-Code ist gleich.
+
+### WA-50: Messung `ListApp`
+
+Methode: `ast.parse` der Datei `src/glide/app.pyw` am Commit; Gesamtzeilen = `splitlines()`, `ListApp`-Zeilen = `end_lineno − lineno + 1` der Klasse, direkte Methoden = `FunctionDef`/`AsyncFunctionDef` unmittelbar im Klassenrumpf. Am 05.12.2026 auf `287a3a14` gemessen: **75.582 Zeilen gesamt, 58.348 Zeilen `ListApp` (Z. 16632–74979), 2.052 direkte Methoden**. Das entspricht dem Vergleichswert. `src/glide` ist zwischen `287a3a14` und `1870ec5b` unverändert. Der letzte Budgetwert vom 24.10.2026 (49.513 Zeilen `ListApp`) wuchs damit um 8.835 Zeilen. Der WA-39-Presenter bleibt ein eigener Auftrag.
+
+### D32: DPI-Gegenprobe Linux
+
+`test_aufgaben3380.py --fall flaeche` unter Xvfb, Bildschirm 1920 × 1200, Fenster 1280 × 800, Tk 8.6, Schrift Rubik; Tk-Skalierung über die X-DPI gesetzt, keine Betriebssystemskalierung (Xvfb hat keine):
+
+| X-DPI | Tk-Skalierung | Bedienflächenkante, mittlere Schrift | große Schrift | Ergebnis |
+|---:|---:|---|---|---|
+| 96 | 1,3333 | 119 px in allen sechs Ansichten | 120 px | Exit 0 |
+| 100 | 1,388 | 120 px in allen sechs Ansichten | 122 px (von D32 ausgenommen) | Exit 0 |
+| 108 | 1,4985 | 122 px (Liste, erste Messung) | – | Exit 1, `('Liste', 122, '15 Prozent überschritten')` |
+
+Linux/Tk 8.6 bestätigt damit den macOS-Befund (1,501 → 122 px) unabhängig von Plattform und Tk-Hauptversion. Native Windows-Messungen fehlen weiter; GitHub-Runner laufen mit 96 dpi (Tk-Skalierung 1,3333). Vorbereitung für Windows 11 und eine Linux-Desktopsitzung: Fenster 1280 × 800, Betriebssystemskalierung 100 %, 125 % und 150 % (Tk-Skalierung 1,333, 1,667, 2,0), je `python -B tests/integration/test_aufgaben3380.py --fall flaeche` mit kurzem `GLIDE_DATA_DIR` außerhalb OneDrive; festzuhalten sind die Zeilen „Geometrie-Einzelmessung“ (Tk-Skalierung, Standardschrift, Kante), Tk-Version und Betriebssystemskalierung. Unter Option A läge die Grenze bei `120 × s / 1,3873`, abgerundet: 1,4985 → 129 px, 1,667 → 144 px, 2,0 → 173 px.
+
+### Grenzen dieses Nachlaufs
+
+CHANGELOG (Zwischenbefund V1): Die Kopfzeile „Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 …“ datiert nur die Kürzungsnotiz und bleibt richtig; die Standprüfung nimmt `CHANGELOG.md` als reine Geschichte aus. Der Abschnitt 1.3.0 trug „Stand 04.12.2026“ trotz Einträgen vom 05.12. und führt jetzt „Stand 05.12.2026“; auf seine Überschrift zeigen keine Links.
+
+Keine Produkt-, Datenformat- oder Testvertragsänderung, kein Push, kein PR, kein Ruleset- oder Checkpoint-Wechsel. P08 bleibt BLOCKIERT, PDF-Fail-close und M15 unverändert. E07-Checkpoint `75ec9e4f27811ea0` bleibt historisch erhalten; `8a63d166…` ist dokumentierter Folgeprojektstand, kein neu freigegebener kanonischer Checkpoint. Windows-Ursache und Windows-DPI sind aus Quelle und Linux-Gegenprobe abgeleitet, nicht auf Windows ausgeführt.
+
+## Integrationsabschluss PR #215 (05.12.2026)
+
+Cloud-Sitzung (Linux-Container), nur GitHub-API und lokale Grundstufe; kein Zugriff auf die OneDrive-Ablage oder native Fenster. Ausgang Main `b310520a`, PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) auf `fix/glide-phase3-windows-rendering`. Der Inhaber hat PR #215 am 05.12.2026 um 09:32 UTC gemergt (Main `287a3a14`), während die Windows-Vollprüfung noch lief.
+
+**GitHub-Matrix am PR-Head `585801f3`** (Lauf [47497115475](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475)): Grundstufe, PowerShell-Bootstrap, Linux/Tk-9.1-Vollprüfung, Dokumentation, CodeQL (Default Setup: actions, python, ruby) und [macOS-Paket mit isoliertem Start](https://github.com/n05a-design/glide-to-do/actions/runs/47497259992) grün. Windows/Tk-9.1-Vollprüfung **rot** ([Job 145615069763](https://github.com/n05a-design/glide-to-do/actions/runs/47497115475/job/145615069763), Exit 1): T323/T325 (`test_vollpruefung325`) und alle vorherigen Suiten bestehen jetzt; neu fällt `test_ki_arbeitsablauf` in Schritt 5 (Kontextpaket), weil `ExportDialog.paket()` unter Windows kein ZIP schreibt. Die Ursache fing der Test bisher stumm in `fehler` ab; er nennt sie jetzt in der Fehlermeldung (Diagnose, keine Produktänderung). Das Windows-Paket ist dadurch übersprungen. Erster Verdacht, nicht belegt: die Dateikennung aus `os.lstat` und `os.fstat` in `ai_workspace._write_package_entry` (seit `cdb0154`, 02.12.) ist unter Windows nicht deckungsgleich; eine Korrektur berührt `src/glide` und braucht eine Produktionsrunde. NVDA-, Orca- und UI-Diagnose-Jobs sind planmäßig nur per `workflow_dispatch` aktiv und daher `skipped`.
+
+**Repository-Schutz:** Befund und Empfehlung stehen in der [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026). Kernpunkt: Ein übersprungener Job zählt bei GitHub als bestandener Pflichtcheck; deshalb ist ein Sammeljob `Merge-Tor` nötig, bevor Checks verpflichtend werden.
+
+**Doku-Konsolidierung:** Aktive Statuszeilen nennen 1.3.0 jetzt als Entwicklungskandidat auf Main statt „lokal“; Achsentabelle und Versionsmatrix der Übergabe auf Main `287a3a14`; Entscheidungen A–F konsolidiert; Abnahmevorbereitung in der [manuellen Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md#interaktive-nachabnahme-phase-iii-05122026). `src/glide`, `07_Python-Versionen`, Datenformat, Shell/Bento-Versionen und E07-Checkpoint `75ec9e4f27811ea0` unverändert. P08 bleibt BLOCKIERT, PDF-Fail-close und M15 unverändert.
+
 ## D112-Nachlauf: Windows-KI-Darstellung und DPI-Grenze (05.12.2026)
 
 PR [#214](https://github.com/n05a-design/glide-to-do/pull/214) wurde als `b310520a9be5c6bd8a77f6af72e4678eeb317488` gemergt. Auf Main bestanden [Linux-Vollprüfung, Grundstufe und PowerShell-Bootstrap](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/47485785494), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/47485785485) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/47485785043). Die [Windows-Vollprüfung auf Main](https://github.com/n05a-design/glide-to-do/actions/runs/47485785550/job/145581066346) scheiterte nach 127 erfolgreichen Schritten wie der [PR-Lauf](https://github.com/n05a-design/glide-to-do/actions/runs/47481096479/job/145563069687) in `test_ki_ausgabe_darstellung` (T325). 24 Folgeschritte und das Windows-Paket wurden übersprungen.
