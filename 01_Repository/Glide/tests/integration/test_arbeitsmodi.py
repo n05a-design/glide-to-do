@@ -4638,6 +4638,23 @@ def fall_seitenleistenabstand3504(lauf):
         assert "hover" not in tree.item(row, "tags")
         checks += 1
 
+    # Regression 06.12.2026 (main nach #218 rot, „Hover fehlt“): Ein Neuaufbau der
+    # Seitenleiste fügt die Zeilen mit denselben Kennungen ohne Hover-Tag wieder ein.
+    # Der zwischengespeicherte Hover-Zustand darf das erneute Setzen nicht verhindern.
+    tree = app.system_listbox
+    for phase in ("vor", "nach"):
+        if phase == "nach":
+            app._update_sidebar_list()
+        idle(lauf, 3)
+        row = tree.get_children()[0]
+        x, y, width, height = tree.bbox(row)
+        tree.event_generate("<Motion>", x=x + width // 2, y=y + height // 2)
+        idle(lauf, 3)
+        assert "hover" in tree.item(row, "tags"), ("Hover fehlt", phase, "Neuaufbau der Seitenleiste")
+    tree.event_generate("<Leave>")
+    idle(lauf, 2)
+    checks += 1
+
     for design, size in (("light", "mittel"), ("dark", "mittel"),
                          ("glass_light", "gross"), ("glass_dark", "gross")):
         app.settings["ui_font_size"] = size

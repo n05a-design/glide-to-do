@@ -35051,7 +35051,11 @@ class ListApp:
         if state is None:
             state = {}
             self._hover_rows = state
-        if state.get(key) == row_ids:
+        # Ein Neuaufbau des Baums (Seitenleiste, Design, Schrift) fügt die Zeilen
+        # mit denselben Kennungen, aber ohne Hover-Tag wieder ein. Der Zustand
+        # gilt deshalb nur, solange die Zeilen den Tag tatsächlich tragen.
+        if state.get(key) == row_ids and all(
+                self._tree_tag_has(tree, "hover", iid) for iid in row_ids):
             return
         for iid in state.get(key, ()):
             self._tree_tag_remove(tree, "hover", iid)
@@ -35069,6 +35073,13 @@ class ListApp:
             tree.tk.call(str(tree), "tag", "add", tag, iid)
         except tk.TclError:
             pass
+
+    @staticmethod
+    def _tree_tag_has(tree, tag, iid):
+        try:
+            return bool(tree.tk.getboolean(tree.tk.call(str(tree), "tag", "has", tag, iid)))
+        except tk.TclError:
+            return False
 
     @staticmethod
     def _tree_tag_remove(tree, tag, iid):
