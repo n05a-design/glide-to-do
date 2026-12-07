@@ -6028,5 +6028,7 @@
   "about.credit.design_detail": "Ohne KI",
   "about.brands": "Verbinden",
   "about.data_folder": "Datenordner",
+  "about.data_format": "Aufgabenformat",
+  "about.link.website": "Webseite",
   "ui.add_item_advanced.choose_task_list": "Vorlagen und Papierkorb sind keine Ablageorte für neue Aufgaben. Wähle eine reguläre Aufgabenliste."
 }
