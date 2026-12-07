@@ -295,13 +295,18 @@ class BentoCard(tk.Canvas):
             action=action,
             background_key=self.fill_key,
         )
-        pack_options = {"side": "top", "fill": "x", "pady": (0, self.context.tokens.header_gap)}
+        pack_options = {"side": "top", "fill": "x", "pady": (0, 0)}
         # Der Kopf steht immer an erster Stelle der Packreihenfolge, auch wenn
-        # er ersetzt oder erst nach Body/Footer gesetzt wird.
+        # er ersetzt oder erst nach Body/Footer gesetzt wird. Der Abstand zum
+        # Body (header_gap) liegt ausschließlich am Body, damit kein doppelter
+        # 2×header_gap-Abstand entsteht und reine Kopfkarten keinen Leerraum
+        # unter dem Kopf tragen.
         vorhandene = [w for w in self.inner.pack_slaves() if w is not self._header]
         if vorhandene:
             pack_options["before"] = vorhandene[0]
         self._header.pack(**pack_options)
+        if self._body is not None:
+            self._body.pack_configure(pady=(self.context.tokens.header_gap, 0))
         return self._header
 
     def _sync_auto_height(self, _event=None) -> None:
