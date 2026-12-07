@@ -149,7 +149,7 @@ Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.121 · Aufgabenformat 27 · E
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 386 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug und reproduzierbarem PDF-Nativeprüfwerkzeug samt Tests; Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 387 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug und `ProductAboutView`-Marketing-Tests (T388); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1123,6 +1123,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T385 | [`test_abdeckung_wiederherstellung.py`](../../tests/unit/test_abdeckung_wiederherstellung.py) | Zusätzliche Abdeckung für Restore, Undo/Redo, Austauschformate und Abweisung ungültiger Kalenderdaten |
 | T386 | [`test_abdeckung_app_wege.py`](../../tests/unit/test_abdeckung_app_wege.py) | Zusätzliche Abdeckung für TXT-Import, Vorlagenimport, Ordnerexport und Seitenaufgaben-Wiederherstellung |
 | T387 | [`test_home_info_tiles.py`](../../tests/unit/test_home_info_tiles.py) | WA-39-Presenter für Startseiten-Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) ohne Tk |
+| T388 | [`test_product_about_view.py`](../../tests/unit/test_product_about_view.py) | Gemeinsame `ProductAboutView` (Bento 0.5.6) und Offline-Katalog `ECOSYSTEM_CATALOG.json` (2026.12.07): Schema, Wahrheitsprüfung ohne unimplementierte STEPS-Funktionen, Host-Auswahl ohne Doppelung für Glide/STEPS/Chess & Chains, DE/EN, Hell↔Dunkel-Themewechsel, Klick-Links, Monogramm-Rückfall, wiederholtes Öffnen/Schließen mit Cache-Abbau |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien

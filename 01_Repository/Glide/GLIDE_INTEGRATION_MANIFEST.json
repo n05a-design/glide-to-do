@@ -9,6 +9,15 @@
     "shell": "0.13.2",
     "bento": "0.5.5"
   },
+  "about": {
+    "contract": 1,
+    "component": "glide_bento.marketing.ProductAboutView",
+    "entry": "src/glide/app.pyw::ListApp.show_about_dialog",
+    "catalog": "src/glide/glide_shell/ECOSYSTEM_CATALOG.json",
+    "design": "src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#gemeinsame-über--und-produktfamilienansicht-bento-055",
+    "checks": ["tests/integration/test_ecosystem_bausteine.py", "tests/integration/test_ecosystem_glide.py", "tests/integration/test_dialog_theme.py", "tests/integration/test_logo330.py"],
+    "exceptions": []
+  },
   "home": {
     "contract": 1,
     "entry": "src/glide/app.pyw::ListApp.set_home_view",
