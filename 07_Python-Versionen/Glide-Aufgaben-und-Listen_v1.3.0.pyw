@@ -1865,7 +1865,7 @@ class RoundedButton(DeferredDrawCanvas):
             text_color = self.border_color
         text_color = self.legible_text(text_color, fill)
         focused = self.focus_get() is self
-        border_width = 2 if focused else 1.4
+        border_width = 2 if focused else (1.8 if self.active_fill else 1.4)
 
         if self.is_pressed and self.is_hovered:
             pad = 3
@@ -1884,9 +1884,9 @@ class RoundedButton(DeferredDrawCanvas):
             h - pad,
             self.radius,
             fill=fill,
-            outline=(self.border_color if focused else fill) if not self.outline
-                    else (self.border_color if focused else (fill if (self.active_fill or self.is_hovered) else self.border_color)),
-            width=border_width if self.outline or focused else 0,
+            outline=(self.border_color if (focused or self.active_fill) else fill) if not self.outline
+                    else (self.border_color if (focused or self.active_fill) else (fill if self.is_hovered else self.border_color)),
+            width=border_width if self.outline or focused or self.active_fill else 0,
         )
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
@@ -19914,6 +19914,14 @@ class ListApp:
         base["active_text"] = base["text"]
         base["active"] = ensure_contrast(mix_hex_colors(base["card"], base["text"], cls.ACTIVE_SHARE),
                                          base["active_text"])
+        # O02 / A4 (WCAG 1.4.11): Erforderliche Eingabefeldgrenzen erreichen
+        # mindestens 3:1 Nichttext-Kontrast gegen Karte und Eingabefläche.
+        border = base.get("input_border")
+        if border:
+            for flaeche in (base.get("card"), base.get("input")):
+                if flaeche:
+                    border = ensure_contrast(border, flaeche, minimum=3.0)
+            base["input_border"] = border
         return base
 
     def design_name(self):
