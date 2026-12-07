@@ -1,3 +1,9 @@
+## Framework-Rückkopplung aus PR #220 (07.12.2026)
+
+Die Konsolidierung übernimmt die HeaderCard-Wachstums- und Schrumpfprobe und die Regressionen für nachträgliche und ersetzte Bento-Köpfe. Ein gemeinsamer Theme-Handler aktualisiert Farbe und Schrift der Aktion. Der in der Produktionsrunde korrigierte Shell-Hostscan bleibt erhalten. Die konsolidierten Framework-Versionen sind Shell 0.13.2 und Bento 0.5.4, registriert in Glide-System V1.120. Quell- und Python-Lieferstand führen dieselben Korrekturen.
+
+Der [ursprüngliche PR #220](https://github.com/n05a-design/glide-to-do/pull/220) dokumentiert die Linux-Reproduktion. Prüfungen auf dem ursprünglichen PR und dem konsolidierten Kandidaten gelten jeweils ihrem eigenen SHA.
+
 ## P08-Nachlauf: Inhaltsintegrität ausgewählter ZIP-Anhänge (05.12.2026)
 
 Basis [PR #216](https://github.com/n05a-design/glide-to-do/pull/216) bei `43e848206fbb6a5db057ecb44b13441cf3a63f34` über Main `287a3a14`. Die Plattformkorrektur für den ursprünglichen ZIP-Export bleibt erhalten. Der [Windows-Vollprüflauf der Basis](https://github.com/n05a-design/glide-to-do/actions/runs/47511014295/job/145655985287) stoppt mit Exitcode 1 in der Fachlogik. Eine gleich große Inhaltsänderung mit wiederhergestellter mtime löst im betreffenden Unit-Test keinen Fehler aus. Unter Windows kann die Pfadkennung dabei auch über ctime unverändert bleiben.
