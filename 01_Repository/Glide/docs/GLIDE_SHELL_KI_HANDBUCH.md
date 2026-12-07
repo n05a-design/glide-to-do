@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.116 · Glide Shell 0.13.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.2 · Aufgabenformat 27
+Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.117 · Glide Shell 0.13.1 (kompatibel seit 0.6.2) · Glide Bento 0.5.3 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -16,13 +16,13 @@ Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell 
 
 ## 1. Zweck in einem Absatz
 
-Die Glide Shell (`0.13.0`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls einschließlich `HeaderCard` als neutraler Kopf-/Werkzeugfläche sowie Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D112).
+Die Glide Shell (`0.13.1`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls einschließlich `HeaderCard` als neutraler Kopf-/Werkzeugfläche sowie Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D112).
 
 ## 2. Aufbau des Pakets (29 Python-Module + Verträge)
 
 ```text
 src/glide/glide_shell/
-  __init__.py          SHELL_VERSION (0.13.0), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
+  __init__.py          SHELL_VERSION (0.13.1), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
   modal_session.py     Shell-Paket 1   Dialogfabrik, modaler Warteweg, Fokusrückgabe
   window_lifetime.py   Shell-Paket 3c  Zeitgeber gehören einem Widget (AfterScope)
   custom_controls.py   Shell-Paket 4   Canvas-Bedienelemente mit Host-Hooks (inkl. ActionHandle, DropIndicator)
@@ -198,8 +198,8 @@ Lokal auf dem Mac die Vollprüfung mit `--vordergrund` und ohne `tests/tools/hin
 
 | Zähler | Ort | Wann erhöhen |
 |---|---|---|
-| `SHELL_VERSION` (derzeit 0.13.0; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
-| Glide-System-Version (derzeit V1.116) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
+| `SHELL_VERSION` (derzeit 0.13.1; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
+| Glide-System-Version (derzeit V1.117) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
 | App-Version (der Quellstand ist 1.3.0-Kandidat) | `VERSION`, `app.pyw` | nur in einer Produktionsrunde |
 | Aufgabenformat (26) | Datenformat | Shell-Arbeit ändert es nicht |
 | Entscheidungen | [Arbeitsrichtung](ARBEITSRICHTUNG.md) | jeder neue Baustein braucht eine Inhaberfreigabe (D96-Muster), festgehalten als neue Zeile D9x; dann Bereichsangabe „D01–D9x“ in `AGENTS.md`, `CLAUDE.md`, Übergabe und `docs/ai/gemini/*` mitziehen |

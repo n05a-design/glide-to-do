@@ -70,7 +70,7 @@ Glide's capabilities are structured across six cohesive product pillars:
 1. **Task Management:** Hierarchical lists, folders, subtasks, checklists, labels, custom colors, due dates, recurrence, dependencies, and saved views.
 2. **Day Planning:** Separate work dates, due dates, effort estimates, calendar events, routines, focus sessions, and available time; compare planning suggestions before applying them.
 3. **Personal Knowledge:** Formatted pages, blocks, notes, journals, local file attachments, backlinks, and explicit usage locations.
-4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. Glide Bento 0.5.2 provides a responsive one- to three-column layout (Python 3.11–3.14 compatible) and the ecosystem portfolio.
+4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. Glide Bento 0.5.3 provides a responsive one- to three-column layout (Python 3.11–3.14 compatible) and the ecosystem portfolio.
 5. **Creative Tools:** Integrated pixel workshop with animated stamps, color palettes, and custom artwork generation for projects and covers.
 6. **Open Data & AI Exchange:** Local-first file storage, import/export for Markdown, CSV, iCalendar, JSON Canvas, and `.glideexchange` files; AI integration via the open [agent skill](01_Repository/Glide/skills/glide-to-do/README.md) without cloud lock-in.
 
@@ -162,7 +162,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 04.12.2026 · Glide 1.3.0 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.116 · Glide Shell 0.13.0 · Glide Bento 0.5.2
+Status as of 07.12.2026 · Glide 1.3.0 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.117 · Glide Shell 0.13.1 · Glide Bento 0.5.3
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

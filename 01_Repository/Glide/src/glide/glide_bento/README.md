@@ -2,9 +2,11 @@
 
 **Layer B Component & Composition System for Python/Tkinter**
 
-Status as of 04.12.2026 · Glide 1.3.0 · Bento 0.5.2 · Glide Shell ≥ 0.12.0 · Glide-System V1.116 · Layer B (D100)
+Status as of 07.12.2026 · Glide 1.3.0 · Bento 0.5.3 · Glide Shell ≥ 0.12.0 · Glide-System V1.117 · Layer B (D100)
 
 **Since 0.5.1 (Python 3.11 compatibility for Glide, STEPS, and Chess & Chains):** `layout.py` imports `BentoCardSpec`/`BentoTokens` before `effective_span`, and `card.py` (`BentoCard.set_theme`) uses `str | None` instead of unimported `Optional[str]`, ensuring clean imports on Python 3.11 (eager annotation evaluation before PEP 649).
+
+**Since 0.5.3 (Chess & Chains feedback):** `BentoCard.set_header()` packs a replaced or late header before body and footer; `BentoHeader.update_theme()` recolours the action button (the code was previously unreachable after the `return` of the `icon` property).
 
 **Since 0.5.2:** `BentoCard.fill_key` consistently controls the rounded outer surface and inner content areas, including header, body, and footer. `set_theme()` updates all these surfaces together.
 

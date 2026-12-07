@@ -4,8 +4,8 @@
   "host": "glide",
   "provenance": {
     "framework_checkpoint": "b7e9025efd705f08",
-    "shell": "0.13.0",
-    "bento": "0.5.2"
+    "shell": "0.13.1",
+    "bento": "0.5.3"
   },
   "home": {
     "contract": 1,

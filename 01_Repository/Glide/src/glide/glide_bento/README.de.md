@@ -2,9 +2,11 @@
 
 **Wiederverwendbare UI-Kompositionsschicht (Ebene B) für Python/Tkinter**
 
-Stand 04.12.2026 · Glide 1.3.0 · Bento 0.5.2 · Glide Shell ≥ 0.12.0 · Glide-System V1.116 · Ebene B (D100)
+Stand 07.12.2026 · Glide 1.3.0 · Bento 0.5.3 · Glide Shell ≥ 0.12.0 · Glide-System V1.117 · Ebene B (D100)
 
 **Seit 0.5.1 (Python-3.11-Kompatibilität für Glide, STEPS und Chess & Chains):** `layout.py` importiert `BentoCardSpec`/`BentoTokens` wieder vor `effective_span`, und `card.py` (`BentoCard.set_theme`) nutzt `str | None` statt unimportiertem `Optional[str]`, damit das Paket auch unter Python 3.11 (sofortige Auswertung von Typannotationen vor PEP 649) fehlerfrei importiert.
+
+**Seit 0.5.3 (Rückmeldung Chess & Chains):** `BentoCard.set_header()` packt einen ersetzten oder nachträglich gesetzten Kopf vor Body und Footer; `BentoHeader.update_theme()` färbt den Aktionsknopf neu (der Code stand zuvor unerreichbar hinter dem `return` der Property `icon`).
 
 **Seit 0.5.2:** `BentoCard.fill_key` steuert einheitlich die gerundete Außenfläche und den inneren Inhaltsbereich einschließlich Kopf-, Haupt- und Fußbereich. `set_theme()` aktualisiert alle Flächen gemeinsam.
 

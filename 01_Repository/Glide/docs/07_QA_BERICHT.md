@@ -1,3 +1,21 @@
+## Framework-Rückkopplung Chess & Chains: Shell 0.13.1 / Bento 0.5.3 (07.12.2026)
+
+Cloud-Klon (Linux-Container), Branch `claude/project-thread-llbon1` über Main `b914da6`. Drei Befunde aus Chess & Chains wurden an der kanonischen Quelle reproduziert und behoben. Keine App-Version, kein Datenformat und kein Lieferstand (`07_Python-Versionen` bleibt bewusst auf Shell 0.13.0/Bento 0.5.2).
+
+**Prüfung durch Claude (07.12.2026, Linux/Tk 8.6, Python 3.12.3, Xvfb, künstliche Daten):**
+
+| Prüfung | Alter Stand (Gegenprobe) | Korrekturstand |
+|---|---|---|
+| Shell-Selbsttest `controls`: HeaderCard wächst mit Slot | rot, Höhe bleibt 28 statt 94 | grün, wächst und schrumpft |
+| T343 `test_bento_components.py` (14 Tests, 4 neu) | rot in 3 Tests: Kopf nach `set_header` hinter dem Body, Aktionsknopf behält alte Farbe | 14/14 OK |
+| Shell-Selbsttest 16/16, Bento-Selbsttest 16/16, `test_shell_selbsttest`, `test_shell_demohost`, `test_shell_referenzhost`, `test_framework_checkpoint`, `conformance` | – | grün |
+| `test_bento_*`, `test_shell_importregel`, `test_shell_konformitaet` (72 Tests) | – | OK |
+| CI-Grundstufe | – | bestanden (Lieferstand nur Hinweis) |
+| `test_glide`, `test_features323`, `test_ui39` | – | OK |
+| `test_uiux_paket --fall alle` | `b12_b13` und `b16` auf Main ebenfalls rot (Tk 8.6.14 im Container: `ttk::style element cell`, Bildsprung) | gleiches Bild, keine neue Abweichung |
+
+Offen: native macOS-/Windows-Sichtprüfung der Kopfkarte, Windows-/macOS-CI-Läufe des PR, `test_arbeitsmodi` (im Container nach 290 s abgebrochen, nicht bewertet).
+
 ## P08-Nachlauf: Inhaltsintegrität ausgewählter ZIP-Anhänge (05.12.2026)
 
 Basis [PR #216](https://github.com/n05a-design/glide-to-do/pull/216) bei `43e848206fbb6a5db057ecb44b13441cf3a63f34` über Main `287a3a14`. Die Plattformkorrektur für den ursprünglichen ZIP-Export bleibt erhalten. Der [Windows-Vollprüflauf der Basis](https://github.com/n05a-design/glide-to-do/actions/runs/47511014295/job/145655985287) stoppt mit Exitcode 1 in der Fachlogik. Eine gleich große Inhaltsänderung mit wiederhergestellter mtime löst im betreffenden Unit-Test keinen Fehler aus. Unter Windows kann die Pfadkennung dabei auch über ctime unverändert bleiben.
