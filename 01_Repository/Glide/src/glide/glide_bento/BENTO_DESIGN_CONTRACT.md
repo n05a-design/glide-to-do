@@ -1,6 +1,6 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Stand 07.12.2026 · Glide 1.3.0 · Bento Version 0.5.4 · Glide Shell ≥ 0.12.0 · Glide-System V1.120 · Entscheidungen D100, D106, D110, D112
+Stand 07.12.2026 · Glide 1.3.0 · Bento Version 0.5.5 · Glide Shell ≥ 0.12.0 · Glide-System V1.120 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
@@ -132,3 +132,12 @@ Für einen produktiven Startseiteneinstieg gilt der [gemeinsame Startseitenvertr
 - **Interaktion ehrlich:** Hover zeigt den Wert, `on_select(element_id)` meldet die stabile Kennung, Tastatur (Pfeile, Eingabe, Escape) bewegt die Auswahl; Zoom/Pan nur im Liniendiagramm. Bedeutung nie nur über Farbe (Beschriftung, Muster, Text).
 - **Layout ohne Kaskaden:** Neuzeichnen einmal je Leerlauf; unveränderte Größen lösen nichts aus.
 - **Galerie:** Jede Komposition nennt Kategorie, Grundkomponenten, Datenvertrag, Interaktion und Einsatz; Beispieldaten sind künstlich und nur in der Galerie.
+
+## Gemeinsame Über- und Produktfamilienansicht (Bento 0.5.5)
+
+`glide_bento.marketing.ProductAboutView` bündelt die Produktidentität, die weiteren Programme der Glide-Produktfamilie und die technischen Laufzeitangaben in einer portierbaren Bento-Komponente:
+
+1. **Hauptprodukt-Hero-Karte (volle Breite):** offizielles Produktlogo (`CatalogLogoProvider` mit Monogramm-Rückfall), Produktname, tatsächliche Laufzeitversion und Status aus `AppInfo`, Lizenz, Claim/Kurzbeschreibung, Host-Credits sowie validierte Klick-Links (`software_catalog.open_link`).
+2. **Weitere Programme des Ökosystems (`PortfolioView` mit `include_current=False`):** stellt ausschließlich die Schwesterprodukte der Produktfamilie ohne Doppelung der eigenen Anwendung dar und bewahrt je Produkt eigenes Logo, Markenfarbe und verifizierte Katalogangaben.
+3. **Technische Informationen (volle Breite, `BentoTable`):** laufende App-Version, Glide Shell, Glide Bento, Python, Tk, Betriebssystem, Lizenz sowie optionale Host-Zusatzzeilen.
+4. **Host-Neutralität & Offline-Vertrag:** keine hartkodierten Produkttexte oder Netzabfragen; vollständige DE/EN-Lokalisierung, dynamischer Themewechsel (`update_theme`) und sichere Ressourcenfreigabe bei `<Destroy>`.

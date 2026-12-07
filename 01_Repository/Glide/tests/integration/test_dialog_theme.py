@@ -93,13 +93,16 @@ with tempfile.TemporaryDirectory(prefix="glide-dialog-test-") as temp_root:
             def check_about(dialog):
                 labels = [widget for widget in descendants(dialog)
                           if isinstance(widget, mod.tk.Label)]
+                knoepfe_all = [widget for widget in descendants(dialog)
+                               if isinstance(widget, mod.RoundedButton)]
                 label_text = "\n".join(str(widget.cget("text")) for widget in labels)
+                ui_text = label_text + "\n" + "\n".join(str(b.text) for b in knoepfe_all)
                 assert f"Version {mod.APP_VERSION}" in label_text
                 assert "Warum mir Glide wichtig ist" in label_text
                 assert "Mit Herz programmiert" in label_text
                 assert "Mit Herz gestaltet" in label_text
-                assert "GitHub" in label_text and "Webseite" in label_text
-                assert "Instagram" in label_text
+                assert "GitHub" in ui_text and "Webseite" in ui_text
+                assert "Instagram" in ui_text
                 assert mod.BASE_DIR in label_text
                 # Die minimale Dialoggeometrie hält alle Aktionen erreichbar.
                 dialog.geometry("760x620")

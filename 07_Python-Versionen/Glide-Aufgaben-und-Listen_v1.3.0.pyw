@@ -73811,171 +73811,109 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             bento=getattr(glide_bento, "BENTO_VERSION", "–"), python=info["python"], tk=info["tk"] or "–", os=info["os"])
 
     def show_about_dialog(self):
-        """Grafische, produktpräsentierende Ecosystem-Identität mit technischen Aktionen."""
+        """Gemeinsame Über- und Produktfamilienansicht (Bento `ProductAboutView`) mit technischen Aktionen."""
         previous_focus = self.current_focus_widget()
+        import glide_bento.marketing as glide_marketing
         katalog = self.software_catalog()
-        produkt = katalog.get(self.PRODUCT_ID)
         dialog = self._new_dialog(
             glide_i18n.t("menu.help.about", "Über {app_name}", app_name=APP_NAME),
             resizable=(True, True),
             minsize=(760, 620),
         )
         dialog.configure(bg=self.theme["bg"])
-        shell = tk.Frame(dialog, bg=self.theme["bg"])
-        shell.pack(fill="both", expand=True, padx=24, pady=20)
 
-        identity = tk.Frame(shell, bg=self.theme["card"], highlightthickness=1,
-                            highlightbackground=self.theme["line"])
-        identity.pack(fill="x", pady=(0, 14))
-        identity_inner = tk.Frame(identity, bg=self.theme["card"])
-        identity_inner.pack(fill="x", padx=18, pady=18)
-
-        provider = glide_bento.CatalogLogoProvider if False else None
-        logo_image = None
-        if produkt is not None:
-            import glide_bento.marketing as marketing
-            logo_image = marketing.CatalogLogoProvider(identity_inner, catalog=katalog,
-                                                        size=104)(produkt)
-        if logo_image is not None:
-            logo = tk.Label(identity_inner, image=logo_image, bg=self.theme["card"],
-                            bd=0, highlightthickness=0)
-            logo.image = logo_image
-            logo.pack(side="left", padx=(0, 18))
-        else:
-            monogram = tk.Label(identity_inner, text="G", width=4, height=2,
-                                bg=self.theme["accent"], fg="#FFFFFF",
-                                font=app_font(22, "bold"))
-            monogram.pack(side="left", padx=(0, 18), ipady=8)
-
-        identity_text = tk.Frame(identity_inner, bg=self.theme["card"])
-        identity_text.pack(side="left", fill="both", expand=True)
-        tk.Label(identity_text, text=APP_NAME, bg=self.theme["card"],
-                 fg=self.theme["text"], font=app_font(24, "bold"), anchor="w").pack(fill="x")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen."),
-                 bg=self.theme["card"], fg=self.theme["muted"],
-                 font=app_font(11), anchor="w").pack(fill="x", pady=(3, 6))
-        status = glide_i18n.t("about.status.prerelease", "Entwicklungs- und Vorabstand")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("about.version_status",
-                                   "Version {version} · {status}",
-                                   version=APP_VERSION, status=status),
-                 bg=self.theme["card"],
-                 fg=(self.theme["ui_accent"] if "ui_accent" in self.theme
-                     else self.theme["accent"]),
-                 font=app_font(10, "bold"), anchor="w").pack(fill="x")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("about.license", "Lizenz: {license}",
-                                   license=glide_brand.LICENSE_ID),
-                 bg=self.theme["card"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(3, 0))
-
-        body = tk.Frame(shell, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True)
-
-        story = tk.Frame(body, bg=self.theme["bg"])
-        story.pack(side="left", fill="both", expand=True, padx=(0, 14))
-        tk.Label(story, text=glide_i18n.t("about.story.title", "Warum mir Glide wichtig ist"),
-                 bg=self.theme["bg"], fg=self.theme["text"],
-                 font=app_font(13, "bold"), anchor="w").pack(fill="x", pady=(0, 7))
-        tk.Label(story,
-                 text=glide_i18n.t("about.story.text",
-                                   "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. "
-                                   "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10),
-                 justify="left", anchor="w", wraplength=390).pack(fill="x")
-
-        credits = tk.Frame(story, bg=self.theme["bg"])
-        credits.pack(fill="x", pady=(14, 0))
-
-        def square_credit(parent, title, detail, heart):
-            tile = tk.Frame(parent, bg=self.theme["card"], width=118, height=118,
-                            highlightthickness=1, highlightbackground=self.theme["line"])
-            tile.pack(side="left", padx=(0, 10))
-            tile.pack_propagate(False)
-            tk.Label(tile, text=heart, bg=self.theme["card"], fg=self.theme["delete"],
-                     font=app_font(21), anchor="center").pack(pady=(12, 4))
-            tk.Label(tile, text=title, bg=self.theme["card"], fg=self.theme["text"],
-                     font=app_font(9, "bold"), anchor="center", wraplength=106).pack(fill="x")
-            tk.Label(tile, text=detail, bg=self.theme["card"], fg=self.theme["muted"],
-                     font=app_font(8), anchor="center").pack(pady=(3, 0))
-            return tile
-
-        square_credit(
-            credits,
-            glide_i18n.t("about.credit.code", "Mit Herz programmiert"),
-            glide_i18n.t("about.credit.code_detail", "KI-verstärkt"),
-            "♥",
+        flaeche = tk.Frame(dialog, bg=self.theme["bg"])
+        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 8))
+        canvas = tk.Canvas(
+            flaeche,
+            bg=self.theme["bg"],
+            highlightthickness=0,
+            bd=0,
+            yscrollincrement=24,
+            takefocus=True,
         )
-        square_credit(
-            credits,
-            glide_i18n.t("about.credit.design", "Mit Herz gestaltet"),
-            glide_i18n.t("about.credit.design_detail", "Ohne KI"),
-            "♥",
+        balken = ThemedAutoScrollbar(
+            flaeche,
+            bg_color=self.theme["bg"],
+            track_color=self.theme["bg"],
+            thumb_color=self.theme["input_border"],
+            active_thumb_color=self.theme["muted"],
+            width=10,
+            radius=5,
         )
+        canvas.configure(yscrollcommand=balken.set)
+        balken.set_command(canvas.yview)
+        balken.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
 
-        brands = tk.Frame(body, bg=self.theme["bg"])
-        brands.pack(side="left", fill="y")
-        tk.Label(brands, text=glide_i18n.t("about.brands", "Verbinden"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10, "bold"), anchor="w").pack(fill="x", pady=(0, 7))
+        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
+        fenster_id = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+        inhalt.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(fenster_id, width=e.width))
+        self.bind_mousewheel(canvas)
+        self.bind_mousewheel(dialog, target=canvas)
 
-        brand_tiles = tk.Frame(brands, bg=self.theme["bg"])
-        brand_tiles.pack()
-
-        brand_specs = (
-            ("GitHub", "@n05a-design", "https://github.com/n05a-design", "Git"),
-            ("Webseite", "shaye.de", "https://shaye.de", "W"),
-            ("Instagram", "@off.shaye", "https://www.instagram.com/off.shaye/", "◎"),
+        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
+        sprache = "en" if glide_i18n.get_language() == "en" else "de"
+        app_info = glide_software_catalog.AppInfo(
+            product_id=self.PRODUCT_ID,
+            name=APP_NAME,
+            version=APP_VERSION,
+            status="prerelease",
+            extra={
+                glide_i18n.t("about.data_format", "Aufgabenformat"): str(self.DATA_SCHEMA_VERSION),
+                glide_i18n.t("about.data_folder", "Datenordner"): str(BASE_DIR),
+            },
         )
+        about_view = glide_marketing.ProductAboutView(
+            inhalt,
+            kontext,
+            katalog,
+            current_id=self.PRODUCT_ID,
+            app_info=app_info,
+            language=sprache,
+            tagline=glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen."),
+            description_title=glide_i18n.t("about.story.title", "Warum mir Glide wichtig ist"),
+            description=glide_i18n.t(
+                "about.story.text",
+                "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. "
+                "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.",
+            ),
+            credits=(
+                (
+                    "♥ " + glide_i18n.t("about.credit.code", "Mit Herz programmiert"),
+                    glide_i18n.t("about.credit.code_detail", "KI-verstärkt"),
+                ),
+                (
+                    "♥ " + glide_i18n.t("about.credit.design", "Mit Herz gestaltet"),
+                    glide_i18n.t("about.credit.design_detail", "Ohne KI"),
+                ),
+            ),
+            extra_links=(
+                ("GitHub", "https://github.com/n05a-design"),
+                (glide_i18n.t("about.link.website", "Webseite"), "https://shaye.de"),
+                ("Instagram", "https://www.instagram.com/off.shaye/"),
+            ),
+            license_text=glide_brand.LICENSE_ID,
+            on_link=self.open_catalog_link,
+            hero_logo_size=96,
+            include_current_in_family=False,
+        )
+        about_view.pack(fill="both", expand=True)
+        dialog._about_view = about_view
+        self._last_about_view = about_view
 
-        def brand_tile(title, detail, url, symbol):
-            tile = tk.Frame(brand_tiles, bg=self.theme["card"], width=112, height=112,
-                            highlightthickness=1, highlightbackground=self.theme["line"],
-                            cursor="hand2", takefocus=True)
-            tile.pack(side="left", padx=(0, 8))
-            tile.pack_propagate(False)
-            icon = tk.Label(tile, text=symbol, bg=self.theme["card"], fg=self.theme["accent"],
-                            font=app_font(16, "bold"))
-            icon.pack(pady=(16, 7))
-            name = tk.Label(tile, text=title, bg=self.theme["card"], fg=self.theme["text"],
-                            font=app_font(9, "bold"))
-            name.pack()
-            handle = tk.Label(tile, text=detail, bg=self.theme["card"], fg=self.theme["muted"],
-                              font=app_font(8))
-            handle.pack(pady=(3, 0))
-            for widget in (tile, icon, name, handle):
-                widget.bind("<Button-1>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<Return>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<space>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<Enter>", lambda _event, target=tile: target.configure(
-                    highlightbackground=self.theme["ui_accent"]))
-                widget.bind("<Leave>", lambda _event, target=tile: target.configure(
-                    highlightbackground=self.theme["line"]))
-            return tile
-
-        for spec in brand_specs:
-            brand_tile(*spec)
-
-        technical = tk.Frame(shell, bg=self.theme["bg"])
-        technical.pack(fill="x", pady=(12, 0))
-        tk.Label(technical,
-                 text=self.about_system_text() + "\n" +
-                      glide_i18n.t("about.data_folder", "Datenordner") + ":\n" + str(BASE_DIR),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9),
-                 justify="left", anchor="w").pack(side="left", fill="x", expand=True)
-
-        footer = tk.Frame(shell, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(12, 0))
+        footer = tk.Frame(dialog, bg=self.theme["bg"])
+        footer.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(4, self.DIALOG_PAD_Y))
         for title, command, color in self.about_actions():
-            self._make_dialog_button(footer, title, command, color, width=150).pack(
+            self._make_dialog_button(footer, title, command, color).pack(
                 side="left", padx=(0, 8))
         close = self._make_dialog_button(
             footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "confirm")
         close.pack(side="right")
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-        self._center_dialog(dialog, min_width=920, min_height=700)
+        self._center_dialog(dialog, min_width=980, min_height=740)
         self._schedule_windows_chrome_theme(dialog)
         close.focus_set()
         self.run_modal(dialog)

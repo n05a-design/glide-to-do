@@ -63,7 +63,8 @@ _PRODUKTIV_E04 = {"bento.viz.metric-trend": _DASHBOARD, "bento.viz.metric-lower-
                   "bento.viz.calendar": _DASHBOARD, "bento.viz.milestones": _DASHBOARD, "bento.viz.table-sort": _DASHBOARD,
                   "bento.viz.dashboard": _DASHBOARD,
                   "bento.viz.product-card": (("ui.component_gallery.usage.more_programs", "Hilfe › Weitere Programme"),),
-                  "bento.viz.portfolio": (("ui.component_gallery.usage.more_programs", "Hilfe › Weitere Programme"),)}
+                  "bento.viz.portfolio": (("ui.component_gallery.usage.more_programs", "Hilfe › Weitere Programme"),),
+                  "bento.viz.product-about": (("ui.component_gallery.usage.about", "Hilfe › Über Glide"),)}
 
 
 def _e04_usage():
