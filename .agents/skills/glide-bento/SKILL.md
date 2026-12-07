@@ -1,6 +1,6 @@
 ---
 name: glide-bento
-description: Arbeit am Glide Bento Box System (Unterpaket src/glide/glide_bento) oder seine Nutzung in Glide und Folgeprojekten. Verwenden bei Änderungen an BentoCard, BentoGrid, BentoLayoutPlanner, BentoTokens, BentoContext, BentoHeader, BentoMetric, BentoActions, BentoEmptyState, BentoDivider, ProductAboutView, beim Erstellen oder Überarbeiten von Bento-Karten, bei der Startseitenkomposition (render_home), BENTO_VERSION 0.5.5 (Bandmodell mit span=2, Host-Token-Vertrag Variante C, ProductAboutView), dem Bento-Selbsttest, der Bento-Demo, dem Referenzhost oder den Bento-Tests T341–T344, T349 und T384 sowie dem Bento-Designvertrag.
+description: Arbeit am Glide Bento Box System (Unterpaket src/glide/glide_bento) oder seine Nutzung in Glide und Folgeprojekten. Verwenden bei Änderungen an BentoCard, BentoGrid, BentoLayoutPlanner, BentoTokens, BentoContext, BentoHeader, BentoMetric, BentoActions, BentoEmptyState, BentoDivider, ProductAboutView, beim Erstellen oder Überarbeiten von Bento-Karten, bei der Startseitenkomposition (render_home), BENTO_VERSION 0.5.6 (Bandmodell mit span=2, Host-Token-Vertrag Variante C, ProductAboutView), dem Bento-Selbsttest, der Bento-Demo, dem Referenzhost oder den Bento-Tests T341–T344, T349 und T384 sowie dem Bento-Designvertrag.
 ---
 
 # Glide Bento Box System

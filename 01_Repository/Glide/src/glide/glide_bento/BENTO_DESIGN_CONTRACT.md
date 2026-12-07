@@ -1,6 +1,6 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Stand 07.12.2026 · Glide 1.3.0 · Bento Version 0.5.5 · Glide Shell ≥ 0.12.0 · Glide-System V1.120 · Entscheidungen D100, D106, D110, D112
+Stand 07.12.2026 · Glide 1.3.0 · Bento Version 0.5.6 · Glide Shell ≥ 0.12.0 · Glide-System V1.122 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
@@ -133,7 +133,7 @@ Für einen produktiven Startseiteneinstieg gilt der [gemeinsame Startseitenvertr
 - **Layout ohne Kaskaden:** Neuzeichnen einmal je Leerlauf; unveränderte Größen lösen nichts aus.
 - **Galerie:** Jede Komposition nennt Kategorie, Grundkomponenten, Datenvertrag, Interaktion und Einsatz; Beispieldaten sind künstlich und nur in der Galerie.
 
-## Gemeinsame Über- und Produktfamilienansicht (Bento 0.5.5)
+## Gemeinsame Über- und Produktfamilienansicht (Bento 0.5.6)
 
 `glide_bento.marketing.ProductAboutView` bündelt die Produktidentität, die weiteren Programme der Glide-Produktfamilie und die technischen Laufzeitangaben in einer portierbaren Bento-Komponente:
 

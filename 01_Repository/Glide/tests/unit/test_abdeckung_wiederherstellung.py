@@ -66,15 +66,8 @@ class BackupSnapshotGapTests(TempDirTestCase):
             backup_snapshot.regular_bytes(fifo, 100)
 
     @unittest.skipUnless(os.path.isdir("/proc/self/fd"), "Dateideskriptoren nur über /proc zählbar")
-    @unittest.expectedFailure
     def test_directory_source_is_rejected_without_descriptor_leak(self):
-        """Befund 05.12.2026: Ordner scheitert in `os.fdopen` mit IsADirectoryError.
-
-        Die S_ISREG-Prüfung wird nie erreicht, und der mit `os.open` geöffnete
-        Deskriptor bleibt offen (Linux/Tk 8.6 gemessen). Erwartet sind
-        ValueError und kein Deskriptorverlust; nach einer Korrektur in einer
-        Produktionsrunde wird dieser Test unerwartet grün und ist zu entsperren.
-        """
+        """Ordner als Quelle werden mit ValueError abgewiesen, ohne einen Deskriptor offen zu lassen."""
         before = len(os.listdir("/proc/self/fd"))
         try:
             with self.assertRaisesRegex(ValueError, "keine reguläre Datei"):

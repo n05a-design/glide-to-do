@@ -6,8 +6,8 @@
     "framework_checkpoint": "b7e9025efd705f08",
     "framework_checkpoint_status": "reference-only",
     "framework_checkpoint_bento": "0.5.2",
-    "shell": "0.13.2",
-    "bento": "0.5.5"
+    "shell": "0.13.3",
+    "bento": "0.5.6"
   },
   "about": {
     "contract": 1,
@@ -15,7 +15,12 @@
     "entry": "src/glide/app.pyw::ListApp.show_about_dialog",
     "catalog": "src/glide/glide_shell/ECOSYSTEM_CATALOG.json",
     "design": "src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#gemeinsame-über--und-produktfamilienansicht-bento-055",
-    "checks": ["tests/integration/test_ecosystem_bausteine.py", "tests/integration/test_ecosystem_glide.py", "tests/integration/test_dialog_theme.py", "tests/integration/test_logo330.py"],
+    "checks": [
+      "tests/integration/test_ecosystem_bausteine.py",
+      "tests/integration/test_ecosystem_glide.py",
+      "tests/integration/test_dialog_theme.py",
+      "tests/integration/test_logo330.py"
+    ],
     "exceptions": []
   },
   "home": {
@@ -24,12 +29,36 @@
     "spec_provider": "src/glide/app.pyw::ListApp.home_card_specs",
     "planner": "glide_bento.BentoLayoutPlanner",
     "design": "docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag",
-    "default_cards": ["start", "today", "capture", "projects", "week", "recent", "pinned", "knowledge"],
-    "core_cards": ["start", "today", "capture", "projects"],
-    "featured_cards": ["start", "today", "projects"],
-    "host_data": ["src/glide/home_dashboard.py", "src/glide/project_dashboard.py"],
+    "default_cards": [
+      "start",
+      "today",
+      "capture",
+      "projects",
+      "week",
+      "recent",
+      "pinned",
+      "knowledge"
+    ],
+    "core_cards": [
+      "start",
+      "today",
+      "capture",
+      "projects"
+    ],
+    "featured_cards": [
+      "start",
+      "today",
+      "projects"
+    ],
+    "host_data": [
+      "src/glide/home_dashboard.py",
+      "src/glide/project_dashboard.py"
+    ],
     "host_actions": "src/glide/app.pyw::ListApp",
-    "checks": ["tests/integration/test_startseite3332.py", "tests/integration/test_bento_referenzhost.py"],
+    "checks": [
+      "tests/integration/test_startseite3332.py",
+      "tests/integration/test_bento_referenzhost.py"
+    ],
     "exceptions": []
   },
   "header": {
@@ -38,7 +67,10 @@
     "host": "src/glide/app.pyw::ListApp",
     "tools_sync": "src/glide/app.pyw::ListApp.sync_header_card_tools",
     "design": "docs/DESIGN_RICHTLINIEN.md#unified-header-card-d112",
-    "checks": ["tests/integration/test_arbeitsmodi.py", "tests/integration/test_shell_demohost.py"],
+    "checks": [
+      "tests/integration/test_arbeitsmodi.py",
+      "tests/integration/test_shell_demohost.py"
+    ],
     "exceptions": []
   }
 }

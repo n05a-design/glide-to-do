@@ -41,7 +41,7 @@ from .card import BentoCard
 from .charts import BentoTable
 from .components import BentoActions
 from .grid import BentoGrid
-from .specs import BentoCardSpec
+from .specs import BentoCardSpec, BentoGridSpec
 
 DEFAULT_LOGO_SIZE = 80
 DEFAULT_HERO_LOGO_SIZE = 96
@@ -512,8 +512,13 @@ class ProductCard(BentoCard):
 
 class PortfolioView(BentoGrid):
     def __init__(self, master, context, catalog, current_id=None, language="en", logo_provider=None, on_link=None,
-                 texts=None, include_current=True, logo_size=DEFAULT_LOGO_SIZE):
-        super().__init__(master, context=context)
+                 texts=None, include_current=True, logo_size=DEFAULT_LOGO_SIZE, max_columns=None,
+                 grid_margin=None, grid_gap=None):
+        self._max_columns = max(1, int(max_columns)) if max_columns is not None else None
+        self._grid_margin = grid_margin
+        self._grid_gap = grid_gap
+        spec = BentoGridSpec(margin=grid_margin, gap=grid_gap) if (grid_margin is not None or grid_gap is not None) else None
+        super().__init__(master, context=context, spec=spec)
         self.cards = {}
         self.current_id = current_id
         self.include_current = bool(include_current)
@@ -543,6 +548,19 @@ class PortfolioView(BentoGrid):
             )
             self.cards[product.id] = karte
             self.add_card(karte)
+
+    def _execute_layout(self) -> None:
+        if self._max_columns is not None:
+            try:
+                avail = self.winfo_width()
+            except tk.TclError:
+                avail = 0
+            if avail <= 1:
+                avail = self.winfo_reqwidth()
+            auto_cols = self.planner.compute_column_count(avail)
+            cols = max(1, min(self._max_columns, auto_cols))
+            self.grid_spec = BentoGridSpec(columns=cols, margin=self._grid_margin, gap=self._grid_gap)
+        super()._execute_layout()
 
     def _on_destroy_cleanup(self, event):
         if event.widget is self and self._owns_logo_provider and self.logo_provider is not None:
@@ -890,6 +908,9 @@ class ProductAboutView(tk.Frame):
                 texts=self.texts,
                 include_current=include_current_in_family,
                 logo_size=self.card_logo_size,
+                max_columns=min(2, len(siblings)),
+                grid_margin=0,
+                grid_gap=tokens.gap_relaxed,
             )
             self.family_view.pack(fill="x", pady=(0, gap_section))
         else:

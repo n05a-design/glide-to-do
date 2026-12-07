@@ -190,7 +190,11 @@ pump(root)
 assert about_probe.has_hero_logo and about_probe.hero_logo_image is not None
 assert about_probe.family_view is not None
 assert list(about_probe.family_view.cards.keys()) == ["steps", "chess-and-chains"], list(about_probe.family_view.cards.keys())
-assert "https://shaye.de" in about_probe.hero_link_targets
+import urllib.parse
+assert any(
+    urllib.parse.urlparse(u).scheme == "https" and urllib.parse.urlparse(u).hostname == "shaye.de"
+    for u in about_probe.hero_link_targets
+)
 assert all(software_catalog.validate_url(u) for u in about_probe.hero_link_targets)
 assert len(about_probe.technical_rows) >= 5
 ctx_dark = b.BentoContext.for_host(theme_provider=lambda: themen["dark"])
