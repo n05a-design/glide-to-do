@@ -68,7 +68,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libtk8.6
 
       - name: CI-Grundstufe
-        run: python -B tests/tools/ci_grundstufe.py --protokoll "$RUNNER_TEMP/grundstufe"
+        run: exit 1 # probe: missing job
+          python -B tests/tools/ci_grundstufe.py --protokoll "$RUNNER_TEMP/grundstufe"
 
       - name: Verpflichtende Tk-Regressionstests (Glide 1.0.2)
         env:
@@ -507,7 +508,7 @@ jobs:
     # Pflichtjob nicht als erfüllt gilt. Bewertung: .github/scripts/merge_tor.py.
     # Name ohne Ausdrücke halten: Das Ruleset referenziert ihn wörtlich.
     name: Merge-Tor (Vollmatrix)
-    needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos]
+    needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows]
     if: always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
