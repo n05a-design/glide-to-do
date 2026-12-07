@@ -11,7 +11,7 @@ Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.124 · Aufgabenformat 27 · E
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.124** | 07.12.2026 | Gefüllte Haupt- und Nebenaktionen auf farbigen Bento-Flächen mit Shell 0.13.4 und Bento 0.5.7. Farben folgen der gemalten Kachelfläche, Fokus bleibt als eigener Zustand sichtbar. | App 1.3.0 (lokaler Entwicklungsschnitt) |
+| **V1.124** | 07.12.2026 | Konsolidierung auf Main `bd67a96d` (M1): gefüllte Haupt- und Nebenaktionen auf farbigen Bento-Flächen (Shell 0.13.4, Bento 0.5.7; normal/hover/pressed/focus ohne Layoutsprung, 80 Glide-Kombinationen + STEPS/Chess-&-Chains-Paletten + Gegenproben in T001/T343 geprüft), `BentoActions`/`BentoEmptyState`-Flächenvererbung sowie sicherer verifizierter CA-Fallback für `ci_grundstufe.py`/`bauhashes.py` ohne TLS-Verifikationsabschaltung. | App 1.3.0 (lokaler Entwicklungsschnitt) |
 | **V1.123** | 07.12.2026 | A11: gemeinsame Typografieskalierung und zusätzliche Stufe „sehr groß“. WA-39-Projektkachel mit Bento-Fortschritt aus offenen und erledigten Aufgaben, leerer Wochenzustand und responsiver D111-Einstieg. | App 1.3.0 (lokaler Entwicklungsschnitt) |
 | **V1.122** | 07.12.2026 | Konsolidierung #225–#230/#231 auf #224: Shell 0.13.3 (`ECOSYSTEM_CATALOG.json` 2026.12.07), Bento 0.5.6 (kanonische `ProductAboutView` mit 16-px-Gutter/2-Spalten-Flucht, Themewechsel & CSS-SVG-PNG-Fallback auf dem #224-`header_gap`-Vertrag), Accessibility P1/O02/O03, Checked-Hash-Cache, WA-50-Sperrklinke, Abdeckung T384–T388 (inkl. entsperrtem FD-Leck-Test), WA-39 `home_info_tiles.py` (M154). | App 1.3.0 (Entwicklungskandidat) |
 | **V1.121** | 07.12.2026 | Global Layout & Spacing (O01): Bento 0.5.5 beseitigt doppeltes `header_gap` (`16 → 8 px`) in `BentoCard`; Startseite nutzt einheitliches 16 × 12 px Kachelraster (`HOME_TILE_GAP` horizontal, `HOME_CARD_GAP` vertikal); redundantes `main_area`-`pady=(2, 0)` (`12 → 10 px` / `20 → 18 px`) und `kachel_clock` `pad_y=12 → 15 px` korrigiert. | App 1.3.0 (Entwicklungskandidat) |
@@ -722,7 +722,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 
 | ID | Datei | Teststatus / Einordnung |
 |---|---|---|
-| T001 | [`test_accessibility.py`](../../tests/unit/test_accessibility.py) | Testdatei vorhanden; Einzelresultat nicht auf aktuellen SHA rückverifiziert |
+| T001 | [`test_accessibility.py`](../../tests/unit/test_accessibility.py) | A5-Semantik, O02/A4-Feldgrenzenkontrast (inkl. Gegenprobe) sowie Aktionskontrast auf farbigen Bento-Flächen über alle 80 Glide-Theme×Akzent-Kombinationen und `RoundedButton`-Zustände (V1.124) |
 | T002 | [`test_accessibility_bindings.py`](../../tests/unit/test_accessibility_bindings.py) | Testdatei vorhanden; Einzelresultat nicht auf aktuellen SHA rückverifiziert |
 | T003 | [`test_action_catalog.py`](../../tests/unit/test_action_catalog.py) | Testdatei vorhanden; Einzelresultat nicht auf aktuellen SHA rückverifiziert |
 | T004 | [`test_action_menu.py`](../../tests/unit/test_action_menu.py) | Testdatei vorhanden; Einzelresultat nicht auf aktuellen SHA rückverifiziert |
@@ -844,7 +844,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T342 | [`test_bento_layout.py`](../../tests/unit/test_bento_layout.py) | Unit-Tests für den deterministischen BentoLayoutPlanner: Schwellenwerte (616/932 px), Greedy-Gewichtsverteilung, Vollbreitenkarten, Ausblendung und Grenzwerte ohne Tk; seit 0.2.0 Bandmodell (span=2, Breakpoints 615/616/931/932, Restflächen, Ausrichtung, Fehlspezifikationen, Determinismus über Resize-Folgen) und Host-Token-Vertrag |
 | T345 | [`test_empty_states.py`](../../tests/unit/test_empty_states.py) | Leerzustände WA-52 ohne Tk: sechs Kontexte mit Titel/Erklärung/Aktion, U20, Filter statt Anlegen, Heute ohne offene Aufgaben, B06, Sprachparität DE/EN |
 | T346 | [`test_overdue_review.py`](../../tests/unit/test_overdue_review.py) | Verstrichene Fristen WA-53 ohne Tk: neutrale Zusammenfassung, Heute einplanen nur über den Bearbeitungstag, neue Frist ab heute ohne Serien, Rückfrage, Englisch |
-| T343 | [`test_bento_components.py`](../../tests/unit/test_bento_components.py) | Unit-Tests für Bento-Komponenten unter Tkinter: BentoCard-Füllrolle auf Außenfläche und Header/Body/Footer einschließlich Themewechsel, BentoHeader, BentoMetric, BentoActions, BentoEmptyState, BentoDivider, Fokus und Klick |
+| T343 | [`test_bento_components.py`](../../tests/unit/test_bento_components.py) | Unit-Tests für Bento-Komponenten unter Tkinter: BentoCard-Füllrolle, `card_action_colors` über Farbwürfel und Ökosystem-Markenpaletten, Hover/Pressed/Focus+Hover ohne Layoutsprung, Semantik-Ausschlüsse, Defekt-Gegenproben, Themewechsel, BentoHeader/Metric/Actions/EmptyState/Divider |
 
 ### Integration
 
@@ -1255,7 +1255,7 @@ Stand 27.11.2026 (Master-Serie Teil 02). Eine Zeile je allgemeiner Komponente de
 | shell.spellcheck | `spellcheck` | Shell 0.8.0 | `glide_shell.spellcheck` | Rechtschreibvertrag (EDITOR-02) | **fehlt** (Engine-Freigabe M15 offen) | ✓ | unbekanntes Wort markiert, URL übersprungen | T359, T355 | Win A | vorhanden, produktiv nach Freigabe |
 | bento.card | `BentoCard`/`BentoHeader` | Bento 0.3.0 | `glide_bento.BentoCard` | [Bento-Designvertrag](glide_bento/BENTO_DESIGN_CONTRACT.md) | Startseite: Kacheln | ✓ | Standard, Hover, Glas, Kopfaktion | T341–T344, T355 | Win A | vorhanden |
 | bento.metric | `BentoMetric` | Bento 0.3.0 | `glide_bento.BentoMetric` | dto. | **fehlt** (nur Galerie) | ✓ | Wert, Trend | T343, T355 | Win A | vorhanden, Einsatz Teil 07 |
-| bento.actions | `BentoActions` | Bento 0.3.0 | `glide_bento.BentoActions` | dto. | **fehlt** (nur Galerie) | ✓ | primär, sekundär | T343, T355 | Win A | vorhanden, Einsatz Teil 07 |
+| bento.actions | `BentoActions` | Bento 0.3.0 / 0.5.7 | `glide_bento.BentoActions` | [Aktionen auf farbigen Kacheln](glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) | **fehlt** (nur Galerie) | ✓ | primär, sekundär, Fokus, farbige Karte | T343, T355 | Win A | vorhanden, Einsatz Teil 07 |
 | bento.empty_state | `BentoEmptyState` | Bento 0.3.0 | `glide_bento.BentoEmptyState` | dto. | Leerzustände von Startseite und Seitenübersicht | ✓ | mit Aktionen, nur Text | T343, T345, T355 | Win A | vorhanden |
 | bento.divider | `BentoDivider` | Bento 0.3.0 | `glide_bento.BentoDivider` | dto. | **fehlt** (nur Galerie) | ✓ | Standard | T355 | Win A | vorhanden |
 | bento.grid | `BentoGrid` | Bento 0.3.0 | `glide_bento.BentoGrid` | dto. | **fehlt**: die Startseite nutzt den Planer mit eigenen Behältern | ✓ | 1/2/3 Spalten, Spanne 2 | T342, T349, T355 | Win A | vorhanden, Glide-Umstellung Teil 07 |

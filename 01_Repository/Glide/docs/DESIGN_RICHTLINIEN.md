@@ -432,7 +432,7 @@ Jedes Folgeprojekt wendet die Grundsätze P1–P6 an:
 | **B01/B16** (Rückmeldung) | Aktionen und Scrollwege | Sofortige Rückmeldung im selben Ereigniszyklus; keine blockierenden Schlafzeiten. | Flüssiges Ansprechen ohne Ruckeln. |
 | **B03** (Bewegung) | Animationen und Übergänge | Dauer $\le 150\text{ ms}$; Übergänge unterbrechbar via `motion.Transitions`; Respektierung reduzierter Bewegung. | Schnelle wiederholte Auslösung bricht Vorläufer ab. |
 | **B10/B12/B14** (Symbole) | Menü, Buttons, Navigation | Ein Symbol = eine feste Bedeutung (z. B. ◂/▸ Blättern, ▸/▾ Aufklappen); Standard-Unicode oder Symbolfont. | Visuelle Eindeutigkeit ohne Missverständnisse. |
-| **Kontrast** | Farbrollen und Text | Mindestkontrast 4,5:1 für Standardtext, 3:1 für große/fette Schriften (WCAG 2.2 AA). | Hell- und Dunkelmodus gegen Hintergrund prüfen. |
+| **Kontrast** | Farbrollen und Text | Mindestkontrast 4,5:1 für Standardtext, 3:1 für große/fette Schriften (WCAG 2.2 AA). Aktionen auf ausdrücklich farbigen Kacheln folgen der führenden Regel [Aktionen auf farbigen Kacheln](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) sowie [`glide_shell.color_roles.card_action_colors()`](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md). | Hell- und Dunkelmodus gegen Hintergrund prüfen. |
 | **Fokus & Tastatur** | Interaktive Elemente | Vollständige Tastaturbedienbarkeit (Tab, Pfeiltasten, Esc für Abbruch, Enter für Primäraktion); sichtbarer Fokus. | Tab-Reihenfolge durchlaufen ohne Fokusfalle. |
 
 ### 2. Technischer Vertrag der Shell (Schnittstellen)

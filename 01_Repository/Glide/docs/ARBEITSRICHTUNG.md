@@ -358,3 +358,7 @@ Diese Vorlagen sind Vorschläge und gelten erst nach ausdrücklicher Inhaberents
 ## Produktive Bento-Startseite (Phase III, Inhaberauftrag 30.11.2026)
 
 Die Home-Evolution konkretisiert D12, D100, D105, D106 und D109. Tagesarbeit, Aufgaben, aktive Projekte und Schnellerfassung bilden den Kern des Standards. Personalisierte Startseiten behalten ihre Auswahl. Die [gemeinsamen Anforderungen](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) und das [Glide-Integrationsmanifest](../GLIDE_INTEGRATION_MANIFEST.json) gelten für die produktive Glide-Startseite und zukünftige Integrationsschnitte. Der historische E07-Checkpoint bleibt für seine referenzierten Übernahmen gültig. Eine zusätzliche D-Nummer ist für diese Fortschreibung nicht vergeben.
+
+## Technischer Konsolidierungsmeilenstein M1 & Aktionskontrast (07.12.2026)
+
+PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) wurde am 07.12.2026 als `main` `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert und schließt die technische Konsolidierung von #224–#231 (Milestone M1: Shell 0.13.3, Bento 0.5.6, System V1.122, Format 27) ab. Die darauf aufbauende Systemweite Regel [Aktionen auf farbigen Kacheln](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) (Shell 0.13.4, Bento 0.5.7, System V1.124) gilt für Glide, STEPS und Chess & Chains einheitlich; die technische Integration bleibt strikt von der weiterhin ausstehenden menschlichen Produktabnahme (D111/D112, P08 BLOCKIERT, M15 deaktiviert) getrennt.

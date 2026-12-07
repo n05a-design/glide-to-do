@@ -1788,10 +1788,11 @@ class RoundedButton(DeferredDrawCanvas):
         glide_core_accessibility.refresh(self)
 
     def state_colors(self, state):
-        """(Füllung, Schrift) für „ruhend“, „hover“ oder „aktiv“ – wie gezeichnet."""
+        """(Füllung, Schrift) für „ruhend“, „hover“, „pressed“ oder „aktiv“ – wie gezeichnet."""
         palette = self.card_colors()
         if palette:
-            return (palette.hover if state == "hover" else palette.fill), palette.text
+            fill = palette.pressed if state == "pressed" else (palette.hover if state == "hover" else palette.fill)
+            return fill, palette.text
         if state == "hover":
             return self.hover_fill, self.legible_text(self.hover_text_color, self.hover_fill)
         if state == "aktiv" and self.active_fill:
@@ -1863,9 +1864,7 @@ class RoundedButton(DeferredDrawCanvas):
 
         palette = self.card_colors()
         if palette:
-            fill = palette.fill
-            if self.is_hovered:
-                fill = palette.pressed if self.is_pressed else palette.hover
+            fill = palette.pressed if self.is_pressed else (palette.hover if self.is_hovered else palette.fill)
             text_color = palette.text
         elif self.is_hovered:
             fill = self.hover_fill

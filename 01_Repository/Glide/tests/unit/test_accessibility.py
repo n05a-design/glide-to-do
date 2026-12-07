@@ -156,6 +156,59 @@ class InputBorderContrastTests(unittest.TestCase):
         })
         self.assertGreaterEqual(self.mod.contrast_ratio(lifted["input_border"], "#FFFFFF"), 3.0)
 
+    def test_all_80_glide_themes_and_ecosystems_meet_bento_card_action_contrast(self):
+        dummy = object.__new__(self.mod.ListApp)
+        dummy._backdrop = None
+        for design_key in self.mod.ListApp.DESIGNS:
+            for accent_key, _label in self.mod.ListApp.ACCENT_COLOR_CHOICES:
+                dummy.settings = {"design": design_key, "accent_color": accent_key}
+                theme = dummy.active_theme()
+                for surface_role in ("ui_accent", "confirm", "hover"):
+                    surface = theme[surface_role]
+                    for primary in (True, False):
+                        palette = self.mod.card_action_colors(surface, primary=primary)
+                        for state_name, fill in (("normal", palette.fill), ("hover", palette.hover), ("pressed", palette.pressed)):
+                            with self.subTest(design=design_key, accent=accent_key, role=surface_role, primary=primary, state=state_name):
+                                self.assertGreaterEqual(self.mod.contrast_ratio(fill, surface), 3.0)
+                                self.assertGreaterEqual(self.mod.contrast_ratio(palette.text, fill), 4.5)
+                                self.assertGreaterEqual(self.mod.contrast_ratio(palette.focus, fill), 3.0)
+
+    def test_rounded_button_on_colored_bento_card_states_and_semantic_exclusions(self):
+        try:
+            root = self.mod.tk.Tk()
+            root.withdraw()
+        except self.mod.tk.TclError:
+            self.skipTest("Tkinter-Display nicht verfügbar")
+        try:
+            card = self.mod.tk.Frame(root, bg="#209F95")
+            card._glide_action_surface = "#209F95"
+            btn_primary = self.mod.RoundedButton(
+                card, "Hinzufügen", lambda: None, "#FFFFFF", "#15171C", "#FFFFFF",
+                card_action_role=self.mod.RoundedButton.CARD_ACTION_ROLES["accent"],
+            )
+            btn_delete = self.mod.RoundedButton(
+                card, "Löschen", lambda: None, "#C62828", "#C62828", "#C62828",
+                card_action_role=self.mod.RoundedButton.CARD_ACTION_ROLES["delete"],
+            )
+            btn_icon = self.mod.RoundedButton(
+                card, "+", lambda: None, "#FFFFFF", "#15171C", "#FFFFFF", icon=True, card_action_role="primary",
+            )
+            palette = btn_primary.card_colors()
+            self.assertIsNotNone(palette)
+            self.assertEqual(btn_primary.state_colors("ruhend"), (palette.fill, palette.text))
+            self.assertEqual(btn_primary.state_colors("hover"), (palette.hover, palette.text))
+            self.assertEqual(btn_primary.state_colors("pressed"), (palette.pressed, palette.text))
+            self.assertIsNone(btn_delete.card_colors())
+            self.assertIsNone(btn_icon.card_colors())
+            before = (btn_primary.winfo_reqwidth(), btn_primary.winfo_reqheight())
+            btn_primary.focus_set()
+            btn_primary._on_enter(None)
+            root.update_idletasks()
+            after = (btn_primary.winfo_reqwidth(), btn_primary.winfo_reqheight())
+            self.assertEqual(before, after)
+        finally:
+            root.destroy()
+
 
 if __name__ == "__main__":
     unittest.main()

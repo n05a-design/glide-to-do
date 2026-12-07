@@ -10,7 +10,9 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0 · Phase III / D112-Stabilisierung
+Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main `bd67a96d` nach M1 / PR #232; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · lokaler Folgestand `V1.124` (Glide Bento 0.5.7, Glide Shell 0.13.4) · Phase III / M1-Abschluss & ProduktExzellenz
+
+**Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 
 **Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) ist vom Inhaber gemergt (Main `287a3a14`). Windows-Vollprüfung bleibt rot, jetzt in `test_ki_arbeitsablauf` (Kontextpaket); die Prüfung meldet die Ursache künftig ausdrücklich. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026).
 
@@ -26,7 +28,7 @@ Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter
 
 ## Gemeinsamer Kontrastvertrag für farbige Bento-Kacheln
 
-Der Inhaber hat die gefüllte Variante als systemweite Regel für Glide, STEPS und Chess & Chains beauftragt. Der [Bento-Vertrag](../01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) regelt Farben, Steuerungsrollen und Fokus. Die Folgeprodukte verwenden bereits ShellButton über ihre Bento-Host-Fabriken. Der Wechsel wird lokal mit ihren Markenpaletten geprüft. Die produktive Übernahme erfolgt aus einem freigegebenen Main-Checkpoint.
+Umgesetzt und lokal verifiziert auf `feat/glide-milestone1-action-contrast` (`V1.124`, Shell `0.13.4`, Bento `0.5.7` auf M1-Main `bd67a96d`). Der führende [Bento-Vertrag](../01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) sowie [`glide_shell/DESIGN_RICHTLINIEN.md`](../01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md) regeln Füllungen (`>= 3:1`), Text (`>= 4,5:1`), Hover, Drücken, inneren Fokusring (`>= 3:1`, `0 px` Layoutsprung) und die Vererbungsgrenze an neutralen Karten. T001 (`test_accessibility.py`) und T343 (`test_bento_components.py`) sichern alle 80 Glide-Design×Akzent-Kombinationen sowie die Markenpaletten von STEPS (`#209F95`) und Chess & Chains (`#2447D8`) inklusive Defekt-Gegenproben ab. Die lokale Übernahmeprobe in den isolierten Folgeworktrees läuft ohne verfrühten Remote-Push auf STEPS `#311` oder Chess & Chains `#71`.
 
 ## Product Excellence (07.12.2026)
 

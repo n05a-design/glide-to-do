@@ -367,7 +367,7 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         assert hero.inner.cget("bg") == accent
         hero_frame = hero.inner.winfo_children()[0]
         hero_inner = hero_frame.winfo_children()[0]
-        content = hero_inner.winfo_children()[0]
+        content = next(widget for widget in hero_inner.winfo_children() if isinstance(widget, mod.tk.Frame))
         assert hero_inner.winfo_rootx() == hero_frame.winfo_rootx()
         assert hero_inner.winfo_rooty() == hero_frame.winfo_rooty()
         assert hero_inner.winfo_width() == hero_frame.winfo_width()
@@ -375,7 +375,7 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         assert hero_frame.cget("bg") == accent
         assert hero_inner.cget("bg") == accent
         assert content.cget("bg") == accent
-        action_rows = [widget for widget in hero_inner.winfo_children()
+        action_rows = [widget for widget in descendants(hero_inner)
                        if isinstance(widget, mod.ButtonFlow)]
         assert len(action_rows) == 1 and action_rows[0].cget("bg") == accent
 
