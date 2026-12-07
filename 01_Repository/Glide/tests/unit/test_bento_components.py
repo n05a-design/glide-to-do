@@ -373,16 +373,25 @@ class TestBentoComponents(unittest.TestCase):
             tk.Label(c3.body, text="Inhalt 3").pack(anchor="w")
             c3.set_header("Neu")
 
-            # Fall 4: Reine Kopfkarte ohne Body verschwendet keinen unteren Abstand (P4)
+            # Fall 4: Nachträglicher Header nach Body und Footer
+            c4_sub = BentoCard(self.container, context=self.context)
+            c4_sub.pack(fill="x")
+            tk.Label(c4_sub.body, text="Inhalt 4").pack(anchor="w")
+            tk.Label(c4_sub.footer, text="Fuß 4").pack(anchor="w")
+            c4_sub.set_header("Nachträglicher Kopf")
+
+            # Fall 5: Reine Kopfkarte ohne Body verschwendet keinen unteren Abstand (P4)
             c4 = BentoCard(self.container, context=self.context, title="Nur Kopf")
             c4.pack(fill="x")
 
             for _ in range(4):
                 self.root.update()
-            for name, card in (("header_then_body", c1), ("body_then_header", c2), ("replaced_header", c3)):
+            for name, card in (("header_then_body", c1), ("body_then_header", c2),
+                               ("replaced_header", c3), ("subsequent_header_with_footer", c4_sub)):
                 with self.subTest(fall=name):
                     abstand = card.body.winfo_rooty() - (card.header.winfo_rooty() + card.header.winfo_height())
                     self.assertEqual(abstand, erwartet)
+            self.assertEqual(c4_sub.inner.pack_slaves()[0], c4_sub.header)
             self.assertEqual(str(c4.header.pack_info().get("pady")), "0")
         finally:
             self.root.withdraw()

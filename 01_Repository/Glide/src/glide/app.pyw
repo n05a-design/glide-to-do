@@ -155,6 +155,7 @@ import sidebar_policy as glide_sidebar  # noqa: E402
 import home_tiles as glide_home  # noqa: E402
 import home_dashboard as glide_home_dashboard  # noqa: E402
 import home_task_tiles as glide_task_tiles  # noqa: E402
+import home_info_tiles as glide_info_tiles  # noqa: E402
 from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 import task_editing as glide_task_editing
@@ -1865,7 +1866,7 @@ class RoundedButton(DeferredDrawCanvas):
             text_color = self.border_color
         text_color = self.legible_text(text_color, fill)
         focused = self.focus_get() is self
-        border_width = 2 if focused else 1.4
+        border_width = 2 if focused else (1.8 if self.active_fill else 1.4)
 
         if self.is_pressed and self.is_hovered:
             pad = 3
@@ -1884,9 +1885,9 @@ class RoundedButton(DeferredDrawCanvas):
             h - pad,
             self.radius,
             fill=fill,
-            outline=(self.border_color if focused else fill) if not self.outline
-                    else (fill if (self.active_fill or self.is_hovered) else self.border_color),
-            width=border_width if self.outline or focused else 0,
+            outline=(self.border_color if (focused or self.active_fill) else fill) if not self.outline
+                    else (self.border_color if (focused or self.active_fill) else (fill if self.is_hovered else self.border_color)),
+            width=border_width if self.outline or focused or self.active_fill else 0,
         )
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
@@ -19914,6 +19915,14 @@ class ListApp:
         base["active_text"] = base["text"]
         base["active"] = ensure_contrast(mix_hex_colors(base["card"], base["text"], cls.ACTIVE_SHARE),
                                          base["active_text"])
+        # O02 / A4 (WCAG 1.4.11): Erforderliche Eingabefeldgrenzen erreichen
+        # mindestens 3:1 Nichttext-Kontrast gegen Karte und Eingabefläche.
+        border = base.get("input_border")
+        if border:
+            for flaeche in (base.get("card"), base.get("input")):
+                if flaeche:
+                    border = ensure_contrast(border, flaeche, minimum=3.0)
+            base["input_border"] = border
         return base
 
     def design_name(self):
@@ -29943,6 +29952,14 @@ class ListApp:
             insertbackground=self.theme["text"], font=app_font(12), relief="flat", bd=0,
             highlightthickness=0, selectborderwidth=0), "input", "text")
         entry.pack(fill="both", expand=True)
+        def _sync_focus(active, b=border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        entry.bind("<FocusIn>", lambda _e: _sync_focus(True), add="+")
+        entry.bind("<FocusOut>", lambda _e: _sync_focus(False), add="+")
         return border, entry
 
     def create_home_panel(self):
@@ -29956,8 +29973,8 @@ class ListApp:
             font=app_font(12), anchor="w"), "input", "placeholder")
         self.overview_search_hint.bind("<Button-1>", lambda _event: self.overview_search_entry.focus_set())
         self.overview_search_var.trace_add("write", self.overview_search_changed)
-        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint)
-        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint)
+        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint, add="+")
+        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint, add="+")
         self.overview_search_entry.bind("<Return>", self.submit_overview_search)
         self.overview_search_entry.bind("<Escape>", lambda _event: self.overview_search_var.set("") or "break")
         self.template_actions = tk.Frame(self.content_frame, bg=self.theme["bg"])
@@ -31505,68 +31522,25 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
+        # WA-39-Pilot: Info-Kacheln rendern über home_info_tiles (Tk-frei, UI-Ports).
+        info_tiles = glide_info_tiles.HomeInfoTiles(
+            glide_task_tiles.TileUI(card, label, action, flow, None, None),
+            glide_info_tiles.InfoCommands(
+                self.open_project_from_dashboard, self.show_project_dashboard, self.show_quick_capture,
+                self.create_new_list, self.set_pages_view, self.set_notes_view, self.show_document_library,
+                self.show_prompt_library, self.show_context_library))
+
         def kachel_projects(parent):
-            tile = card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
-            project_data = self.project_dashboard_data()
-            total, projects = glide_project_dashboard.active_preview(project_data["projects"])
-            if not projects:
-                label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
-                      color="muted")
-            for project in projects:
-                rate = f"{project['completion_rate']:g}"
-                if glide_i18n.get_language() == "de":
-                    rate = rate.replace(".", ",")
-                action(tile, project["title"],
-                       lambda pid=project["id"]: self.open_project_from_dashboard(pid), "ui_accent")
-                details = [glide_i18n.t("home.projects.status",
-                    "{open} offen · {overdue} überfällig · {rate} % erledigt", open=project["open"],
-                    overdue=project["overdue"], rate=rate)]
-                if project["next_due"]:
-                    due = date.fromisoformat(project["next_due"])
-                    details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
-                                                date=glide_task_tiles.dashboard_date(due)))
-                if project.get("next_action"):
-                    details.append(glide_i18n.t(
-                        "home.projects.next_action",
-                        "Als Nächstes: {title}",
-                        title=project["next_action"]["title"],
-                    ))
-                label(tile, " · ".join(details), size=10, color="muted")
-            if total > len(projects):
-                label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
-                                        count=total - len(projects)), size=10, color="muted")
-            action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
-                   self.show_project_dashboard, "accent" if not projects else "muted")
+            info_tiles.render_projects(parent, self.project_dashboard_data())
 
         def kachel_capture(parent):
-            tile = card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
-            if getattr(self, "_data_read_only", False):
-                label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
-                return
-            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture, "accent")
-            action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, "muted")
+            info_tiles.render_capture(parent, getattr(self, "_data_read_only", False))
 
         def kachel_knowledge(parent):
-            tile = card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
-            knowledge = self.project_dashboard_data()["knowledge_totals"]
-            label(tile, glide_i18n.t(
-                "home.knowledge.status",
-                "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
-                pages=knowledge["pages"],
-                notes=knowledge["notes"],
-                documents=knowledge["galleries"] + knowledge["drawings"],
-            ), size=10, color="muted")
-            for caption, command in (
-                (glide_i18n.t("home.knowledge.pages", "Seiten"), self.set_pages_view),
-                (glide_i18n.t("home.knowledge.notes", "Notizen"), self.set_notes_view),
-                (glide_i18n.t("home.knowledge.documents", "Dokumentenbibliothek"), self.show_document_library),
-            ):
-                action(tile, caption, command, "muted")
+            info_tiles.render_knowledge(parent, self.project_dashboard_data()["knowledge_totals"])
 
         def kachel_ai(parent):
-            tile = card(parent, glide_i18n.t("home.ai.title", "KI-Arbeitsbereich"))
-            action(tile, glide_i18n.t("home.ai.prompts", "Prompt-Bibliothek"), self.show_prompt_library, "muted")
-            action(tile, glide_i18n.t("home.ai.contexts", "Kontextbibliothek"), self.show_context_library, "muted")
+            info_tiles.render_ai(parent)
 
         def kachel_week(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
@@ -31631,8 +31605,7 @@ class ListApp:
                        lambda value=key: self.create_list_from_template(value), "confirm")
 
         def kachel_impulse(parent):
-            tile = card(parent, glide_i18n.t("ui.kachel_impulse.thought_for_the_day", "Impuls für den Tag"))
-            label(tile, self.home_impulse(), 11, color="text", pady=(glide_design.SPACING[0], glide_design.SPACING[0]))
+            info_tiles.render_impulse(parent, self.home_impulse(), glide_design.SPACING[0])
 
         def kachel_calendar(parent):
             """Die Kalendervorschau in drei Darstellungen.
@@ -47179,6 +47152,14 @@ class ListApp:
         self.entry.bind("<FocusIn>", self.clear_entry_placeholder)
         self.entry.bind("<FocusOut>", self.set_entry_placeholder)
         self.entry.bind("<FocusOut>", lambda e: self.hide_slash_hint(), add="+")
+        def _sync_entry_focus(active, b=self.entry_border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        self.entry.bind("<FocusIn>", lambda _e: _sync_entry_focus(True), add="+")
+        self.entry.bind("<FocusOut>", lambda _e: _sync_entry_focus(False), add="+")
         self.entry.bind("<KeyRelease>", self.update_slash_hint, add="+")
         self.entry.bind("<Tab>", self.complete_slash_command, add="+")
         self.entry.bind("<Escape>", lambda e: self.hide_slash_hint(), add="+")
@@ -47313,10 +47294,14 @@ class ListApp:
             self.search_frame, "◂", self.plan_day_backward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_prev_button,
+                         glide_i18n.t("ui.menubar_structure.today_previous_day", "Heute: Tag zurück"))
         self.plan_day_next_button = self.make_button(
             self.search_frame, "▸", self.plan_day_forward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_next_button,
+                         glide_i18n.t("ui.menubar_structure.today_next_day", "Heute: Tag vor"))
         # Stundenraster (zweiter Ausbau 3.30): zuschaltbar neben dem Zeitplan.
         self.plan_day_grid_button = self.make_button(
             self.search_frame, glide_i18n.t("ui.plan_day.grid", "Raster"), self.toggle_plan_day_grid,
@@ -47369,8 +47354,8 @@ class ListApp:
         self.search_border, self.search_entry = self.build_content_search_field(self.search_frame, self.search_var)
         self.search_border.pack_configure(padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
         self.search_inner = self.search_border.inner
-        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder)
-        self.search_entry.bind("<FocusOut>", self.set_search_placeholder)
+        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder, add="+")
+        self.search_entry.bind("<FocusOut>", self.set_search_placeholder, add="+")
         self.search_var.trace_add("write", lambda *_: self.schedule_search_refresh())
         self.set_entry_placeholder()
         self.set_search_placeholder()
@@ -73811,171 +73796,109 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             bento=getattr(glide_bento, "BENTO_VERSION", "–"), python=info["python"], tk=info["tk"] or "–", os=info["os"])
 
     def show_about_dialog(self):
-        """Grafische, produktpräsentierende Ecosystem-Identität mit technischen Aktionen."""
+        """Gemeinsame Über- und Produktfamilienansicht (Bento `ProductAboutView`) mit technischen Aktionen."""
         previous_focus = self.current_focus_widget()
+        import glide_bento.marketing as glide_marketing
         katalog = self.software_catalog()
-        produkt = katalog.get(self.PRODUCT_ID)
         dialog = self._new_dialog(
             glide_i18n.t("menu.help.about", "Über {app_name}", app_name=APP_NAME),
             resizable=(True, True),
             minsize=(760, 620),
         )
         dialog.configure(bg=self.theme["bg"])
-        shell = tk.Frame(dialog, bg=self.theme["bg"])
-        shell.pack(fill="both", expand=True, padx=24, pady=20)
 
-        identity = tk.Frame(shell, bg=self.theme["card"], highlightthickness=1,
-                            highlightbackground=self.theme["line"])
-        identity.pack(fill="x", pady=(0, 14))
-        identity_inner = tk.Frame(identity, bg=self.theme["card"])
-        identity_inner.pack(fill="x", padx=18, pady=18)
-
-        provider = glide_bento.CatalogLogoProvider if False else None
-        logo_image = None
-        if produkt is not None:
-            import glide_bento.marketing as marketing
-            logo_image = marketing.CatalogLogoProvider(identity_inner, catalog=katalog,
-                                                        size=104)(produkt)
-        if logo_image is not None:
-            logo = tk.Label(identity_inner, image=logo_image, bg=self.theme["card"],
-                            bd=0, highlightthickness=0)
-            logo.image = logo_image
-            logo.pack(side="left", padx=(0, 18))
-        else:
-            monogram = tk.Label(identity_inner, text="G", width=4, height=2,
-                                bg=self.theme["accent"], fg="#FFFFFF",
-                                font=app_font(22, "bold"))
-            monogram.pack(side="left", padx=(0, 18), ipady=8)
-
-        identity_text = tk.Frame(identity_inner, bg=self.theme["card"])
-        identity_text.pack(side="left", fill="both", expand=True)
-        tk.Label(identity_text, text=APP_NAME, bg=self.theme["card"],
-                 fg=self.theme["text"], font=app_font(24, "bold"), anchor="w").pack(fill="x")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen."),
-                 bg=self.theme["card"], fg=self.theme["muted"],
-                 font=app_font(11), anchor="w").pack(fill="x", pady=(3, 6))
-        status = glide_i18n.t("about.status.prerelease", "Entwicklungs- und Vorabstand")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("about.version_status",
-                                   "Version {version} · {status}",
-                                   version=APP_VERSION, status=status),
-                 bg=self.theme["card"],
-                 fg=(self.theme["ui_accent"] if "ui_accent" in self.theme
-                     else self.theme["accent"]),
-                 font=app_font(10, "bold"), anchor="w").pack(fill="x")
-        tk.Label(identity_text,
-                 text=glide_i18n.t("about.license", "Lizenz: {license}",
-                                   license=glide_brand.LICENSE_ID),
-                 bg=self.theme["card"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(3, 0))
-
-        body = tk.Frame(shell, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True)
-
-        story = tk.Frame(body, bg=self.theme["bg"])
-        story.pack(side="left", fill="both", expand=True, padx=(0, 14))
-        tk.Label(story, text=glide_i18n.t("about.story.title", "Warum mir Glide wichtig ist"),
-                 bg=self.theme["bg"], fg=self.theme["text"],
-                 font=app_font(13, "bold"), anchor="w").pack(fill="x", pady=(0, 7))
-        tk.Label(story,
-                 text=glide_i18n.t("about.story.text",
-                                   "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. "
-                                   "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10),
-                 justify="left", anchor="w", wraplength=390).pack(fill="x")
-
-        credits = tk.Frame(story, bg=self.theme["bg"])
-        credits.pack(fill="x", pady=(14, 0))
-
-        def square_credit(parent, title, detail, heart):
-            tile = tk.Frame(parent, bg=self.theme["card"], width=118, height=118,
-                            highlightthickness=1, highlightbackground=self.theme["line"])
-            tile.pack(side="left", padx=(0, 10))
-            tile.pack_propagate(False)
-            tk.Label(tile, text=heart, bg=self.theme["card"], fg=self.theme["delete"],
-                     font=app_font(21), anchor="center").pack(pady=(12, 4))
-            tk.Label(tile, text=title, bg=self.theme["card"], fg=self.theme["text"],
-                     font=app_font(9, "bold"), anchor="center", wraplength=106).pack(fill="x")
-            tk.Label(tile, text=detail, bg=self.theme["card"], fg=self.theme["muted"],
-                     font=app_font(8), anchor="center").pack(pady=(3, 0))
-            return tile
-
-        square_credit(
-            credits,
-            glide_i18n.t("about.credit.code", "Mit Herz programmiert"),
-            glide_i18n.t("about.credit.code_detail", "KI-verstärkt"),
-            "♥",
+        flaeche = tk.Frame(dialog, bg=self.theme["bg"])
+        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 8))
+        canvas = tk.Canvas(
+            flaeche,
+            bg=self.theme["bg"],
+            highlightthickness=0,
+            bd=0,
+            yscrollincrement=24,
+            takefocus=True,
         )
-        square_credit(
-            credits,
-            glide_i18n.t("about.credit.design", "Mit Herz gestaltet"),
-            glide_i18n.t("about.credit.design_detail", "Ohne KI"),
-            "♥",
+        balken = ThemedAutoScrollbar(
+            flaeche,
+            bg_color=self.theme["bg"],
+            track_color=self.theme["bg"],
+            thumb_color=self.theme["input_border"],
+            active_thumb_color=self.theme["muted"],
+            width=10,
+            radius=5,
         )
+        canvas.configure(yscrollcommand=balken.set)
+        balken.set_command(canvas.yview)
+        balken.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
 
-        brands = tk.Frame(body, bg=self.theme["bg"])
-        brands.pack(side="left", fill="y")
-        tk.Label(brands, text=glide_i18n.t("about.brands", "Verbinden"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10, "bold"), anchor="w").pack(fill="x", pady=(0, 7))
+        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
+        fenster_id = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+        inhalt.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(fenster_id, width=e.width))
+        self.bind_mousewheel(canvas)
+        self.bind_mousewheel(dialog, target=canvas)
 
-        brand_tiles = tk.Frame(brands, bg=self.theme["bg"])
-        brand_tiles.pack()
-
-        brand_specs = (
-            ("GitHub", "@n05a-design", "https://github.com/n05a-design", "Git"),
-            ("Webseite", "shaye.de", "https://shaye.de", "W"),
-            ("Instagram", "@off.shaye", "https://www.instagram.com/off.shaye/", "◎"),
+        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
+        sprache = "en" if glide_i18n.get_language() == "en" else "de"
+        app_info = glide_software_catalog.AppInfo(
+            product_id=self.PRODUCT_ID,
+            name=APP_NAME,
+            version=APP_VERSION,
+            status="prerelease",
+            extra={
+                glide_i18n.t("about.data_format", "Aufgabenformat"): str(self.DATA_SCHEMA_VERSION),
+                glide_i18n.t("about.data_folder", "Datenordner"): str(BASE_DIR),
+            },
         )
+        about_view = glide_marketing.ProductAboutView(
+            inhalt,
+            kontext,
+            katalog,
+            current_id=self.PRODUCT_ID,
+            app_info=app_info,
+            language=sprache,
+            tagline=glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen."),
+            description_title=glide_i18n.t("about.story.title", "Warum mir Glide wichtig ist"),
+            description=glide_i18n.t(
+                "about.story.text",
+                "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. "
+                "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.",
+            ),
+            credits=(
+                (
+                    "♥ " + glide_i18n.t("about.credit.code", "Mit Herz programmiert"),
+                    glide_i18n.t("about.credit.code_detail", "KI-verstärkt"),
+                ),
+                (
+                    "♥ " + glide_i18n.t("about.credit.design", "Mit Herz gestaltet"),
+                    glide_i18n.t("about.credit.design_detail", "Ohne KI"),
+                ),
+            ),
+            extra_links=(
+                ("GitHub", "https://github.com/n05a-design"),
+                (glide_i18n.t("about.link.website", "Webseite"), "https://shaye.de"),
+                ("Instagram", "https://www.instagram.com/off.shaye/"),
+            ),
+            license_text=glide_brand.LICENSE_ID,
+            on_link=self.open_catalog_link,
+            hero_logo_size=96,
+            include_current_in_family=False,
+        )
+        about_view.pack(fill="both", expand=True)
+        dialog._about_view = about_view
+        self._last_about_view = about_view
 
-        def brand_tile(title, detail, url, symbol):
-            tile = tk.Frame(brand_tiles, bg=self.theme["card"], width=112, height=112,
-                            highlightthickness=1, highlightbackground=self.theme["line"],
-                            cursor="hand2", takefocus=True)
-            tile.pack(side="left", padx=(0, 8))
-            tile.pack_propagate(False)
-            icon = tk.Label(tile, text=symbol, bg=self.theme["card"], fg=self.theme["accent"],
-                            font=app_font(16, "bold"))
-            icon.pack(pady=(16, 7))
-            name = tk.Label(tile, text=title, bg=self.theme["card"], fg=self.theme["text"],
-                            font=app_font(9, "bold"))
-            name.pack()
-            handle = tk.Label(tile, text=detail, bg=self.theme["card"], fg=self.theme["muted"],
-                              font=app_font(8))
-            handle.pack(pady=(3, 0))
-            for widget in (tile, icon, name, handle):
-                widget.bind("<Button-1>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<Return>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<space>", lambda _event, target=url: (self.open_catalog_link(target), "break")[1])
-                widget.bind("<Enter>", lambda _event, target=tile: target.configure(
-                    highlightbackground=self.theme["ui_accent"]))
-                widget.bind("<Leave>", lambda _event, target=tile: target.configure(
-                    highlightbackground=self.theme["line"]))
-            return tile
-
-        for spec in brand_specs:
-            brand_tile(*spec)
-
-        technical = tk.Frame(shell, bg=self.theme["bg"])
-        technical.pack(fill="x", pady=(12, 0))
-        tk.Label(technical,
-                 text=self.about_system_text() + "\n" +
-                      glide_i18n.t("about.data_folder", "Datenordner") + ":\n" + str(BASE_DIR),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9),
-                 justify="left", anchor="w").pack(side="left", fill="x", expand=True)
-
-        footer = tk.Frame(shell, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(12, 0))
+        footer = tk.Frame(dialog, bg=self.theme["bg"])
+        footer.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(4, self.DIALOG_PAD_Y))
         for title, command, color in self.about_actions():
-            self._make_dialog_button(footer, title, command, color, width=150).pack(
+            self._make_dialog_button(footer, title, command, color).pack(
                 side="left", padx=(0, 8))
         close = self._make_dialog_button(
             footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "confirm")
         close.pack(side="right")
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-        self._center_dialog(dialog, min_width=920, min_height=700)
+        self._center_dialog(dialog, min_width=980, min_height=740)
         self._schedule_windows_chrome_theme(dialog)
         close.focus_set()
         self.run_modal(dialog)

@@ -39,8 +39,8 @@ assert not katalog.problems, katalog.problems
 assert [p.id for p in katalog.products()] == ["glide", "steps", "chess-and-chains"], [p.id for p in katalog.products()]
 ERWARTETE_BESCHREIBUNGEN_EN = {
     "glide": "Desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and shape your ideas.",
-    "steps": "Steps – An independent, open-source app for creating chord and drum progressions, exploring harmony, exporting MIDI files, and learning music theory.",
-    "chess-and-chains": "Offline-first desktop chess project with local two-player games, demo puzzles and original SVG pieces. Development prototype.",
+    "steps": "STEPS – An independent, open-source desktop app for creating chord progressions, exploring harmony, exporting MIDI files, and learning music theory.",
+    "chess-and-chains": "Offline-first desktop chess app for local games, Puzzle Lab training, local study editing and original SVG pieces – no account, no cloud.",
 }
 for prod in katalog.products():
     assert software_catalog.text(prod.description, "en") == ERWARTETE_BESCHREIBUNGEN_EN[prod.id], prod.id
@@ -173,7 +173,40 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-probe-") as tmp_dir:
     assert len(defekt_pv.logo_provider.problems) >= 2, defekt_pv.logo_provider.problems
     defekt_pv.destroy()
 assert m.monogram("Chess & Chains") == "CC"
-schritte.append("Marketing: alle 3 Produkte inkl. aktueller App (3 Identitäten, 3 Original-Logos, DE/EN, hell/dunkel, DPI, PNG-Fallback, Cache, Gegenproben fehlend/unsicher)")
+# ProductAboutView: Hero + Schwesterprodukte ohne Doppelung + Technische Tabelle + Themewechsel + Abbau
+about_probe = m.ProductAboutView(
+    root,
+    ctx_light,
+    katalog,
+    current_id="glide",
+    app_info=software_catalog.AppInfo(product_id="glide", name="Glide", version="1.3.0", status="prerelease"),
+    language="de",
+    credits=("♥ KI-verstärkter Code", "♥ Menschliches Design"),
+    extra_links=(("Webseite", "https://shaye.de"), ("Unsicher", "javascript:alert(1)")),
+    on_link=geoeffnet.append,
+)
+about_probe.pack(fill="both", expand=True)
+pump(root)
+assert about_probe.has_hero_logo and about_probe.hero_logo_image is not None
+assert about_probe.family_view is not None
+assert list(about_probe.family_view.cards.keys()) == ["steps", "chess-and-chains"], list(about_probe.family_view.cards.keys())
+import urllib.parse
+assert any(
+    urllib.parse.urlparse(u).scheme == "https" and urllib.parse.urlparse(u).hostname == "shaye.de"
+    for u in about_probe.hero_link_targets
+)
+assert all(software_catalog.validate_url(u) for u in about_probe.hero_link_targets)
+assert len(about_probe.technical_rows) >= 5
+ctx_dark = b.BentoContext.for_host(theme_provider=lambda: themen["dark"])
+about_probe.update_theme(ctx_dark)
+pump(root, 2)
+assert about_probe.cget("bg") == ctx_dark.resolve_color("canvas_bg")
+hero_cache_ref = about_probe.hero_logo_provider.cache
+card_cache_ref = about_probe.logo_provider.cache
+about_probe.destroy()
+pump(root, 2)
+assert len(hero_cache_ref) == 0 and len(card_cache_ref) == 0, "ProductAboutView-Caches müssen beim Abbau geleert werden"
+schritte.append("Marketing: alle 3 Produkte inkl. aktueller App + ProductAboutView (Hero, Geschwister ohne Doppelung, Technik-Tabelle, Themewechsel, Cache-Abbau)")
 
 # --- Symbolauswahl ----------------------------------------------------------------------------------------------
 bilder = []

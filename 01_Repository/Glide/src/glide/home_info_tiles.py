@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Info-Kacheln der Startseite (Projekte, Schnellerfassung, Wissen, KI, Impuls).
+
+WA-39-Pilot (Prototyp 05.12.2026) nach dem Muster von `home_task_tiles`: kein
+Zugriff auf ListApp, Tk oder persistente Daten. Der Host liefert Anzeigedaten,
+die UI-Bausteine (`TileUI`) und die vorhandenen Aktionen (`InfoCommands`).
+Callbacks halten nur IDs und die jeweilige vorhandene Aktion.
+"""
+from dataclasses import dataclass
+from datetime import date
+from typing import Callable
+
+import i18n as glide_i18n
+import project_dashboard as glide_project_dashboard
+from home_task_tiles import dashboard_date
+
+
+@dataclass(frozen=True, slots=True)
+class InfoCommands:
+    open_project: Callable
+    project_overview: Callable
+    quick_capture: Callable
+    new_list: Callable
+    pages: Callable
+    notes: Callable
+    documents: Callable
+    prompts: Callable
+    contexts: Callable
+
+
+def _rate(value):
+    text = f"{value:g}"
+    return text.replace(".", ",") if glide_i18n.get_language() == "de" else text
+
+
+def project_details(project):
+    """Statuszeile einer Projektzeile; Tk-frei und einzeln prüfbar."""
+    details = [glide_i18n.t("home.projects.status", "{open} offen · {overdue} überfällig · {rate} % erledigt",
+                            open=project["open"], overdue=project["overdue"], rate=_rate(project["completion_rate"]))]
+    if project["next_due"]:
+        details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
+                                    date=dashboard_date(date.fromisoformat(project["next_due"]))))
+    if project.get("next_action"):
+        details.append(glide_i18n.t("home.projects.next_action", "Als Nächstes: {title}",
+                                    title=project["next_action"]["title"]))
+    return " · ".join(details)
+
+
+@dataclass(slots=True)
+class HomeInfoTiles:
+    ui: object
+    commands: InfoCommands
+
+    def render_projects(self, parent, project_data):
+        ui, cmd = self.ui, self.commands
+        tile = ui.card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
+        total, projects = glide_project_dashboard.active_preview(project_data["projects"])
+        if not projects:
+            ui.label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
+                     color="muted")
+        open_project = cmd.open_project
+        for project in projects:
+            ui.action(tile, project["title"], lambda pid=project["id"]: open_project(pid), "ui_accent")
+            ui.label(tile, project_details(project), size=10, color="muted")
+        if total > len(projects):
+            ui.label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
+                                        count=total - len(projects)), size=10, color="muted")
+        ui.action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
+                  cmd.project_overview, "accent" if not projects else "muted")
+
+    def render_capture(self, parent, read_only):
+        ui, cmd = self.ui, self.commands
+        tile = ui.card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
+        if read_only:
+            ui.label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
+            return
+        ui.action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), cmd.quick_capture, "accent")
+        ui.action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), cmd.new_list, "muted")
+
+    def render_knowledge(self, parent, knowledge):
+        ui, cmd = self.ui, self.commands
+        tile = ui.card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
+        ui.label(tile, glide_i18n.t("home.knowledge.status", "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
+                                    pages=knowledge["pages"], notes=knowledge["notes"],
+                                    documents=knowledge["galleries"] + knowledge["drawings"]), size=10, color="muted")
+        for caption, command in ((glide_i18n.t("home.knowledge.pages", "Seiten"), cmd.pages),
+                                 (glide_i18n.t("home.knowledge.notes", "Notizen"), cmd.notes),
+                                 (glide_i18n.t("home.knowledge.documents", "Dokumentenbibliothek"), cmd.documents)):
+            ui.action(tile, caption, command, "muted")
+
+    def render_ai(self, parent):
+        ui, cmd = self.ui, self.commands
+        tile = ui.card(parent, glide_i18n.t("home.ai.title", "KI-Arbeitsbereich"))
+        ui.action(tile, glide_i18n.t("home.ai.prompts", "Prompt-Bibliothek"), cmd.prompts, "muted")
+        ui.action(tile, glide_i18n.t("home.ai.contexts", "Kontextbibliothek"), cmd.contexts, "muted")
+
+    def render_impulse(self, parent, text, spacing):
+        tile = self.ui.card(parent, glide_i18n.t("ui.kachel_impulse.thought_for_the_day", "Impuls für den Tag"))
+        self.ui.label(tile, text, 11, color="text", pady=(spacing, spacing))

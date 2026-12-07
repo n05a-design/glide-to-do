@@ -89,5 +89,38 @@ class ModulbudgetPruefung(unittest.TestCase):
             self.assertIn("BUDGET FEHLGESCHLAGEN", res_schlecht.stdout)
 
 
+# WA-50-Sperrklinke (Vorschlag 05.12.2026): app.pyw/ListApp dürfen nicht wachsen.
+import json  # noqa: E402
+GRENZEN = Path(__file__).with_name("listapp_sperrklinke.json")
+
+
+def messen(quelle):
+    text = quelle.read_text(encoding="utf-8")
+    baum = ast.parse(text)
+    klasse = next(k for k in baum.body if isinstance(k, ast.ClassDef) and k.name == "ListApp")
+    methoden = [m for m in klasse.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    groessen = [m.end_lineno - m.lineno + 1 for m in methoden]
+    return {"app_zeilen": len(text.splitlines()), "listapp_methoden": len(methoden),
+            "listapp_zeilen": sum(groessen), "listapp_methoden_ueber_50_zeilen": sum(g > 50 for g in groessen)}
+
+
+class ListAppSperrklinke(unittest.TestCase):
+    def test_kein_wachstum(self):
+        grenzen = json.loads(GRENZEN.read_text(encoding="utf-8"))
+        ist = messen(Path(__file__).resolve().parents[2] / "src/glide/app.pyw")
+        zu_gross = {k: (ist[k], v) for k, v in grenzen.items() if not k.startswith("_") and ist[k] > v}
+        self.assertFalse(zu_gross, f"app.pyw/ListApp gewachsen (ist, Grenze): {zu_gross}; "
+                                   "Logik in ein eigenes Modul auslagern (WA-50/T322)")
+        gesunken = {k: ist[k] for k, v in grenzen.items() if not k.startswith("_") and ist[k] < v}
+        if gesunken:
+            print(f"Sperrklinke nachziehen: {gesunken}")
+
+    def test_messung_erkennt_wachstum(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            datei = Path(ordner, "app.pyw")
+            datei.write_text("class ListApp:\n    def a(self):\n        pass\n", encoding="utf-8")
+            self.assertEqual(messen(datei)["listapp_methoden"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

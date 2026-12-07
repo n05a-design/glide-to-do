@@ -5960,6 +5960,7 @@
   "ui.component_gallery.no_match": "No component matches the search and category.",
   "ui.component_gallery.search": "Search components",
   "ui.component_gallery.usage.project_dashboard": "View › Project overview",
+  "ui.component_gallery.usage.about": "Help › About Glide",
   "ui.component_gallery.usage.more_programs": "Help › More programs",
   "ui.project_dashboard.rate": "Completion rate",
   "ui.project_dashboard.rate_hint": "of all tasks done",
@@ -6027,5 +6028,7 @@
   "about.credit.design_detail": "Without AI",
   "about.brands": "Connect",
   "about.data_folder": "Data folder",
+  "about.data_format": "Task format",
+  "about.link.website": "Website",
   "ui.add_item_advanced.choose_task_list": "Templates and Trash cannot be used as destinations for new tasks. Choose a regular task list."
 }

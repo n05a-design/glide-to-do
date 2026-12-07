@@ -261,8 +261,8 @@ def pruefen_portfolio_identitaeten():
     assert [p.id for p in katalog.products()] == erwartete_ids
     erwartete_en = {
         "glide": "Desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and shape your ideas.",
-        "steps": "Steps – An independent, open-source app for creating chord and drum progressions, exploring harmony, exporting MIDI files, and learning music theory.",
-        "chess-and-chains": "Offline-first desktop chess project with local two-player games, demo puzzles and original SVG pieces. Development prototype.",
+        "steps": "STEPS – An independent, open-source desktop app for creating chord progressions, exploring harmony, exporting MIDI files, and learning music theory.",
+        "chess-and-chains": "Offline-first desktop chess app for local games, Puzzle Lab training, local study editing and original SVG pieces – no account, no cloud.",
     }
     erwartete_repos = {
         "glide": "https://github.com/n05a-design/glide-to-do",

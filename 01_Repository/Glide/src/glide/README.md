@@ -1,7 +1,7 @@
-# Glide-System V1.121
+# Glide-System V1.122
 
-Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.121 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.121` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.122 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.122` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.121 · Aufgabenformat 27 · E
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.122** | 07.12.2026 | Konsolidierung #225–#230/#231 auf #224: Shell 0.13.3 (`ECOSYSTEM_CATALOG.json` 2026.12.07), Bento 0.5.6 (kanonische `ProductAboutView` mit 16-px-Gutter/2-Spalten-Flucht, Themewechsel & CSS-SVG-PNG-Fallback auf dem #224-`header_gap`-Vertrag), Accessibility P1/O02/O03, Checked-Hash-Cache, WA-50-Sperrklinke, Abdeckung T384–T388 (inkl. entsperrtem FD-Leck-Test), WA-39 `home_info_tiles.py` (M154). | App 1.3.0 (Entwicklungskandidat) |
 | **V1.121** | 07.12.2026 | Global Layout & Spacing (O01): Bento 0.5.5 beseitigt doppeltes `header_gap` (`16 → 8 px`) in `BentoCard`; Startseite nutzt einheitliches 16 × 12 px Kachelraster (`HOME_TILE_GAP` horizontal, `HOME_CARD_GAP` vertikal); redundantes `main_area`-`pady=(2, 0)` (`12 → 10 px` / `20 → 18 px`) und `kachel_clock` `pad_y=12 → 15 px` korrigiert. | App 1.3.0 (Entwicklungskandidat) |
 | **V1.120** | 07.12.2026 | Shell 0.13.2 folgt dynamischen HeaderCard-Slots und erhält den Hostscan für Python-Quellkodierungen. Bento 0.5.4 hält ersetzte Kartenköpfe oberhalb des Inhalts und erhält die Theme-Aktualisierung der Kopfaktionen. | App 1.3.0 (Entwicklungskandidat) |
 | **V1.119** | 07.12.2026 | Shell 0.13.1 prüft Host-Quellen mit Pythons Kodierungsregeln einschließlich BOM. Die API-Prüfung prüft weiterhin fehlende Namen. | App 1.3.0 (Entwicklungskandidat) |
@@ -145,11 +146,11 @@ Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.121 · Aufgabenformat 27 · E
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 152 | 152 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 153 | 153 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 382 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug und reproduzierbarem PDF-Nativeprüfwerkzeug samt Tests; Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 387 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug und `ProductAboutView`-Marketing-Tests (T388); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -355,6 +356,8 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M092 | [`accessibility.py`](accessibility.py) | Semantische Namen, Rollen, Werte und Zustände | Namen, Rollen, Werte und Zustände für den gewählten Aufgaben-Kernablauf, Tk-frei; Stand: Vorbereitung 4.0.0 | mittel | Adapter + Isolationstest; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_accessibility.py |
 | M093 | [`accessibility_bindings.py`](accessibility_bindings.py) | Widget-Lebensdauer und native Semantik | Native Semantik mit Widget-Lebensdauer, zusammengefassten Meldungen und Aktionsguards, Tk-frei; Stand: Vorbereitung 4.0.0 | mittel | Adapter + Isolationstest; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_accessibility_bindings.py |
 | M094 | [`core_accessibility.py`](core_accessibility.py) | Adapter für Navigation, Aufgaben und Bedienhilfen | Adapter für Navigation, Aufgabeninspektor, Checkboxen, Anhänge und Schreibschutz, Tk-frei; Stand: Vorbereitung 4.0.0 | gering | Refactoring zuerst; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_core_accessibility.py |
+
+| M154 | [`home_info_tiles.py`](home_info_tiles.py) | Tk-freier Presenter für Startseiten-Infokacheln (WA-39) | Aufbereitung der fünf Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) mit Kachel-IDs, Aktionen und lokalisierten Texten, Tk-frei; Stand: 1.3.0 | mittel | Produktiv in `app.pyw` eingebunden; Lieferstand unter `07_Python-Versionen/home_info_tiles.py` gespiegelt | test_home_info_tiles.py |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 
@@ -1117,6 +1120,11 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T379 | [`test_ecosystem_glide.py`](../../tests/integration/test_ecosystem_glide.py) | E03/E04 in Glide: Systemangaben in „Über“, Weitere Programme (ohne Glide, Link erst nach Klick, ein Fenster), PNG/SVG-Import mit abgewiesenem Skript-SVG, Symbolauswahl setzt Seitensymbol, Render-Cache, Entfernen ändert keine Seite, Sicherungsabschnitt, Projektübersicht aus echten Daten; Aufgabenänderung sowie Undo/Redo mit Aktualisierung der geöffneten Übersicht, Themenwechsel |
 | T380 | [`test_project_dashboard.py`](../../tests/unit/test_project_dashboard.py) | Projektübersicht ohne Tk: Projekte als oberste Ordner mit Unterordnern, Seiten und Archiv ausgenommen, offen/erledigt/überfällig, nächste Frist, Erledigungen nur mit Datum, Woche, Wichtigkeit, Abschlussquote (inkl. Rundung und leerer Projekte), Wissensdokumente, zyklischer Ordnerbaum, leerer Bestand |
 | T381 | [`test_pinboard_quick_capture.py`](../../tests/integration/test_pinboard_quick_capture.py) | Pinnwand-Schnellerfassung mit gemeinsamem Parser und Tab-Vervollständigung; Aufgaben-Schreibfehler und Entwurfserhalt, Schreibschutz, Escape, Doppelspeicherungsschutz, Zielliste, automatische Verbindung und getrenntes Aufgaben-/Pinnwand-Undo/Redo; Pinnwand-Speicherfehler nach erfolgreichem Aufgabenspeichern |
+| T384 | [`test_abdeckung_persistenz.py`](../../tests/unit/test_abdeckung_persistenz.py) | Zusätzliche Abdeckung für Persistenzwege, atomares Schreiben, Ressourcenlebensdauer und Dateisperren |
+| T385 | [`test_abdeckung_wiederherstellung.py`](../../tests/unit/test_abdeckung_wiederherstellung.py) | Zusätzliche Abdeckung für Restore, Undo/Redo, Austauschformate und Abweisung ungültiger Kalenderdaten |
+| T386 | [`test_abdeckung_app_wege.py`](../../tests/unit/test_abdeckung_app_wege.py) | Zusätzliche Abdeckung für TXT-Import, Vorlagenimport, Ordnerexport und Seitenaufgaben-Wiederherstellung |
+| T387 | [`test_home_info_tiles.py`](../../tests/unit/test_home_info_tiles.py) | WA-39-Presenter für Startseiten-Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) ohne Tk |
+| T388 | [`test_product_about_view.py`](../../tests/unit/test_product_about_view.py) | Gemeinsame `ProductAboutView` (Bento 0.5.6) und Offline-Katalog `ECOSYSTEM_CATALOG.json` (2026.12.07): Schema, Wahrheitsprüfung ohne unimplementierte STEPS-Funktionen, Host-Auswahl ohne Doppelung für Glide/STEPS/Chess & Chains, DE/EN, Hell↔Dunkel-Themewechsel, Klick-Links, Monogramm-Rückfall, wiederholtes Öffnen/Schließen mit Cache-Abbau |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien

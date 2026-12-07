@@ -299,6 +299,41 @@ def fundstellen(fixture, erzeugt, grenze=5):
     return "; ".join(gefunden) if gefunden else "kein benennbarer Unterschied gefunden"
 
 
+def bytecode_vorwaermen(ziel, quellen=None):
+    """Übersetzt Quellen einmal je Prüflauf in einen Bytecode-Cache außerhalb des Repositorys.
+
+    Jeder Fall lädt `app.pyw` frisch (eigene Modulglobale je Datenordner); mit
+    `-B` übersetzte bisher jeder Prozess die 75.000 Zeilen neu (Linux/Tk 8.6:
+    1,3 s je Laden). Die Suiten lesen den Cache über `PYTHONPYCACHEPREFIX`;
+    `-B`/`PYTHONDONTWRITEBYTECODE` bleiben gesetzt, es entsteht also nichts im
+    Projektordner. `checked-hash` vergleicht bei jedem Import die Quellbytes,
+    eine geänderte Quelle wird nie aus einem veralteten Cache geladen.
+    `GLIDE_PRUEF_BYTECODE=0` schaltet den Cache für Diagnosen ab.
+    """
+    import py_compile
+    if os.environ.get("GLIDE_PRUEF_BYTECODE", "1") == "0":
+        return None
+    ziel = Path(ziel)
+    quellen = quellen or (REPO / "src/glide", REPO / "tests")
+    vorher = sys.pycache_prefix
+    sys.pycache_prefix = str(ziel)
+    try:
+        for wurzel in quellen:
+            for datei in sorted(Path(wurzel).rglob("*.py*")):
+                if datei.suffix not in (".py", ".pyw") or "vendor" in datei.parts:
+                    continue
+                try:
+                    py_compile.compile(str(datei), doraise=True,
+                                       invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+                except (py_compile.PyCompileError, OSError):
+                    # Syntaxfehler meldet der Schritt „Syntax“; der Fall lädt
+                    # dann ohne Cache und scheitert mit der echten Ursache.
+                    continue
+    finally:
+        sys.pycache_prefix = vorher
+    return ziel
+
+
 class Prueflauf:
     def __init__(self, logdir, timeout, *, waechter=None):
         self.results = []
@@ -566,6 +601,9 @@ def main():
     logdir = logdir or waechter.root / "protokoll"
     run = Prueflauf(logdir, args.timeout, waechter=waechter)
     print(f"Dauerhafter WA-42-Nachweis: {waechter.root}", flush=True)
+    cache = bytecode_vorwaermen(waechter.root / "bytecode")
+    if cache:
+        run.env["PYTHONPYCACHEPREFIX"] = str(cache)
     if sys.platform == "darwin" and not args.vordergrund:
         # Seit 30.09.2026 laufen die Prüffenster im Hintergrund: Sie holen
         # sich nicht den Vordergrund und nehmen keine Maus. Die Tastatur ist

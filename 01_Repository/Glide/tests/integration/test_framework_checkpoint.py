@@ -126,6 +126,17 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
         assert rc == 0 and erwartet in out, (modul, out[-1500:])
     rc, out = im_host(src, "from glide_shell.controls import HeaderCard; assert callable(HeaderCard); print('HeaderCard OK')", host)
     assert rc == 0 and "HeaderCard OK" in out, out
+    rc, out = im_host(
+        src,
+        "import tkinter as tk; from glide_shell import software_catalog; from glide_bento import BentoContext; "
+        "from glide_bento.marketing import ProductAboutView; "
+        "r = tk.Tk(); r.withdraw(); "
+        "v = ProductAboutView(r, BentoContext(), software_catalog.load_ecosystem(), current_id='steps', language='de'); "
+        "assert list(v.family_view.cards.keys()) == ['glide', 'chess-and-chains']; "
+        "v.destroy(); r.destroy(); print('ProductAboutView OK')",
+        host,
+    )
+    assert rc == 0 and "ProductAboutView OK" in out, out
     # Gegenprobe ohne -X utf8: fremder Host mit striktem cp1252-Kindprozess (-I) startet Bento-Selbsttest sauber.
     cp1252_probe = subprocess.run(
         [

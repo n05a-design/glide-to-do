@@ -281,5 +281,62 @@ suite.main()
         self.assertTrue(proof["source_unchanged"] and proof["copy_equal"])
 
 
+# Bytecode-Cache des Prüflaufs: wirksam, außerhalb des Repositorys, nie veraltet.
+PROBE = """
+import importlib.machinery, importlib.util, sys
+loader = importlib.machinery.SourceFileLoader("probe_modul", sys.argv[1])
+modul = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+loader.exec_module(modul)
+print(modul.WERT, loader.get_code(loader.name).co_filename)
+"""
+
+
+class PruefBytecodeCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="gq-bc-"))
+        self.quelle = self.tmp / "quelle"
+        self.quelle.mkdir()
+        self.modul = self.quelle / "probe.pyw"
+        self.modul.write_text("WERT = 1\n", encoding="utf-8")
+        self.cache = self.tmp / "cache"
+
+    def laden(self):
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(self.cache))
+        return subprocess.run([sys.executable, "-B", "-c", PROBE, str(self.modul)], env=env,
+                              capture_output=True, text=True, check=True).stdout.split()[0]
+
+    def test_cache_liegt_ausserhalb_und_wird_gelesen(self):
+        self.assertEqual(pruefen.bytecode_vorwaermen(self.cache, [self.quelle]), self.cache)
+        dateien = list(self.cache.rglob("*.pyc"))
+        self.assertEqual(len(dateien), 1, dateien)
+        self.assertFalse(list(self.quelle.rglob("*.pyc")), "kein Bytecode im Quellordner")
+        vorher = dateien[0].stat().st_mtime_ns
+        self.assertEqual(self.laden(), "1")
+        self.assertEqual(dateien[0].stat().st_mtime_ns, vorher, "-B darf den Cache nicht neu schreiben")
+
+    def test_geaenderte_quelle_wird_nicht_aus_cache_geladen(self):
+        pruefen.bytecode_vorwaermen(self.cache, [self.quelle])
+        stand = self.modul.stat()
+        self.modul.write_text("WERT = 2\n", encoding="utf-8")
+        # Gleiche Größe und mtime: ein zeitstempelbasierter Cache wäre hier blind.
+        os.utime(self.modul, ns=(stand.st_atime_ns, stand.st_mtime_ns))
+        self.assertEqual(self.laden(), "2")
+
+    def test_syntaxfehler_bricht_vorwaermen_nicht_ab(self):
+        (self.quelle / "kaputt.py").write_text("def (:\n", encoding="utf-8")
+        self.assertEqual(pruefen.bytecode_vorwaermen(self.cache, [self.quelle]), self.cache)
+        self.assertEqual(self.laden(), "1")
+
+    def test_abschaltbar(self):
+        with patch.dict(os.environ, {"GLIDE_PRUEF_BYTECODE": "0"}):
+            self.assertIsNone(pruefen.bytecode_vorwaermen(self.cache, [self.quelle]))
+        self.assertFalse(self.cache.exists())
+
+    def test_pycache_prefix_des_aufrufers_bleibt(self):
+        vorher = sys.pycache_prefix
+        pruefen.bytecode_vorwaermen(self.cache, [self.quelle])
+        self.assertEqual(sys.pycache_prefix, vorher)
+
+
 if __name__ == "__main__":
     unittest.main()
