@@ -6,7 +6,7 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.120 · Glide Bento 0.5.4 · Glide Shell 0.13.2
+Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.120 · Glide Bento 0.5.5 · Glide Shell 0.13.2
 
 Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Glide liefert Projektionen und Aktionen. Bento plant Inhaltskarten, die Shell stellt gemeinsame Bedienrollen und seit D112 die strukturelle `HeaderCard` für globale Identität und vorhandene Such-/Werkzeugzeilen bereit.
 
@@ -21,7 +21,7 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
                     │                                    │
                     ▼                                    ▼
 ┌─────────────────────────────────────┐  ┌────────────────────────────────┐
-│ Ebene B – Glide Bento 0.5.4 (15 M.) │  │ Ebene C – Glide Shell 0.13.2   │
+│ Ebene B – Glide Bento 0.5.5 (15 M.) │  │ Ebene C – Glide Shell 0.13.2   │
 │ Karten, Multi-Span-Grid, Layout,    ├─►│ (29 Module, kompatibel ≥0.6.2) │
 │ 17 Visualisierungsbausteine,        │  │ AppHost, Workspaces, Controls, │
 │ 55 Kompositionen, PortfolioView     │  │ HeaderCard, Controls, Catalog, │
@@ -34,7 +34,7 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
 Ebene D – Glide-System (src/glide/README.md, V1.116): einzige vollständige Modul- und Testinventarliste.
 ```
 
-- **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.4) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.13.2) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353).
+- **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.5) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.13.2) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353).
 - **Unified Header Card (D112):** `glide_shell.controls.HeaderCard` gruppiert die bestehende Identitäts- und Werkzeug-/Suchzeile in einer gemeinsamen Shell-Fläche. Der Host liefert Inhalte und Verhalten; optionale Slots bleiben ohne Leerraum. Glide übergibt Kopfkarte und Inhaltskacheln dieselben globalen Innenabstände (18 × 15 px), auch im Kompaktmodus; Überschrift-Widgets verwenden in Light/Dark dieselbe Kartenfläche wie ihr Träger. Bento bleibt unabhängig und beschreibt nur die gemeinsame Karten-, Flächen- und Fluchtsemantik. Im Kompaktmodus bleibt die bestehende einzeilige Struktur ohne zusätzliche Suche.
 - **Software-Ökosystem & Marketing (E03):** `glide_shell/software_catalog.py` liest das produktneutrale Manifest `ECOSYSTEM_CATALOG.json` (offline, geprüfte Links/Farben, Öffnen erst nach Klick) und liefert `system_info` für „Über Glide“; `glide_bento/marketing.py` (`ProductCard`, `PortfolioView`) stellt „Hilfe › Weitere Programme“ dar.
 - **Symbolsystem (E03):** Portabler Vertrag (`glide_shell/symbols.py` mit `inspect_svg`/`inspect_png` inkl. Skript-/Entity-/Größenabwehr, `SymbolRegistry`, `SymbolState`) und Auswahldialog (`glide_shell/symbol_picker.py`) in der Shell; Glide-spezifische Persistenz als `symbol_library.json` (Format `glide-symbol-library` 1, `symbol_library.py`) ohne Speicherung der PNG-/SVG-Rohdateien.

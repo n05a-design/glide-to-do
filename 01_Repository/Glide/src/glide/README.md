@@ -148,7 +148,7 @@ Stand 06.12.2026 · Glide 1.3.0 · Glide-System V1.120 · Aufgabenformat 27 · E
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 382 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug und reproduzierbarem PDF-Nativeprüfwerkzeug samt Tests; Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 383 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug und `ProductAboutView`-Marketing-Tests (T384); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1116,6 +1116,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T379 | [`test_ecosystem_glide.py`](../../tests/integration/test_ecosystem_glide.py) | E03/E04 in Glide: Systemangaben in „Über“, Weitere Programme (ohne Glide, Link erst nach Klick, ein Fenster), PNG/SVG-Import mit abgewiesenem Skript-SVG, Symbolauswahl setzt Seitensymbol, Render-Cache, Entfernen ändert keine Seite, Sicherungsabschnitt, Projektübersicht aus echten Daten; Aufgabenänderung sowie Undo/Redo mit Aktualisierung der geöffneten Übersicht, Themenwechsel |
 | T380 | [`test_project_dashboard.py`](../../tests/unit/test_project_dashboard.py) | Projektübersicht ohne Tk: Projekte als oberste Ordner mit Unterordnern, Seiten und Archiv ausgenommen, offen/erledigt/überfällig, nächste Frist, Erledigungen nur mit Datum, Woche, Wichtigkeit, Abschlussquote (inkl. Rundung und leerer Projekte), Wissensdokumente, zyklischer Ordnerbaum, leerer Bestand |
 | T381 | [`test_pinboard_quick_capture.py`](../../tests/integration/test_pinboard_quick_capture.py) | Pinnwand-Schnellerfassung mit gemeinsamem Parser und Tab-Vervollständigung; Aufgaben-Schreibfehler und Entwurfserhalt, Schreibschutz, Escape, Doppelspeicherungsschutz, Zielliste, automatische Verbindung und getrenntes Aufgaben-/Pinnwand-Undo/Redo; Pinnwand-Speicherfehler nach erfolgreichem Aufgabenspeichern |
+| T384 | [`test_product_about_view.py`](../../tests/unit/test_product_about_view.py) | Gemeinsame `ProductAboutView` (Bento 0.5.5) und Offline-Katalog `ECOSYSTEM_CATALOG.json` (2026.12.07): Schema, Wahrheitsprüfung ohne unimplementierte STEPS-Funktionen, Host-Auswahl ohne Doppelung für Glide/STEPS/Chess & Chains, DE/EN, Hell↔Dunkel-Themewechsel, Klick-Links, Monogramm-Rückfall, wiederholtes Öffnen/Schließen mit Cache-Abbau |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
