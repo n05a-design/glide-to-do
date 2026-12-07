@@ -6,7 +6,7 @@
     "framework_checkpoint": "b7e9025efd705f08",
     "framework_checkpoint_status": "reference-only",
     "framework_checkpoint_bento": "0.5.2",
-    "shell": "0.13.0",
+    "shell": "0.13.1",
     "bento": "0.5.3"
   },
   "home": {

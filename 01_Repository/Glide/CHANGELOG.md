@@ -9,6 +9,7 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 - **Über Glide und Schriftgrößen:** Der grafische Dialog nennt wieder MPL-2.0. Checkbox, Radio, Listbox und Scale beziehen ihre Schrift vom Glide-Schriftprovider.
 - **Bento 0.5.3:** Aktionsknöpfe im Kartenkopf übernehmen Farbe und Schrift beim Themenwechsel, auch wenn dieselbe Karte weiterverwendet wird.
 - **Heute:** Die Seitenleistenzahl wird ohne Sortierung berechnet. Reihenfolge und Abschnitte der Heute-Ansicht folgen weiterhin D14.
+- **Shell 0.13.1:** Der Übernahmescan erkennt gültige Python-Quellen mit BOM oder Kodierungsdeklaration. Fehlende Shell-Namen und Syntaxfehler werden weiterhin gemeldet.
 - **Framework-Werkzeug:** Checkpoint-Format 2 sortiert plattformgleich und weist unzulässige Versions- und Reihenfolgekombinationen ab. Historische Format-1-Kennungen bleiben prüfbar. Die CI prüft Shell und Bento mit Python 3.11.
 
 - **Kontextpaket:** Glide prüft ausgewählte Anhänge anhand ihres Inhalts. Bei einer Änderung bleibt ein vorhandenes Zielpaket erhalten.

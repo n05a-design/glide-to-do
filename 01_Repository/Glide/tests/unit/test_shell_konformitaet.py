@@ -23,7 +23,7 @@ from glide_shell.showcase import SHELL_COMPONENTS, ShowcaseEntry, ShowcaseRegist
 
 class Versionen(unittest.TestCase):
     def test_paketwerte(self):
-        self.assertEqual(glide_shell.SHELL_VERSION, "0.13.0", "erwartete Shell-Fassung im aktuellen Quellstand")
+        self.assertEqual(glide_shell.SHELL_VERSION, "0.13.1", "erwartete Shell-Fassung im aktuellen Quellstand")
         self.assertEqual(glide_shell.SHELL_COMPAT_SINCE, "0.6.2", "E02 erweitert nur kompatibel; Folgeprojekte mit 0.6.2 bleiben gültig")
         self.assertTrue(compat.compatible(glide_shell.SHELL_VERSION, "0.7.0", glide_shell.SHELL_COMPAT_SINCE))
 
@@ -294,6 +294,23 @@ class Konformitaet(unittest.TestCase):
         befunde = conformance.check_project(self.temp)
         self.assertEqual(sorted((f.rule, f.message.split(" ")[0]) for f in befunde),
                          [("host-api", "glide_shell.app_host.gibt_es_nicht"), ("host-api", "glide_shell.controls._font")])
+
+    def test_host_api_erkennt_python_quellkodierung(self):
+        host = self.temp / "host.py"
+        shell = self.temp / "glide_shell"
+        quellen = {
+            "UTF-8-BOM": "from glide_shell.compat import parse_version\n".encode("utf-8-sig"),
+            "Latin-1": "# coding: latin-1\n# Größe\nfrom glide_shell.compat import parse_version\n".encode("latin-1"),
+        }
+        for kodierung, quelle in quellen.items():
+            with self.subTest(kodierung=kodierung):
+                host.write_bytes(quelle)
+                self.assertEqual(conformance.host_api_findings(shell, host), [])
+        host.write_bytes("from glide_shell.compat import nicht_vorhanden\n".encode("utf-8-sig"))
+        befunde = conformance.host_api_findings(shell, host)
+        self.assertEqual(len(befunde), 1)
+        self.assertEqual((befunde[0].rule, befunde[0].line), ("host-api", 1))
+        self.assertIn("nicht_vorhanden", befunde[0].message)
 
     def test_host_api_aeltere_kopie(self):
         """Ein Host mit 0.10.0-Bausteinen gegen eine Kopie ohne `controls.py` meldet das fehlende Modul."""
