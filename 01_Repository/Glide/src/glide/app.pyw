@@ -159,6 +159,8 @@ import home_info_tiles as glide_info_tiles  # noqa: E402
 from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
+from glide_shell.color_roles import card_action_colors  # noqa: E402
+from glide_shell.controls import card_action_surface  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -1660,6 +1662,8 @@ def separator_shift(widget, font):
 class RoundedButton(DeferredDrawCanvas):
     """Nativer Tkinter-Button mit abgerundeter Outline und Hover-Fill."""
 
+    CARD_ACTION_ROLES = {"accent": "primary", "ui_accent": "primary", "confirm": "primary", "delete": None}
+
     def __init__(
         self,
         master,
@@ -1677,7 +1681,9 @@ class RoundedButton(DeferredDrawCanvas):
         fit_text=True,
         outline=True,
         icon=False,
+        card_action_role="secondary",
     ):
+        self.card_action_role = card_action_role
         super().__init__(
             master,
             height=height,
@@ -1783,12 +1789,21 @@ class RoundedButton(DeferredDrawCanvas):
 
     def state_colors(self, state):
         """(Füllung, Schrift) für „ruhend“, „hover“ oder „aktiv“ – wie gezeichnet."""
+        palette = self.card_colors()
+        if palette:
+            return (palette.hover if state == "hover" else palette.fill), palette.text
         if state == "hover":
             return self.hover_fill, self.legible_text(self.hover_text_color, self.hover_fill)
         if state == "aktiv" and self.active_fill:
             schrift = self.active_text_color or self.hover_text_color
             return self.active_fill, self.legible_text(schrift, self.active_fill)
         return self.bg_color, self.legible_text(self.border_color, self.bg_color)
+
+    def card_colors(self):
+        surface = card_action_surface(self.master)
+        if surface and self.card_action_role and not self.icon and self.outline and self.active_fill is None:
+            return card_action_colors(surface, primary=self.card_action_role == "primary")
+        return None
 
     @staticmethod
     def legible_text(text_color, fill):
@@ -1846,7 +1861,13 @@ class RoundedButton(DeferredDrawCanvas):
         h = self.winfo_height() if self.winfo_height() > 1 else self.height
         pad = 2
 
-        if self.is_hovered:
+        palette = self.card_colors()
+        if palette:
+            fill = palette.fill
+            if self.is_hovered:
+                fill = palette.pressed if self.is_pressed else palette.hover
+            text_color = palette.text
+        elif self.is_hovered:
             fill = self.hover_fill
             text_color = self.hover_text_color
         elif self.active_fill:
@@ -1876,10 +1897,13 @@ class RoundedButton(DeferredDrawCanvas):
             h - pad,
             self.radius,
             fill=fill,
-            outline=(self.border_color if (focused or self.active_fill) else fill) if not self.outline
+            outline=fill if palette else (self.border_color if (focused or self.active_fill) else fill) if not self.outline
                     else (self.border_color if (focused or self.active_fill) else (fill if self.is_hovered else self.border_color)),
             width=border_width if self.outline or focused or self.active_fill else 0,
         )
+        if palette and focused:
+            self._rounded_rect(5, 5, w - 5, h - 5, max(2, self.radius - 3),
+                               fill="", outline=palette.focus, width=2)
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
             glide_design.clip_title(self.text, glide_design.BUTTON_TEXT_MAX_CHARS) if self.wrap_text else
@@ -35245,8 +35269,7 @@ class ListApp:
     ):
         color_key = self.button_color_key(color_key, text)
         default_text_font = font is None and not icon
-        if font is None:
-            font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root)
+        font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root) if font is None else font
         if str(text).strip() in ("▸", "◂", "▴", "▾"):
             default_text_font = False
             font = (glide_symbols.BUNDLED_SYMBOL_FAMILY, self.ui_font_size(2))
@@ -35268,6 +35291,7 @@ class ListApp:
             font=font,
             outline=outline,
             icon=icon,
+            card_action_role=RoundedButton.CARD_ACTION_ROLES.get(color_key, "secondary"),
         )
         button.color_key = color_key
         button.bg_key = bg_key
@@ -35433,6 +35457,7 @@ class ListApp:
             height=height,
             radius=12,
             font=app_font(10, "bold"),
+            card_action_role=RoundedButton.CARD_ACTION_ROLES.get(color_key, "secondary"),
         )
         self.add_tooltip(button, lambda: button.text if button.display_text != button.text else "")
         return button

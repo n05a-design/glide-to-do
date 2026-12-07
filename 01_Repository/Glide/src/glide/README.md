@@ -1,7 +1,7 @@
-# Glide-System V1.123
+# Glide-System V1.124
 
-Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.123 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.123` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.124 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.124` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 07.12.2026 · Glide 1.3.0 · Glide-System V1.123 · Aufgabenformat 27 · E
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.124** | 07.12.2026 | Gefüllte Haupt- und Nebenaktionen auf farbigen Bento-Flächen mit Shell 0.13.4 und Bento 0.5.7. Farben folgen der gemalten Kachelfläche, Fokus bleibt als eigener Zustand sichtbar. | App 1.3.0 (lokaler Entwicklungsschnitt) |
 | **V1.123** | 07.12.2026 | A11: gemeinsame Typografieskalierung und zusätzliche Stufe „sehr groß“. WA-39-Projektkachel mit Bento-Fortschritt aus offenen und erledigten Aufgaben, leerer Wochenzustand und responsiver D111-Einstieg. | App 1.3.0 (lokaler Entwicklungsschnitt) |
 | **V1.122** | 07.12.2026 | Konsolidierung #225–#230/#231 auf #224: Shell 0.13.3 (`ECOSYSTEM_CATALOG.json` 2026.12.07), Bento 0.5.6 (kanonische `ProductAboutView` mit 16-px-Gutter/2-Spalten-Flucht, Themewechsel & CSS-SVG-PNG-Fallback auf dem #224-`header_gap`-Vertrag), Accessibility P1/O02/O03, Checked-Hash-Cache, WA-50-Sperrklinke, Abdeckung T384–T388 (inkl. entsperrtem FD-Leck-Test), WA-39 `home_info_tiles.py` (M154). | App 1.3.0 (Entwicklungskandidat) |
 | **V1.121** | 07.12.2026 | Global Layout & Spacing (O01): Bento 0.5.5 beseitigt doppeltes `header_gap` (`16 → 8 px`) in `BentoCard`; Startseite nutzt einheitliches 16 × 12 px Kachelraster (`HOME_TILE_GAP` horizontal, `HOME_CARD_GAP` vertikal); redundantes `main_area`-`pady=(2, 0)` (`12 → 10 px` / `20 → 18 px`) und `kachel_clock` `pad_y=12 → 15 px` korrigiert. | App 1.3.0 (Entwicklungskandidat) |

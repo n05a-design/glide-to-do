@@ -24,6 +24,10 @@ Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter
 
 ---
 
+## Gemeinsamer Kontrastvertrag für farbige Bento-Kacheln
+
+Der Inhaber hat die gefüllte Variante als systemweite Regel für Glide, STEPS und Chess & Chains beauftragt. Der [Bento-Vertrag](../01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) regelt Farben, Steuerungsrollen und Fokus. Die Folgeprodukte verwenden bereits ShellButton über ihre Bento-Host-Fabriken. Der Wechsel wird lokal mit ihren Markenpaletten geprüft. Die produktive Übernahme erfolgt aus einem freigegebenen Main-Checkpoint.
+
 ## Product Excellence (07.12.2026)
 
 Lokaler Entwicklungsschnitt aus `febe4035`. Freigegeben und umgesetzt sind der A11-Schriftvertrag, der responsivere D111-Einstieg, die Projektfortschrittsvorschau und der leere Wochenzustand. Projektquoten stammen aus dem bestehenden WA-39-Host und repräsentieren erledigte/gesamte Aufgaben. A10 bleibt eine separate native Windows-Prüfung.

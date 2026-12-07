@@ -28,6 +28,24 @@ from glide_bento import (
     BentoTokens,
 )
 
+from glide_shell.color_roles import card_action_colors, contrast_ratio, neutral_theme
+from glide_shell.controls import ShellButton
+
+
+class TestCardActionColors(unittest.TestCase):
+    def test_action_states_keep_required_contrast_across_candidate_surfaces(self):
+        for r in range(0, 256, 51):
+            for g in range(0, 256, 51):
+                for b in range(0, 256, 51):
+                    surface = f"#{r:02x}{g:02x}{b:02x}"
+                    for primary in (True, False):
+                        palette = card_action_colors(surface, primary=primary)
+                        for fill in (palette.fill, palette.hover, palette.pressed):
+                            self.assertGreaterEqual(contrast_ratio(fill, surface), 3)
+                            self.assertGreaterEqual(contrast_ratio(palette.focus, fill), 3)
+                            self.assertGreaterEqual(contrast_ratio(palette.text, fill), 4.5)
+
+
 _SHARED_ROOT = None
 
 
@@ -70,6 +88,31 @@ class TestBentoComponents(unittest.TestCase):
 
     def tearDown(self):
         self.container.destroy()
+
+    def test_shell_actions_follow_accent_cards_but_not_nested_neutral_cards(self):
+        roles = neutral_theme("light")
+        card = BentoCard(self.container, context=BentoContext(theme=roles), fill_key="ui_accent")
+        clicked = []
+        button = ShellButton(card.body, "Öffnen", lambda: clicked.append(True), roles, variant="primary")
+        self.assertEqual(button.colours()[0], card_action_colors(roles["ui_accent"], primary=True).fill)
+        button._focus_in()
+        self.assertTrue(button.find_withtag("focus"))
+        self.assertEqual(button._key(), "break")
+        button.set_enabled(False)
+        button._key()
+        self.assertEqual(clicked, [True])
+        self.assertFalse(button.find_withtag("focus"))
+        button.set_enabled(True)
+
+        nested = BentoCard(card.body, context=BentoContext(theme=roles))
+        ordinary = ShellButton(nested.body, "Mehr", lambda: None, roles)
+        self.assertEqual(ordinary.colours()[0], roles["card"])
+
+        roles = neutral_theme("dark")
+        card.set_theme(BentoContext(theme=roles))
+        button.set_theme(roles)
+        self.assertEqual(button.cget("bg").lower(), roles["ui_accent"].lower())
+        self.assertEqual(button.colours()[0], card_action_colors(roles["ui_accent"], primary=True).fill)
 
     def test_bento_card_erstellung_und_strukturbereiche(self):
         """BentoCard erzeugt saubere inner, header, body und footer Bereiche."""
