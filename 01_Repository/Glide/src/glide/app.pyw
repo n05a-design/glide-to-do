@@ -1885,7 +1885,7 @@ class RoundedButton(DeferredDrawCanvas):
             self.radius,
             fill=fill,
             outline=(self.border_color if focused else fill) if not self.outline
-                    else (fill if (self.active_fill or self.is_hovered) else self.border_color),
+                    else (self.border_color if focused else (fill if (self.active_fill or self.is_hovered) else self.border_color)),
             width=border_width if self.outline or focused else 0,
         )
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
@@ -29943,6 +29943,14 @@ class ListApp:
             insertbackground=self.theme["text"], font=app_font(12), relief="flat", bd=0,
             highlightthickness=0, selectborderwidth=0), "input", "text")
         entry.pack(fill="both", expand=True)
+        def _sync_focus(active, b=border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        entry.bind("<FocusIn>", lambda _e: _sync_focus(True), add="+")
+        entry.bind("<FocusOut>", lambda _e: _sync_focus(False), add="+")
         return border, entry
 
     def create_home_panel(self):
@@ -29956,8 +29964,8 @@ class ListApp:
             font=app_font(12), anchor="w"), "input", "placeholder")
         self.overview_search_hint.bind("<Button-1>", lambda _event: self.overview_search_entry.focus_set())
         self.overview_search_var.trace_add("write", self.overview_search_changed)
-        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint)
-        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint)
+        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint, add="+")
+        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint, add="+")
         self.overview_search_entry.bind("<Return>", self.submit_overview_search)
         self.overview_search_entry.bind("<Escape>", lambda _event: self.overview_search_var.set("") or "break")
         self.template_actions = tk.Frame(self.content_frame, bg=self.theme["bg"])
@@ -47179,6 +47187,14 @@ class ListApp:
         self.entry.bind("<FocusIn>", self.clear_entry_placeholder)
         self.entry.bind("<FocusOut>", self.set_entry_placeholder)
         self.entry.bind("<FocusOut>", lambda e: self.hide_slash_hint(), add="+")
+        def _sync_entry_focus(active, b=self.entry_border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        self.entry.bind("<FocusIn>", lambda _e: _sync_entry_focus(True), add="+")
+        self.entry.bind("<FocusOut>", lambda _e: _sync_entry_focus(False), add="+")
         self.entry.bind("<KeyRelease>", self.update_slash_hint, add="+")
         self.entry.bind("<Tab>", self.complete_slash_command, add="+")
         self.entry.bind("<Escape>", lambda e: self.hide_slash_hint(), add="+")
@@ -47313,10 +47329,14 @@ class ListApp:
             self.search_frame, "◂", self.plan_day_backward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_prev_button,
+                         glide_i18n.t("ui.menubar_structure.today_previous_day", "Heute: Tag zurück"))
         self.plan_day_next_button = self.make_button(
             self.search_frame, "▸", self.plan_day_forward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_next_button,
+                         glide_i18n.t("ui.menubar_structure.today_next_day", "Heute: Tag vor"))
         # Stundenraster (zweiter Ausbau 3.30): zuschaltbar neben dem Zeitplan.
         self.plan_day_grid_button = self.make_button(
             self.search_frame, glide_i18n.t("ui.plan_day.grid", "Raster"), self.toggle_plan_day_grid,
@@ -47369,8 +47389,8 @@ class ListApp:
         self.search_border, self.search_entry = self.build_content_search_field(self.search_frame, self.search_var)
         self.search_border.pack_configure(padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
         self.search_inner = self.search_border.inner
-        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder)
-        self.search_entry.bind("<FocusOut>", self.set_search_placeholder)
+        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder, add="+")
+        self.search_entry.bind("<FocusOut>", self.set_search_placeholder, add="+")
         self.search_var.trace_add("write", lambda *_: self.schedule_search_refresh())
         self.set_entry_placeholder()
         self.set_search_placeholder()
