@@ -22,16 +22,19 @@ def regular_bytes(path, limit):
         raise ValueError(glide_i18n.t("mod.backup_snapshot.regular_bytes.invalid_file_size_for", "Ungültige Dateigröße für die Sicherungsquelle."))
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(Path(path), flags)
-    with os.fdopen(fd, "rb") as source:
-        info = os.fstat(source.fileno())
+    try:
+        info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError(glide_i18n.t("mod.backup_snapshot.regular_bytes.the_backup_source_is", "Die Sicherungsquelle ist keine reguläre Datei."))
         if info.st_size > limit:
             raise ValueError(glide_i18n.t("mod.backup_snapshot.regular_bytes.the_backup_source_is_2", "Die Sicherungsquelle ist zu groß."))
-        content = source.read(limit + 1)
+        with os.fdopen(fd, "rb", closefd=False) as source:
+            content = source.read(limit + 1)
         if len(content) > limit:
             raise ValueError(glide_i18n.t("mod.backup_snapshot.regular_bytes.the_backup_source_grew", "Die Sicherungsquelle ist beim Lesen zu groß geworden."))
-    return content
+        return content
+    finally:
+        os.close(fd)
 
 
 @dataclass(frozen=True)

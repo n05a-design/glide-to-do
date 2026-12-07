@@ -23,6 +23,15 @@ FONT_SIZES = MappingProxyType({
 ROW_HEIGHTS = MappingProxyType({"task": 36})
 TITLE_MAX_CHARS = 40
 BUTTON_TEXT_MAX_CHARS = 24
+D32_REFERENCE_SCALING = 1.3873
+D32_REFERENCE_EDGE = 120
+
+
+def d32_bedienkante_grenze(skalierung: float, fensterhoehe: int) -> int:
+    """D32 am Referenzfenster in Tk-Koordinaten, maximal ein Fünftel der Höhe."""
+    faktor = max(1.0, skalierung / D32_REFERENCE_SCALING)
+    return min(int(D32_REFERENCE_EDGE * faktor), fensterhoehe // 5)
+
 
 
 def bento_token_values(**layout):

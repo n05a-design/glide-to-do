@@ -5,6 +5,14 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 05.12.2026)
 
+- **Datenintegrität:** Glide gibt geöffnete Sicherungsquellen auch bei Fehlern beim Aufsetzen des Lesestroms frei. KI-Änderungsvorschläge mit ungültiger Fälligkeit oder ungültigem Bearbeitungstag werden für die betroffene Aufgabe abgewiesen.
+- **Über Glide und Schriftgrößen:** Der grafische Dialog nennt wieder MPL-2.0. Checkbox, Radio, Listbox und Scale beziehen ihre Schrift vom Glide-Schriftprovider.
+- **Framework-Rückkopplung:** Shell 0.13.2 passt die HeaderCard an wachsenden und schrumpfenden Slotinhalt an. Bento 0.5.4 hält ersetzte und nachträglich gesetzte Kartenköpfe oberhalb ihres Inhalts.
+- **Bento 0.5.3:** Aktionsknöpfe im Kartenkopf übernehmen Farbe und Schrift beim Themenwechsel, auch wenn dieselbe Karte weiterverwendet wird.
+- **Heute:** Die Seitenleistenzahl wird ohne Sortierung berechnet. Reihenfolge und Abschnitte der Heute-Ansicht folgen weiterhin D14.
+- **Shell 0.13.1:** Der Übernahmescan erkennt gültige Python-Quellen mit BOM oder Kodierungsdeklaration. Fehlende Shell-Namen und Syntaxfehler werden weiterhin gemeldet.
+- **Framework-Werkzeug:** Checkpoint-Format 2 sortiert plattformgleich und weist unzulässige Versions- und Reihenfolgekombinationen ab. Historische Format-1-Kennungen bleiben prüfbar. Die CI prüft Shell und Bento mit Python 3.11.
+
 - **Kontextpaket:** Glide prüft ausgewählte Anhänge anhand ihres Inhalts. Bei einer Änderung bleibt ein vorhandenes Zielpaket erhalten.
 - **Kontextpaket mit Dateianhang unter Windows:** Der Export wies jede angehängte Datei als „während des Paketexports verändert“ ab, weil Windows für dieselbe Datei über Pfad und geöffnete Datei verschiedene Änderungszeiten (`st_ctime_ns`) meldet. Pfad und Datei werden jetzt über Gerät, Datei-ID, Größe und Änderungszeit verglichen; ausgetauschte oder während des Exports veränderte Dateien werden weiter abgewiesen, ohne ein Teilpaket zu hinterlassen. Keine Format- oder Versionsänderung.
 - **Hover in der Seitenleiste nach Neuaufbau (06.12.2026):** Wurde die Seitenleiste neu aufgebaut, etwa nach einem Design- oder Schriftwechsel, blieb der Hover auf der zuletzt überfahrenen Zeile aus, bis die Maus eine andere Zeile erreichte. Der gemerkte Hover-Zustand gilt jetzt nur, solange die Zeile den Hover tatsächlich trägt. Behebt den sporadischen Linux-Befund „Hover fehlt“ in `seitenleistenabstand3504` (main nach #218); Regression im selben Testfall. Keine Format- oder Versionsänderung.

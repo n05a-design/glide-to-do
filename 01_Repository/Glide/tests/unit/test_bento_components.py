@@ -234,6 +234,21 @@ class TestBentoComponents(unittest.TestCase):
         self.assertEqual(card.cget("bg"), "#000000")
         self.assertEqual(card.inner.cget("bg"), "#111111")
 
+    def test_header_action_keeps_command_and_updates_theme_roles(self):
+        invoked = []
+        card = BentoCard(self.container, context=self.context, fill_key="selection")
+        header = card.set_header(title="Theme", action=("Öffnen", lambda: invoked.append(True), "accent"))
+        button = header._action_button
+        for palette in ({"accent": "#178650", "selection": "#aaccdd"},
+                        {"accent": "#f17762", "selection": "#112233"}):
+            context = BentoContext(theme=dict(self.context.theme, **palette))
+            card.set_theme(context)
+            self.assertIs(header._action_button, button)
+            self.assertEqual(button.cget("bg"), context.resolve_color("accent"))
+            self.assertEqual(header.cget("bg"), context.resolve_color("selection"))
+            button.invoke()
+        self.assertEqual(invoked, [True, True])
+
     def test_fill_key_faerbt_gesamte_karte_und_themewechsel(self):
         """Die Host-Füllrolle erreicht Kartenfläche, Inhalt und Kopfbereich."""
         accent = "#7650B8"
@@ -277,6 +292,63 @@ class TestBentoComponents(unittest.TestCase):
         self.assertEqual(card.header.cget("bg"), next_accent)
         self.assertEqual(body.cget("bg"), next_accent)
         self.assertEqual(footer.cget("bg"), next_accent)
+
+
+    def test_set_header_ersetzt_kopf_an_erster_stelle(self):
+        """Ein ersetzter Kartenkopf bleibt über Body und Footer (Rückmeldung C&C, 07.12.2026)."""
+        card = BentoCard(self.container, context=self.context, title="Alt")
+        card.pack(fill="x")
+        body = card.body
+        tk.Label(body, text="Inhalt").pack()
+        footer = card.footer
+        alter_kopf = card.header
+
+        neuer_kopf = card.set_header("Neu", subtitle="Ersetzt")
+        self.root.update_idletasks()
+
+        self.assertFalse(alter_kopf.winfo_exists())
+        self.assertIs(card.inner.pack_slaves()[0], neuer_kopf)
+        self.assertEqual(card.inner.pack_slaves().count(neuer_kopf), 1)
+        self.assertLess(card.inner.pack_slaves().index(neuer_kopf), card.inner.pack_slaves().index(body))
+        self.assertIn(footer, card.inner.pack_slaves())
+
+    def test_set_header_nachtraeglich_vor_vorhandenem_body(self):
+        """Ein erst nach dem Body gesetzter Kopf steht ebenfalls oben."""
+        card = BentoCard(self.container, context=self.context)
+        card.pack(fill="x")
+        body = card.body
+        tk.Label(body, text="Inhalt").pack()
+        kopf = card.set_header("Später")
+        self.root.update_idletasks()
+        self.assertIs(card.inner.pack_slaves()[0], kopf)
+        self.assertLess(card.inner.pack_slaves().index(kopf), card.inner.pack_slaves().index(body))
+
+    def test_aktionsknopf_folgt_themewechsel(self):
+        """update_theme färbt den Aktionsknopf neu; der Code war zuvor hinter einem return unerreichbar."""
+        card = BentoCard(self.container, context=self.context, title="Aktion")
+        kopf = card.set_header("Aktion", action=("Los", lambda: None, "accent"))
+        card.pack()
+        self.assertEqual(kopf._action_button.cget("bg"), "#0071E3")
+
+        dunkel = BentoContext(theme={**self.context.theme, "accent": "#0A84FF", "card": "#2C2C2E"})
+        card.set_theme(dunkel)
+        self.assertEqual(kopf._action_button.cget("bg"), "#0A84FF")
+        self.assertEqual(kopf._action_button.cget("fg"), "#FFFFFF")
+
+        neutral = BentoContext(theme={**self.context.theme, "button_bg": "#E5E5EA"})
+        kopf_neutral = card.set_header("Neutral", action=("Mehr", lambda: None, "button_bg"))
+        card.set_theme(neutral.clone_with(theme={**neutral.theme, "button_bg": "#3A3A3C", "text": "#F2F2F7"}))
+        self.assertEqual(kopf_neutral._action_button.cget("bg"), "#3A3A3C")
+        self.assertEqual(kopf_neutral._action_button.cget("fg"), "#F2F2F7")
+
+    def test_icon_property_liefert_nur_icondaten(self):
+        """Die Property icon ist frei von Seiteneffekten."""
+        kopf = BentoHeader(self.container, self.context, title="T", icon="★",
+                           action=("Los", lambda: None, "accent"))
+        bg_vorher = kopf._action_button.cget("bg")
+        self.assertEqual(kopf.icon, "★")
+        self.assertEqual(kopf._action_button.cget("bg"), bg_vorher)
+        kopf.destroy()
 
 
 class TestBentoSelftestEncoding(unittest.TestCase):

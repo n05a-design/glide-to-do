@@ -59,6 +59,17 @@ class HeuteTests(unittest.TestCase):
   # Später Fälliges zählt nur für den Verweis auf „Demnächst“.
   self.assertEqual(texte(teile.demnaechst),['Morgen fällig'])
 
+ def test_anzahl_entspricht_abschnitten_unabhaengig_von_reihenfolge_und_rang(self):
+  geplant = self.geplant + [eintrag(punkt("Erledigt im Plan", planned_date=HEUTE, done=True))]
+  bestand = self.bestand + [eintrag(self.alt), eintrag(self.liegen)]
+  eingang = [({}, punkt("Nur im Eingang"))]
+  for eintraege in (bestand, list(reversed(bestand))):
+   for einstufung in (None, rang):
+    teile = t.abschnitte(geplant, eintraege, eingang, HEUTE, HEUTE, einstufung, 2)
+    erwartet = sum(len(getattr(teile, feld)) for feld in ("plan", "verspaetet", "liegen", "faellig"))
+    erwartet += int(teile.naechste is not None)
+    self.assertEqual(t.anzahl(iter(geplant), iter(eintraege), HEUTE), erwartet)
+
  def test_naechste_aus_verspaetet(self):
   teile=t.abschnitte([],self.bestand,[],HEUTE,HEUTE,rang,2)
   self.assertEqual(teile.naechste[-1]['text'],'Uralt')

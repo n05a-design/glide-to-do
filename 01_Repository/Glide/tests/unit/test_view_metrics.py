@@ -8,6 +8,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/glide"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _source_ast import source_tree
 import view_metrics as metrics
 
 
@@ -152,8 +154,7 @@ class Unterzeile(unittest.TestCase):
         """Neue Ansichten brauchen einen Ersatztext; sonst bleibt der Kopf neben dem Logo leer."""
         import ast
         app = Path(__file__).resolve().parents[2] / "src/glide/app.pyw"
-        from test_i18n import quellbaum
-        baum = quellbaum(app)
+        baum = source_tree(app)
         klasse = next(n for n in baum.body if isinstance(n, ast.ClassDef) and n.name == "ListApp")
         ansichten = {n.value.value for n in klasse.body if isinstance(n, ast.Assign)
                      and any(isinstance(z, ast.Name) and z.id.endswith("_VIEW") for z in n.targets)

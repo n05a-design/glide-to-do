@@ -1,6 +1,6 @@
 # Dokumentationsindex
 
-Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
+Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.120 · Glide Bento 0.5.4 · Glide Shell 0.13.2
 
 Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und historische Prioritäten aus dem Einstieg entfernt. Dieser Index beschreibt Zuständigkeiten; datierte Prüfungsergebnisse stehen im QA-Bericht.
 
@@ -37,7 +37,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 | [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D112 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
 | [Dokumentenpflege](DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix mit führenden Quellen und Änderungsbezügen; Konsolidierung, Aufbewahrung und Prüfgrenzen |
 | [Gemini-Wissensbasis (historischer Stand 19.–22.11.2026)](ai/gemini/README.md) | Eingefrorener, historischer Wissensstand vor Bento 0.2–0.4, Master-Serie 01–06 und Ecosystem E01–E06; nicht als aktuelle Entwicklungsgrundlage verwenden |
-| [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.13.0): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |
+| [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.13.1): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |
 | [Glide Shell Framework](GLIDE_SHELL_FRAMEWORK_KONZEPT.md) | Architektur- und Entkopplungskonzept für das wiederverwendbare Desktop-Fundament, Fensterorchestrierung und Migrationspfad |
 | [Glide Bento Box System](GLIDE_BENTO_SYSTEM_KONZEPT.md) | Architektur- und UI-Kompositionskonzept für das wiederverwendbare kartenbasierte Bento-System (Ebene B, D100) |
 | [Arbeitsvorlage zur Shell-Migration](FABLE_GLIDE_SHELL_MIGRATION_PROMPT.md) | Arbeitsübergabe für die Shell-Migration: Abschnitt 1 und die Pakete 1–2c sind mit 3.60.0 umgesetzt; jedes Folgepaket braucht eine eigene Freigabe ([Plan §21.89](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#2189-glide-3600-erste-shell-schnitte-start-baseline-und-beruhigter-einstellungsdialog-13112026)) |

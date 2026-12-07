@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
 import io
 import json
+import errno
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from backup_snapshot import read, regular_bytes
 
@@ -41,6 +44,38 @@ class SourceSnapshotTests(unittest.TestCase):
             archive.writestr('data.json',json.dumps(dict(lists=[],assets=list(assets))))
             for name in (*assets,*extra):archive.writestr(name,b'image')
         return path
+
+    def test_fd_is_closed_when_stream_setup_fails(self):
+        path = self.root / "backup.json"
+        path.write_bytes(b"{}")
+        real_open = os.open
+        opened = []
+
+        def track_open(*args, **kwargs):
+            fd = real_open(*args, **kwargs)
+            opened.append(fd)
+            return fd
+
+        with patch("backup_snapshot.os.open", side_effect=track_open), patch(
+                "backup_snapshot.os.fdopen", side_effect=OSError(errno.EIO, "stream setup failed")):
+            for _ in range(3):
+                try:
+                    with self.assertRaisesRegex(OSError, "stream setup failed"):
+                        regular_bytes(path, 10)
+                    with self.assertRaises(OSError) as closed:
+                        os.fstat(opened[-1])
+                    self.assertEqual(closed.exception.errno, errno.EBADF)
+                finally:
+                    if opened:
+                        self.close_if_open(opened.pop())
+
+    @staticmethod
+    def close_if_open(fd):
+        try:
+            os.close(fd)
+        except OSError as exc:
+            if exc.errno != errno.EBADF:
+                raise
 
     def test_archive_changes_after_preview_do_not_change_selected_bytes(self):
         path=self.archive();snapshot=self.read(path);digest=snapshot.sha256

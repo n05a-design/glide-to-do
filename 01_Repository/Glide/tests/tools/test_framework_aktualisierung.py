@@ -17,6 +17,11 @@ auf den aktuellen Stand mit `shell_uebernehmen.py`:
    Sicherung wird abgewiesen, ohne etwas zu schreiben.
 6. Eine Bento-Kopie neben einer zu alten Shell wird nicht angelegt.
 
+Seit 05.12.2026 zusätzlich `CheckpointReihenfolge`: `framework_checkpoint.py`
+erzeugt Snapshot-Kennungen unabhängig von der Pfadsortierung des Systems
+(Format 2) und prüft die dokumentierten Version-1-Kennungen E07 `75ec9e4f…`
+und Folgeprojekte `8a63d166…` weiterhin auf jedem System.
+
 Nur künstliche Daten, eigene Prozesse, Temp außerhalb der Arbeitskopie.
 """
 import hashlib
@@ -235,6 +240,162 @@ class Aktualisierung(unittest.TestCase):
                 self.assertIn("Rollback:", out)
                 self.assertEqual(hashes(src / "glide_shell"), stand_062, out)
                 self.assertTrue(fremd.is_file(), out)
+
+
+CHECKPOINT_WERKZEUG = REPO / "scripts/pflege/framework_checkpoint.py"
+# Dokumentierte Version-1-Kennungen (Windows-Sortierung) und die plattformgleichen Version-2-Kennungen derselben Bytes.
+HISTORISCHE_CHECKPOINTS = (
+    ("93bd1124a8d5e275edbe3d09365154b9ce327049",
+     "75ec9e4f27811ea072702c1a6ab42e32e9a7034efb8abd27092593723a1f4c27",   # E07 (E07A/E07B)
+     "6832d61d1204ce58bd8d5bfcc954e038bcdedf09facf676cbeca80de9fbce51b"),
+    ("e950875776234c7409f163f8f2fc3cb3c16b4d8c",
+     "8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895",   # STEPS / Chess & Chains (SHELL_MANIFEST)
+     "66dd7152446d9db49550c30d5809c893b1c54ebacd4cdbe854c2a5364a5e081c"),
+)
+
+
+def checkpoint_modul():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("framework_checkpoint_test", CHECKPOINT_WERKZEUG)
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+def checkpoint_lauf(*args):
+    e = subprocess.run([sys.executable, "-X", "utf8", "-B", str(CHECKPOINT_WERKZEUG), *args],
+                       capture_output=True, text=True, encoding="utf-8", timeout=600)
+    return e.returncode, (e.stdout or "") + (e.stderr or "")
+
+
+class WindowsSortierung(type(Path())):
+    """Pfad, der sich beim Sortieren wie `pathlib.WindowsPath` verhält (Pfadteile ohne Groß-/Kleinschreibung)."""
+
+    def _windows_schluessel(self):
+        return [teil.lower() for teil in self.parts]
+
+    def __lt__(self, other):
+        return self._windows_schluessel() < other._windows_schluessel()
+
+    def __gt__(self, other):
+        return self._windows_schluessel() > other._windows_schluessel()
+
+
+def als_version_1(ordner, reihenfolge):
+    """Formt einen Version-2-Checkpoint in die Ablage eines historischen Version-1-Laufs um."""
+    modul = checkpoint_modul()
+    datei = Path(ordner) / "CHECKPOINT.json"
+    daten = json.loads(datei.read_text(encoding="utf-8"))
+    daten.pop("manifest_order", None)
+    daten["version"] = 1
+    schluessel = modul.ALT_REIHENFOLGEN[reihenfolge]
+    daten["files"] = sorted(daten["files"], key=lambda e: (schluessel(e["path"]), e["path"]))
+    daten["snapshot_id"] = modul.kennung(daten["source_commit"], daten["local_changes_sha256"], daten["files"])
+    datei.write_text(json.dumps(daten, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return daten
+
+
+class CheckpointReihenfolge(unittest.TestCase):
+    """Plattformgleiche Snapshot-Kennungen (Format 2) und weiter prüfbare Altkennungen (Format 1)."""
+
+    def commit_oder_skip(self, commit):
+        if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", commit + "^{commit}"],
+                          capture_output=True).returncode != 0:
+            self.skipTest(f"Commit {commit[:8]} nicht verfügbar (flacher Klon)")
+
+    def test_manifest_haengt_nicht_von_der_pfadsortierung_des_systems_ab(self):
+        modul = checkpoint_modul()
+        namen = ("README.md", "__init__.py", "card.py", "Zeta/x.txt", "a-b/x", "a/b", "b.TXT", "B_klein.md", "Ärger.txt")
+        with tempfile.TemporaryDirectory() as boden:
+            ordner = Path(boden)
+            for name in namen:
+                (ordner / name).parent.mkdir(parents=True, exist_ok=True)
+                (ordner / name).write_text(name, encoding="utf-8")
+            posix = modul.manifest(ordner)
+            windows = modul.manifest(WindowsSortierung(ordner))
+        self.assertEqual([e["path"] for e in posix], sorted(namen))
+        self.assertEqual(posix, windows)
+        self.assertEqual(modul.kennung("c", "a", posix), modul.kennung("c", "a", windows))
+
+    def test_neue_kennung_ist_plattformgleich_und_altkennung_bleibt_pruefbar(self):
+        for commit, alt_kennung, neue_kennung in HISTORISCHE_CHECKPOINTS:
+            with self.subTest(commit=commit[:8]):
+                self.commit_oder_skip(commit)
+                with tempfile.TemporaryDirectory(prefix="glide-ckr-") as boden:
+                    ziel = Path(boden) / "c"
+                    rc, out = checkpoint_lauf("--commit", commit, str(ziel))
+                    self.assertEqual(rc, 0, out)
+                    daten = json.loads((ziel / "CHECKPOINT.json").read_text(encoding="utf-8"))
+                    self.assertEqual((daten["version"], daten["manifest_order"]), (2, "posix-path-codepoint"))
+                    self.assertEqual([e["path"] for e in daten["files"]], sorted(e["path"] for e in daten["files"]))
+                    # Auf jedem System dieselbe neue Kennung für dieselben Bytes.
+                    self.assertEqual(daten["snapshot_id"], neue_kennung)
+                    rc, out = checkpoint_lauf("--pruefen", str(ziel))
+                    self.assertEqual(rc, 0, out)
+                    self.assertIn("posix-path-codepoint · unverändert", out)
+                    # Historischer Windows-Lauf: dokumentierte Kennung, auf jedem System prüfbar.
+                    alt = als_version_1(ziel, "windows-path-casefold")
+                    self.assertEqual(alt["snapshot_id"], alt_kennung)
+                    rc, out = checkpoint_lauf("--pruefen", str(ziel))
+                    self.assertEqual(rc, 0, out)
+                    self.assertIn(f"Checkpoint {alt_kennung[:16]}", out)
+                    self.assertIn("windows-path-casefold (Altkennung) · unverändert", out)
+                    # Historischer POSIX-Lauf (Linux/macOS) bleibt ebenfalls prüfbar.
+                    als_version_1(ziel, "posix-path-parts")
+                    rc, out = checkpoint_lauf("--pruefen", str(ziel))
+                    self.assertEqual(rc, 0, out)
+
+    def test_format_und_reihenfolge_sind_verbindlich(self):
+        modul = checkpoint_modul()
+        with tempfile.TemporaryDirectory() as boden:
+            ziel = Path(boden)
+            manifest = ziel / "CHECKPOINT.json"
+            (ziel / "probe.txt").write_text("Probe", encoding="utf-8")
+            dateien = modul.manifest(ziel)
+            signatur = modul.kennung("commit", "", dateien)
+            basis = dict(version=2, manifest_order="posix-path-codepoint",
+                         source_commit="commit", local_changes_sha256="",
+                         files=dateien, snapshot_id=signatur)
+            varianten = [dict(basis, version=999), dict(basis, version=True),
+                         dict(basis, version=1), dict(basis, manifest_order="windows-path-casefold"),
+                         {key: value for key, value in basis.items() if key != "manifest_order"}]
+            manifest.write_text(json.dumps(basis), encoding="utf-8")
+            self.assertEqual(modul.pruefen(ziel)[1], [])
+            for daten in varianten:
+                with self.subTest(daten=daten):
+                    manifest.write_text(json.dumps(daten), encoding="utf-8")
+                    self.assertTrue(modul.pruefen(ziel)[1])
+
+    def test_version_1_mit_fremder_reihenfolge_oder_veraenderter_datei_wird_abgewiesen(self):
+        commit = HISTORISCHE_CHECKPOINTS[0][0]
+        self.commit_oder_skip(commit)
+        with tempfile.TemporaryDirectory(prefix="glide-ckr-") as boden:
+            ziel = Path(boden) / "c"
+            rc, out = checkpoint_lauf("--commit", commit, str(ziel))
+            self.assertEqual(rc, 0, out)
+            daten = als_version_1(ziel, "windows-path-casefold")
+            datei = ziel / "CHECKPOINT.json"
+            # Keine der historischen Reihenfolgen: Kennung neu über die Fremdreihenfolge, trotzdem abgewiesen.
+            fremd = dict(daten, files=list(reversed(daten["files"])))
+            modul = checkpoint_modul()
+            fremd["snapshot_id"] = modul.kennung(fremd["source_commit"], fremd["local_changes_sha256"], fremd["files"])
+            datei.write_text(json.dumps(fremd), encoding="utf-8")
+            rc, out = checkpoint_lauf("--pruefen", str(ziel))
+            self.assertEqual(rc, 1, out)
+            self.assertIn("abweichende Reihenfolge", out)
+            # Unbekannte Reihenfolge in Format 2.
+            datei.write_text(json.dumps(dict(daten, version=2, manifest_order="lokal")), encoding="utf-8")
+            rc, out = checkpoint_lauf("--pruefen", str(ziel))
+            self.assertEqual(rc, 1, out)
+            self.assertIn("unbekannte Manifestreihenfolge", out)
+            # Altkennung mit veränderter Datei.
+            datei.write_text(json.dumps(daten), encoding="utf-8")
+            with open(ziel / "src/glide_shell/motion.py", "a", encoding="utf-8") as handle:
+                handle.write("\n# verändert\n")
+            rc, out = checkpoint_lauf("--pruefen", str(ziel))
+            self.assertEqual(rc, 1, out)
+            self.assertIn("src/glide_shell/motion.py", out)
+            self.assertIn("Snapshot-Kennung stimmt nicht", out)
 
 
 TK = True

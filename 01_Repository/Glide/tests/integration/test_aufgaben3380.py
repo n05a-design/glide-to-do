@@ -853,8 +853,11 @@ def flaeche(app_path, report, *, gross=False, tempo=False):
                     if name in ('Liste', 'Tabelle'):
                         assert app.input_frame.winfo_ismapped(), (name, 'Eingabe verloren')
                     record = {'tatsaechlicher_inhalt': content_y, 'anteil_tatsaechlich': content_y / root.winfo_height(), 'bedienflaeche_unterkante': bedienflaeche_unterkante, 'anteil_bedienflaeche': bedienflaeche_unterkante / root.winfo_height(), 'ansicht': name, 'fenster': [root.winfo_width(), root.winfo_height()], 'schrift': app.settings.get('ui_font_size'), 'widgets': widgets, 'inhalt_oberkante': widgets['list_frame_outer']['y'], 'anteil_bis_inhalt': widgets['list_frame_outer']['y'] / root.winfo_height()}
+                    skalierung = float(root.tk.call("tk", "scaling"))
+                    grenze = m.glide_design.d32_bedienkante_grenze(skalierung, root.winfo_height())
+                    record.update(tk_scaling=skalierung, d32_bedienkante_grenze=grenze)
                     print("Geometrie-Einzelmessung:", json.dumps(
-                        dict(record, tk_scaling=float(root.tk.call("tk", "scaling")),
+                        dict(record,
                              standardfont=root.tk.call("font", "actual", "TkDefaultFont")),
                         ensure_ascii=False, sort_keys=True), flush=True)
                     if width == 1280 and (not args.gross):
@@ -868,8 +871,8 @@ def flaeche(app_path, report, *, gross=False, tempo=False):
                                         <= app.content_toolbar.winfo_rooty() + app.content_toolbar.winfo_height())
                         # D32 begrenzt die dauerhafte Bedienfläche; Karteninnenrand
                         # und der äußere Abstand bleiben durch D112 unverändert.
-                        assert bedienflaeche_unterkante <= 120, (
-                            name, bedienflaeche_unterkante, '15 Prozent überschritten'
+                        assert bedienflaeche_unterkante <= grenze, (
+                            name, bedienflaeche_unterkante, grenze, skalierung, "D32-Grenze überschritten"
                         )
                     out.append(record)
             assert not errors, errors

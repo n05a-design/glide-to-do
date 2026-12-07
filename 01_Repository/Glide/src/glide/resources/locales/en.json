@@ -6018,6 +6018,7 @@
   "settings.category.data": "Data",
   "about.status.prerelease": "Development and prerelease version",
   "about.version_status": "Version {version} · {status}",
+  "about.license": "License: {license}",
   "about.story.title": "Why Glide matters to me",
   "about.story.text": "Thoughts should be captured before they disappear into everyday life. Tasks and projects should have a place of their own without becoming the next task themselves.",
   "about.credit.code": "Made with heart",

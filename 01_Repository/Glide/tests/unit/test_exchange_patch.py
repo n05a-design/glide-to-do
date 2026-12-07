@@ -74,6 +74,22 @@ class Austausch(unittest.TestCase):
         self.assertIn("1 anwendbar", ep.summary(ergebnis))
         self.assertIn("1 Konflikte", ep.summary(ergebnis))
 
+    def test_calendar_dates_are_checked_before_accepting_patch(self):
+        _, item, _ = bestand()
+        original = copy.deepcopy(item)
+        reference = ep.ref(item["id"])
+        base = ep.checksum(ep.item_state(item, LABELS))
+        for field in ("due", "planned_date"):
+            for day in ("2026-02-31", "2026-02-29", "2026-04-31", "2026-13-01", "0000-01-01"):
+                with self.subTest(field=field, day=day):
+                    result = ep.check_patch([{"ref": reference, "base": base,
+                                              "set": {"title": "Changed", field: day}}],
+                                            lambda _: (item, LABELS))
+                    self.assertEqual(result[0]["status"], "invalid")
+                    self.assertEqual(item, original)
+            for day in ("2024-02-29", "2026-04-30"):
+                self.assertEqual(ep.validate_value(field, day), day)
+
     def test_values(self):
         self.assertEqual(ep.validate_value("title", "  Neuer   Titel "), "Neuer Titel")
         self.assertIsNone(ep.validate_value("due", None))

@@ -56,7 +56,7 @@ CASES = (
     ("bedienflaeche", "test_aufgaben3380.py",
      'row_height = max([40, overview_height] + [widget.winfo_reqheight() for widget in rows])',
      'row_height = max([80, overview_height] + [widget.winfo_reqheight() for widget in rows])',
-     '15 Prozent überschritten', ('--fall', 'flaeche')),
+     'D32-Grenze überschritten', ('--fall', 'flaeche')),
     ("checklisten-speicherfehler", "test_aufgaben3380.py",
      'if change.saved is False:\n            self._detail_commit_error = glide_i18n.t("ui.save_detail_pane_checklist.the_checklist_could_not", "Die Checkliste konnte nicht gespeichert werden. Aktion erneut ausführen.")',
      'if False:\n            self._detail_commit_error = glide_i18n.t("ui.save_detail_pane_checklist.the_checklist_could_not", "Die Checkliste konnte nicht gespeichert werden. Aktion erneut ausführen.")',

@@ -11,33 +11,40 @@ Prüft:
 """
 
 import ast
-import functools
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "glide"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _source_ast import source_tree
+
 import i18n
 import backdrop
 from glide_shell import desktop_adapter
 
 
-@functools.lru_cache(maxsize=4)
-def _quellbaum(pfad, groesse, mtime_ns):
-    """`ast.parse` von app.pyw kostet ~1,8 s; einmal je Prozess genügt (nur lesend nutzen)."""
-    return ast.parse(Path(pfad).read_text(encoding="utf-8-sig"), filename=pfad)
-
-
-def quellbaum(pfad):
-    pfad = Path(pfad).resolve()
-    stand = pfad.stat()
-    return _quellbaum(str(pfad), stand.st_size, stand.st_mtime_ns)
+class SourceTreeTests(unittest.TestCase):
+    def test_equal_size_and_mtime_do_not_reuse_stale_ast(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "probe.py"
+            source.write_bytes(b"value = 1\n")
+            stat = source.stat()
+            initial = source_tree(source)
+            self.assertIs(source_tree(source), initial)
+            source.write_bytes(b"value = 2\n")
+            os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            self.assertEqual(source.stat().st_size, stat.st_size)
+            self.assertEqual(source.stat().st_mtime_ns, stat.st_mtime_ns)
+            self.assertEqual(source_tree(source).body[0].value.value, 2)
+            self.assertEqual(initial.body[0].value.value, 1)
 
 
 class I18nTests(unittest.TestCase):
@@ -195,7 +202,7 @@ class I18nTests(unittest.TestCase):
 
     def test_app_translation_keys_exist_in_both_catalogs(self):
         source_path = SRC / "app.pyw"
-        tree = quellbaum(source_path)
+        tree = source_tree(source_path)
         app_keys = {
             node.args[0].value
             for node in ast.walk(tree)
@@ -222,7 +229,7 @@ class I18nTests(unittest.TestCase):
     def test_ui_defaults_match_german_catalog_and_are_translated(self):
         """D93-Volllokalisierung: `ui.*`-Vorgaben im Code gleichen de.json, en.json übersetzt sie."""
         source_path = SRC / "app.pyw"
-        tree = quellbaum(source_path)
+        tree = source_tree(source_path)
         locales_dir = i18n.get_locales_dir()
         de = json.loads((locales_dir / "de.json").read_text(encoding="utf-8"))
         en = json.loads((locales_dir / "en.json").read_text(encoding="utf-8"))
@@ -433,7 +440,7 @@ class I18nTests(unittest.TestCase):
 
     def test_action_feedback_translation_keys_cover_every_action(self):
         source_path = SRC / "app.pyw"
-        tree = quellbaum(source_path)
+        tree = source_tree(source_path)
         tables = [
             node.value
             for node in ast.walk(tree)
@@ -460,7 +467,7 @@ class I18nTests(unittest.TestCase):
 
     def test_undo_toasts_use_translated_or_prepared_text(self):
         source_path = SRC / "app.pyw"
-        tree = quellbaum(source_path)
+        tree = source_tree(source_path)
         calls = [
             node for node in ast.walk(tree)
             if isinstance(node, ast.Call)
