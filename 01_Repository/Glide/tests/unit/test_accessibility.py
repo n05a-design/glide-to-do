@@ -108,5 +108,54 @@ class AccessibleValues(unittest.TestCase):
                 self.assertTrue(screenreader_active(lambda *args: value))
 
 
+class InputBorderContrastTests(unittest.TestCase):
+    """O02/A4 (WCAG 1.4.11): Erforderliche Feldgrenzen erreichen >= 3:1 gegen Karte und Feld."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.machinery
+        import importlib.util
+        import os
+        import tempfile
+        from pathlib import Path
+        cls._tmp = tempfile.TemporaryDirectory(prefix="glide-a4-")
+        cls._prev_data_dir = os.environ.get("GLIDE_DATA_DIR")
+        os.environ["GLIDE_DATA_DIR"] = cls._tmp.name
+        app_path = Path(__file__).resolve().parents[2] / "src" / "glide" / "app.pyw"
+        loader = importlib.machinery.SourceFileLoader("glide_a4_test_app", str(app_path))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        mod = importlib.util.module_from_spec(spec)
+        loader.exec_module(mod)
+        cls.mod = mod
+
+    @classmethod
+    def tearDownClass(cls):
+        import os
+        if cls._prev_data_dir is None:
+            os.environ.pop("GLIDE_DATA_DIR", None)
+        else:
+            os.environ["GLIDE_DATA_DIR"] = cls._prev_data_dir
+        cls._tmp.cleanup()
+
+    def test_all_designs_and_accents_meet_3_to_1_input_border_contrast(self):
+        dummy = object.__new__(self.mod.ListApp)
+        dummy._backdrop = None
+        for design_key in self.mod.ListApp.DESIGNS:
+            for accent_key, _label in self.mod.ListApp.ACCENT_COLOR_CHOICES:
+                dummy.settings = {"design": design_key, "accent_color": accent_key}
+                theme = dummy.active_theme()
+                for surface in ("card", "input"):
+                    ratio = self.mod.contrast_ratio(theme["input_border"], theme[surface])
+                    with self.subTest(design=design_key, accent=accent_key, surface=surface):
+                        self.assertGreaterEqual(ratio, 3.0)
+
+    def test_low_contrast_border_counterprobe_is_lifted(self):
+        self.assertLess(self.mod.contrast_ratio("#D8D8DE", "#FFFFFF"), 3.0)
+        lifted = self.mod.ListApp.with_active_role({
+            "card": "#FFFFFF", "input": "#FFFFFF", "text": "#1C1C1E", "input_border": "#D8D8DE",
+        })
+        self.assertGreaterEqual(self.mod.contrast_ratio(lifted["input_border"], "#FFFFFF"), 3.0)
+
+
 if __name__ == "__main__":
     unittest.main()
