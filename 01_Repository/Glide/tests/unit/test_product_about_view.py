@@ -63,7 +63,10 @@ class TestProductAboutView(unittest.TestCase):
     """Native Tk verification of ProductAboutView across hosts, languages, themes and edge cases."""
 
     def setUp(self):
-        self.root = tk.Tk()
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
         self.root.geometry("960x760+40+40")
         self.root.withdraw()
         self.errors = []

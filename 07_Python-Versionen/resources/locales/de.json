@@ -5960,6 +5960,7 @@
   "ui.component_gallery.no_match": "Keine Komponente passt zu Suche und Kategorie.",
   "ui.component_gallery.search": "Komponenten suchen",
   "ui.component_gallery.usage.project_dashboard": "Ansicht › Projektübersicht",
+  "ui.component_gallery.usage.about": "Hilfe › Über Glide",
   "ui.component_gallery.usage.more_programs": "Hilfe › Weitere Programme",
   "ui.project_dashboard.rate": "Abschlussquote",
   "ui.project_dashboard.rate_hint": "aller Aufgaben erledigt",
