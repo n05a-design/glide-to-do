@@ -32261,7 +32261,7 @@ class ListApp:
         bento_grid_spec = glide_bento.BentoGridSpec(
             columns=spalten_zahl,
             card_min_width=self.HOME_TILE_MIN_WIDTH,
-            gap=self.HOME_CARD_GAP,
+            gap=self.HOME_TILE_GAP,
             full_width_first=True,
         )
         layout_plan = glide_bento.BentoLayoutPlanner(self.glide_bento_context().tokens).plan(
@@ -32279,13 +32279,13 @@ class ListApp:
         raster = _ui.make(tk.Frame, self.home_content, bg=theme["bg"])
         _ui.pack(raster, fill="both", expand=True)
         self._bind_home_wheel(raster)
-        spalten_breite = max(1, (available_width - (spalten_zahl - 1) * self.HOME_CARD_GAP) // spalten_zahl)
+        spalten_breite = max(1, (available_width - (spalten_zahl - 1) * self.HOME_TILE_GAP) // spalten_zahl)
         for band_index, band in enumerate(baender):
             for lane in band.lanes:
                 spalte = _ui.make(tk.Frame, raster, bg=theme["bg"])
-                spalte._home_build_width = spalten_breite * lane.span + self.HOME_CARD_GAP * (lane.span - 1)
+                spalte._home_build_width = spalten_breite * lane.span + self.HOME_TILE_GAP * (lane.span - 1)
                 _ui.grid(spalte, row=band_index, column=lane.column, columnspan=lane.span, sticky="new",
-                         padx=(glide_design.SPACING[0] if lane.column == 0 else self.HOME_CARD_GAP,
+                         padx=(glide_design.SPACING[0] if lane.column == 0 else self.HOME_TILE_GAP,
                                glide_design.SPACING[0]))
                 self._bind_home_wheel(spalte)
                 # Deterministische Platzierung gemäß BentoLayoutPlan
