@@ -234,6 +234,8 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
         gesehen = {}
 
         def pruefen(dialog, *args, **kwargs):
+            dialog.deiconify()
+            dialog.update()
             dialog.update_idletasks()
             stack = list(dialog.winfo_children())
             logos = []
