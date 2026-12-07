@@ -6031,5 +6031,18 @@
   "about.data_folder": "Datenordner",
   "about.data_format": "Aufgabenformat",
   "about.link.website": "Webseite",
-  "ui.add_item_advanced.choose_task_list": "Vorlagen und Papierkorb sind keine Ablageorte für neue Aufgaben. Wähle eine reguläre Aufgabenliste."
+  "ui.add_item_advanced.choose_task_list": "Vorlagen und Papierkorb sind keine Ablageorte für neue Aufgaben. Wähle eine reguläre Aufgabenliste.",
+  "home.week.summary": "{total} Fälligkeiten in 7 Tagen · Spitze {peak}/Tag",
+  "ui.item_form_dialog.tab.content": "Inhalt",
+  "ui.item_form_dialog.tab.planning": "Planung",
+  "ui.item_form_dialog.tab.repeat": "Wiederholung",
+  "ui.item_form_dialog.tab.organization": "Organisation",
+  "ui.item_form_dialog.tab.more": "Weitere",
+  "ui.project_dashboard.health": "Projektlage",
+  "ui.project_dashboard.health_unit": "Projekte",
+  "ui.project_dashboard.next_steps": "Nächste Projektschritte",
+  "ui.project_dashboard.next_none": "Alle Projektaufgaben erledigt.",
+  "ui.project_dashboard.rate_counts": "{done} von {total} erledigt",
+  "ui.project_dashboard.empty_title": "Noch keine Projektaufgaben",
+  "ui.project_dashboard.empty_desc": "Sobald du Ordner mit Aufgabenlisten oder Wissensseiten anlegst, erscheinen hier Fortschritt, Fristen und Projektlage."
 }

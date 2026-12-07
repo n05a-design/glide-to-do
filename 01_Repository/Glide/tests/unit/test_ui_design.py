@@ -282,5 +282,32 @@ class DrawingDisplayTests(unittest.TestCase):
             self.assertEqual(design.normalize_drawing_profile(value), "standard")
             self.assertEqual(design.drawing_controls(value), ())
 
+
+class DialogNavigationContractsTests(unittest.TestCase):
+    def test_settings_categories_cover_all_ten_panels_and_error_routes(self):
+        keys = [entry[0] for entry in design.SETTINGS_CATEGORIES]
+        self.assertEqual(
+            keys,
+            ["general", "profile", "home", "appearance", "navigation",
+             "tasks", "planning", "notifications", "language", "data"],
+        )
+        self.assertEqual(design.settings_category_for("logo"), "profile")
+        self.assertEqual(design.settings_category_for("daily_goal"), "planning")
+        self.assertEqual(design.settings_category_for("daily_capacity"), "planning")
+        self.assertEqual(design.settings_category_for("calendar_buffer"), "planning")
+        self.assertEqual(design.settings_category_for("weekday_capacity"), "planning")
+        self.assertEqual(design.settings_category_for("unknown"), "general")
+
+    def test_item_form_tabs_cover_five_tabs_and_error_routes(self):
+        keys = [entry[0] for entry in design.ITEM_FORM_TABS]
+        self.assertEqual(keys, ["content", "planning", "repeat", "organization", "more"])
+        self.assertEqual(design.item_form_tab_for("title"), "content")
+        self.assertEqual(design.item_form_tab_for("due"), "planning")
+        self.assertEqual(design.item_form_tab_for("planned_time"), "planning")
+        self.assertEqual(design.item_form_tab_for("repeat"), "repeat")
+        self.assertEqual(design.item_form_tab_for("attachments"), "more")
+        self.assertEqual(design.item_form_tab_for("unknown"), "content")
+
+
 if __name__ == "__main__":
     unittest.main()

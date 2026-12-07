@@ -236,3 +236,55 @@ def drawing_controls(profile):
     """Sichtbare Zusatzleisten; Zeichnungs- und Werkzeugzustand bleiben gleich."""
     return {"standard": (), "extended": ("animation", "reference"),
             "animation": ("animation",), "pixelate": ("reference",)}[normalize_drawing_profile(profile)]
+
+
+SETTINGS_CATEGORIES = (
+    ("general", "settings.category.general", "Allgemein"),
+    ("profile", "settings.category.profile", "Profil"),
+    ("home", "settings.category.home", "Startseite"),
+    ("appearance", "settings.category.appearance", "Darstellung"),
+    ("navigation", "settings.category.navigation", "Navigation"),
+    ("tasks", "settings.category.tasks", "Aufgaben"),
+    ("planning", "settings.category.planning", "Tagesplanung"),
+    ("notifications", "settings.category.notifications", "Benachrichtigungen"),
+    ("language", "settings.category.language", "Sprache"),
+    ("data", "settings.category.data", "Daten"),
+)
+
+SETTINGS_ERROR_CATEGORY = MappingProxyType({
+    "logo": "profile",
+    "name": "profile",
+    "daily_goal": "planning",
+    "daily_capacity": "planning",
+    "calendar_buffer": "planning",
+    "weekday_capacity": "planning",
+})
+
+ITEM_FORM_TABS = (
+    ("content", "ui.item_form_dialog.tab.content", "Inhalt"),
+    ("planning", "ui.item_form_dialog.tab.planning", "Planung"),
+    ("repeat", "ui.item_form_dialog.tab.repeat", "Wiederholung"),
+    ("organization", "ui.item_form_dialog.tab.organization", "Organisation"),
+    ("more", "ui.item_form_dialog.tab.more", "Weitere"),
+)
+
+ITEM_FORM_ERROR_TAB = MappingProxyType({
+    "title": "content",
+    "planning": "planning",
+    "due": "planning",
+    "reminder": "planning",
+    "planned_time": "planning",
+    "spent": "planning",
+    "repeat": "repeat",
+    "attachments": "more",
+})
+
+
+def settings_category_for(field_key):
+    """Zielkategorie einer Einstellungsprüfung (Tk-frei, für Validierungsfokus)."""
+    return SETTINGS_ERROR_CATEGORY.get(field_key, "general")
+
+
+def item_form_tab_for(field_key):
+    """Zielreiter eines Validierungsfehlers der erweiterten Eingabe (Tk-frei)."""
+    return ITEM_FORM_ERROR_TAB.get(field_key, "content")
