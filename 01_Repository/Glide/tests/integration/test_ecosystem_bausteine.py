@@ -148,6 +148,29 @@ nur_andere.pack(fill="both", expand=True)
 pump(root)
 assert list(nur_andere.cards.keys()) == ["steps", "chess-and-chains"], list(nur_andere.cards.keys())
 nur_andere.destroy()
+# Gemeinsame Über- & Produktfamilienansicht (Bento 0.5.5): Hero + System + genau 2 weitere Produkte, keine Duplikate.
+for ident, run_ver in (("glide", "1.3.0"), ("steps", "0.9.9"), ("chess-and-chains", "0.4.2")):
+    for sprache in ("de", "en"):
+        about_view = m.EcosystemAboutView(
+            root,
+            ctx_light,
+            katalog,
+            current_id=ident,
+            language=sprache,
+            app_version=run_ver,
+            system_info=software_catalog.system_info(root),
+            on_link=geoeffnet.append,
+        )
+        about_view.pack(fill="both", expand=True)
+        pump(root)
+        assert about_view.hero_card is not None and about_view.hero_card.current is True
+        assert about_view.system_card is not None
+        assert len(about_view.family_cards) == 2 and ident not in about_view.family_cards
+        assert list(about_view.cards.keys()) == ["glide", "steps", "chess-and-chains"]
+        assert run_ver in about_view.hero_card.meta_label.cget("text")
+        assert all(c.has_logo for c in about_view.cards.values())
+        about_view.destroy()
+        pump(root, 2)
 prov_1x = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.0)
 prov_15x = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.5)
 prov_png = m.CatalogLogoProvider(root, catalog=katalog, size=80, scale=1.0, prefer_png=True)

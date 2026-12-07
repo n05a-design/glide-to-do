@@ -264,8 +264,9 @@ class BentoCard(tk.Canvas):
         """Liefert den primären Inhaltsbereich (erzeugt ihn bei Bedarf)."""
         if self._body is None:
             self._body = tk.Frame(self.inner, bg=self.fill_color, bd=0, highlightthickness=0)
-            pady_top = self.context.tokens.header_gap if self._header else 0
-            self._body.pack(side="top", fill="both", expand=True, pady=(pady_top, 0))
+            # `set_header()` setzt bereits `pady=(0, header_gap)` unter dem Kopf;
+            # ein zusätzlicher oberer Abstand am Body würde `header_gap` verdoppeln.
+            self._body.pack(side="top", fill="both", expand=True)
         return self._body
 
     @property

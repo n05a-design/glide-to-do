@@ -74076,15 +74076,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             "version": glide_i18n.t("ui.more_programs.version", "Version"),
             "this_app": glide_i18n.t("ui.more_programs.this_app", "Diese Anwendung"),
         }
-        portfolio = glide_marketing.PortfolioView(
+        portfolio = glide_marketing.EcosystemAboutView(
             inhalt,
             kontext,
             katalog,
             current_id=self.PRODUCT_ID,
             language=sprache,
+            app_version=APP_VERSION,
+            system_info=glide_software_catalog.system_info(self.root),
+            extra_facts=[(glide_i18n.t("ui.about.data_dir", "Datenablage"), str(BASE_DIR))],
             on_link=self.open_catalog_link,
             texts=texte,
-            include_current=True,
         )
         portfolio.pack(fill="both", expand=True)
 
