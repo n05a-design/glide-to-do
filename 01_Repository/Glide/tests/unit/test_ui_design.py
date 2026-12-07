@@ -100,6 +100,12 @@ class DesignTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             design.SPACING[12] = 14
 
+    def test_a11_text_sizes_preserve_saved_choices_and_pixel_sizes(self):
+        presets = design.UI_FONT_SIZE_CHOICES
+        self.assertEqual(dict(presets), {"klein": 10, "mittel": 11, "gross": 12, "sehr_gross": 14})
+        self.assertEqual([design.scaled_font_size(12, base) for base in presets.values()], [11, 12, 13, 15])
+        self.assertEqual(design.scaled_font_size(-12, presets["sehr_gross"]), -12)
+
     def test_bento_host_tokens_follow_glide_scales(self):
         from glide_bento.tokens import BentoTokens
 

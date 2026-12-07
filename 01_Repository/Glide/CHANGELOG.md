@@ -5,6 +5,9 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 05.12.2026)
 
+- **Schriftgröße (A11):** „Sehr groß“ ergänzt die drei bisherigen Stufen. Kopf, Textfelder und Knöpfe folgen derselben Host-Skalierung wie Shell- und Bento-Texte.
+- **Startseite:** „Hier starten“ lässt Titel und Aktionen im selben Textbereich umbrechen. Aktive Projekte zeigen einen Fortschrittsbalken aus erledigten und offenen Aufgaben. Eine Woche ohne Fälligkeiten zeigt den direkten Einstieg in den Kalender.
+
 - **Datenintegrität:** Glide gibt geöffnete Sicherungsquellen auch bei Fehlern beim Aufsetzen des Lesestroms frei. KI-Änderungsvorschläge mit ungültiger Fälligkeit oder ungültigem Bearbeitungstag werden für die betroffene Aufgabe abgewiesen.
 - **Über Glide und Schriftgrößen:** Der grafische Dialog nennt wieder MPL-2.0. Checkbox, Radio, Listbox und Scale beziehen ihre Schrift vom Glide-Schriftprovider.
 - **Globales Abstands- & Bento-System (Bento 0.5.5, V1.121):** `BentoCard` wendet `header_gap` (8 px) genau einmal und reihenfolgeunabhängig an; Startseitenraster nutzt einheitlich 16 px horizontal und 12 px vertikal; redundanter 2-px-Zusatzrand an `main_area` sowie `pad_y=12` der Uhr-Kachel korrigiert.

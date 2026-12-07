@@ -31,7 +31,7 @@ def commands(calls):
 
 
 def project(pid, **kw):
-    base = {"id": pid, "title": f"P{pid}", "open": 2, "overdue": 1, "completion_rate": 12.5,
+    base = {"id": pid, "title": f"P{pid}", "open": 2, "done": 1, "overdue": 1, "completion_rate": 12.5,
             "next_due": None, "next_action": None, "open_tasks": 2}
     base.update(kw)
     return base
@@ -53,6 +53,12 @@ class HomeInfoTilesTests(unittest.TestCase):
         aktion = next(e for e in self.ui.log if e[0] == "action" and e[1] == "Px")
         aktion[2]()
         self.assertEqual(self.calls, [("open_project", ("x",))])
+
+    def test_projektfortschritt_leitet_istwerte_an_den_bento_host_weiter(self):
+        progress = []
+        self.tiles.project_progress = lambda *values: progress.append(values)
+        self.tiles.render_projects(None, {"projects": [project("x", done=3)]})
+        self.assertEqual(progress, [("Aktive Projekte", 3, 5)])
 
     def test_leere_projekte_betonen_uebersicht(self):
         self.tiles.render_projects(None, {"projects": []})

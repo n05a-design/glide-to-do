@@ -280,6 +280,7 @@
   "settings.font_size.small": "Small",
   "settings.font_size.medium": "Medium",
   "settings.font_size.large": "Large",
+  "settings.font_size.very_large": "Very large",
   "settings.font_style": "Font style",
   "settings.font_style.rubik": "Modern: Rubik",
   "settings.font_style.dm_mono": "Technical: DM Mono",

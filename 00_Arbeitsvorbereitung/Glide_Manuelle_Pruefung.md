@@ -2,6 +2,17 @@
 
 Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.116 · Shell 0.13.0 · Bento 0.5.2
 
+## Product Excellence (07.12.2026)
+
+Je Schritt Plattform, Sprache, Fenstergröße, Ergebnis und gegebenenfalls Bild oder Fehlermeldung festhalten. Synthetischer Showcase „Stadtlicht / City Light“, Bezugsdatum 07.12.2026. A10 bleibt offen.
+
+1. In DE bei 1280 × 800 und mittlerer Schrift starten. „Hier starten“ bis zur gerundeten Außenkante, Reihenfolge und Tastaturfokus der drei Aktionen prüfen. Gismo aus- und einblenden. Bei 860 × 700 und sehr großer Schrift wiederholen. D32, D112 und Raster 16 × 12 px kontrollieren.
+2. Heute mit Bezugsdatum öffnen. Geplant, fällig, überfällig und Restkapazität getrennt lesen. Nächste Aufgabe öffnen, zurückkehren, eine andere Aufgabe über das Kästchen erledigen und Undo ausführen. Anschließend eine Woche mit Fälligkeiten und eine vollständig leere Woche öffnen.
+3. Projekt öffnen und sichtbare Quote gegen erledigte und gesamte Aufgaben prüfen. Eine Aufgabe erledigen, Startseite erneut öffnen und Änderung und Undo beobachten. Für den Leerzustand ein separates leeres Profil benutzen.
+4. Über „Hier starten“ schnell erfassen (z. B. „Bildauswahl morgen“). Zielliste bestätigen, erkannten Termin abwählen, ungültiges Datum und überlangen Titel eingeben, abbrechen und neu beginnen. Erfolgreich erfassen und Undo prüfen.
+5. In den nativen Entwürfen Einstellungen (links/oben) und erweiterte Eingabe (Reiter/links) vergleichen. Vollständigkeit mit den produktiven Dialogen abgleichen. In der produktiven erweiterten Eingabe Ziel, Wiederholung, Anhänge, Abbruch, Speichern und Wiederöffnen prüfen. In den produktiven Einstellungen Schriftstufen klein/mittel/groß/sehr groß mit langen deutschen Werten prüfen, speichern und nach Neustart bestätigen. Englisch und ein dunkles Design gegenprüfen.
+6. Windows A10 an einer geeigneten nativen Umgebung bei 125/150/200 % und Monitorwechsel prüfen. Sichtbarkeit, Umbruch, Fokus, Dialogfuß und unverpixelte Texte am realen Paket protokollieren.
+
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
 
 Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichtabnahme. Ausschließlich synthetische Daten in einem temporären `GLIDE_DATA_DIR` verwenden. Vorher-/Nachherbilder müssen denselben Datensatz und Quellhash sowie Plattform, Python/Tk, Skalierung/DPI, Sprache, Theme, Fenstergröße und Ansichts-/Seitenleistenstatus ausweisen. Der historische E07-Checkpoint bleibt unverändert.

@@ -158,6 +158,7 @@ import home_task_tiles as glide_task_tiles  # noqa: E402
 import home_info_tiles as glide_info_tiles  # noqa: E402
 from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
+from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -363,17 +364,16 @@ def app_font(size=11, *styles, root=None):
         return ("TkDefaultFont", size, *styles)
     root = root._root()
     try:
-        family_delta = _APP_FONT_CACHE.get(root)
-        if family_delta is None:
+        font_profile = _APP_FONT_CACHE.get(root)
+        if font_profile is None:
             named = tkfont.nametofont("TkDefaultFont", root=root)
-            family_delta = (named.actual("family"), max(-1, min(1, named.actual("size") - 11)),
-                            named.cget("weight") == "bold")
-            _APP_FONT_CACHE[root] = family_delta
-        family, delta, strong = family_delta
+            font_profile = (named.actual("family"), named.cget("size"), named.cget("weight") == "bold")
+            _APP_FONT_CACHE[root] = font_profile
+        family, base, strong = font_profile
         if strong and "bold" not in styles:
             styles = (*styles, "bold")
         return (glide_fonts.family_for_weight(family, "bold" in styles, "italic" in styles),
-                int(size) + delta, *styles)
+                glide_design.scaled_font_size(int(size), base), *styles)
     except (tk.TclError, RuntimeError):
         return ("TkDefaultFont", size, *styles)
 
@@ -1673,7 +1673,7 @@ class RoundedButton(DeferredDrawCanvas):
         height=42,
         radius=18,
         width=132,
-        font=app_font(10, "bold"),
+        font=None,
         fit_text=True,
         outline=True,
         icon=False,
@@ -1698,17 +1698,8 @@ class RoundedButton(DeferredDrawCanvas):
         self.bg_color = bg_color
         self.height = height
         self.radius = radius
-        # Knöpfe zeichnen in der UI-Schrift. Ausnahme seit B10: ein Zeichen
-        # aus einer der Systemsymbolschriften der Symbolregel (die Lupe)
-        # behält seine Familie, sonst erschiene ein Ersatzkästchen. Seit D59
-        # (03.11.2026) gilt das auch für den Symbolbegleiter DejaVu Sans, wenn
-        # die gewählte UI-Schrift das Zeichen nicht selbst enthält.
-        if isinstance(font, tuple) and font and (
-                font[0] in glide_symbols.SYMBOL_FONT_FAMILIES
-                or (font[0] == glide_symbols.BUNDLED_SYMBOL_FAMILY and font[0] != app_font(11)[0])):
-            self.font = tuple(font)
-        else:
-            self.font = app_font(font[1], *font[2:])
+        # Explizite Schriften sind bereits aufgelöst, einschließlich Symbolbegleiter.
+        self.font = font if font is not None else app_font(glide_design.FONT_SIZES["small"], "bold", root=self)
         self.is_hovered = False
         self.is_pressed = False
         # Dauerhafte Füllung für Schaltflächen, die einen aktiven Zustand
@@ -17563,7 +17554,7 @@ class ListApp:
     # Der Katalog führt Textstile; der interne Symbolbegleiter ist keine
     # angebotene Textschrift. Systemschriften sind nur technische Rückfälle.
     PREFERRED_UI_FONTS = tuple(style.default_family for style in glide_fonts.STYLES) + ("Noto Sans", "Segoe UI", "TkDefaultFont")
-    UI_FONT_SIZE_CHOICES = {"klein": 10, "mittel": 11, "gross": 12}
+    UI_FONT_SIZE_CHOICES = glide_design.UI_FONT_SIZE_CHOICES
     TEMPLATE_FORMAT_VERSION = 2
     LOCK_MAX_AGE_HOURS = 8
     DATA_POINTER_VERSION = 1
@@ -31225,10 +31216,10 @@ class ListApp:
         pixel_block = {"n": 0}
 
         def label(parent, text, size=11, bold=False, color="text", surface="card",
-                  pady=(0, 6), anchor="w", wrap=True):
+                  pady=(0, 6), anchor="w", wrap=True, foreground=None):
             # Der Umbruch bestimmt nur die Höhe. Seine gemessene Textbreite
             # darf die Rasterspalte nicht erneut verbreitern (X11: 1-px-Zyklus).
-            widget = _ui.make(tk.Label, parent, text=text, bg=theme[surface], fg=theme[color],
+            widget = _ui.make(tk.Label, parent, text=text, bg=theme[surface], fg=foreground or theme[color],
                               font=app_font(size, "bold" if bold else "normal"),
                               justify="left", anchor=anchor, width=1 if wrap else 0)
             initial_width = getattr(parent, "_home_build_width", 0)
@@ -31447,20 +31438,22 @@ class ListApp:
             hero_inner = _ui.make(tk.Frame, hero_frame, bg=accent)
             _ui.pack(hero_inner, fill="both", expand=True)
 
+            if self.mascot_visible():
+                mascot = _ui.make(MascotCanvas, hero_inner, self, size=112, bg_key="accent")
+                mascot.set_state("ruhig")
+                _ui.pack(mascot, side="right", padx=(glide_design.SPACING[14], 0))
+                self._bind_home_wheel(mascot)
+                self.add_tooltip(mascot, glide_i18n.t("home.start.mascot", "Gismo begleitet deinen Einstieg"))
+
             content = _ui.make(tk.Frame, hero_inner, bg=accent)
             _ui.pack(content, side="left", fill="both", expand=True)
-            title_text = glide_i18n.t("home.start.title", "Hier starten")
-            title = _ui.make(tk.Label, content, text=title_text,
-                             bg=accent, fg=readable_text_color(accent),
-                             font=app_font(24, "bold"), anchor="w")
-            _ui.pack(title, fill="x")
-            subtitle = _ui.make(tk.Label, content,
-                                text=glide_i18n.t("home.start.subtitle", "Was möchtest du als Nächstes bewegen?"),
-                                bg=accent, fg=readable_text_color(accent),
-                                font=app_font(11), anchor="w", justify="left")
-            _ui.pack(subtitle, fill="x", pady=(4, 14))
+            contrast = readable_text_color(accent)
+            label(content, glide_i18n.t("home.start.title", "Hier starten"), glide_design.FONT_SIZES["title"],
+                  True, surface="ui_accent", foreground=contrast, pady=(0, 4))
+            label(content, glide_i18n.t("home.start.subtitle", "Was möchtest du als Nächstes bewegen?"),
+                  glide_design.FONT_SIZES["subtitle"], surface="ui_accent", foreground=contrast, pady=(0, 14))
 
-            actions = flow(hero_inner, background=accent)
+            actions = flow(content, background=accent)
             actions.compact_keys = {"capture", "today", "advanced"}
             actions.compact_below = 760
             capture = action(actions, glide_i18n.t("home.start.capture", "Aufgabe erfassen"),
@@ -31474,12 +31467,6 @@ class ListApp:
                            self.set_plan_day_view, "muted")
             actions.entries[-1] = (today, "today")
             actions.reflow()
-
-            if self.mascot_visible():
-                mascot = _ui.make(MascotCanvas, hero_inner, self, size=112, bg_key="accent")
-                mascot.set_state("ruhig")
-                _ui.pack(mascot, side="right", padx=(14, 0), pady=(0, 0))
-                self.add_tooltip(mascot, glide_i18n.t("home.start.mascot", "Gismo begleitet deinen Einstieg"))
 
         def kachel_welcome(parent):
             welcome = card(parent)
@@ -31522,13 +31509,19 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
+        def project_progress(parent, done, total):
+            chart = _ui.make(BentoProgressBar, parent, value=done, maximum=total, width=1,
+                             context=self.glide_bento_context())
+            _ui.pack(chart, fill="x")
+            self._bind_home_wheel(chart)
+
         # WA-39-Pilot: Info-Kacheln rendern über home_info_tiles (Tk-frei, UI-Ports).
         info_tiles = glide_info_tiles.HomeInfoTiles(
             glide_task_tiles.TileUI(card, label, action, flow, None, None),
             glide_info_tiles.InfoCommands(
                 self.open_project_from_dashboard, self.show_project_dashboard, self.show_quick_capture,
                 self.create_new_list, self.set_pages_view, self.set_notes_view, self.show_document_library,
-                self.show_prompt_library, self.show_context_library))
+                self.show_prompt_library, self.show_context_library), project_progress)
 
         def kachel_projects(parent):
             info_tiles.render_projects(parent, self.project_dashboard_data())
@@ -31548,6 +31541,8 @@ class ListApp:
             hoechstwert = max([anzahl for _tag, anzahl in uebersicht] + [1])
             if not any(anzahl for _tag, anzahl in uebersicht):
                 label(tile, glide_i18n.t("ui.kachel_week.nothing_is_due_in", "In den nächsten sieben Tagen ist nichts fällig."), color="muted")
+                action(tile, glide_i18n.t("home.week.calendar", "Kalender öffnen"), self.open_calendar_view, "accent")
+                return
             for tag, anzahl in uebersicht:
                 parsed = date.fromisoformat(tag)
                 zeile = _ui.make(tk.Frame, tile, bg=theme["card"])
@@ -31821,7 +31816,7 @@ class ListApp:
                 _ui.pack(line, fill="x", pady=(glide_design.SPACING[2], glide_design.SPACING[0]))
                 self._bind_home_wheel(line)
                 _ui.pack(_ui.make(tk.Label, line, text=title, width=9, anchor="w", bg=theme["card"],
-                         fg=theme["muted"], font=app_font(8)), side="left")
+                         fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"])), side="left")
                 bar = _ui.make(ProgressBar, line, value=care[key], maximum=100, bg_color=theme["card"],
                                   track_color=theme["input"], fill_color=theme[color],
                                   height=7)
@@ -33797,7 +33792,8 @@ class ListApp:
         font_size_names = {
             "klein": glide_i18n.t("settings.font_size.small", "klein"),
             "mittel": glide_i18n.t("settings.font_size.medium", "mittel"),
-            "gross": glide_i18n.t("settings.font_size.large", "gross"),
+            "gross": glide_i18n.t("settings.font_size.large", "groß"),
+            "sehr_gross": glide_i18n.t("settings.font_size.very_large", "sehr groß"),
         }
         font_size = tk.StringVar(value=font_size_names.get(self.settings.get("ui_font_size", "mittel"),
                                                            font_size_names["mittel"]))
@@ -34345,7 +34341,7 @@ class ListApp:
         _font_frame, _font_button = self._make_option_menu(
             appearance, font_size, list(font_size_names.values()),
             option_colors={font_size_names["klein"]: "muted", font_size_names["mittel"]: "accent",
-                           font_size_names["gross"]: "confirm"})
+                           font_size_names["gross"]: "confirm", font_size_names["sehr_gross"]: "confirm"})
         _font_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
         tk.Label(appearance, text=glide_i18n.t("settings.font_style", "Schriftstil"),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
@@ -34728,8 +34724,8 @@ class ListApp:
 
     def ui_font_size(self, adjustment=0):
         """Aktive Grundgröße der Oberfläche mit optionalem Überschriftenaufschlag."""
-        base = self.UI_FONT_SIZE_CHOICES.get(self.settings.get("ui_font_size", "mittel"), 11)
-        return max(8, int(base) + int(adjustment))
+        base = self.UI_FONT_SIZE_CHOICES.get(self.settings.get("ui_font_size"), glide_design.UI_FONT_DEFAULT)
+        return glide_design.scaled_font_size(glide_design.UI_FONT_DEFAULT + int(adjustment), base)
 
     def sidebar_section_font(self):
         return (glide_fonts.family_for_weight(self.ui_font_family(), True), self.ui_font_size(1), "bold")
@@ -34764,6 +34760,11 @@ class ListApp:
             named.configure(family=family, size=size, weight="bold" if styles else "normal")
         except (tk.TclError, RuntimeError):
             pass
+        button_font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root)
+        for button in getattr(self, "buttons", ()):
+            if getattr(button, "_glide_default_text_font", False):
+                button.font = button_font
+                button.set_text(button.text)
         self.resolve_ui_symbols()
 
     def resolve_ui_symbols(self):
@@ -34880,9 +34881,10 @@ class ListApp:
 
     def header_title_font(self):
         familie = self.pixel_heading_family()
+        size = app_font(self.HEADER_FONT_SIZE, root=self.root)[1]
         if familie:
-            return (familie, self.HEADER_FONT_SIZE, "bold")
-        return self.heaviest_font(self.HEADER_FONT_SIZE)
+            return (familie, size, "bold")
+        return self.heaviest_font(size)
 
     PIXEL_FONT_FAMILY = "Pixelify Sans"
 
@@ -35236,13 +35238,17 @@ class ListApp:
         width=132,
         height=42,
         radius=12,
-        font=app_font(10, "bold"),
+        font=None,
         bg_key="bg",
         outline=True,
         icon=False,
     ):
         color_key = self.button_color_key(color_key, text)
+        default_text_font = font is None and not icon
+        if font is None:
+            font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root)
         if str(text).strip() in ("▸", "◂", "▴", "▾"):
+            default_text_font = False
             font = (glide_symbols.BUNDLED_SYMBOL_FAMILY, self.ui_font_size(2))
             icon = True
         if str(text).strip() in (self.ICONS["overflow"], "…", "..."):
@@ -35265,6 +35271,7 @@ class ListApp:
         )
         button.color_key = color_key
         button.bg_key = bg_key
+        button._glide_default_text_font = default_text_font
         self.buttons.append(button)
         def forget(event):
             if event.widget is button and button in self.buttons:
@@ -47135,7 +47142,7 @@ class ListApp:
 
         self.entry = tk.Entry(
             self.entry_inner,
-            font=app_font(12), width=12,
+            font=app_font(glide_design.FONT_SIZES["body"]), width=12,
             bg=self.theme["input"],
             fg=self.theme["text"],
             insertbackground=self.theme["text"],
@@ -48435,6 +48442,7 @@ class ListApp:
         self.update_entry_limit()
 
         self.entry.configure(
+            font=app_font(glide_design.FONT_SIZES["body"]),
             bg=self.theme["input"],
             fg=self.theme["placeholder"] if getattr(self, "entry_placeholder_active", False) else self.theme["text"],
             insertbackground=self.theme["text"],
@@ -48447,6 +48455,7 @@ class ListApp:
         )
         if hasattr(self, "search_entry"):
             self.search_entry.configure(
+                font=app_font(glide_design.FONT_SIZES["body"]),
                 bg=self.theme["input"],
                 fg=self.theme["placeholder"] if getattr(self, "search_placeholder_active", False) else self.theme["text"],
                 insertbackground=self.theme["text"],
@@ -56591,14 +56600,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         for title, variable, name in ((glide_i18n.t("ui.drawing_animation_dialog.shared_frame_duration_ms", "Gemeinsame Bilddauer (ms)"), common, "animation_common_duration"),
                                        (glide_i18n.t("ui.drawing_animation_dialog.own_duration_of_this", "Eigene Dauer dieses Bildes (ms)"), own, "animation_frame_duration")):
             self._daily_label(body, title)
-            field = tk.Entry(body, textvariable=variable, name=name, font=app_font(self.ui_font_size()),
+            field = tk.Entry(body, textvariable=variable, name=name, font=self.ui_text_font(self.ui_font_size()),
                              bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"])
             field.pack(fill="x", pady=(2, 8))
         modes = ButtonFlow(body, self.theme["bg"], gap=8)
         modes.pack(fill="x")
         for label, value in ((glide_i18n.t("ui.drawing_animation_dialog.shared_duration", "Gemeinsame Dauer"), "common"), (glide_i18n.t("ui.drawing_animation_dialog.own_duration", "Eigene Dauer"), "own")):
             radio = GlideRadiobutton(modes, text=label, variable=own_mode, value=value,
-                                     font=app_font(self.ui_font_size()), bg=self.theme["bg"], fg=self.theme["text"],
+                                     font=self.ui_text_font(self.ui_font_size()), bg=self.theme["bg"], fg=self.theme["text"],
                                      selectcolor=self.theme["input"], activebackground=self.theme["bg"])
             modes.add(radio)
 

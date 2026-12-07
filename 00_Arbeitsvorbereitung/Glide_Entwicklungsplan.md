@@ -24,6 +24,21 @@ Stand 05.12.2026 · Glide 1.3.0 (Entwicklungskandidat; letzter veröffentlichter
 
 ---
 
+## Product Excellence (07.12.2026)
+
+Lokaler Entwicklungsschnitt aus `febe4035`. Freigegeben und umgesetzt sind der A11-Schriftvertrag, der responsivere D111-Einstieg, die Projektfortschrittsvorschau und der leere Wochenzustand. Projektquoten stammen aus dem bestehenden WA-39-Host und repräsentieren erledigte/gesamte Aufgaben. A10 bleibt eine separate native Windows-Prüfung.
+
+| Bereich | Konkreter nächster Entwurf |
+| --- | --- |
+| Startseite und Gismo | „Hier starten“ als primären Erfassungseinstieg beibehalten. Gismo im Hero optional und ruhig lassen. Interaktive Pflege verbleibt in der eigenen Kachel, entsprechend der gespeicherten Sichtbarkeit. |
+| Heute und Woche | Heute zeigt geplante Arbeit, Restkapazität und getrennte Fälligkeiten. Als nächster Entwurf die Wochenübersicht ausdrücklich als Fälligkeiten beschriften und den vorhandenen Kalender für Kapazität und geplante Minuten nutzen. Nullzustände führen zum jeweiligen Kalender-/Planungseinstieg. |
+| Nächste Aktion und Schnellerfassung | Vorhandenen WA-39-Fokuskandidaten nutzen. Bei sichtbaren Kacheln Heute und Nächste Aufgabe dieselbe Empfehlung auf genau eine prominente Stelle konzentrieren, ohne gespeicherte Sichtbarkeit oder Aktionen zu verändern. Schnellerfassung soll die vorhandene Vorauswahl „Eingang“ direkt am Feld zeigen und erkannte Angaben weiterhin über die entfernbaren Chips erläutern. |
+| Bento-Infografiken | Projektquote mit absoluten Werten und Überfälligkeit im Fachkontext. Wochenfälligkeiten mit Tageswerten und textlichem Nullzustand. Weitere Kennzahlen erst bei eindeutiger Quelle und mit verständlicher Einheit. |
+| Einstellungen | Native Varianten mit linker Kategorienliste oder oberer Reiterleiste. Die Felder gehören zu tatsächlich wechselnden Teilansichten. Werte leben im gemeinsamen Dialogentwurf, der bestehende Buttonfuß bleibt sichtbar. Empfehlung: linke Liste, da deutsche Kategorienbreiten horizontal nicht zuverlässig passen. |
+| Erweiterte Eingabe | Native Varianten mit fünf Reitern oder linker Navigation. Zielliste und Bestätigung bleiben außerhalb der Tabs. Inhalt/Titel, Beschreibung, Checkliste; Planung/Fälligkeit, Bearbeitungstag, Aufwand, Erinnerung; Wiederholung; Organisation/Labels, Wichtigkeit, Farbe; Weitere/Anhänge, Verweise, Abhängigkeiten. Empfehlung: fünf Reiter. Bei Validierungsfehler in den zuständigen Reiter wechseln und Feld fokussieren. |
+
+Die nativen Modelle zeigen Navigation und Feldanordnung mit synthetischen Werten. Produktiv bestehen die ursprünglichen Dialoge mit ihren vorhandenen DE/EN-Texten, Standardwerten, Validierungen, Abbruch-, Undo- und Speicherpfaden. Die Umsetzung der Dialogvarianten folgt nach Owner-Auswahl.
+
 ## Strategische Post-Release Roadmap & Aktiver Arbeitsvorrat (24.11.2026)
 
 ### 1. Aktueller Status

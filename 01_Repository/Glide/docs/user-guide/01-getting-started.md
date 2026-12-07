@@ -8,6 +8,8 @@ Status as of 01.12.2026 · Glide 1.2.1 (development target 1.3.0) · Task format
 
 Glide is a local desktop planner. Your tasks, pages, notes, pinboards and drawings live in one data folder on your computer. You need no account, internet connection or cloud service.
 
+In the local Product Excellence build, Settings offers four interface text sizes, from Small to Very large. Medium remains the default.
+
 ## Content types
 
 When you create something in Glide, you choose its type. The type cannot be changed later.

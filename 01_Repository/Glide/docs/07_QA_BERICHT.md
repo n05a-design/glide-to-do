@@ -1,3 +1,7 @@
+## Lokaler Product-Excellence-Schnitt (07.12.2026)
+
+Ausgangspunkt `febe4035`; PR #232 und dessen ursprüngliche Nachweise bleiben eigenständig. Native Aqua-Prüfung auf Python 3.14 und Tk 9.0.3 mit künstlichem Bestand. A11-Messpunkte: Metadatum, Titel, Untertitel, Kennzahl, Eingabefeld und Knopf in vier Stufen bei 860 × 700 und 1280 × 800. Stadtlicht/City Light am 07.12.2026 mit bestehenden Buildern erzeugt und über die vorhandene Suite mit Import, Undo, Export und Neustart geprüft. Vergleichsbilder der nativen Dialogentwürfe dienen der Owner-Auswahl. Prüfläufe und Messwerte sind im OneDrive-Paket `product-excellence-preparation-2026-12-07` abgelegt. Menschliche Produktabnahme und A10 sind offen.
+
 ## Framework-Rückkopplung aus PR #220 (07.12.2026)
 
 Die Konsolidierung übernimmt die HeaderCard-Wachstums- und Schrumpfprobe und die Regressionen für nachträgliche und ersetzte Bento-Köpfe. Ein gemeinsamer Theme-Handler aktualisiert Farbe und Schrift der Aktion. Der in der Produktionsrunde korrigierte Shell-Hostscan bleibt erhalten. Die konsolidierten Framework-Versionen sind Shell 0.13.2 und Bento 0.5.4, registriert in Glide-System V1.120. Quell- und Python-Lieferstand führen dieselben Korrekturen.

@@ -50,6 +50,7 @@ def project_details(project):
 class HomeInfoTiles:
     ui: object
     commands: InfoCommands
+    project_progress: Callable | None = None
 
     def render_projects(self, parent, project_data):
         ui, cmd = self.ui, self.commands
@@ -62,6 +63,8 @@ class HomeInfoTiles:
         for project in projects:
             ui.action(tile, project["title"], lambda pid=project["id"]: open_project(pid), "ui_accent")
             ui.label(tile, project_details(project), size=10, color="muted")
+            if self.project_progress is not None:
+                self.project_progress(tile, project["done"], project["done"] + project["open"])
         if total > len(projects):
             ui.label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
                                         count=total - len(projects)), size=10, color="muted")
