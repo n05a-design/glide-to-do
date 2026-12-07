@@ -144,11 +144,11 @@ Stand 06.12.2026 · Glide 1.3.0 · Glide-System V1.120 · Aufgabenformat 27 · E
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 152 | 152 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 153 | 153 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 382 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug und reproduzierbarem PDF-Nativeprüfwerkzeug samt Tests; Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 383 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug und reproduzierbarem PDF-Nativeprüfwerkzeug samt Tests; Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -354,6 +354,8 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M092 | [`accessibility.py`](accessibility.py) | Semantische Namen, Rollen, Werte und Zustände | Namen, Rollen, Werte und Zustände für den gewählten Aufgaben-Kernablauf, Tk-frei; Stand: Vorbereitung 4.0.0 | mittel | Adapter + Isolationstest; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_accessibility.py |
 | M093 | [`accessibility_bindings.py`](accessibility_bindings.py) | Widget-Lebensdauer und native Semantik | Native Semantik mit Widget-Lebensdauer, zusammengefassten Meldungen und Aktionsguards, Tk-frei; Stand: Vorbereitung 4.0.0 | mittel | Adapter + Isolationstest; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_accessibility_bindings.py |
 | M094 | [`core_accessibility.py`](core_accessibility.py) | Adapter für Navigation, Aufgaben und Bedienhilfen | Adapter für Navigation, Aufgabeninspektor, Checkboxen, Anhänge und Schreibschutz, Tk-frei; Stand: Vorbereitung 4.0.0 | gering | Refactoring zuerst; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_core_accessibility.py |
+
+| M154 | [`home_info_tiles.py`](home_info_tiles.py) | Tk-freier Presenter für Startseiten-Infokacheln (WA-39) | Aufbereitung der fünf Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) mit Kachel-IDs, Aktionen und lokalisierten Texten, Tk-frei; Stand: 1.3.0 | mittel | Produktiv in `app.pyw` eingebunden; Lieferstand unter `07_Python-Versionen/home_info_tiles.py` gespiegelt | test_home_info_tiles.py |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 
@@ -1116,6 +1118,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T379 | [`test_ecosystem_glide.py`](../../tests/integration/test_ecosystem_glide.py) | E03/E04 in Glide: Systemangaben in „Über“, Weitere Programme (ohne Glide, Link erst nach Klick, ein Fenster), PNG/SVG-Import mit abgewiesenem Skript-SVG, Symbolauswahl setzt Seitensymbol, Render-Cache, Entfernen ändert keine Seite, Sicherungsabschnitt, Projektübersicht aus echten Daten; Aufgabenänderung sowie Undo/Redo mit Aktualisierung der geöffneten Übersicht, Themenwechsel |
 | T380 | [`test_project_dashboard.py`](../../tests/unit/test_project_dashboard.py) | Projektübersicht ohne Tk: Projekte als oberste Ordner mit Unterordnern, Seiten und Archiv ausgenommen, offen/erledigt/überfällig, nächste Frist, Erledigungen nur mit Datum, Woche, Wichtigkeit, Abschlussquote (inkl. Rundung und leerer Projekte), Wissensdokumente, zyklischer Ordnerbaum, leerer Bestand |
 | T381 | [`test_pinboard_quick_capture.py`](../../tests/integration/test_pinboard_quick_capture.py) | Pinnwand-Schnellerfassung mit gemeinsamem Parser und Tab-Vervollständigung; Aufgaben-Schreibfehler und Entwurfserhalt, Schreibschutz, Escape, Doppelspeicherungsschutz, Zielliste, automatische Verbindung und getrenntes Aufgaben-/Pinnwand-Undo/Redo; Pinnwand-Speicherfehler nach erfolgreichem Aufgabenspeichern |
+| T384 | [`test_home_info_tiles.py`](../../tests/unit/test_home_info_tiles.py) | WA-39-Presenter für Startseiten-Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) ohne Tk |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
