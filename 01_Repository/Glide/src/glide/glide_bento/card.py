@@ -295,7 +295,13 @@ class BentoCard(tk.Canvas):
             action=action,
             background_key=self.fill_key,
         )
-        self._header.pack(side="top", fill="x", pady=(0, self.context.tokens.header_gap))
+        pack_options = {"side": "top", "fill": "x", "pady": (0, self.context.tokens.header_gap)}
+        # Der Kopf steht immer an erster Stelle der Packreihenfolge, auch wenn
+        # er ersetzt oder erst nach Body/Footer gesetzt wird.
+        vorhandene = [w for w in self.inner.pack_slaves() if w is not self._header]
+        if vorhandene:
+            pack_options["before"] = vorhandene[0]
+        self._header.pack(**pack_options)
         return self._header
 
     def _sync_auto_height(self, _event=None) -> None:
