@@ -155,6 +155,7 @@ import sidebar_policy as glide_sidebar  # noqa: E402
 import home_tiles as glide_home  # noqa: E402
 import home_dashboard as glide_home_dashboard  # noqa: E402
 import home_task_tiles as glide_task_tiles  # noqa: E402
+import home_info_tiles as glide_info_tiles  # noqa: E402
 from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 import task_editing as glide_task_editing
@@ -31521,68 +31522,25 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
+        # WA-39-Pilot: Info-Kacheln rendern über home_info_tiles (Tk-frei, UI-Ports).
+        info_tiles = glide_info_tiles.HomeInfoTiles(
+            glide_task_tiles.TileUI(card, label, action, flow, None, None),
+            glide_info_tiles.InfoCommands(
+                self.open_project_from_dashboard, self.show_project_dashboard, self.show_quick_capture,
+                self.create_new_list, self.set_pages_view, self.set_notes_view, self.show_document_library,
+                self.show_prompt_library, self.show_context_library))
+
         def kachel_projects(parent):
-            tile = card(parent, glide_i18n.t("home.projects.title", "Aktive Projekte"))
-            project_data = self.project_dashboard_data()
-            total, projects = glide_project_dashboard.active_preview(project_data["projects"])
-            if not projects:
-                label(tile, glide_i18n.t("home.projects.empty", "In Projektordnern sind keine Aufgaben offen."),
-                      color="muted")
-            for project in projects:
-                rate = f"{project['completion_rate']:g}"
-                if glide_i18n.get_language() == "de":
-                    rate = rate.replace(".", ",")
-                action(tile, project["title"],
-                       lambda pid=project["id"]: self.open_project_from_dashboard(pid), "ui_accent")
-                details = [glide_i18n.t("home.projects.status",
-                    "{open} offen · {overdue} überfällig · {rate} % erledigt", open=project["open"],
-                    overdue=project["overdue"], rate=rate)]
-                if project["next_due"]:
-                    due = date.fromisoformat(project["next_due"])
-                    details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
-                                                date=glide_task_tiles.dashboard_date(due)))
-                if project.get("next_action"):
-                    details.append(glide_i18n.t(
-                        "home.projects.next_action",
-                        "Als Nächstes: {title}",
-                        title=project["next_action"]["title"],
-                    ))
-                label(tile, " · ".join(details), size=10, color="muted")
-            if total > len(projects):
-                label(tile, glide_i18n.t("home.projects.remaining", "Weitere aktive Projekte: {count}",
-                                        count=total - len(projects)), size=10, color="muted")
-            action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
-                   self.show_project_dashboard, "accent" if not projects else "muted")
+            info_tiles.render_projects(parent, self.project_dashboard_data())
 
         def kachel_capture(parent):
-            tile = card(parent, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"))
-            if getattr(self, "_data_read_only", False):
-                label(tile, glide_i18n.t("home.capture.read_only", "Das Profil ist schreibgeschützt."), color="muted")
-                return
-            action(tile, glide_i18n.t("home.capture.task", "Aufgabe erfassen"), self.show_quick_capture, "accent")
-            action(tile, glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, "muted")
+            info_tiles.render_capture(parent, getattr(self, "_data_read_only", False))
 
         def kachel_knowledge(parent):
-            tile = card(parent, glide_i18n.t("home.knowledge.title", "Wissensbereiche"))
-            knowledge = self.project_dashboard_data()["knowledge_totals"]
-            label(tile, glide_i18n.t(
-                "home.knowledge.status",
-                "{pages} Seiten · {notes} Notizen · {documents} Dokumente",
-                pages=knowledge["pages"],
-                notes=knowledge["notes"],
-                documents=knowledge["galleries"] + knowledge["drawings"],
-            ), size=10, color="muted")
-            for caption, command in (
-                (glide_i18n.t("home.knowledge.pages", "Seiten"), self.set_pages_view),
-                (glide_i18n.t("home.knowledge.notes", "Notizen"), self.set_notes_view),
-                (glide_i18n.t("home.knowledge.documents", "Dokumentenbibliothek"), self.show_document_library),
-            ):
-                action(tile, caption, command, "muted")
+            info_tiles.render_knowledge(parent, self.project_dashboard_data()["knowledge_totals"])
 
         def kachel_ai(parent):
-            tile = card(parent, glide_i18n.t("home.ai.title", "KI-Arbeitsbereich"))
-            action(tile, glide_i18n.t("home.ai.prompts", "Prompt-Bibliothek"), self.show_prompt_library, "muted")
-            action(tile, glide_i18n.t("home.ai.contexts", "Kontextbibliothek"), self.show_context_library, "muted")
+            info_tiles.render_ai(parent)
 
         def kachel_week(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
@@ -31647,8 +31605,7 @@ class ListApp:
                        lambda value=key: self.create_list_from_template(value), "confirm")
 
         def kachel_impulse(parent):
-            tile = card(parent, glide_i18n.t("ui.kachel_impulse.thought_for_the_day", "Impuls für den Tag"))
-            label(tile, self.home_impulse(), 11, color="text", pady=(glide_design.SPACING[0], glide_design.SPACING[0]))
+            info_tiles.render_impulse(parent, self.home_impulse(), glide_design.SPACING[0])
 
         def kachel_calendar(parent):
             """Die Kalendervorschau in drei Darstellungen.
