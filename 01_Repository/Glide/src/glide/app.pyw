@@ -31365,7 +31365,7 @@ class ListApp:
 
         # --- Kacheln ---------------------------------------------------------
         def kachel_clock(parent):
-            kopf = card(parent, pad_y=12)
+            kopf = card(parent)
             kopf_zeile = _ui.make(tk.Frame, kopf, bg=theme["card"])
             _ui.pack(kopf_zeile, fill="x")
             self._bind_home_wheel(kopf_zeile)
@@ -47094,7 +47094,7 @@ class ListApp:
             font=app_font(10), anchor="w", justify="left", wraplength=600), "bg", "muted")
 
         self.main_area = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
-        self.main_area.pack(fill="both", expand=True, pady=(2, 0))
+        self.main_area.pack(fill="both", expand=True)
 
         self.sidebar_shell = self.make_rounded_container(
             self.shell,

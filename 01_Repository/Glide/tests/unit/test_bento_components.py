@@ -350,6 +350,73 @@ class TestBentoComponents(unittest.TestCase):
         self.assertEqual(kopf._action_button.cget("bg"), bg_vorher)
         kopf.destroy()
 
+    def test_header_to_body_gap_matches_token_without_doubling(self):
+        """Header-zu-Body-Abstand entspricht exakt header_gap (8 px), unabhängig von der Erstellungsreihenfolge."""
+        erwartet = self.context.tokens.header_gap
+        self.root.geometry("480x420+40+40")
+        self.root.deiconify()
+        try:
+            # Fall 1: Header zuerst, dann Body (zuvor 2 × header_gap = 16 px)
+            c1 = BentoCard(self.container, context=self.context, title="Kopf zuerst")
+            c1.pack(fill="x")
+            tk.Label(c1.body, text="Inhalt 1").pack(anchor="w")
+
+            # Fall 2: Body zuerst, dann nachträglich gesetzter Header
+            c2 = BentoCard(self.container, context=self.context)
+            c2.pack(fill="x")
+            tk.Label(c2.body, text="Inhalt 2").pack(anchor="w")
+            c2.set_header("Kopf danach")
+
+            # Fall 3: Ersetzter Header
+            c3 = BentoCard(self.container, context=self.context, title="Alt")
+            c3.pack(fill="x")
+            tk.Label(c3.body, text="Inhalt 3").pack(anchor="w")
+            c3.set_header("Neu")
+
+            # Fall 4: Reine Kopfkarte ohne Body verschwendet keinen unteren Abstand (P4)
+            c4 = BentoCard(self.container, context=self.context, title="Nur Kopf")
+            c4.pack(fill="x")
+
+            for _ in range(4):
+                self.root.update()
+            for name, card in (("header_then_body", c1), ("body_then_header", c2), ("replaced_header", c3)):
+                with self.subTest(fall=name):
+                    abstand = card.body.winfo_rooty() - (card.header.winfo_rooty() + card.header.winfo_height())
+                    self.assertEqual(abstand, erwartet)
+            self.assertEqual(str(c4.header.pack_info().get("pady")), "0")
+        finally:
+            self.root.withdraw()
+
+    def test_bento_grid_rendered_gaps_match_tokens(self):
+        """BentoGrid hält horizontale (gap_relaxed) und vertikale (gap_default) Abstände exakt ein."""
+        from glide_bento import BentoGrid, BentoCardSpec
+        win = tk.Toplevel(self.root)
+        win.geometry("740x400+40+40")
+        try:
+            grid = BentoGrid(win, context=self.context)
+            grid.pack(fill="both", expand=True)
+            cards = []
+            for idx in range(3):
+                c = BentoCard(grid, context=self.context, title=f"Karte {idx}",
+                              spec=BentoCardSpec(key=f"k{idx}", weight=1))
+                tk.Label(c.body, text=f"Zeile {idx}").pack(anchor="w")
+                grid.add_card(c)
+                cards.append(c)
+            for _ in range(4):
+                win.update()
+            grid.reflow()
+            for _ in range(4):
+                win.update()
+            self.assertEqual(grid.current_columns, 2)
+            c0, c1, c2 = cards
+            h_gap = c1.winfo_rootx() - (c0.winfo_rootx() + c0.winfo_width())
+            v_gap = c2.winfo_rooty() - (c0.winfo_rooty() + c0.winfo_height())
+            self.assertEqual(h_gap, self.context.tokens.gap_relaxed)
+            self.assertEqual(v_gap, self.context.tokens.gap_default)
+            self.assertEqual(c0.winfo_rootx(), c2.winfo_rootx())
+        finally:
+            win.destroy()
+
 
 class TestBentoSelftestEncoding(unittest.TestCase):
     """Regression und Gegenprobe für cp1252 / -I Ausgaben im Bento-Selbsttest."""
