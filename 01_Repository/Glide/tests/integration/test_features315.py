@@ -257,7 +257,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features315-") as folder:
             def settings_dialog(dialog, parent=None):
                 dialog.geometry("780x640")
                 dialog.update()
-                dialog._activate_settings_category("planning")
+                dialog._settings_category_buttons["planning"].event_generate("<Button-1>")
                 dialog.update()
                 widgets = list(descendants(dialog))
                 feld = next(w for w in descendants(dialog._settings_panels["planning"])

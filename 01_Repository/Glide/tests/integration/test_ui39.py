@@ -180,7 +180,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
             # Farbmodus plus Materialoptik-Häkchen.
             ziel_design = 'light' if theme == 'dark' else 'dark'
             def settings(dialog, parent=None):
-                dialog._settings_category_buttons["appearance"].command()
+                dialog._settings_category_buttons["appearance"].event_generate("<Button-1>")
                 dialog.update_idletasks()
                 fields = [w for w in descendants(dialog) if isinstance(w, mod.AppOptionMenu)]
                 design = next(w for w in fields
