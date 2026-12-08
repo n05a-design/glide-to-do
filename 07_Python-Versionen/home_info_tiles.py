@@ -35,14 +35,27 @@ def _rate(value):
 
 def project_details(project):
     """Statuszeile einer Projektzeile; Tk-frei und einzeln prüfbar."""
+    open_count = int(project.get("open") or 0)
+    done_count = int(project.get("done") or 0)
+    total_count = done_count + open_count
     details = [glide_i18n.t("home.projects.status", "{open} offen · {overdue} überfällig · {rate} % erledigt",
-                            open=project["open"], overdue=project["overdue"], rate=_rate(project["completion_rate"]))]
+                            open=open_count, overdue=project["overdue"], rate=_rate(project["completion_rate"]))]
+    if total_count > 0:
+        details.append(glide_i18n.t("home.projects.progress", "{done}/{total} erledigt",
+                                    done=done_count, total=total_count))
     if project["next_due"]:
         details.append(glide_i18n.t("home.projects.due", "Nächste Frist: {date}",
                                     date=dashboard_date(date.fromisoformat(project["next_due"]))))
     if project.get("next_action"):
         details.append(glide_i18n.t("home.projects.next_action", "Als Nächstes: {title}",
                                     title=project["next_action"]["title"]))
+    knowledge_count = int(project.get("knowledge_count") or 0)
+    if knowledge_count == 1:
+        details.append(glide_i18n.t("home.projects.knowledge_one", "{count} Wissensdokument",
+                                    count=knowledge_count))
+    elif knowledge_count > 1:
+        details.append(glide_i18n.t("home.projects.knowledge", "{count} Wissensdokumente",
+                                    count=knowledge_count))
     return " · ".join(details)
 
 

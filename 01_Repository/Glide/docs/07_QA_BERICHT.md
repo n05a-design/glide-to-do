@@ -1,3 +1,11 @@
+## Product-Excellence-Wiederaufnahme (08.12.2026)
+
+Aufbauend auf dem Shutdown-Fix `97c44f68` (Parent `eef79021`, `System V1.124.1`) wurde auf Branch `local/m2-product-excellence-resume` (Worktree `C:\Users\Timvo\dev\glide-m2-resume`, isoliertes `GLIDE_DATA_DIR`) die Startseiten-Projektanzeige (`home_info_tiles.py`) WA-39-konform um die kanonischen Projektwerte `done` / `done + open` (`home.projects.progress`) sowie `knowledge_count` (`home.projects.knowledge_one`, `home.projects.knowledge`) in DE und EN erweitert und bytegleich nach `07_Python-Versionen` gespiegelt.
+
+- **Bestanden:** 88/88 Unit-Tests (`test_home_info_tiles.py`, `test_project_dashboard.py`, `test_ui_design.py`, `test_bento_components.py`, `test_accessibility.py`), `test_ecosystem_glide.py`, `test_startseite3332.py`, `test_hintergrund330.py`, `test_standpruefung.py` (29/29), `test_glide_system.py` (14/14).
+- **Vorlaufender `ci_grundstufe.py`-Befund (Python 3.15.1 mit installiertem `certifi`):** Syntax (560 Dateien), Versionskonsistenz, Dokumentation (1193 Links), Fixtures (23) und `test_framework_aktualisierung` grün; in den Werkzeugtests (426) schlugen ausschließlich die 2 geerbten Subtests `TlsZertifikatFallbackTests.test_missing_default_ca_uses_certifi_or_system_store_with_strict_verification` (`branch='system_ca'`) in `test_pruefablauf.py` fehl, weil lokal `certifi` vor `/etc/ssl/cert.pem` greift.
+- **Abgrenzung:** PR #234 (`cdad34ab`) blieb unverändert (`Glide-Dokumentation` `48002122639` `success`, `Glide-Prüfung` `48002122613` ausgelöst, `CodeQL` `47899705711` weiterhin `queued`). P08 bleibt BLOCKIERT, PDF fail-close, M15 deaktiviert; kein Push/Merge/Release.
+
 ## Windows-Dialog-Shutdown: technischer Kandidatennachlauf (08.12.2026)
 
 Qualifikationsbasis `eef79021b3bbe609307537bcbf78a1a85e5dc543` auf PR-#234-Head `cdad34ab`. Neuer lokaler Reparaturstand: System V1.124.1, App 1.3.0, Shell 0.13.4, Bento 0.5.7; keine Produktfreigabe. Die geerbten Dialogvarianten bleiben ungewählt, ihr vollständiger Register-/Produktabschluss ist nicht Teil dieses Bugfixes.
