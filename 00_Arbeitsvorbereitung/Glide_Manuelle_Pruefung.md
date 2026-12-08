@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 07.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.124 · Shell 0.13.4 · Bento 0.5.7
+Stand 07.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.13.4 · Bento 0.5.7
 
 ## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
 

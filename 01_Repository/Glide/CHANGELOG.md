@@ -5,6 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 05.12.2026)
 
+- Windows: Beim Abbruch der Einstellungen werden Fensterrahmen-Retries am registrierenden Hauptfenster entfernt; anschließendes Beenden scheitert nicht mehr an einem bereits gelöschten Tcl-Befehl.
+
 - **Farbige Bento-Kacheln:** Haupt- und Nebenaktionen erhalten kontrastierende Flächen, Hover, Druckzustand und sichtbaren Tastaturfokus. Die Regel ist in der gemeinsamen Shell für Glide, STEPS und Chess & Chains verankert.
 
 - **Schriftgröße (A11):** „Sehr groß“ ergänzt die drei bisherigen Stufen. Kopf, Textfelder und Knöpfe folgen derselben Host-Skalierung wie Shell- und Bento-Texte.

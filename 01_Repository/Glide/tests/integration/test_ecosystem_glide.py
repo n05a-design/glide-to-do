@@ -222,12 +222,22 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
 
     # Echte Einstellungskategorien: genau eine Kategorie sichtbar, sauberer Panelwechsel.
     settings_check = {}
+    chrome_delays = app.WINDOWS_CHROME_RETRY_DELAYS_MS
+    if mod.IS_WINDOWS:
+        # Der Dialog schließt vor dem Retry: Abbruch muss auch die Tcl-Befehle
+        # des registrierenden Hauptfensters entfernen, ohne Shutdown-Ausnahme.
+        app.WINDOWS_CHROME_RETRY_DELAYS_MS = (60_000,) * len(chrome_delays)
     def inspect_settings():
         dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "_settings_panels")), None)
         if dlg is None:
             root.after(40, inspect_settings)
             return
         panels = dlg._settings_panels
+        if mod.IS_WINDOWS:
+            jobs = tuple(dlg._glide_chrome_jobs)
+            assert jobs, "Windows-Retry muss beim Schließen noch ausstehen"
+            settings_check["chrome_jobs"] = jobs
+            settings_check["chrome_commands"] = [root.tk.call("after", "info", job)[0] for job in jobs]
         settings_check["count"] = len(panels)
         settings_check["initial_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
         dlg._activate_settings_category("planning")
@@ -239,7 +249,14 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
         dlg.event_generate("<Escape>")
     root.after(60, inspect_settings)
     app.show_settings_dialog()
+    app.WINDOWS_CHROME_RETRY_DELAYS_MS = chrome_delays
     pump()
+    if mod.IS_WINDOWS:
+        pending = set(root.tk.splitlist(root.tk.call("after", "info")))
+        assert not pending.intersection(settings_check["chrome_jobs"])
+        for command in settings_check["chrome_commands"]:
+            assert not root.tk.call("info", "commands", command), command
+            assert command not in root._tclCommands, command
     assert settings_check.get("count") == 10, settings_check
     assert settings_check.get("initial_packed") == ["general"], settings_check
     assert settings_check.get("planning_packed") == ["planning"], settings_check

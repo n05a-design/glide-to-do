@@ -34512,7 +34512,9 @@ class ListApp:
             # Wartezustand behalten. Zerstören bleibt für Kontextwechsel erhalten.
             dialog.grab_release()
             for job in tuple(getattr(dialog, "_glide_chrome_jobs", ())):
-                dialog.after_cancel(job)
+                # Die Chrome-Retries wurden am Hauptfenster registriert. Auch
+                # dessen Python-Tcl-Befehlsliste muss beim Abbruch bereinigt werden.
+                self.root.after_cancel(job)
                 self._after_ids.discard(job)
             dialog._glide_chrome_jobs = set()
             dialog.withdraw()

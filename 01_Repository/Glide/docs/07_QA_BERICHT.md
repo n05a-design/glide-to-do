@@ -1,3 +1,13 @@
+## Windows-Dialog-Shutdown: technischer Kandidatennachlauf (08.12.2026)
+
+Qualifikationsbasis `eef79021b3bbe609307537bcbf78a1a85e5dc543` auf PR-#234-Head `cdad34ab`. Neuer lokaler Reparaturstand: System V1.124.1, App 1.3.0, Shell 0.13.4, Bento 0.5.7; keine Produktfreigabe. Die geerbten Dialogvarianten bleiben ungewählt, ihr vollständiger Register-/Produktabschluss ist nicht Teil dieses Bugfixes.
+
+Die ursprüngliche vollständige T379-Suite ist unter Windows/Python 3.14.7/Tk 9.0.4 rot reproduziert. Ein externer Diagnose-Wrapper protokolliert den verwaisten Root-Befehl `apply_or_retry` und dessen Herkunft. `_schedule_windows_chrome_theme` registriert mittels `root.after`; `close_settings` brach über `dialog.after_cancel` ab. Tk löscht dabei den Tcl-Befehl, bereinigt aber die falsche Python-Befehlsliste. Beim späteren Root-Abbau wird derselbe Befehl erneut gelöscht. Der Abbruch verwendet jetzt `self.root.after_cancel`, ohne Ausnahmeunterdrückung oder Entfernen fremder Befehlslisten.
+
+Die ergänzte T379-Gegenprobe erzwingt einen noch ausstehenden Windows-Retry. Sie prüft dessen Entfernung aus `after info`, Tcl-Interpreter und Root-Befehlsliste; das normale App-Beenden bleibt Teil der Suite. Dieselbe Probe mit alter Abbruchimplementierung ist rot am verbliebenen Root-Befehl. Mit Korrektur ist die vollständige Suite grün auf Tk 9.0.4 sowie echter veröffentlichter Tcl/Tk 9.1.0; letzteres verwendet die unverändert entpackte Windows-Laufzeit v1.2.1, keinen neuen Paketbau. `test_hintergrund330.py` besteht zusätzlich mit 50 Entwürfen und echten Einstellungswegen. Künstliche Profile, kurze isolierte Quelle außerhalb OneDrive; keine echten Nutzerdaten.
+
+Die App-Lieferdatei unter `07_Python-Versionen` enthält dieselbe gezielte Korrektur bytegleich. Keine Shell-/Bento-, Format-, Ressourcen-, Abhängigkeits-, Skill- oder Benutzerhandbuchänderung, da APIs, sichtbarer Vertrag und gewählte Optionen gleich bleiben. Betroffene Test-/Systemregister, Versionsbezüge, CHANGELOG, QA, Plan und Übergabe nachgeführt. Dieser lokale technische Nachlauf ist keine vollständige CI-/Mac-/DPI-/menschliche Abnahme oder Freigabe des geerbten Featurekandidaten. P08 bleibt BLOCKIERT, PDF fail-close, M15 deaktiviert. Integration und bestehende Versionsschuld des Prototyps mit A abgleichen; kein Push/Merge/Tag/Release aus dem Nachlauf.
+
 ## Technischer Konsolidierungsmeilenstein M1 (`bd67a96d`) & Bento-Aktionskontrast (`V1.124`)
 
 **1. Technischer Meilenstein M1 (PR #232 → Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88`):**
