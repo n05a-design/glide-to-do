@@ -5398,3 +5398,12 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
 Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md#startseitenauftrag-phase-iii) verankert. Produktiver Einstieg, persönliche Konfiguration und gemeinsamer Vertrag sind implementiert. Messreihen und Abnahmegrenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Dashboard-Paket 01 hat einen aktuellen Undo/Redo-Nachlauf sowie den DE/EN-Dokumentationsabgleich; menschliche Sicht-/Bedienabnahme und der Lieferabgleich bleiben offen. Die Phasenabnahme mit Versionswechsel auf den vorgesehenen App-Kandidaten bleibt D51 zugeordnet. Portierungen verwenden den bestätigten Framework-Checkpoint und übernehmen den neuen Vertrag erst mit dem jeweils separat freigegebenen Integrationsschnitt.
 
 **Paket 02 – Aufgaben-/Inline-Erfassung (01.12.2026):** Die Bestandsmatrix und die technische Abschlussrunde sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#aufgaben-und-inline-erfassung-paket-02-technische-abschlussrunde-01122026) geführt. Die Erfassungswege nutzen vorhandene Aufgaben- und Pinnwandmutationen; gezielte Regressionen sind grün. Aufgaben- und Kartenablage bleiben getrennte Transaktionen. Paket 02 bleibt teilweise umgesetzt, bis menschliche Sicht-, Tastatur-, Fokus- und native Plattformabnahme erfolgt ist. `07_Python-Versionen` bleibt unverändert. Paket 03 bleibt bis zur ausdrücklichen weiteren Freigabe zurückgestellt.
+
+
+### D110 – TaskQueue-Shutdown für Folgeprojekte
+
+Die Korrektur aus der Chess-&-Chains-Rückmeldung liegt im isolierten Glide-Prüfbranch. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d110-taskqueue-shutdown) dokumentiert Reproduktion und Tests. Offene Schritte in dieser Reihenfolge
+
+1. Versionsreihenfolge mit PR #234 abstimmen und D110-CI am endgültigen Head prüfen.
+2. Nach gesonderter Owner-Freigabe integrieren und den Git-Blob-Checkpoint aus dem integrierten Commit verifizieren.
+3. Den freigegebenen Checkpoint separat in Chess & Chains übernehmen und die Produktprobe auf macOS, Windows sowie Linux mit Tk 8 und 9 durchführen.

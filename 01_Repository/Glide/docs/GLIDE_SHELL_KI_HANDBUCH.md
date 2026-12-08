@@ -112,9 +112,30 @@ info = system_info(app_name="MyApp", app_version="1.0.0")
 
 # 2. Begrenzte Hintergrundarbeit mit sicherer Tk-Auslieferung
 from glide_shell.background import TaskQueue
-queue = TaskQueue(root, max_workers=2)
-queue.submit("load", lambda: 42, on_done=lambda value: print(value))
+queue = TaskQueue(root, workers=2)
+queue.submit(lambda: 42, on_done=lambda value: print(value))
 ```
+
+### Hintergrundarbeit geordnet beenden
+
+`submit()`, `close()` und die Ergebnisrückrufe laufen auf dem besitzenden
+Tk-Thread. Worker-Funktionen, Argumente und Ergebnisse bleiben frei von
+Tk-Objekten. Laufende Funktionen können das nur von der Queue gesetzte
+`queue.shutdown_event` mit `is_set()` prüfen oder mit `wait()` darauf warten.
+
+`close(wait=True, timeout=1.0)` schließt die Annahme und wartet höchstens mit
+einem gemeinsamen Sekundenbudget auf alle Worker. `True` bestätigt, dass alle
+Worker beendet sind. Bei `False` laufen noch Worker. Hosts können später erneut
+warten und müssen Ressourcen laufender Jobs bis zum tatsächlichen Ende schützen.
+`close()` und der automatische Aufruf bei `<Destroy>` warten nicht.
+`close(wait=True)` bleibt gültig und verwendet insgesamt fünf Sekunden.
+
+Beim ersten Schließen gehen wartende, laufende und noch nicht zugestellte Jobs
+in den Zustand `cancelled`. Bereits beendete Arbeit kann Seiteneffekte gehabt
+haben. Die Queue gibt Rückrufe und gepufferte Ergebnisse auf dem Tk-Thread frei.
+Ein Rückruf darf die Queue selbst schließen. Fehler behalten Typ, Nachricht
+und Stackpositionen, die lokalen Variablen abgeschlossener Frames werden für
+die Übergabe entfernt.
 
 Kompatibilitätsnamen mit `glide` bleiben bewusst: `_glide_modal_active`, `_glide_modal_finished`, `_glide_after_scope`, `_glide_action_ids`, Klassennamen `Glide…`.
 
