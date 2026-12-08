@@ -192,7 +192,10 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
                 def inspect():
                     try:
                         opened.append(dialog)
+                        dialog._settings_category_buttons["planning"].event_generate("<Button-1>")
+                        dialog.update_idletasks()
                         capacity = next(w for w in app.iter_descendants(dialog) if w.winfo_name() == "daily_capacity")
+                        assert capacity.winfo_ismapped(), "E01: Planungskapazität ist nicht sichtbar"
                         assert capacity.get() == str(app.daily_capacity_minutes()), "E01: Werte bei Öffnen veraltet"
                         capacity.delete(0, "end")
                         capacity.insert(0, "713")
