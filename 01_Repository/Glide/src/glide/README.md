@@ -1,7 +1,7 @@
-# Glide-System V1.124.3
+# Glide-System V1.124.4
 
-Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.124.3 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.124.3` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.124.4 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.124.4` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.124.3 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.124.4** | 08.12.2026 | E01 prüft aktiven Umbruch in allen zehn Einstellungskategorien bei zwei Fensterbreiten. Der wiederverwendbare Dialogvertrag bleibt bestehen. | App 1.3.1, Kandidat |
 | **V1.124.3** | 08.12.2026 | Regressionstest für nebeneinander liegende Kategorienavigation und jeweils einen sichtbaren Einstellungsbereich ersetzt die Geometrieannahme zweier Inhaltskolonnen. Hell/Dunkel und beide Dialogbreiten geprüft. | App 1.3.1, Kandidat |
 | **V1.124.2** | 08.12.2026 | App-Versionsschnitt 1.3.1. Schriftstilprüfung prüft den kategorisierten Dialog, alle vier Schriftgrößen und deren Persistenz. | App 1.3.1, Kandidat |
 | **V1.124.1** | 08.12.2026 | Technischer Nachlauf des lokalen Qualifikationskandidaten: Windows-Chrome-Retries werden beim Schließen der Einstellungen am registrierenden Hauptfenster abgebrochen. T379 erzwingt einen ausstehenden Retry und prüft Timer-/Tcl-Befehlsabbau sowie echtes Beenden. Keine Änderung der Shell-/Bento-API oder Dialogvariantenwahl. | App 1.3.0, Kandidat |

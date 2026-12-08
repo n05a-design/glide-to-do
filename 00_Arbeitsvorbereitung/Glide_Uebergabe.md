@@ -1,6 +1,6 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
-**Integrationsnachlauf 08.12.2026.** Beide Vollprüfungen auf `9e635b56` wiesen eine ältere Zwei-Spalten-Annahme in `test_ui_polish36.py` nach. Der korrigierte Prüfungsschnitt V1.124.3 prüft die Geometrie des kategorisierten Dialogs. Der gemeinsame Entwicklungsbranch führt die anschließenden Produktänderungen separat.
+**Integrationsnachlauf 08.12.2026.** Beide Vollprüfungen auf `9e635b56` wiesen eine ältere Zwei-Spalten-Annahme in `test_ui_polish36.py` nach. Der Prüfungsschnitt V1.124.4 prüft Geometrie und aktiven Umbruch des kategorisierten Dialogs. Der gemeinsame Entwicklungsbranch führt die anschließenden Produktänderungen separat.
 
 **Versionsschnitt 08.12.2026.** Kandidat 1.3.1 auf Basis `83f4c218`, System V1.124.2, Shell 0.13.4, Bento 0.5.7, Aufgabenformat 27 und Checkpoint-Format 2. Integrationskandidat über PR #234 prüfen. Folgearbeiten auf dem gemeinsamen Entwicklungsbranch veröffentlichen, während die PR-Matrix läuft. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 
@@ -11,7 +11,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.124.3 · Glide Bento 0.5.7 · Glide Shell 0.13.4 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
+Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.124.4 · Glide Bento 0.5.7 · Glide Shell 0.13.4 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
