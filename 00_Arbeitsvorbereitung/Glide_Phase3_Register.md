@@ -1,10 +1,12 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-**Integrationsnachlauf 08.12.2026.** Der alte Zwei-Spalten-Geometrietest scheiterte auf Linux und Windows. V1.124.4 qualifiziert Geometrie und Umbruch des kategorisierten Dialogs getrennt von der Produktentwicklung.
+**Produktschnitt 08.12.2026.** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
+
+**Integrationsnachlauf 08.12.2026.** Der alte Zwei-Spalten-Geometrietest scheiterte auf Linux und Windows. V1.124.3 qualifiziert den kategorisierten Dialog getrennt von der Produktentwicklung.
 
 **Entwicklungsschnitt 08.12.2026.** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.124.4 · Shell 0.13.4 · Bento 0.5.7.
+Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.125.1 · Shell 0.13.4 · Bento 0.5.7.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
 

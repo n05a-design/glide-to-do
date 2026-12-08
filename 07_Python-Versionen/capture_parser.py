@@ -66,6 +66,14 @@ REMINDER_NOTE = "nur bei laufender Glide"
 REMINDER_MAX_MINUTES = 525600
 
 
+class CaptureFieldError(ValueError):
+    """Validierungsfehler mit dem Ziel für den Eingabefokus."""
+
+    def __init__(self, field, message):
+        super().__init__(message)
+        self.field = field
+
+
 def parse_capture_due(value, today=None):
     """Freitextdatum auf Deutsch oder Englisch für ein Feld mit fester Bedeutung."""
     today = today or date.today()

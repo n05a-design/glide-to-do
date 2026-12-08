@@ -58,6 +58,20 @@ def creation_target(lists, identity, allowed_kinds):
     return entry
 
 
+def capture_targets(entries, inbox_id, *, active_list, active_folder, title, color):
+    """Eindeutige Beschriftungen, Zielliste im aktiven Kontext, sonst Eingang."""
+    choices, colors, project_lists = {}, {}, []
+    for index, entry in enumerate(entries, 1):
+        identity, name = entry["id"], title(entry)
+        while name in choices:
+            name += f" ({index})"
+        choices[name], colors[name] = identity, color(entry) or "text"
+        if active_folder is not None and entry.get("folder_id") == active_folder:
+            project_lists.append(identity)
+    preferred = project_lists[0] if len(project_lists) == 1 else active_list
+    return choices, colors, preferred if preferred in choices.values() else inbox_id
+
+
 def new_label_name(labels, name, *, max_labels, max_length):
     """Nach jeder Dialoggrenze am aktuellen Bestand prüfen, ohne Mutation."""
     if len(labels) >= max_labels:

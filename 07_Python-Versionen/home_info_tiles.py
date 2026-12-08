@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Info-Kacheln der Startseite (Projekte, Schnellerfassung, Wissen, KI, Impuls).
+"""Info-Kacheln der Startseite (Projekte, Woche, Schnellerfassung, Wissen, KI, Impuls).
 
 WA-39-Pilot (Prototyp 05.12.2026) nach dem Muster von `home_task_tiles`: kein
 Zugriff auf ListApp, Tk oder persistente Daten. Der Host liefert Anzeigedaten,
@@ -12,7 +12,7 @@ from typing import Callable
 
 import i18n as glide_i18n
 import project_dashboard as glide_project_dashboard
-from home_task_tiles import dashboard_date
+from home_task_tiles import dashboard_date, day_workload
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +83,35 @@ class HomeInfoTiles:
                                         count=total - len(projects)), size=10, color="muted")
         ui.action(tile, glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"),
                   cmd.project_overview, "accent" if not projects else "muted")
+
+    def render_week(self, parent, days, weekdays, open_calendar, open_day):
+        ui = self.ui
+        tile = ui.card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
+        planned = sum(summary["items"] for _day, _due, summary, _done in days)
+        empty = not (planned or any(due for _day, due, _summary, _done in days))
+        if empty:
+            ui.label(tile, glide_i18n.t("home.week.empty_plan", "Keine geplanten oder fälligen Aufgaben."),
+                     color="muted")
+            ui.action(tile, glide_i18n.t("home.start.today", "Heute planen"), open_day, "accent")
+        ui.action(tile, glide_i18n.t("home.week.calendar", "Kalender öffnen"), open_calendar,
+                  "muted" if empty else "accent")
+        if empty:
+            return
+        if planned:
+            done = sum(done for _day, _due, _summary, done in days)
+            ui.label(tile, glide_i18n.t("home.week.planned_progress", "{done} von {total} eingeplanten Aufgaben erledigt",
+                                       done=done, total=planned), color="muted")
+            if self.project_progress is not None:
+                self.project_progress(tile, done, planned)
+        for day, due, summary, _done in days:
+            current = date.fromisoformat(day)
+            date_label = f"{weekdays[current.weekday()]} · {dashboard_date(current)}"
+            ui.label(tile, date_label, 10, True)
+            deadlines = glide_i18n.t("home.week.due_count", "Offene Fälligkeiten: {count}", count=due)
+            ui.label(tile, f"{deadlines} · {day_workload(summary)}", color="muted")
+            if self.project_progress is not None and summary["remaining"] is not None and summary["capacity"] and summary["minutes"]:
+                label = glide_i18n.t("home.week.booked_capacity", "Kapazität belegt")
+                self.project_progress(tile, summary["minutes"], summary["capacity"], label=label)
 
     def render_capture(self, parent, read_only):
         ui, cmd = self.ui, self.commands

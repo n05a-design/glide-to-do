@@ -27,7 +27,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Unified Header Card (D112, Shell 0.13.0/System V1.116):** Die vorhandene Kopfidentität und die je Ansicht bereits existierende Such-/Werkzeugzeile teilen eine Shell-Kartenfläche. Kopf- und Inhaltskacheln fluchten und nutzen global 18 × 15 px Innenabstand genau einmal; Überschriftflächen folgen in Light/Dark der Karte. In der schmalen Heute-Ansicht wird die vorhandene Suchlöschaktion platzsparend als `×` gezeigt, während Tooltip und zugänglicher Name ausgeschrieben bleiben; der Ansichtsumschalter hebt nach Listen-, Tabellen- und Pinnwandwechsel die tatsächlich aktive Ansicht hervor. Der Kompaktmodus erhält keine neue Suchzeile; App-/Format- und Lieferstände bleiben getrennt.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat auf Main) · Aufgabenformat 27 · Glide-System V1.116 · Glide Bento 0.5.2 · Glide Shell 0.13.0
+Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand) · Aufgabenformat 27 · Glide-System V1.125.1 · Glide Bento 0.5.7 · Glide Shell 0.13.4
 
 ### Thematische Navigation
 
@@ -65,7 +65,7 @@ Notizen und Zeichnungen bieten Favorit, Stimmung, Ort und Schreibimpuls unter �
 
 Auf der Startseite öffnet Enter im Feld „Global suchen“ die vorhandene globale Suche mit der eingegebenen Anfrage. Die Suche in Vorlagen filtert live nach Titel, Beschreibung und enthaltenen Titeln; Umlaute und Großschreibung werden wie in der globalen Suche behandelt, mehrere Wörter müssen vorkommen. Escape löscht den Filter. Ein eigener Leerstand zeigt fehlende Treffer, die Anzahl nennt Treffer/Gesamtbestand. Anfragen von Startseite und Vorlagen bleiben beim Wechsel getrennt. Beide Felder liegen fest oberhalb des Scrollinhalts, Kopfaktionen nutzen bei Enge dieselbe Zeile.
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.87
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.125.1
 
 ## Fundortübersicht, JSON Canvas 1.0 und themengerechte Steuerelemente 3.54.0 (10.11.2026)
 
@@ -339,11 +339,14 @@ Die Schnelleingabe erkennt unter anderem „alle 3 Monate am 15.“, „alle 2 W
 - **Anlegen (3.33.20, U04):** Enter oder der runde „+“-Knopf legt an; Umschalt+Enter öffnet die vollständige Eingabemaske. Der Textknopf „Erweitert“ entfällt; Datei › Neu anlegen › „Neuer Punkt mit allen Angaben …“ und die Befehlspalette führen auch ohne Eingabezeile hin. Steht die Eingabezeile sichtbar über einer leeren Liste, Tabelle oder einem leeren Ordner, zeigt der Leerzustand keinen zweiten Anlegeknopf (U20); das Notizbuch (datierter Eintrag), der Papierkorb und das Zurücksetzen von Suche oder Zeitraum behalten ihre Aktion.
 - **Mehrere Zeilen einfügen (3.33.20, KO05):** Enthält die Zwischenablage mehrere Zeilen, fragt Glide: je Zeile eine Aufgabe (derselbe Parser je Zeile; Aufzählungszeichen, Nummern und Kästchen entfallen, `[x]` legt erledigt an; höchstens 200 Zeilen, ein Undo-Schritt), alles als eine Aufgabe in die Zeile, oder Abbrechen ohne Änderung. Eine einzelne Zeile fügt wie gewohnt ein.
 - In der Schnellerfassung hat ein ausgefülltes Feld „Fällig“ Vorrang vor einer Fälligkeit im Titel. Die volle Eingabemaske hat eigene Felder, keinen Parser.
-- Neue Punkte ohne Bearbeitungstag landen im **Eingang**. Keine Schnellerfassung für Seiten (E-09).
+- Die Schnellerfassung auf der Startseite beginnt im **Eingang**. In einer offenen Aufgaben- oder Notizliste ist diese Liste vorausgewählt. In einem Projektordner mit genau einer geeigneten direkten Liste gilt diese als Ziel. Die Zielliste bleibt änderbar.
+- Enter speichert im Titelfeld. In der Beschreibung fügt Enter eine Zeile ein, Strg+Enter bzw. auf macOS Cmd+Enter speichert. Erkennungschips lassen sich per Maus oder über Tab und Leertaste entfernen. Beim Schließen und Wiederöffnen in derselben Sitzung bleiben ungespeicherte Eingaben pro Ausgangskontext erhalten. Eine gespeicherte Aufgabe lässt sich rückgängig machen und wiederherstellen.
 - **Pinnwand-Schnellerfassung:** Auf einer freien Pinnwand öffnet Strg/Cmd+Enter neben der gewählten Karte ein direktes Titelfeld. Enter legt mit demselben natürlichen Datums-/Feldparser eine Aufgabe in der angezeigten Zielliste an und heftet Karte sowie optionale Verbindung an; Tab vervollständigt wie in der Eingabezeile begonnene `/`-Befehle, Escape verwirft den Entwurf. Nach einem Aufgaben-Schreibfehler bleibt der Text zur Wiederholung erhalten. Scheitert nur das Speichern der Karte nach erfolgreicher Aufgabenerstellung, weist Glide ausdrücklich darauf hin, nicht erneut zu erfassen. Aufgabe und Pinnwandänderung haben getrennte Undo-/Redo-Schritte.
 - **Vorlagen mit Platzhaltern:** `{{Datum}}`/`{{Heute}}`/`{{Tag}}`, `{{Wochentag}}`, `{{KW}}`, `{{Monat}}`, `{{Jahr}}`, `{{Uhrzeit}}`, `{{Morgen}}`, `{{Gestern}}` füllen sich ohne Dialog (3.32.0); nur übrige Namen wie `{{Projektname}}` werden abgefragt (höchstens 12). Gilt für Listen-, Ordner- und Seitenvorlagen. Praxis: [Vorlagen im Unternehmensalltag](27_VORLAGEN_PRAXISANLEITUNG.md).
 
 ## 4. Heute, Demnächst und Planung
+
+Die Startseitenkarte **Heute** trennt den Bearbeitungstag vom Fälligkeitsdatum. Sie zeigt geplante Aufgaben, heute fällige und überfällige Aufgaben, Schätzaufwand, Restkapazität und den nächsten passenden Einstieg. Die **nächsten sieben Tage** zeigen pro Tag offene Fälligkeiten, Aufwand eingeplanter Aufgaben und die bereits bekannte Kapazität nach Kalenderbelegungen. Ein Balken zeigt erledigte geplante Aufgaben im Sieben-Tage-Zeitraum. Überplanung steht als Text am Tag. Aufgaben ohne Schätzung bleiben erkennbar. Ist der Kalenderstatus unbekannt oder keine Kapazität festgelegt, erscheint dafür ein Hinweis.
 
 **Heute** (bisher „Mein Tag“, interne Kennung `planday`) zeigt am heutigen Tag, jede Aufgabe genau einmal (`today_view.py`, D14, 3.33.6):
 
