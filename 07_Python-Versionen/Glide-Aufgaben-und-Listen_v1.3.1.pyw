@@ -267,7 +267,7 @@ from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
 from glide_shell import app_host as glide_app_host  # noqa: E402
 from glide_shell import command_history as glide_command_history  # noqa: E402
-from capture_parser import (SLASH_COMMANDS, SLASH_IMPORTANCE, parse_capture,  # noqa: E402,F401
+from capture_parser import (CaptureFieldError, SLASH_COMMANDS, SLASH_IMPORTANCE, parse_capture,  # noqa: E402,F401
                             parse_capture_due, slash_suggestions, split_capture_lines)
 from schema_backups import SchemaBackups  # noqa: E402
 
@@ -18733,6 +18733,7 @@ class ListApp:
         self._register_after(self.root.after(300, self.reapply_heading_fonts))
         self._list_edit_signatures = None
         self._home_day = date.today()
+        self._quick_capture_drafts = {}
         self._home_tick_id = None
         self._home_saved_pack = []
         # Zufälliger Startpunkt, danach reihum: So beginnt auch nicht jeder
@@ -30807,7 +30808,7 @@ class ListApp:
         entries = self.plan_day_entries(apply_filters=False, day=day)
         sections = glide_home.today_sections(visible)
         next_item, next_source = self.home_focus_candidate() if sections["next"] and is_today else (None, None)
-        planning = self.format_planning_summary(
+        planning = glide_task_tiles.day_workload(
             self.planning_summary([entry[-1] for entry in entries], day=day))
         state = getattr(self, "_home_plan_selection", None)
         if state and (state["day"] != day or getattr(self, "_data_read_only", False)):
@@ -31532,8 +31533,8 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
-        def project_progress(parent, done, total):
-            chart = _ui.make(BentoProgressBar, parent, value=done, maximum=total, width=1,
+        def project_progress(parent, done, total, label=""):
+            chart = _ui.make(BentoProgressBar, parent, value=done, maximum=total, width=1, label=label,
                              context=self.glide_bento_context())
             _ui.pack(chart, fill="x")
             self._bind_home_wheel(chart)
@@ -31559,32 +31560,10 @@ class ListApp:
             info_tiles.render_ai(parent)
 
         def kachel_week(parent):
-            tile = card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
-            uebersicht = self.home_week_overview()
-            hoechstwert = max([anzahl for _tag, anzahl in uebersicht] + [1])
-            if not any(anzahl for _tag, anzahl in uebersicht):
-                label(tile, glide_i18n.t("ui.kachel_week.nothing_is_due_in", "In den nächsten sieben Tagen ist nichts fällig."), color="muted")
-                action(tile, glide_i18n.t("home.week.calendar", "Kalender öffnen"), self.open_calendar_view, "accent")
-                return
-            woche_info = glide_project_dashboard.week_due_summary(uebersicht)
-            label(tile, glide_i18n.t("home.week.summary", "{total} Fälligkeiten in 7 Tagen · Spitze {peak}/Tag",
-                                     total=woche_info["total"], peak=woche_info["peak"]), color="muted")
-            for tag, anzahl in uebersicht:
-                parsed = date.fromisoformat(tag)
-                zeile = _ui.make(tk.Frame, tile, bg=theme["card"])
-                _ui.pack(zeile, fill="x", pady=glide_design.SPACING[2])
-                self._bind_home_wheel(zeile)
-                _ui.pack(_ui.make(tk.Label, zeile, text=f"{tr_table(self.WEEKDAY_NAMES)[parsed.weekday()][:2]} {parsed.strftime('%d.%m.')}",
-                         bg=theme["card"], fg=theme["muted"], font=app_font(9), width=10,
-                         anchor="w"), side="left")
-                _ui.pack(_ui.make(tk.Label, zeile, text=str(anzahl) if anzahl else "–", bg=theme["card"],
-                         fg=theme["text"] if anzahl else theme["muted"], font=app_font(9, "bold"),
-                         width=3, anchor="e"), side="right")
-                balken = _ui.make(ProgressBar, zeile, value=anzahl, maximum=hoechstwert, bg_color=theme["card"],
-                                     track_color=theme["input"], fill_color=theme["ui_accent"], height=8)
-                _ui.pack(balken, side="left", fill="x", expand=True, padx=(glide_design.SPACING[8], glide_design.SPACING[8]))
-                self._bind_home_wheel(balken)
-            action(tile, glide_i18n.t("home.week.calendar", "Kalender öffnen"), self.open_calendar_view, "muted")
+            items = (item for entry in self.planning_lists() for item in self.walk_items(entry.get("items", ()))
+                     if self.is_schedulable_item(item) and item.get("planned_date"))
+            days = glide_week.working_days(self.home_week_overview(), items, self.normalize_due, self.planning_summary)
+            info_tiles.render_week(parent, days, tr_table(self.WEEKDAY_NAMES), self.open_calendar_view, self.set_plan_day_view)
 
         def kachel_labels(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_labels.labels_in_use", "Labels im Bestand"))
@@ -33952,7 +33931,7 @@ class ListApp:
         wochenzeile = tk.Frame(p_planning, bg=self.theme["bg"])
         wochenzeile.pack(fill="x")
         profil = self.settings.get("daily_capacity_by_weekday") or [None] * 7
-        wochenwerte = []
+        wochenwerte, wochenfelder = [], []
         weekday_short = (
             glide_i18n.t("settings.weekday.short.mon", "Mo"),
             glide_i18n.t("settings.weekday.short.tue", "Di"),
@@ -33976,11 +33955,13 @@ class ListApp:
             spalte.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[6]))
             tk.Label(spalte, text=kurz, bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9)).pack()
             wert = tk.StringVar(value="" if profil[index] is None else str(profil[index]))
-            tk.Entry(spalte, textvariable=wert, width=5, name=f"weekday_capacity_{index}", bg=self.theme["input"],
+            feld = tk.Entry(spalte, textvariable=wert, width=5, name=f"weekday_capacity_{index}", bg=self.theme["input"],
                      fg=self.theme["text"], insertbackground=self.theme["text"], relief="flat",
                      highlightthickness=1, highlightbackground=self.theme["input_border"],
-                     highlightcolor=self.theme["ui_accent"], font=app_font(11)).pack(ipady=glide_design.SPACING[4])
+                     highlightcolor=self.theme["ui_accent"], font=app_font(11))
+            feld.pack(ipady=glide_design.SPACING[4])
             wochenwerte.append(wert)
+            wochenfelder.append(feld)
 
         for host_panel, title, variable, widgetname in (
                 (p_home, glide_i18n.t("settings.show_home_stats", "Bestandsstatistiken auf der Startseite anzeigen"),
@@ -34411,6 +34392,7 @@ class ListApp:
                         f"Bitte für {weekday_full[index]} ganze Minuten von 0 bis "
                         f"{self.DAILY_CAPACITY_MAX} eingeben oder das Feld leeren.",
                         weekday=weekday_full[index], maximum=self.DAILY_CAPACITY_MAX))
+                    glide_window_lifetime.scope_for(dialog).after_idle(wochenfelder[index].focus_set)
                     return "break"
                 wochenprofil.append(int(roh))
             previous = dict(self.settings)
@@ -61881,9 +61863,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     # Hinweis ohne Wirkung (KO03: Vorlauf ohne Fälligkeit): nichts zurückzunehmen.
                     continue
                 weg = tk.Label(chip, text=self.ICONS["remove"], bg=theme["input"], fg=theme["muted"],
-                               font=icon_font(10, "bold"), cursor="hand2", padx=4)
+                               font=icon_font(10, "bold"), cursor="hand2", padx=4, takefocus=True,
+                               highlightthickness=1, highlightbackground=theme["input"], highlightcolor=theme["ui_accent"])
                 weg.pack(side="left")
-                weg.bind("<Button-1>", lambda _event, key=teil.schluessel: zuruecknehmen(key))
+                for event in ("<Button-1>", "<Return>", "<space>"):
+                    weg.bind(event, lambda _event, key=teil.schluessel: zuruecknehmen(key) or "break")
                 self.add_tooltip(weg, glide_i18n.t("ui.fill_capture_chips.undo_detection_the_text", "Erkennung zurücknehmen – der Text bleibt im Titel"))
         if hinweis:
             tk.Label(leiste, text=hinweis, bg=leiste.cget("bg"), fg=theme["muted"], font=app_font(9),
@@ -62307,15 +62291,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         erfassung = parse_capture(str(text or "").strip(), self.labels, ignore=ignore)
         text, felder = erfassung.titel, dict(erfassung.felder)
         if not text:
-            raise ValueError(glide_i18n.t("ui.capture_item.please_enter_a_task", "Bitte einen Aufgabentitel eingeben."))
+            raise CaptureFieldError("title", glide_i18n.t("ui.capture_item.please_enter_a_task", "Bitte einen Aufgabentitel eingeben."))
         if len(text) > self.CONTAINER_TITLE_MAX:
-            raise ValueError(glide_i18n.t("ui.capture_item.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Für längere Inhalte die Beschreibung nutzen."))
+            raise CaptureFieldError("title", glide_i18n.t("ui.capture_item.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Für längere Inhalte die Beschreibung nutzen."))
         target = next((entry for entry in self.lists if entry["id"] == list_id), None)
-        if target is None:
-            raise ValueError(glide_i18n.t("ui.capture_item.the_target_list_no", "Die Zielliste ist nicht mehr vorhanden. Bitte erneut auswählen."))
+        if target is None or self.is_archived_entry(target) or target.get("trash"):
+            raise CaptureFieldError("target", glide_i18n.t("ui.capture_item.the_target_list_no", "Die Zielliste ist nicht mehr vorhanden. Bitte erneut auswählen."))
         if not self.list_accepts_items(target):
-            raise ValueError(glide_i18n.t("ui.capture_item.a_drawing_does_not", "Eine Zeichnung nimmt keine Aufgaben auf. Bitte eine andere Liste wählen."))
-        due, due_time = parse_capture_due(due_text)
+            raise CaptureFieldError("target", glide_i18n.t("ui.capture_item.a_drawing_does_not", "Eine Zeichnung nimmt keine Aufgaben auf. Bitte eine andere Liste wählen."))
+        try:
+            due, due_time = parse_capture_due(due_text)
+        except ValueError as exc:
+            raise CaptureFieldError("due", str(exc)) from exc
         if due:
             felder["due"], felder["due_time"] = due, due_time
         felder = self.capture_item_fields(felder)
@@ -62375,32 +62362,29 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 teile = tuple(teil._replace(text=glide_i18n.t("ui.zeige_erkannt.the_due_field_takes", '{text} – das Feld „Fällig“ hat Vorrang', text=teil.text))
                               if "due" in teil.felder else teil for teil in teile)
             self.fill_capture_chips(erkannt, teile, None, zuruecknehmen)
+            show_preview(erfassung.felder)
 
         def zuruecknehmen(schluessel):
             ignoriert.add(schluessel)
             zeige_erkannt()
             entry.focus_set()
-        titel_trace = title_var.trace_add("write", zeige_erkannt)
-        zeige_erkannt()
         self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
-        choices, colors = {}, {}
         inbox_id = self.ensure_inbox_list()["id"]
-        default = ""
-        for index, source in enumerate(self.lists, 1):
-            if (source.get("archived")
-                    or source.get("trash")
-                    or source.get("list_kind") in ("template", "drawing")
-                    or not self.list_accepts_items(source)):
-                continue
-            name = self.list_path_title(source)
-            if name in choices:
-                name += f" ({index})"
-            choices[name] = source["id"]
-            colors[name] = self.inherited_list_color(source) or "text"
-            if source["id"] == inbox_id:
-                default = name
+        choices, colors, preferred = glide_task_editing.capture_targets(
+            (source for source in self.planning_lists() if not source.get("trash") and self.list_accepts_items(source)),
+            inbox_id, active_list=self.active_list_id if self.view_mode in ("list", self.TABLE_VIEW) else None,
+            active_folder=self.active_folder_id if self.view_mode == "folder" else None,
+            title=self.list_path_title, color=self.inherited_list_color)
+        drafts = self._quick_capture_drafts
+        draft_key = (str(SAVE_FILE), preferred)
+        draft_title, draft_due, draft_note, draft_list, draft_ignored = drafts.get(draft_key, ("", "", "", preferred, ()))
+        title_var.set(draft_title)
+        due_var.set(draft_due)
+        ignoriert.update(draft_ignored)
+        default = next((name for name, identity in choices.items()
+                       if identity == (draft_list if draft_list in choices.values() else preferred)), "")
         list_var = tk.StringVar(value=default)
-        border, _ = self._make_option_menu(body, list_var, list(choices), option_colors=colors)
+        border, target_menu = self._make_option_menu(body, list_var, list(choices), option_colors=colors)
         border.pack(fill="x")
         # Der Kalenderknopf sitzt direkt am Feld. Getippt
         # werden darf weiter – die Freitexteingabe „morgen um 14:30" bleibt
@@ -62422,11 +62406,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         note_border, note_field = self._make_field(body)
         note_border.pack(fill="x")
         note_field.pack(fill="x", padx=glide_design.SPACING[1], pady=glide_design.SPACING[1])
-        note = tk.Text(note_field, height=3, wrap="word", font=app_font(11), relief="flat", bd=0,
+        note = tk.Text(note_field, height=3, wrap="word", undo=True, font=app_font(11), relief="flat", bd=0,
                        highlightthickness=0, bg=theme["input"], fg=theme["text"],
                        insertbackground=theme["text"],
                        selectbackground=theme["selection"], selectforeground=theme["selection_text"])
         note.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
+        note.insert("1.0", draft_note)
+        note.edit_reset()
         note.bind("<FocusIn>", lambda e: note_border.configure(bg=theme["selection"]))
         note.bind("<FocusOut>", lambda e: note_border.configure(bg=theme["input_border"]))
         # Tab verlässt das Textfeld, statt einen Tabulator einzufügen: In
@@ -62441,24 +62427,41 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          font=app_font(10)).pack(fill="x", pady=(glide_design.SPACING[12], glide_design.SPACING[0]))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         message.pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[0]))
-        def show_preview(*_args):
+        def show_preview(fields):
             try:
-                due, due_time = parse_capture_due(due_var.get())
+                due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
+                                 else (fields.get("due"), fields.get("due_time")))
                 preview.configure(text=glide_i18n.t("ui.show_preview.due_date", 'Fälligkeit: {wert}', wert=self.format_due_full(due, due_time) if due else glide_i18n.t("ui.show_preview.no_date", "Kein Termin")),
                                   fg=theme["muted"])
             except ValueError as exc:
                 preview.configure(text=str(exc), fg=theme["delete"])
-        trace = due_var.trace_add("write", show_preview)
+        titel_trace = title_var.trace_add("write", zeige_erkannt)
         due_trace = due_var.trace_add("write", zeige_erkannt)
+
+        def close_capture():
+            draft = (title_var.get(), due_var.get(), note.get("1.0", "end-1c"),
+                     choices.get(list_var.get()), tuple(ignoriert))
+            if any(value.strip() for value in draft[:3]):
+                drafts[draft_key] = draft
+            else:
+                drafts.pop(draft_key, None)
+            dialog.destroy()
+            return "break"
+
         def submit(open_source=False):
             try:
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                message.configure(text=str(exc), fg=theme["delete"]); return "break"
+                message.configure(text=str(exc), fg=theme["delete"])
+                field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
+                if field is not None:
+                    field.focus_set()
+                return "break"
             if item is None:
                 message.configure(text=glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), fg=theme["delete"])
                 return "break"
+            drafts.pop(draft_key, None)
             if more.get() and not open_source:
                 title_var.set(""); due_var.set(""); note.delete("1.0", "end"); entry.focus_set()
                 message.configure(text=glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), fg=theme["confirm"])
@@ -62472,19 +62475,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture", "Erfassen"), submit, "confirm", width=110).pack(side="right")
         self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=glide_design.SPACING[8])
-        self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=110).pack(side="right")
-        # Return speichert – außer im Beschreibungsfeld,
-        # wo eine neue Zeile das Erwartete ist. Strg+Return speichert auch von
-        # dort aus.
-        dialog.bind("<Return>", lambda e: submit())
-        note.bind("<Return>", lambda e: None)
-        note.bind("<Control-Return>", lambda e: submit())
-        dialog.bind("<Escape>", lambda e: dialog.destroy())
+        self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), close_capture, "muted", width=110).pack(side="right")
+        dialog.bind("<Return>", lambda event: None if event.widget is note else submit())
+        dialog.bind("<Control-Return>", lambda _event: submit())
+        if IS_MACOS:
+            dialog.bind("<Command-Return>", lambda _event: submit())
+        dialog.bind("<Escape>", lambda _event: close_capture())
+        dialog.protocol("WM_DELETE_WINDOW", close_capture)
         def resize(event):
             for label in (hint, preview, message):
                 label.configure(wraplength=max(240, event.width-48))
         body.bind("<Configure>", resize)
-        show_preview()
+        zeige_erkannt()
         self._center_dialog(dialog, min_width=620, min_height=560)
         # Die Fensterleiste folgt dem Design wie bei jedem
         # anderen Dialog. Sie fehlte hier als einzige und blieb unter Windows
@@ -62494,7 +62496,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         try:
             self.run_modal(dialog)
         finally:
-            due_var.trace_remove("write", trace)
             due_var.trace_remove("write", due_trace)
             title_var.trace_remove("write", titel_trace)
             self._quick_capture_dialog = None
