@@ -5404,6 +5404,6 @@ Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md
 
 Die Korrektur aus der Chess-&-Chains-Rückmeldung liegt im isolierten Glide-Prüfbranch. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d110-taskqueue-shutdown) dokumentiert Reproduktion und Tests. Offene Schritte in dieser Reihenfolge
 
-1. Versionsreihenfolge mit PR #234 abstimmen und D110-CI am endgültigen Head prüfen.
-2. Nach gesonderter Owner-Freigabe integrieren und den Git-Blob-Checkpoint aus dem integrierten Commit verifizieren.
+1. D110 mit Shell 0.14.0 und V1.123.1 qualifizieren. M2 baut später über Main mit Shell 0.14.1 auf D110 auf.
+2. Nach erfolgreicher CI gemäß erteilter Owner-Freigabe integrieren und den Git-Blob-Checkpoint aus dem integrierten Commit verifizieren.
 3. Den freigegebenen Checkpoint separat in Chess & Chains übernehmen und die Produktprobe auf macOS, Windows sowie Linux mit Tk 8 und 9 durchführen.

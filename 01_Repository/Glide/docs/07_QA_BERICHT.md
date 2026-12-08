@@ -54,11 +54,11 @@ Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
   Testmatrix, API-Handbuch, Plan, CHANGELOG, QA und Übergabe im PR.
 - **4, 7, 11–12, 14, 17:** Kein Bedien-, Design-, Datenformat-, Ressourcen-,
   Skill- oder Entscheidungswechsel. Prüfungen nutzen künstliche Daten.
-- **8–9, 13:** Die Arbeitsbasis führt Shell 0.13.3, Bento 0.5.6 und V1.122.
-  D110 hat im Draft bewusst noch keine neue Versionskennung. Systemregister
-  M147 beschreibt den API-Delta. Die Manifestprüfung erzeugt einen
-  experimentellen Git-Blob-Checkpoint. Nach Versionsabstimmung mit #234 und
-  Owner-Freigabe den integrierten Commit als neuen Checkpoint qualifizieren.
+- **8–9, 13:** D110 führt Shell 0.14.0 mit erweitertem API-Vertrag,
+  Bento 0.5.6 und System V1.123.1. Die Arbeitsbasis war Shell 0.13.3,
+  Bento 0.5.6 und V1.122. PR #234 kann seinen späteren Shell-Stand auf
+  0.14.1 mit D110 aufbauen. Der Checkpoint entsteht aus dem qualifizierten
+  Main-Commit. App 1.3.0 und Datenformate behalten ihre Versionskennung.
 - **15, 21–22:** GitHub trägt den prüfbaren Branch und die CI. Der private
   OneDrive-Nachweis gehört unter `tests/qa-1.3.0/d110-shutdown-2026-12-08/`.
   Entwicklungsstand, Lieferstand, veröffentlichte Pakete und Freigabe
