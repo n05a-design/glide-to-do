@@ -11,6 +11,8 @@ App 1.3.1 und System V1.125 führen die Produktarbeit auf dem gemeinsamen Entwic
 
 Auf `9e635b56` scheiterten Linux und Windows in `test_ui_polish36.py` an derselben Koordinaten-Assertion für zwei alte Inhaltsspalten. [Vollmatrix 48049046240](https://github.com/n05a-design/glide-to-do/actions/runs/48049046240). Auf macOS wurde der Fehler vor der Anpassung reproduziert.
 
+E01 prüft den aktiven Umbruch in allen zehn Kategorien bei zwei Fensterbreiten. Der gleiche Testvertrag gilt im separaten Integrationsstand V1.124.4.
+
 Die Regression prüft die zehn Navigationsziele, genau einen sichtbaren Bereich nach jedem Wechsel, die horizontale Trennung von Navigation und Inhalt, die Lage der sichtbaren Eingabefelder im Inhaltsbereich und die Texte der sichtbaren Schaltflächen. Hell/Dunkel bei 720 × 580 und 920 × 660. Der korrigierte native macOS-Lauf ist grün; Linux und Windows qualifizieren den neuen Integrations-Head. App und Python-Lieferdatei sind in diesem Prüfnachlauf bytegleich zum Versionsschnitt.
 
 ## Versionsschnitt Glide 1.3.1 (08.12.2026)
