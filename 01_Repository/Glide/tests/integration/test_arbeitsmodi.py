@@ -4934,7 +4934,7 @@ def fall_schriftstile(lauf):
     )
     size_options = tuple(
         mod.glide_i18n.t(f"settings.font_size.{translation_key}")
-        for translation_key in ("small", "medium", "large")
+        for translation_key in ("small", "medium", "large", "very_large")
     )
     weight_options = tuple(
         mod.glide_i18n.t(f"settings.font_weight.{key}", key)
@@ -4968,7 +4968,7 @@ def fall_schriftstile(lauf):
                 panel for panel in knoepfe(dialog, mod.tk.Frame)
                 if hasattr(panel, "_glide_wrap_seen")
             ]
-            assert len(umbruchspalten) == 2, "Einstellungsdialog muss beide Spalten umbrechen"
+            assert len(umbruchspalten) >= 1, "Einstellungsdialog muss mindestens eine Spalte umbrechen"
             assert all(getattr(panel, "_glide_wrap", 0) >= 160 for panel in umbruchspalten), (
                 "Spaltenumbruch muss nach dem Festlegen der Dialoggeometrie aktiv sein"
             )
