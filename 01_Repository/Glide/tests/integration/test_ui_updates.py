@@ -196,9 +196,19 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-updates-') as tmp:
 
             def form_check(dialog):
                 print(f"[test_ui_updates] Theme {theme}: form_check Start...", flush=True)
-                dropdown=next(w for w in descendants(dialog) if isinstance(w,mod.LabelDropdown))
-                due=next(w for w in descendants(dialog) if isinstance(w,mod.DueField))
-                options=[w for w in descendants(dialog) if isinstance(w,(mod.tk.OptionMenu,mod.MacOptionMenu))]
+                nav = dialog._item_form_tab_buttons
+                panels = dialog._item_form_tabs
+                def open_tab(key):
+                    assert nav[key].winfo_ismapped(), key
+                    nav[key].command()
+                    dialog.update()
+                    assert panels[key].winfo_ismapped(), key
+                    return panels[key]
+                org = open_tab('organization')
+                dropdown = next(w for w in descendants(org) if isinstance(w, mod.LabelDropdown))
+                assert dropdown.winfo_ismapped()
+                due = next(w for w in descendants(panels['planning']) if isinstance(w, mod.DueField))
+                options = [w for w in descendants(org) if isinstance(w, (mod.tk.OptionMenu, mod.MacOptionMenu))]
                 kind_menu=next(w for w in options if w.cget('text') == 'Aufgabe')
                 priority=next(w for w in options if w.cget('text') == app.importance_choice_text(3))
                 color=next(w for w in options if w.cget('text') == 'Keine Farbe')
@@ -214,24 +224,36 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-updates-') as tmp:
                         assert widget.cget('fg') == app.theme[key]
                         if index:
                             assert str(widget['menu'].entrycget(index,'foreground')) == app.theme[key], (choice,key,widget['menu'].entrycget(index,'foreground'),app.theme[key])
-                title_entry=next(w for w in descendants(dialog) if isinstance(w,mod.tk.Entry) and w.get()==task['text'])
+                title_entry = next(w for w in descendants(panels['content']) if w.winfo_name() == 'title_entry')
                 long_label=app.get_system_label('long')
                 heading_label=app.get_system_label('heading')
                 assert long_label in dropdown.labels and heading_label in dropdown.labels
                 dropdown.toggle_label(long_label['id'])
                 assert kind_menu.cget('text') == 'Langtext'
-                assert not title_entry.winfo_manager()
-                long_text=next(w for w in descendants(dialog) if isinstance(w,mod.tk.Text) and w.get('1.0','end-1c')==task['text'])
+                content = open_tab('content')
+                assert not title_entry.winfo_ismapped()
+                long_text = next(w for w in descendants(content) if w.winfo_name() == 'title_text')
+                assert long_text.winfo_ismapped()
                 long_text.delete('1.0','end')
                 long_text.insert('1.0','Erste Zeile\nZweite Zeile')
+                open_tab('organization')
                 dropdown.toggle_label(heading_label['id'])
+                dialog.update()
+                assert all(not nav[key].winfo_ismapped() for key in ('planning', 'repeat'))
                 assert kind_menu.cget('text') == 'Zwischenüberschrift'
                 assert heading_label['id'] in dropdown.read() and long_label['id'] not in dropdown.read()
                 assert not due.master.winfo_manager()
                 assert due.date_entry.get() == today.strftime('%d.%m.%Y')
                 dropdown.toggle_label(long_label['id'])
-                assert long_text.get('1.0','end-1c') == 'Erste Zeile\nZweite Zeile'
-                assert due.master.winfo_manager() == 'grid'
+                dialog.update()
+                assert all(nav[key].winfo_ismapped() for key in ('planning', 'repeat'))
+                open_tab('content')
+                assert long_text.winfo_ismapped() and long_text.get('1.0','end-1c') == 'Erste Zeile\nZweite Zeile'
+                open_tab('planning')
+                assert due.winfo_ismapped() and due.master.winfo_manager() == 'grid'
+                more = open_tab('more')
+                assert button(more, '+ Datei').winfo_ismapped()
+                open_tab('organization')
                 assert custom['id'] in dropdown.read()
                 dropdown._open_popup()
                 row=dropdown._rows[custom['id']]
@@ -261,13 +283,17 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-updates-') as tmp:
             def settings_check(dialog):
                 print(f"[test_ui_updates] Theme {theme}: settings_check Start...", flush=True)
                 assert dialog.cget('bg')==app.theme['bg']
-                fields=[w for w in descendants(dialog) if isinstance(w,mod.tk.Entry)]
+                dialog._activate_settings_category('profile')
+                dialog.update()
+                fields = [w for w in descendants(dialog._settings_panels['profile']) if isinstance(w, mod.tk.Entry)]
+                assert len(fields) == 2 and all(field.winfo_ismapped() for field in fields)
                 fields[0].delete(0,'end'); fields[0].insert(0,'Tim')
                 fields[1].delete(0,'end'); fields[1].insert(0,'TV')
-                checks=[w for w in descendants(dialog) if isinstance(w,(mod.tk.Checkbutton,mod.GlideCheckbutton))]
-                checks[0].select()
-                startup = next(w for w in descendants(dialog) if isinstance(w,(mod.tk.OptionMenu,mod.MacOptionMenu))
+                dialog._activate_settings_category('general')
+                dialog.update()
+                startup = next(w for w in descendants(dialog._settings_panels['general']) if isinstance(w,(mod.tk.OptionMenu,mod.MacOptionMenu))
                                and w.cget('text') in ('Letzte Ansicht','Startseite','Vorlagen'))
+                assert startup.winfo_ismapped()
                 startup['menu'].invoke(1)
                 root.update_idletasks()
                 dialog.update()  # Menübefehle laufen seit 3.32.0 im nächsten Leerlauf

@@ -56,15 +56,23 @@ def fall_maske(run):
         dialog.geometry('860x700+20+20')
         def act():
             try:
-                menus = [w for w in descendants(dialog) if isinstance(w, run.mod.AppOptionMenu)]
+                navigation = dialog._item_form_tab_buttons
+                assert navigation['repeat'].winfo_ismapped()
+                click(navigation['repeat'])
+                run.idle()
+                panel = dialog._item_form_tabs['repeat']
+                assert panel.winfo_ismapped()
+                menus = [w for w in descendants(panel) if isinstance(w, run.mod.AppOptionMenu)]
                 choice = next(w for w in menus if 'alle N Wochen an Wochentagen' in w.options)
                 choice.menu.invoke(choice.options.index('n-ter Wochentag im Monat'))
                 position = next(w for w in menus if 'letzter' in w.options)
                 position.menu.invoke(position.options.index('2.'))
                 weekday = next(w for w in menus if w.options == list(app.REPEAT_WEEKDAY_NAMES))
+                assert all(menu.winfo_ismapped() for menu in (choice, position, weekday))
                 weekday.menu.invoke(weekday.options.index('Di'))
                 run.idle()
-                labels = [str(w.cget('text')) for w in descendants(dialog) if isinstance(w,run.mod.tk.Label)]
+                labels = [str(w.cget('text')) for w in descendants(panel)
+                          if isinstance(w, run.mod.tk.Label) and w.winfo_ismapped()]
                 assert any('Nächste fünf Folgetermine' in v and '08.12.2026' in v for v in labels), labels[-20:]
                 button = next(w for w in descendants(dialog) if isinstance(w,run.mod.RoundedButton) and w.text=='Speichern')
                 sizes.append([dialog.winfo_width(),dialog.winfo_height()])

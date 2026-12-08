@@ -2088,7 +2088,7 @@ class ButtonFlow(tk.Frame):
                         continue
                 except tk.TclError:
                     continue
-                if compact and key not in self.compact_keys:
+                if key in getattr(self, "excluded_keys", ()) or (compact and key not in self.compact_keys):
                     hidden.append(button)
                     continue
                 visible.append((button, button.winfo_reqwidth() + self.gap))
@@ -36851,13 +36851,10 @@ class ListApp:
 
         for tab_key, i18n_key, fallback in glide_design.ITEM_FORM_TABS:
             tab_panels[tab_key] = tk.Frame(tab_host, bg=self.theme["bg"])
-            if not schedulable and tab_key in ("planning", "repeat"):
-                continue
             btn = self._make_dialog_button(tab_bar, glide_i18n.t(i18n_key, fallback),
                                            lambda k=tab_key: activate_tab(k), "muted", width=110, height=32)
             tab_bar.add(btn, key=tab_key)
             tab_buttons[tab_key] = btn
-        tab_bar.reflow()
         dialog._item_form_tabs, dialog._item_form_tab_buttons, dialog._activate_item_form_tab = tab_panels, tab_buttons, activate_tab
         tab_content, tab_planning, tab_repeat = tab_panels["content"], tab_panels["planning"], tab_panels["repeat"]
         tab_org, tab_more = tab_panels["organization"], tab_panels["more"]
@@ -37174,6 +37171,8 @@ class ListApp:
                     title_widget = title_entry
                 is_long = next_long
             schedulable = chosen_kind in (self.ITEM_KIND_TASK, self.ITEM_KIND_LONG)
+            tab_bar.excluded_keys = () if schedulable else ("planning", "repeat")
+            tab_bar.reflow()
             grid.set_cell_visible(1, 0, schedulable)
             for col, row in ((0, 0), (1, 0), (0, 1)):
                 details_grid.set_cell_visible(col, row, schedulable)

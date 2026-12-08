@@ -500,15 +500,23 @@ def find_widgets(widget, cls, out=None):
 
 
 def fill_and_submit(dialog, title_text, date_text=None, time_text=None):
-    entries = find_widgets(dialog, mod.tk.Entry)
-    texts = find_widgets(dialog, mod.tk.Text)
+    dialog.update_idletasks()
+    content = dialog._item_form_tabs["content"]
+    entries = [field for field in find_widgets(content, mod.tk.Entry) if field.winfo_ismapped()]
+    texts = [field for field in find_widgets(content, mod.tk.Text) if field.winfo_ismapped()]
     if entries:
         entries[0].delete(0, mod.tk.END)
         entries[0].insert(0, title_text)
     elif texts:
         texts[0].delete("1.0", mod.tk.END)
         texts[0].insert("1.0", title_text)
-    due = find_widgets(dialog, mod.DueField)
+    due = []
+    if date_text is not None or time_text is not None:
+        dialog._item_form_tab_buttons["planning"].command()
+        dialog.update_idletasks()
+        due = [field for field in find_widgets(dialog._item_form_tabs["planning"], mod.DueField)
+               if field.winfo_ismapped() and field.show_time]
+        check(len(due) == 1, "Fälligkeit muss im Planungsreiter sichtbar sein")
     if due and date_text is not None:
         due[0].date_entry.delete(0, mod.tk.END)
         due[0].date_entry.insert(0, date_text)

@@ -189,7 +189,11 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
                 # Fensterverwaltung der Prüfmaschine.
                 dialog.focus_force()
                 dialog.update()
-                dropdown = next(w for w in descendants(dialog) if isinstance(w, mod.LabelDropdown))
+                dialog._item_form_tab_buttons['organization'].command()
+                dialog.update()
+                dropdown = next(w for w in descendants(dialog._item_form_tabs['organization'])
+                                if isinstance(w, mod.LabelDropdown))
+                assert dropdown.winfo_ismapped()
                 dropdown._open_popup()
                 dialog.update()
                 popup = dropdown._popup
