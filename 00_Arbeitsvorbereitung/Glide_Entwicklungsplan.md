@@ -1,5 +1,7 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
+**Entwicklungsschnitt 08.12.2026.** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
+
 **Dokumentationspflege:** Führende Quellen und Änderungsfolgen stehen in der [zentralen Pflegematrix](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge). Der [Abgleich vom 13.11.2026](#2187-dokumentationsbezüge-und-konsolidierung-13112026) verknüpft insbesondere Roadmap, Systembestand, Architektur und Shell-Zielbild.
 
 **Glide-Agenten-Skill `glide-to-do` 16./17.11.2026 (WA-61):** [§21.102](#21102-glide-agenten-skill-glide-to-do-recherche-und-pflegeeinbindung-16112026) Recherche und Aufwand; Inhaberwahl D91 (K1, [§21.103](#21103-agenten-skill-paket-k1-grundskill-auf-austauschformat-2-d91-16112026)); Inhaberwahl D92 (Ausbau 3.66.0, zentrierte Kopplung, `abdeckung.json`, `ki_ausgabe.py`, [§21.104](#21104-glide-3660-zentrierte-skill-implementierung-datenformatkopplung-und-ki-darstellungsprüfung-d92-16112026)); K2 Austausch-Befunde ([§21.108](#21108-agenten-skill-paket-k2-austausch-befunde-1--2-behoben-versionsabgleich-3690-17112026)); K3 Erweiterte Fähigkeiten ([§21.109](#21109-agenten-skill-paket-k3-erweiterte-austauschfähigkeiten-nach-e-k5-option-a--wa-61-17112026)); K4 & K5 Bilder/Anhänge und Verteilung ([§21.110](#21110-agenten-skill-pakete-k4--k5-bilderanhänge-im-austausch--verteilung-17112026)). Meilenstein 1.0 Etappe 1 abgeschlossen.
@@ -10,7 +12,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main `bd67a96d` nach M1 / PR #232; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · lokaler Folgestand `V1.124` (Glide Bento 0.5.7, Glide Shell 0.13.4) · Phase III / M1-Abschluss & ProduktExzellenz
+Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.124.2 · Shell 0.13.4 · Bento 0.5.7.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 
@@ -51,7 +53,7 @@ Die nativen Modelle zeigen Navigation und Feldanordnung mit synthetischen Werten
 - **Master-Serie ab 27.11.2026:** Arbeitssteuerung, Versionsinventar, Versionsmatrix und Anforderungsmatrix in [§4.7](#47-master-serie-in-13-teilen-ab-27112026). Prerelease `v1.0.3` ist öffentlich, trägt aber keine Dateien; `main` enthält PR #199/#200 (Bento 0.2.0, Glide-System V1.89).
 - **Phase III Integration:** PR #211 bündelt die elf ursprünglichen P08/P09-Commits. CI-Korrektur `bc3df903` ergänzt eine eng begrenzte PSF-Lizenzzuordnung für die durch P08 eingebundene CPython-Erweiterung `_multiprocessing`; keine Sicherheits- oder PDF-Grenze wurde gelockert. Kein P09-D-Auftrag.
 - **Veröffentlichter Prerelease:** **Glide 1.0.2** (Tag `v1.0.2`, Commit `7dcd8dc0`) ist mit vollständigen Windows- und macOS-Paketen sowie dem Agent-Skill `glide-to-do` auf GitHub Releases publiziert.
-- **Integrierter Entwicklungsstand (`main`, Glide 1.3.0, V1.87):** Das **Glide Bento Box System 0.1.0** (`glide_bento`, D100, Ebene B) ist als modulare Kompositionsbibliothek integriert und treibt das adaptive 1–3-Spalten-Raster der Startseite (`render_home`).
+- **Integrierter Quellstand (`main`, Glide 1.3.0, V1.87):** Das **Glide Bento Box System 0.1.0** (`glide_bento`, D100, Ebene B) ist als modulare Kompositionsbibliothek integriert und treibt das adaptive 1–3-Spalten-Raster der Startseite (`render_home`).
 - **Verifizierte Qualität:** 19/19 CI-Grundstufenprüfungen, 20 T340-Regressionstests mit echter Tk-Widget-Integration, 36 Shell-Übernahmetests, 23 Bento-Tests T341–T344 und 13/13 Bento-Selbsttest bestanden.
 
 ---
@@ -104,7 +106,7 @@ flowchart TD
 
 ### 4.1 Vollständige Feature-Matrix (Post-Release Glide 1.0.2 & Roadmap)
 
-Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.3.0 sowie dem aktuellen Entwicklungsstand auf `main`:
+Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.3.1 sowie dem aktuellen Entwicklungsstand auf `main`:
 
 | Produktbereich | Feature-ID | Funktion & Umfang | Tatsächliches Quellmodul | Implementierungssymbol | Release v1.0.2 | Main | Geplanter Ausbau | Dokumentationsreferenz | Prüfbeleg |
 |---|---|---|---|---|---|---|---|---|---|
@@ -799,7 +801,7 @@ flowchart LR
 
 ### 4.6 Umsetzungsstand Glide 1.1.0 (Arbeitsprotokoll 26.11.2026)
 
-Branch `feature/glide-1-1-product-experience` ab `main` `6c3a64eb` (lokal, nicht gepusht). Status nach D51 getrennt: **Implementierung** im Entwicklungsstand, **Prüfung** gezielt (keine eingefrorene Vollprüfung, keine native Matrix), **Lieferung** keine (`VERSION` 1.3.0, kein Versionswechsel, `07_Python-Versionen` und Pakete unverändert), **Menschenabnahme** offen. Prüfnachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#entwicklungsstand-nach-glide-103-ziel-110-26112026).
+Branch `feature/glide-1-1-product-experience` ab `main` `6c3a64eb` (lokal, nicht gepusht). Status nach D51 getrennt: **Implementierung** im Quellstand, **Prüfung** gezielt (keine eingefrorene Vollprüfung, keine native Matrix), **Lieferung** keine (`VERSION` 1.3.0, kein Versionswechsel, `07_Python-Versionen` und Pakete unverändert), **Menschenabnahme** offen. Prüfnachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#entwicklungsstand-nach-glide-103-ziel-110-26112026).
 
 | Phase / Kennung | Ausgangsstand | Anforderung | Status | Komponenten | Prüfnachweis | Offene Befunde | Nächste Aktion |
 |---|---|---|---|---|---|---|---|
@@ -1285,12 +1287,12 @@ Zur lückenlosen Dokumentation der vollständigen Bearbeitung des Post-Release-M
 | **IN-04** | Überschneidungen zwischen PR #197 und PR #198 | Historische Einordnung: PR #198 schließt die Commits aus PR #197 vollständig ein und führt sie verbindlich fort. | Pull Request #198 | PR-Beschreibung | Git-Historie auf `docs/glide-post-release-product-strategy` | VERIFIED ARTIFACT | PR #198 finalisieren und mergen. |
 | **IN-05** | Aktualisierung von Issue #129 | Öffentliches Release-Tracking auf GitHub aktualisiert: Tore 1–5 geschlossen, Tor 6 (Paketmanager) & praktische Tests offen; Phase 1.0.3 eröffnet. | Issue #129 | Issue-Tracking auf GitHub | GitHub API Issue #129 | VERIFIED ARTIFACT | Praktische Installationsabnahmen durch Inhaber. |
 | **IN-06** | Aktualisierung des Meilensteinplans | Meilensteinplan auf Post-Release-Stand synchronisiert: v1.0.2 als Prerelease veröffentlicht; Bento 0.1.0 in 1.0.3 integriert. | [`Glide_Meilenstein_v1_Plan.md`](Glide_Meilenstein_v1_Plan.md) | §§1–3 | Dokumentenabgleich | VERIFIED ARTIFACT | Folgeplanung 1.1.0. |
-| **IN-07** | Funktionsübersicht und thematische Navigation | Strukturierter Einstieg mit Navigation; Trennung von v1.0.2 (veröffentlicht) und Entwicklungsstand 1.3.0 auf `main`. | [`docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) | §1–§3 | `docs/20_FUNKTIONEN.md` | VERIFIED ARTIFACT | Künftige Feature-Erweiterungen. |
+| **IN-07** | Funktionsübersicht und thematische Navigation | Strukturierter Einstieg mit Navigation; Trennung von v1.0.2 (veröffentlicht) und Quellstand 1.3.0 auf `main`. | [`docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) | §1–§3 | `docs/20_FUNKTIONEN.md` | VERIFIED ARTIFACT | Künftige Feature-Erweiterungen. |
 | **IN-08** | Lokalisierungswidersprüche DE/EN | Widersprüchliche Angaben in Produktgrenzen bereinigt; DE/EN-Lokalisierung als in 1.0.2 vollständig geliefert bestätigt. | [`docs/01_PRODUCT_CONSTRAINTS.md`](../01_Repository/Glide/docs/01_PRODUCT_CONSTRAINTS.md) | §1 `Lokalisierung` | V1.70–V1.81, D93 | VERIFIED ARTIFACT | Keine; Lokalisierung verifiziert. |
 | **IN-09** | Konsolidierung von Entwicklungsplan und Analyse | Bereinigung doppelter Backlogs; ein einziger führender Arbeitsvorrat für 1.0.3; historische Stände als historisch markiert. | [`Glide_Entwicklungsplan.md`](Glide_Entwicklungsplan.md) | §4 und §4.5 | Entwicklungsplan | VERIFIED ARTIFACT | Laufende Pflege nach DOKUMENTENPFLEGE.md. |
-| **IN-10** | Trennung von Bento und veröffentlichtem Changelog 1.3.0 | Changelog bereinigt: v1.3.0 enthält kein Bento; Bento 0.1.0 ist Teil des neuen Entwicklungsstands 1.3.0. | [`CHANGELOG.md`](../01_Repository/Glide/CHANGELOG.md) | Abschnitte `1.3.0` vs. `1.3.0` | `CHANGELOG.md` | VERIFIED ARTIFACT | Keine; strikte Trennung gewahrt. |
+| **IN-10** | Trennung von Bento und veröffentlichtem Changelog 1.3.0 | Changelog bereinigt: v1.3.0 enthält kein Bento; Bento 0.1.0 ist Teil des neuen Quellstands 1.3.0. | [`CHANGELOG.md`](../01_Repository/Glide/CHANGELOG.md) | Abschnitte `1.3.0` vs. `1.3.0` | `CHANGELOG.md` | VERIFIED ARTIFACT | Keine; strikte Trennung gewahrt. |
 | **IN-11** | Paketmanager-Prüfsummen und Vertriebsvorbereitung | Homebrew Cask und winget Manifeste für v1.0.2 mit echten SHA-256-Prüfsummen befüllt; Einreichung nach I3 zurückgestellt. | [`packaging/`](../01_Repository/Glide/packaging/) | `homebrew/` und `winget/` | Manifestdateien | VERIFIED ARTIFACT | Einreichung nach Codesignatur. |
-| **IN-12** | Repositoryweit konsistenter Bento-Status | Bento 0.1.0 als integrierter Entwicklungsstand für Glide 1.3.0 auf `main` (Ebene B, D100, V1.87) in allen 156 Dokumenten synchronisiert. | [`docs/GLIDE_BENTO_SYSTEM_KONZEPT.md`](../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) | Konzept & Dokumentenregister | T341–T344, `glide_bento` | VERIFIED SOURCE | Multi-Span für 0.2.0 in Phase 1. |
+| **IN-12** | Repositoryweit konsistenter Bento-Status | Bento 0.1.0 als integrierter Quellstand für Glide 1.3.0 auf `main` (Ebene B, D100, V1.87) in allen 156 Dokumenten synchronisiert. | [`docs/GLIDE_BENTO_SYSTEM_KONZEPT.md`](../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md) | Konzept & Dokumentenregister | T341–T344, `glide_bento` | VERIFIED SOURCE | Multi-Span für 0.2.0 in Phase 1. |
 
 ---
 
@@ -1341,15 +1343,15 @@ Zur lückenlosen Dokumentation der vollständigen Bearbeitung des Post-Release-M
 | **L1** | Projekt-Dashboard & Meilenstein-Übersicht | Vollständig ausgearbeitet (§4.3) | `src/glide/object_references.py`, `glide_bento/`, `settings.json` (Variante C) | v1.2.0 |
 | **L2** | Personal Insights & Wochenreflexion | Vollständig ausgearbeitet (§4.3) | `src/glide/planning.py` (Tk-frei), keine Gamification/Streaks | v1.3.0 |
 | **L3** | Workspace-Presets & fokussierte Arbeitsstile | Vollständig ausgearbeitet (§4.3) | `src/glide/app.pyw` (`HOME_TILE_DEFINITIONS`, 20 Kacheln / 7 Presets) | v1.3.0 |
-| **L4** | Integrierte Vorlagen-Bibliothek | ◐ Umgesetzt im Entwicklungsstand nach 1.3.0, ungeliefert ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `resources/templates/` (3 zweisprachige Vorlagen DE/EN nach Vorlagenformat 2) | v1.1.0 |
+| **L4** | Integrierte Vorlagen-Bibliothek | ◐ Umgesetzt im Quellstand nach 1.3.0, ungeliefert ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `resources/templates/` (3 zweisprachige Vorlagen DE/EN nach Vorlagenformat 2) | v1.1.0 |
 | **L5** | Kontrollierte, datenschutzfreundliche Update-Verwaltung | Vollständig ausgearbeitet (§4.3) | `src/glide/app.pyw`, 4-Stufen-Modell ohne Telemetrie | v1.4.0+ |
-| **WA-52** | Erststart-Erlebnis und Leerzustände | ◐ Leerzustände umgesetzt (Entwicklungsstand nach 1.3.0), ungeliefert; Showcase-Erkundung offene Inhaberentscheidung ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `src/glide/glide_bento/components.py` (`BentoEmptyState`), `today_view.py` | v1.1.0 (Bento 0.2.0) |
+| **WA-52** | Erststart-Erlebnis und Leerzustände | ◐ Leerzustände umgesetzt (Quellstand nach 1.3.0), ungeliefert; Showcase-Erkundung offene Inhaberentscheidung ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `src/glide/glide_bento/components.py` (`BentoEmptyState`), `today_view.py` | v1.1.0 (Bento 0.2.0) |
 | **WA-12-Rest** | Realistische Tagesplanung & Pufferzeiten | Vollständig ausgearbeitet (§4.2 & §4.4) | `src/glide/planning.py`, `day_relief.py` (15-Min-Puffer & Spätstart) | v1.0.3 |
 | **WA-60** | Terminal-Installation (winget & Homebrew Cask) | Vollständig ausgearbeitet (§4.2) | `packaging/homebrew/Casks/glide.rb`, `packaging/winget/` | v1.0.3+ |
 | **WA-54** | Mehrzeilige Schnellerfassung mit Vorschaukarte | Vollständig ausgearbeitet (§4.2 & §4.4) | `src/glide/capture_parser.py`, `glide_shell/modal_session.py` | v1.1.0 |
 | **WA-20** | Wochenabsichten & kognitiver Wochenfokus | Vollständig ausgearbeitet (§4.2) | `src/glide/week_planning.py`, `today_view.py` | v1.2.0 |
 | **WA-08** | Transparenter Zeiterfassungs- & Soll-Ist-Export | Vollständig ausgearbeitet (§4.2) | `src/glide/planning.py`, CSV-/JSON-Export | v1.0.3 |
-| **WA-53** | Ergonomischer Umgang mit überfälligen Aufgaben | ◐ Umgesetzt im Entwicklungsstand nach 1.3.0, ungeliefert ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `src/glide/overdue_review.py`, `app.pyw` | v1.1.0 |
+| **WA-53** | Ergonomischer Umgang mit überfälligen Aufgaben | ◐ Umgesetzt im Quellstand nach 1.3.0, ungeliefert ([§4.6](#46-umsetzungsstand-glide-110-arbeitsprotokoll-26112026)) | `src/glide/overdue_review.py`, `app.pyw` | v1.1.0 |
 | **WA-55** | Erweiterte Wiederholungslogik (Ausnahmetage) | Vollständig ausgearbeitet (§4.2) | `src/glide/repeat_rules.py` (Tk-frei), `app.pyw` | v1.2.0 |
 | **WA-56** | Kontrollierte Einzelannahme beim KI-Import | Vollständig ausgearbeitet (§4.2) | `src/glide/exchange_patch.py`, `exchange_recipes.py` | v1.2.0 |
 | **WA-57** | Zeitvisualisierung & Tagesverlauf | Vollständig ausgearbeitet (§4.2) | `src/glide/today_view.py`, `routines.py`, `occupied_time.py` | v1.2.0 |
@@ -5373,7 +5375,7 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
 
 ### 21.179 Release-Härtung Glide 1.0.2 & Unabhängiges Qualitätsaudit (23.11.2026)
 
-- **A – Auftrag:** Abschließende technische Nachbesserung des in `main` integrierten Entwicklungsstands Glide 1.3.0 (PR #194 Merge `1d5f01a2`). Unabhängige Reproduktion und Behebung aller verbliebenen Sicherheits-, Integritäts-, Test- und Dokumentationslücken.
+- **A – Auftrag:** Abschließende technische Nachbesserung des in `main` integrierten Quellstands Glide 1.3.0 (PR #194 Merge `1d5f01a2`). Unabhängige Reproduktion und Behebung aller verbliebenen Sicherheits-, Integritäts-, Test- und Dokumentationslücken.
 - **B – Umsetzung:**
   - *Shell-Manifest-Integrität synchronisiert:* `shell_uebernehmen.py` (`pruefen()`) und `selftest.py` (`check_manifest()`) synchronisiert. Lokale Dateiänderungen gegenüber dem Manifest werden nicht mehr als `aktuell` maskiert, sondern als `verändert` gemeldet; fehlendes Manifest wird explizit als `fehlt` geführt; unmanifestierte Moduldateien werden als `ohne Manifesteintrag` gemeldet.
   - *Robuste Bootstrap-Befehle:* `generiere_bootstrap_inhalte()` generiert plattformgerechte Befehle mit `shlex.quote` für zsh/bash (verhindert Variablen-/Befehlsexpansion bei `$VAR` oder `$(cmd)`) und `-LiteralPath` mit Semikolon für Windows PowerShell (verhindert PowerShell 5.1 `&&` Syntaxfehler).

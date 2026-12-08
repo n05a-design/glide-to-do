@@ -1,6 +1,6 @@
 # Stadtlicht · Glide-Showcase
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Vorlagen 2 · [English version](en/README.md)
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Vorlagen 2 · [English version](en/README.md)
 
 Eine Fotoreise durch sieben Städte: Wuppertal, Berlin, München, Wien, Monaco, Bilbao und Seoul. Zwei Wochen mit der Bahn und zwei Flügen, danach die Auswahl für ein kleines Reisebuch. Der Showcase zeigt denselben Bestand aus vielen Blickwinkeln: Reiseplan, Reiseführer mit einer Seite pro Stadt, Reisetagebuch, Galerie, Pixelstempel und drei Pinnwände.
 

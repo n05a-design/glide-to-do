@@ -81,7 +81,7 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 
 Glide 1.2.1 ist als offizieller **öffentlicher Prerelease** unter [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) verfügbar. Die eigenständigen Pakete bündeln Python, Tk, Schriften und Abhängigkeiten; eine separate Python-Installation ist für die Binärpakete nicht erforderlich.
 
-> **Quellcode und Downloads.** Der Entwicklungsstand 1.3.0 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
+> **Quellcode und Downloads.** Der Entwicklungsstand 1.3.1 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
 
 | Plattform | Download-Asset | Größe | Hinweise |
 |---|---|---|---|
@@ -159,7 +159,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat auf Main; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.120 · Glide Shell 0.13.2 · Glide Bento 0.5.5
+Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.124.2 · Glide Shell 0.13.4 · Glide Bento 0.5.7
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

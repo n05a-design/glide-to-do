@@ -5639,6 +5639,7 @@
   "ui.settings.language_restart_hint": "Menüs, Ansichten und Dialoge erscheinen jetzt in der neuen Sprache. Einige feste Leisten des Hauptfensters wechseln nach einem Neustart von Glide.",
   "ui.board_controls.grid": "Raster",
   "ui.plan_day.grid": "Raster",
+  "mod.release_notes.v1_3_1.0": "Die Einstellungen bieten vier Schriftgrößen von „Klein“ bis „Sehr groß“. Deine vorhandenen Aufgaben bleiben beim Versionswechsel erhalten.",
   "mod.release_notes.v1_0_2.0": "Seitenleistentitel wechseln beim Umschalten der Sprache sofort ohne Neustart.",
   "mod.release_notes.v1_0_2.1": "Titelbilder von Seiten werden adaptiv zugeschnitten und nicht mehr verzerrt.",
   "mod.release_notes.v1_0_2.2": "Pixel-Zeichnungen als Titelbild erscheinen als kompaktes Ecksymbol und scrollen mit dem Text mit.",

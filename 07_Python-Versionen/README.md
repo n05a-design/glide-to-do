@@ -1,10 +1,10 @@
 # Aktuelle startbare Python-Fassung
 
-Stand 04.12.2026 · Glide 1.3.0 (lokaler Kandidat; kein Paket oder Release) · Aufgabenformat 27 · Vorlagenformat 2 · Glide-System V1.121
+Stand 08.12.2026 · Glide 1.3.1 (lokaler Kandidat; kein Paket oder Release) · Aufgabenformat 27 · Vorlagenformat 2 · Glide-System V1.121
 
 Der Einstellungsdialog legt seine Spaltenumbrüche nach der anfänglichen Fenstergeometrie fest, damit die Umbruchanpassung die Größenmessung nicht rückkoppelt.
 
-Die aktuelle startbare Python-Fassung `Glide-Aufgaben-und-Listen_v1.3.0.pyw` ist der lokal synchronisierte Entwicklungskandidat, kein Paket und kein veröffentlichter Release. Sie enthält die produktive Unified Header Card (Shell 0.13.2), die aktualisierte Startseiten-/Über-Glide-Erfahrung und die CI-Korrekturen. Aufgabenformat 27, Vorlagenformat 2 und Bento 0.5.5 bleiben unverändert; App 1.3.0 ist noch nicht nativ paketiert oder freigegeben.
+Die startbare Python-Fassung `Glide-Aufgaben-und-Listen_v1.3.1.pyw` ist der unveröffentlichte Entwicklungskandidat aus dem gemeinsamen Entwicklungsbranch. Sie enthält die kategorisierten Dialoge, A11-Typografie und die aktualisierte Projektübersicht. Aufgabenformat 27, Vorlagenformat 2, Shell 0.13.4 und Bento 0.5.7 gelten für diese Lieferung. Die frühere 1.3.0-Hauptdatei liegt im Archiv. Eigenständige Pakete durchlaufen eine separate native Prüfung.
 
 ## Historischer Lieferstand 1.2.1
 

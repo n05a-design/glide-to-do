@@ -21,6 +21,9 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.3.1": (
+        "Die Einstellungen bieten vier Schriftgrößen von „Klein“ bis „Sehr groß“. Deine vorhandenen Aufgaben bleiben beim Versionswechsel erhalten.",
+    ),
     "1.3.0": (
         "Die Startseite bündelt Schnellerfassung, Tagesplanung und persönliche Zugänge in einer gestalteten, anpassbaren Kachelansicht.",
         "Über Glide zeigt die Marke, die persönliche Entstehungsgeschichte, Credits und weitere Projekte in einer grafischen Komposition.",

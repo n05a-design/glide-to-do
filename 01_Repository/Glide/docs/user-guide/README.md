@@ -1,6 +1,6 @@
 # Glide user guide (English)
 
-Status as of 30.11.2026 · Glide 1.3.0 · Task format 27
+Status as of 08.12.2026 · Glide 1.3.1 development candidate · Task format 27
 
 <p align="right"><a href="../20_FUNKTIONEN.md">Deutsch</a></p>
 

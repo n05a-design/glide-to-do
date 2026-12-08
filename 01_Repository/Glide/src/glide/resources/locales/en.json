@@ -5639,6 +5639,7 @@
   "ui.settings.language_restart_hint": "Menus, views and dialogs now appear in the new language. Some fixed bars of the main window switch after restarting Glide.",
   "ui.board_controls.grid": "Grid",
   "ui.plan_day.grid": "Grid",
+  "mod.release_notes.v1_3_1.0": "Settings offer four font sizes from “Small” to “Very Large”. The update preserves your existing tasks.",
   "mod.release_notes.v1_0_2.0": "Sidebar titles update immediately on language switch without restarting.",
   "mod.release_notes.v1_0_2.1": "Page cover images are cropped adaptively without vertical stretching.",
   "mod.release_notes.v1_0_2.2": "Pixel drawings as cover appear as a compact corner stamp scrolling with text.",

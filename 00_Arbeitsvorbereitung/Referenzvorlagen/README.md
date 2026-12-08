@@ -1,6 +1,6 @@
 # Referenzvorlagen für Glide (L4 – Roadmap-Übergabepaket 5)
 
-Stand 04.12.2026 · Glide 1.3.0 · Vorlagenformat 2
+Stand 08.12.2026 · Glide 1.3.1 · Vorlagenformat 2
 
 Dieses Verzeichnis stellt die drei im Post-Release-Entwicklungsplan (L4 / Übergabepaket 5) spezifizierten zweisprachigen Referenzvorlagen bereit:
 

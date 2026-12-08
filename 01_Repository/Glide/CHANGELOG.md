@@ -3,6 +3,11 @@
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
+## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 08.12.2026)
+
+- Separater Versionsschnitt auf 1.3.1 mit Python-Lieferabgleich. Aufgabenformat 27 und Checkpoint-Format 2 gelten weiter.
+- Einstellungstest prüft alle vier Schriftgrößen nach Neustart und den Umbruch des jeweils sichtbaren Bereichs.
+
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 08.12.2026)
 
 - **Startseite (Aktive Projekte):** Projektzeilen zeigen zusätzlich das Verhältnis erledigter zu gesamten Aufgaben sowie vorhandene verknüpfte Wissensdokumente (DE/EN, ohne neue Fachlogik in `ListApp`); fehlender Übersetzungsschlüssel `button.open` ergänzt.

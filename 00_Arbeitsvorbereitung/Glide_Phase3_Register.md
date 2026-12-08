@@ -1,6 +1,8 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-Stand 07.12.2026 · Glide 1.3.0 auf Main `bd67a96d` (Technischer Konsolidierungsmeilenstein M1, PR #232 gemergt `2026-12-07T18:09:17Z`; alle 12 Vor-Merge-Checks grün) · lokaler Folgestand `feat/glide-milestone1-action-contrast` (`V1.124.1`, Bento-Aktionskontrast & Product Excellence) · Format 27 · Shell 0.13.4 · Bento 0.5.7.
+**Entwicklungsschnitt 08.12.2026.** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
+
+Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.124.2 · Shell 0.13.4 · Bento 0.5.7.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
 

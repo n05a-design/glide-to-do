@@ -1,6 +1,6 @@
 # Backups – Glide user guide
 
-Status as of 30.11.2026 · Glide 1.3.0 · Task format 27
+Status as of 30.11.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** [Funktionen – Sicherungsübersicht](../20_FUNKTIONEN.md#sicherungsübersicht-und-anhangsrückfrage-3450), [§11 Sicherungen](../20_FUNKTIONEN.md#11-import-ausgabe-und-austausch), [Daten und Migration](../06_DATA_BACKUP_MIGRATION.md#automatische-sicherungen) · [Guide contents](README.md) · Previous: [Import and export](09-import-and-export.md) · Next: [Keyboard shortcuts](11-keyboard-shortcuts.md)
 

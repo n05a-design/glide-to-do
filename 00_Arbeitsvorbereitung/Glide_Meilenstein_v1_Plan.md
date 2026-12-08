@@ -1,6 +1,6 @@
-# Meilenstein- und Fahrplan Release 1.0 (Glide 1.3.0)
+# Meilenstein- und Fahrplan zu Glide
 
-Stand 04.12.2026 (Meilenstein v1.0 abgeschlossen; aktive Nachfolgeentwicklung siehe [Entwicklungsplan](Glide_Entwicklungsplan.md) & [Übergabe](Glide_Uebergabe.md)) · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.102 · Glide Bento 0.5.0 · Glide Shell 0.12.0 · Lokalisierung DE/EN vollständig (V1.70–V1.81) · Showcase „Stadtlicht“ zweisprachig mit eigenen Fotos (MPL-2.0) · Erster öffentlicher Prerelease **v1.0.2** am 23.11.2026 veröffentlicht; Homebrew/winget-Einreichung bleibt nach Tor I3 dem Inhaber vorbehalten.
+Stand 08.12.2026 (Meilenstein v1.0 abgeschlossen; aktive Nachfolgeentwicklung siehe [Entwicklungsplan](Glide_Entwicklungsplan.md) & [Übergabe](Glide_Uebergabe.md)) · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.102 · Glide Bento 0.5.0 · Glide Shell 0.12.0 · Lokalisierung DE/EN vollständig (V1.70–V1.81) · Showcase „Stadtlicht“ zweisprachig mit eigenen Fotos (MPL-2.0) · Erster öffentlicher Prerelease **v1.0.2** am 23.11.2026 veröffentlicht; Homebrew/winget-Einreichung bleibt nach Tor I3 dem Inhaber vorbehalten.
 
 > [!NOTE]
 > **Abgeschlossener Meilensteinplan (historischer v1.0-Schnitt):** Dieses Dokument beschreibt den Release-1.0-Meilenstein (D93) bis zum Prerelease `v1.0.2` (23.11.2026). Die aktive Weiterentwicklung (Master-Serie Teile 01–13, Ecosystem E01–E08, Shell 0.12.0, Bento 0.5.0, Aufgabenformat 27) steuert ausschließlich der [Entwicklungsplan](Glide_Entwicklungsplan.md).

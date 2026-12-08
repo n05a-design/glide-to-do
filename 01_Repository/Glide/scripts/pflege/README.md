@@ -1,6 +1,6 @@
 # Pflegewerkzeuge
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
 
 **Versionspflege 3.49.0:** `versionswechsel.py --ohne-ablagekuerzung` erhält ältere lokale Nachweise bei einem Versionswechsel; der Schalter ersetzt die gesonderte Ablageprüfung nicht. In dieser Featurephase bleiben alte WA-41-Referenzen und tatsächliche Lieferungen erhalten. Allgemeine eingefrorene Voll-/Lastläufe starten über `python -B tests/tools/gesichert_pruefen.py --art voll` bzw. `--art speicherlast`, siehe [Werkzeuge](../../tests/tools/README.md).
 

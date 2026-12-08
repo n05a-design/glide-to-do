@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 07.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.13.4 · Bento 0.5.7
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.13.4 · Bento 0.5.7
 
 ## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
 
@@ -121,7 +121,7 @@ Künstliche Daten, eigener Datenordner (`GLIDE_DATA_DIR`). Je Schritt erwartetes
 4. Überschriften 1–3 anlegen: Kapitel erscheinen unter der Seite in der Seitenleiste, auf- und zuklappbar; Klick springt zur Überschrift; Rechtsklick (auch Ctrl-Klick) zeigt Kapitelaktionen; „Mit Inhalt nach oben“, danach **Cmd+Z** im Text stellt her.
 5. Galerie (Hilfe › Komponenten-Galerie …): Eintrag „spellcheck“ markiert „sentense“, die Adresse nicht.
 
-## Offene Sicht- und Bedienabnahme Entwicklungsstand nach Glide 1.3.0 (Ziel 1.1.0, 26.11.2026)
+## Offene Sicht- und Bedienabnahme Quellstand nach Glide 1.3.0 (Ziel 1.1.0, 26.11.2026)
 
 Prüfbasis: Branch `feature/glide-1-1-product-experience` aus einem kurzen lokalen Ordner außerhalb OneDrive, Start mit `GLIDE_DATA_DIR` auf einen leeren Testordner (nie echte Daten), je einmal Deutsch und English, hell und dunkel, Fenster 860 × 700 und 1500 × 950. Windows ist automatisiert und per Bildschirmfoto geprüft; **macOS (Tk 9.1, Apple Silicon) ist nicht geprüft** und für jeden Schritt nötig.
 

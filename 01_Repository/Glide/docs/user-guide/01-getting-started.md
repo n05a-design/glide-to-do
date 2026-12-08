@@ -1,6 +1,6 @@
 # Getting started – Glide user guide
 
-Status as of 01.12.2026 · Glide 1.2.1 (development target 1.3.0) · Task format 27
+Status as of 01.12.2026 · Glide 1.2.1 (development target 1.3.1) · Task format 27
 
 **Deutsch:** [Funktionen §1 Grundbegriffe](../20_FUNKTIONEN.md#1-grundbegriffe), [§2 Seitenleiste und Navigation](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§7 Startseite](../20_FUNKTIONEN.md#7-startseite) · [Guide contents](README.md) · Next: [Installation](02-installation.md)
 

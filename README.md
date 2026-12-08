@@ -84,7 +84,7 @@ Glide's capabilities are structured across six cohesive product pillars:
 
 Glide 1.2.1 is available as an official **public prerelease** on [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Standalone packages bundle Python, Tk, typography, and required libraries; no separate runtime installation is needed.
 
-> **Source and downloads.** The source in this checkout is the Glide 1.3.0 development candidate. For standalone installation, use the v1.2.1 packages linked below. The public [v1.0.3 prerelease](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) has no attached packages.
+> **Source and downloads.** The source in this checkout is the Glide 1.3.1 development candidate. For standalone installation, use the v1.2.1 packages linked below. The public [v1.0.3 prerelease](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) has no attached packages.
 
 | Platform | Download Asset | Size | Notes |
 |---|---|---|---|
@@ -162,7 +162,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 07.12.2026 · Glide 1.3.0 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.120 · Glide Shell 0.13.2 · Glide Bento 0.5.5
+Status as of 07.12.2026 · Glide 1.3.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.124.2 · Glide Shell 0.13.4 · Glide Bento 0.5.7
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>
