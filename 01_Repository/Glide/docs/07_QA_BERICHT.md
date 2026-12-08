@@ -1,3 +1,70 @@
+## D110 TaskQueue Shutdown
+
+Stand 08.12.2026 · Basis `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` ·
+Rückmeldung aus Chess & Chains `faf99cbd`, Main-CI 48023620218.
+Upstream PR #234 war Draft auf `cdad34ab` mit identischer `background.py`
+und eigenen geplanten Versionsnummern. D110 wird von Main separat geprüft.
+
+**Befund.** Ein per Event blockierter Worker hielt im alten Stand nach
+`Owner.destroy()` einen an `tk.StringVar` gebundenen Rückruf lebendig.
+Die Tk-Gegenprobe schlägt damit auf der Basis fehl. Der Codepfad behielt
+auch wartende Jobs und bereits gepufferte Ergebnisse nach Ende der
+Auslieferung. `close(wait=True)` verwendete fünf Sekunden je Worker und
+gab keinen Abschlussstatus aus. Der historische Windows-Produktbefund mit
+Tk-Destruktorfehlern ist in Chess & Chains dokumentiert. Die unabhängige
+Framework-Gegenprobe belegt die Referenzhaltung und liefert keine neue
+Reproduktion der Windows-Produktmeldung.
+
+**Korrektur.** Queue-Schließung und Ergebnisübergabe verwenden dasselbe Lock.
+Der Tk-Thread verwirft alle offenen Jobs und gibt Rückrufe sowie gepufferte
+Ergebnisse frei. Laufende Arbeit kann auf das Shutdown-Event reagieren.
+`close(wait=True, timeout=…)` nutzt eine gemeinsame monotone Deadline,
+meldet `True` erst nach Ende aller Worker und erlaubt erneutes Warten.
+Die API und Anforderungen an Tk-freie Worker-Eingaben, -Ausgaben und
+Ressourcenfreigabe stehen im [Shell-Handbuch](GLIDE_SHELL_KI_HANDBUCH.md#hintergrundarbeit-geordnet-beenden).
+
+### Lokaler Prüfnachweis
+
+Befehle ab `01_Repository/Glide`, mit isoliertem `GLIDE_DATA_DIR`,
+macOS arm64 und Python 3.14.5. Tk 9.1.0 wurde über eine vorhandene private
+Referenzruntime eingebunden. Prüfgrundlage ist der D110-Quellstand dieses PRs.
+
+| Prüfung | Beobachtung |
+|---|---|
+| `python3 -B tests/integration/test_background_shutdown.py BackgroundShutdown.test_owner_destroy_releases_ui_callback_with_worker_still_active` auf der Basis | Exit 1, Callback hält `StringVar` nach dem Zerstören fest |
+| `python3 -B tests/integration/test_background_shutdown.py` | Exit 0, 7/7 jeweils mit Tk 9.0.3 und 9.1.0. Je drei Roots in einem Prozess, keine verbliebenen Queue-Worker, verspäteten Tcl-Rückrufe oder gemeldeten Destruktorfehler |
+| `python3 -B -m unittest -v tests.unit.test_shell_importregel tests.unit.test_shell_phasen45 tests.unit.test_shell_konformitaet` | Exit 0, 41 bestanden, zwei Python-3.11-Proben mangels Interpreter übersprungen |
+| `python3 -B tests/integration/test_fensterlebensdauer.py --gegenproben` | Exit 0, sieben Gegenproben erkannt |
+| `python3 -B tests/integration/test_abbauvertrag.py` | Exit 0, fünf Fälle |
+| `python3 -B tests/integration/test_shell_demohost.py` und `test_ecosystem_bausteine.py` im selben Verzeichnis | Beide Exit 0, Tk 9.1.0; bestehende Begrenzungs-, Fehler-, Tk-Thread- und Stale-Verträge über die bestehenden Framework-Tests abgedeckt |
+| `python3 -B -m glide_shell.selftest` und `python3 -B -m glide_bento.selftest` | Beide Exit 0, jeweils 16/16 mit Tk 9.1.0 |
+| `python3 -B tests/integration/test_framework_checkpoint.py` | Exit 0 mit Tk 9.0.3. Format-2-Checkpoint aus Git-Blobs, Shell/Bento-Manifeste, neutrale Hostkopie und Import-Isolation geprüft |
+
+Linux/Tk 8.6 ist in der Grundstufe vorgesehen, Linux/Tk 9.1 und
+Windows/Tk 9.1 in den Vollprüfungen, macOS/Tk 9.1 im Paket-Job. Der PR
+führt die zugehörigen Run-IDs. Native Chess-&-Chains-Abnahme einschließlich
+SQLite, Mehrfachstart und Puzzle-Provisionierung folgt nach der
+Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
+20.000-Rätsel-Offlinebundle und ein neues Ausgabeverzeichnis
+(`scripts/probe_native_shutdown.py <Ausgabeordner> --runs 3`).
+
+### 22-Punkte-Abschluss und Freigabe
+
+- **1–3, 5–6, 10, 16, 18–20:** Anforderungen, Implementierung, Shell-Isolation,
+  Testmatrix, API-Handbuch, Plan, CHANGELOG, QA und Übergabe im PR.
+- **4, 7, 11–12, 14, 17:** Kein Bedien-, Design-, Datenformat-, Ressourcen-,
+  Skill- oder Entscheidungswechsel. Prüfungen nutzen künstliche Daten.
+- **8–9, 13:** D110 führt Shell 0.14.0 mit erweitertem API-Vertrag,
+  Bento 0.5.6 und System V1.123.1. Die Arbeitsbasis war Shell 0.13.3,
+  Bento 0.5.6 und V1.122. PR #234 kann seinen späteren Shell-Stand auf
+  0.14.1 mit D110 aufbauen. Der Checkpoint entsteht aus dem qualifizierten
+  Main-Commit. App 1.3.0 und Datenformate behalten ihre Versionskennung.
+- **15, 21–22:** GitHub trägt den prüfbaren Branch und die CI. Der private
+  OneDrive-Nachweis gehört unter `tests/qa-1.3.0/d110-shutdown-2026-12-08/`.
+  Entwicklungsstand, Lieferstand, veröffentlichte Pakete und Freigabe
+  werden getrennt geführt. D110 ist bis zur separaten Freigabe ein
+  Entwicklungskandidat ohne Auslieferung nach `07_Python-Versionen`.
+
 ## Framework-Rückkopplung aus PR #220 (07.12.2026)
 
 Die Konsolidierung übernimmt die HeaderCard-Wachstums- und Schrumpfprobe und die Regressionen für nachträgliche und ersetzte Bento-Köpfe. Ein gemeinsamer Theme-Handler aktualisiert Farbe und Schrift der Aktion. Der in der Produktionsrunde korrigierte Shell-Hostscan bleibt erhalten. Die konsolidierten Framework-Versionen sind Shell 0.13.2 und Bento 0.5.4, registriert in Glide-System V1.120. Quell- und Python-Lieferstand führen dieselben Korrekturen.

@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.122 · Glide Shell 0.13.3 (kompatibel seit 0.6.2) · Glide Bento 0.5.6 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.123.1 · Glide Shell 0.14.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.6 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -16,13 +16,13 @@ Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell 
 
 ## 1. Zweck in einem Absatz
 
-Die Glide Shell (`0.13.2`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls einschließlich `HeaderCard` als neutraler Kopf-/Werkzeugfläche sowie Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D112).
+Die Glide Shell (`0.14.0`, kompatibel seit `0.6.2`) ist das wiederverwendbare Tk-Fundament aus Glide: Fensterlebenslauf mit Startprüfungen, Kürzeln und geordnetem Beenden (App-Host), Rückgängig/Wiederholen (Befehlsverlauf), Dialoge, Zeitgeberbesitz, Übergänge, Bedienelemente (allgemeine Controls einschließlich `HeaderCard` als neutraler Kopf-/Werkzeugfläche sowie Canvas-Controls), Menüleiste, Fenstergeometrie, Farbrollen/Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, sicheres Symbolsystem, begrenzte Caches, Hintergrundaufträge, Konformitätsprüfung, Rechtschreibvertrag, Galerie-Register, Textkürzung, Aktionsauswahl und Datenordner-Auflösung. Sie liegt als Unterpaket `src/glide/glide_shell/` in Glide, kennt keine Glide-Inhalte und wird von Folgeprojekten als verwaltete Kopie über einen unveränderlichen Checkpoint (`framework_checkpoint.py` / `shell_uebernehmen.py`) übernommen (D95, D109–D112).
 
 ## 2. Aufbau des Pakets (29 Python-Module + Verträge)
 
 ```text
 src/glide/glide_shell/
-  __init__.py          SHELL_VERSION (0.13.2), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
+  __init__.py          SHELL_VERSION (0.14.0), SHELL_COMPAT_SINCE (0.6.2), __all__, lädt nichts nach
   modal_session.py     Shell-Paket 1   Dialogfabrik, modaler Warteweg, Fokusrückgabe
   window_lifetime.py   Shell-Paket 3c  Zeitgeber gehören einem Widget (AfterScope)
   custom_controls.py   Shell-Paket 4   Canvas-Bedienelemente mit Host-Hooks (inkl. ActionHandle, DropIndicator)
@@ -112,9 +112,30 @@ info = system_info(app_name="MyApp", app_version="1.0.0")
 
 # 2. Begrenzte Hintergrundarbeit mit sicherer Tk-Auslieferung
 from glide_shell.background import TaskQueue
-queue = TaskQueue(root, max_workers=2)
-queue.submit("load", lambda: 42, on_done=lambda value: print(value))
+queue = TaskQueue(root, workers=2)
+queue.submit(lambda: 42, on_done=lambda value: print(value))
 ```
+
+### Hintergrundarbeit geordnet beenden
+
+`submit()`, `close()` und die Ergebnisrückrufe laufen auf dem besitzenden
+Tk-Thread. Worker-Funktionen, Argumente und Ergebnisse bleiben frei von
+Tk-Objekten. Laufende Funktionen können das nur von der Queue gesetzte
+`queue.shutdown_event` mit `is_set()` prüfen oder mit `wait()` darauf warten.
+
+`close(wait=True, timeout=1.0)` schließt die Annahme und wartet höchstens mit
+einem gemeinsamen Sekundenbudget auf alle Worker. `True` bestätigt, dass alle
+Worker beendet sind. Bei `False` laufen noch Worker. Hosts können später erneut
+warten und müssen Ressourcen laufender Jobs bis zum tatsächlichen Ende schützen.
+`close()` und der automatische Aufruf bei `<Destroy>` warten nicht.
+`close(wait=True)` bleibt gültig und verwendet insgesamt fünf Sekunden.
+
+Beim ersten Schließen gehen wartende, laufende und noch nicht zugestellte Jobs
+in den Zustand `cancelled`. Bereits beendete Arbeit kann Seiteneffekte gehabt
+haben. Die Queue gibt Rückrufe und gepufferte Ergebnisse auf dem Tk-Thread frei.
+Ein Rückruf darf die Queue selbst schließen. Fehler behalten Typ, Nachricht
+und Stackpositionen, die lokalen Variablen abgeschlossener Frames werden für
+die Übergabe entfernt.
 
 Kompatibilitätsnamen mit `glide` bleiben bewusst: `_glide_modal_active`, `_glide_modal_finished`, `_glide_after_scope`, `_glide_action_ids`, Klassennamen `Glide…`.
 
@@ -198,8 +219,8 @@ Lokal auf dem Mac die Vollprüfung mit `--vordergrund` und ohne `tests/tools/hin
 
 | Zähler | Ort | Wann erhöhen |
 |---|---|---|
-| `SHELL_VERSION` (derzeit 0.13.2; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
-| Glide-System-Version (derzeit V1.116) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
+| `SHELL_VERSION` (derzeit 0.14.0; `SHELL_COMPAT_SINCE` 0.6.2 hebt nur ein inkompatibler Schnitt) | `glide_shell/__init__.py` | Minor bei neuem Baustein oder neuer öffentlicher Funktion; Patch bei Korrektur ohne Schnittstellenänderung; Major (≥1.0) erst bei einer zugesagten stabilen Schnittstelle |
+| Glide-System-Version (derzeit V1.123.1) | `GLIDE_SYSTEM_VERSION`, Kopf und Versionstabelle in [`src/glide/README.md`](../src/glide/README.md) | jeder Schnitt mit neuem Modul, neuem Test oder geändertem Katalog; `test_glide_system.py` prüft, dass Datei und Katalogkopf übereinstimmen |
 | App-Version (der Quellstand ist 1.3.0-Kandidat) | `VERSION`, `app.pyw` | nur in einer Produktionsrunde |
 | Aufgabenformat (26) | Datenformat | Shell-Arbeit ändert es nicht |
 | Entscheidungen | [Arbeitsrichtung](ARBEITSRICHTUNG.md) | jeder neue Baustein braucht eine Inhaberfreigabe (D96-Muster), festgehalten als neue Zeile D9x; dann Bereichsangabe „D01–D9x“ in `AGENTS.md`, `CLAUDE.md`, Übergabe und `docs/ai/gemini/*` mitziehen |

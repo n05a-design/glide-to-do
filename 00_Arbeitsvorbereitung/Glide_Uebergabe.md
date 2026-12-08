@@ -2,7 +2,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.122 · Glide Bento 0.5.6 · Glide Shell 0.13.3 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
+Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.123.1 · Glide Bento 0.5.6 · Glide Shell 0.14.0 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -11,6 +11,8 @@ Am 29.11.2026 (E06-V) zusammengeführt und gekürzt: veraltete Sitzungs- und Tei
 ---
 
 ## 1. Tatsächlicher Stand
+
+**D110 – TaskQueue-Shutdown (08.12.2026):** Der eigenständige D110-Prüfbranch basiert auf Main `bd67a96d`. Der [QA-Nachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#d110-taskqueue-shutdown) führt Rot-/Grün-Reproduktion, Versions- und Liefergrenzen. Der Inhaber hat den Merge nach grünem Pflichtcheck freigegeben. D110 führt Shell 0.14.0 und V1.123.1. M2 übernimmt D110 später über Main und kann Shell 0.14.1 zuordnen. Den Checkpoint aus dem integrierten Commit erzeugen und prüfen. Chess & Chains übernimmt erst diesen freigegebenen Checkpoint und führt die Produktprobe mit drei Tk-Lebenszyklen aus.
 
 **Aktueller Integrationscheckpoint (05.12.2026, Nachlauf zu PR #215):** PR #215 wurde am 05.12.2026 um 09:32:15 UTC (10:32:15 MEZ) als Main `287a3a14afa7597015346e918cfd1b59cb761f92` gemergt, während die Windows-Vollprüfung am Head `585801f3` noch lief. Sie endete um 10:06:59 UTC rot; das Windows-Paket wurde übersprungen. Beide Merge-Voraussetzungen dieser Übergabe waren damit nicht erfüllt. T323/T325 bestehen unter Windows. Erster Fehler ist jetzt `test_ki_arbeitsablauf` (Kontextpaket): ein Produktfehler seit `cdb0154`, weil die Dateikennung `st_ctime_ns` enthält und `os.lstat`/`os.fstat` sie unter Windows verschieden liefern. Auf Main sind Grundstufe, Bootstrap, Linux-Vollprüfung, Dokumentation und CodeQL grün; die Windows-Vollprüfung auf Main lief beim Abruf. Joblinks, Ursache, Gegenprobe und Korrekturvorschlag stehen im [QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-prüfnachlauf-und-e07-provenienz-05122026).
 
