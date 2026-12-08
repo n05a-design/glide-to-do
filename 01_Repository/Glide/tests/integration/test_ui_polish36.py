@@ -149,10 +149,30 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
             capture(root, f'jahresanzeige-{name}')
 
             def settings_check(dialog, parent=None):
-                dialog.update()
-                entries = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry)]
-                assert entries[-1].winfo_rootx() > entries[0].winfo_rootx()+300
-                button_text_fits(dialog)
+                dialog.deiconify()
+                panels = dialog._settings_panels
+                navigation = dialog._settings_category_buttons['profile'].master
+                assert len(dialog._settings_category_buttons) == 10
+                for width, height in ((720, 580), (920, 660)):
+                    dialog.geometry(f'{width}x{height}')
+                    for category in ('profile', 'planning'):
+                        dialog._activate_settings_category(category)
+                        dialog.update()
+                        visible = [key for key, panel in panels.items() if panel.winfo_ismapped()]
+                        assert visible == [category], (category, visible)
+                        panel = panels[category]
+                        canvas = panel.master.master.master.master
+                        left = panel.winfo_rootx()
+                        right = left + panel.winfo_width()
+                        assert navigation.winfo_rootx() + navigation.winfo_width() < left < right, category
+                        assert right <= canvas.winfo_rootx() + canvas.winfo_width(), category
+                        entries = [w for w in descendants(panel)
+                                   if isinstance(w, mod.tk.Entry) and w.winfo_ismapped()]
+                        assert entries, category
+                        for field in entries:
+                            assert left <= field.winfo_rootx() < field.winfo_rootx() + field.winfo_width() <= right, (
+                                category, width, field.winfo_name())
+                        button_text_fits(dialog)
                 capture(dialog, f'einstellungen-{name}')
                 dialog.destroy()
             app.run_modal = settings_check
