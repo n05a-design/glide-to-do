@@ -4523,8 +4523,11 @@ def fall_seitenleistenzeilen3507(lauf):
         app = lauf.app
         def schrift_waehlen(dialog, parent=None):
             dialog.update_idletasks()
+            dialog._settings_category_buttons["appearance"].command()
+            dialog.update_idletasks()
             auswahl = next(feld for feld in knoepfe(dialog, lauf.mod.AppOptionMenu)
                            if tuple(feld.options) == lauf.mod.glide_fonts.LABELS)
+            assert auswahl.winfo_ismapped()
             auswahl.menu.invoke(index)
             idle(lauf)
             speichern = next(knopf for knopf in knoepfe(dialog, lauf.mod.RoundedButton)

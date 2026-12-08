@@ -65,6 +65,7 @@ def fall_maske(run):
                 menus = [w for w in descendants(panel) if isinstance(w, run.mod.AppOptionMenu)]
                 choice = next(w for w in menus if 'alle N Wochen an Wochentagen' in w.options)
                 choice.menu.invoke(choice.options.index('n-ter Wochentag im Monat'))
+                run.idle()
                 position = next(w for w in menus if 'letzter' in w.options)
                 position.menu.invoke(position.options.index('2.'))
                 weekday = next(w for w in menus if w.options == list(app.REPEAT_WEEKDAY_NAMES))

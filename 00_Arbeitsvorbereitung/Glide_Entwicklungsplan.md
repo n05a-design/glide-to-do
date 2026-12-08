@@ -1,10 +1,24 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
-**Produktschnitt 08.12.2026.** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
+**M2-Integrationskandidat 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
+
+**Historischer Produktschnitt vor der Konsolidierung (08.12.2026).** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
 
 **Integrationsnachlauf 08.12.2026.** Der alte Zwei-Spalten-Geometrietest scheiterte auf Linux und Windows. V1.124.3 qualifiziert den kategorisierten Dialog getrennt von der Produktentwicklung.
 
-**Entwicklungsschnitt 08.12.2026.** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
+**Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
+
+**Nächster Produktschnitt:** [Knowledge Experience (P04/P06)](Glide_Phase3_Register.md#knowledge-experience-p04p06) qualifiziert den bestehenden Wissensablauf vom Editor über Aufgabenverknüpfungen bis Suche und Nebenansicht. [WA-62 Bulk Actions & Multi-Selection](Glide_Phase3_Register.md#wa-62-bulk-actions--multi-selection) ist ein eigenes späteres Paket. Es baut auf vorhandener Mehrfachauswahl und gemeinsamer Planung auf. Geplant sind eine kontextbezogene Werkzeugleiste, sichere Umfangsvorschau, transaktionale Änderungen mit einem Undo-Schritt und Tastaturbedienung.
+
+| Paket | Umgesetzt / Nachweis | Ausstehend |
+|---|---|---|
+| P01 | Historische P01r-Messbasis bleibt gültig für ihren protokollierten Stand. Der Kandidat enthält die neue Heute-/Wochenbilanz. | Aktuelle Leistungsabnahme auf Referenzgeräten. |
+| P02 | Tk-Schriftcache und vier Typografiestufen, einschließlich „Sehr groß“. | Native A10-Geometrie und menschliche Lesbarkeit. |
+| P03 | Responsive Startseite, getrennte Planungswerte und kategorisierte Dialoge im Kandidaten. | DPI-/Monitorwechsel und Produktabnahme auf dem Paket. |
+| P10 | Typografie, Fokusindikator, korrigierter Eingabefokus und gemeinsamer Aktionskontrast im Kandidaten. | Native Tastatur-, Screenreader- und menschliche Abnahme. |
+| P13 | WA-39-Projektkachel und WA-50-Modulbudget mit bestehender Prüfschranke. | Weitere Extraktionen bei konkretem Fachschnitt und Bedarf priorisieren. |
+| P19 | Merge-Tor in Main aktiv, #235 nach grünen Pflichtchecks integriert. | Vollmatrix und Owner-Freigabe für #234. |
+| P24 | Entwicklungsstand 1.3.1, Shell 0.14.1/Bento 0.5.7 und gespiegelt unter `07_Python-Versionen`. | Paketprüfungen, Release-Freigabe und kanonischer Format-2-Checkpoint aus qualifiziertem Main. |
 
 **Dokumentationspflege:** Führende Quellen und Änderungsfolgen stehen in der [zentralen Pflegematrix](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge). Der [Abgleich vom 13.11.2026](#2187-dokumentationsbezüge-und-konsolidierung-13112026) verknüpft insbesondere Roadmap, Systembestand, Architektur und Shell-Zielbild.
 
@@ -16,7 +30,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.125.1 · Shell 0.13.4 · Bento 0.5.7.
+Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.126 · Shell 0.14.1 · Bento 0.5.7.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 

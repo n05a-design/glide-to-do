@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.13.4 · Bento 0.5.7
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
 ## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
 
@@ -15,6 +15,16 @@ Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DP
 - [ ] **7. Windows A10 (offen – eigene Windows-Abnahme):** An einer geeigneten nativen Windows-Umgebung bei 125/150/200 % und Monitorwechsel prüfen. Sichtbarkeit, Umbruch, Fokus, Dialogfuß und unverpixelte Texte am realen Paket protokollieren.
 
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
+
+### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
+
+1. Das Windows-x64-Artefakt der erfolgreichen Vollmatrix zum PR-Head entpacken. Commit, Workflow, SHA-256, Windows-Build, mitgeliefertes Python und Tcl/Tk festhalten. In einer frischen PowerShell vor dem Start `$env:GLIDE_DATA_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("glide-a10-" + [guid]::NewGuid())` setzen. Nur den synthetischen Showcase importieren.
+2. Bei 100 %, 125 %, 150 % und 200 % jeweils ein kleines Fenster (Ziel 860 × 700, erreichbare Maße protokollieren) und ein großes Fenster mit „Sehr groß“ prüfen. Pro Skalierung Deutsch/Hell und Englisch/Dunkel ausführen. Hauptfenster und geöffneten Dialog zwischen Monitoren mit unterschiedlicher DPI verschieben. Danach Mauskoordinaten, Layout und Schrift erneut prüfen.
+3. D112 HeaderCard und D32-Bedienflächenhöhe messen. Auf der Startseite Umbruch, Kachelabstände und Zielklicks prüfen. Einstellungen, erweiterte Eingabe und Fehlerfokus prüfen. Alle Reiter per Maus und Tastatur ansteuern. Der Dialogfuß mit Bestätigen und Abbrechen bleibt erreichbar, auch wenn der Inhalt scrollt. Auf Überlagerung, abgeschnittene Schrift, falsche Trefferzonen und verlorenen Fokus prüfen.
+
+| Commit / Paket-SHA-256 | Windows / Python / Tk | Monitor / DPI vorher → nachher | Fenster B×H / DE–EN / Theme | D32 / D112 / Dialogfuß / Fokus | Ergebnis / Bild |
+|---|---|---|---|---|---|
+| einzutragen | einzutragen | 100 %, 125 %, 150 %, 200 % und Monitorpaar | klein und groß, „Sehr groß“ | Messwerte und Interaktionen | offen |
 
 Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichtabnahme. Ausschließlich synthetische Daten in einem temporären `GLIDE_DATA_DIR` verwenden. Vorher-/Nachherbilder müssen denselben Datensatz und Quellhash sowie Plattform, Python/Tk, Skalierung/DPI, Sprache, Theme, Fenstergröße und Ansichts-/Seitenleistenstatus ausweisen. Der historische E07-Checkpoint bleibt unverändert.
 

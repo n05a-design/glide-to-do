@@ -1,14 +1,26 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-**Produktschnitt 08.12.2026.** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
+**M2-Integrationskandidat 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
+
+**Historischer Produktschnitt vor der Konsolidierung (08.12.2026).** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
 
 **Integrationsnachlauf 08.12.2026.** Der alte Zwei-Spalten-Geometrietest scheiterte auf Linux und Windows. V1.124.3 qualifiziert den kategorisierten Dialog getrennt von der Produktentwicklung.
 
-**Entwicklungsschnitt 08.12.2026.** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
+**Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.125.1 · Shell 0.13.4 · Bento 0.5.7.
+Stand 08.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat für PR #234) · Aufgabenformat 27 · Glide-System V1.126 · Shell 0.14.1 · Bento 0.5.7.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
+
+## WA-62 Bulk Actions & Multi-Selection
+
+**GEPLANT – spätere Entwicklung.** Vorhandene Mehrfachauswahl und gemeinsame Einplanung mit einem Undo-Schritt bilden den Ausgangspunkt. Für geeignete Aufgabenansichten sind Bereichsauswahl, gefilterte Auswahl, sichtbare Auswahlzahl und eine kontextbezogene Werkzeugleiste vorgesehen. Aktionen umfassen Erledigen, Wiederöffnen, Verschieben, Duplizieren, Archivieren, Löschen, gemeinsame Fälligkeit, Bearbeitungstag, Priorität, Aufwand, Labels, Farbe, Projektzuordnung, Verknüpfungen und Export. Später auch Tabellen, Suchergebnisse, Wissen und Pinnwände auf Eignung prüfen.
+
+Eine gemeinsame Befehlsarchitektur setzt pro Aktion eine definierte Transaktion und einen nachvollziehbaren Undo-Schritt um. Vor dem Anwenden Konflikte und betroffene sichtbare Elemente prüfen, größere Änderungen voranzeigen und destruktive Änderungen bestätigen. Tastaturbedienung, DE/EN und die Laufzeit bei großen Beständen gehören zur Abnahme. Umsetzung nach eigener Priorisierung und Freigabe.
+
+## Knowledge Experience (P04/P06)
+
+Als nächsten Schnitt die bestehenden Seiten, Notizen, Editorblöcke und Kapitel mit synthetischen Daten durchgängig qualifizieren. Den Ablauf mit Aufgabenverknüpfung beginnen und über Wissensnavigation, Suche und Nebenansicht bis zu Rücknavigation, Undo und Neustart prüfen. Konkrete Fehler im freigegebenen Umfang beheben. Größere Produktänderungen und P09-D–F getrennt zur Entscheidung vorlegen. WA-62 folgt als eigenes Paket.
 
 ## Meilenstein M1 (PR #232 → Main `bd67a96d`) & Aktionskontrast (`V1.124.1`, 07.12.2026)
 

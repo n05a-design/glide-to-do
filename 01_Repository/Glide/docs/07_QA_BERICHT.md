@@ -1,3 +1,9 @@
+## Konsolidierter Integrationskandidat Glide 1.3.1
+
+PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) führt die Produktfortsetzung `95c169ee`, Dialogkorrektur `6f6ff939` und die über Main `834d6529` integrierte D110-TaskQueue-Korrektur zusammen. App 1.3.1, Shell 0.14.1, Bento 0.5.7, System V1.126, Aufgabenformat 27 und Checkpoint-Format 2. Die Integrationsmatrix gehört zum eingefrorenen PR-Head. Die Owner-Freigabe, A10 und die menschliche Abnahme sind separate Tore.
+
+Die [rote Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/48051942190) erreichte den Erinnerungseditor vor der Auswahl von „Planung“. Der Regressionstest prüft Erreichbarkeit, Sichtbarkeit, Werterhalt, Abbrechen, Speichern und Zustellung. Ein Typwechsel von Überschrift zurück zu Aufgabe stellt die Navigationsziele Planung und Wiederholung wieder her. Der D110-Quellcode und T389 sind bytegleich mit Main. Der externe SIGTERM-Befund bleibt als [#233](https://github.com/n05a-design/glide-to-do/issues/233) separat geführt.
+
 ## D110 TaskQueue Shutdown
 
 Stand 08.12.2026 · Basis `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` ·
@@ -64,6 +70,7 @@ Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
   Entwicklungsstand, Lieferstand, veröffentlichte Pakete und Freigabe
   werden getrennt geführt. D110 ist bis zur separaten Freigabe ein
   Entwicklungskandidat ohne Auslieferung nach `07_Python-Versionen`.
+
 
 ## Produktschnitt Heute, Woche und Schnellerfassung (08.12.2026)
 
