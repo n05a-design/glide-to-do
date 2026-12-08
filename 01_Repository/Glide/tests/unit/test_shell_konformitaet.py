@@ -326,7 +326,7 @@ class Konformitaet(unittest.TestCase):
     def test_inkompatible_version(self):
         kopf = self.temp / "glide_bento" / "__init__.py"
         kopf.write_text(kopf.read_text(encoding="utf-8").replace('SHELL_MIN_VERSION = "0.12.0"',
-                                                                   'SHELL_MIN_VERSION = "0.14.0"'), encoding="utf-8")
+                                                                   'SHELL_MIN_VERSION = "1.0.0"'), encoding="utf-8")
         self.assertEqual(self.regeln(), ["versions"])
 
     def test_fehlende_mindestversion(self):

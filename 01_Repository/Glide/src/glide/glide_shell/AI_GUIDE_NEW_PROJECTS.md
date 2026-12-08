@@ -15,7 +15,7 @@ Glide (the app)                 Glide-System (the inventory)          Glide Shel
 src/glide/app.pyw               src/glide/README.md                   src/glide/glide_shell/
 ListApp = controller            register: modules M…, features F…,    neutral Tk building blocks,
 domain modules (Tk-free)        packages, tests T…, version history   no Glide values
-data, views, texts              GLIDE_SYSTEM_VERSION (V1.122)         SHELL_VERSION (0.13.2)
+data, views, texts              GLIDE_SYSTEM_VERSION (V1.123.1)         SHELL_VERSION (0.14.0)
         │                                 │                                  ▲
         └──── uses ───────────────────────┼──────────── host → shell → Tk ───┘
                                           └─ documents both, versioned independently

@@ -321,7 +321,7 @@ SHELL_MODULE = {
         "TaskQueue.submit": ["fn", "on_done", "on_error", "priority", "key"],
         "TaskQueue.cancel": ["job"],
         "TaskQueue.cancel_key": ["key"],
-        "TaskQueue.close": ["wait"],
+        "TaskQueue.close": ["wait", "timeout"],
         "TaskQueue.stats": [],
     },
     "spellcheck": {

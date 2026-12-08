@@ -18,6 +18,7 @@ Dieser Skill ist nur der Einstieg. Inhalt und Regeln stehen an ihren Quellen:
 Arbeitsregeln und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md`, `AGENTS.md` (Wurzel) und `CLAUDE.md`. Dieser Skill liegt wortgleich unter `.claude/skills/glide-shell/` (Claude Code, Copilot) und `.agents/skills/glide-shell/` (Antigravity, Codex, Gemini); T338 prüft die Gleichheit. Nicht verwechseln mit dem Produkt-Skill `01_Repository/Glide/skills/glide-to-do` (Glide-Importdateien).
 
 Seit Shell 0.13.4 liefern `color_roles.card_action_colors()` und `controls.card_action_surface()` kontrastkonforme Ruhe-/Hover-/Drück-/Fokusfarben für `ShellButton` auf farbigen Karten (oder über `roles["action_surface"]`); neutrale Karten beenden die Vererbung.
+Seit Shell 0.14.0 (D110) meldet `TaskQueue.close()` den tatsächlichen Worker-Abschluss. Der gemeinsame Timeout und `shutdown_event` stehen im Shell-Handbuch.
 
 Seit Shell 0.13.3 folgt `HeaderCard` wachsendem und schrumpfendem Inhalt ihrer Slots. Der Hostscan der 0.13.1-Korrektur bleibt erhalten.
 

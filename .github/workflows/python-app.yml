@@ -77,6 +77,10 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1400x1100x24" \
             python -B -m unittest -v tests/unit/test_release_1_0_2_regressions.py
 
+      - name: Nativer TaskQueue-Shutdown (Tk 8.6)
+        timeout-minutes: 2
+        run: xvfb-run -a python -B tests/integration/test_background_shutdown.py
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"

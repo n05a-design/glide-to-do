@@ -21,7 +21,7 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
                     │                                    │
                     ▼                                    ▼
 ┌─────────────────────────────────────┐  ┌────────────────────────────────┐
-│ Ebene B – Glide Bento 0.5.6 (15 M.) │  │ Ebene C – Glide Shell 0.13.3   │
+│ Ebene B – Glide Bento 0.5.6 (15 M.) │  │ Ebene C – Glide Shell 0.14.0   │
 │ Karten, Multi-Span-Grid, Layout,    ├─►│ (29 Module, kompatibel ≥0.6.2) │
 │ 17 Visualisierungsbausteine,        │  │ AppHost, Workspaces, Controls, │
 │ 55 Kompositionen, PortfolioView     │  │ HeaderCard, Controls, Catalog, │

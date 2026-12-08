@@ -136,6 +136,11 @@ jobs:
             --ziel "$RUNNER_TEMP/tk91-lizenzen"
           printf 'PYTHONPATH=%s\n' "$RUNNER_TEMP/tk91-runtime/python-extension" >> "$GITHUB_ENV"
 
+      - name: Nativer TaskQueue-Shutdown (Tk 9.1)
+        timeout-minutes: 2
+        run: |
+          "$MAC_PYTHON" -B tests/integration/test_background_shutdown.py
+
       - name: Externen Kompaktfokus gezielt nachprüfen
         id: kompakt_pruefung
         if: github.event_name == 'workflow_dispatch' && (inputs.vollpruefung || inputs.nachtest != 'keiner')
