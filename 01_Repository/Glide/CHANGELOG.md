@@ -5,7 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 08.12.2026)
 
-- **Startseite (Aktive Projekte):** Projektzeilen zeigen zusätzlich das Verhältnis erledigter zu gesamten Aufgaben sowie vorhandene verknüpfte Wissensdokumente (DE/EN, ohne neue Fachlogik in `ListApp`).
+- **Startseite (Aktive Projekte):** Projektzeilen zeigen zusätzlich das Verhältnis erledigter zu gesamten Aufgaben sowie vorhandene verknüpfte Wissensdokumente (DE/EN, ohne neue Fachlogik in `ListApp`); fehlender Übersetzungsschlüssel `button.open` ergänzt.
+- **Prüfablauf (TLS-Fallback-Tests):** `test_pruefablauf.py` nutzt plattformunabhängige `Path`-Vergleiche und einen isolierten `certifi`-Mock für `branch='system_ca'`.
 - Windows: Beim Abbruch der Einstellungen werden Fensterrahmen-Retries am registrierenden Hauptfenster entfernt; anschließendes Beenden scheitert nicht mehr an einem bereits gelöschten Tcl-Befehl.
 
 - **Farbige Bento-Kacheln:** Haupt- und Nebenaktionen erhalten kontrastierende Flächen, Hover, Druckzustand und sichtbaren Tastaturfokus. Die Regel ist in der gemeinsamen Shell für Glide, STEPS und Chess & Chains verankert.

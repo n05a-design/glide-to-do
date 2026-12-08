@@ -417,9 +417,10 @@ class TlsZertifikatFallbackTests(unittest.TestCase):
             fake_certifi = types.SimpleNamespace(where=lambda: str(fake_ca))
             env = {k: v for k, v in os.environ.items() if k not in ("SSL_CERT_FILE", "SSL_CERT_DIR")}
             real_is_file = Path.is_file
+            system_ca_paths = (Path("/etc/ssl/cert.pem"), Path("/etc/ssl/certs/ca-certificates.crt"))
 
             def fake_is_file(self_path):
-                if str(self_path) in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+                if self_path in system_ca_paths:
                     return False
                 return real_is_file(self_path)
 
@@ -432,12 +433,15 @@ class TlsZertifikatFallbackTests(unittest.TestCase):
                     return fake_ctx
 
                 def system_store_is_file(self_path):
-                    if str(self_path) == "/etc/ssl/cert.pem":
+                    if self_path == Path("/etc/ssl/cert.pem"):
                         return True
+                    if self_path in system_ca_paths:
+                        return False
                     return real_is_file(self_path)
 
                 with self.subTest(module=name, branch="system_ca"), \
                         patch.dict(os.environ, env, clear=True), \
+                        patch.dict(sys.modules, {"certifi": fake_certifi}), \
                         patch.object(Path, "is_file", system_store_is_file), \
                         patch.object(mod.ssl, "get_default_verify_paths", return_value=self._empty_verify_paths()), \
                         patch.object(mod.ssl, "create_default_context", side_effect=spy):
