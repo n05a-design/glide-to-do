@@ -4,6 +4,12 @@ PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) führt die Produk
 
 Die [rote Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/48051942190) erreichte den Erinnerungseditor vor der Auswahl von „Planung“. Der Regressionstest prüft Erreichbarkeit, Sichtbarkeit, Werterhalt, Abbrechen, Speichern und Zustellung. Ein Typwechsel von Überschrift zurück zu Aufgabe stellt die Navigationsziele Planung und Wiederholung wieder her. Der D110-Quellcode und T389 sind bytegleich mit Main. Der externe SIGTERM-Befund bleibt als [#233](https://github.com/n05a-design/glide-to-do/issues/233) separat geführt.
 
+### Lokaler Prüfnachweis des Integrationskandidaten
+
+- macOS arm64, CPython 3.14.5, natives Aqua/Tk 9.0.3. Die Erinnerungssuite prüft den Reiterwechsel, unveränderte gespeicherte Werte nach Abbruch, Übernahme beim Speichern und die bestehende einmalige Zustellung. Die Produktprobe für Überschrift → Aufgabe prüft die wieder erreichbaren Reiter und einen erhaltenen Titelentwurf.
+- Shell- und Bento-Selbsttest bestehen jeweils 16/16. Die gezielten Unit- und Systemregisterprüfungen liefen mit 125 bestandenen Fällen und zwei ausgelassenen Python-3.11-Importproben. A10 bleibt eine eigene Windows-Paketabnahme mit realem Monitorwechsel.
+- Separater [SIGTERM-Kontrolllauf #233](https://github.com/n05a-design/glide-to-do/issues/233) im isolierten Tk-Prozess: Reguläres Schließen und die Testregistrierung nach `Tk()` endeten mit Exitcode 0. Vor `Tk()` registrierter Python-Handler und externer Signalweg im unbehandelten AppHost endeten mit Exitcode 1. Im betroffenen AppHost lief der Aufräumcallback nicht und der künstliche Wiederanlaufmarker blieb erhalten. Regulärer und kooperativ signalgesteuerter Kontrollpfad beendeten alle Queue-Worker und entfernten den Marker. Der frühere PyEval-Absturz wurde in diesem Kontrolllauf nicht beobachtet. #233 bleibt offen.
+
 ## D110 TaskQueue Shutdown
 
 Stand 08.12.2026 · Basis `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` ·
