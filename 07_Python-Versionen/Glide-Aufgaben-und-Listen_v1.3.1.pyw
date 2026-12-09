@@ -38048,8 +38048,8 @@ class ListApp:
         if hit not in glide_objects.unlinked_mentions(target, index):
             self.show_warning(glide_i18n.t("ui.link_unlinked_mention.mention", 'Erwähnung'), glide_i18n.t("ui.link_unlinked_mention.the_match_changed_while", 'Die Fundstelle hat sich beim Speichern geändert. Bitte erneut aufklappen.'))
             return False
-        value = glide_objects.canonical_uri(value)
         if hit.field != 'rich_note':
+            value = glide_objects.uri(*target)
             undo_before = list(self.undo_stack)
             saved = self.change_object_reference(hit.source, value)
             if not saved:
@@ -72696,8 +72696,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """Treffer nach Gruppe sortiert; liest nur speicherresidenten Zustand (ohne PDF-I/O)."""
         query, actions_only = glide_interaction.palette_query(query)
         key = self.search_key(query)
+        action_group = glide_i18n.t("board.action.actions", "Aktionen")
         if actions_only:
-            return glide_search.action_hits(self.app_action_entries(), key, self.ICONS["actions"], actions_only=True)
+            return glide_search.action_hits(
+                self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group,
+                actions_only=True)
         arch_tpl = glide_i18n.t("ui.quick_page_result.archived", "{wert}im Archiv")
         def page_row(kind, holder, group):
             sym = self.ICONS["folder"] if kind == "folder" else (self.ICONS["drawing"] if self.is_drawing_list(holder) else self.ICONS["pages"] if self.is_page_list(holder) else self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
@@ -72715,7 +72718,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         items = glide_search.item_hits(self.lists, key, is_archived_fn=self.is_archived_entry, walk_fn=self.walk_items, normalize_fn=lambda t: self.normalize_item_text(t, self.ITEM_KIND_TASK), path_fn=self.list_path_title, group=glide_i18n.t("ui.quick_open_results.items", "Punkte"), symbol_done=self.ICONS["check"], symbol_open=self.ICONS["task_open"])
         ws_docs = self.ai_workspace().documents if include_chapters and len(key) >= 2 and hasattr(self, "ai_workspace") else {}
         docs = glide_search.document_metadata_hits(ws_docs, key, glide_i18n.t("ui.quick_open_results.documents", "Dokumente"), lambda fid: " › ".join(self.folder_path_titles(fid)), self.ICONS["description"], glide_i18n.t("ui.quick_open_results.document_path", "Dokument · {path}"))
-        return glide_search.merge_quick_results(pages, chapters, items, docs, glide_search.action_hits(self.app_action_entries(), key, self.ICONS["actions"]), limit=self.QUICK_OPEN_LIMIT, key_fn=self.search_key)
+        actions = glide_search.action_hits(
+            self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group)
+        return glide_search.merge_quick_results(
+            pages, chapters, items, docs, actions, limit=self.QUICK_OPEN_LIMIT, key_fn=self.search_key)
 
     def open_quick_result(self, result, previous_focus=None):
         target = result.get("target") or ()

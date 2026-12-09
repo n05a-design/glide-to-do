@@ -5,6 +5,10 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- Die globale Schnellsuche fasst Befehle wieder unter „Aktionen“ bzw. „Actions“ zusammen. Die Suche mit `>` verwendet die Kategorien des Befehlskatalogs (System V1.127.3).
+
+- Unverknüpfte Erwähnungen lassen sich wieder mit ihrem geprüften Ziel verbinden.
+
 - Shell 0.14.3 repariert die Wiederaufnahme des SIGTERM-Handlers nach abgebrochenem Schließen und die Wiederherstellung vorheriger Handler nach erneuter Installation.
 
 - **D110 / #233 Externes `SIGTERM` (Shell 0.14.2, System V1.127.1):** `glide_shell.app_host.install_signal_shutdown` registriert nach dem Aufbau von `tk.Tk()` (macOS Aqua Tk überschreibt vorher gesetzte `SIGTERM`-Handler) einen leichtgewichtigen Signalhandler ohne Tk-Aufrufe (`threading.Event`), übergibt das Beenden geordnet auf den Tk-Hauptthread (`on_close`/`host.shutdown`), stellt bei wiederholtem `SIGTERM` `SIG_DFL` wieder her und lässt `SIGKILL`-Wiederanlaufmarker unangetastet (`T391`).

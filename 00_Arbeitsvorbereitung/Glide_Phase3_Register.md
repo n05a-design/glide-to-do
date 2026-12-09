@@ -8,7 +8,7 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.2 · Shell 0.14.3 · Bento 0.5.7.
+Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.3 · Shell 0.14.3 · Bento 0.5.7.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
 

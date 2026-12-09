@@ -1,3 +1,9 @@
+## M3-Suchregression in PR #236 (09.12.2026)
+
+Die Vollmatrix auf `989ed1ad` brach in `test_features330.py` bei der globalen Suche nach „Neue Zeichnung“ ab. `action_hits()` verwendete auch hier die Kategorie „Neu anlegen“. System V1.127.3 stellt für die globale Suche die lokalisierte Gruppe „Aktionen“ bzw. „Actions“ wieder her. Die Befehlssuche mit `>` nutzt die Kataloggruppen. Die Integrationssuite behält die ursprüngliche Assertion. `test_content_search.py` prüft beide Suchmodi in DE/EN.
+
+Die nachgeholte Suite `test_erwaehnungen.py` fand zusätzlich einen Zugriff auf die unbelegte Variable `value` in `link_unlinked_mention()`. Die URI für Objektverweise wird wieder aus dem validierten Ziel erzeugt.
+
 ## Knowledge- und SIGTERM-Qualifikation nach Merge von #234 (09.12.2026)
 
 #234 wurde nach ausdrücklicher Owner-Freigabe vom grünen Head `b3249905` als Main `239d4247` integriert. Der gemeinsame Produktbranch übernimmt diese Basis mit Knowledge Experience aus `2310d788` und dem SIGTERM-Vertrag aus `f812a9ba`. Die neue Produktmatrix prüft T390 und T391 regulär. Die macOS-Paketmatrix prüft T391 zusätzlich mit dem paketierten Tcl/Tk-Zielstand.

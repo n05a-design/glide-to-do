@@ -8,7 +8,7 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-**Aktueller Produktschnitt (09.12.2026):** [Knowledge Experience (P04/P06)](Glide_Phase3_Register.md#knowledge-experience-p04p06) auf `feat/glide-m2-product-excellence` (System `V1.127.2`, Shell `0.14.3`) qualifiziert Verknüpfung (inkl. Kapitelankern), Editor, eingebettete Live-Listen-Zwischenablage, Suche (inkl. ungespeicherter Edits, Kapitel und Dokumentmetadaten) und Hauptbereich-Rücknavigation; `glide_shell.app_host.install_signal_shutdown` behebt externes `SIGTERM` (`D110`/`#233`) nach `tk.Tk()` auf macOS Aqua Tk (`T391`). Der Integrationsstand übernimmt Main `239d4247`. Die Folgematrix prüft T390/T391. Issue #233 bleibt bis zur Plattformqualifikation offen. [WA-62 Bulk Actions & Multi-Selection](Glide_Phase3_Register.md#wa-62-bulk-actions--multi-selection) ist der nächste Produktschnitt. Die Umsetzung erfordert eine eigene Freigabe.
+**Aktueller Produktschnitt (09.12.2026):** [Knowledge Experience (P04/P06)](Glide_Phase3_Register.md#knowledge-experience-p04p06) auf `feat/glide-m2-product-excellence` (System `V1.127.3`, Shell `0.14.3`) qualifiziert Verknüpfung (inkl. Kapitelankern), Editor, eingebettete Live-Listen-Zwischenablage, Suche (inkl. ungespeicherter Edits, Kapitel und Dokumentmetadaten) und Hauptbereich-Rücknavigation; `glide_shell.app_host.install_signal_shutdown` behebt externes `SIGTERM` (`D110`/`#233`) nach `tk.Tk()` auf macOS Aqua Tk (`T391`). Der Integrationsstand übernimmt Main `239d4247`. Die Folgematrix prüft T390/T391. Issue #233 bleibt bis zur Plattformqualifikation offen. [WA-62 Bulk Actions & Multi-Selection](Glide_Phase3_Register.md#wa-62-bulk-actions--multi-selection) ist der nächste Produktschnitt. Die Umsetzung erfordert eine eigene Freigabe.
 
 | Paket | Umgesetzt / Nachweis | Ausstehend |
 |---|---|---|
@@ -33,7 +33,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.2 · Shell 0.14.3 · Bento 0.5.7.
+Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.3 · Shell 0.14.3 · Bento 0.5.7.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 

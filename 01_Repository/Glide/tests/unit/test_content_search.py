@@ -243,7 +243,7 @@ class KnowledgeSearchProjectionsTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
 
         actions = action_hits([{"group": "Ansichten", "label": "Zurück navigieren", "path": "Ansicht"}],
-                              search_key("zurueck"), "A")
+                              search_key("zurueck"), "A", global_group="Aktionen")
         merged = merge_quick_results(pages + extra, ch_res, items, doc_res, actions, limit=20)
         targets = [r["target"] for r in merged]
         self.assertIn(("chapter", "p1", "a" * 32), targets)
@@ -252,6 +252,36 @@ class KnowledgeSearchProjectionsTests(unittest.TestCase):
         self.assertEqual(next_quick_row(["0", "1", "2"], ("0",), 1), "1")
         self.assertEqual(next_quick_row(["0", "1", "2"], ("0",), -1), "0")
         self.assertIsNone(next_quick_row([], (), 1))
+
+    def test_action_grouping_in_global_and_command_search_in_de_and_en(self):
+        import i18n
+        from action_catalog import group_for
+        from content_search import action_hits
+
+        previous_language = i18n.get_language()
+        self.addCleanup(i18n.set_language, previous_language)
+        for language, query, expected_title, expected_group in (
+            ("de", "zeichn", "Neue Zeichnung", "Aktionen"),
+            ("en", "draw", "New drawing", "Actions"),
+        ):
+            with self.subTest(language=language):
+                i18n.set_language(language)
+                entry = {
+                    "group": group_for("create_new_drawing"),
+                    "label": i18n.t("menu.file.new_drawing", "Neue Zeichnung"),
+                    "path": i18n.t("menu.file", "Datei"),
+                    "shortcut": "Ctrl+D",
+                }
+                options = {"global_group": i18n.t("board.action.actions", "Aktionen")}
+                [(rank, global_hit)] = action_hits([entry], search_key(query), "A", **options)
+                [command_hit] = action_hits([entry], search_key(query), "A", actions_only=True, **options)
+                self.assertEqual(rank, 1)
+                self.assertEqual(global_hit["title"], expected_title)
+                self.assertEqual(global_hit["group"], expected_group)
+                self.assertEqual(command_hit["group"], "Neu anlegen")
+                self.assertEqual(global_hit, {**command_hit, "group": expected_group})
+                self.assertEqual(global_hit["target"], ("action", entry))
+                self.assertEqual(global_hit["shortcut"], "Ctrl+D")
 
     def test_repeated_and_overlapping_multiword_spans_are_bounded(self):
         from content_search import match_spans

@@ -292,7 +292,7 @@ def merge_quick_results(pages, chapters, items, documents, actions, *, limit=60,
     return merged[:limit]
 
 
-def action_hits(entries, key, symbol, *, actions_only=False):
+def action_hits(entries, key, symbol, *, global_group, actions_only=False):
     """Filtert und bewertet Aktionen für die Schnellsuche."""
     if actions_only:
         return [
@@ -309,7 +309,7 @@ def action_hits(entries, key, symbol, *, actions_only=False):
             score = 3
         if score is not None:
             scored.append((score, {
-                "group": action["group"], "symbol": symbol, "title": action["label"],
+                "group": global_group, "symbol": symbol, "title": action["label"],
                 "path": action["path"], "shortcut": action.get("shortcut", ""),
                 "target": ("action", action),
             }))

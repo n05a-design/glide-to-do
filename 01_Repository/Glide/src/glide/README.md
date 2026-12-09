@@ -1,7 +1,7 @@
-# Glide-System V1.127.2
+# Glide-System V1.127.3
 
-Stand 09.12.2026 · Glide 1.3.1 · Glide-System V1.127.2 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.127.2` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 09.12.2026 · Glide 1.3.1 · Glide-System V1.127.3 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.127.3` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 09.12.2026 · Glide 1.3.1 · Glide-System V1.127.2 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.127.3** | 09.12.2026 | Globale Schnellsuche gruppiert Befehle wieder unter „Aktionen“ bzw. „Actions“. Die Befehlssuche mit `>` zeigt Kataloggruppen. | App 1.3.1, Entwicklung |
 | **V1.127.2** | 09.12.2026 | Shell 0.14.3 stellt Signalhandler nach wiederholter Installation und abgebrochenem Beenden korrekt wieder her. T390/T391 sind Teil der Vollprüfung. | App 1.3.1, Entwicklung |
 | **V1.127.1** | 09.12.2026 | D110 / #233: `glide_shell.app_host.install_signal_shutdown` (Shell 0.14.2) routet externes `SIGTERM` nach `tk.Tk()` sauber auf den Tk-Hauptthread (`ListApp.on_close`); `T391` (`test_app_host_sigterm.py`). | App 1.3.1, Kandidat |
 | **V1.127** | 09.12.2026 | Knowledge Experience (P04/P06): Kapitelanker in `change_object_reference` und `usage_locations` erhalten, Kapitel- und Dokumentmetadaten-Treffer sowie ungespeicherte Editorstände in der Schnellsuche (`content_search.py`), `Strg/Cmd+F` auf Seiten/Notizen öffnet die Schnellsuche, eingebettete Live-Listen kopieren mit `Strg/Cmd+C` die ausgewählte Live-Aufgabe statt versteckter Hauptlistenpunkte oder falscher Hinweisdialoge, Rück-/Vorwärtsnavigation im Hauptbereich (`view_positions.MainNavHistory`, `T390`). | App 1.3.1, Kandidat |
