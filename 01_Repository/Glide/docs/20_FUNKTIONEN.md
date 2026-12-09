@@ -27,7 +27,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Unified Header Card (D112, Shell 0.13.0/System V1.116):** Die vorhandene Kopfidentität und die je Ansicht bereits existierende Such-/Werkzeugzeile teilen eine Shell-Kartenfläche. Kopf- und Inhaltskacheln fluchten und nutzen global 18 × 15 px Innenabstand genau einmal; Überschriftflächen folgen in Light/Dark der Karte. In der schmalen Heute-Ansicht wird die vorhandene Suchlöschaktion platzsparend als `×` gezeigt, während Tooltip und zugänglicher Name ausgeschrieben bleiben; der Ansichtsumschalter hebt nach Listen-, Tabellen- und Pinnwandwechsel die tatsächlich aktive Ansicht hervor. Der Kompaktmodus erhält keine neue Suchzeile; App-/Format- und Lieferstände bleiben getrennt.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand) · Aufgabenformat 27 · Glide-System V1.126.1 · Glide Bento 0.5.7 · Glide Shell 0.14.1
+Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand) · Aufgabenformat 27 · Glide-System V1.127 · Glide Bento 0.5.7 · Glide Shell 0.14.1
 
 ### Thematische Navigation
 
@@ -65,7 +65,7 @@ Notizen und Zeichnungen bieten Favorit, Stimmung, Ort und Schreibimpuls unter �
 
 Auf der Startseite öffnet Enter im Feld „Global suchen“ die vorhandene globale Suche mit der eingegebenen Anfrage. Die Suche in Vorlagen filtert live nach Titel, Beschreibung und enthaltenen Titeln; Umlaute und Großschreibung werden wie in der globalen Suche behandelt, mehrere Wörter müssen vorkommen. Escape löscht den Filter. Ein eigener Leerstand zeigt fehlende Treffer, die Anzahl nennt Treffer/Gesamtbestand. Anfragen von Startseite und Vorlagen bleiben beim Wechsel getrennt. Beide Felder liegen fest oberhalb des Scrollinhalts, Kopfaktionen nutzen bei Enge dieselbe Zeile.
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.126.1
+Stand 09.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.127
 
 ## Fundortübersicht, JSON Canvas 1.0 und themengerechte Steuerelemente 3.54.0 (10.11.2026)
 
@@ -737,7 +737,8 @@ Eingeführt bis Quellstand Glide `1.2.1` (Stand 03.12.2026); aktueller Quellstan
 
 ### Seiten-Kapitel, stabile Kapitelanker & Verweise (Teil 03 / Teil 05, Format 27)
 - **Einstieg:** Seiten in der Seitenleiste aufklappen (Kapitelbaum unterhalb der Seite) sowie Editor-Kontextmenü und Verweisdialoge.
-- **Verhalten:** Überschriften in Seiten erhalten stabile interne Anker (`anchor:<hex>`, Format 27, Modul `chapters.py`). In der Seitenleiste lassen sich Kapitel auf-/zuklappen, direkt anspringen, umbenennen, verschieben, in der Ebene ändern, auflösen und neu anlegen; nur fachlich zulässige Menüschritte sind aktiv. Blöcke lassen sich mit Formatierung und neuer Aufgabenkennung duplizieren; Strg+C/X/V mit Textauswahl wirkt im Editor, ohne eine Listenaktion auszulösen. Kapitelverweise nutzen das Format `glide://list/<id>#<Anker>` (`object_references.py`); fehlt der Anker, öffnet die Zielseite mit sichtbarem Hinweis.
+- **Verhalten:** Überschriften in Seiten erhalten stabile interne Anker (`anchor:<hex>`, Format 27, Modul `chapters.py`). In der Seitenleiste lassen sich Kapitel auf-/zuklappen, direkt anspringen, umbenennen, verschieben, in der Ebene ändern, auflösen und neu anlegen; nur fachlich zulässige Menüschritte sind aktiv. Blöcke lassen sich mit Formatierung und neuer Aufgabenkennung duplizieren; Strg/Cmd+C/X/V/A wirken im Seiteneditor und auf eingebetteten Live-Listen (`Strg/Cmd+C` kopiert die gewählte Live-Aufgabe) ohne Listenaktion auf versteckte Hauptlistenpunkte oder falsche Auswahlhinweise. Kapitelverweise nutzen das Format `glide://list/<id>#<Anker>` (`object_references.py`); beim Verknüpfen und im Fundort-Dialog bleiben Anker erhalten, die Nebenansicht springt direkt zum Kapitel, und bei fehlendem Anker öffnet die Zielseite mit sichtbarem Hinweis.
+- **Suche und Rücknavigation (P06):** Die Schnellsuche (`Strg/Cmd+O`, auf Seiten/Notizen auch `Strg/Cmd+F`) findet neben Aufgaben, Seiten, Notizen und Ordnern auch verankerte Kapitelüberschriften, vorhandene Dokumentmetadaten (ohne PDF-Ausführung) sowie ungespeicherte Änderungen im offenen Seiteneditor. Zwischen besuchten Aufgaben, Seiten, Kapiteln und Ordnern führen `Cmd+[`/`Cmd+]` (macOS) bzw. `Strg+Alt+Links`/`Rechts` sowie **Ansicht › Zurück navigieren / Vorwärts navigieren** im Sitzungsverlauf hin und zurück.
 - **Daten & Grenzen:** Anker und Kapitelverweise reisen in vollständigen `.glideapp`-Sicherungen verlustfrei mit (T368); Markdown-Exporte sind verlustbehaftet und erhalten interne Anker nicht.
 
 ### Rechtschreibprüfung (tatsächlicher Stand, Teil 03)

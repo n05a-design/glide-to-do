@@ -140,3 +140,43 @@ def load_payload(positions, payload, save_file):
         if (isinstance(key, list) and 1 < len(key) <= 3 and all(isinstance(t, str) and t for t in key)
                 and key[0] in ("page", "list")):
             positions.remember(tuple(key), **_sauber(eintrag.get("position")))
+
+
+class MainNavHistory:
+    """Sitzungsbezogener Verlauf für Rück- und Vorwärtsnavigation im Hauptbereich."""
+
+    def __init__(self, limit=LIMIT):
+        self.limit = max(2, int(limit))
+        self._entries = []
+        self._index = -1
+
+    def current(self):
+        if 0 <= self._index < len(self._entries):
+            return self._entries[self._index]
+        return None
+
+    def can_back(self):
+        return self._index > 0
+
+    def can_forward(self):
+        return 0 <= self._index < len(self._entries) - 1
+
+    def visit(self, location):
+        if not isinstance(location, tuple) or not location:
+            return
+        if self.current() == location:
+            return
+        if self._index < len(self._entries) - 1:
+            self._entries = self._entries[:self._index + 1]
+        self._entries.append(location)
+        if len(self._entries) > self.limit:
+            excess = len(self._entries) - self.limit
+            self._entries = self._entries[excess:]
+        self._index = len(self._entries) - 1
+
+    def step(self, delta):
+        target = self._index + int(delta)
+        if not (0 <= target < len(self._entries)):
+            return None
+        self._index = target
+        return self._entries[target]

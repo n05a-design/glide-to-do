@@ -55,6 +55,15 @@ def uri(kind, identity):
     return value
 
 
+def canonical_uri(value):
+    """Normalisierte URI unter Erhalt eines gültigen Kapitelankers."""
+    target = parse(value)
+    if target is None:
+        raise ValueError(glide_i18n.t("mod.object_references.uri.invalid_reference_target", 'Ungültiges Verweisziel'))
+    anc = anchor(value)
+    return uri(*target) + (f'#{anc}' if anc else '')
+
+
 def normalize(values):
     if values is None:
         return []
@@ -116,12 +125,17 @@ def graph(lists, trash=()):
     return index, outgoing, incoming
 
 
-def remapped(value, containers, items):
+def remapped(value, containers, items, anchors=None):
     target = parse(value)
     if target is None:
         return value
     kind, identity = target
-    return uri(kind, (containers if kind == 'list' else items).get(identity, identity))
+    anc = anchor(value)
+    mapped_id = (containers if kind == 'list' else items).get(identity, identity)
+    base = uri(kind, mapped_id)
+    if anc:
+        return base + '#' + (anchors or {}).get(anc, anc)
+    return base
 
 
 def remap_holder(holder, containers, items):
@@ -149,6 +163,55 @@ def caption(key, index):
     if key[0] == 'item' and source:
         label += ' · ' + str(source.get('title') or glide_i18n.t("editor.toolbar.list", 'Liste'))
     return state, label
+
+
+def reference_caption(value, index, chapter_outline_fn=None):
+    """Lesbarer Verweistext; bei Kapitelverweisen wird der Kapitelname ergänzt."""
+    key = parse(value)
+    if key is None:
+        return 'missing', glide_i18n.t("ui.open_object_reference.invalid_reference", 'Ungültiger Verweis')
+    state, label = caption(key, index)
+    anc = anchor(value)
+    if anc and key[0] == 'list' and state in ('active', 'archived') and chapter_outline_fn is not None:
+        holder = index[key][1]
+        chapters = chapter_outline_fn(holder) or ()
+        hit = next((ch for ch in chapters if getattr(ch, 'anchor', None) == anc), None)
+        if hit is not None and getattr(hit, 'title', ''):
+            return state, f"{label} › {hit.title}"
+        missing = glide_i18n.t("mod.object_references.chapter_missing", 'Kapitel fehlt')
+        return state, f"{label} · {missing}"
+    return state, label
+
+
+def reference_choices(index, *, source=None, chapters=False, chapter_outline_fn=None,
+                      is_schedulable_fn=None, kind_label_fn=None, list_path_fn=None,
+                      chapter_tpl="Kapitel · {page} › {chapter}", task_label="Aufgabe"):
+    """Wählbare Verweisziele für Dialoge und Verknüpfungsmenüs."""
+    choices = []
+    if chapters and chapter_outline_fn is not None:
+        for key, (state, holder, _entry) in index.items():
+            if state != 'active' or key[0] != 'list' or holder.get('list_kind') not in ('page', 'note'):
+                continue
+            titel = caption(key, index)[1]
+            for kapitel in chapter_outline_fn(holder) or ():
+                if getattr(kapitel, 'anchor', None):
+                    choices.append((chapter_uri(key[1], kapitel.anchor),
+                                    chapter_tpl.format(page=titel, chapter=kapitel.title)))
+    for key, (state, holder, entry) in index.items():
+        if state != 'active' or key == source:
+            continue
+        if key[0] == 'item' and is_schedulable_fn is not None and not is_schedulable_fn(holder):
+            continue
+        try:
+            value = uri(*key)
+        except ValueError:
+            continue
+        kind = task_label if key[0] == 'item' else (kind_label_fn(holder) if kind_label_fn else 'Liste')
+        label = kind + ' · ' + caption(key, index)[1]
+        if entry and entry.get('folder_id') and list_path_fn is not None:
+            label += ' · ' + list_path_fn(entry)
+        choices.append((value, label))
+    return sorted(choices, key=lambda pair: pair[1].casefold())
 
 
 @dataclass(frozen=True)
@@ -376,7 +439,7 @@ def usage_locations(target, lists, folders=(), trash=(), pinboards=None):
         source_state, source_label = caption(source_key, index)
 
         # a) Ausdrückliche Objektverweise (`references`)
-        if source_key != target and target_uri in (holder.get('references') or ()):
+        if source_key != target and any(parse(v) == target for v in (holder.get('references') or ())):
             result.append(UsageLocation(
                 kind='reference',
                 source=source_key,
@@ -393,7 +456,7 @@ def usage_locations(target, lists, folders=(), trash=(), pinboards=None):
             seen_lines = set()
             for span in doc.get('spans', ()):
                 tag = str(span.get('tag') or '')
-                if tag.startswith('link:') and links.get(tag) == target_uri:
+                if tag.startswith('link:') and parse(links.get(tag)) == target:
                     line_no, snippet = _line_excerpt(text, span.get('start', 0), span.get('end', 0))
                     if ('rich_link', line_no) not in seen_lines:
                         seen_lines.add(('rich_link', line_no))

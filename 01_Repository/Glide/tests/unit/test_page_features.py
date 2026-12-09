@@ -156,5 +156,12 @@ class PageFeaturesTests(unittest.TestCase):
         after=copy.deepcopy((lists,folders));pages.place_roots(lists,folders,'existing')
         self.assertEqual((lists,folders),after)
 
+    def test_live_list_shortcut_action(self):
+        self.assertEqual(pages.live_list_shortcut_action('c'), 'copy')
+        self.assertEqual(pages.live_list_shortcut_action('C'), 'copy')
+        for key in ('x', 'v', 'a', 'Delete', 'BackSpace'):
+            self.assertEqual(pages.live_list_shortcut_action(key), 'ignore')
+        self.assertIsNone(pages.live_list_shortcut_action('Return'))
+
 
 if __name__ == '__main__': unittest.main()

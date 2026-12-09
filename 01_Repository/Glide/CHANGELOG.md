@@ -3,8 +3,13 @@
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
-## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 08.12.2026)
+## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **Knowledge Experience (P04/P06, System V1.127):**
+  - Verweise auf Kapitel (`glide://list/<id>#<Anker>`) bleiben beim Speichern, im Fundorte-Dialog und beim Remapping erhalten; die Nebenansicht springt direkt zum verknüpften Kapitel.
+  - Eingebettete Live-Listen unterstützen `Strg/Cmd+C` auf der ausgewählten Live-Aufgabe und blockieren `Strg/Cmd+X/V/A` sowie `Entf`/`Rücktaste` gegen versteckte Änderungen oder den Hinweis „Zuerst einen Punkt auswählen.“; Bearbeiten-Menü-Aufrufe und `Strg/Cmd+A` im Seiteneditor wirken nur im Editor.
+  - Die globale Schnellsuche (`Strg/Cmd+O`, auf Seiten/Notizen auch `Strg/Cmd+F`) durchsucht zusätzlich Kapitelüberschriften mit Anker, Dokumentmetadaten (ohne PDF-I/O) sowie ungespeicherte Textänderungen eines offenen Seiteneditors (ohne den Datenbestand zu verändern).
+  - Rück- und Vorwärtsnavigation im Hauptbereich über `Cmd+[`/`Cmd+]` (macOS) bzw. `Strg+Alt+Links`/`Rechts` sowie über das Ansichtsmenü (`Zurück navigieren` / `Vorwärts navigieren`) zwischen Aufgaben, Seiten, Kapiteln und Ordnern.
 - System V1.126.1 kalibriert die Linux-Gegenprobe für Hintergrundvorschauen in den kategorisierten Einstellungen.
 - Shell 0.14.1 konsolidiert den D110-TaskQueue-Abbau und den gemeinsamen Kontrastvertrag für Kartenaktionen. Bento 0.5.7 und System V1.126.
 - Beim Typwechsel zurück zur Aufgabe sind Planung und Wiederholung wieder erreichbar. Tests öffnen Erinnerung, Planung, Wiederholung, Anhänge und Eigenschaften über die sichtbaren Reiter.

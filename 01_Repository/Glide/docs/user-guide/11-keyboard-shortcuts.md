@@ -1,6 +1,6 @@
 # Keyboard shortcuts – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.3.1 · Task format 27
+Status as of 09.12.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** Shortcuts are described in their sections of [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md), for example [§2 Seitenleiste](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§6 Pinnwand](../20_FUNKTIONEN.md#6-pinnwand), [§9 Pixel-Werkstatt](../20_FUNKTIONEN.md#9-pixel-werkstatt) and [§10 Suche, Aktionen, Erinnerungen](../20_FUNKTIONEN.md#10-suche-aktionen-erinnerungen) · [Guide contents](README.md) · Previous: [Backups](10-backups.md) · Next: [Troubleshooting](12-troubleshooting.md)
 
@@ -12,8 +12,9 @@ Status as of 24.11.2026 · Glide 1.3.1 · Task format 27
 
 | Shortcut | Action |
 |---|---|
-| Ctrl/Cmd+O | Search pages, items and actions (command palette); type `>` for actions only |
-| Ctrl/Cmd+F | Focus the search field of the current view |
+| Ctrl/Cmd+O | Search pages, chapters, items, document metadata and actions (command palette); type `>` for actions only |
+| Ctrl/Cmd+F | Focus the search field of the current view (on pages/notes: opens quick search) |
+| Cmd+[ / Cmd+] (macOS) · Ctrl+Alt+Left / Ctrl+Alt+Right | Navigate back / forward across visited tasks, pages, chapters and folders |
 | Ctrl/Cmd+Z | Undo |
 | Ctrl/Cmd+Shift+Z, on Windows also Ctrl+Y | Redo |
 | Ctrl/Cmd+C / Ctrl/Cmd+V / Ctrl/Cmd+A | Copy, paste, select all items |

@@ -1,7 +1,7 @@
-# Glide-System V1.126.1
+# Glide-System V1.127
 
-Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.126.1` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 09.12.2026 · Glide 1.3.1 · Glide-System V1.127 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.127` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126.1 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.127** | 09.12.2026 | Knowledge Experience (P04/P06): Kapitelanker in `change_object_reference` und `usage_locations` erhalten, Kapitel- und Dokumentmetadaten-Treffer sowie ungespeicherte Editorstände in der Schnellsuche (`content_search.py`), `Strg/Cmd+F` auf Seiten/Notizen öffnet die Schnellsuche, eingebettete Live-Listen kopieren mit `Strg/Cmd+C` die ausgewählte Live-Aufgabe statt versteckter Hauptlistenpunkte oder falscher Hinweisdialoge, Rück-/Vorwärtsnavigation im Hauptbereich (`view_positions.MainNavHistory`, `T390`). | App 1.3.1, Kandidat |
 | **V1.126.1** | 09.12.2026 | Kalibriert die Linux-Gegenprobe T236 für die Darstellungskategorie. Beide Einstiegspfade verwenden denselben Aufbau des Vorschaurasters. | App 1.3.1, Kandidat |
 | **V1.126** | 08.12.2026 | Konsolidiert Produktstand, Dialogregressionen und den D110-TaskQueue-Vertrag mit gemeinsamem Aktionskontrast in Shell 0.14.1. | App 1.3.1, Kandidat |
 | **V1.125.1** | 08.12.2026 | Der kategorisierte Einstellungsumbruch wird auch im Produktschnitt in jeder aktiven Kategorie bei zwei Breiten geprüft. | App 1.3.1, Kandidat |
@@ -160,7 +161,7 @@ Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126.1 · Aufgabenformat 27 ·
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 388 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug und `ProductAboutView`-Marketing-Tests (T388); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 389 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389) und Knowledge Experience (T390); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1136,6 +1137,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T387 | [`test_home_info_tiles.py`](../../tests/unit/test_home_info_tiles.py) | WA-39-Presenter für Startseiten-Infokacheln (Projekte, Schnellerfassung, Wissen, KI, Impuls) ohne Tk |
 | T388 | [`test_product_about_view.py`](../../tests/unit/test_product_about_view.py) | Gemeinsame `ProductAboutView` (Bento 0.5.6) und Offline-Katalog `ECOSYSTEM_CATALOG.json` (2026.12.07): Schema, Wahrheitsprüfung ohne unimplementierte STEPS-Funktionen, Host-Auswahl ohne Doppelung für Glide/STEPS/Chess & Chains, DE/EN, Hell↔Dunkel-Themewechsel, Klick-Links, Monogramm-Rückfall, wiederholtes Öffnen/Schließen mit Cache-Abbau |
 | T389 | [`test_background_shutdown.py`](../../tests/integration/test_background_shutdown.py) | D110: Queue-Abbruch, gemeinsames Wartebudget, sichere Rückrufe und drei native Tk-Roots unter Worker-Last |
+| T390 | [`test_knowledge_experience.py`](../../tests/integration/test_knowledge_experience.py) | Knowledge Experience (P04/P06): Verknüpfungen mit Kapitelankern, Live-Listen-Zwischenablage/Tastatur ohne Seitenmutierung, globale/ungespeicherte Suche (DE/EN/Unicode/Kapitel/Dokumentmetadaten), Rück-/Vorwärtsnavigation, Umbenennen/Verschieben/Papierkorb/Undo/Neustart sowie Leistungsmessung |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien

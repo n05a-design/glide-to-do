@@ -256,3 +256,13 @@ def place_roots(lists, folders, folder_id):
     for entry in lists:
         if not entry.get('folder_id'):
             entry['folder_id'] = folder_id
+
+
+def live_list_shortcut_action(keysym):
+    """Ordnet Tastenkürzel auf eingebetteten Live-Listen ohne Hauptlisten-Nebenwirkung zu."""
+    name = str(keysym or "").strip().lower()
+    if name == "c":
+        return "copy"
+    if name in ("x", "v", "a", "delete", "backspace"):
+        return "ignore"
+    return None

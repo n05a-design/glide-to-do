@@ -1,6 +1,6 @@
 # Pages and notes – Glide user guide
 
-Status as of 30.11.2026 · Glide 1.3.1 · Task format 27
+Status as of 09.12.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** [Funktionen §8 Seiten, Notizen, Notizbuch, Galerie](../20_FUNKTIONEN.md#8-seiten-notizen-notizbuch-galerie), [Arbeitsmodi und Seitenbedienung](../20_FUNKTIONEN.md#arbeitsmodi-und-seitenbedienung-d55-seit-3450-geliefert), [Aufgaben im Wissen](../20_FUNKTIONEN.md#aufgaben-im-wissen-33315-g29g31g32), [Seiten im Alltag](../20_FUNKTIONEN.md#seiten-im-alltag-33318-g28g09u08) · [Guide contents](README.md) · Previous: [Calendar](05-calendar.md) · Next: [Pinboards](07-pinboards.md)
 
@@ -65,8 +65,8 @@ Right-click a section heading to manage its entries. Use the section menu to exp
 
 ## Page chapters, stable anchors and spell checking (from source since 1.2.0)
 
-- **Chapters in the sidebar:** Headings inside a page receive stable internal anchors (`anchor:<hex>`, task format 27) and appear as a collapsible outline directly under the page in the sidebar. You can jump to chapters, rename, move, change heading levels, dissolve or create chapters; blocks can be duplicated with formatting and a fresh task ID. Ctrl+C/X/V with active text selection operates inside the editor without triggering list actions.
-- **Chapter references:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`). If a target anchor no longer exists, the page still opens with a visible notice. Full `.glideapp` backups preserve anchors; Markdown export does not.
+- **Chapters in the sidebar:** Headings inside a page receive stable internal anchors (`anchor:<hex>`, task format 27) and appear as a collapsible outline directly under the page in the sidebar. You can jump to chapters, rename, move, change heading levels, dissolve or create chapters; blocks can be duplicated with formatting and a fresh task ID. Ctrl/Cmd+C/X/V/A work inside the editor and on embedded live lists (`Ctrl/Cmd+C` copies the selected live task) without triggering hidden main-list actions or false selection warnings.
+- **Chapter references, search and back navigation:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`); anchors are preserved when saving, in usage locations, and when opening the side view. If a target anchor no longer exists, the page still opens with a visible notice. Global search (`Ctrl/Cmd+O`, and `Ctrl/Cmd+F` while on a page or note) also finds anchored chapters, existing document metadata (without PDF execution), and unsaved text edits in the active editor. Use `Cmd+[`/`Cmd+]` (macOS) or `Ctrl+Alt+Left/Right` (or **View › Navigate back / Navigate forward**) to step back and forward across tasks, pages, chapters and folders. Full `.glideapp` backups preserve anchors; Markdown export does not.
 - **Spell checking status:** Glide Shell provides a portable spell-checking contract (`glide_shell.spellcheck`), but **no live spell-checking engine is currently active inside Glide's page or note editor**.
 
 ## AI workspace, prompts and document library (from source since 1.2.0)

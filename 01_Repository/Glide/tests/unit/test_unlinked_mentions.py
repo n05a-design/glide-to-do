@@ -87,5 +87,30 @@ class MentionsTests(unittest.TestCase):
         self.assertEqual(len(refs.unlinked_mentions(('list', 't'), refs.nodes([target, source]))), 510)
 
 
+class ChapterReferencesAndUsageTests(unittest.TestCase):
+    def test_canonical_uri_remapped_caption_and_usage_with_chapter_anchor(self):
+        from types import SimpleNamespace
+        anchor = "0123456789abcdef0123456789abcdef"
+        new_anchor = "fedcba9876543210fedcba9876543210"
+        uri = refs.chapter_uri("p1", anchor)
+        self.assertEqual(refs.canonical_uri(uri), uri)
+        self.assertEqual(refs.remapped(uri, {"p1": "p2"}, {}, {anchor: new_anchor}),
+                         f"glide://list/p2#{new_anchor}")
+        self.assertEqual(refs.remapped(uri, {"p1": "p2"}, {}), f"glide://list/p2#{anchor}")
+
+        page = {"id": "p1", "title": "Handbuch", "list_kind": "page", "items": []}
+        task = {"id": "t1", "text": "Prüfen", "references": [uri]}
+        task_list = {"id": "l1", "title": "Aufgaben", "list_kind": "tasks", "items": [task]}
+        index = refs.nodes([page, task_list])
+        outline_fn = lambda h: [SimpleNamespace(anchor=anchor, title="Kapitel Eins")] if h["id"] == "p1" else []
+        self.assertEqual(refs.reference_caption(uri, index, outline_fn), ("active", "Handbuch › Kapitel Eins"))
+        self.assertEqual(refs.reference_caption(f"glide://list/p1#{new_anchor}", index, outline_fn),
+                         ("active", "Handbuch · Kapitel fehlt"))
+        choices = dict(refs.reference_choices(index, source=("item", "t1"), chapters=True, chapter_outline_fn=outline_fn))
+        self.assertIn(uri, choices)
+        locs = refs.usage_locations(("list", "p1"), [page, task_list])
+        self.assertTrue(any(loc.kind == "reference" and loc.source == ("item", "t1") for loc in locs))
+
+
 if __name__ == '__main__':
     unittest.main()
