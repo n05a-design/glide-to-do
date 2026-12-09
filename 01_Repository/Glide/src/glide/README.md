@@ -1,7 +1,7 @@
-# Glide-System V1.126
+# Glide-System V1.126.1
 
-Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.126` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.126.1` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -11,6 +11,7 @@ Stand 08.12.2026 · Glide 1.3.1 · Glide-System V1.126 · Aufgabenformat 27 · E
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.126.1** | 09.12.2026 | Kalibriert die Linux-Gegenprobe T236 für die Darstellungskategorie. Beide Einstiegspfade verwenden denselben Aufbau des Vorschaurasters. | App 1.3.1, Kandidat |
 | **V1.126** | 08.12.2026 | Konsolidiert Produktstand, Dialogregressionen und den D110-TaskQueue-Vertrag mit gemeinsamem Aktionskontrast in Shell 0.14.1. | App 1.3.1, Kandidat |
 | **V1.125.1** | 08.12.2026 | Der kategorisierte Einstellungsumbruch wird auch im Produktschnitt in jeder aktiven Kategorie bei zwei Breiten geprüft. | App 1.3.1, Kandidat |
 | **V1.125** | 08.12.2026 | Heute und siebentägige Planung zeigen getrennte Fälligkeiten, Aufwand und Kapazität (M028/M041/M154). Schnellerfassung wählt ein Kontextziel und erhält Entwürfe der laufenden Sitzung (M032/M033). Einstellungen fokussieren ungültige Wochentagskapazität. | App 1.3.1, Kandidat |
@@ -1010,7 +1011,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T233 | [`dublettenpruefung.py`](../../tests/tools/dublettenpruefung.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
 | T234 | [`gesichert_pruefen.py`](../../tests/tools/gesichert_pruefen.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
 | T235 | [`leistungspruefung.py`](../../tests/tools/leistungspruefung.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
-| T236 | [`linux_gegenproben.py`](../../tests/tools/linux_gegenproben.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
+| T236 | [`linux_gegenproben.py`](../../tests/tools/linux_gegenproben.py) | Kalibrierte Defekte in isolierten App-Kopien. Die Hintergrundprobe unterbindet den gemeinsamen Vorschauaufbau für Reiterwechsel und Scrollen. Die positive Suite verlangt weiterhin sechs Vorschauen. |
 | T237 | [`macos_native_accessibility.py`](../../tests/tools/macos_native_accessibility.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
 | T238 | [`projektseite_aufnahmen.py`](../../tests/tools/projektseite_aufnahmen.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |
 | T239 | [`prozessdiagnose.py`](../../tests/tools/prozessdiagnose.py) | Werkzeugcode vorhanden; aktueller Einzelbefund nicht isoliert geprüft |

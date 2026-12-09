@@ -4,6 +4,10 @@ PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) führt die Produk
 
 Die [rote Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/48051942190) erreichte den Erinnerungseditor vor der Auswahl von „Planung“. Der Regressionstest prüft Erreichbarkeit, Sichtbarkeit, Werterhalt, Abbrechen, Speichern und Zustellung. Ein Typwechsel von Überschrift zurück zu Aufgabe stellt die Navigationsziele Planung und Wiederholung wieder her. Der D110-Quellcode und T389 sind bytegleich mit Main. Der externe SIGTERM-Befund bleibt als [#233](https://github.com/n05a-design/glide-to-do/issues/233) separat geführt.
 
+### GitHub-Nachlauf vom 09.12.2026
+
+Auf PR-Head `478a0bd0` bestand die Linux-Basissuite mit 155 ausgeführten Schritten und einem plattformbedingten Skip einschließlich Erinnerungseditor. Windows-Vollprüfung, Windows-Paket, macOS-Paket, Dokumentation und CodeQL bestanden. Das Linux-Tor blieb rot, weil die Gegenprobe `hintergrundvorschau` nur den Scroll-/Sichtbarkeitspfad mutierte. Die Darstellungskategorie rief daneben den Vorschauaufbau weiter auf. Die Gegenprobe mutiert jetzt ausschließlich in ihrer temporären App-Kopie den gemeinsamen Aufbaupfad. Die positive Suite prüft weiterhin „Aus“ und fünf Vorschauen. [Vollmatrix 48180339082](https://github.com/n05a-design/glide-to-do/actions/runs/48180339082)
+
 ### Lokaler Prüfnachweis des Integrationskandidaten
 
 - macOS arm64, CPython 3.14.5, natives Aqua/Tk 9.0.3. Die Erinnerungssuite prüft den Reiterwechsel, unveränderte gespeicherte Werte nach Abbruch, Übernahme beim Speichern und die bestehende einmalige Zustellung. Die Produktprobe für Überschrift → Aufgabe prüft die wieder erreichbaren Reiter und einen erhaltenen Titelentwurf.

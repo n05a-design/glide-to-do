@@ -5,6 +5,7 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 08.12.2026)
 
+- System V1.126.1 kalibriert die Linux-Gegenprobe für Hintergrundvorschauen in den kategorisierten Einstellungen.
 - Shell 0.14.1 konsolidiert den D110-TaskQueue-Abbau und den gemeinsamen Kontrastvertrag für Kartenaktionen. Bento 0.5.7 und System V1.126.
 - Beim Typwechsel zurück zur Aufgabe sind Planung und Wiederholung wieder erreichbar. Tests öffnen Erinnerung, Planung, Wiederholung, Anhänge und Eigenschaften über die sichtbaren Reiter.
 - Separater Versionsschnitt auf 1.3.1 mit Python-Lieferabgleich. Aufgabenformat 27 und Checkpoint-Format 2 gelten weiter.

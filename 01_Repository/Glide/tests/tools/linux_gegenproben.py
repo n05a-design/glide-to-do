@@ -90,8 +90,9 @@ CASES = (
      'self.settings.get("week_start"))\n        if review:',
      'assert fresh(a["id"])["planned_date"] == chosen'),
     ("hintergrundvorschau", "test_hintergrund330.py",
-     'def hintergrund_sichtbar(*_args):\n            if not backdrop_dirty[0]',
-     'def hintergrund_sichtbar(*_args):\n            return\n            if not backdrop_dirty[0]',
+     # Beide Wege (Reiterwechsel und Scrollen) bauen dasselbe Vorschauraster.
+     'def hintergrund_aufbauen(*_args):\n            design = design_schluessel.get',
+     'def hintergrund_aufbauen(*_args):\n            return\n            design = design_schluessel.get',
      'assert gesehen.get("kacheln") == 6'),
     ("dialogabschluss", "test_fenster330.py",
      'dialog._glide_chrome_jobs = set()\n            dialog.withdraw()\n            dialog._glide_modal_finished.set(True)',

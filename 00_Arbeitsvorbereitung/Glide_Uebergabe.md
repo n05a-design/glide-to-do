@@ -1,5 +1,7 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
+**CI-Nachlauf 09.12.2026.** Auf `478a0bd0` bestanden die positiven Linux- und Windows-Suiten einschließlich Erinnerungen und beide Paketbauten. V1.126.1 korrigiert die Linux-Gegenprobe zur Hintergrundvorschau. Die nächste Matrix qualifiziert den aktualisierten PR-Head. Die native A10-Prüfung kann am archivierten Windows-Paket aus `478a0bd0` vorbereitet werden. [QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#github-nachlauf-vom-09122026)
+
 **M2-Integrationskandidat 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
 
 **Historischer Produktstand vor der Konsolidierung (08.12.2026).** Nach `9e635b56` folgten die überarbeiteten Heute- und Wochenkarten, die kontextbezogene Schnellerfassung und der korrigierte Fehlerfokus. Der damalige Draft [PR #234](https://github.com/n05a-design/glide-to-do/pull/234) prüfte den damaligen separaten Integrations-Head. [Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/48049046240) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/48049040824) haben regulär gestartet. Native Windows-DPI-Abnahme A10 und externe SIGTERM-Untersuchung D110/#233 bleiben offen.
@@ -15,7 +17,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.126 · Glide Bento 0.5.7 · Glide Shell 0.14.1 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
+Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.126.1 · Glide Bento 0.5.7 · Glide Shell 0.14.1 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D112
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
