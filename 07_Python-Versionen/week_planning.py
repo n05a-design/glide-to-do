@@ -19,6 +19,18 @@ def summarize(items, dates, settings, schedulable):
             for day, values in buckets.items()}
 
 
+def working_days(due_overview, items, normalize_due, summarize_day):
+    """Fälligkeiten, Bearbeitungstage und Kapazität bleiben eigene Daten."""
+    planned = {day: [] for day, _due in due_overview}
+    for item in items:
+        day = normalize_due(item.get("planned_date"))
+        if day in planned:
+            planned[day].append(item)
+    return tuple((day, due, summarize_day(planned[day], day=day),
+                  sum(bool(item.get("done")) for item in planned[day]))
+                 for day, due in due_overview)
+
+
 def free_slots(items, day, duration, start=8*60, end=18*60):
     """Vorschläge ohne Buchung; Fälligkeiten und externe Termine belegen keine Zeit."""
     if type(duration) is not int or duration <= 0:

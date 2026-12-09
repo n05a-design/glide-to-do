@@ -1,6 +1,6 @@
 # Glide – Arbeitsregeln
 
-Stand 04.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.121 · Glide Bento 0.5.5 · Glide Shell 0.13.2 · Aufgabenformat 27
+Stand 04.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.126.1 · Glide Bento 0.5.7 · Glide Shell 0.14.1 · Aufgabenformat 27
 
 ## Produktgrenzen
 
@@ -41,7 +41,7 @@ Vor der Konzeption oder Implementierung einer neuen oder angefassten Funktion mu
 3. **Gibt es eine passende Roadmap-ID?** Eintrag im `Glide_Entwicklungsplan.md` prüfen (z. B. WA-xx, L1–L5, Bento-Tickets).
 4. **Gibt es eine gültige Inhaberentscheidung?** `docs/ARBEITSRICHTUNG.md` (D01–D112) und `docs/decisions/POST_RELEASE_ENTSCHEIDUNGSVORLAGEN.md` (M01–M15) konsultieren.
 5. **Wurde die Funktion früher abgelehnt oder zurückgestellt?** Produktgrenzen (`docs/01_PRODUCT_CONSTRAINTS.md`) und abgelehnte Entwürfe prüfen (z. B. kein Cloud-Sync, keine mobile Begleit-App).
-6. **Wird sie gerade durch einen anderen Agenten bearbeitet?** Aktuelle Übergabe (`../../00_Arbeitsvorbereitung/Glide_Uebergabe.md`) und offene Branches/PRs prüfen.
+6. **Wird sie gerade durch einen anderen Agenten bearbeitet?** Aktuelle Übergabe (`../../00_Arbeitsvorbereitung/Glide_Uebergabe.md`), den gemeinsamen Remote-Entwicklungsbranch, OneDrive-Ablage und offene Branches/PRs prüfen.
 7. **Gehört sie zur Fachanwendung, zu Bento oder zur Shell?** Allgemeine Fragen beantwortet zuerst der [Shell-First-Vertrag](src/glide/glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106) (D106) mit seiner Entscheidungsreihenfolge; eine neue allgemeine Komponente bekommt einen Galerie-Eintrag (`shell_entries`/`bento_entries`, `component_gallery.GLIDE_USAGE`), und `python -m glide_shell.conformance src/glide` bleibt „conform“. Schichtenarchitektur respektieren: Fachanwendung (Ebene A), UI-Komposition Bento (`glide_bento`, Ebene B) oder Framework-Shell (`glide_shell`, Ebene C, absolut fachlogikfrei).
 8. **Welche Dokumente sind führend?** Pflegematrix in `docs/DOKUMENTENPFLEGE.md` beachten; kanonische Quellen pflegen, keine Parallelregister aufbauen.
 9. **Welche Datenformatfolgen entstehen?** Prüfen, ob Aufgabenformat 27, Austauschformat 2, Begleitdateien (`ai_workspace.json`, `symbol_library.json`, Eingabeentwürfe) oder Einstellungen betroffen sind; Formatversionen nur mit Migration und Tests anheben.
@@ -129,8 +129,8 @@ Eine Änderung ist erst vollständig bearbeitet, wenn sämtliche tatsächlich be
 18. **CHANGELOG:** `CHANGELOG.md` mit tatsächlichem Nutzer-/Entwicklungsumfang unter dem richtigen Stand nachgeführt.
 19. **Qualitätssicherung:** `docs/07_QA_BERICHT.md` mit Plattform-, Commit- und Prüfgrenzen ehrlich protokolliert (lokal vs. CI getrennt).
 20. **Übergabedokumentation:** `Glide_Uebergabe.md` sofort nutzbar und frei von veralteten aktiven Arbeitsanweisungen.
-21. **Sicherung:** Lokale Sicherung vor/nach größeren Schritten sowie geschützte Bestände gewahrt.
-22. **Git- und Lieferstatus:** Commit-, Branch-, PR-, `07_Python-Versionen`-, Paket- und Release-Status sauber getrennt; keine unerlaubten Git-Aktionen.
+21. **Sicherung (Cross-Agent Development Synchronisation):** Lokale Sicherung vor/nach größeren Schritten sowie geschützte Bestände gewahrt; nach jedem fachlich abgeschlossenen und lokal qualifizierten Entwicklungsschnitt sind Git-Commit, Aktualisierung der OneDrive-Projektablage (inkl. privater Rohprotokolle, Bundles, Patches, Prüfbilder) und regulärer GitHub-Push auf den gemeinsamen Entwicklungsbranch (ohne Force-Push) verpflichtend. Unfertige Arbeit lokal/in OneDrive sichern, aber nicht als integrationsreif kennzeichnen; keine Geheimnisse oder echten Nutzerdaten veröffentlichen.
+22. **Git- und Lieferstatus:** Commit-, Branch-, Remote-Head-, PR-, `07_Python-Versionen`-, Paket- und Release-Status sauber getrennt; keine unerlaubten Git-Aktionen, keine unnötigen neuen Remote-Branches.
 
 Nicht anwendbare Punkte sind im Abschlussbericht ausdrücklich **mit Begründung** zu kennzeichnen; Ungeprüftes darf niemals als verifiziert ausgewiesen werden.
 

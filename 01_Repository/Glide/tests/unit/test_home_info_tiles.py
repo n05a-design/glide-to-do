@@ -31,7 +31,7 @@ def commands(calls):
 
 
 def project(pid, **kw):
-    base = {"id": pid, "title": f"P{pid}", "open": 2, "overdue": 1, "completion_rate": 12.5,
+    base = {"id": pid, "title": f"P{pid}", "open": 2, "done": 1, "overdue": 1, "completion_rate": 12.5,
             "next_due": None, "next_action": None, "open_tasks": 2}
     base.update(kw)
     return base
@@ -46,13 +46,33 @@ class HomeInfoTilesTests(unittest.TestCase):
 
     def test_projektzeile_deutsch_mit_frist_und_naechstem_schritt(self):
         text = tiles.project_details(project("a", next_due="2026-12-24", next_action={"title": "Anrufen"}))
-        self.assertEqual(text, "2 offen · 1 überfällig · 12,5 % erledigt · Nächste Frist: 24.12.2026 · Als Nächstes: Anrufen")
+        self.assertEqual(
+            text,
+            "2 offen · 1 überfällig · 12,5 % erledigt · 1/3 erledigt · Nächste Frist: 24.12.2026 · Als Nächstes: Anrufen",
+        )
+
+    def test_projektzeile_mit_wissensdokumenten_de_und_en(self):
+        self.assertEqual(
+            tiles.project_details(project("b", done=3, open=2, knowledge_count=1)),
+            "2 offen · 1 überfällig · 12,5 % erledigt · 3/5 erledigt · 1 Wissensdokument",
+        )
+        i18n.set_language("en")
+        self.assertEqual(
+            tiles.project_details(project("b", done=3, open=2, knowledge_count=4, next_action={"title": "Review"})),
+            "2 open · 1 overdue · 12.5% complete · 3/5 done · Next: Review · 4 knowledge docs",
+        )
 
     def test_projekt_aktion_haelt_nur_id(self):
         self.tiles.render_projects(None, {"projects": [project("x")]})
         aktion = next(e for e in self.ui.log if e[0] == "action" and e[1] == "Px")
         aktion[2]()
         self.assertEqual(self.calls, [("open_project", ("x",))])
+
+    def test_projektfortschritt_leitet_istwerte_an_den_bento_host_weiter(self):
+        progress = []
+        self.tiles.project_progress = lambda *values: progress.append(values)
+        self.tiles.render_projects(None, {"projects": [project("x", done=3)]})
+        self.assertEqual(progress, [("Aktive Projekte", 3, 5)])
 
     def test_leere_projekte_betonen_uebersicht(self):
         self.tiles.render_projects(None, {"projects": []})

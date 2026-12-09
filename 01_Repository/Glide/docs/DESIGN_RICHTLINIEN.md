@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 07.12.2026 · Glide 1.3.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.121 · Glide Shell 0.13.2 · Glide Bento 0.5.5
+Stand 08.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.126.1 · Glide Shell 0.14.1 · Glide Bento 0.5.7
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -168,6 +168,10 @@ Umgesetzt ist bisher Punkt 2 im Entlastungsdialog. Für die übrigen Punkte prü
 ### Fortschreibungen aus Abnahmen und Aufträgen
 
 Die folgenden Vorgaben stammen aus Abnahmen und Einzelaufträgen ab dem 27.10.2026, überwiegend neueste zuerst. Sie gelten wie die Abschnitte oben; ältere Fassungen trägt Git.
+
+**Schaltflächen auf farbigen Bento-Kacheln (Inhaberauftrag 07.12.2026):** Der [gemeinsame Bento-Vertrag](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) gilt für Glide, STEPS und Chess & Chains. Die tatsächliche Kachelfarbe bestimmt, ob die Schaltfläche hell oder dunkel gefüllt ist. Die primäre Aktion erhält die stärkste neutrale Fläche. Sekundäre Aktionen übernehmen eine leichte Tönung der Kachel.
+
+**A11, Typografie (07.12.2026):** Die Grundschriftstufen klein, mittel, groß und sehr groß entsprechen 10, 11, 12 und 14 pt. Standard bleibt mittel. Die nominellen Rollen aus `ui_design.py` behalten ihren Abstand zur Grundgröße. App, Shell-Provider und Bento-Provider skalieren die Schrift einmal. Symbole folgen weiter ihrem eigenen Vertrag. Der App-Schritt ergänzt die Betriebssystemskalierung; der native Windows-DPI-Nachweis A10 bleibt offen.
 
 **Startseiten-Hero, Inhaberkorrektur 04.12.2026 (D111-Nachtrag):** Die Themenfarbe der Kachel „Hier starten“ füllt die gesamte Bento-Kartenfläche bis zum gerundeten Außenrand. Eine helle äußere Karte mit einem eingerückten violetten Banner entspricht nicht der Vorgabe. Die semantische `fill_key`-Rolle steuert daher Außenfläche und Innenbereiche gemeinsam und bleibt bei einem Themewechsel synchron. Radius, Abstand, Anordnung und bestehende Akzentfarbe bleiben unverändert. [Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag), [Bento-Kartenvertrag](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#2-kartenanatomie).
 
@@ -428,7 +432,7 @@ Jedes Folgeprojekt wendet die Grundsätze P1–P6 an:
 | **B01/B16** (Rückmeldung) | Aktionen und Scrollwege | Sofortige Rückmeldung im selben Ereigniszyklus; keine blockierenden Schlafzeiten. | Flüssiges Ansprechen ohne Ruckeln. |
 | **B03** (Bewegung) | Animationen und Übergänge | Dauer $\le 150\text{ ms}$; Übergänge unterbrechbar via `motion.Transitions`; Respektierung reduzierter Bewegung. | Schnelle wiederholte Auslösung bricht Vorläufer ab. |
 | **B10/B12/B14** (Symbole) | Menü, Buttons, Navigation | Ein Symbol = eine feste Bedeutung (z. B. ◂/▸ Blättern, ▸/▾ Aufklappen); Standard-Unicode oder Symbolfont. | Visuelle Eindeutigkeit ohne Missverständnisse. |
-| **Kontrast** | Farbrollen und Text | Mindestkontrast 4,5:1 für Standardtext, 3:1 für große/fette Schriften (WCAG 2.2 AA). | Hell- und Dunkelmodus gegen Hintergrund prüfen. |
+| **Kontrast** | Farbrollen und Text | Mindestkontrast 4,5:1 für Standardtext, 3:1 für große/fette Schriften (WCAG 2.2 AA). Aktionen auf ausdrücklich farbigen Kacheln folgen der führenden Regel [Aktionen auf farbigen Kacheln](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) sowie [`glide_shell.color_roles.card_action_colors()`](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md). | Hell- und Dunkelmodus gegen Hintergrund prüfen. |
 | **Fokus & Tastatur** | Interaktive Elemente | Vollständige Tastaturbedienbarkeit (Tab, Pfeiltasten, Esc für Abbruch, Enter für Primäraktion); sichtbarer Fokus. | Tab-Reihenfolge durchlaufen ohne Fokusfalle. |
 
 ### 2. Technischer Vertrag der Shell (Schnittstellen)

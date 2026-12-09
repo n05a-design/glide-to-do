@@ -84,7 +84,10 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         def einstellungen(auto):
             def run_modal(dialog, *a, **k):
                 dialog.update()
+                dialog._settings_category_buttons["appearance"].event_generate("<Button-1>")
+                dialog.update_idletasks()
                 haken = next(w for w in descendants(dialog) if w.winfo_name() == "setting_design_auto")
+                assert haken.winfo_ismapped()
                 if (str(haken.getvar(str(haken.cget("variable")))) in ("1", "True", "true")) != auto:
                     haken.invoke()
                 knopf = next(w for w in descendants(dialog) if getattr(w, "text", None) == "Speichern")

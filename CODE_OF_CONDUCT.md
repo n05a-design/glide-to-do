@@ -1,6 +1,6 @@
 # Code of Conduct / Verhaltensgrundsätze
 
-Stand 04.12.2026 · Glide 1.3.0
+Stand 08.12.2026 · Glide 1.3.1
 
 ## English
 

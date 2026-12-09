@@ -28,6 +28,23 @@ class WeekPlanningTests(unittest.TestCase):
         self.assertIsNone(summary['2026-10-07']['remaining'])
         self.assertEqual((items,settings),previous)
 
+    def test_rolling_overview_does_not_count_due_only_work_against_capacity(self):
+        monday, tuesday = '2026-10-05', '2026-10-06'
+        due_counts = [(monday, 2), (tuesday, 0)]
+        items = [
+            dict(due=monday, estimated_minutes=180),
+            dict(due=monday, planned_date=tuesday, estimated_minutes=70),
+            dict(planned_date=tuesday, estimated_minutes=20, done=True),
+        ]
+
+        def summarize_day(values, day):
+            return planning.summarize(values, 60 if day == tuesday else 30, lambda item: True)
+
+        first, second = week.working_days(due_counts, items, lambda value: value, summarize_day)
+        self.assertEqual((first[0], first[1], first[2]['minutes'], first[2]['remaining']), (monday, 2, 0, 30))
+        self.assertEqual((second[0], second[1], second[2]['minutes'], second[2]['remaining'], second[3]),
+                         (tuesday, 0, 90, -30, 1))
+
     def test_slots_overlap_clip_and_unknown_are_explicit(self):
         day='2026-10-07'
         items=[dict(planned_date=day,planned_time='07:30',estimated_minutes=60),

@@ -1,8 +1,30 @@
 # Manuelle Prüfung – Glide
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Glide-System V1.116 · Shell 0.13.0 · Bento 0.5.2
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
+
+## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
+
+Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DPI, Ergebnis und gegebenenfalls Bild oder Fehlermeldung festhalten. Synthetischer Showcase „Stadtlicht / City Light“ (Bezugsdatum 07.12.2026, ausschließlich mit isoliertem `GLIDE_DATA_DIR` außerhalb OneDrive; Starter liegt im OneDrive-Prüfpaket `tests/qa-1.3.0/product-excellence-m3-prep-2026-12-07/`). **A10 (Windows-DPI-Prüfung am nativen Paket) und P08 (PDF-Freigabe) bleiben ausdrücklich offen.**
+
+- [ ] **1. Startseite, Aktionskontrast & A11-Typografie:** In DE bei 1280 × 800 und mittlerer Schrift starten. „Hier starten“ bis zur gerundeten Außenkante, Reihenfolge, Kontrast (Hauptaktion neutral kontrastierend, Nebenaktionen getönt) und Tastaturfokus der Aktionen prüfen. Gismo aus- und einblenden. Bei 860 × 700 und sehr großer Schrift (A11) sowie in Hell/Dunkel und allen Akzentfarben wiederholen. D32, D112 und Raster 16 × 12 px kontrollieren.
+- [ ] **2. Heute & 7-Tage-Vorschau:** Heute mit Bezugsdatum öffnen. Geplant, fällig, überfällig und Restkapazität getrennt lesen. Nächste Aufgabe öffnen, zurückkehren, eine andere Aufgabe über das Kästchen erledigen und Undo ausführen. Auf der Startseite die 7-Tage-Kachel mit Summenkopf (`N Fälligkeiten in 7 Tagen · Spitze X/Tag`) sowie eine vollständig leere Woche (Leerzustand + Akzentknopf „Kalender öffnen“) prüfen.
+- [ ] **3. Projektübersicht & produktive Bento-Infografiken:** Projektübersicht öffnen. Abschlussquote mit absoluten Zahlen (`X von Y erledigt`), **Projektlage** (`Überfällig` / `Aktiv` / `Abgeschlossen` / `Ohne Aufgaben`), **Nächste Projektschritte** (Direktsprung in den Projektordner), Fortschrittsbalken, Aufgabenstatus, Wichtigkeit, 8-Wochen-Heatmap, 30-Tage-Fristen und Projekttabelle gegen die echten Aufgaben prüfen. Eine Aufgabe erledigen und Undo/Redo bei geöffneter Übersicht beobachten. In einem separaten leeren Profil den `BentoEmptyState`-Leerzustand der Projektübersicht prüfen.
+- [ ] **4. Schnellerfassung & 5-Reiter-Erweiterte-Eingabe:** Über „Hier starten“ schnell erfassen (z. B. „Bildauswahl morgen“), Zielliste bestätigen, erkannten Termin abwählen und Undo prüfen. Anschließend die erweiterte Eingabe (`Neuer Punkt` / `Punktdetails`) öffnen: `Zugehörige Liste` bleibt oberhalb der fünf Reiter (`Inhalt`, `Planung`, `Wiederholung`, `Organisation`, `Weitere`), `Speichern` / `Abbrechen` bleiben im festen Fuß darunter. Für eine Überschrift/Gruppe entfallen `Planung` und `Wiederholung`. Eine ungültige Uhrzeit in `Planung` eingeben, auf `Organisation` wechseln und speichern: der Dialog muss automatisch zu `Planung` zurückspringen und das Feld fokussieren. Wiederholung, Anhänge, Abbruch, Speichern und Wiederöffnen prüfen.
+- [ ] **5. Echte Einstellungskategorien (10 Bereiche) & Live-Sprachwechsel:** Produktive Einstellungen öffnen: linke Seitenleiste mit 10 echten Umschaltkategorien (`Allgemein`, `Profil`, `Startseite`, `Darstellung`, `Navigation`, `Aufgaben`, `Tagesplanung`, `Benachrichtigungen`, `Sprache`, `Daten`), jeweils nur ein sichtbarer Bereich ohne Scroll-Sprünge. Tastaturnavigation (`↑`/`↓`/`Enter`/`Leertaste`) prüfen. Unter `Darstellung` die 6 Hintergrundbilder prüfen. Ungültige Tageskapazität unter `Tagesplanung` eingeben, auf `Allgemein` wechseln und speichern: automatischer Rücksprung auf `Tagesplanung` mit Fokus. Schriftstufen klein/mittel/groß/sehr groß, Englisch (`EN`) und Dunkeldesign prüfen, speichern und nach Neustart bestätigen.
+- [ ] **6. Über Glide & Weitere Programme:** Hilfe › `Über Glide …` und `Weitere Programme …` in DE/EN und Hell/Dunkel prüfen (Glide, STEPS, Chess & Chains, Original-Logos, „Diese Anwendung“, Links nur nach Klick, Escape und Wiederöffnen).
+- [ ] **7. Windows A10 (offen – eigene Windows-Abnahme):** An einer geeigneten nativen Windows-Umgebung bei 125/150/200 % und Monitorwechsel prüfen. Sichtbarkeit, Umbruch, Fokus, Dialogfuß und unverpixelte Texte am realen Paket protokollieren.
 
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
+
+### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
+
+1. Das Windows-x64-Artefakt der erfolgreichen Vollmatrix zum PR-Head entpacken. Commit, Workflow, SHA-256, Windows-Build, mitgeliefertes Python und Tcl/Tk festhalten. In einer frischen PowerShell vor dem Start `$env:GLIDE_DATA_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("glide-a10-" + [guid]::NewGuid())` setzen. Nur den synthetischen Showcase importieren.
+2. Bei 100 %, 125 %, 150 % und 200 % jeweils ein kleines Fenster (Ziel 860 × 700, erreichbare Maße protokollieren) und ein großes Fenster mit „Sehr groß“ prüfen. Pro Skalierung Deutsch/Hell und Englisch/Dunkel ausführen. Hauptfenster und geöffneten Dialog zwischen Monitoren mit unterschiedlicher DPI verschieben. Danach Mauskoordinaten, Layout und Schrift erneut prüfen.
+3. D112 HeaderCard und D32-Bedienflächenhöhe messen. Auf der Startseite Umbruch, Kachelabstände und Zielklicks prüfen. Einstellungen, erweiterte Eingabe und Fehlerfokus prüfen. Alle Reiter per Maus und Tastatur ansteuern. Der Dialogfuß mit Bestätigen und Abbrechen bleibt erreichbar, auch wenn der Inhalt scrollt. Auf Überlagerung, abgeschnittene Schrift, falsche Trefferzonen und verlorenen Fokus prüfen.
+
+| Commit / Paket-SHA-256 | Windows / Python / Tk | Monitor / DPI vorher → nachher | Fenster B×H / DE–EN / Theme | D32 / D112 / Dialogfuß / Fokus | Ergebnis / Bild |
+|---|---|---|---|---|---|
+| einzutragen | einzutragen | 100 %, 125 %, 150 %, 200 % und Monitorpaar | klein und groß, „Sehr groß“ | Messwerte und Interaktionen | offen |
 
 Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichtabnahme. Ausschließlich synthetische Daten in einem temporären `GLIDE_DATA_DIR` verwenden. Vorher-/Nachherbilder müssen denselben Datensatz und Quellhash sowie Plattform, Python/Tk, Skalierung/DPI, Sprache, Theme, Fenstergröße und Ansichts-/Seitenleistenstatus ausweisen. Der historische E07-Checkpoint bleibt unverändert.
 
@@ -109,7 +131,7 @@ Künstliche Daten, eigener Datenordner (`GLIDE_DATA_DIR`). Je Schritt erwartetes
 4. Überschriften 1–3 anlegen: Kapitel erscheinen unter der Seite in der Seitenleiste, auf- und zuklappbar; Klick springt zur Überschrift; Rechtsklick (auch Ctrl-Klick) zeigt Kapitelaktionen; „Mit Inhalt nach oben“, danach **Cmd+Z** im Text stellt her.
 5. Galerie (Hilfe › Komponenten-Galerie …): Eintrag „spellcheck“ markiert „sentense“, die Adresse nicht.
 
-## Offene Sicht- und Bedienabnahme Entwicklungsstand nach Glide 1.3.0 (Ziel 1.1.0, 26.11.2026)
+## Offene Sicht- und Bedienabnahme Quellstand nach Glide 1.3.0 (Ziel 1.1.0, 26.11.2026)
 
 Prüfbasis: Branch `feature/glide-1-1-product-experience` aus einem kurzen lokalen Ordner außerhalb OneDrive, Start mit `GLIDE_DATA_DIR` auf einen leeren Testordner (nie echte Daten), je einmal Deutsch und English, hell und dunkel, Fenster 860 × 700 und 1500 × 950. Windows ist automatisiert und per Bildschirmfoto geprüft; **macOS (Tk 9.1, Apple Silicon) ist nicht geprüft** und für jeden Schritt nötig.
 

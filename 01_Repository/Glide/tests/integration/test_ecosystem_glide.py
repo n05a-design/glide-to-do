@@ -173,7 +173,8 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     assert [s.id for s in w["due"].spans] == ["due:o2"], [s.id for s in w["due"].spans]
     assert [r["id"] for r in w["table"].rows].count(projekt["id"]) == 1
     assert daten["completion_rate"] == 25.0 and kunde["completion_rate"] == 25.0, daten["completion_rate"]
-    assert "rate" in w and "knowledge" in w
+    assert "rate" in w and "knowledge" in w and "health" in w and "next" in w
+    assert isinstance(w["next"], list) and len(w["next"]) >= 1, w["next"]
     seiten_vorher = daten["knowledge_totals"]["pages"]
     # Änderung bei geöffneter Übersicht: neue Seite im Projekt erscheint nach der Aktualisierung.
     seite = app.new_page_from_markdown("Inhalt", title="Projektseite", folder_id=projekt["id"])
@@ -217,7 +218,71 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     pump()
     dash.destroy()
     pump()
-    schritte.append("Projektübersicht: Fortschritt, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle, Undo/Redo-Aktualisierung, Theme-Wechsel, ein Fenster")
+    schritte.append("Projektübersicht: Fortschritt, Projektlage, nächste Schritte, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle, Undo/Redo-Aktualisierung, Theme-Wechsel, ein Fenster")
+
+    # Echte Einstellungskategorien: genau eine Kategorie sichtbar, sauberer Panelwechsel.
+    settings_check = {}
+    chrome_delays = app.WINDOWS_CHROME_RETRY_DELAYS_MS
+    if mod.IS_WINDOWS:
+        # Der Dialog schließt vor dem Retry: Abbruch muss auch die Tcl-Befehle
+        # des registrierenden Hauptfensters entfernen, ohne Shutdown-Ausnahme.
+        app.WINDOWS_CHROME_RETRY_DELAYS_MS = (60_000,) * len(chrome_delays)
+    def inspect_settings():
+        dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "_settings_panels")), None)
+        if dlg is None:
+            root.after(40, inspect_settings)
+            return
+        panels = dlg._settings_panels
+        if mod.IS_WINDOWS:
+            jobs = tuple(dlg._glide_chrome_jobs)
+            assert jobs, "Windows-Retry muss beim Schließen noch ausstehen"
+            settings_check["chrome_jobs"] = jobs
+            settings_check["chrome_commands"] = [root.tk.call("after", "info", job)[0] for job in jobs]
+        settings_check["count"] = len(panels)
+        settings_check["initial_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
+        dlg._activate_settings_category("planning")
+        dlg.update_idletasks()
+        settings_check["planning_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
+        dlg._activate_settings_category("appearance")
+        dlg.update_idletasks()
+        settings_check["appearance_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
+        dlg.event_generate("<Escape>")
+    root.after(60, inspect_settings)
+    app.show_settings_dialog()
+    app.WINDOWS_CHROME_RETRY_DELAYS_MS = chrome_delays
+    pump()
+    if mod.IS_WINDOWS:
+        pending = set(root.tk.splitlist(root.tk.call("after", "info")))
+        assert not pending.intersection(settings_check["chrome_jobs"])
+        for command in settings_check["chrome_commands"]:
+            assert not root.tk.call("info", "commands", command), command
+            assert command not in root._tclCommands, command
+    assert settings_check.get("count") == 10, settings_check
+    assert settings_check.get("initial_packed") == ["general"], settings_check
+    assert settings_check.get("planning_packed") == ["planning"], settings_check
+    assert settings_check.get("appearance_packed") == ["appearance"], settings_check
+
+    # Kategorisierte erweiterte Eingabe: fünf Reiter, Wechsel und Validierungs-Rücksprung.
+    form_check = {}
+    def inspect_form():
+        dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "_item_form_tabs")), None)
+        if dlg is None:
+            root.after(40, inspect_form)
+            return
+        tabs = dlg._item_form_tabs
+        form_check["buttons"] = list(dlg._item_form_tab_buttons.keys())
+        form_check["initial"] = [k for k, p in tabs.items() if p.winfo_manager() == "pack"]
+        dlg._activate_item_form_tab("organization")
+        dlg.update_idletasks()
+        form_check["org"] = [k for k, p in tabs.items() if p.winfo_manager() == "pack"]
+        dlg.event_generate("<Escape>")
+    root.after(60, inspect_form)
+    app.item_form_dialog(mode="create", title="Testpunkt")
+    pump()
+    assert form_check.get("buttons") == ["content", "planning", "repeat", "organization", "more"], form_check
+    assert form_check.get("initial") == ["content"], form_check
+    assert form_check.get("org") == ["organization"], form_check
+    schritte.append("Einstellungen (10 Kategorien) und erweiterte Eingabe (5 Reiter)")
 
     for widget in list(root.winfo_children()):
         try:

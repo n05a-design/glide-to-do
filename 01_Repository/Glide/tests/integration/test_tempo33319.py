@@ -310,24 +310,33 @@ with tempfile.TemporaryDirectory(prefix="glide-tempo-") as ordner:
         app.set_design("light", apply_now=True)
         pruefungen.append("P03r: Rückkehr ohne Änderung ohne Neuaufbau; Daten aktualisieren Inhalte; Kachelauswahl und Design invalidieren")
 
-        # --- E01: Umbruch je Spalte -----------------------------------------
-        geprueft = {}
-
+        # --- E01: Umbruch im aktiven Einstellungsbereich -------------------
         def run_modal(dialog, *a, **k):
-            dialog.update()
-            spalten = {}
-            for widget in descendants(dialog):
-                if isinstance(widget, (mod.tk.Label, mod.tk.Checkbutton, mod.GlideCheckbutton)) and str(widget.cget("justify")) == "left":
-                    umbruch = int(float(widget.cget("wraplength") or 0))
-                    if umbruch:
-                        spalten.setdefault(str(widget.master), set()).add(umbruch)
-            geprueft["spalten"] = spalten
+            dialog.deiconify()
+            panels = dialog._settings_panels
+            assert len(panels) == 10
+            for key, panel in panels.items():
+                dialog._activate_settings_category(key)
+                widths = []
+                for width in (740, 920):
+                    dialog.geometry(f"{width}x660")
+                    dialog.update()
+                    assert dialog.winfo_width() == width, (width, dialog.winfo_width())
+                    assert [name for name, pane in panels.items() if pane.winfo_ismapped()] == [key], key
+                    wrap = panel._glide_wrap
+                    assert 160 <= wrap <= panel.winfo_width(), (key, width, wrap)
+                    labels = [widget for widget in panel.winfo_children()
+                              if isinstance(widget, (mod.tk.Label, mod.GlideCheckbutton))]
+                    assert labels and all(int(widget.cget("wraplength")) == wrap for widget in labels), (key, width)
+                    widths.append(wrap)
+                if key == "general":
+                    assert widths[0] < widths[1], (key, widths)
             dialog.destroy()
+
         with patch.object(app, "run_modal", side_effect=run_modal):
             app.show_settings_dialog()
         ruhe(0.1)
-        assert geprueft["spalten"] and all(len(werte) == 1 for werte in geprueft["spalten"].values()), geprueft
-        pruefungen.append("E01: Einstellungsfenster setzt den Umbruch je Spalte einheitlich")
+        pruefungen.append("E01: je ein sichtbarer Einstellungsbereich mit einheitlichem Umbruch bei zwei Breiten")
 
         ruhe(0.2)
         assert not fehler, fehler

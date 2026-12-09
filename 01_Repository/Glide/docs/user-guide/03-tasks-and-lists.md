@@ -1,10 +1,14 @@
 # Tasks and lists – Glide user guide
 
-Status as of 01.12.2026 · Glide 1.3.0 · Task format 27
+Status as of 08.12.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** [Funktionen §3 Erfassen](../20_FUNKTIONEN.md#3-erfassen), [§5 Liste, Tabelle, Gruppierung](../20_FUNKTIONEN.md#5-liste-tabelle-gruppierung), [Erweiterte Wiederholungsrhythmen](../20_FUNKTIONEN.md#erweiterte-wiederholungsrhythmen-fp-02-3440) · [Guide contents](README.md) · Previous: [Installation](02-installation.md) · Next: [Day planning](04-day-planning.md)
 
 > Controlled translation of the German function reference. If the texts differ, the German text applies. Quick capture recognizes English and German words; both are listed below.
+
+## Quick capture
+
+Quick capture starts with Inbox on Home, the current list in a list or table, or the sole eligible list directly in the current project. You can change the destination before saving. Tab to a chip and press Space to remove a detected value. Enter adds a line in the description, and Ctrl+Enter or Cmd+Enter saves. Closing and reopening from the same context in the same session restores unsaved input. A saved task supports Undo and Redo.
 
 ## Capturing tasks
 

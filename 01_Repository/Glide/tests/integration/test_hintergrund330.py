@@ -222,6 +222,9 @@ with tempfile.TemporaryDirectory(prefix="glide-hintergrund-") as ordner:
                     dialog.destroy()
             def sichtbar_machen():
                 try:
+                    if hasattr(dialog, "_activate_settings_category"):
+                        dialog._activate_settings_category("appearance")
+                        dialog.update_idletasks()
                     rahmen = self._backdrop_choice_frame
                     canvas = rahmen.master
                     while not isinstance(canvas, mod.tk.Canvas):

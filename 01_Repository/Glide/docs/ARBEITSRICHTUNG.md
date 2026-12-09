@@ -14,7 +14,7 @@
 
 **Analyseauftrag 04.11.2026:** Stand, Roadmap und Konkurrenz auf neue Funktionen, Optimierungen, Eigenständigkeit und Mehrwert prüfen. [Ergebnis und vorgeschlagene Folge im Plan §21.62](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026). Fundorte, Tages-/Wochenausbau und Portabilität sind weiter ungewählte Vorschläge; D61 betrifft separat die spätere Abnahmekorrektur. Neue Herstellerrecherche von Umsetzung/Prüfung/Lieferung/Menschenabnahme getrennt.
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
 
 
 
@@ -334,7 +334,7 @@ Der direkte Auftrag verlangt drei Featurepakete mit größerem gemeinsamem Forts
 
 ## Post-Release-Entscheidungsvorlagen (M01–M15)
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
 
 Für die strategische Weiterentwicklung im Anschluss an den Meilenstein Glide 1.0.2 (D93) und die Integration des Glide Bento Box Systems 0.1.0 (D100) liegen 14 entscheidungsreife Vorlagen für den Inhaber vor. Sie sind verbindlich und vollständig in [`decisions/POST_RELEASE_ENTSCHEIDUNGSVORLAGEN.md`](decisions/POST_RELEASE_ENTSCHEIDUNGSVORLAGEN.md) dokumentiert:
 
@@ -358,3 +358,7 @@ Diese Vorlagen sind Vorschläge und gelten erst nach ausdrücklicher Inhaberents
 ## Produktive Bento-Startseite (Phase III, Inhaberauftrag 30.11.2026)
 
 Die Home-Evolution konkretisiert D12, D100, D105, D106 und D109. Tagesarbeit, Aufgaben, aktive Projekte und Schnellerfassung bilden den Kern des Standards. Personalisierte Startseiten behalten ihre Auswahl. Die [gemeinsamen Anforderungen](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag) und das [Glide-Integrationsmanifest](../GLIDE_INTEGRATION_MANIFEST.json) gelten für die produktive Glide-Startseite und zukünftige Integrationsschnitte. Der historische E07-Checkpoint bleibt für seine referenzierten Übernahmen gültig. Eine zusätzliche D-Nummer ist für diese Fortschreibung nicht vergeben.
+
+## Technischer Konsolidierungsmeilenstein M1 & Aktionskontrast (07.12.2026)
+
+PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) wurde am 07.12.2026 als `main` `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert und schließt die technische Konsolidierung von #224–#231 (Milestone M1: Shell 0.13.3, Bento 0.5.6, System V1.122, Format 27) ab. Die darauf aufbauende Systemweite Regel [Aktionen auf farbigen Kacheln](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) (Shell 0.13.4, Bento 0.5.7, System V1.124) gilt für Glide, STEPS und Chess & Chains einheitlich; die technische Integration bleibt strikt von der weiterhin ausstehenden menschlichen Produktabnahme (D111/D112, P08 BLOCKIERT, M15 deaktiviert) getrennt.

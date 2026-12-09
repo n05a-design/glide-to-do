@@ -50,6 +50,15 @@ def _font(widget, font, size=10):
     return font if font is not None else custom_controls._default_font(size, widget)
 
 
+def card_action_surface(widget):
+    """Accent surface set by the nearest card. A neutral card stops inheritance."""
+    while widget is not None:
+        if hasattr(widget, "_glide_action_surface"):
+            return widget._glide_action_surface
+        widget = getattr(widget, "master", None)
+    return None
+
+
 class ShellButton(tk.Canvas):
     """Themed canvas button (see module docstring)."""
 
@@ -62,7 +71,7 @@ class ShellButton(tk.Canvas):
         self.roles = color_roles.complete(roles)
         hoehe = SIZES[size]
         super().__init__(master, height=hoehe, width=width or hoehe, highlightthickness=0, bd=0,
-                         bg=self.roles["card"], takefocus=1, cursor="hand2")
+                         bg=self._action_surface(master) or self.roles["card"], takefocus=1, cursor="hand2")
         self.text, self.command, self.variant, self.icon = str(text), command, variant, bool(icon)
         self.font = _font(self, font, 11 if icon else 10)
         self.fixed_width = width
@@ -80,7 +89,7 @@ class ShellButton(tk.Canvas):
     # --- Zustand ---------------------------------------------------------------
     def set_theme(self, roles):
         self.roles = color_roles.complete(roles)
-        self.configure(bg=self.roles["card"])
+        self.configure(bg=self._action_surface(self.master) or self.roles["card"])
         self._draw()
 
     def set_text(self, text):
@@ -96,6 +105,15 @@ class ShellButton(tk.Canvas):
     def invoke(self):
         if self.enabled and callable(self.command):
             return self.command()
+        return None
+
+    def _action_surface(self, parent):
+        return card_action_surface(parent) or self.roles.get("action_surface")
+
+    def _card_action_colors(self):
+        surface = self._action_surface(self.master)
+        if surface and self.enabled and not self.icon and self.variant in {"primary", "secondary"}:
+            return color_roles.card_action_colors(surface, primary=self.variant == "primary")
         return None
 
     # --- Ereignisse ------------------------------------------------------------
@@ -147,7 +165,11 @@ class ShellButton(tk.Canvas):
         """(fill, outline, text) for the current state; public for tests and hosts."""
         t = self.roles
         if not self.enabled:
-            return t["card"], t["line"], t["disabled"]
+            return self._action_surface(self.master) or t["card"], t["line"], t["disabled"]
+        palette = self._card_action_colors()
+        if palette:
+            fill = palette.pressed if self.pressed else palette.hover if self.hovered else palette.fill
+            return fill, fill, palette.text
         if self.variant == "primary":
             fill = t["ui_accent"]
             return fill, fill, t["on_accent"]
@@ -164,13 +186,21 @@ class ShellButton(tk.Canvas):
             if self.winfo_width() > 1:
                 w = self.winfo_width()
             fill, outline, ink = self.colours()
+            surface = self._action_surface(self.master) or self.roles["card"]
+            if self.cget("bg") != surface:
+                self.configure(bg=surface)
             radius = min(10, h // 2 - 1)
             versatz = 1 if self.pressed else 0
             self.create_polygon(custom_controls.rounded_rect_points(1, 1 + versatz, w - 2, h - 2, radius),
                                 smooth=True, fill=fill, outline=outline, width=1)
             if self.focused and self.enabled:
-                self.create_polygon(custom_controls.rounded_rect_points(-1, -1, w, h, radius + 2), smooth=True,
-                                    fill="", outline=self.roles["focus"], width=2)
+                palette = self._card_action_colors()
+                if palette:
+                    self.create_polygon(custom_controls.rounded_rect_points(4, 4, w - 5, h - 5, radius - 3),
+                                        smooth=True, fill="", outline=palette.focus, width=2, tags=("focus",))
+                else:
+                    self.create_polygon(custom_controls.rounded_rect_points(-1, -1, w, h, radius + 2), smooth=True,
+                                        fill="", outline=self.roles["focus"], width=2)
             self.create_text(w // 2, h // 2 + versatz, text=self.text, fill=ink, font=self.font)
         except tk.TclError:
             pass

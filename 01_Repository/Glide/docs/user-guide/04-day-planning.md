@@ -1,10 +1,14 @@
 # Day planning – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.3.0 · Task format 27
+Status as of 08.12.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** [Funktionen §4 Heute, Demnächst und Planung](../20_FUNKTIONEN.md#4-heute-demnächst-und-planung), [Tageskapazität und Entlastung](../20_FUNKTIONEN.md#tageskapazität-und-entlastung-seit-3550), [Tagespaket](../20_FUNKTIONEN.md#tagespaket-33314-au01-au03-g05au05-h-02) · [Guide contents](README.md) · Previous: [Tasks and lists](03-tasks-and-lists.md) · Next: [Calendar](05-calendar.md)
 
 > Controlled translation of the German function reference. If the texts differ, the German text applies.
+
+## Home planning cards
+
+The **Today** card separates planned tasks, due dates and overdue tasks. It shows estimated effort, remaining capacity and the next available action. **The next seven days** shows open due dates, planned effort and known capacity per day, with overload called out in text. The progress bar counts completed tasks planned within those seven days. The calendar and day plan remain available from the cards.
 
 ## Today
 

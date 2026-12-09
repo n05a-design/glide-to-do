@@ -226,13 +226,17 @@ def fall_l5_erinnerungen_und_erfassung(lauf):
     """L5: Benachrichtigungen, Schnellerfassung und das Kontextmenü der leeren Liste."""
     app = lauf.app
     item = app.new_item("Delta 1")
-    app.items.append(item)
+    target = app.new_list_object("Delta", [item])
+    app.lists.append(target)
+    app.set_active_list(target["id"])
     assert app.save_items()
     lauf.idle(2)
 
     def pruefung(sprache):
         texte = modal_texte(lauf, app.open_reminders)
-        texte += modal_texte(lauf, app.show_quick_capture)
+        capture = modal_texte(lauf, app.show_quick_capture)
+        assert "Delta" in capture, capture
+        texte += capture
         texte += menue_texte(app.build_tree_background_menu())
         erwartet = {"en": {"Notifications", "Close", "Quick capture", "Capture", "Cancel", "Sort", "Alphabetical"},
                     "de": {"Benachrichtigungen", "Schließen", "Schnellerfassung", "Erfassen", "Abbrechen", "Sortieren",

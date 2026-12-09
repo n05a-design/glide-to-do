@@ -338,5 +338,160 @@ class PruefBytecodeCacheTests(unittest.TestCase):
         self.assertEqual(sys.pycache_prefix, vorher)
 
 
+class TlsZertifikatFallbackTests(unittest.TestCase):
+    """Gegenproben für die sichere TLS-Verifikation in ci_grundstufe und bauhashes."""
+
+    @staticmethod
+    def _module():
+        import importlib.util
+        import ci_grundstufe as ci
+        bauhashes_path = Path(__file__).resolve().parents[2] / "scripts" / "pflege" / "bauhashes.py"
+        spec = importlib.util.spec_from_file_location("glide_test_bauhashes", bauhashes_path)
+        bau = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bau)
+        return (("ci_grundstufe", ci), ("bauhashes", bau))
+
+    @staticmethod
+    def _empty_verify_paths():
+        import types
+        return types.SimpleNamespace(
+            cafile=None, capath=None, openssl_cafile_env="SSL_CERT_FILE",
+            openssl_cafile="/nonexistent/cert.pem", openssl_capath_env="SSL_CERT_DIR",
+            openssl_capath="/nonexistent/certs",
+        )
+
+    def test_explicit_env_cert_store_is_respected_and_fails_closed(self):
+        import ssl
+        for name, mod in self._module():
+            for env_key in ("SSL_CERT_FILE", "SSL_CERT_DIR"):
+                calls = []
+                real_create = ssl.create_default_context
+
+                def spy(*args, **kwargs):
+                    calls.append(kwargs)
+                    return real_create(*args, **kwargs)
+
+                env = {k: v for k, v in os.environ.items() if k not in ("SSL_CERT_FILE", "SSL_CERT_DIR")}
+                env[env_key] = "/nonexistent/custom-ca-store.pem"
+                with self.subTest(module=name, env_key=env_key), \
+                        patch.dict(os.environ, env, clear=True), \
+                        patch.object(mod.ssl, "get_default_verify_paths", return_value=self._empty_verify_paths()), \
+                        patch.object(mod.ssl, "create_default_context", side_effect=spy):
+                    ctx = mod._verified_ssl_context()
+                    self.assertEqual(calls, [{}], "Expliziter Zertifikatsspeicher darf nicht überschrieben werden")
+                    self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                    self.assertTrue(ctx.check_hostname)
+
+    def test_existing_default_cafile_skips_fallback_and_keeps_strict_verification(self):
+        import ssl
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            cafile = Path(tmp) / "default-ca.pem"
+            cafile.write_text("", encoding="utf-8")
+            paths = types.SimpleNamespace(cafile=str(cafile), capath=None)
+            env = {k: v for k, v in os.environ.items() if k not in ("SSL_CERT_FILE", "SSL_CERT_DIR")}
+            for name, mod in self._module():
+                calls = []
+                real_create = ssl.create_default_context
+
+                def spy(*args, **kwargs):
+                    calls.append(kwargs)
+                    return real_create(*args, **kwargs)
+
+                with self.subTest(module=name), \
+                        patch.dict(os.environ, env, clear=True), \
+                        patch.object(mod.ssl, "get_default_verify_paths", return_value=paths), \
+                        patch.object(mod.ssl, "create_default_context", side_effect=spy):
+                    ctx = mod._verified_ssl_context()
+                    self.assertEqual(calls, [{}])
+                    self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                    self.assertTrue(ctx.check_hostname)
+
+    def test_missing_default_ca_uses_certifi_or_system_store_with_strict_verification(self):
+        import builtins
+        import ssl
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_ca = Path(tmp) / "cacert.pem"
+            fake_ca.write_text("", encoding="utf-8")
+            fake_certifi = types.SimpleNamespace(where=lambda: str(fake_ca))
+            env = {k: v for k, v in os.environ.items() if k not in ("SSL_CERT_FILE", "SSL_CERT_DIR")}
+            real_is_file = Path.is_file
+            system_ca_paths = (Path("/etc/ssl/cert.pem"), Path("/etc/ssl/certs/ca-certificates.crt"))
+
+            def fake_is_file(self_path):
+                if self_path in system_ca_paths:
+                    return False
+                return real_is_file(self_path)
+
+            for name, mod in self._module():
+                calls = []
+                fake_ctx = ssl.create_default_context()
+
+                def spy(*args, **kwargs):
+                    calls.append(kwargs)
+                    return fake_ctx
+
+                def system_store_is_file(self_path):
+                    if self_path == Path("/etc/ssl/cert.pem"):
+                        return True
+                    if self_path in system_ca_paths:
+                        return False
+                    return real_is_file(self_path)
+
+                with self.subTest(module=name, branch="system_ca"), \
+                        patch.dict(os.environ, env, clear=True), \
+                        patch.dict(sys.modules, {"certifi": fake_certifi}), \
+                        patch.object(Path, "is_file", system_store_is_file), \
+                        patch.object(mod.ssl, "get_default_verify_paths", return_value=self._empty_verify_paths()), \
+                        patch.object(mod.ssl, "create_default_context", side_effect=spy):
+                    ctx = mod._verified_ssl_context()
+                    self.assertEqual(calls, [{}, {"cafile": "/etc/ssl/cert.pem"}])
+                    self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                    self.assertTrue(ctx.check_hostname)
+
+                calls.clear()
+                with self.subTest(module=name, branch="certifi"), \
+                        patch.dict(os.environ, env, clear=True), \
+                        patch.dict(sys.modules, {"certifi": fake_certifi}), \
+                        patch.object(Path, "is_file", fake_is_file), \
+                        patch.object(mod.ssl, "get_default_verify_paths", return_value=self._empty_verify_paths()), \
+                        patch.object(mod.ssl, "create_default_context", side_effect=spy):
+                    ctx = mod._verified_ssl_context()
+                    self.assertEqual(calls, [{}, {"cafile": str(fake_ca)}])
+                    self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                    self.assertTrue(ctx.check_hostname)
+
+                calls.clear()
+                real_import = builtins.__import__
+
+                def no_certifi(mod_name, *args, **kwargs):
+                    if mod_name == "certifi":
+                        raise ImportError("certifi unavailable")
+                    return real_import(mod_name, *args, **kwargs)
+
+                with self.subTest(module=name, branch="no_ca_fail_closed"), \
+                        patch.dict(os.environ, env, clear=True), \
+                        patch.dict(sys.modules, {"certifi": None}), \
+                        patch.object(builtins, "__import__", side_effect=no_certifi), \
+                        patch.object(Path, "is_file", fake_is_file), \
+                        patch.object(mod.ssl, "get_default_verify_paths", return_value=self._empty_verify_paths()), \
+                        patch.object(mod.ssl, "create_default_context", side_effect=spy):
+                    ctx = mod._verified_ssl_context()
+                    self.assertEqual(calls, [{}])
+                    self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                    self.assertTrue(ctx.check_hostname)
+
+    def test_fremdcode_tls_failure_is_reported_as_hinweis_never_passed(self):
+        import ssl
+        import urllib.error
+        import ci_grundstufe as ci
+        err = urllib.error.URLError(ssl.SSLCertVerificationError("certificate verify failed"))
+        with patch.object(ci.urllib.request, "urlopen", side_effect=err):
+            status, detail = ci.fremdcode_pruefen()
+        self.assertEqual(status, "Hinweis")
+        self.assertIn("nicht abrufbar", detail)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -154,3 +154,66 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
             "completions": erledigungen,
             "due_soon": sorted(bald, key=lambda x: x[3])[:60], "importance": wichtigkeit, "week": woche,
             "period": (start.isoformat(), today.isoformat())}
+
+
+def health_breakdown(projects):
+    """Zählt Projektordner nach abgeleitetem Zustand (ohne NO_PROJECT, falls echte Ordner existieren)."""
+    named = [p for p in projects if p.get("id") != NO_PROJECT]
+    pool = named if named else list(projects)
+    counts = {"at_risk": 0, "active": 0, "completed": 0, "empty": 0}
+    for project in pool:
+        state = project.get("status")
+        if state in counts:
+            counts[state] += 1
+    return counts
+
+
+def health_points(projects, labels):
+    """Liefert (id, Beschriftung, Anzahl) je Projektzustand in fester Reihenfolge."""
+    counts = health_breakdown(projects)
+    return [(f"health:{key}", labels.get(key, key), counts[key])
+            for key in ("at_risk", "active", "completed", "empty")]
+
+
+def next_actions(projects, limit=4):
+    """Priorisierte Projekt-nächste-Schritte aus echten Aufgabenprojekten."""
+    candidates = [
+        p for p in projects
+        if p.get("id") != NO_PROJECT and p.get("open", 0) > 0 and isinstance(p.get("next_action"), dict)
+    ]
+    ranked = sorted(
+        candidates,
+        key=lambda p: (-p.get("overdue", 0), p.get("next_due") or "9999-12-31",
+                       str(p.get("title") or "").casefold(), str(p.get("id") or "")),
+    )
+    return ranked[:max(0, int(limit))]
+
+
+def heatmap_days(period, completions):
+    """Vollständige Tagesreihe über den Berichtszeitraum für die Aktivitäts-Heatmap."""
+    start, end = dt.date.fromisoformat(period[0]), dt.date.fromisoformat(period[1])
+    return {(start + dt.timedelta(days=i)).isoformat(): completions.get((start + dt.timedelta(days=i)).isoformat(), 0)
+            for i in range((end - start).days + 1)}
+
+
+def table_rows(projects, status_labels):
+    """Formatiert Projektzeilen für die Bento-Tabelle ohne Tk-Abhängigkeit."""
+    return [
+        dict(
+            project,
+            rate_text=("–" if project.get("completion_rate") is None else f"{project['completion_rate']:g} %"),
+            status_text=status_labels.get(project.get("status"), project.get("status") or ""),
+            next_action_text=(project["next_action"]["title"] if project.get("next_action") else "–"),
+        )
+        for project in projects
+    ]
+
+
+def week_due_summary(overview):
+    """Summiert die Fälligkeiten der 7-Tage-Vorschau samt Spitzenwert und aktiven Tagen."""
+    counts = [max(0, int(count)) for _day, count in (overview or ())]
+    return {
+        "total": sum(counts),
+        "peak": max(counts, default=0),
+        "active_days": sum(1 for c in counts if c > 0),
+    }

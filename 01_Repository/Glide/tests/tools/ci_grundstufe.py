@@ -54,6 +54,7 @@ import json
 import os
 from pathlib import Path
 import re
+import ssl
 import subprocess
 import sys
 import urllib.request
@@ -171,6 +172,25 @@ def benutzerpfade():
     return funde
 
 
+def _verified_ssl_context():
+    """Standard-TLS mit explizitem CA-Fallback, falls Python ohne Zertifikatspaket installiert wurde."""
+    context = ssl.create_default_context()
+    paths = ssl.get_default_verify_paths()
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return context
+    if (paths.cafile and Path(paths.cafile).is_file()) or (paths.capath and Path(paths.capath).is_dir()):
+        return context
+    for candidate in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+        if Path(candidate).is_file():
+            return ssl.create_default_context(cafile=candidate)
+    try:
+        import certifi
+    except ImportError:
+        return context
+    cafile = Path(certifi.where())
+    return ssl.create_default_context(cafile=str(cafile)) if cafile.is_file() else context
+
+
 def fremdcode_pruefen():
     """Vendor-Dateien gegen das in provenance.json festgehaltene Originalpaket.
 
@@ -178,13 +198,14 @@ def fremdcode_pruefen():
     """
     vendor = REPO / "src/glide/vendor"
     herkunft = json.loads((vendor / "provenance.json").read_text(encoding="utf-8"))
+    context = _verified_ssl_context()
     berichte = []
     for paket, angaben in herkunft.items():
         try:
             info = json.load(urllib.request.urlopen(
-                f"https://pypi.org/pypi/{paket}/{angaben['version']}/json", timeout=60))
+                f"https://pypi.org/pypi/{paket}/{angaben['version']}/json", context=context, timeout=60))
             datei = next(eintrag for eintrag in info["urls"] if eintrag["filename"] == angaben["file"])
-            daten = urllib.request.urlopen(datei["url"], timeout=120).read()
+            daten = urllib.request.urlopen(datei["url"], context=context, timeout=120).read()
         except (OSError, ValueError, KeyError, StopIteration) as exc:
             return "Hinweis", f"{paket}: Originalpaket nicht abrufbar ({exc}); Prüfung ohne Netz nicht möglich"
         summe = hashlib.sha256(daten).hexdigest()

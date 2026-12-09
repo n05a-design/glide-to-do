@@ -3,7 +3,26 @@
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
-## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 05.12.2026)
+## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 08.12.2026)
+
+- System V1.126.1 kalibriert die Linux-Gegenprobe für Hintergrundvorschauen in den kategorisierten Einstellungen.
+- Shell 0.14.1 konsolidiert den D110-TaskQueue-Abbau und den gemeinsamen Kontrastvertrag für Kartenaktionen. Bento 0.5.7 und System V1.126.
+- Beim Typwechsel zurück zur Aufgabe sind Planung und Wiederholung wieder erreichbar. Tests öffnen Erinnerung, Planung, Wiederholung, Anhänge und Eigenschaften über die sichtbaren Reiter.
+- Separater Versionsschnitt auf 1.3.1 mit Python-Lieferabgleich. Aufgabenformat 27 und Checkpoint-Format 2 gelten weiter.
+- Einstellungstest prüft alle vier Schriftgrößen nach Neustart und den Umbruch des jeweils sichtbaren Bereichs. Bei ungültiger Wochentagskapazität erhält das betroffene Feld den Fokus.
+- Heute und die Sieben-Tage-Vorschau zeigen Aufwand, Kapazität und Fälligkeiten getrennt. Die Woche zeigt Fortschritt geplanter Aufgaben, Überplanung und direkte Planungseinstiege.
+- Schnellerfassung zeigt das Kontextziel und die wirksame Fälligkeit. Chips sind per Tastatur entfernbar. Nicht gespeicherte Eingaben bleiben beim Wiederöffnen in derselben Sitzung erhalten.
+
+## 1.3.0 – Unveröffentlicht (Entwicklungskandidat, Stand 08.12.2026)
+
+- **Startseite (Aktive Projekte):** Projektzeilen zeigen zusätzlich das Verhältnis erledigter zu gesamten Aufgaben sowie vorhandene verknüpfte Wissensdokumente (DE/EN, ohne neue Fachlogik in `ListApp`); fehlender Übersetzungsschlüssel `button.open` ergänzt.
+- **Prüfablauf (TLS-Fallback-Tests):** `test_pruefablauf.py` nutzt plattformunabhängige `Path`-Vergleiche und einen isolierten `certifi`-Mock für `branch='system_ca'`.
+- Windows: Beim Abbruch der Einstellungen werden Fensterrahmen-Retries am registrierenden Hauptfenster entfernt; anschließendes Beenden scheitert nicht mehr an einem bereits gelöschten Tcl-Befehl.
+
+- **Farbige Bento-Kacheln:** Haupt- und Nebenaktionen erhalten kontrastierende Flächen, Hover, Druckzustand und sichtbaren Tastaturfokus. Die Regel ist in der gemeinsamen Shell für Glide, STEPS und Chess & Chains verankert.
+
+- **Schriftgröße (A11):** „Sehr groß“ ergänzt die drei bisherigen Stufen. Kopf, Textfelder und Knöpfe folgen derselben Host-Skalierung wie Shell- und Bento-Texte.
+- **Startseite:** „Hier starten“ lässt Titel und Aktionen im selben Textbereich umbrechen. Aktive Projekte zeigen einen Fortschrittsbalken aus erledigten und offenen Aufgaben. Eine Woche ohne Fälligkeiten zeigt den direkten Einstieg in den Kalender.
 
 - **Glide Shell 0.14.0 / D110 (System V1.123.1):** `TaskQueue.close()` meldet, ob alle Worker beendet sind. Neue Jobs und ausstehende Rückrufe werden nach Schließbeginn abgefangen, wartende und nicht zugestellte Jobs als abgebrochen markiert. `timeout` gilt für alle Worker zusammen, `shutdown_event` erlaubt kooperatives Beenden. Bento bleibt auf 0.5.6.
 - **Datenintegrität:** Glide gibt geöffnete Sicherungsquellen auch bei Fehlern beim Aufsetzen des Lesestroms frei. KI-Änderungsvorschläge mit ungültiger Fälligkeit oder ungültigem Bearbeitungstag werden für die betroffene Aufgabe abgewiesen.

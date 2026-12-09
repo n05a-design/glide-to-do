@@ -1,3 +1,19 @@
+## Konsolidierter Integrationskandidat Glide 1.3.1
+
+PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) führt die Produktfortsetzung `95c169ee`, Dialogkorrektur `6f6ff939` und die über Main `834d6529` integrierte D110-TaskQueue-Korrektur zusammen. App 1.3.1, Shell 0.14.1, Bento 0.5.7, System V1.126, Aufgabenformat 27 und Checkpoint-Format 2. Die Integrationsmatrix gehört zum eingefrorenen PR-Head. Die Owner-Freigabe, A10 und die menschliche Abnahme sind separate Tore.
+
+Die [rote Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/48051942190) erreichte den Erinnerungseditor vor der Auswahl von „Planung“. Der Regressionstest prüft Erreichbarkeit, Sichtbarkeit, Werterhalt, Abbrechen, Speichern und Zustellung. Ein Typwechsel von Überschrift zurück zu Aufgabe stellt die Navigationsziele Planung und Wiederholung wieder her. Der D110-Quellcode und T389 sind bytegleich mit Main. Der externe SIGTERM-Befund bleibt als [#233](https://github.com/n05a-design/glide-to-do/issues/233) separat geführt.
+
+### GitHub-Nachlauf vom 09.12.2026
+
+Auf PR-Head `478a0bd0` bestand die Linux-Basissuite mit 155 ausgeführten Schritten und einem plattformbedingten Skip einschließlich Erinnerungseditor. Windows-Vollprüfung, Windows-Paket, macOS-Paket, Dokumentation und CodeQL bestanden. Das Linux-Tor blieb rot, weil die Gegenprobe `hintergrundvorschau` nur den Scroll-/Sichtbarkeitspfad mutierte. Die Darstellungskategorie rief daneben den Vorschauaufbau weiter auf. Die Gegenprobe mutiert jetzt ausschließlich in ihrer temporären App-Kopie den gemeinsamen Aufbaupfad. Die positive Suite prüft weiterhin „Aus“ und fünf Vorschauen. [Vollmatrix 48180339082](https://github.com/n05a-design/glide-to-do/actions/runs/48180339082)
+
+### Lokaler Prüfnachweis des Integrationskandidaten
+
+- macOS arm64, CPython 3.14.5, natives Aqua/Tk 9.0.3. Die Erinnerungssuite prüft den Reiterwechsel, unveränderte gespeicherte Werte nach Abbruch, Übernahme beim Speichern und die bestehende einmalige Zustellung. Die Produktprobe für Überschrift → Aufgabe prüft die wieder erreichbaren Reiter und einen erhaltenen Titelentwurf.
+- Shell- und Bento-Selbsttest bestehen jeweils 16/16. Die gezielten Unit- und Systemregisterprüfungen liefen mit 125 bestandenen Fällen und zwei ausgelassenen Python-3.11-Importproben. A10 bleibt eine eigene Windows-Paketabnahme mit realem Monitorwechsel.
+- Separater [SIGTERM-Kontrolllauf #233](https://github.com/n05a-design/glide-to-do/issues/233) im isolierten Tk-Prozess: Reguläres Schließen und die Testregistrierung nach `Tk()` endeten mit Exitcode 0. Vor `Tk()` registrierter Python-Handler und externer Signalweg im unbehandelten AppHost endeten mit Exitcode 1. Im betroffenen AppHost lief der Aufräumcallback nicht und der künstliche Wiederanlaufmarker blieb erhalten. Regulärer und kooperativ signalgesteuerter Kontrollpfad beendeten alle Queue-Worker und entfernten den Marker. Der frühere PyEval-Absturz wurde in diesem Kontrolllauf nicht beobachtet. #233 bleibt offen.
+
 ## D110 TaskQueue Shutdown
 
 Stand 08.12.2026 · Basis `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` ·
@@ -64,6 +80,70 @@ Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
   Entwicklungsstand, Lieferstand, veröffentlichte Pakete und Freigabe
   werden getrennt geführt. D110 ist bis zur separaten Freigabe ein
   Entwicklungskandidat ohne Auslieferung nach `07_Python-Versionen`.
+
+
+## Produktschnitt Heute, Woche und Schnellerfassung (08.12.2026)
+
+App 1.3.1 und System V1.125 führen die Produktarbeit auf dem gemeinsamen Entwicklungsbranch fort. PR #234 qualifiziert den eingefrorenen Versionsschnitt `9e635b56`.
+
+- Die macOS-Tk-Probe mit künstlichen Aufgaben bestätigt Fälligkeit, Bearbeitungstag, Aufwand, Kapazität, Überlastung und Wochenfortschritt aus den tatsächlichen Beispieldaten. Der Wochenfall prüft, dass nur eine Fälligkeit ohne Bearbeitungstag keine Kapazität beansprucht. Die bestehende Startseiten-Suite ist grün.
+- Die native Schnellerfassung hat den Listen- und Eingangskontext, Chips, den Vorrang des ausdrücklichen Fälligkeitsfelds, sitzungsbezogenes Wiederöffnen des Entwurfs sowie Rückgängig/Wiederholen der gespeicherten Aufgabe geprüft. DE/EN-Erkennung bleibt beim gemeinsamen Parser.
+- Kleine macOS-Dialoge mit sehr großer Schrift in Deutsch/Hell und Englisch/Dunkel geprüft. Kategorie- und Reiterwechsel bleiben erhalten. Die Gegenprobe für falsche Wochentagskapazität bestätigt den Tastaturfokus auf dem betroffenen Feld nach der Validierung.
+- Systemregister, WA-50, Standprüfung, Release-Notes-Katalog und Python-Lieferabgleich sind geprüft. Native Windows-DPI-Abnahme (A10), menschliche Dialogabnahme und externe macOS-SIGTERM-Untersuchung (D110/#233) bleiben getrennt offen.
+
+## PR #234: Dialoggeometrie in der Vollmatrix (08.12.2026)
+
+Auf `9e635b56` scheiterten Linux und Windows in `test_ui_polish36.py` an derselben Koordinaten-Assertion für zwei alte Inhaltsspalten. [Vollmatrix 48049046240](https://github.com/n05a-design/glide-to-do/actions/runs/48049046240). Auf macOS wurde der Fehler vor der Anpassung reproduziert.
+
+E01 prüft den aktiven Umbruch in allen zehn Kategorien bei zwei Fensterbreiten. Der gleiche Testvertrag gilt im separaten Integrationsstand V1.124.4.
+
+Die Regression prüft die zehn Navigationsziele, genau einen sichtbaren Bereich nach jedem Wechsel, die horizontale Trennung von Navigation und Inhalt, die Lage der sichtbaren Eingabefelder im Inhaltsbereich und die Texte der sichtbaren Schaltflächen. Hell/Dunkel bei 720 × 580 und 920 × 660. Der korrigierte native macOS-Lauf ist grün; Linux und Windows qualifizieren den neuen Integrations-Head. App und Python-Lieferdatei sind in diesem Prüfnachlauf bytegleich zum Versionsschnitt.
+
+## Versionsschnitt Glide 1.3.1 (08.12.2026)
+
+Basis `83f4c218` enthält den vollständigen bisherigen PR-Head `cdad34ab`. Kandidat 1.3.1, System V1.124.2, Shell 0.13.4, Bento 0.5.7, Aufgabenformat 27 und Checkpoint-Format 2. Der frühere 1.3.0-Kandidat bleibt in Git und als abgelöste Python-Hauptdatei erhalten.
+
+- macOS arm64, CPython 3.14.5, natives Tk 9, isolierte Testdaten. Baseline `schriftstile` grün. Die verschärfte Prüfung bestätigt zehn anwählbare Kategorien, jeweils genau einen sichtbaren Bereich, Umbruch am aktiven Bereich, Werterhalt beim Wechsel und alle vier Schriftgrößen nach Neustart.
+- `test_ecosystem_glide.py`, `test_startseite3332.py`, `test_dialog_theme.py` und die gezielten Fälle für D32/D112 und regulären Root-Abbau bestanden. D32 bei Standard- und großer Schrift, D112 mit zwölf Werkzeugzeilen-Messungen. Der Windows-spezifische Chrome-Retry wird erst auf Windows erneut ausgeführt.
+- Systemregister 14/14, Prüflauf einschließlich TLS-Gegenproben 28/28. Python-Lieferabgleich und zweisprachiger Showcase bytegleich. Der erste Lauf der Grundstufe wies durch den Versionsschnitt veraltete Skill-Manifesthashes nach. Die Hashes wurden aus den gepflegten Dateien neu berechnet.
+- Separate Abnahmen bleiben die Linux-/Windows-Vollprüfung, die eigenständigen nativen Pakete, die menschliche Dialog- und Tastaturabnahme, A10 unter Windows-DPI und das externe macOS-SIGTERM-Verhalten (D110/#233).
+
+## Product-Excellence-Wiederaufnahme & Veröffentlichung (08.12.2026)
+
+Aufbauend auf dem Shutdown-Fix `97c44f68` (Parent `eef79021`, `System V1.124.1`) wurde auf Branch `local/m2-product-excellence-resume` (Worktree `%USERPROFILE%\dev\glide-m2-resume`, isoliertes `GLIDE_DATA_DIR`, veröffentlicht unter `feat/glide-m2-product-excellence`) die Startseiten-Projektanzeige (`home_info_tiles.py`) WA-39-konform um die kanonischen Projektwerte `done` / `done + open` (`home.projects.progress`) sowie `knowledge_count` (`home.projects.knowledge_one`, `home.projects.knowledge`) in DE und EN erweitert und bytegleich nach `07_Python-Versionen` gespiegelt. Zudem wurden in `de.json`/`en.json` der fehlende Schlüssel `button.open` (aus `app.pyw`) ergänzt und in `test_pruefablauf.py` die beiden TLS-Subtests (`TlsZertifikatFallbackTests`, `branch='system_ca'`) auf plattformunabhängigen `Path`-Vergleich und kontrollierten `certifi`-Mock umgestellt.
+
+- **Bestanden (Python 3.14.7 & 3.15.1):** `TlsZertifikatFallbackTests` (4/4 auf 3.14 & 3.15), `test_i18n.py` (25/25), `test_arbeitsmodi.py --fall schriftstile` (nach Ergänzung von `"very_large"` für A11 und `len(umbruchspalten) >= 1` für den 10-Kategorien-Dialog; zuvor rot), 88/88 M2-Unit-Tests (`test_home_info_tiles.py`, `test_project_dashboard.py`, `test_ui_design.py`, `test_bento_components.py`, `test_accessibility.py`), `test_ecosystem_glide.py`, `test_startseite3332.py`, `test_hintergrund330.py`, `test_standpruefung.py` (29/29), `test_glide_system.py` (14/14).
+- **Strenge Grundstufe (`py -3.14 -B tests/tools/ci_grundstufe.py --lieferstand-streng`):** Syntax (560 Dateien), Versionskonsistenz, Dokumentation (1193 Links), Fixtures (23), Werkzeugtests (426), Fachlogik-Unit-Tests (1645), Fachlogik ohne Systemzeitzonen, `analyse_statisch`, `analyse_erreichbarkeit`, `standpruefung`, `attributpruefung`, `dublettenpruefung`, Tk-Voraussetzung, Startprobe, Lieferstand (`07_Python-Versionen` bytegleich) und Fremdcode (`tkinterdnd2 0.6.3`) bestanden; Python 3.15.1 lief nur als Vorlauf vor der TLS-Testkorrektur.
+- **Abgrenzung:** PR #234 (`cdad34ab`) blieb unverändert (`Glide-Dokumentation` `48002122639` `success`; `Glide-Prüfung` `48002122613` `failure` in Tk-9.1-Vollprüfung Linux/Windows und `Merge-Tor` ausschließlich an der veralteten A11-Schriftgrößen-Assertion `{('Small', 'Medium', 'Large')}` in `schriftstile`, macOS-Paket `success`; `CodeQL` `47899705711` weiterhin `queued`). P08 bleibt BLOCKIERT, PDF fail-close, M15 deaktiviert; kein Merge/Tag/Release.
+
+## Windows-Dialog-Shutdown: technischer Kandidatennachlauf (08.12.2026)
+
+Qualifikationsbasis `eef79021b3bbe609307537bcbf78a1a85e5dc543` auf PR-#234-Head `cdad34ab`. Neuer lokaler Reparaturstand: System V1.124.1, App 1.3.0, Shell 0.13.4, Bento 0.5.7; keine Produktfreigabe. Die geerbten Dialogvarianten bleiben ungewählt, ihr vollständiger Register-/Produktabschluss ist nicht Teil dieses Bugfixes.
+
+Die ursprüngliche vollständige T379-Suite ist unter Windows/Python 3.14.7/Tk 9.0.4 rot reproduziert. Ein externer Diagnose-Wrapper protokolliert den verwaisten Root-Befehl `apply_or_retry` und dessen Herkunft. `_schedule_windows_chrome_theme` registriert mittels `root.after`; `close_settings` brach über `dialog.after_cancel` ab. Tk löscht dabei den Tcl-Befehl, bereinigt aber die falsche Python-Befehlsliste. Beim späteren Root-Abbau wird derselbe Befehl erneut gelöscht. Der Abbruch verwendet jetzt `self.root.after_cancel`, ohne Ausnahmeunterdrückung oder Entfernen fremder Befehlslisten.
+
+Die ergänzte T379-Gegenprobe erzwingt einen noch ausstehenden Windows-Retry. Sie prüft dessen Entfernung aus `after info`, Tcl-Interpreter und Root-Befehlsliste; das normale App-Beenden bleibt Teil der Suite. Dieselbe Probe mit alter Abbruchimplementierung ist rot am verbliebenen Root-Befehl. Mit Korrektur ist die vollständige Suite grün auf Tk 9.0.4 sowie echter veröffentlichter Tcl/Tk 9.1.0; letzteres verwendet die unverändert entpackte Windows-Laufzeit v1.2.1, keinen neuen Paketbau. `test_hintergrund330.py` besteht zusätzlich mit 50 Entwürfen und echten Einstellungswegen. Künstliche Profile, kurze isolierte Quelle außerhalb OneDrive; keine echten Nutzerdaten.
+
+Die App-Lieferdatei unter `07_Python-Versionen` enthält dieselbe gezielte Korrektur bytegleich. Keine Shell-/Bento-, Format-, Ressourcen-, Abhängigkeits-, Skill- oder Benutzerhandbuchänderung, da APIs, sichtbarer Vertrag und gewählte Optionen gleich bleiben. Betroffene Test-/Systemregister, Versionsbezüge, CHANGELOG, QA, Plan und Übergabe nachgeführt. Dieser lokale technische Nachlauf ist keine vollständige CI-/Mac-/DPI-/menschliche Abnahme oder Freigabe des geerbten Featurekandidaten. P08 bleibt BLOCKIERT, PDF fail-close, M15 deaktiviert. Integration und bestehende Versionsschuld des Prototyps mit A abgleichen; kein Push/Merge/Tag/Release aus dem Nachlauf.
+
+## Technischer Konsolidierungsmeilenstein M1 (`bd67a96d`) & Bento-Aktionskontrast (`V1.124`)
+
+**1. Technischer Meilenstein M1 (PR #232 → Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88`):**
+PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`head febe4035f7f7ff376a3cf9eff5abbf9a7f2fc63b`) wurde am `2026-12-07T18:09:17Z` per Merge-Commit mit allen 12 erfolgreichen Vor-Merge-Checks in Main `bd67a96d` integriert (`Glide 1.3.0`, Aufgabenformat 27, System V1.122, Shell 0.13.3, Bento 0.5.6, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2).
+- **Post-Merge-CI auf `bd67a96d` (vollständig abgeschlossen `2026-12-07`):** `Glide-Dokumentation` ([`47887257142`](https://github.com/n05a-design/glide-to-do/actions/runs/47887257142)): `success`; `Glide-Paket macOS arm64` ([`47887257228`](https://github.com/n05a-design/glide-to-do/actions/runs/47887257228)): `success`; `Push on main` / CodeQL ([`47887255042`](https://github.com/n05a-design/glide-to-do/actions/runs/47887255042)): `success`; `Glide-Prüfung` ([`47887257200`](https://github.com/n05a-design/glide-to-do/actions/runs/47887257200)): `completed / success` (`Grundstufe (Linux, Python 3.14, Tk 8.6)`, `PowerShell-Bootstrap & Übernahme (Windows x64)`, `Vollprüfung (Linux/Xvfb, eigene Tk 9.1)`, `Vollprüfung (Windows x64, eigene Tk 9.1)`, `Eigenständiges Paket (Windows x64, PyInstaller 6.22.3)` und `Merge-Tor (Vollmatrix)` alle `success`; optionale Tk-9.1-Screenreader-/UI-Diagnose- und Doppel-macOS-Jobs `skipped`).
+- **Abgrenzung:** Die technische Konsolidierung M1 ist abgeschlossen; menschliche Produktabnahmen (D111/D112 Sicht-/Tastatur-/Kontrast-/Hell-Dunkel-/DE-EN-Prüfung, `A10`) bleiben offen, `P08` bleibt `BLOCKIERT`, PDF Fail-close unverändert und `M15` deaktiviert.
+
+**2. Gemeinsamer Bento-Aktionskontrast (`feat/glide-milestone1-action-contrast`, `V1.124`, `Shell 0.13.4`, `Bento 0.5.7`):**
+- Führender Komponentenvertrag: [`BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln`](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln) i. V. m. [`glide_shell/DESIGN_RICHTLINIEN.md`](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md).
+- Geprüfter Umfang (T001 `test_accessibility.py`, T343 `test_bento_components.py`, `glide_kontrastprobe.py`, `host_kontrastprobe.py`): 216 Farbwürfel-Oberflächen, alle 80 Glide-Design×Akzent-Kombinationen (Light/Dark + helle/dunkle Akzente), STEPS (`#209F95`) und Chess & Chains (`#2447D8`), Zustände `normal`/`hover`/`pressed`/`focus`/`focus+hover`/`disabled`, `0 px` Layoutsprung bei Fokus, Vererbungsende an neutralen Kacheln, Erhalt semantischer Rollen (`delete`/`quiet`/`icon`) sowie A4/A5/U15 einschließlich kalibrierter Negativ-Gegenproben. `BentoActions` und `BentoEmptyState` erben ebenfalls `card_action_surface(master)`.
+
+**3. Lokaler macOS-Python-3.14-TLS-Befund (`ci_grundstufe.py` / `bauhashes.py`):**
+- Ursache: `/Library/Frameworks/Python.framework/Versions/3.14/etc/openssl/` enthält ohne `Install Certificates.command` keine `cert.pem`; `urllib.request.urlopen` ohne `SSL_CERT_FILE` brach reproduzierbar mit `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` ab.
+- Behebung ohne Sicherheitsabstrich: `_verified_ssl_context()` nutzt bei fehlendem Standard-CA ohne explizites `SSL_CERT_FILE`/`SSL_CERT_DIR` ausschließlich geprüfte System-/Certifi-CAs (`/etc/ssl/cert.pem`, `/etc/ssl/certs/ca-certificates.crt`, `certifi.where()`), belässt `CERT_REQUIRED` und Hostname-Prüfung strikt aktiv und meldet fehlende Netzverbindung weiter als `Hinweis` (fail-closed, keine behauptete Online-Prüfung ohne echten Lauf).
+
+## Lokaler Product-Excellence-Schnitt (07.12.2026)
+
+Ausgangspunkt `febe4035`; PR #232 und dessen ursprüngliche Nachweise bleiben eigenständig. Native Aqua-Prüfung auf Python 3.14 und Tk 9.0.3 mit künstlichem Bestand. A11-Messpunkte: Metadatum, Titel, Untertitel, Kennzahl, Eingabefeld und Knopf in vier Stufen bei 860 × 700 und 1280 × 800. Stadtlicht/City Light am 07.12.2026 mit bestehenden Buildern erzeugt und über die vorhandene Suite mit Import, Undo, Export und Neustart geprüft. Vergleichsbilder der nativen Dialogentwürfe dienen der Owner-Auswahl. Prüfläufe und Messwerte sind im OneDrive-Paket `product-excellence-preparation-2026-12-07` abgelegt. Menschliche Produktabnahme und A10 sind offen.
 
 ## Framework-Rückkopplung aus PR #220 (07.12.2026)
 
@@ -1047,9 +1127,11 @@ Quellstand `main` @ `e8eee591` plus Dokumentänderungen von Teil 01 (nicht commi
 | T347 Glide 1.1.0 | `tests/integration/test_glide_110.py` | PASSED 67 |
 | Nicht ausgeführt | eingefrorene Vollprüfung, macOS/Tk-Abnahme, Paketbau, `abgleich_07.py` | nicht Gegenstand von Teil 01 (keine Code- oder Lieferänderung) |
 
-## Entwicklungsstand nach Glide 1.3.0, Ziel 1.1.0 (26.11.2026)
+<a id="entwicklungsstand-nach-glide-130-ziel-110-26112026"></a>
 
-Entwicklungsstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-experience`, geprüfter Commit `f7f3037f` (Prüfkopie außerhalb OneDrive). Umgebung: Windows 11 Pro, Python 3.15 (`pythoncore-3.15-64`), Tk 9.x, künstliche Daten, eigener `GLIDE_DATA_DIR`. Kein Versionswechsel, keine Lieferung. Statuswerte nach Auftrag.
+## Quellstand nach Glide 1.3.0, Ziel 1.1.0 (26.11.2026)
+
+Quellstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-experience`, geprüfter Commit `f7f3037f` (Prüfkopie außerhalb OneDrive). Umgebung: Windows 11 Pro, Python 3.15 (`pythoncore-3.15-64`), Tk 9.x, künstliche Daten, eigener `GLIDE_DATA_DIR`. Kein Versionswechsel, keine Lieferung. Statuswerte nach Auftrag.
 
 | Gegenstand | Befehl / Nachweis | Status |
 |---|---|---|
@@ -1116,7 +1198,7 @@ Entwicklungsstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-produ
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.3.0
+# QA-Bericht – Glide 1.3.1
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -1588,7 +1670,7 @@ Der Werkzeugtest T299 (`tests/tools/test_standpruefung.py`) prüft jetzt die Spr
 
 ## Lokaler macOS-Volllauf und Paketbau (18.11.2026)
 
-**Stand:** Arbeitszweig `design-shaye-release-ci-reparatur`, HEAD `d894e2a6541a8ddc8408fb71aa0d54c581ad306f`; Glide 1.3.0, Aufgabenformat 27. macOS 27.2.1 auf Apple M2/arm64, CPython 3.14.5, Tcl/Tk 9.0.3; künstliche Prüfdaten außerhalb von OneDrive. Zum Prüfzeitpunkt waren zwei Testkorrekturen noch nicht committet: `test_bedienung33316.py` erhält die D84-Gruppenprüfung auch bei den vorgesehenen Text-Rückfällen ohne private Symbolglyphen; `test_oberflaeche33321.py` bewegt den echten Zeiger vor dem synthetischen `<Leave>` aus der Gismo-Kachel, weil die App beim Verbergen zusätzlich die reale Zeigerposition prüft. Der einzelne Oberflächentest bestand anschließend.
+**Damals geprüfter Quellstand:** Arbeitszweig `design-shaye-release-ci-reparatur`, HEAD `d894e2a6541a8ddc8408fb71aa0d54c581ad306f`; Glide 1.3.0, Aufgabenformat 27. macOS 27.2.1 auf Apple M2/arm64, CPython 3.14.5, Tcl/Tk 9.0.3; künstliche Prüfdaten außerhalb von OneDrive. Zum Prüfzeitpunkt waren zwei Testkorrekturen noch nicht committet: `test_bedienung33316.py` erhält die D84-Gruppenprüfung auch bei den vorgesehenen Text-Rückfällen ohne private Symbolglyphen; `test_oberflaeche33321.py` bewegt den echten Zeiger vor dem synthetischen `<Leave>` aus der Gismo-Kachel, weil die App beim Verbergen zusätzlich die reale Zeigerposition prüft. Der einzelne Oberflächentest bestand anschließend.
 
 **Vollprüfung:** `tests/tools/pruefen.py --modus voll --timeout 900 --arbeitsablage ~/GlidePruefung`; Ergebnis `~/GlidePruefung/voll-141-20261118-r4/ergebnis.json`, dauerhafter WA-42-Nachweis `~/GlidePruefung/lauf-esdb9s05`. Exitcode 0: **135 ausgeführte Schritte erfolgreich, 2 ausdrücklich übersprungen**. Syntax 447 Python-Dateien, Versions-/Dokument-/Fixtureprüfungen, Fachlogik-Unit-Tests, sämtliche Integrationssuiten, Showcase, statische und Erreichbarkeitsanalyse, Stand-/Attribut-/Duplikatprüfungen sowie Beispieldaten- und Releaseabgleich bestanden. Quellhash von `app.pyw`: `bd7d9f90aed799e233b945914f34bba1fbb9485aa9fa06dddcd0f3d44698548b`. Screenshots wurden übersprungen, da `screenshots.py` Linux/X11 voraussetzt; die Sichtprüfung bleibt ausdrücklich menschlich und offen.
 
@@ -1637,7 +1719,7 @@ Nachweisstand nach Umsetzung von Etappe 1 aus Meilenstein Release 1.0 (WA-61, Pa
 
 ## Agenten-Skill `glide-to-do`, Paket K3 – Erweiterte Austauschfähigkeiten (17.11.2026)
 
-Stand nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skill-paket-k3-wa61`; Glide 1.3.0, Aufgabenformat 27, Austauschformat 2, Glide-System V1.38. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
+Historischer Prüflauf nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skill-paket-k3-wa61`; Glide 1.3.0, Aufgabenformat 27, Austauschformat 2, Glide-System V1.38. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
 
 | Gegenstand | Nachweis |
 |---|---|
@@ -1655,7 +1737,7 @@ Stand nach Umsetzung von Paket K3 (WA-61, E-K5 Option A) auf Branch `claude/skil
 
 ## Agenten-Skill `glide-to-do`, Paket K2 – Befund 1 & 2 (17.11.2026)
 
-Stand nach Umsetzung von Paket K2 (WA-61, D91/D92) auf Branch `claude/skill-ausbau-wa61`; Glide 1.3.0, Aufgabenformat 27, Austauschformat 2. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
+Historischer Prüflauf nach Umsetzung von Paket K2 (WA-61, D91/D92) auf Branch `claude/skill-ausbau-wa61`; Glide 1.3.0, Aufgabenformat 27, Austauschformat 2. Lokal macOS arm64, Python 3.14.5, Tcl/Tk 9.0.3, künstliche Daten.
 
 | Gegenstand | Nachweis |
 |---|---|
@@ -2217,7 +2299,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 

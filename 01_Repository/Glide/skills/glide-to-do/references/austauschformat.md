@@ -1,6 +1,6 @@
 # Glide-Austauschformat für neue Inhalte
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27 · Austauschformat 2
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Austauschformat 2
 
 Eine `.glideexchange`-Datei ist ein JSON-Objekt. Sie beschreibt, was entstehen soll; Glide entscheidet, wie es gespeichert wird. Der Import legt ausschließlich neue Ordner, Listen, Labels und Punkte an. Maßgeblich ist die Prüfung in Glide; das Hilfsskript bildet sie nach.
 

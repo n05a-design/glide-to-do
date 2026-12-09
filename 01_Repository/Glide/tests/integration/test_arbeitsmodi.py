@@ -4523,8 +4523,11 @@ def fall_seitenleistenzeilen3507(lauf):
         app = lauf.app
         def schrift_waehlen(dialog, parent=None):
             dialog.update_idletasks()
+            dialog._settings_category_buttons["appearance"].event_generate("<Button-1>")
+            dialog.update_idletasks()
             auswahl = next(feld for feld in knoepfe(dialog, lauf.mod.AppOptionMenu)
                            if tuple(feld.options) == lauf.mod.glide_fonts.LABELS)
+            assert auswahl.winfo_ismapped()
             auswahl.menu.invoke(index)
             idle(lauf)
             speichern = next(knopf for knopf in knoepfe(dialog, lauf.mod.RoundedButton)
@@ -4934,7 +4937,7 @@ def fall_schriftstile(lauf):
     )
     size_options = tuple(
         mod.glide_i18n.t(f"settings.font_size.{translation_key}")
-        for translation_key in ("small", "medium", "large")
+        for translation_key in ("small", "medium", "large", "very_large")
     )
     weight_options = tuple(
         mod.glide_i18n.t(f"settings.font_weight.{key}", key)
@@ -4958,20 +4961,31 @@ def fall_schriftstile(lauf):
         tuple(mod.glide_i18n.t(f"settings.design.{key}.name") for key in app.DESIGN_ORDER),
     }
     gewicht_index = 0
-    for index in (1, 2, 3, 0):
+    size_keys = ("klein", "mittel", "gross", "sehr_gross")
+    for index, size_index in ((1, 3), (2, 0), (3, 0), (0, 2)):
         app = lauf.app
         style = mod.glide_fonts.STYLES[index]
 
         def auswaehlen(dialog, parent=None):
             dialog.update_idletasks()
-            umbruchspalten = [
-                panel for panel in knoepfe(dialog, mod.tk.Frame)
-                if hasattr(panel, "_glide_wrap_seen")
-            ]
-            assert len(umbruchspalten) == 2, "Einstellungsdialog muss beide Spalten umbrechen"
-            assert all(getattr(panel, "_glide_wrap", 0) >= 160 for panel in umbruchspalten), (
-                "Spaltenumbruch muss nach dem Festlegen der Dialoggeometrie aktiv sein"
+            panels = dialog._settings_panels
+            categories = (
+                "general", "profile", "home", "appearance", "navigation", "tasks",
+                "planning", "notifications", "language", "data",
             )
+            assert tuple(dialog._settings_category_buttons) == tuple(panels) == categories
+            assert dialog._settings_active_category == "general"
+            for category in (*categories, "appearance"):
+                dialog._activate_settings_category(category)
+                dialog.update_idletasks()
+                visible = [key for key, panel in panels.items() if panel.winfo_manager() == "pack"]
+                assert visible == [category], (category, visible)
+                panel = panels[category]
+                assert panel.winfo_width() > 1, category
+                wrap = getattr(panel, "_glide_wrap", 0)
+                assert 160 <= wrap <= max(160, panel.winfo_width()), (category, wrap, panel.winfo_width())
+                labels = [child for child in panel.winfo_children() if isinstance(child, mod.tk.Label)]
+                assert labels and all(int(label.cget("wraplength")) == wrap for label in labels), category
             felder = knoepfe(dialog, mod.AppOptionMenu)
             optionen = {tuple(feld.options) for feld in felder}
             assert settings_options <= optionen, settings_options - optionen
@@ -4983,7 +4997,11 @@ def fall_schriftstile(lauf):
             idle(lauf)
             assert auswahl.variable.get() == expected[index], (index, auswahl.variable.get(), expected[index])
             groesse = next(feld for feld in felder if tuple(feld.options) == size_options)
-            groesse.menu.invoke(0 if style.automatic_bold else 1)
+            groesse.menu.invoke(size_index)
+            for category in ("general", "appearance"):
+                dialog._activate_settings_category(category)
+                dialog.update_idletasks()
+            assert groesse.variable.get() == size_options[size_index]
             gewichte = next(feld for feld in felder if tuple(feld.options) == weight_options)
             gewichte.menu.invoke(gewicht_index)
             hintergrund = next(feld for feld in felder if tuple(feld.options) == background_options)
@@ -5056,6 +5074,7 @@ def fall_schriftstile(lauf):
         assert all(app.ICONS[key] == type(app).ICONS[key] for key in ("home", "today", "settings"))
         lauf.neustart()
         assert lauf.app.settings["ui_font_family"] == style.family
+        assert lauf.app.settings["ui_font_size"] == size_keys[size_index]
         assert lauf.app.ui_font_family() == style.default_family
         if style.automatic_bold:
             app = lauf.app
@@ -5074,12 +5093,14 @@ def fall_schriftstile(lauf):
                     app.set_design(design)
                     idle(lauf, 6)
                     save_windows_screenshot(lauf.root, lauf.capture / f"{style.key}-klein-{design}.png")
+    size_index = 1
     for gewicht_index, gewicht in ((1, "Standard"), (2, "Kräftig")):
         app = lauf.app
         with patch.object(app, "run_modal", auswaehlen):
             app.show_settings_dialog()
         lauf.neustart()
         assert lauf.app.settings["ui_font_weight"] == gewicht
+        assert lauf.app.settings["ui_font_size"] == size_keys[size_index]
         assert lauf.app.task_row_font().actual("weight") == ("bold" if gewicht_index == 2 else "normal")
     app = lauf.app
     app.settings["language"] = previous_language

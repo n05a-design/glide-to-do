@@ -3,10 +3,6 @@
 ; Erzeugt einen unprivilegierten Benutzer-Installer nach %LOCALAPPDATA%\Programs\Glide.
 ; Startmenüeintrag mit fester AppUserModelID: Shaye.Glide (docs/10_VEROEFFENTLICHUNG.md).
 
-#ifndef MyAppVersion
-#define MyAppVersion "1.0.3"
-#endif
-
 #define MyAppName "Glide"
 #define MyAppPublisher "Tim von Trostorff"
 #define MyAppURL "https://github.com/n05a-design/glide-to-do"
@@ -14,7 +10,11 @@
 #define MyAppId "Shaye.Glide"
 
 #ifndef SourceDir
-#define SourceDir "..\paket\bau\dist\Glide"
+#define SourceDir AddBackslash(SourcePath) + "..\paket\bau\dist\Glide"
+#endif
+
+#ifndef MyAppVersion
+#define MyAppVersion GetStringFileInfo(AddBackslash(SourceDir) + MyAppExeName, "ProductVersion")
 #endif
 
 #ifndef OutputFileName

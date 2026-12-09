@@ -1,5 +1,7 @@
 # Glide – Analyse: Funktionen, Oberfläche, Entscheidungen, Nutzung
 
+Stand 08.12.2026 · Glide 1.3.1 · Die datierten Analysen behalten ihre jeweiligen Quellstände.
+
 **Glide-Agenten-Skill 16.11.2026 (WA-61):** [§13.39](#1339-glide-agenten-skill-abdeckung-befunde-und-aufwand-16112026) prüft 3.65.0/3.66.0 darauf, welche Glide-Ebenen ein Agenten-Skill über vorhandene Importwege anlegen kann, nennt sieben Befunde im Austauschweg und schätzt den Aufwand je Paket; Inhaberentscheidungen D91 (K1) und D92 (Ausbau 3.66.0 mit zentrierter Kopplung).
 
 **Gesamtaudit 14.11.2026:** [§13.36](#1336-gesamtaudit-gegen-code-und-dokumentation-14112026) prüft 3.60.0 gegen Code und Dokumentation. Offene Befunde: Datenordnerzeiger, nicht angezeigte Überlastungsgründe und die Messbelege zu 3.55.0.
@@ -1205,10 +1207,10 @@ Das nach Veröffentlichung von Glide 1.0.2 durchgeführte unabhängige Inhaltsau
 | **IN-04** | Überschneidungen zwischen PR #197 und PR #198: Historische Einordnung im Dokumentationsprozess. | PR #198 und Git-Historie | ✅ Dokumentiert: PR #198 schließt die Commits aus PR #197 vollständig ein und führt sie verbindlich fort. |
 | **IN-05** | Aktualisierung von Issue #129: Öffentliches Release-Tracking auf GitHub. | GitHub Issue #129 | ⏳ Aktualisierung über GitHub CLI in Durchführung: Tore 1–5 geschlossen, Tor 6 (Paketmanager) & praktische Tests offen, Phase 1.0.3 eröffnet. |
 | **IN-06** | Aktualisierung des Meilensteinplans: Historische Widersprüche zu Releasestatus und Paketmanagern. | [`Glide_Meilenstein_v1_Plan.md`](Glide_Meilenstein_v1_Plan.md) | ✅ Post-Release-Stand konsolidiert: v1.0.2 ist veröffentlicht; Bento 0.1.0 in 1.0.3 integriert. |
-| **IN-07** | Funktionsübersicht und thematische Navigation: Saubere Trennung von v1.0.2 und Bento auf `main`. | [`docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) | ✅ Strukturierter Einstieg mit Navigation; Bento 0.1.0 als integrierter Entwicklungsstand 1.3.0 auf `main`. |
+| **IN-07** | Funktionsübersicht und thematische Navigation: Saubere Trennung von v1.0.2 und Bento auf `main`. | [`docs/20_FUNKTIONEN.md`](../01_Repository/Glide/docs/20_FUNKTIONEN.md) | ✅ Strukturierter Einstieg mit Navigation; Bento 0.1.0 als integrierter Quellstand 1.3.0 auf `main`. |
 | **IN-08** | Lokalisierungswidersprüche DE/EN: Veraltete Hinweise auf unvollständige Lokalisierung. | [`docs/01_PRODUCT_CONSTRAINTS.md`](../01_Repository/Glide/docs/01_PRODUCT_CONSTRAINTS.md) | ✅ DE/EN-Lokalisierung als in 1.0.2 vollständig geliefert und verifiziert (D93, V1.70–V1.81) verankert. |
 | **IN-09** | Konsolidierung von Entwicklungsplan und Analyse: Bereinigung doppelter Backlogs. | [`Glide_Entwicklungsplan.md`](Glide_Entwicklungsplan.md) | ✅ Bereinigt: Ein einziger führender Arbeitsvorrat in §4; historischer Bestand als Nachweisreferenz markiert. |
-| **IN-10** | Trennung von Bento und veröffentlichtem Changelog 1.3.0: Saubere Versionsschnitte. | [`CHANGELOG.md`](../01_Repository/Glide/CHANGELOG.md) | ✅ Eindeutig getrennt: `[1.3.0]` für Entwicklungsstand mit Bento 0.1.0 vs. `[1.3.0]` für veröffentlichten Tag v1.3.0. |
+| **IN-10** | Trennung von Bento und veröffentlichtem Changelog 1.3.0: Saubere Versionsschnitte. | [`CHANGELOG.md`](../01_Repository/Glide/CHANGELOG.md) | ✅ Eindeutig getrennt: `[1.3.0]` für Quellstand mit Bento 0.1.0 vs. `[1.3.0]` für veröffentlichten Tag v1.3.0. |
 | **IN-11** | Paketmanager-Prüfsummen und Vertriebsvorbereitung: Hashes und Manifestvorlagen. | [`packaging/`](../01_Repository/Glide/packaging/) | ✅ Verifizierte SHA-256-Digests eingetragen und dokumentiert; Vorlagen für Inhabereinreichung bereitgestellt. |
 | **IN-12** | Repositoryweit konsistenter Bento-Status: Klare Einordnung von Bento 0.1.0. | Repository-weit (Übergabe, Register, Shell) | ✅ Synchronisiert: 4-Ebenen-Architektur (A -> B -> C -> D) sauber verankert; Bento 0.1.0 auf `main` integriert. |
 

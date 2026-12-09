@@ -154,33 +154,67 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         # --- Schnellerfassung: dieselben Chips; Feld „Fällig“ hat Vorrang -------
         original_modal = app.run_modal
 
-        def capture_modal(dialog, parent=None):
+        def capture_fields(dialog):
             idle()
-            entries = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry)]
-            # Reihenfolge im Baum ist nicht garantiert: Das Titelfeld steht oben, „Fällig“ darunter.
-            title_entry, due_entry = sorted(entries, key=lambda e: e.winfo_rooty())[:2]
+            widgets = descendants(dialog)
+            title, due = sorted((w for w in widgets if isinstance(w, mod.tk.Entry)),
+                                key=lambda w: w.winfo_rooty())[:2]
+            target = next(w for w in widgets if isinstance(w, mod.AppOptionMenu))
+            return title, due, target
+
+        def capture_modal(dialog, parent=None):
+            title_entry, due_entry, target = capture_fields(dialog)
+            assert target.variable.get() == app.list_path_title(liste)
             title_entry.insert(0, 'Bericht morgen 14:30, 45 Minuten bis Montag')
             idle()
-            frame = next(w for w in descendants(dialog) if isinstance(w, mod.tk.Frame)
-                         and any(isinstance(c, mod.tk.Frame) for c in w.winfo_children())
-                         and chips(w) and any(x.cget('text').startswith('Aufwand') for x in chips(w)))
-            remove_button(frame, 'Aufwand').event_generate('<Button-1>')
+            remove = remove_button(dialog, 'Aufwand')
+            assert int(remove.cget('takefocus')) == 1 and remove.bind('<space>')
+            remove.event_generate('<Button-1>')
             idle()
-            assert not any(t.startswith('Aufwand') for t in chip_texts(frame))
+            assert not any(t.startswith('Aufwand') for t in chip_texts(dialog))
             due_entry.insert(0, 'übermorgen')
             idle()
-            assert any('Vorrang' in t for t in chip_texts(frame)), chip_texts(frame)
+            assert any('Vorrang' in t for t in chip_texts(dialog)), chip_texts(dialog)
+            cancel = next(w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text == 'Abbrechen')
+            cancel.command()
+
+        def resume_capture(dialog, parent=None):
+            title_entry, due_entry, target = capture_fields(dialog)
+            assert target.variable.get() == app.list_path_title(liste)
+            assert title_entry.get() == 'Bericht morgen 14:30, 45 Minuten bis Montag'
+            assert due_entry.get() == 'übermorgen'
+            assert not any(t.startswith('Aufwand') for t in chip_texts(dialog))
             button = next(w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text == 'Erfassen')
             button.command()
+
         app.run_modal = capture_modal
+        app.show_quick_capture()
+        app.run_modal = resume_capture
         app.show_quick_capture()
         app.run_modal = original_modal
         idle()
-        inbox = app.ensure_inbox_list()
-        item = inbox['items'][-1]
+        item = liste['items'][-1]
         assert item['text'] == 'Bericht 45 Minuten', item['text']
         assert item['planned_date'] == morgen and item['planned_time'] == '14:30', item
         assert item['due'] == (heute + timedelta(days=2)).isoformat() and not item['estimated_minutes'], item
+        item_id = item['id']
+        app.undo_last_change()
+        idle()
+        assert app.find_item_in_lists(item_id) is None
+        app.redo_last_change()
+        idle()
+        assert app.find_item_in_lists(item_id)[0]['due'] == item['due']
+
+        def capture_inbox(dialog, parent=None):
+            title_entry, _due_entry, target = capture_fields(dialog)
+            assert not title_entry.get()
+            assert target.variable.get() == app.list_path_title(app.ensure_inbox_list())
+            dialog.destroy()
+
+        app.set_home_view()
+        app.run_modal = capture_inbox
+        app.show_quick_capture()
+        app.run_modal = original_modal
 
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)

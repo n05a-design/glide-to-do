@@ -307,15 +307,32 @@ with tempfile.TemporaryDirectory(prefix="glide-reminders-") as tmp:
             app.apply_theme()
             source = find(missed[0])
             original = copy.deepcopy(source)
-            def edit_dialog(dialog, parent=None):
+            def open_reminder_tab(dialog):
+                dialog.deiconify()
                 dialog.update()
-                editor = next(w for w in descendants(dialog) if w.winfo_name() == "reminder_editor")
+                panel = dialog._item_form_tabs["planning"]
+                editor = next(w for w in descendants(panel) if w.winfo_name() == "reminder_editor")
+                assert dialog._item_form_active_tab == "content" and not editor.winfo_ismapped()
+                navigation = dialog._item_form_tab_buttons
+                assert navigation["planning"].winfo_ismapped()
+                navigation["planning"].command()
+                dialog.update()
+                assert dialog._item_form_active_tab == "planning" and editor.winfo_ismapped()
+                return panel, editor
+
+            def edit_dialog(dialog, parent=None):
+                _panel, editor = open_reminder_tab(dialog)
                 editor.mode_var.set("Eigener Abstand")
                 editor.minutes_var.set("90")
+                dialog._item_form_tab_buttons["content"].command()
+                dialog.update()
+                assert not editor.winfo_ismapped()
+                dialog._item_form_tab_buttons["planning"].command()
                 dialog.update()
                 assert editor.winfo_ismapped()
+                assert (editor.mode_var.get(), editor.minutes_var.get()) == ("Eigener Abstand", "90")
                 # Abbruch darf weder Konfiguration noch Zustellstatus anfassen.
-                dialog.destroy()
+                next(w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text == "Abbrechen").command()
             app.run_modal = edit_dialog
             draft = copy.deepcopy(source)
             draft["id"] = "ungespeicherter-erinnerungsentwurf"
@@ -369,11 +386,11 @@ with tempfile.TemporaryDirectory(prefix="glide-reminders-") as tmp:
             # Der tatsächliche Speichern-Button liefert das neue Feld; Anwenden
             # und erneutes Öffnen bewahren den bereits gespeicherten Beleg.
             def save_form(dialog, parent=None):
-                dialog.update()
-                editor = next(w for w in descendants(dialog) if w.winfo_name() == "reminder_editor")
+                panel, editor = open_reminder_tab(dialog)
                 editor.mode_var.set("Zur Fälligkeit")
-                due_fields = [w for w in descendants(dialog) if isinstance(w, mod.DueField)]
-                due_fields[0].set_due("2090-09-14")
+                due = next(w for w in descendants(panel)
+                           if isinstance(w, mod.DueField) and w.show_time and w.winfo_ismapped())
+                due.set_due("2090-09-14")
                 next(w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text == "Speichern").command()
             app.run_modal = save_form
             details_result = app.themed_item_details_dialog(draft)

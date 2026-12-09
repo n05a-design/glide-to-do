@@ -1,6 +1,8 @@
 # Veröffentlichung – Glide
 
-Stand 04.12.2026 · Glide 1.3.0 · Aufgabenformat 27
+Der Quellkandidat 1.3.1 folgt im bestehenden PR #234 auf den unveröffentlichten Kandidaten 1.3.0. Python-Lieferstand, native Pakete und veröffentlichter Prerelease haben getrennte Nachweise. Für diesen Entwicklungsschnitt sind keine Veröffentlichung und kein Tag vorgesehen.
+
+Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 
@@ -59,7 +61,7 @@ Der Live-Nachweis des PR-#156-Heads `f1d00bc9461819e7d366230ac85c8d08079257d3` b
 
 Die Enum-Normalisierung wurde auf PR #156 geliefert. Der D93-Etappe-2-Schnitt V1.57 mit DE/EN-Statusmeldungen und Kernsteuerungen des Zeicheneditors wurde mit [PR #157](https://github.com/n05a-design/glide-to-do/pull/157) als `55ad7e95` nach `main` gemergt; V1.58 liegt in [PR #158](https://github.com/n05a-design/glide-to-do/pull/158). Das ist weder ein Release noch eine Änderung an About-Beschreibung, Homepage-, Wiki-, Tag- oder Veröffentlichungsstatus.
 
-**Stand 04.12.2026:** Zur ersten Veröffentlichung ist **1.3.0** vorgesehen; 1.0.0 wurde nie als Release veröffentlicht. Die Paketvorlagen (Inno Setup, Homebrew-Cask, winget unter `1.3.0/`) tragen diese Version, die Prüfsumme des Casks bleibt bis zum Release ein Platzhalter. Tag, Release und Einreichungen bleiben Freigaben des Inhabers.
+**Planungsnotiz vom 04.12.2026:** Zur ersten Veröffentlichung ist **1.3.0** vorgesehen; 1.0.0 wurde nie als Release veröffentlicht. Die Paketvorlagen (Inno Setup, Homebrew-Cask, winget unter `1.3.0/`) tragen diese Version, die Prüfsumme des Casks bleibt bis zum Release ein Platzhalter. Tag, Release und Einreichungen bleiben Freigaben des Inhabers.
 
 ## Release-Cut-Prüfung vom 18.11.2026
 
@@ -124,7 +126,7 @@ Bisher wurde nichts signiert oder notarisiert außer der Ad-hoc-Signatur des Ent
 
 ## winget und Homebrew (Paketmanager-Strategie)
 
-**Stand 04.12.2026 (Glide 1.3.0):** Ziel ist die Bereitstellung von Glide über automatisierte Terminalbefehle, ohne dass Endanwender eine Python- oder Tcl/Tk-Laufzeit manuell konfigurieren müssen. Beide Paketmanager-Manifeste sind im Repository vorbereitet, bleiben jedoch bis zur formellen Einreichung durch den Projektinhaber (Entscheidung I3 / D43) interne Vorlagen:
+**Planungsnotiz vom 04.12.2026 (Glide 1.3.0):** Ziel ist die Bereitstellung von Glide über automatisierte Terminalbefehle, ohne dass Endanwender eine Python- oder Tcl/Tk-Laufzeit manuell konfigurieren müssen. Beide Paketmanager-Manifeste sind im Repository vorbereitet, bleiben jedoch bis zur formellen Einreichung durch den Projektinhaber (Entscheidung I3 / D43) interne Vorlagen:
 
 | Parameter | Windows: winget | macOS: Homebrew Cask |
 |---|---|---|
@@ -319,7 +321,7 @@ Diese Rechte betreffen die Fontkomponenten. Glides eigene Nutzungs-/Vertriebsliz
 
 ## Linux-Distributionsstrategie
 
-**Stand 04.12.2026 (Glide 1.3.0):** Linux-Anwender schätzen Glides schlanke Architektur ohne Electron-Ballast (< 80 MB RAM). Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
+**Planungsnotiz vom 04.12.2026 (Glide 1.3.0):** Linux-Anwender schätzen Glides schlanke Architektur ohne Electron-Ballast (< 80 MB RAM). Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
 
 ### Vergleich der Distributionswege für Linux
 

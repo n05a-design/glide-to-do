@@ -121,6 +121,49 @@ class Uebersicht(unittest.TestCase):
         self.assertEqual(projekte["b"]["status"], "completed")
         self.assertIsNone(projekte["b"]["next_action"])
 
+    def test_health_breakdown_and_points_prefer_named_projects(self):
+        projects = [
+            {"id": "a", "title": "Alpha", "status": "at_risk"},
+            {"id": "b", "title": "Beta", "status": "active"},
+            {"id": "c", "title": "Gamma", "status": "completed"},
+            {"id": "d", "title": "Delta", "status": "empty"},
+            {"id": pd.NO_PROJECT, "title": "Ohne Projekt", "status": "at_risk"},
+        ]
+        self.assertEqual(pd.health_breakdown(projects), {"at_risk": 1, "active": 1, "completed": 1, "empty": 1})
+        pts = pd.health_points(projects, {"at_risk": "Überfällig", "active": "Aktiv", "completed": "Fertig", "empty": "Leer"})
+        self.assertEqual(pts, [
+            ("health:at_risk", "Überfällig", 1),
+            ("health:active", "Aktiv", 1),
+            ("health:completed", "Fertig", 1),
+            ("health:empty", "Leer", 1),
+        ])
+        self.assertEqual(pd.health_breakdown([{"id": pd.NO_PROJECT, "status": "active"}])["active"], 1)
+
+    def test_next_actions_ranks_overdue_and_earliest_due_first(self):
+        projects = [
+            {"id": "a", "title": "Alpha", "open": 2, "overdue": 0, "next_due": "2026-12-12", "next_action": {"title": "Plan"}},
+            {"id": "b", "title": "Beta", "open": 1, "overdue": 2, "next_due": None, "next_action": {"title": "Fix"}},
+            {"id": "c", "title": "Gamma", "open": 1, "overdue": 0, "next_due": "2026-12-09", "next_action": {"title": "Call"}},
+            {"id": "done", "title": "Done", "open": 0, "overdue": 0, "next_due": None, "next_action": None},
+            {"id": pd.NO_PROJECT, "title": "Loose", "open": 5, "overdue": 5, "next_due": "2026-12-01", "next_action": {"title": "Ignore"}},
+        ]
+        ranked = pd.next_actions(projects, limit=2)
+        self.assertEqual([p["id"] for p in ranked], ["b", "c"])
+
+    def test_week_due_summary_heatmap_and_table_rows(self):
+        self.assertEqual(pd.week_due_summary([]), {"total": 0, "peak": 0, "active_days": 0})
+        self.assertEqual(
+            pd.week_due_summary([("2026-12-07", 2), ("2026-12-08", 0), ("2026-12-09", 4)]),
+            {"total": 6, "peak": 4, "active_days": 2},
+        )
+        days = pd.heatmap_days(("2026-12-05", "2026-12-07"), {"2026-12-06": 3})
+        self.assertEqual(days, {"2026-12-05": 0, "2026-12-06": 3, "2026-12-07": 0})
+        rows = pd.table_rows([{"id": "a", "completion_rate": 50.0, "status": "active", "next_action": {"title": "Go"}},
+                              {"id": "b", "completion_rate": None, "status": "empty", "next_action": None}],
+                             {"active": "Aktiv", "empty": "Leer"})
+        self.assertEqual([(r["rate_text"], r["status_text"], r["next_action_text"]) for r in rows],
+                         [("50 %", "Aktiv", "Go"), ("–", "Leer", "–")])
+
 
 if __name__ == "__main__":
     unittest.main()

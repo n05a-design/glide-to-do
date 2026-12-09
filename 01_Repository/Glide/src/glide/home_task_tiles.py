@@ -8,7 +8,9 @@ Callbacks halten nur IDs und die jeweilige vorhandene Aktion.
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Callable
+import day_relief
 import i18n as glide_i18n
+import planning
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +89,22 @@ class TileCommands:
     day_open: Callable | None = None
     day_week: Callable | None = None
     overdue: Callable | None = None
+
+
+def planned_effort(summary):
+    if summary["items"] and not summary["estimated"]:
+        return glide_i18n.t("home.plan.no_effort_estimates", "Aufwand noch ohne Schätzung")
+    return glide_i18n.t("home.plan.effort", "Geschätzter Aufwand: {duration}",
+                        duration=planning.duration(summary["minutes"]))
+
+
+def day_workload(summary):
+    lines = [planned_effort(summary)]
+    if summary["remaining"] is not None:
+        lines.append(glide_i18n.t("home.plan.capacity", "Verfügbare Kapazität: {duration}",
+                                  duration=planning.duration(summary["capacity"])))
+    lines.append(day_relief.available_text(summary))
+    return "\n".join(lines)
 
 
 def shift_day(value, step):

@@ -1,15 +1,34 @@
 # SPDX-License-Identifier: MPL-2.0
 """Bau-Pins erhalten und SHA-256 der nicht zurückgezogenen PyPI-Dateien erneuern."""
 import json
+import os
 from pathlib import Path
 import re
 import ssl
 import urllib.request
 
 
+def _verified_ssl_context():
+    context = ssl.create_default_context()
+    paths = ssl.get_default_verify_paths()
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return context
+    if (paths.cafile and Path(paths.cafile).is_file()) or (paths.capath and Path(paths.capath).is_dir()):
+        return context
+    for candidate in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt"):
+        if Path(candidate).is_file():
+            return ssl.create_default_context(cafile=candidate)
+    try:
+        import certifi
+    except ImportError:
+        return context
+    cafile = Path(certifi.where())
+    return ssl.create_default_context(cafile=str(cafile)) if cafile.is_file() else context
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
-    context = ssl.create_default_context()
+    context = _verified_ssl_context()
     for path in sorted((root / 'requirements').glob('build-*.txt')):
         pins = re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', path.read_text(), re.M)
         if not pins:
