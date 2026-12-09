@@ -8,7 +8,7 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.1 · Shell 0.14.2 · Bento 0.5.7.
+Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.2 · Shell 0.14.3 · Bento 0.5.7.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
 
@@ -17,6 +17,9 @@ Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat
 **GEPLANT – spätere Entwicklung.** Vorhandene Mehrfachauswahl und gemeinsame Einplanung mit einem Undo-Schritt bilden den Ausgangspunkt. Für geeignete Aufgabenansichten sind Bereichsauswahl, gefilterte Auswahl, sichtbare Auswahlzahl und eine kontextbezogene Werkzeugleiste vorgesehen. Aktionen umfassen Erledigen, Wiederöffnen, Verschieben, Duplizieren, Archivieren, Löschen, gemeinsame Fälligkeit, Bearbeitungstag, Priorität, Aufwand, Labels, Farbe, Projektzuordnung, Verknüpfungen und Export. Später auch Tabellen, Suchergebnisse, Wissen und Pinnwände auf Eignung prüfen.
 
 Eine gemeinsame Befehlsarchitektur setzt pro Aktion eine definierte Transaktion und einen nachvollziehbaren Undo-Schritt um. Vor dem Anwenden Konflikte und betroffene sichtbare Elemente prüfen, größere Änderungen voranzeigen und destruktive Änderungen bestätigen. Tastaturbedienung, DE/EN und die Laufzeit bei großen Beständen gehören zur Abnahme. Umsetzung nach eigener Priorisierung und Freigabe.
+
+
+**Erstes Paket zur Priorisierung:** Im Aufgabenbestand die vorhandene Mehrfachauswahl und die gemeinsame Bearbeitungsplanung als Referenz verwenden. Gemeinsamen Bearbeitungstag in Liste und Tabelle für dieselbe Auswahl anbieten. Die Befehlsgrenze trägt stabile IDs von sichtbaren, geeigneten Aufgaben, prüft Auswahl und Schreibbarkeit vor der Transaktion und nutzt den vorhandenen Ein-Schritt-Undo. Erst nach dieser Abnahme weitere Aktionstypen, gefilterte Gesamtauswahl und andere Ansichten einplanen. Umsetzung wartet auf Priorisierung.
 
 ## Knowledge Experience (P04/P06)
 

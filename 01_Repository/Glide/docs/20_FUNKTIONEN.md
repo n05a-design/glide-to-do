@@ -27,7 +27,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Unified Header Card (D112, Shell 0.13.0/System V1.116):** Die vorhandene Kopfidentität und die je Ansicht bereits existierende Such-/Werkzeugzeile teilen eine Shell-Kartenfläche. Kopf- und Inhaltskacheln fluchten und nutzen global 18 × 15 px Innenabstand genau einmal; Überschriftflächen folgen in Light/Dark der Karte. In der schmalen Heute-Ansicht wird die vorhandene Suchlöschaktion platzsparend als `×` gezeigt, während Tooltip und zugänglicher Name ausgeschrieben bleiben; der Ansichtsumschalter hebt nach Listen-, Tabellen- und Pinnwandwechsel die tatsächlich aktive Ansicht hervor. Der Kompaktmodus erhält keine neue Suchzeile; App-/Format- und Lieferstände bleiben getrennt.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand) · Aufgabenformat 27 · Glide-System V1.127.1 · Glide Bento 0.5.7 · Glide Shell 0.14.2
+Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand) · Aufgabenformat 27 · Glide-System V1.127.2 · Glide Bento 0.5.7 · Glide Shell 0.14.3
 
 ### Thematische Navigation
 
@@ -65,7 +65,7 @@ Notizen und Zeichnungen bieten Favorit, Stimmung, Ort und Schreibimpuls unter �
 
 Auf der Startseite öffnet Enter im Feld „Global suchen“ die vorhandene globale Suche mit der eingegebenen Anfrage. Die Suche in Vorlagen filtert live nach Titel, Beschreibung und enthaltenen Titeln; Umlaute und Großschreibung werden wie in der globalen Suche behandelt, mehrere Wörter müssen vorkommen. Escape löscht den Filter. Ein eigener Leerstand zeigt fehlende Treffer, die Anzahl nennt Treffer/Gesamtbestand. Anfragen von Startseite und Vorlagen bleiben beim Wechsel getrennt. Beide Felder liegen fest oberhalb des Scrollinhalts, Kopfaktionen nutzen bei Enge dieselbe Zeile.
 
-Stand 09.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.127.1
+Stand 09.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.127.2
 
 ## Fundortübersicht, JSON Canvas 1.0 und themengerechte Steuerelemente 3.54.0 (10.11.2026)
 

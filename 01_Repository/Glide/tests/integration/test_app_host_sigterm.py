@@ -109,6 +109,81 @@ class AppHostSigtermTests(unittest.TestCase):
             finally:
                 signal.signal(sig, previous)
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX signal handlers")
+    def test_reinstall_restores_original_handler_in_either_disposal_order(self):
+        sig = signal.SIGTERM
+        root = tk.Tk()
+        root.withdraw()
+        previous = signal.getsignal(sig)
+        sentinel = lambda *_args: None
+        try:
+            signal.signal(sig, sentinel)
+            for first_removed_first in (True, False):
+                first = app_host.install_signal_shutdown(root, lambda: None)
+                second = app_host.install_signal_shutdown(root, lambda: None, signals=(sig, sig))
+                active_handler = signal.getsignal(sig)
+                if first_removed_first:
+                    first()
+                    self.assertIs(signal.getsignal(sig), active_handler)
+                    second()
+                else:
+                    second()
+                    first()
+                self.assertIs(signal.getsignal(sig), sentinel)
+            root.destroy()
+            root = None
+            self.assertIs(signal.getsignal(sig), sentinel)
+        finally:
+            if root is not None:
+                root.destroy()
+            signal.signal(sig, previous)
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
+    def test_cancelled_close_rearms_sigterm_and_restores_handler_on_destroy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = """
+import signal
+import tkinter as tk
+from glide_shell import app_host
+
+root = tk.Tk()
+root.withdraw()
+calls = 0
+
+def sentinel(*_args):
+    pass
+
+signal.signal(signal.SIGTERM, sentinel)
+
+def close():
+    global calls
+    calls += 1
+    if calls == 1:
+        root.after_idle(lambda: print("CANCELLED", flush=True))
+        return
+    root.destroy()
+
+app_host.install_signal_shutdown(root, close, poll_ms=20)
+root.after(20, lambda: print("READY", flush=True))
+root.mainloop()
+assert calls == 2 and signal.getsignal(signal.SIGTERM) is sentinel
+"""
+            proc = subprocess.Popen(
+                [sys.executable, "-B", "-c", code],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=_child_env(tmp),
+            )
+            try:
+                _wait_for_line(proc, "READY")
+                proc.send_signal(signal.SIGTERM)
+                _wait_for_line(proc, "CANCELLED")
+                proc.send_signal(signal.SIGTERM)
+                self.assertEqual(proc.wait(timeout=5), 0)
+            finally:
+                _close_proc(proc)
+
     @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
     def test_app_host_external_sigterm_runs_cleanup_on_main_thread(self):
         with tempfile.TemporaryDirectory() as tmp:

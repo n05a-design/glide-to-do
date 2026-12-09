@@ -194,7 +194,7 @@ def install_close(root, on_close, platform, quit_command=True, scope=None):
 
 def _register_signal_handlers(signals, handler):
     previous = {}
-    for sig in signals:
+    for sig in dict.fromkeys(signals):
         try:
             previous[sig] = signal.getsignal(sig)
             signal.signal(sig, handler)
@@ -203,18 +203,22 @@ def _register_signal_handlers(signals, handler):
     return previous
 
 
-def _restore_signal_handlers(previous, expected_handler):
-    for sig, old in list(previous.items()):
+def _restore_signal_handlers(previous, handler, armed):
+    for sig, old in previous.items():
         try:
-            if signal.getsignal(sig) is expected_handler:
-                signal.signal(sig, old)
+            current = signal.getsignal(sig)
+            if current is handler or (sig in armed and current == signal.SIG_DFL):
+                signal.signal(sig, old if old is not None else signal.SIG_DFL)
         except (ValueError, OSError):
             pass
-    previous.clear()
+
+
+_signal_shutdown_uninstall = None
 
 
 def install_signal_shutdown(root, on_close, *, scope=None, poll_ms=100, signals=None):
-    """Route external process termination signals safely onto the Tk main thread."""
+    """Route process signals onto Tk. A new installation replaces the previous one."""
+    global _signal_shutdown_uninstall
     if threading.current_thread() is not threading.main_thread():
         return lambda: None
     if signals is None:
@@ -222,41 +226,69 @@ def install_signal_shutdown(root, on_close, *, scope=None, poll_ms=100, signals=
         signals = (sigterm,) if sigterm is not None else ()
     if not signals:
         return lambda: None
+    if _signal_shutdown_uninstall is not None:
+        _signal_shutdown_uninstall()
     scope = window_lifetime.scope_for(root) if scope is None else scope
     interval = max(20, int(poll_ms))
-    triggered = threading.Event()
-    state = {"done": False, "job": None}
+    armed = set()
+    active, job, binding = True, None, None
 
     def on_signal(signum, _frame):
-        triggered.set()
-        try:
-            signal.signal(signum, signal.SIG_DFL)
-        except (ValueError, OSError):
-            pass
+        # Python calls signal handlers on this same thread. No Tk or lock
+        # acquisition here: another signal can interrupt the handler itself.
+        armed.add(signum)
+        signal.signal(signum, signal.SIG_DFL)
 
     previous = _register_signal_handlers(signals, on_signal)
+    if not previous:
+        return lambda: None
 
-    def uninstall(_event=None):
-        state["done"] = True
-        job = state.pop("job", None)
-        if job is not None:
-            scope.cancel(job)
-        _restore_signal_handlers(previous, on_signal)
+    def uninstall():
+        global _signal_shutdown_uninstall
+        nonlocal active, job
+        if not active:
+            return
+        active = False
+        _signal_shutdown_uninstall = None
+        _restore_signal_handlers(previous, on_signal, armed)
+        scope.cancel(job)
+        job = None
+        if binding:
+            try:
+                root.unbind("<Destroy>", binding)
+            except tk.TclError:
+                pass
+
+    def on_destroy(event):
+        if event.widget is root:
+            uninstall()
+
+    def schedule():
+        nonlocal job
+        job = scope.after(interval, poll)
+        if job is None:
+            uninstall()
 
     def poll():
-        state["job"] = None
-        if state["done"]:
-            return
-        if triggered.is_set():
-            uninstall()
-            on_close()
-            return
+        nonlocal armed, job
+        job = None
         try:
-            if root.winfo_exists():
-                state["job"] = scope.after(interval, poll)
-        except tk.TclError:
-            uninstall()
+            if armed:
+                on_close()
+        finally:
+            if active:
+                # A cancelled or failed close leaves the window alive.
+                # A second signal during the callback still forces exit.
+                rearm, armed = armed, set()
+                for sig in rearm:
+                    if signal.getsignal(sig) == signal.SIG_DFL:
+                        signal.signal(sig, on_signal)
+                schedule()
 
-    root.bind("<Destroy>", lambda event: uninstall() if event.widget is root else None, add="+")
-    state["job"] = scope.after(interval, poll)
+    _signal_shutdown_uninstall = uninstall
+    try:
+        binding = root.bind("<Destroy>", on_destroy, add="+")
+        schedule()
+    except (tk.TclError, RuntimeError):
+        uninstall()
     return uninstall
