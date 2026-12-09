@@ -61,6 +61,9 @@ def _wait_for_line(proc: subprocess.Popen, prefix: str, timeout: float = 15.0) -
                 return stripped
     finally:
         sel.close()
+    if proc.poll() is None:
+        proc.kill()
+        proc.wait(timeout=5)
     stderr = proc.stderr.read() if proc.stderr else ""
     raise AssertionError(
         f"Did not receive {prefix!r} from child (rc={proc.poll()}, lines={lines}, stderr={stderr!r})"
@@ -111,32 +114,53 @@ class AppHostSigtermTests(unittest.TestCase):
 
     @unittest.skipIf(sys.platform == "win32", "POSIX signal handlers")
     def test_reinstall_restores_original_handler_in_either_disposal_order(self):
-        sig = signal.SIGTERM
-        root = tk.Tk()
-        root.withdraw()
-        previous = signal.getsignal(sig)
-        sentinel = lambda *_args: None
-        try:
-            signal.signal(sig, sentinel)
-            for first_removed_first in (True, False):
-                first = app_host.install_signal_shutdown(root, lambda: None)
-                second = app_host.install_signal_shutdown(root, lambda: None, signals=(sig, sig))
-                active_handler = signal.getsignal(sig)
-                if first_removed_first:
-                    first()
-                    self.assertIs(signal.getsignal(sig), active_handler)
-                    second()
-                else:
-                    second()
-                    first()
-                self.assertIs(signal.getsignal(sig), sentinel)
-            root.destroy()
-            root = None
-            self.assertIs(signal.getsignal(sig), sentinel)
-        finally:
-            if root is not None:
-                root.destroy()
-            signal.signal(sig, previous)
+        code = """
+import signal
+import tkinter as tk
+from glide_shell import app_host, window_lifetime
+
+root = tk.Tk()
+root.withdraw()
+window_lifetime.scope_for(root)
+
+def timers():
+    return set(root.tk.splitlist(root.tk.call("after", "info")))
+
+def sentinel(*_args):
+    pass
+
+signal.signal(signal.SIGTERM, sentinel)
+initial_timers = timers()
+initial_bindings = root.bind("<Destroy>").strip()
+for first_removed_first in (True, False):
+    first = app_host.install_signal_shutdown(root, lambda: None)
+    replaced_job, = timers() - initial_timers
+    second = app_host.install_signal_shutdown(root, lambda: None, signals=(signal.SIGTERM,) * 2)
+    if first_removed_first:
+        first()
+    active_handler = signal.getsignal(signal.SIGTERM)
+    active_job, = timers() - initial_timers
+    assert active_job != replaced_job, "The old polling timer is still active"
+    assert active_handler is not sentinel
+    second()
+    first()
+    assert signal.getsignal(signal.SIGTERM) is sentinel, "An old handler survived disposal"
+    assert timers() == initial_timers
+    assert root.bind("<Destroy>").strip() == initial_bindings
+
+app_host.install_signal_shutdown(root, lambda: None)
+root.destroy()
+assert signal.getsignal(signal.SIGTERM) is sentinel
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [sys.executable, "-B", "-c", code],
+                capture_output=True,
+                text=True,
+                env=_child_env(tmp),
+                timeout=15,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
     def test_cancelled_close_rearms_sigterm_and_restores_handler_on_destroy(self):
@@ -356,14 +380,25 @@ root.mainloop()
 
     @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
     def test_listapp_external_sigterm_clean_shutdown_and_data_integrity(self):
+        self._listapp_shutdown("signal")
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
+    def test_listapp_forced_sigterm_enters_recovery_on_restart(self):
+        self._listapp_shutdown("forced")
+
+    def test_listapp_regular_close_preserves_data(self):
+        self._listapp_shutdown("regular")
+
+    def _listapp_shutdown(self, mode):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             code = """
-import importlib.machinery, importlib.util, json, sys
+import importlib.machinery, importlib.util, json, sys, threading
 from pathlib import Path
 
 app_path = Path(sys.argv[1])
 info_path = Path(sys.argv[2])
+mode = sys.argv[3]
 sys.path.insert(0, str(app_path.resolve().parent))
 loader = importlib.machinery.SourceFileLoader("glide_sigterm_test", str(app_path))
 mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
@@ -377,12 +412,29 @@ app = mod.ListApp(root)
 app.show_error = lambda *a, **k: None
 app.show_warning = lambda *a, **k: None
 app.show_info = lambda *a, **k: None
+if mode == "restart":
+    assert app._data_read_only and app._read_only_reason == "recovery"
+    assert app._recovery_assessment.needs_recovery
+    assert not app.save_items(show_error=False)
+    assert app._close_after_confirmation()
+    sys.exit(0)
+
 item = app.new_item("D110 SIGTERM Referenzziel")
 task_id = item["id"]
 app.lists[0]["items"].append(item)
 app.dirty = True
 assert app.save_items(), "save_items failed"
 assert not app.dirty, "dirty flag stayed set after save_items"
+
+if mode == "forced":
+    def blocked_cleanup():
+        print("CLEANUP_STARTED", flush=True)
+        threading.Event().wait(30)
+
+    app.flush_inline_drafts = blocked_cleanup
+elif mode == "regular":
+    root.after_idle(app.on_close)
+
 marker_file = str(app._recovery_guard.marker_path)
 _, marker_rec, _ = app._recovery_guard._marker()
 assert marker_rec and marker_rec.get("state") == "running", marker_rec
@@ -398,26 +450,48 @@ root.mainloop()
 """
             info_file = tmp_path / "listapp_paths.json"
             proc = subprocess.Popen(
-                [sys.executable, "-B", "-c", code, str(APP_PATH), str(info_file)],
+                [sys.executable, "-B", "-c", code, str(APP_PATH), str(info_file), mode],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
                 env=_child_env(tmp),
             )
             try:
-                _wait_for_line(proc, "READY", timeout=20)
-                proc.send_signal(signal.SIGTERM)
+                if mode != "regular":
+                    _wait_for_line(proc, "READY", timeout=20)
+                    proc.send_signal(signal.SIGTERM)
+                if mode == "forced":
+                    _wait_for_line(proc, "CLEANUP_STARTED")
+                    proc.send_signal(signal.SIGTERM)
                 rc = proc.wait(timeout=15)
             finally:
                 stderr = _close_proc(proc)
-            self.assertEqual(rc, 0, f"ListApp did not exit cleanly on SIGTERM (rc={rc}, stderr={stderr!r})")
+            forced = mode == "forced"
+            expected_rc = -signal.SIGTERM if forced else 0
+            self.assertEqual(rc, expected_rc, f"ListApp {mode} exit {rc}, stderr={stderr!r}")
             info = json.loads(info_file.read_text(encoding="utf-8"))
-            self.assertFalse(Path(info["lock_file"]).exists(), "Data lock was not released on SIGTERM")
-            marker = json.loads(Path(info["marker_file"]).read_text(encoding="utf-8"))
-            self.assertEqual(marker.get("state"), "clean", f"Recovery marker not finalized cleanly: {marker!r}")
-            saved_data = json.loads(Path(info["save_file"]).read_text(encoding="utf-8"))
+            self.assertEqual(Path(info["lock_file"]).exists(), forced)
+            marker_path = Path(info["marker_file"])
+            marker_bytes = marker_path.read_bytes()
+            self.assertEqual(json.loads(marker_bytes)["state"], "running" if forced else "clean")
+            save_path = Path(info["save_file"])
+            save_bytes = save_path.read_bytes()
+            saved_data = json.loads(save_bytes)
             all_ids = [item.get("id") for lst in saved_data.get("lists", []) for item in lst.get("items", [])]
             self.assertIn(info["task_id"], all_ids)
+
+            if forced:
+                restarted = subprocess.run(
+                    [sys.executable, "-B", "-c", code, str(APP_PATH), str(info_file), "restart"],
+                    capture_output=True,
+                    text=True,
+                    env=_child_env(tmp),
+                    timeout=20,
+                )
+                self.assertEqual(restarted.returncode, 0, restarted.stderr)
+                self.assertEqual(save_path.read_bytes(), save_bytes)
+                self.assertEqual(marker_path.read_bytes(), marker_bytes)
+                self.assertFalse(Path(info["lock_file"]).exists())
 
 
 if __name__ == "__main__":
