@@ -30,6 +30,8 @@ ein früherer scheitert; danach werden die Zeitgeber des Fensters beendet und
 das Fenster zerstört. Fehlgeschlagene Schritte liefert `shutdown()` als Liste.
 """
 
+import signal
+import threading
 import tkinter as tk
 from tkinter import messagebox
 
@@ -188,3 +190,73 @@ def install_close(root, on_close, platform, quit_command=True, scope=None):
     except tk.TclError:
         return False
     return True
+
+
+def _register_signal_handlers(signals, handler):
+    previous = {}
+    for sig in signals:
+        try:
+            previous[sig] = signal.getsignal(sig)
+            signal.signal(sig, handler)
+        except (ValueError, OSError):
+            previous.pop(sig, None)
+    return previous
+
+
+def _restore_signal_handlers(previous, expected_handler):
+    for sig, old in list(previous.items()):
+        try:
+            if signal.getsignal(sig) is expected_handler:
+                signal.signal(sig, old)
+        except (ValueError, OSError):
+            pass
+    previous.clear()
+
+
+def install_signal_shutdown(root, on_close, *, scope=None, poll_ms=100, signals=None):
+    """Route external process termination signals safely onto the Tk main thread."""
+    if threading.current_thread() is not threading.main_thread():
+        return lambda: None
+    if signals is None:
+        sigterm = getattr(signal, "SIGTERM", None)
+        signals = (sigterm,) if sigterm is not None else ()
+    if not signals:
+        return lambda: None
+    scope = window_lifetime.scope_for(root) if scope is None else scope
+    interval = max(20, int(poll_ms))
+    triggered = threading.Event()
+    state = {"done": False, "job": None}
+
+    def on_signal(signum, _frame):
+        triggered.set()
+        try:
+            signal.signal(signum, signal.SIG_DFL)
+        except (ValueError, OSError):
+            pass
+
+    previous = _register_signal_handlers(signals, on_signal)
+
+    def uninstall(_event=None):
+        state["done"] = True
+        job = state.pop("job", None)
+        if job is not None:
+            scope.cancel(job)
+        _restore_signal_handlers(previous, on_signal)
+
+    def poll():
+        state["job"] = None
+        if state["done"]:
+            return
+        if triggered.is_set():
+            uninstall()
+            on_close()
+            return
+        try:
+            if root.winfo_exists():
+                state["job"] = scope.after(interval, poll)
+        except tk.TclError:
+            uninstall()
+
+    root.bind("<Destroy>", lambda event: uninstall() if event.widget is root else None, add="+")
+    state["job"] = scope.after(interval, poll)
+    return uninstall

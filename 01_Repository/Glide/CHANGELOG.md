@@ -5,6 +5,7 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **D110 / #233 Externes `SIGTERM` (Shell 0.14.2, System V1.127.1):** `glide_shell.app_host.install_signal_shutdown` registriert nach dem Aufbau von `tk.Tk()` (macOS Aqua Tk überschreibt vorher gesetzte `SIGTERM`-Handler) einen leichtgewichtigen Signalhandler ohne Tk-Aufrufe (`threading.Event`), übergibt das Beenden geordnet auf den Tk-Hauptthread (`on_close`/`host.shutdown`), stellt bei wiederholtem `SIGTERM` `SIG_DFL` wieder her und lässt `SIGKILL`-Wiederanlaufmarker unangetastet (`T391`).
 - **Knowledge Experience (P04/P06, System V1.127):**
   - Verweise auf Kapitel (`glide://list/<id>#<Anker>`) bleiben beim Speichern, im Fundorte-Dialog und beim Remapping erhalten; die Nebenansicht springt direkt zum verknüpften Kapitel.
   - Eingebettete Live-Listen unterstützen `Strg/Cmd+C` auf der ausgewählten Live-Aufgabe und blockieren `Strg/Cmd+X/V/A` sowie `Entf`/`Rücktaste` gegen versteckte Änderungen oder den Hinweis „Zuerst einen Punkt auswählen.“; Bearbeiten-Menü-Aufrufe und `Strg/Cmd+A` im Seiteneditor wirken nur im Editor.

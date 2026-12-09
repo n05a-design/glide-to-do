@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.127 · Glide Shell 0.14.1 (kompatibel seit 0.6.2) · Glide Bento 0.5.7 · Aufgabenformat 27
+Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.127.1 · Glide Shell 0.14.2 (kompatibel seit 0.6.2) · Glide Bento 0.5.7 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -80,7 +80,7 @@ Die verbindliche Liste aller öffentlichen Funktionen und Methoden mit Parameter
 | `action_picker` | `Entry`, `entries`, `search`, `grouped`, `first_enabled`, `counts`, `check_label`, `clean_label` | Menüzeilen, Abschnittsnamen, Platzhalter, Sperrgrund-Rückruf |
 | `runtime_paths` | `platform_data_dir`, `platform_cache_dir`, `env_dir`, `read_pointer`, `resolve_base` | Produktname, Variablen- und Dateinamen (ohne Seiteneffekte) |
 | `command_history` | `Command`, `CommandHistory` (`record`, `execute`, `trim`, `undo`, `redo_step`, `clear`), `is_command` | Befehlsobjekte oder `capture`/`apply`/`rollback` |
-| `app_host` | `AppHost` (`create_root`, `check`, `build`, `run`, `add_shutdown`, `shutdown`), `attach_menubar`, `primary_shortcuts`, `bind_shortcuts`, `install_close`, `platform_of` | Controller-Klasse, Startprüfungen, Kürzel, Schließhandler; `add_shutdown` sichert geordnetes Beenden |
+| `app_host` | `AppHost` (`create_root`, `check`, `build`, `run`, `add_shutdown`, `shutdown`), `attach_menubar`, `primary_shortcuts`, `bind_shortcuts`, `install_close`, `install_signal_shutdown`, `platform_of` | Controller-Klasse, Startprüfungen, Kürzel, Schließhandler, nach `Tk()` gesetzter `SIGTERM`-Abbau; `add_shutdown` sichert geordnetes Beenden |
 | `compat` | `ShellVersionError`, `parse_version`, `compatible`, `require_shell` | Mindestversion + Aufrufername; bricht bei inkompatibler Shell mit `ShellVersionError` ab |
 | `showcase` | `ShowcaseEnv`, `ShowcaseEntry`, `ShowcaseRegistry`, `shell_entries` | registriert Shell-/Host-Beispiele für Komponenten-Galerien |
 | `conformance` | `imports`, `public_shell_modules`, `module_names`, `host_api_findings`, `check_project`, `main` | Quellordner; erzwingt Schichten- und Host-API-Regeln (`python -m glide_shell.conformance <src>`) |
@@ -254,7 +254,7 @@ Die Anwendungskomposition der Startseite folgt dem [Bento-Startseitenvertrag](GL
 |---|---|---|
 | `app.pyw` | `modal_session`, `window_lifetime`, `custom_controls`, `desktop_adapter`, `motion` (`from glide_shell import …`) | Fassaden wie `ListApp.run_modal`, Designs, Texte |
 | `app.pyw` (`main`, `app_host()`) | `app_host.AppHost` | `before_tk` (Schriften, Windows-Kennung), `preflight` (`startup_tk_check`, `startup_data_dir_check`), Startfenster, `ListApp` als Controller |
-| `app.pyw` (`ListApp`) | `app_host.bind_shortcuts`, `attach_menubar`, `install_close` | Kürzeltabelle `keyboard_shortcuts`, `host_platform`, `on_close`, Windows-Menüknöpfe |
+| `app.pyw` (`ListApp`) | `app_host.bind_shortcuts`, `attach_menubar`, `install_close`, `install_signal_shutdown` | Kürzeltabelle `keyboard_shortcuts`, `host_platform`, `on_close`, externes `SIGTERM`, Windows-Menüknöpfe |
 | `app.pyw` (`ListApp.command_history`) | `command_history.CommandHistory` | Stand `undo_state`, Herstellen `apply_snapshot`, Rückweg, Pinnwand-Einträge beim Wiederholen, Meldungen |
 | `compact_mode.py` | `window_geometry` | Mindestmaße (`COMPACT_MIN`), Kürzelregel, Kompaktlage |
 | `appearance.py` | `system_appearance` | Designpaare, Hintergrundwahl |

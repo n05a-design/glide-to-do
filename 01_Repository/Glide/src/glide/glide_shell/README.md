@@ -1,6 +1,6 @@
 # Glide Shell – guide for follow-up projects
 
-Status as of 04.12.2026 · Glide 1.3.1 · Glide Shell 0.14.1 (compatible since 0.6.2) · Software catalog 2026.11.29
+Status as of 09.12.2026 · Glide 1.3.1 · Glide Shell 0.14.2 (compatible since 0.6.2) · Software catalog 2026.12.07
 
 **Software catalog & brand asset maintenance (since 0.12.0):** `ECOSYSTEM_CATALOG.json` and the shared brand logos under `glide_shell/brand_assets/<id>.{svg,png}` are maintained offline as versioned framework assets (no GitHub requests at runtime). Updates or new ecosystem products follow a four-step workflow in Glide: (1) fetch official GitHub description with fetch date and update EN + DE entries, (2) verify master SVG SHA-256, strip any external `<!DOCTYPE>` (`symbols.inspect_svg` must pass) and render a 256 px PNG fallback (`symbols.inspect_png` must pass), (3) bump `catalog_version`, (4) verify T375/T376/T378 and roll out via a new framework checkpoint.
 
@@ -68,7 +68,7 @@ Import the building blocks one by one, for example `from glide_shell import moda
 | `action_picker` | Searchable picker over the entries of an existing menu | `entries`, `search`, `grouped`, `first_enabled` |
 | `runtime_paths` | Data and cache folders by platform convention, environment variable and pointer file | `platform_data_dir`, `platform_cache_dir`, `resolve_base` |
 | `command_history` | Undo and redo for command objects or state snapshots, with a rollback path on failure | `Command`, `CommandHistory` (`execute`, `record`, `undo`, `redo_step`) |
-| `app_host` | Start the main window: steps before Tk, startup checks, placeholder, controller, menu bar, shortcuts, close path | `AppHost`, `bind_shortcuts`, `primary_shortcuts`, `attach_menubar`, `install_close` |
+| `app_host` | Start the main window: steps before Tk, startup checks, placeholder, controller, menu bar, shortcuts, close path, `SIGTERM` shutdown | `AppHost`, `bind_shortcuts`, `primary_shortcuts`, `attach_menubar`, `install_close`, `install_signal_shutdown` |
 | `compat` | Version checks for consumers (since 0.7.0) | `require_shell`, `compatible`, `ShellVersionError` |
 | `conformance` | Architecture check of your project (layers, public modules, cycles, versions) | `check_project`, `python -m glide_shell.conformance <folder>` |
 | `showcase` | Gallery registry: every general component with builder, states and usage | `ShowcaseRegistry`, `ShowcaseEntry`, `shell_entries` |
@@ -97,6 +97,7 @@ class App:
         platform = app_host.platform_of(root.tk.call("tk", "windowingsystem"))
         app_host.bind_shortcuts(root, app_host.primary_shortcuts("z", lambda _e: self.history.undo(), platform), platform)
         app_host.install_close(root, root.destroy, platform)
+        app_host.install_signal_shutdown(root, root.destroy)
 
 app_host.AppHost(preflight=(lambda root: None,)).run(App)
 ```

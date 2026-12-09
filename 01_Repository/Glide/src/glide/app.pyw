@@ -49406,6 +49406,7 @@ class ListApp:
         # Speicherabfrage; das Beenden läuft im Leerlauf, weil es in der
         # Menüverfolgung von macOS eintrifft (30.09.2026).
         glide_app_host.install_close(self.root, self.on_close, self.host_platform(), scope=self.after_scope())
+        glide_app_host.install_signal_shutdown(self.root, self.on_close, scope=self.after_scope())
 
     def on_close(self):
         # Ein zweiter Aufruf – Cmd+Q während der Speicherabfrage oder ein von

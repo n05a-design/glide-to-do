@@ -8,20 +8,20 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-**Aktueller Produktschnitt (09.12.2026):** [Knowledge Experience (P04/P06)](Glide_Phase3_Register.md#knowledge-experience-p04p06) auf `feat/glide-m2-product-excellence` (System `V1.127`) qualifiziert Verknüpfung (inkl. Kapitelankern), Editor, eingebettete Live-Listen-Zwischenablage, Suche (inkl. ungespeicherter Edits, Kapitel und Dokumentmetadaten) und Hauptbereich-Rücknavigation. [WA-62 Bulk Actions & Multi-Selection](Glide_Phase3_Register.md#wa-62-bulk-actions--multi-selection) bleibt für eine spätere Entwicklungsrunde vorgesehen.
+**Aktueller Produktschnitt (09.12.2026):** [Knowledge Experience (P04/P06)](Glide_Phase3_Register.md#knowledge-experience-p04p06) auf `feat/glide-m2-product-excellence` (System `V1.127.1`, Shell `0.14.2`) qualifiziert Verknüpfung (inkl. Kapitelankern), Editor, eingebettete Live-Listen-Zwischenablage, Suche (inkl. ungespeicherter Edits, Kapitel und Dokumentmetadaten) und Hauptbereich-Rücknavigation; `glide_shell.app_host.install_signal_shutdown` behebt externes `SIGTERM` (`D110`/`#233`) nach `tk.Tk()` auf macOS Aqua Tk (`T391`). [WA-62 Bulk Actions & Multi-Selection](Glide_Phase3_Register.md#wa-62-bulk-actions--multi-selection) bleibt für eine spätere Entwicklungsrunde vorgesehen.
 
 | Paket | Umgesetzt / Nachweis | Ausstehend |
 |---|---|---|
-| P01 / P11 | Historische P01r-Messbasis sowie neue Knowledge-Experience-Messung auf 20×10-Kapitel-Bestand (`T390`: Seite öffnen `260,47 ms`, Suche `12,29 ms`). | Aktuelle Leistungsabnahme auf nativen Windows-/macOS-Referenzgeräten. |
+| P01 / P11 | Historische P01r-Messbasis sowie neue Knowledge-Experience-Messung auf 20×10-Kapitel-Bestand (`T390`: Seite öffnen `256,99 ms`, Suche `12,55 ms`). | Aktuelle Leistungsabnahme auf nativen Windows-/macOS-Referenzgeräten. |
 | P02 | Tk-Schriftcache und vier Typografiestufen, einschließlich „Sehr groß“. | Native A10-Geometrie und menschliche Lesbarkeit. |
 | P03 | Responsive Startseite, getrennte Planungswerte und kategorisierte Dialoge im Kandidaten. | DPI-/Monitorwechsel und Produktabnahme auf dem Paket. |
 | P04 | Editor, Blöcke, Kapitelanker (`change_object_reference`, `usage_locations`), Live-Listen-Zwischenablage/-Tastatur (`T390`, `test_editor_teil03`, `test_wissen3340`). | Menschliche Abnahme Gruppe F; M15 deaktiviert. |
 | P06 | Globale Suche (Kapitel, Dokumentmetadaten ohne PDF-I/O, ungespeicherte Edits), `Strg/Cmd+F` auf Seiten, Rück-/Vorwärtsnavigation (`T390`, `test_suche3337`). | Menschliche Abnahme Gruppe F; `P08` bleibt `BLOCKIERT`. |
 | P10 | Typografie, Fokusindikator, korrigierter Eingabefokus, gemeinsamer Aktionskontrast und Live-Listen-Tastaturisolation. | Native Tastatur-, Screenreader- und menschliche Abnahme. |
-| P13 | WA-39-Projektkachel und WA-50-Modulbudget mit Prüfschranke (`app_zeilen=75589 <= 75598`, `listapp_methoden=2055`). | Weitere Extraktionen bei konkretem Fachschnitt und Bedarf priorisieren. |
-| P14 / P15 | Datenintegrität (Format 27, atomare Begleitdateien, Undo/Redo/Neustart in `T390`), `object_references`/`content_search`/`view_positions`/`page_features` Tk-frei ausgebaut. | Checkpoint-Erzeugung Format 2 nach freigegebenem Merge von PR #234. |
+| P13 | WA-39-Projektkachel und WA-50-Modulbudget mit Prüfschranke (`app_zeilen=75591 <= 75598`, `listapp_methoden=2055`). | Weitere Extraktionen bei konkretem Fachschnitt und Bedarf priorisieren. |
+| P14 / P15 | Datenintegrität (Format 27, atomare Begleitdateien, Undo/Redo/Neustart in `T390`), `D110`/`#233` `SIGTERM`-Abbau in `Shell 0.14.2` (`T391`), `object_references`/`content_search`/`view_positions`/`page_features` Tk-frei ausgebaut. | Checkpoint-Erzeugung Format 2 nach freigegebenem Merge von PR #234. |
 | P19 | Merge-Tor in Main aktiv (`834d6529`); PR #234 (`b3249905`) vollmatrixgrün (`48236249882`, `48236249801`, `48236245321`). | Ausdrückliche Owner-Freigabe zum Merge von PR #234. |
-| P23 / P24 | `T390` + 53 Unit-Tests + 5 Regressionssuiten grün; System V1.127, `20_FUNKTIONEN.md`, EN-Handbuch und `07_Python-Versionen` abgeglichen. | Release-Freigabe, A10 Windows DPI und kanonischer Format-2-Checkpoint aus qualifiziertem Main. |
+| P23 / P24 | `T390` + `T391` + 53 Unit-Tests + 5 Regressionssuiten grün; System V1.127.1, Shell `0.14.2`, `20_FUNKTIONEN.md`, EN-Handbuch und `07_Python-Versionen` abgeglichen. | Release-Freigabe, A10 Windows DPI und kanonischer Format-2-Checkpoint aus qualifiziertem Main. |
 
 **Dokumentationspflege:** Führende Quellen und Änderungsfolgen stehen in der [zentralen Pflegematrix](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge). Der [Abgleich vom 13.11.2026](#2187-dokumentationsbezüge-und-konsolidierung-13112026) verknüpft insbesondere Roadmap, Systembestand, Architektur und Shell-Zielbild.
 
@@ -33,7 +33,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127 · Shell 0.14.1 · Bento 0.5.7.
+Stand 09.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.127.1 · Shell 0.14.2 · Bento 0.5.7.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 

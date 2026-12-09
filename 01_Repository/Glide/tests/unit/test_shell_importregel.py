@@ -135,6 +135,7 @@ SHELL_MODULE = {
         "primary_shortcuts": ["key", "handler", "platform", "shift"],
         "bind_shortcuts": ["widget", "entries", "platform"],
         "install_close": ["root", "on_close", "platform", "quit_command", "scope"],
+        "install_signal_shutdown": ["root", "on_close", "scope", "poll_ms", "signals"],
     },
     "text_fit": {
         "clip": ["text", "limit", "ellipsis"],
