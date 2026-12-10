@@ -226,7 +226,7 @@ def pruefen_b():
     flaeche.leiste._relayout()
     pump(h.root)
     assert flaeche.leiste.rows > breit, (breit, flaeche.leiste.rows)
-    h.ws.actionbar.winfo_children()[0].invoke()
+    [k for k in h.ws.actionbar.winfo_children() if k is not getattr(h.ws, "sidebar_toggle", None)][0].invoke()
     assert ("action", "export") in h.events
     assert h.theme_probe() and h.dialog_probe()
     return h
