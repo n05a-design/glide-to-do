@@ -33,6 +33,16 @@ from glide_shell.workspaces import (  # noqa: E402
 )
 
 
+def wheel_down(widget):
+    """Ein Raddreh nach unten in der Form, die die Plattform wirklich liefert."""
+    system = widget.tk.call("tk", "windowingsystem")
+    if system == "x11" and tk.TkVersion < 9:
+        widget.event_generate("<Button-5>")
+    else:
+        # Windows und Tk 9 (auch X11) liefern <MouseWheel>; Aqua mit Tk 8.6 zählt Zeilen.
+        widget.event_generate("<MouseWheel>", delta=-1 if system == "aqua" and tk.TkVersion < 9 else -120)
+
+
 class ZustandsRegeln(unittest.TestCase):
     def test_ein_umschalter_durchlaeuft_alle_drei_zustaende(self):
         self.assertEqual(SIDEBAR_STATES, ("expanded", "compact", "hidden"))
@@ -131,7 +141,7 @@ class SeitenleisteMitTk(unittest.TestCase):
         canvas = self.host.sidebar_canvas
         self.assertLess(canvas.yview()[1], 1.0, "20 Einträge passen nicht in 260 px")
         vorher = fuss.winfo_rooty()
-        self.host.nav_buttons["w5"].event_generate("<Button-5>")
+        wheel_down(self.host.nav_buttons["w5"])
         self.root.update()
         self.assertGreater(canvas.yview()[0], 0.0, "Rad über einem Navigationsknopf scrollt die Mitte")
         self.assertEqual(fuss.winfo_rooty(), vorher, "der Fuß scrollt nicht mit")
@@ -192,7 +202,7 @@ class ScrollRouterMitTk(unittest.TestCase):
         spaet = tk.Label(inhalt, text="later")
         spaet.place(x=5, y=5)
         root.update()
-        spaet.event_generate("<Button-5>")
+        wheel_down(spaet)
         root.update_idletasks()
         self.assertGreater(canvas.yview()[0], 0.0)
         canvas.yview_moveto(0)
@@ -200,7 +210,7 @@ class ScrollRouterMitTk(unittest.TestCase):
         text.insert("1.0", "\n".join(map(str, range(100))))
         text.place(x=0, y=40, width=200, height=50)
         root.update()
-        text.event_generate("<Button-5>")
+        wheel_down(text)
         root.update_idletasks()
         self.assertGreater(text.yview()[0], 0.0)
         self.assertEqual(canvas.yview()[0], 0.0, "ein Raddreh bewegt nur einen Bereich")
