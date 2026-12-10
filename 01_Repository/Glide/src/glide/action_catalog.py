@@ -25,6 +25,8 @@ GROUPS = {
     "show_busy_calendar_dialog": "Planen und einordnen",
     "show_object_references": "Ansichten",
     "show_usage_locations_dialog": "Ansichten",
+    "nav.back": "Ansichten",
+    "nav.forward": "Ansichten",
     "export_board_json_canvas": "Export",
     "toggle_compact_mode": "Ansichtseinstellungen",
     "choose_side_view": "Ansichten",

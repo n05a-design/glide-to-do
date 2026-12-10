@@ -178,6 +178,111 @@ class TrefferImDokument(unittest.TestCase):
         self.assertEqual(match_spans(text, "das design"),
                          [(0, 10)])
 
+
+class KnowledgeSearchProjectionsTests(unittest.TestCase):
+    """P06: Kapitel-, Dokumentmetadaten-, Aufgaben- und Seitenprojektionen ohne Tk."""
+
+    def test_chapter_and_document_metadata_hits_and_merge(self):
+        from types import SimpleNamespace
+        from content_search import (
+            action_hits, chapter_hits, document_metadata_hits,
+            format_quick_page_result, item_hits, merge_quick_results,
+            next_quick_row, quick_open_extra_pages, quick_open_list_hits,
+        )
+        ch_a = SimpleNamespace(title="Architektur Überprüfung", anchor="a" * 32)
+        ch_b = SimpleNamespace(title="Ohne Anker", anchor=None)
+        page = {"id": "p1", "title": "Handbuch", "list_kind": "page", "rich_note": {"text": "Inhalt Straße"}}
+        archived = {"id": "p2", "title": "Alt", "list_kind": "page", "archived": True}
+        ch_res = chapter_hits(page, search_key("ueberpruefung"), "Seiten", "Atlas › Handbuch",
+                              lambda e: [ch_a, ch_b] if e["id"] == "p1" else [], "§", "Kapitel · {path}")
+        self.assertEqual(len(ch_res), 1)
+        self.assertEqual(ch_res[0][1]["target"], ("chapter", "p1", "a" * 32))
+        self.assertEqual(ch_res[0][1]["path"], "Kapitel · Atlas › Handbuch")
+        self.assertEqual(chapter_hits(archived, search_key("alt"), "Seiten", "Alt",
+                                      lambda _e: [ch_a], "§", "Kapitel · {path}"), [])
+
+        docs = {
+            "d1": {"title": "Spezifikation Größe", "project": "f1", "category": "spec",
+                   "description": "Multilingual DE/EN workflow",
+                   "versions": [{"filename": "spec-v1.md"}]},
+            "d2": "invalid",
+        }
+        doc_res = document_metadata_hits(docs, search_key("groesse workflow"), "Dokumente",
+                                         lambda fid: "Atlas" if fid == "f1" else "", "D", "Dokument · {path}")
+        self.assertEqual(len(doc_res), 1)
+        self.assertEqual(doc_res[0][1]["target"], ("document", "d1"))
+        self.assertIn("Atlas", doc_res[0][1]["path"])
+        self.assertIn("spec-v1.md", doc_res[0][1]["path"])
+
+        def page_row(kind, holder, group):
+            return format_quick_page_result(
+                kind, holder, group, symbol="P", folder_titles=["Atlas"],
+                archived=bool(holder.get("archived")), archived_template="{wert}im Archiv")
+
+        pages, chapters = quick_open_list_hits(
+            [page], search_key("strasse"), live_entry_id="p1",
+            live_doc={"text": "Straße ungespeichert"}, page_row_fn=page_row,
+            include_chapters=True, path_fn=lambda e: e["title"],
+            outline_fn=lambda _e: [ch_a], page_group="Seiten",
+            chapter_symbol="§", chapter_tpl="Kapitel · {path}")
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(pages[0][1]["highlight"], "strasse")
+        self.assertEqual(chapters, [])
+
+        extra = quick_open_extra_pages(
+            [{"id": "f1", "title": "Atlas"}], [("Startseite", "H", lambda: None)],
+            [{"id": "sf1", "name": "Atlas Filter"}], search_key("atlas"),
+            page_row_fn=page_row, page_group="Seiten", view_path="Ansicht",
+            filter_symbol="L", filter_path="Gespeicherter Filter")
+        self.assertEqual(len(extra), 2)
+
+        lists = [{"id": "l1", "title": "Tasks", "items": [{"id": "i1", "text": "Review Straße", "done": False, "description": ""}]}]
+        items = item_hits(lists, search_key("strasse"), is_archived_fn=lambda _e: False,
+                          walk_fn=lambda xs: xs, normalize_fn=lambda t: t,
+                          path_fn=lambda e: e["title"], group="Punkte", symbol_done="✓", symbol_open="□")
+        self.assertEqual(len(items), 1)
+
+        actions = action_hits([{"group": "Ansichten", "label": "Zurück navigieren", "path": "Ansicht"}],
+                              search_key("zurueck"), "A", global_group="Aktionen")
+        merged = merge_quick_results(pages + extra, ch_res, items, doc_res, actions, limit=20)
+        targets = [r["target"] for r in merged]
+        self.assertIn(("chapter", "p1", "a" * 32), targets)
+        self.assertIn(("document", "d1"), targets)
+        self.assertIn(("item", "l1", "i1"), targets)
+        self.assertEqual(next_quick_row(["0", "1", "2"], ("0",), 1), "1")
+        self.assertEqual(next_quick_row(["0", "1", "2"], ("0",), -1), "0")
+        self.assertIsNone(next_quick_row([], (), 1))
+
+    def test_action_grouping_in_global_and_command_search_in_de_and_en(self):
+        import i18n
+        from action_catalog import group_for
+        from content_search import action_hits
+
+        previous_language = i18n.get_language()
+        self.addCleanup(i18n.set_language, previous_language)
+        for language, query, expected_title, expected_group in (
+            ("de", "zeichn", "Neue Zeichnung", "Aktionen"),
+            ("en", "draw", "New drawing", "Actions"),
+        ):
+            with self.subTest(language=language):
+                i18n.set_language(language)
+                entry = {
+                    "group": group_for("create_new_drawing"),
+                    "label": i18n.t("menu.file.new_drawing", "Neue Zeichnung"),
+                    "path": i18n.t("menu.file", "Datei"),
+                    "shortcut": "Ctrl+D",
+                }
+                options = {"global_group": i18n.t("board.action.actions", "Aktionen")}
+                [(rank, global_hit)] = action_hits([entry], search_key(query), "A", **options)
+                [command_hit] = action_hits([entry], search_key(query), "A", actions_only=True, **options)
+                self.assertEqual(rank, 1)
+                self.assertEqual(global_hit["title"], expected_title)
+                self.assertEqual(global_hit["group"], expected_group)
+                self.assertEqual(command_hit["group"], "Neu anlegen")
+                self.assertEqual(global_hit, {**command_hit, "group": expected_group})
+                self.assertEqual(global_hit["target"], ("action", entry))
+                self.assertEqual(global_hit["shortcut"], "Ctrl+D")
+
     def test_repeated_and_overlapping_multiword_spans_are_bounded(self):
         from content_search import match_spans
         text = "Design x Design and alpha; Konzept"

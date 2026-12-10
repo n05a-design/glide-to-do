@@ -10617,6 +10617,7 @@ class PageEditor(RichNoteEditor):
             self.text.bind(f'<{modifier}-y>', self.redo)
             self.text.bind(f'<{modifier}-Shift-Z>', self.redo)
             self.text.bind(f'<{modifier}-v>', self.paste)
+            self.text.bind(f'<{modifier}-a>', lambda _e: self.select_all())
             # E-U3 A: Blockaktionen per Tastatur (wie Notion); ersetzt Tks
             # „Alles markieren“ auf Strg+/ – das bleibt über Strg+A erreichbar.
             self.text.bind(f'<{modifier}-slash>', self.show_block_actions)
@@ -11515,6 +11516,11 @@ class PageEditor(RichNoteEditor):
         self.live_tree.bind('<space>', self.toggle_live_selection)
         self.live_tree.bind('<Return>', self.open_live_selection)
         self.live_tree.bind('<Double-Button-1>', self.open_live_selection)
+        for mod_key in ('Control', 'Command') if IS_MACOS else ('Control',):
+            self.live_tree.bind(f'<{mod_key}-c>', self.copy_live_selection)
+            for k in ('x', 'v', 'a'): self.live_tree.bind(f'<{mod_key}-{k}>', lambda _e: 'break')
+        for seq in (('<Delete>', '<BackSpace>', '<Command-BackSpace>') if IS_MACOS else ('<Delete>', '<BackSpace>')):
+            self.live_tree.bind(seq, lambda _e: 'break')
         if had_focus:
             self.live_tree.focus_set()
         footer = tk.Frame(self._live_host, bg=theme['card']); footer.pack(fill='x', pady=(3, 0))
@@ -11573,6 +11579,27 @@ class PageEditor(RichNoteEditor):
             if state == 'active' and selected[0] in {row[0] for row in rows}:
                 self.app.edit_page_task(selected[0])
         return 'break'
+
+    def copy_live_selection(self, _event=None):
+        sel = self.live_tree.selection() if self.live_tree is not None else ()
+        found = self.app.find_item_in_lists(sel[0]) if sel and sel[0] != '_empty' else None
+        if found:
+            self.app.root.clipboard_clear()
+            self.app.root.clipboard_append('\n'.join(self.app.format_item_lines(found[0], [1])))
+            self.app.root.update_idletasks()
+            self.app.feedback('copied', 1)
+        return 'break'
+
+    def intercept_app_clipboard(self, action, event=None):
+        w = getattr(event, 'widget', None) or self.app.current_focus_widget()
+        if w is self.live_tree:
+            return self.copy_live_selection() if action == 'copy' else 'break'
+        if w is self.text or (w is not None and str(w).startswith(str(self))):
+            if action == 'select_all': return self.select_all()
+            if event is None and w is self.text and action in ('copy', 'paste'):
+                return self.copy_selection() if action == 'copy' else self.paste()
+            return 'break'
+        return 'break' if not self.app.tree.winfo_ismapped() else None
 
     # --- Darstellung ------------------------------------------------------
     def configure_tags(self):
@@ -18701,6 +18728,8 @@ class ListApp:
         self.undo_stack = []
         # Wiederholen nach Rückgängig (FP-01): gleiche Tiefe, nur im Arbeitsspeicher.
         self.redo_history = glide_undo.RedoHistory(self.MAX_UNDO_STEPS)
+        self._main_nav = glide_view_positions.MainNavHistory()
+        self._nav_replaying = False
         self.dirty = False
         self.after_scope()
         self._ui_transitions = glide_motion.Transitions(self.root.after, self.cancel_ui_after)
@@ -18895,6 +18924,10 @@ class ListApp:
             ("<Control-w>", self.delete_current_list, alle),
             ("<Control-Shift-O>", lambda e: self.workspace.open_tab(), alle),
             ("<Control-Shift-W>", lambda e: self.workspace.close_tab(), alle),
+            ("<Command-bracketleft>", lambda e: self.navigate_main_history(-1), mac),
+            ("<Command-bracketright>", lambda e: self.navigate_main_history(1), mac),
+            ("<Control-Alt-Left>", lambda e: self.navigate_main_history(-1), alle),
+            ("<Control-Alt-Right>", lambda e: self.navigate_main_history(1), alle),
             ("<Control-Next>", lambda e: self.workspace.cycle_tabs(1), alle),
             ("<Control-Prior>", lambda e: self.workspace.cycle_tabs(-1), alle),
             ("<Command-Shift-O>", lambda e: self.workspace.open_tab(), mac),
@@ -37818,33 +37851,19 @@ class ListApp:
     def object_reference_choices(self, source=None, chapters=False):
         """Wählbare Verweisziele; ``chapters`` ergänzt Kapitel von Seiten (Format 27, nur im Text)."""
         index, _, _ = self.object_graph()
-        choices = []
-        if chapters:
-            for key, (state, holder, entry) in index.items():
-                if state != 'active' or key[0] != 'list' or holder.get('list_kind') not in (self.LIST_KIND_PAGE, self.LIST_KIND_NOTE):
-                    continue
-                titel = glide_objects.caption(key, index)[1]
-                for kapitel in self.chapter_outline(holder):
-                    if kapitel.anchor:
-                        choices.append((glide_objects.chapter_uri(key[1], kapitel.anchor),
-                                        glide_i18n.t("ui.object_reference.chapter_choice", "Kapitel · {page} › {chapter}",
-                                                     page=titel, chapter=kapitel.title)))
-        for key, (state, holder, entry) in index.items():
-            if state != 'active' or key == source or (key[0] == 'item' and not self.is_schedulable_item(holder)):
-                continue
-            try:
-                value = glide_objects.uri(*key)
-            except ValueError:
-                continue
-            kind = glide_i18n.t("editor.toolbar.task", 'Aufgabe') if key[0] == 'item' else tr_table(self.LIST_KINDS).get(holder.get('list_kind'), {}).get('label', glide_i18n.t("editor.toolbar.list", 'Liste'))
-            label = kind + ' · ' + glide_objects.caption(key, index)[1]
-            if entry and entry.get('folder_id'):
-                label += ' · ' + self.list_path_title(entry)
-            choices.append((value, label))
-        return sorted(choices, key=lambda pair: pair[1].casefold())
+        kinds = tr_table(self.LIST_KINDS)
+        return glide_objects.reference_choices(
+            index, source=source, chapters=chapters, chapter_outline_fn=self.chapter_outline,
+            is_schedulable_fn=self.is_schedulable_item,
+            kind_label_fn=lambda h: kinds.get(h.get('list_kind'), {}).get('label', glide_i18n.t("editor.toolbar.list", 'Liste')),
+            list_path_fn=self.list_path_title,
+            chapter_tpl=glide_i18n.t("ui.object_reference.chapter_choice", "Kapitel · {page} › {chapter}"),
+            task_label=glide_i18n.t("editor.toolbar.task", 'Aufgabe'),
+        )
 
     def open_object_reference(self, value, *, side=False):
         key = glide_objects.parse(value)
+        anc = glide_objects.anchor(value)
         index, _, _ = self.object_graph()
         state, label = glide_objects.caption(key, index) if key else ('missing', glide_i18n.t("ui.open_object_reference.invalid_reference", 'Ungültiger Verweis'))
         if state in ('missing', 'trash'):
@@ -37858,13 +37877,16 @@ class ListApp:
             opened = self.open_side_view(target['list_id'], item_id=target['item_id'])
             body = getattr(self, '_side_view_body', None)
             if opened and body is not None:
+                if anc and isinstance(body, tk.Text):
+                    ch = glide_chapters.find_anchor(self.chapter_outline(index[key][1]), anc)
+                    if ch is not None:
+                        body.see(f"{ch.line}.0")
                 body.focus_set()  # Lesen, Esc und Undo beziehen sich jetzt auf die Vorschau.
             return opened
         _, _, entry = index[key]
         if key[0] == 'list':
-            anker = glide_objects.anchor(value)
-            if anker:
-                return self.open_chapter_reference(key[1], anker)
+            if anc:
+                return self.open_chapter_reference(key[1], anc)
             self.set_active_list(key[1])
             return True
         return self.open_task_in_source_list(entry['id'], key[1])
@@ -37895,7 +37917,7 @@ class ListApp:
         if not remove and (target == source or target not in index or index[target][0] != 'active'):
             self.show_warning(glide_i18n.t("ui.insert_object_reference.reference", 'Verweis'), glide_i18n.t("ui.insert_object_reference.the_target_is_no", 'Das Ziel ist inzwischen nicht mehr verfügbar.'))
             return False
-        value = glide_objects.uri(*target)
+        value = glide_objects.canonical_uri(value)
         holder = index[source][1]
         old = list(holder.get('references', []))
         if not remove and len(old) >= 200 and value not in old:
@@ -37964,7 +37986,7 @@ class ListApp:
         if explicit and index[source][0] == 'active':
             remove = self._new_themed_popup_menu(menu)
             for value in explicit:
-                remove.add_command(label=glide_objects.caption(glide_objects.parse(value), index)[1],
+                remove.add_command(label=glide_objects.reference_caption(value, index, self.chapter_outline)[1],
                                    command=lambda value=value: self.change_object_reference(source, value, remove=True))
             menu.add_cascade(label=glide_i18n.t("ui.build_object_reference_menu.remove_reference", 'Verweis entfernen'), menu=remove)
         if source[0] == 'list':
@@ -38026,8 +38048,8 @@ class ListApp:
         if hit not in glide_objects.unlinked_mentions(target, index):
             self.show_warning(glide_i18n.t("ui.link_unlinked_mention.mention", 'Erwähnung'), glide_i18n.t("ui.link_unlinked_mention.the_match_changed_while", 'Die Fundstelle hat sich beim Speichern geändert. Bitte erneut aufklappen.'))
             return False
-        value = glide_objects.uri(*target)
         if hit.field != 'rich_note':
+            value = glide_objects.uri(*target)
             undo_before = list(self.undo_stack)
             saved = self.change_object_reference(hit.source, value)
             if not saved:
@@ -38737,6 +38759,8 @@ class ListApp:
         self.update_sidebar_list()
         self.refresh_tree(selected_id=item_id)
         self.reveal_tree_row(item_id)
+        if not self._nav_replaying:
+            self._main_nav.visit(("item", list_id, item_id))
         self.save_settings()
         return True
 
@@ -39833,6 +39857,8 @@ class ListApp:
         # ausdrücklichen Sprung des Aufrufers (Aufgabe öffnen, Suchtreffer).
         if refresh and (self.active_list_id, self.view_mode) != vorher:
             self.restore_list_position()
+        if refresh and not self._nav_replaying and self.active_list_id == list_id:
+            self._main_nav.visit(("list", list_id))
         return ergebnis
 
     def _set_active_list(self, list_id, refresh=True):
@@ -40387,7 +40413,10 @@ class ListApp:
 
     def set_active_folder(self, folder_id, refresh=True):
         with self.render_pass():
-            return self._set_active_folder(folder_id, refresh=refresh)
+            ergebnis = self._set_active_folder(folder_id, refresh=refresh)
+        if refresh and not self._nav_replaying and self.active_folder_id == folder_id:
+            self._main_nav.visit(("folder", folder_id))
+        return ergebnis
 
     def _set_active_folder(self, folder_id, refresh=True):
         folder = self.get_folder(folder_id)
@@ -42885,8 +42914,13 @@ class ListApp:
 
     def open_chapter(self, page_id, key):
         """Öffnet die Seite und springt zur Kapitelüberschrift; Vorrang vor gemerkter Position."""
+        was_replaying = self._nav_replaying
         if page_id != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW):
-            self.set_active_list(page_id)
+            self._nav_replaying = True
+            try:
+                self.set_active_list(page_id)
+            finally:
+                self._nav_replaying = was_replaying
         editor = getattr(self, "rich_note_editor", None)
         if editor is None or getattr(editor, "entry_id", None) != page_id:
             return False
@@ -42901,7 +42935,30 @@ class ListApp:
 
         springen()
         self.after_scope().after_idle(springen)
+        if not was_replaying:
+            self._main_nav.visit(("chapter", page_id, key))
         return True
+
+    def navigate_main_history(self, step):
+        """Wechselt im Sitzungsverlauf zwischen besuchten Aufgaben, Seiten, Kapiteln und Ordnern."""
+        target = self._main_nav.step(step)
+        if target is None:
+            self.play_celebration(glide_i18n.t("ui.nav.no_back" if step < 0 else "ui.nav.no_forward",
+                "Kein vorheriger Ort im Verlauf." if step < 0 else "Kein nächster Ort im Verlauf."))
+            return "break"
+        self._nav_replaying = True
+        try:
+            kind = target[0]
+            ok = False
+            if kind == "list" and any(e.get("id") == target[1] for e in self.lists): self.set_active_list(target[1]); ok = True
+            elif kind == "folder" and self.get_folder(target[1]) is not None: self.set_active_folder(target[1]); ok = True
+            elif kind == "item" and self.find_item_in_lists(target[2]): ok = self.open_task_in_source_list(target[1], target[2])
+            elif kind == "chapter" and self.page_entry(target[1]) is not None: ok = self.open_chapter_reference(target[1], target[2])
+            if not ok:
+                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.nav.target_missing", "Das vorherige Ziel ist nicht mehr vorhanden."))
+        finally:
+            self._nav_replaying = False
+        return "break"
 
     def change_chapter(self, page_id, key, aktion, *argumente):
         """Wendet eine Kapitelaktion (`rename`, `dissolve`, `set_level`, `move`) als ein Rückgängig-Schritt an."""
@@ -49349,6 +49406,7 @@ class ListApp:
         # Speicherabfrage; das Beenden läuft im Leerlauf, weil es in der
         # Menüverfolgung von macOS eintrifft (30.09.2026).
         glide_app_host.install_close(self.root, self.on_close, self.host_platform(), scope=self.after_scope())
+        glide_app_host.install_signal_shutdown(self.root, self.on_close, scope=self.after_scope())
 
     def on_close(self):
         # Ein zweiter Aufruf – Cmd+Q während der Speicherabfrage oder ein von
@@ -54109,6 +54167,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if self.view_mode == self.HOME_VIEW:
             self.set_active_list(self.ensure_inbox_list()["id"])
         if hasattr(self, "search_entry"):
+            if not self.search_entry.winfo_ismapped():
+                return self.show_quick_open()
             self.search_entry.focus_set()
             self.clear_search_placeholder()
             self.search_entry.select_range(0, tk.END)
@@ -60754,6 +60814,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return result
 
     def select_all_items(self, event=None):
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("select_all", event)) is not None:
+            return h
         focused = self.current_focus_widget()
         if (event is not None and focused not in (getattr(self, "entry", None), getattr(self, "search_entry", None))
                 and self.keyboard_delete_belongs_to_text(event)):
@@ -61462,6 +61524,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # die Zwischenablage mit dem markierten Listenpunkt.
         if event is not None and self.keyboard_delete_belongs_to_text(event):
             return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("copy", event)) is not None:
+            return h
         if self.current_focus_widget() in (getattr(self, "entry", None), getattr(self, "search_entry", None)):
             return None
         if not self.require_list_view():
@@ -61501,6 +61565,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             # PAGE-04: In jedem Textfeld fügt Tk selbst ein; sonst entstünden
             # zusätzlich neue Listenpunkte aus derselben Zwischenablage.
             return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("paste", event)) is not None:
+            return h
         if self.current_focus_widget() in (getattr(self, "entry", None), getattr(self, "search_entry", None)):
             # In Textfeldern soll Strg+V die normale System-Einfügefunktion behalten.
             return None
@@ -62584,6 +62650,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Per Button darf Löschen unabhängig vom aktuellen Textfeld-Fokus funktionieren.
         if event is not None and self.keyboard_delete_belongs_to_text(event):
             return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("delete", event)) is not None:
+            return h
         if not self.require_list_view():
             return "break"
 
@@ -72624,102 +72692,36 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("menu.view.trash", "Papierkorb"), self.ICONS["trash"], self.set_trash_view),
         )
 
-    def quick_open_results(self, query):
-        """Treffer als Wörterbücher: Gruppe, Symbol, Titel, Pfad, Ziel.
-
-        Reihenfolge je Gruppe: Titel beginnt mit der Eingabe, dann ein Wort
-        beginnt damit, dann enthält der Titel sie irgendwo.
-        """
+    def quick_open_results(self, query, *, include_chapters=True):
+        """Treffer nach Gruppe sortiert; liest nur speicherresidenten Zustand (ohne PDF-I/O)."""
         query, actions_only = glide_interaction.palette_query(query)
         key = self.search_key(query)
+        action_group = glide_i18n.t("board.action.actions", "Aktionen")
         if actions_only:
-            return [{"group": action["group"], "symbol": self.ICONS["actions"],
-                     "title": action["label"], "path": action["path"],
-                     "shortcut": action.get("shortcut", ""), "target": ("action", action)}
-                    for action in self.app_action_entries()
-                    if not key or key in self.search_key(action["label"] + " " + action["path"])]
-
-        def rank(text):
-            return glide_search.title_rank(text, key)
-
-        results = []
+            return glide_search.action_hits(
+                self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group,
+                actions_only=True)
+        arch_tpl = glide_i18n.t("ui.quick_page_result.archived", "{wert}im Archiv")
+        def page_row(kind, holder, group):
+            sym = self.ICONS["folder"] if kind == "folder" else (self.ICONS["drawing"] if self.is_drawing_list(holder) else self.ICONS["pages"] if self.is_page_list(holder) else self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
+            ft = self.folder_path_titles(holder.get("parent_id" if kind == "folder" else "folder_id"))
+            return glide_search.format_quick_page_result(kind, holder, group, symbol=sym, folder_titles=ft, archived=bool(holder.get("archived") or (kind == "list" and self.is_archived_entry(holder))), archived_template=arch_tpl, icon=self.page_icon_image(holder))
         if not key:
-            for kind, holder in self.recent_pages()[:8]:
-                results.append(self._quick_page_result(kind, holder, glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet")))
-            for title, symbol, command in self.quick_open_views():
-                results.append({"group": glide_i18n.t("ui.home_more_actions.views", "Ansichten"), "symbol": symbol, "title": title, "path": "",
-                                "target": ("view", command)})
-            return results[:self.QUICK_OPEN_LIMIT]
-        pages = []
-        for entry in self.lists:
-            score, excerpt = glide_search.match_content(
-                entry.get("title", ""), glide_search.list_content(entry), key)
-            if score is not None:
-                result = self._quick_page_result("list", entry, glide_i18n.t("sidebar.pages", "Seiten"))
-                if excerpt:
-                    result["path"] = (result["path"] + " · " if result["path"] else "") + excerpt
-                    # G14h: Nach dem Öffnen werden die Fundstellen im Text markiert.
-                    result["highlight"] = key
-                pages.append((score, result))
-        for folder in self.folders:
-            score = rank(folder.get("title", ""))
-            if score is not None:
-                pages.append((score, self._quick_page_result("folder", folder, glide_i18n.t("sidebar.pages", "Seiten"))))
-        for title, symbol, command in self.quick_open_views():
-            score = rank(title)
-            if score is not None:
-                pages.append((score, {"group": glide_i18n.t("sidebar.pages", "Seiten"), "symbol": symbol, "title": title, "path": glide_i18n.t("menu.view", "Ansicht"),
-                                      "target": ("view", command)}))
-        for saved in self.settings.get("saved_filters", []):
-            score = rank(saved.get("name", ""))
-            if score is not None:
-                pages.append((score, {"group": glide_i18n.t("sidebar.pages", "Seiten"), "symbol": self.ICONS["labels"], "title": saved["name"],
-                                      "path": glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"), "target": ("filter", saved["id"])}))
-        pages.sort(key=lambda value: (value[0], self.search_key(value[1]["title"])))
-        results.extend(result for _score, result in pages[:30])
-        if len(key) >= 2:
-            items = []
-            for entry in self.lists:
-                if self.is_archived_entry(entry):
-                    continue
-                for item in self.walk_items(entry.get("items", [])):
-                    score, excerpt = glide_search.match_content(
-                        item.get("text", ""), (item.get("description", ""),), key)
-                    if score is None:
-                        continue
-                    items.append((score, {"group": glide_i18n.t("ui.quick_open_results.items", "Punkte"), "symbol": self.ICONS["check"] if item.get("done")
-                                          else self.ICONS["task_open"],
-                                          "title": self.normalize_item_text(item.get("text", ""), self.ITEM_KIND_TASK),
-                                          "path": self.list_path_title(entry) + (" · " + excerpt if excerpt else ""),
-                                          "target": ("item", entry.get("id"), item.get("id"))}))
-            items.sort(key=lambda value: value[0])
-            results.extend(result for _score, result in items[:15])
-        actions = []
-        for action in self.app_action_entries():
-            score = rank(action["label"])
-            if score is None:
-                score = 3 if key in self.search_key(action["path"] + " " + action["group"]) else None
-            if score is not None:
-                actions.append((score, {"group": glide_i18n.t("board.action.actions", "Aktionen"), "symbol": self.ICONS["actions"],
-                                        "title": action["label"], "path": action["path"],
-                                        "shortcut": action.get("shortcut", ""), "target": ("action", action)}))
-        actions.sort(key=lambda value: value[0])
-        results.extend(result for _score, result in actions[:15])
-        return results[:self.QUICK_OPEN_LIMIT]
-
-    def _quick_page_result(self, kind, holder, group):
-        if kind == "folder":
-            symbol = self.ICONS["folder"]
-            path = " › ".join(self.folder_path_titles(holder.get("parent_id"))) if holder.get("parent_id") else ""
-        else:
-            symbol = self.ICONS["drawing"] if self.is_drawing_list(holder) else (
-                self.ICONS["pages"] if self.is_page_list(holder) else
-                self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
-            path = " › ".join(self.folder_path_titles(holder.get("folder_id"))) if holder.get("folder_id") else ""
-        if holder.get("archived") or (kind == "list" and self.is_archived_entry(holder)):
-            path = glide_i18n.t("ui.quick_page_result.archived", '{wert}im Archiv', wert=path + " · " if path else "")
-        return {"group": group, "symbol": symbol, "title": str(holder.get("title") or ""), "path": path,
-                "target": (kind, holder.get("id")), "icon": self.page_icon_image(holder)}
+            rec = [page_row(k, h, glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet")) for k, h in self.recent_pages()[:8]]
+            views = [{"group": glide_i18n.t("ui.home_more_actions.views", "Ansichten"), "symbol": s, "title": t, "path": "", "target": ("view", c)} for t, s, c in self.quick_open_views()]
+            return (rec + views)[:self.QUICK_OPEN_LIMIT]
+        grp_p = glide_i18n.t("sidebar.pages", "Seiten")
+        ed = getattr(self, "rich_note_editor", None)
+        live_doc = ed.document() if isinstance(ed, PageEditor) and ed.winfo_exists() and (ed._job is not None or ed.text.edit_modified()) else None
+        pages, chapters = glide_search.quick_open_list_hits(self.lists, key, live_entry_id=getattr(ed, "entry_id", None), live_doc=live_doc, page_row_fn=page_row, include_chapters=include_chapters, path_fn=self.list_path_title, outline_fn=self.chapter_outline, page_group=grp_p, chapter_symbol=self.ICONS["pages"], chapter_tpl=glide_i18n.t("ui.quick_open_results.chapter_path", "Kapitel · {path}"))
+        pages += glide_search.quick_open_extra_pages(self.folders, self.quick_open_views(), self.settings.get("saved_filters", []), key, page_row_fn=page_row, page_group=grp_p, view_path=glide_i18n.t("menu.view", "Ansicht"), filter_symbol=self.ICONS["labels"], filter_path=glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"))
+        items = glide_search.item_hits(self.lists, key, is_archived_fn=self.is_archived_entry, walk_fn=self.walk_items, normalize_fn=lambda t: self.normalize_item_text(t, self.ITEM_KIND_TASK), path_fn=self.list_path_title, group=glide_i18n.t("ui.quick_open_results.items", "Punkte"), symbol_done=self.ICONS["check"], symbol_open=self.ICONS["task_open"])
+        ws_docs = self.ai_workspace().documents if include_chapters and len(key) >= 2 and hasattr(self, "ai_workspace") else {}
+        docs = glide_search.document_metadata_hits(ws_docs, key, glide_i18n.t("ui.quick_open_results.documents", "Dokumente"), lambda fid: " › ".join(self.folder_path_titles(fid)), self.ICONS["description"], glide_i18n.t("ui.quick_open_results.document_path", "Dokument · {path}"))
+        actions = glide_search.action_hits(
+            self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group)
+        return glide_search.merge_quick_results(
+            pages, chapters, items, docs, actions, limit=self.QUICK_OPEN_LIMIT, key_fn=self.search_key)
 
     def open_quick_result(self, result, previous_focus=None):
         target = result.get("target") or ()
@@ -72732,6 +72734,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 editor = getattr(self, "rich_note_editor", None)
                 if isinstance(editor, PageEditor) and editor.winfo_exists():
                     editor.highlight_matches(result["highlight"])
+        elif kind == "chapter":
+            self.open_object_reference(glide_objects.chapter_uri(target[1], target[2]))
+        elif kind == "document":
+            self.show_document_library()
         elif kind == "folder":
             self.set_active_folder(target[1])
         elif kind == "view":
@@ -72764,6 +72770,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         if getattr(self, "_action_chooser", None):
             self.close_action_chooser(restore_focus=False)
+        self.flush_rich_note()
         previous_focus = getattr(self, "_actions_source_focus", None) or self.current_focus_widget()
         self._actions_source_focus = None
         theme = self.theme
@@ -72803,7 +72810,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         def refresh(*_args):
             tree.delete(*tree.get_children())
-            gefunden = self.quick_open_results(query.get())
+            gefunden = self.quick_open_results(query.get(), include_chapters=not side)
             if side:
                 gefunden = [value for value in gefunden if (value.get("target") or ("",))[0] == "list"]
             results[:] = gefunden
@@ -72826,31 +72833,22 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 tree.see(first)
 
         def move(step):
-            rows = [row for row in tree.get_children() if not row.startswith("group:")]
-            if not rows:
-                return "break"
-            current = tree.selection()[0] if tree.selection() else rows[0]
-            position = rows.index(current) if current in rows else 0
-            target = rows[max(0, min(len(rows) - 1, position + step))]
-            tree.selection_set(target)
-            tree.focus(target)
-            tree.see(target)
+            rows = [r for r in tree.get_children() if not r.startswith("group:")]
+            if (target := glide_search.next_quick_row(rows, tree.selection(), step)):
+                tree.selection_set(target); tree.focus(target); tree.see(target)
             return "break"
 
         def submit(_event=None, beside=False):
-            selected = [row for row in tree.selection() if not row.startswith("group:")]
-            if not selected:
-                return "break"
+            selected = [r for r in tree.selection() if not r.startswith("group:")]
+            if not selected: return "break"
             result = results[int(selected[0])]
             target = result.get("target") or ()
-            if (side or beside) and target and target[0] == "list":
+            if (side or beside) and target and target[0] in ("list", "chapter"):
                 self.close_quick_open()
-                self.open_side_view(target[1])
+                self.open_object_reference(glide_objects.chapter_uri(target[1], target[2]), side=True) if target[0] == "chapter" else self.open_side_view(target[1])
                 return "break"
-            if side:
-                return "break"
-            self.close_quick_open()
-            self.open_quick_result(result, previous_focus)
+            if not side:
+                self.close_quick_open(); self.open_quick_result(result, previous_focus)
             return "break"
 
         query.trace_add("write", refresh)
@@ -73484,6 +73482,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 None,
                 (glide_i18n.t("ui.home_more_actions.views", "Ansichten"), (
                     (glide_i18n.t("ui.menubar_structure.search_page_item_or", "Seite, Punkt oder Aktion suchen …"), self.show_quick_open, self.accel("O")),
+                    (glide_i18n.t("action.nav.back", "Zurück navigieren"), lambda: self.navigate_main_history(-1), "Cmd+[" if IS_MACOS else "Ctrl+Alt+Left", "nav.back"),
+                    (glide_i18n.t("action.nav.forward", "Vorwärts navigieren"), lambda: self.navigate_main_history(1), "Cmd+]" if IS_MACOS else "Ctrl+Alt+Right", "nav.forward"),
                     None,
                     (glide_i18n.t("sidebar.home", "Startseite"), self.set_home_view),
                     (glide_i18n.t("sidebar.today", "Heute"), self.set_today_view),

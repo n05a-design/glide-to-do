@@ -1,6 +1,6 @@
 # Glide Shell – Anleitung für Folgeprojekte
 
-Stand 08.12.2026 · Glide 1.3.1 · Glide Shell 0.14.1 (kompatibel seit 0.6.2) · Softwarekatalog 2026.11.29
+Stand 09.12.2026 · Glide 1.3.1 · Glide Shell 0.14.3 (kompatibel seit 0.6.2) · Softwarekatalog 2026.12.07
 
 **Pflegeprozess Softwarekatalog & Markenressourcen (seit 0.12.0):** `ECOSYSTEM_CATALOG.json` und die zugehörigen Markenressourcen unter `glide_shell/brand_assets/<id>.{svg,png}` werden versioniert und vollständig offline im Framework gepflegt (keine Laufzeitabfrage von GitHub). Änderungen an Produktbeschreibungen, Logos oder neuen Ökosystem-Produkten erfolgen zentral in Glide: (1) offizielle GitHub-Beschreibung mit Abrufdatum prüfen und EN + DE aktualisieren, (2) freigegebenes Original-SVG per SHA-256 verifizieren, ggf. externe `<!DOCTYPE>`-Deklarationen entfernen (`symbols.inspect_svg` muss bestehen) und 256-px-PNG-Fallback erzeugen (`symbols.inspect_png` muss bestehen), (3) `catalog_version` anheben, (4) `test_ecosystem_bausteine.py`, `test_framework_checkpoint.py` und `test_framework_aktualisierung.py` prüfen und über einen neuen Framework-Checkpoint an Folgeprojekte ausrollen.
 
@@ -68,7 +68,9 @@ Importiere die Bausteine einzeln, etwa `from glide_shell import modal_session, w
 | `action_picker` | Durchsuchbare Auswahl über die Einträge eines fertigen Menüs | `entries`, `search`, `grouped`, `first_enabled` |
 | `runtime_paths` | Daten- und Cacheordner nach Plattformkonvention, Umgebungsvariable und Zeigerdatei | `platform_data_dir`, `platform_cache_dir`, `resolve_base` |
 | `command_history` | Rückgängig und Wiederholen für Befehlsobjekte oder Zustandsabbilder, mit Rückweg bei Fehlern | `Command`, `CommandHistory` (`execute`, `record`, `undo`, `redo_step`) |
-| `app_host` | Hauptfenster starten: Schritte vor Tk, Startprüfungen, Platzhalter, Controller, Menüleiste, Kürzel, Schließweg | `AppHost`, `bind_shortcuts`, `primary_shortcuts`, `attach_menubar`, `install_close` |
+| `app_host` | Hauptfenster starten: Schritte vor Tk, Startprüfungen, Platzhalter, Controller, Menüleiste, Kürzel, Schließweg, `SIGTERM`-Abbau | `AppHost`, `bind_shortcuts`, `primary_shortcuts`, `attach_menubar`, `install_close`, `install_signal_shutdown` |
+
+Seit Shell 0.14.3 ersetzt eine neue Installation den vorherigen Signalbesitzer des Prozesses. Nach abgebrochenem Schließen behandelt der Host das nächste Signal wieder geordnet. Ein zweites Signal während eines blockierten Aufräumcallbacks erzwingt weiterhin den Prozessabbruch.
 | `compat` | Versionsprüfung für Verbraucher (seit 0.7.0) | `require_shell`, `compatible`, `ShellVersionError` |
 | `conformance` | Architekturprüfung deines Projekts (Schichten, öffentliche Module, Zyklen, Versionen) | `check_project`, `python -m glide_shell.conformance <Ordner>` |
 | `showcase` | Galerie-Register: jede allgemeine Komponente mit Builder, Zuständen und Einsatzort | `ShowcaseRegistry`, `ShowcaseEntry`, `shell_entries` |
@@ -97,6 +99,7 @@ class App:
         platform = app_host.platform_of(root.tk.call("tk", "windowingsystem"))
         app_host.bind_shortcuts(root, app_host.primary_shortcuts("z", lambda _e: self.history.undo(), platform), platform)
         app_host.install_close(root, root.destroy, platform)
+        app_host.install_signal_shutdown(root, root.destroy)
 
 app_host.AppHost(preflight=(lambda root: None,)).run(App)
 ```

@@ -67,6 +67,23 @@ class ViewPositionsTests(unittest.TestCase):
         self.assertEqual(vp.anchor_point(outline, 23), ("b" * 32, 10))
         self.assertIsNone(vp.anchor_point(outline, 100)[0])
 
+    def test_main_nav_history_back_forward_and_branch_trim(self):
+        nav = vp.MainNavHistory(limit=4)
+        self.assertFalse(nav.can_back())
+        self.assertIsNone(nav.step(-1))
+        nav.visit(("item", "l1", "t1"))
+        nav.visit(("item", "l1", "t1"))  # duplicate ignored
+        nav.visit(("chapter", "p1", "a" * 32))
+        nav.visit(("list", "n1"))
+        self.assertTrue(nav.can_back())
+        self.assertEqual(nav.step(-1), ("chapter", "p1", "a" * 32))
+        self.assertEqual(nav.step(-1), ("item", "l1", "t1"))
+        self.assertIsNone(nav.step(-1))
+        self.assertEqual(nav.step(1), ("chapter", "p1", "a" * 32))
+        nav.visit(("folder", "f1"))  # drops forward entry ("list", "n1")
+        self.assertFalse(nav.can_forward())
+        self.assertEqual(nav.step(-1), ("chapter", "p1", "a" * 32))
+
 
 if __name__ == "__main__":
     unittest.main()
