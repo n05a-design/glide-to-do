@@ -1,5 +1,7 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
+**D114 Einstellungsarchitektur (G1) 10.12.2026.** Branch `claude/project-thread-i0ct8m` (Draft-PR auf #238, Merge nur mit Owner-Freigabe) bringt Shell 0.16.0 / Bento 0.6.0 / System V1.129.0: kategorisierter Einstellungsvertrag in `glide_shell.settings_registry` und gemeinsame Oberfläche `glide_bento.settings_view.SettingsView`; T394/T395. Glide-App-Dialog, STEPS und Chess & Chains noch nicht umgestellt (G6, nach Checkpoint). Nächste Pakete G2/G3 bauen darauf auf.
+
 **D113 Seitenleiste 10.12.2026.** Branch `claude/project-thread-8yt71s` (Draft-PR, Merge nur mit Owner-Freigabe) bringt Shell 0.15.0 / System V1.128.0: gemeinsamer Seitenleistenvertrag in `glide_shell.workspaces` (ein Umschalter, feste Einstellungs-Fußzeile, responsive Trennung, Migration), `ScrollRouter` und `ShellButton`-Trägerfläche; T393. Nachweis Linux/Tk 8.6 im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Offen: native macOS/Windows-Prüfung, neuer Framework-Checkpoint nach Merge, Übernahme in Glide-App, Chess & Chains (Host-Fixes in deren Draft-PR #83) und STEPS. Der parallele Einstellungs-Auftrag plant Shell 0.16.0; WA-62 belegt T392.
 
 **M3-CI-Nachlauf vom 09.12.2026.** [Draft #236](https://github.com/n05a-design/glide-to-do/pull/236) führt Knowledge Experience und den SIGTERM-Nachlauf auf Main `239d4247`. System V1.127.3 korrigiert die Aktionsgruppe der globalen Schnellsuche. Die Befehlssuche mit `>` zeigt weiterhin die Kataloggruppen. Für einen Merge sind die Vollmatrix des Korrekturstands und die ausdrückliche Owner-Freigabe erforderlich. A10, persönliche Abnahme und der kanonische Ecosystem-Checkpoint bleiben offen. [QA-Nachlauf](../01_Repository/Glide/docs/07_QA_BERICHT.md#m3-suchregression-in-pr-236-09122026)
@@ -23,7 +25,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.128.0 · Glide Bento 0.5.7 · Glide Shell 0.15.0 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D113
+Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.129.0 · Glide Bento 0.6.0 · Glide Shell 0.16.0 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D114
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
@@ -98,7 +100,7 @@ Drei Eigenheiten der Workflows verhindern, dass die bestehenden Jobs einzeln als
 | **Agent-Skill `glide-to-do`** | `1.5` (`abdeckung.json`: Format 27, 18 Dateien) | Produkt-Skill für Endnutzer/KI-Import |
 | **Aufgaben- / Austausch- / Vorlagen- / Einstellungsformat** | `27` / `2` / `2` / `2` | Produktiv im Quellstand |
 | **Begleitdateiformate** | `glide-ai-workspace` (`1`, `MAX_VERSIONS = 100`), `glide-data-status` (`1`), `glide-input-drafts` (`1`), `glide-symbol-library` (`1`), `glide-view-positions` (`1`), `glide-software-catalog` (`1`), `session_guard.MARKER_VERSION` (`1`), `backdrop.ENGINE_VERSION` (`1`), `glide.drawing` (`1` / `2`), `glide.animation` (`1`) | Vollständig im Quellstand verifiziert |
-| **Entscheidungsregister** | `D01–D113` | In `docs/ARBEITSRICHTUNG.md` |
+| **Entscheidungsregister** | `D01–D114` | In `docs/ARBEITSRICHTUNG.md` |
 
 ### 1.3 Fertiggestellte & geprüfte Arbeiten, offene Abnahmen, Fehler & Zurückgestelltes
 
@@ -148,7 +150,7 @@ In diesem Projekt gilt die Regel **„Ein Thema, ein führendes Dokument“**. V
 | Dokument | Führende Zuständigkeit |
 |---|---|
 | [`01_Repository/Glide/AGENTS.md`](../01_Repository/Glide/AGENTS.md) | Verbindliche Arbeitsregeln, Versionierung je Komponente (D104), 10-Punkte-Vorabprüfung, **22-Punkte-Abschlussregel**, Abschlusskriterium |
-| [`01_Repository/Glide/docs/ARBEITSRICHTUNG.md`](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Verbindliche Architektur- und Prozessentscheidungen (`D01–D113`) |
+| [`01_Repository/Glide/docs/ARBEITSRICHTUNG.md`](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Verbindliche Architektur- und Prozessentscheidungen (`D01–D114`) |
 | [`00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md`](Glide_Entwicklungsplan.md) | Einziges Planungsdokument (Arbeitsvorrat, Umsetzungsnachweise, E01–E08) |
 | [`01_Repository/Glide/src/glide/README.md`](../01_Repository/Glide/src/glide/README.md) | Einziges vollständiges System-, Modul-, Feature-, Test- und Kompatibilitätsregister (Quellstand `V1.116`) |
 | [`01_Repository/Glide/docs/07_QA_BERICHT.md`](../01_Repository/Glide/docs/07_QA_BERICHT.md) | Datierte Prüfergebnisse, GitHub-CI-Status, Plattformnachweise und bekannte Grenzen |

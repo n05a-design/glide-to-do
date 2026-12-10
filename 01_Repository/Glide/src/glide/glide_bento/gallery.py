@@ -309,6 +309,28 @@ RAW += [
      "Unified About and Ecosystem Product Family view: main product hero card, other ecosystem products without duplication, and runtime technical details."),
 ]
 
+def _settings_view(master, env):
+    from glide_shell import settings_registry as sr
+    from .settings_view import SettingsView
+    registry = sr.SettingsRegistry(sr.shell_settings() + [
+        sr.Setting("example.sort", "choice", "title", "example", "Sort order (example)", choices=("title", "date"),
+                   category="app")], categories=sr.standard_categories())
+    for card in sr.shell_cards():
+        registry.register_card(card)
+    draft = sr.SettingsDraft(registry, {})
+    view = SettingsView(master, _ctx(env), registry, draft, language="en", initial="appearance",
+                        pages={"about": lambda _p, _c, _l: None})
+    view.configure(height=420)
+    return view
+
+
+RAW += [
+    ("settings-view", "Settings view", "Settings", ("SettingsView", "BentoCard", "BentoGrid"),
+     "settings_registry.SettingsRegistry + SettingsDraft", "category navigation, search, draft kept across categories",
+     ("settings", "preferences"), _settings_view,
+     "Shared categorised settings: pinned footer categories, one Bento card per group, save only through the host."),
+]
+
 COMPOSITION_IDS = tuple(f"bento.viz.{r[0]}" for r in RAW)
 
 

@@ -1,6 +1,6 @@
 # Glide Bento Box System – Architektur- und UI-Kompositionskonzept
 
-Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide Bento 0.5.7 · Glide Shell 0.15.0 (Bento-Mindestversion ≥ 0.12.0) · Glide-System V1.128.0 · Aufgabenformat 27 · Entscheidungen D100, D106, D110, D112
+Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide Bento 0.6.0 · Glide Shell 0.16.0 (Bento-Mindestversion ≥ 0.12.0) · Glide-System V1.129.0 · Aufgabenformat 27 · Entscheidungen D100, D106, D110, D112
 
 Das **Glide Bento Box System** (Kurzbezeichnung: **Glide Bento**, Paketname: `glide_bento`) ist eine wiederverwendbare, modulare UI-Kompositionsschicht für kartenbasierte Benutzeroberflächen, Bento-Dashboards und adaptive Inhaltsraster in Python/Tkinter. Es bildet die architektonische **Ebene B** im Glide-Gesamtsystem.
 
@@ -69,6 +69,7 @@ Glide Bento schließt die Lücke zwischen generischen Shell-Widgets und konkrete
 ├── data.py                    # Tk-freie Datenverträge für Visualisierungen (0.4.0)
 ├── charts.py                  # Basisklasse BentoChart + 17 Visualisierungsbausteine (0.4.0)
 ├── marketing.py               # ProductCard, PortfolioView, monogram für „Weitere Programme“ (0.4.0)
+├── settings_view.py           # SettingsView: kategorisierte Einstellungen mit Bento-Karten (0.6.0, D114)
 ├── showcase.py                # Galerie-Einträge (bento_entries: 62 = 7 Kern + 55 Kompositionen)
 ├── gallery.py                 # 55 dokumentierte Bento-Kompositionen (composition_entries, 0.4.0)
 ├── demo.py                    # Eigenständiger Referenzhost (python -m glide_bento.demo)
@@ -85,6 +86,7 @@ Glide Bento schließt die Lücke zwischen generischen Shell-Widgets und konkrete
 - **17 Visualisierungsbausteine (`glide_bento.charts`, Basisklasse `BentoChart`):**
   1. `BarChart` · 2. `LineChart` (mit Zoom/Pan) · 3. `ScatterChart` · 4. `PieChart` (Kreis/Ring) · 5. `Sparkline` · 6. `Heatmap` · 7. `CalendarHeatmap` · 8. `ProgressBar` · 9. `RadialProgress` · 10. `MultiProgress` · 11. `Timeline` · 12. `GraphChart` (Graph/Baum inkl. Zyklusbehandlung) · 13. `RadarChart` · 14. `BentoTable` (sortierbare Tabelle) · 15. `Badge` · 16. `StatusDot` · 17. `MetricTrend`.
   Alle Bausteine nutzen Theme-Farbrollen (hell/dunkel), bündeln Neuzeichnungen (`20 Anforderungen → 1 Neuzeichnen`), unterstützen Hover/Auswahl-Rückrufe sowie Tastaturbedienung und behandeln leere, einzelne, negative, fehlende und ungültige Daten ohne Absturz (T378: 96 geprüfte Darstellungen).
+- **Einstellungen (`glide_bento.settings_view`, 0.6.0, D114):** `SettingsView` rendert Kategorien, Karten und Einstellungen aus `glide_shell.settings_registry`; Entwurf über Kategoriewechsel, Speichern nur über den Host, fester unterer Kategorienblock, Host-Seiten für Über/Weitere Projekte/Lizenz, Lizenzhaken `is_entitled` ohne Sperre im Normalfall. Vertrag: [Shell-Designrichtlinien §Einstellungen](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#einstellungen-shell-0160-bento-060-d114).
 - **Marketing & Portfolio (`glide_bento.marketing`):** `monogram`, `ProductCard`, `PortfolioView` (offline, liest `ECOSYSTEM_CATALOG.json`, blendet das eigene Produkt aus, öffnet Links erst nach Klick).
 - **Kompositionsbibliothek (`glide_bento.gallery` & `showcase`):** `composition_entries()` liefert **55** verifizierte Kompositionen; `bento_entries()` liefert **62** Bento-Galerieeinträge (7 Kerneinträge + 55 Kompositionen), zusammen mit 16 Shell-Einträgen **78 Einträge** in Glides `component_gallery.py`.
 - **Produktive Einsatzorte vs. Galerie/Referenzhost:** Produktiv in Glide im Einsatz sind `render_home` (Startseite), `project_dashboard.py` (Ansicht › Projektübersicht: Fortschritt, Status, Wichtigkeit, 56-Tage-Aktivität, Fristen, Tabelle aus echten Aufgaben), `show_more_programs` (`PortfolioView`) und `component_gallery.py`. Die übrigen der 55 Kompositionen stehen als geprüfte Bausteine in Galerie und Referenzhosts bereit. Leistungsmessungen in Glide (60 Bento-Karten `2961 → 2782 ms` unter Windows) gelten nicht automatisch für Folgeprojekte.

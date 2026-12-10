@@ -23,7 +23,7 @@ from glide_shell.showcase import SHELL_COMPONENTS, ShowcaseEntry, ShowcaseRegist
 
 class Versionen(unittest.TestCase):
     def test_paketwerte(self):
-        self.assertEqual(glide_shell.SHELL_VERSION, "0.15.0", "erwartete Shell-Fassung im aktuellen Quellstand")
+        self.assertEqual(glide_shell.SHELL_VERSION, "0.16.0", "erwartete Shell-Fassung im aktuellen Quellstand")
         self.assertEqual(glide_shell.SHELL_COMPAT_SINCE, "0.6.2", "E02 erweitert nur kompatibel; Folgeprojekte mit 0.6.2 bleiben gültig")
         self.assertTrue(compat.compatible(glide_shell.SHELL_VERSION, "0.7.0", glide_shell.SHELL_COMPAT_SINCE))
 
@@ -43,7 +43,7 @@ class Versionen(unittest.TestCase):
 
     def test_bento_verlangt_passende_shell(self):
         import glide_bento
-        self.assertEqual(glide_bento.BENTO_VERSION, "0.5.7")
+        self.assertEqual(glide_bento.BENTO_VERSION, "0.6.0")
         self.assertEqual(glide_bento.SHELL_MIN_VERSION, "0.12.0")
 
     def test_framework_annotationen_sind_python311_kompatibel(self):

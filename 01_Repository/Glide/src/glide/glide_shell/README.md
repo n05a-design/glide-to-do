@@ -1,6 +1,6 @@
 # Glide Shell – guide for follow-up projects
 
-Status as of 10.12.2026 · Glide 1.3.1 · Glide Shell 0.15.0 (compatible since 0.6.2) · Software catalog 2026.12.07
+Status as of 10.12.2026 · Glide 1.3.1 · Glide Shell 0.16.0 (compatible since 0.6.2) · Software catalog 2026.12.07
 
 **Software catalog & brand asset maintenance (since 0.12.0):** `ECOSYSTEM_CATALOG.json` and the shared brand logos under `glide_shell/brand_assets/<id>.{svg,png}` are maintained offline as versioned framework assets (no GitHub requests at runtime). Updates or new ecosystem products follow a four-step workflow in Glide: (1) fetch official GitHub description with fetch date and update EN + DE entries, (2) verify master SVG SHA-256, strip any external `<!DOCTYPE>` (`symbols.inspect_svg` must pass) and render a 256 px PNG fallback (`symbols.inspect_png` must pass), (3) bump `catalog_version`, (4) verify T375/T376/T378 and roll out via a new framework checkpoint.
 
@@ -77,7 +77,7 @@ Since Shell 0.14.3, a new installation replaces the previous process signal owne
 | `custom_controls` (0.9.0) | Action target, drop feedback and optical glyph positioning | `ActionHandle`, `DropIndicator`, `symbol_ink_offset` |
 | `spellcheck` | Spell-checking contract without its own engine; the host chooses the engine (since 0.8.0) | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends` |
 | `color_roles` (0.10.0) | Colour-role contract and theme provider: neutral light/dark, brand accent, WCAG check | `CORE_ROLES`, `neutral_theme`, `with_accent`, `validate`, `ThemeProvider` |
-| `settings_registry` (0.10.0) | Describe, validate and group settings; the host keeps its own storage | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` |
+| `settings_registry` (0.10.0, categories 0.16.0) | Describe, validate and group settings; categories, cards, draft, navigation and search for the shared settings surface (`glide_bento.settings_view`); the host keeps its own storage | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` |
 | `controls` (0.10.0; `HeaderCard` 0.13.0) | General controls and a shared header-card surface with colour roles | `ShellButton`, `SearchField`, `Tooltip`, `Toolbar`, `HeaderCard` |
 | `workspaces` (0.10.0, sidebar 0.15.0) | Product areas as workspaces: navigation, lazy views, actions, status line, teardown; shared sidebar Expanded → Compact → Hidden with one toggle, fixed settings footer, responsive narrowing kept apart from the stored choice; wheel and trackpad routing on the toplevel bindtag | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost`, `next_sidebar_state`, `effective_sidebar_state`, `migrate_sidebar_state`, `ScrollRouter` |
 | `software_catalog` (0.11.0) | Software catalogue and product manifests (`ECOSYSTEM_CATALOG.json`), app and system information, no network | `load_ecosystem`, `Product`, `Catalog`, `AppInfo`, `system_info`, `open_link` |
