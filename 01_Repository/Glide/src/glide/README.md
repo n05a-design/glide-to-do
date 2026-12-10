@@ -160,11 +160,11 @@ Stand 09.12.2026 · Glide 1.3.1 · Glide-System V1.127.3 · Aufgabenformat 27 ·
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 153 | 153 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 154 | 154 Laufzeitdateien (davon 29 im Unterpaket `glide_shell` und 15 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 166 | 139 Produkt-/Oberflächeneinträge (einschließlich des Agenten-Skills F148 außerhalb der App) und 20 technische Systemfähigkeiten; Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 390 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390) und D110/#233-`SIGTERM` (T391); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 391 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390) und D110/#233-`SIGTERM` (T391); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -372,6 +372,7 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M094 | [`core_accessibility.py`](core_accessibility.py) | Adapter für Navigation, Aufgaben und Bedienhilfen | Adapter für Navigation, Aufgabeninspektor, Checkboxen, Anhänge und Schreibschutz, Tk-frei; Stand: Vorbereitung 4.0.0 | gering | Refactoring zuerst; Semantikvertrag wiederverwenden; native Tk-Widgetadapter erneut testen; Kein aktueller modulspezifischer Isolationsnachweis | test_core_accessibility.py |
 
 | M154 | [`home_info_tiles.py`](home_info_tiles.py) | Tk-freier Presenter für Startseiten-Infokacheln (WA-39) | Aufbereitung der Infokacheln (Projekte, Woche, Schnellerfassung, Wissen, KI, Impuls) mit Kachel-IDs, Aktionen und lokalisierten Texten, Tk-frei; Stand: 1.3.0 | mittel | Produktiv in `app.pyw` eingebunden; Lieferstand unter `07_Python-Versionen/home_info_tiles.py` gespiegelt | test_home_info_tiles.py |
+| M155 | [`task_selection.py`](task_selection.py) | Auswahlvertrag und gemeinsame Einplanung im Aufgabenbaum (WA-62) | `visible_ids` (gelöschte, eingeklappte Zeilen weg, Auswahlreihenfolge), `restore_selection`, `layout` der Auswahlleiste (Anzahl, Einplanen, Auswahl aufheben, Überlauf), `plan_scope`/`scope_valid` (Liste und sichtbare, einplanbare Auswahl vor der Transaktion), `apply_plan` (ein `item_change` mit `rollback_failed`, ein Undo-Schritt, kein Erfolgstoast bei Speicherfehler); Stand: 1.3.1 | mittel | Produktiv in `app.pyw` eingebunden; Lieferstand unter `07_Python-Versionen/task_selection.py` gespiegelt | T392, test_planen33313.py |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 
@@ -1142,6 +1143,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T389 | [`test_background_shutdown.py`](../../tests/integration/test_background_shutdown.py) | D110: Queue-Abbruch, gemeinsames Wartebudget, sichere Rückrufe und drei native Tk-Roots unter Worker-Last |
 | T390 | [`test_knowledge_experience.py`](../../tests/integration/test_knowledge_experience.py) | Knowledge Experience (P04/P06): Verknüpfungen mit Kapitelankern, Live-Listen-Zwischenablage/Tastatur ohne Seitenmutierung, globale/ungespeicherte Suche (DE/EN/Unicode/Kapitel/Dokumentmetadaten), Rück-/Vorwärtsnavigation, Umbenennen/Verschieben/Papierkorb/Undo/Neustart sowie Leistungsmessung |
 | T391 | [`test_app_host_sigterm.py`](../../tests/integration/test_app_host_sigterm.py) | D110 / #233: Isolierte Subprozessprüfungen für `glide_shell.app_host.install_signal_shutdown` – Aqua-Tk-Vorher-vs.-Nachher-Kontrast, `TaskQueue`-Abbau auf dem Tk-Hauptthread, `SIG_DFL` bei wiederholtem `SIGTERM`, `SIGKILL`-Wiederanlaufschutz Wiederinstallation mit Timer- und Bindingprüfung sowie regulärer App-Schluss, SIGTERM-Abbau und erzwungener App-Abbruch mit anschließender Wiederanlaufprüfung |
+| T392 | [`test_task_selection.py`](../../tests/unit/test_task_selection.py) | WA-62 ohne Tk: sichtbare Auswahl in Reihenfolge ohne gelöschte und eingeklappte Zeilen, Fokus-Rückfall, Geltungsbereich Liste/Tabelle, Auswahländerung und ungeeignete Punkte vor der Transaktion abgewiesen, eine Transaktion mit `rollback_failed`, Speicherfehler ohne Toast, Schreibschutz/verlorene Sperre ohne Schreiben, Ohne Tag |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
