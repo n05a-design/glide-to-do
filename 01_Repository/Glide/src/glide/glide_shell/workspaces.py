@@ -41,6 +41,8 @@ Sidebar contract (Shell 0.15.0, D113; binding for every Glide host):
 - `WorkspaceHost(..., sidebar_state="expanded", on_sidebar_state=None,
   on_settings=None, labels=None, compact_below=0, hide_below=0,
   sidebar_width=200, compact_width=56, toggle_in_actionbar=True)`;
+  `Workspace.sidebar=False` hides the sidebar for a workspace that brings its own
+  side panel (the toggle and the stored choice stay unchanged; `sidebar_applies()`);
   `sidebar_state` (effective), `sidebar_user_state`, `set_sidebar_state(state)`,
   `toggle_sidebar()`, `set_available_width(width)`, `make_sidebar_toggle(master)`.
   `labels` supplies visible texts (`collapse`, `hide`, `show`, `settings`).
@@ -306,6 +308,7 @@ class Workspace:
     keep_alive: bool = True
     actions: tuple = field(default=())
     icon: str = ""
+    sidebar: bool = True
 
     def __post_init__(self):
         if not str(self.id).strip() or not str(self.title).strip():
@@ -439,6 +442,9 @@ class WorkspaceHost(tk.Frame):
     def set_sidebar_state(self, state, persist=True):
         if state not in SIDEBAR_STATES:
             raise ValueError(f"unknown sidebar state {state!r}")
+        if not self.sidebar_applies():
+            # Panel workspace: the choice stays as it is and nothing is persisted.
+            return self.sidebar_state
         self.sidebar_user_state = state
         self._apply_sidebar()
         if persist and callable(self.on_sidebar_state):
@@ -459,26 +465,34 @@ class WorkspaceHost(tk.Frame):
             else:
                 self._available_width = event.width
 
+    def sidebar_applies(self):
+        """False while the current workspace brings its own side panel (`Workspace.sidebar`)."""
+        try:
+            return self.current is None or bool(self.registry.get(self.current).sidebar)
+        except KeyError:
+            return True
+
     def _apply_sidebar(self):
-        vorher = getattr(self, "_shown_state", None)
         state = effective_sidebar_state(self.sidebar_user_state, self._available_width,
                                         self.compact_below, self.hide_below)
         self.sidebar_state = state
-        if state == "hidden":
+        if state == "hidden" or not self.sidebar_applies():
             fokus = self.focus_get() if self.winfo_exists() else None
             self.sidebar.pack_forget()
-            if fokus is not None and str(fokus).startswith(str(self.sidebar)):
-                ziel = self._toggles[0] if self._toggles else self.area
+            if fokus is not None and (str(fokus) == str(self.sidebar) or str(fokus).startswith(str(self.sidebar) + ".")):
+                ziel = self._toggles[0] if self._toggles and self.sidebar_applies() else self.area
                 ziel.focus_set()
         else:
             self.sidebar.configure(width=self.sidebar_width if state == "expanded" else self.compact_width)
             if not self.sidebar.winfo_manager():
                 self.sidebar.pack(side="left", fill="y", before=self.area.master)
-        if state != vorher and state != "hidden":
-            self._build_nav()
-            self._build_footer()
-        self._shown_state = state
+            if getattr(self, "_built_state", None) != state:
+                self._build_nav()
+                self._build_footer()
+                self._built_state = state
+        wirksam = self.sidebar_applies()
         for knopf in self._toggles:
+            knopf.set_enabled(wirksam)
             knopf._draw()
 
     def _sidebar_scrolled(self, first, last):
@@ -614,6 +628,7 @@ class WorkspaceHost(tk.Frame):
                     del self._views[vorher]
         ansicht.pack(fill="both", expand=True)
         self.current = workspace_id
+        self._apply_sidebar()
         self._build_actions(workspace)
         _call(ansicht, "on_show")
         self._mark_current()
