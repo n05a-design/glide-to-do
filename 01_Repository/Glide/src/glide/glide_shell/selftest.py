@@ -277,6 +277,12 @@ def check_theme_and_settings(_root):
     registry = settings_registry.SettingsRegistry(settings_registry.shell_settings())
     values, problems = registry.normalize({"shell.font_scale": 9, "host.own": 1})
     expect(values["shell.font_scale"] == 1.0 and values["host.own"] == 1 and len(problems) == 1, problems)
+    categorised = settings_registry.SettingsRegistry(settings_registry.shell_settings(),
+                                                     categories=settings_registry.standard_categories())
+    draft = settings_registry.SettingsDraft(categorised, {})
+    draft.set("shell.font_scale", 1.2)
+    expect(draft.is_dirty("appearance") and not draft.is_dirty("general"), "settings draft per category")
+    expect([c.id for c in categorised.categories(pages=("about",))][-1] == "about", "footer category order")
     return f"{len(color_roles.CORE_ROLES)} roles AA in light and dark, accent, provider, {len(registry)} settings"
 
 

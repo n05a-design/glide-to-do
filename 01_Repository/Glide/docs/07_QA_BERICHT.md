@@ -1,3 +1,28 @@
+## D114 Premium-Grundlage G3 (11.12.2026)
+
+Branch `claude/project-thread-i0ct8m-g3` auf G2 (`2f0095f`), Shell 0.17.0, Bento 0.8.0, System V1.131.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Lizenzen.** Signaturprüfung nur mit Test-Double (HMAC der Standardbibliothek, Zufallsschlüssel je Lauf); ein echter Ed25519-Prüfer ist nicht geprüft, weil die Bibliothekswahl offen ist.
+
+- Gezielt grün: siehe Teilprüfungen im PR (T397, T398, T396, T395, T394, T312, T319, Bento-Importregel, Selbsttests, T375, `test_glide_system.py`, Konformität, CI-Grundstufe).
+- Sichtbelege der Lizenzseite (kostenlos, Premium) unter Xvfb; keine nativen Bilder.
+- **NOT TESTED:** echter Signaturprüfer, macOS/Tk 9, Windows, physische Bedienung, Screenreader, Host-Einbindung in Glide/STEPS/Chess & Chains (G6).
+
+## D114 Produktidentität G2 (11.12.2026)
+
+Branch `claude/project-thread-i0ct8m-g2` auf G1 (`7f6556d`, enthält den T393-Windows-Fix `6f828d9e` aus #238), Shell 0.16.0 (unverändert), Bento 0.7.0, System V1.130.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche App-Angaben.**
+
+- Gezielt grün: T396 (6 Fälle, Tk), T395 (8), T394 (18), T312 Konformität, T319 Importregel/API, Bento-Importregel, T393, Bento-Referenzhost, Shell-Selbsttest 16/16 aus der Kopie, Bento-Selbsttest 16/16, T375 Checkpoint (Shell 0.16.0, Bento 0.7.0, 71 Dateien), `test_framework_aktualisierung.py`, `test_bento_components.py`, `test_glide_system.py`, `glide_shell.conformance` „conform“; Galerie-Zusammenstellung `settings-view` mit echten Produktseiten einzeln aufgebaut.
+- Sichtbelege „Über diese App“ und „Weitere Projekte“ unter Xvfb (keine nativen Bilder): Kopf und technische Angaben ohne Produktfamilie; alle drei Katalogprodukte, aktuelle App markiert. Aufbau mit gesperrtem `socket` ohne Netzzugriff; Link erst nach Knopfdruck.
+- Nicht abgeschlossen: vollständige `test_component_gallery.py` im Container (Laufzeit über 600 s, wie bei G1).
+- **NOT TESTED:** macOS/Tk 9, Windows, physische Bedienung und Screenreader, Glide-App-Dialog und native Info-Menüs (Umstellung auf `open_settings("about")` erst in der Host-Übernahme), STEPS/Chess & Chains (G6 nach Owner-Merge und Checkpoint).
+
+## D114 Einstellungsarchitektur G1 (10.12.2026)
+
+Branch `claude/project-thread-i0ct8m` auf D113-Head `18d28449`, Shell 0.16.0, Bento 0.6.0, System V1.129.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
+
+- Gezielt grün: T394 (18 Fälle, Tk-frei), T395 (8 Fälle, Tk), T319 Importregel/API, Bento-Importregel, T312 Konformität, T393, T343, T330/T333 Shell-Selbsttest 16/16, Bento-Selbsttest 16/16, T375 Checkpoint aus der Kopie, Bento-Referenzhost, `test_glide_system.py`, `test_framework_aktualisierung.py`, `glide_shell.conformance` „conform“.
+- Sichtbelege der Referenzzusammenstellung hell/dunkel/klein (980×640, 640×460) unter Xvfb; keine nativen Bilder.
+- Bekannt, unverändert gegenüber D113: T337 scheitert im flachen Klon an Commit `3c91e0c8` (Umgebung).
+- **NOT TESTED:** macOS/Tk 9, Windows, physische Bedienung und Screenreader, Glide-App-Dialog (noch nicht auf `SettingsView` umgestellt), STEPS/Chess & Chains (Übernahme G6 nach Owner-Merge und Checkpoint).
 ## D113-Nachtrag: Arbeitsbereich mit eigenem Seitenfeld (11.12.2026)
 
 Beim Übernehmen von Checkpoint `2a133b94` (Shell 0.15.0) in Chess & Chains zeigte sich, dass der Host für das Brett ein eigenes Seitenfeld hat und die Shell-Leiste dort nicht zeigen darf. Shell 0.15.1 ergänzt `Workspace.sidebar` und `WorkspaceHost.sidebar_applies()`. **Linux/Tk 8.6, künstliche Daten:** T393 (13 Fälle), T319, T353 grün; CI-Grundstufe siehe PR. **NOT TESTED:** macOS/Tk 9, Windows.

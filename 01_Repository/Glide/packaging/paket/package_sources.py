@@ -46,7 +46,7 @@ def included(relative, target):
     # Softwarekatalog und freigegebene Ökosystem-Markenressourcen unter glide_shell/brand_assets/.
     if p.parts[0] == "glide_shell":
         if len(p.parts) == 2:
-            return p.suffix == ".py" or p.name == "ECOSYSTEM_CATALOG.json"
+            return p.suffix == ".py" or p.name in ("ECOSYSTEM_CATALOG.json", "SETTINGS_TEXTS.json")
         if len(p.parts) == 3 and p.parts[1] == "brand_assets":
             return p.suffix in (".svg", ".png")
         return False

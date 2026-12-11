@@ -1,6 +1,6 @@
 # Glide Shell – Anleitung für Folgeprojekte
 
-Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.15.1 (kompatibel seit 0.6.2) · Softwarekatalog 2026.12.07
+Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.17.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.12.07
 
 **Pflegeprozess Softwarekatalog & Markenressourcen (seit 0.12.0):** `ECOSYSTEM_CATALOG.json` und die zugehörigen Markenressourcen unter `glide_shell/brand_assets/<id>.{svg,png}` werden versioniert und vollständig offline im Framework gepflegt (keine Laufzeitabfrage von GitHub). Änderungen an Produktbeschreibungen, Logos oder neuen Ökosystem-Produkten erfolgen zentral in Glide: (1) offizielle GitHub-Beschreibung mit Abrufdatum prüfen und EN + DE aktualisieren, (2) freigegebenes Original-SVG per SHA-256 verifizieren, ggf. externe `<!DOCTYPE>`-Deklarationen entfernen (`symbols.inspect_svg` muss bestehen) und 256-px-PNG-Fallback erzeugen (`symbols.inspect_png` muss bestehen), (3) `catalog_version` anheben, (4) `test_ecosystem_bausteine.py`, `test_framework_checkpoint.py` und `test_framework_aktualisierung.py` prüfen und über einen neuen Framework-Checkpoint an Folgeprojekte ausrollen.
 
@@ -77,7 +77,8 @@ Seit Shell 0.14.3 ersetzt eine neue Installation den vorherigen Signalbesitzer d
 | `custom_controls` (0.9.0) | Action target, drop feedback and optical glyph positioning | `ActionHandle`, `DropIndicator`, `symbol_ink_offset` |
 | `spellcheck` | Rechtschreibvertrag ohne eigene Engine; der Host wählt die Engine (seit 0.8.0) | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends` |
 | `color_roles` (0.10.0) | Farbrollenvertrag und Theme-Provider: neutral hell/dunkel, Markenfarbe, WCAG-Prüfung | `CORE_ROLES`, `neutral_theme`, `with_accent`, `validate`, `ThemeProvider` |
-| `settings_registry` (0.10.0) | Einstellungen beschreiben, prüfen und gruppieren; das Speicherformat bleibt beim Host | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` |
+| `settings_registry` (0.10.0, Kategorien 0.16.0) | Einstellungen beschreiben, prüfen und gruppieren; Kategorien, Karten, Entwurf, Navigation und Suche für die gemeinsame Einstellungsoberfläche (`glide_bento.settings_view`); das Speicherformat bleibt beim Host | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` |
+| `licensing` (0.17.0) | Offline-Lizenz- und Berechtigungsvertrag: Stufen, Dokument `glide-license`, `Entitlements` (`is_entitled`, `require`); keine eigene Kryptografie, den Signaturprüfer mit öffentlichem Schlüssel injiziert der Host |
 | `controls` (0.10.0; `HeaderCard` 0.13.0) | Allgemeine Bedienelemente und gemeinsame Kopfkartenfläche mit Farbrollen | `ShellButton`, `SearchField`, `Tooltip`, `Toolbar`, `HeaderCard` |
 | `workspaces` (0.10.0, Seitenleiste 0.15.0) | Produktbereiche als Arbeitsbereiche: Navigation, verzögerte Ansichten, Aktionen, Statuszeile, Abbau; gemeinsame Seitenleiste Erweitert → Kompakt → Ausgeblendet mit einem Umschalter, fester Einstellungs-Fußzeile und responsiver Verschmälerung getrennt von der gespeicherten Wahl; Mausrad/Trackpad über das Toplevel-Bindtag | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost`, `next_sidebar_state`, `effective_sidebar_state`, `migrate_sidebar_state`, `ScrollRouter` |
 | `software_catalog` (0.11.0) | Softwarekatalog und Produktmanifeste (`ECOSYSTEM_CATALOG.json`), App- und Systeminformationen, ohne Netz | `load_ecosystem`, `Product`, `Catalog`, `AppInfo`, `system_info`, `open_link` |
