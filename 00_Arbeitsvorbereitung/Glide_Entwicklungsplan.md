@@ -35,7 +35,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 10.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.128.0 · Shell 0.15.0 · Bento 0.5.7.
+Stand 11.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.128.1 · Shell 0.15.1 · Bento 0.5.7.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 

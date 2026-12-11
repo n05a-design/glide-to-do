@@ -278,6 +278,7 @@ SHELL_MODULE = {
         "WorkspaceHost.toggle_sidebar": [],
         "WorkspaceHost.set_sidebar_state": ["state", "persist"],
         "WorkspaceHost.set_available_width": ["width"],
+        "WorkspaceHost.sidebar_applies": [],
         "next_sidebar_state": ["state"],
         "sidebar_toggle_action": ["state"],
         "effective_sidebar_state": ["user_state", "width", "compact_below", "hide_below"],

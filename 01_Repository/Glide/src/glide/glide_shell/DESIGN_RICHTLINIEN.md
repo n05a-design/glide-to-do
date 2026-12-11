@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 10.12.2026 · Glide 1.3.1 · Glide Shell 0.15.0 · Lizenz MPL-2.0
+Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.15.1 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -179,6 +179,7 @@ Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mi
 - **Migration:** `migrate_sidebar_state(visible, narrow, stored)` übernimmt alte Schalter `sidebar_visible`/`sidebar_narrow` verlustfrei; ein gültiger gespeicherter Zustand hat Vorrang.
 - **Anatomie:** Navigation oben, scrollbarer Mittelbereich (Bildlaufleiste nur bei Bedarf), feste Fußzeile mit Trennlinie. Die Fußzeile ruft `on_settings` – den bestehenden zentralen Einstellungsbefehl des Hosts; die Shell baut keinen zweiten Einstellungsdialog. Ohne `on_settings` entfällt die Fußzeile.
 - **Kein Theme-Schnellschalter:** Hosts führen keine separaten Theme-Umschalter oder Kopf-Einstellungsknöpfe neben der Fußzeile; das Theme wird nur in den Einstellungen gewählt.
+- **Arbeitsbereich mit eigenem Seitenfeld (0.15.1):** `Workspace.sidebar=False` blendet die Shell-Leiste dort aus. Umschalter (deaktiviert) und `set_sidebar_state` sind dort wirkungslos, die gespeicherte Wahl bleibt unverändert und kommt beim Rückwechsel unverändert zurück; der Fokus wandert aus der Leiste auf den Arbeitsbereich.
 - **Kontext bleibt:** Zustandswechsel erhalten aktiven Arbeitsbereich, Navigation und Inhalt; nur die Leiste wird neu aufgebaut.
 - **Texte:** `labels` überschreibt die englischen Vorgaben (`collapse`, `hide`, `show`, `settings`); der Host übergibt übersetzte Texte.
 
