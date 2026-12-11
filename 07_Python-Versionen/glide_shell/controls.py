@@ -50,6 +50,27 @@ def _font(widget, font, size=10):
     return font if font is not None else custom_controls._default_font(size, widget)
 
 
+def parent_surface(widget):
+    """Visible surface colour of a container: tk `bg`, ttk style background or None.
+
+    A canvas button paints its corners in the canvas background. Taking that
+    colour from the actual parent (not from the `card` role) keeps rounded
+    buttons free of rectangular patches on window, toolbar and sidebar surfaces.
+    """
+    if widget is None:
+        return None
+    try:
+        return str(widget.cget("bg")) or None
+    except (tk.TclError, AttributeError):
+        pass
+    try:
+        from tkinter import ttk
+        style = str(widget.cget("style")) or str(widget.winfo_class())
+        return str(ttk.Style(widget).lookup(style, "background")) or None
+    except (tk.TclError, AttributeError):
+        return None
+
+
 def card_action_surface(widget):
     """Accent surface set by the nearest card. A neutral card stops inheritance."""
     while widget is not None:
@@ -71,7 +92,7 @@ class ShellButton(tk.Canvas):
         self.roles = color_roles.complete(roles)
         hoehe = SIZES[size]
         super().__init__(master, height=hoehe, width=width or hoehe, highlightthickness=0, bd=0,
-                         bg=self._action_surface(master) or self.roles["card"], takefocus=1, cursor="hand2")
+                         bg=self._surface(master), takefocus=1, cursor="hand2")
         self.text, self.command, self.variant, self.icon = str(text), command, variant, bool(icon)
         self.font = _font(self, font, 11 if icon else 10)
         self.fixed_width = width
@@ -89,7 +110,7 @@ class ShellButton(tk.Canvas):
     # --- Zustand ---------------------------------------------------------------
     def set_theme(self, roles):
         self.roles = color_roles.complete(roles)
-        self.configure(bg=self._action_surface(self.master) or self.roles["card"])
+        self.configure(bg=self._surface(self.master))
         self._draw()
 
     def set_text(self, text):
@@ -109,6 +130,10 @@ class ShellButton(tk.Canvas):
 
     def _action_surface(self, parent):
         return card_action_surface(parent) or self.roles.get("action_surface")
+
+    def _surface(self, parent):
+        """Colour behind the rounded shape: accent card, else the real parent surface."""
+        return self._action_surface(parent) or parent_surface(parent) or self.roles["card"]
 
     def _card_action_colors(self):
         surface = self._action_surface(self.master)
@@ -165,7 +190,7 @@ class ShellButton(tk.Canvas):
         """(fill, outline, text) for the current state; public for tests and hosts."""
         t = self.roles
         if not self.enabled:
-            return self._action_surface(self.master) or t["card"], t["line"], t["disabled"]
+            return self._surface(self.master), t["line"], t["disabled"]
         palette = self._card_action_colors()
         if palette:
             fill = palette.pressed if self.pressed else palette.hover if self.hovered else palette.fill
@@ -176,7 +201,10 @@ class ShellButton(tk.Canvas):
         if self.variant == "danger":
             return (t["delete"], t["delete"], t["on_accent"]) if self.hovered or self.pressed else (t["card"], t["delete"], t["delete"])
         if self.variant == "quiet":
-            return (t["hover"] if self.hovered or self.pressed else t["card"]), (t["hover"] if self.hovered else t["card"]), t["text"]
+            # On an accent card quiet keeps the card pill (contrast contract, Bento 0.5.7);
+            # elsewhere it rests on its real parent surface without a patch.
+            rest = t["card"] if self._action_surface(self.master) else self._surface(self.master)
+            return (t["hover"] if self.hovered or self.pressed else rest), (t["hover"] if self.hovered else rest), t["text"]
         return (t["hover"] if self.hovered or self.pressed else t["card"]), t["input_border"], t["text"]
 
     def _draw(self):
@@ -186,7 +214,7 @@ class ShellButton(tk.Canvas):
             if self.winfo_width() > 1:
                 w = self.winfo_width()
             fill, outline, ink = self.colours()
-            surface = self._action_surface(self.master) or self.roles["card"]
+            surface = self._surface(self.master)
             if self.cget("bg") != surface:
                 self.configure(bg=surface)
             radius = min(10, h // 2 - 1)

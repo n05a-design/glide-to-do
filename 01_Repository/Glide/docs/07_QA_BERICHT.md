@@ -1,3 +1,12 @@
+## WA-62 Mehrfachauswahl und Einplanung, Messlauf (11.12.2026)
+
+Branch `claude/project-thread-5k0tpy` (PR #237) auf Main `3c43321b`, System V1.131.0 unverändert. **Windows 11, Python 3.14.7, Tk 9.0.4, künstliche Daten im temporären `GLIDE_DATA_DIR`.**
+
+- **Ursache des früher hängenden Messlaufs `messung_auswahl.py`:** Nach einer Sammelaktion meldet Tk je betroffener Auswahlzeile ein `<<TreeviewSelect>>`-Ereignis. Beide Handler (Auswahlleiste, Zeilenaktionen) arbeiteten je Ereignis in O(Auswahl); bei 600 Zeilen liefen 602 Abgleiche (cProfile: 9,5 s im folgenden `update()`), bei 1000 Zeilen und wiederholten Runden über 79 s. Ein Endlosfehler lag nicht vor. Behebung: beide Handler laufen gebündelt über `after_idle` (`schedule_selection_bar`, vorhandenes `schedule_row_actions`); gleiche Messung bei 600 Zeilen danach 116 ms.
+- **Diagnose:** `messung_auswahl.py --timeout <s>` (Standard 900) gibt per faulthandler die Stapel aus und beendet den Lauf; die Ausgabe wird je Größe sofort geschrieben.
+- **Gemessen** (Median in ms, 5 Wertungsrunden nach Warmlauf, 5000 Punkte; Auswahlleiste / Einplanen inkl. Speichern / Rückgängig / Wiederholen): Liste 10: 5,5 / 348,9 / 373,9 / 396,0; Liste 1000: 9,6 / 380,6 / 407,8 / 434,6; Liste 5000: 25,9 / 530,4 / 542,4 / 557,5; Tabelle 10: 5,7 / 234,9 / 280,8 / 294,4; Tabelle 1000: 9,9 / 263,7 / 323,7 / 321,0; Tabelle 5000: 25,9 / 409,7 / 463,1 / 475,7. Keine Callbackfehler. Gesamtlauf 102 s. Einzelmessung eines Rechners, kein Plattformvergleich.
+- **NOT TESTED:** macOS/Tk 9, Linux-Vollprüfung außerhalb der PR-Matrix, physische Bedienung, Screenreader.
+
 ## D114 Premium-Grundlage G3 (11.12.2026)
 
 Branch `claude/project-thread-i0ct8m-g3` auf G2 (`2f0095f`), Shell 0.17.0, Bento 0.8.0, System V1.131.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Lizenzen.** Signaturprüfung nur mit Test-Double (HMAC der Standardbibliothek, Zufallsschlüssel je Lauf); ein echter Ed25519-Prüfer ist nicht geprüft, weil die Bibliothekswahl offen ist.

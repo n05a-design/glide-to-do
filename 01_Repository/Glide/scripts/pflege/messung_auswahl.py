@@ -6,9 +6,13 @@ Auswahlgröße in Liste und Tabelle: Auswahlleiste abgleichen, gemeinsam für
 morgen einplanen (eine Transaktion, Speichern inklusive), Rücknahme und
 Wiederherstellung. Warmlauf verworfen, danach Median und p95.
 
-    python3 -B scripts/pflege/messung_auswahl.py --json <Datei> [--items 5000]
+    python3 -B scripts/pflege/messung_auswahl.py --json <Datei> [--items 5000] [--timeout 900]
+
+`--timeout` begrenzt die Laufzeit: danach gibt faulthandler die Stapel aller Threads aus und
+beendet den Prozess (Diagnose statt stillem Hängen).
 """
 import argparse
+import faulthandler
 from datetime import date, timedelta
 import importlib.machinery
 import importlib.util
@@ -43,7 +47,10 @@ def main():
     parser.add_argument("--json", type=Path, required=True)
     parser.add_argument("--items", type=int, default=5000)
     parser.add_argument("--rounds", type=int, default=7)
+    parser.add_argument("--timeout", type=int, default=900, help="Höchstlaufzeit in Sekunden (0 = unbegrenzt)")
     args = parser.parse_args()
+    if args.timeout > 0:
+        faulthandler.dump_traceback_later(args.timeout, exit=True)
     sys.path.insert(0, str(args.app.parent))
     with tempfile.TemporaryDirectory(prefix="glide-messung-auswahl-") as ordner:
         os.environ["GLIDE_DATA_DIR"] = ordner
@@ -88,7 +95,8 @@ def main():
                             for schluessel, wert in werte.items():
                                 messwerte[schluessel].append(wert)
                     ergebnisse[f"{ansicht}:{groesse}"] = {k: verteilung(v) for k, v in messwerte.items()}
-                    print(ansicht, groesse, {k: v["median_ms"] for k, v in ergebnisse[f"{ansicht}:{groesse}"].items()})
+                    print(ansicht, groesse, {k: v["median_ms"] for k, v in ergebnisse[f"{ansicht}:{groesse}"].items()},
+                          flush=True)
             bericht = {
                 "werkzeug": "messung_auswahl.py", "app_version": mod.APP_VERSION, "punkte": args.items,
                 "runden_warm": args.rounds,
@@ -108,7 +116,10 @@ def main():
                 app.release_data_lock()
             except Exception:
                 pass
-            root.destroy()
+            try:
+                root.destroy()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
