@@ -32,6 +32,22 @@ def restore_selection(app, identities, focus):
         app.see_unless_folded(focus)
 
 
+def schedule_sync(app):
+    """Bündelt gestaute <<TreeviewSelect>>-Ereignisse zu einem Abgleich der Auswahlleiste.
+
+    Nach einer Sammelaktion meldet Tk je betroffener Zeile ein Ereignis; jeder
+    Abgleich kostet O(Auswahl), ungebündelt wuchs die Wartezeit quadratisch.
+    """
+    if getattr(app, "_selection_bar_job", None) is not None:
+        return
+
+    def update():
+        app._after_ids.discard(app._selection_bar_job)
+        app._selection_bar_job = None
+        app.sync_selection_bar()
+    app._selection_bar_job = app._register_after(app.root.after_idle(update))
+
+
 def clear_selection(app):
     app.tree.focus_set()
     app.clear_tree_selection()

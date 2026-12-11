@@ -47583,7 +47583,6 @@ class ListApp:
         self.tree.bind("<Double-Button-1>", self.activate_tree_row)
         self.tree.bind("<Return>", self.activate_tree_row)
         self.tree.bind("<<TreeviewSelect>>", self.sync_task_inspector_selection, add="+")
-        # Gestaute Auswahlereignisse (eines je Zeile nach Sammelaktionen) laufen gebündelt.
         self.tree.bind("<<TreeviewSelect>>", self.schedule_row_actions, add="+")
         self.tree.bind("<Button-3>", self.show_item_context_menu)
         if IS_MACOS:
@@ -47672,7 +47671,7 @@ class ListApp:
                                                           lambda: glide_selection.show_overflow(self), "muted", width=32)
         self.selection_buttons = (self.flag_button, self.due_button, self.plan_button,
                                   self.labels_button, self.delete_button)
-        self.tree.bind("<<TreeviewSelect>>", self.schedule_selection_bar, add="+")
+        self.tree.bind("<<TreeviewSelect>>", lambda _event: glide_selection.schedule_sync(self), add="+")
         self.tree.bind("<Leave>", self.leave_quick_plan_row, add="+")
         self.tree.bind("<Configure>", self.schedule_row_actions, add="+")
 
@@ -48037,20 +48036,6 @@ class ListApp:
             return self.get_selected_item_ids()
         except (AttributeError, tk.TclError):
             return []
-
-    def schedule_selection_bar(self, event=None):
-        """Bündelt gestaute <<TreeviewSelect>>-Ereignisse zu einem Abgleich der Auswahlleiste.
-
-        Nach einer Sammelaktion meldet Tk je betroffener Zeile ein Ereignis; jeder
-        Abgleich kostet O(Auswahl), ungebündelt wuchs die Wartezeit quadratisch.
-        """
-        if getattr(self, "_selection_bar_job", None) is not None:
-            return
-        def update():
-            self._after_ids.discard(self._selection_bar_job)
-            self._selection_bar_job = None
-            self.sync_selection_bar()
-        self._selection_bar_job = self._register_after(self.root.after_idle(update))
 
     def sync_selection_bar(self, event=None):
         """Zeigt die Auswahlleiste im Kartenfuß, solange Punkte markiert sind.

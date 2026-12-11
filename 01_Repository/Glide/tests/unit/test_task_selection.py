@@ -165,5 +165,26 @@ class ApplyPlanTest(unittest.TestCase):
         self.assertEqual(set(s.plan_labels()), {choice for choice, _ in planning.CHOICES})
 
 
+class ScheduleSyncTest(unittest.TestCase):
+    """Gestaute Auswahlereignisse laufen als ein Abgleich (Messlauf-Hang, 11.12.2026)."""
+
+    def test_events_are_coalesced_into_one_sync(self):
+        pending = []
+        host = SimpleNamespace(
+            _after_ids=set(), sync_selection_bar=mock.Mock(),
+            root=SimpleNamespace(after_idle=lambda fn: pending.append(fn) or len(pending)),
+            _register_after=lambda job: (host._after_ids.add(job), job)[1])
+        for _ in range(600):
+            s.schedule_sync(host)
+        self.assertEqual(len(pending), 1)
+        host.sync_selection_bar.assert_not_called()
+        pending[0]()
+        host.sync_selection_bar.assert_called_once_with()
+        self.assertIsNone(host._selection_bar_job)
+        self.assertEqual(host._after_ids, set())
+        s.schedule_sync(host)
+        self.assertEqual(len(pending), 2, "nach dem Lauf ist ein neuer Abgleich möglich")
+
+
 if __name__ == "__main__":
     unittest.main()
