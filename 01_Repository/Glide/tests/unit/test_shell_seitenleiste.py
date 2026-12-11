@@ -121,6 +121,30 @@ class SeitenleisteMitTk(unittest.TestCase):
         self.assertEqual(self.gespeichert, ["compact", "hidden", "expanded"] * 2)
         self.assertTrue(self.host.sidebar_toggle.winfo_ismapped(), "toggle bleibt erreichbar")
 
+    def test_arbeitsbereich_mit_eigenem_seitenfeld_blendet_die_leiste_aus(self):
+        registry = WorkspaceRegistry([
+            Workspace("a", "A", lambda m, _h: tk.Label(m, text="a")),
+            Workspace("b", "B", lambda m, _h: tk.Label(m, text="b"), sidebar=False),
+        ])
+        host = WorkspaceHost(self.root, registry, color_roles.neutral_theme("light"), compact_below=0)
+        host.pack(fill="both", expand=True)
+        host.show("a")
+        self.root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        host.show("b")
+        self.root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertFalse(host.sidebar_applies())
+        self.assertEqual(host.sidebar_user_state, "expanded", "die Nutzerwahl bleibt unberührt")
+        host.toggle_sidebar()
+        self.root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped(), "Umschalten holt die Leiste nicht in ein Panel-Fenster")
+        host.show("a")
+        self.root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertEqual(host.sidebar_state, "compact")
+        host.destroy()
+
     def test_umschalter_bleibt_im_zustand_hidden_sichtbar(self):
         self.host.set_sidebar_state("hidden")
         self.root.update()
