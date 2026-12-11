@@ -46,7 +46,7 @@ The switcher shows ☷ List, ⊞ Table and ▨ Pinboard. The open view is highli
 - **Table:** choose and order columns per list, and click a heading to sort. In narrow windows, whole columns give way. The title column stays readable.
 - **Grouping** works the same in list, table and board: by due date, planned day, importance, label, completed, list, or **urgency × importance** (Eisenhower). Dragging between groups, or Alt+←/→, sets exactly that field.
 
-When items are selected, the footer shows a **selection bar** with count, importance, due, schedule, labels and delete.
+When items are selected, the footer shows a **selection bar** with count, schedule, clear selection, importance, due, labels and delete. In a narrow column, count, schedule and clear selection stay; the other actions move to the "…" overflow. The count includes every visibly selected item; collapsed or deleted rows do not count. Schedule is only active when schedulable tasks are selected.
 
 ## The task inspector
 

@@ -5,6 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **WA-62 Mehrfachauswahl, erstes Paket:** Die Auswahlleiste zeigt Anzahl, Einplanen und „Auswahl aufheben“; weitere Aktionen weichen bei schmaler Spalte in den Überlauf „…“. Gemeinsames Einplanen in Liste und Tabelle prüft vor dem Schreiben Liste, Sichtbarkeit und Eignung der Auswahl, schreibt in einer Transaktion mit einem Rückgängig-Schritt und meldet bei Speicherfehler keinen Erfolg. Eingeklappte oder gelöschte Zeilen bleiben bei Auswahl, Bereichsauswahl und Wiederherstellung nach dem Neuzeichnen außen vor (`task_selection.py`, T392).
+
 - Die globale Schnellsuche fasst Befehle wieder unter „Aktionen“ bzw. „Actions“ zusammen. Die Suche mit `>` verwendet die Kategorien des Befehlskatalogs (System V1.127.3).
 
 - Unverknüpfte Erwähnungen lassen sich wieder mit ihrem geprüften Ziel verbinden.
