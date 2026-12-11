@@ -386,3 +386,11 @@ Für die Bereitstellung des Bento-Pakets in Folgeprojekten stehen drei Werkzeugw
   - *Konzept:* Manuelles Kopieren von `src/glide/glide_bento/` mit nachgelagerter Prüfung durch `python -m glide_bento.selftest`.
   - *Vorteile:* Keine zusätzlichen Skripte im Quellbaum.
   - *Nachteile:* Fehleranfällig bei manueller Ausführung; keine automatisierte Snapshot-Historie.
+
+
+## Darstellung in der Produktfamilie (Owner-Vorgabe 03.12.2026)
+
+Der [Owner-Vertrag](ARBEITSRICHTUNG.md#inhabervorgaben-aus-der-phase-iii-abnahme-03122026) ergänzt zwei produktive Einsatzorte:
+
+- **„Weitere Programme“.** `marketing.ProductCard` und `PortfolioView` erhalten ein quadratisches Produktraster mit gleicher Kantenlänge innerhalb einer Breitenstufe. Lange Beschreibung und Metadaten dürfen eine Karte nicht vergrößern. Bei kleinen Fenstern oder großer Schrift stehen zugängliche Produktdetails und fokussierbare Linkaktionen zur Verfügung. Beim Authentizitätscheck lokale Markenbilder in Hell und Dunkel sichtbar prüfen. Ein von Tk ohne Fehler gerendertes Bild kann optisch leer oder schwarz sein. Der offizielle lokale PNG-Fallback muss auch dafür geprüft werden.
+- **Glide-Startseite.** Der Host liefert „Hier starten“, Gismo, die erweiterten Erfassungsaktionen sowie die echten Daten für die vorhandenen Bento-Grafiken. Bento stellt Layout und Rendering bereit. Die Startseite muss für leeren und befüllten Bestand verständlich sein. Ein- bis Dreispaltenraster, vorhandene Layoutpräferenzen und Bedienwege werden am produktiven Host gegengeprüft.

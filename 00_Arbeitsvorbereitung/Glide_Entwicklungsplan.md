@@ -69,6 +69,17 @@ Lokaler Entwicklungsschnitt aus `febe4035`. Freigegeben und umgesetzt sind der A
 | Erweiterte Eingabe | Native Varianten mit fünf Reitern oder linker Navigation. Zielliste und Bestätigung bleiben außerhalb der Tabs. Inhalt/Titel, Beschreibung, Checkliste; Planung/Fälligkeit, Bearbeitungstag, Aufwand, Erinnerung; Wiederholung; Organisation/Labels, Wichtigkeit, Farbe; Weitere/Anhänge, Verweise, Abhängigkeiten. Empfehlung: fünf Reiter. Bei Validierungsfehler in den zuständigen Reiter wechseln und Feld fokussieren. |
 
 Die nativen Modelle zeigen Navigation und Feldanordnung mit synthetischen Werten. Produktiv bestehen die ursprünglichen Dialoge mit ihren vorhandenen DE/EN-Texten, Standardwerten, Validierungen, Abbruch-, Undo- und Speicherpfaden. Die Umsetzung der Dialogvarianten folgt nach Owner-Auswahl.
+## Phase III – Owner-Rückmeldung vom 03.12.2026
+
+**Auswahl und Nachprüfung.** Die [Owner-Vorgaben](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md#inhabervorgaben-aus-der-phase-iii-abnahme-03122026) sind erfasst. Der nachstehende Arbeitsvorrat ergänzt vorhandene P09-, D108- und E07-A/B-Einträge. Prüfungen und tatsächlicher Status stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii--owner-rückmeldung-03122026).
+
+| Bestehender Bezug | Umsetzungs- und Nachprüfbedarf |
+|---|---|
+| E07-A/B, D109/D110, T378 | Gemeinsame Produktinfo und Katalog in Glide aufbauen, Logos und Links prüfen. Übernahme in die Über-Dialoge von STEPS und Chess & Chains am gemeinsamen Checkpoint samt Vermerk in beiden Projekten. |
+| P09-A/C | Startkachel, Gismo und visuelle Datenprioritäten im leeren und befüllten Bestand. Vorhandene Größen und Nutzeranpassungen absichern. |
+| P09-C, D87, D105/D106 | Erweiterte Eingabe aus oberen Sonderansichten, einklappbare Sekundärnavigation, App-Standard für Überlauf, Einstellungen zuerst sowie Reiter für Einstellungen und Erfassung. Kontext, Fokus und Tastatur nachprüfen. |
+| D108 und Aufgaben-/Inline-Erfassung, Paket 02 | Erledigt-Status und Nummer neu priorisieren. Drag-and-drop am Sechs-Punkte-Griff mit Indikator, Persistenz und Undo/Redo nachprüfen. |
+| QA H01.3, Showcase | Geeigneten macOS-Start dokumentieren. Geöffneten isolierten Stadtlicht-Bestand vom Owner bedienen lassen. |
 
 ## Strategische Post-Release Roadmap & Aktiver Arbeitsvorrat (24.11.2026)
 

@@ -24,6 +24,8 @@ Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsst
 | [Stadtlicht.canvas](Stadtlicht.canvas) | JSON Canvas 1.0 aus der globalen Pinnwand mit Karten, Bereich und beschrifteten Verbindungen. |
 | [manifest.json](manifest.json) | Dokumente, Formatversion und SHA-256 der vier Dateien. |
 
+Auf macOS den Terminal-Befehl verwenden. Öffnet Finder stattdessen den Python-Quelltext oder erscheint `zsh: no such file or directory: /usr/bin/env python3`, hat Finder Interpreter und Argument als einzigen Dateinamen behandelt. Im Terminal löst `/usr/bin/env python3` den Interpreter getrennt auf. Der Starter verwendet den Python-Lieferstand aus `07_Python-Versionen`. Für die Abnahme eines neueren Quellcommits Glide aus dessen Quelle mit getrenntem `GLIDE_DATA_DIR` starten und die App-Sicherung dort wiederherstellen.
+
 ## Ein Rundgang durch die Funktionen
 
 - **Reiseführer (Buch):** Die Überblicksseite hat eine Pixelzeichnung als Titelbild, ein Seitensymbol, eine Routentabelle, ein Zitat, eine Trennlinie, Aufgaben, einen zugeklappten Block mit Packtipps und eine eingebettete Live-Liste des Reiseplans. Jede der sieben Stadtseiten trägt ihr Foto als Titelbild und im Text (rechts, links oder mittig), eine Tabelle mit Orten, Zeiten und Tipps, ein Zitat, eine Hervorhebung, einen Codeblock mit Kameradaten und Aufgaben. Die Seite **Reisekasse** zeigt eine schlichte Kostentabelle ohne Titelbild.

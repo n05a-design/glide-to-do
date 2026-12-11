@@ -16,6 +16,8 @@ On macOS, open `Showcase_Start.command` directly from Finder. On Windows, run `p
 
 On first launch the starter loads the app backup into the folder `Workspace-City-Light`; your own changes stay there. The sample data refers to Friday, 20 Nov 2026. You can select this day directly in Today and Calendar.
 
+On macOS, use the Terminal command. If Finder opens the Python source or reports `zsh: no such file or directory: /usr/bin/env python3`, Finder treated the interpreter and its argument as a single filename. Terminal resolves them separately. The starter uses the distribution under `07_Python-Versionen`. To review a newer source revision, start Glide from that revision with a separate `GLIDE_DATA_DIR` and restore the app backup there.
+
 | File | Use |
 |---|---|
 | [Glide-Showcase_App.glideapp](Glide-Showcase_App.glideapp) | Complete example with home, global pinboard, settings and travel diary. For a separate data folder. |
