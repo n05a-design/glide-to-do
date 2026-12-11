@@ -6,9 +6,11 @@ Seit Bento 0.6.0 (D114) ist `glide_bento.settings_view.SettingsView` die gemeins
 
 Seit Bento 0.7.0 (D114, G2) liefert `settings_view.product_pages(catalog, current_id, app_info, on_link=...)` die Seiten des unteren Blocks *Über diese App* (`ProductAboutView` ohne Produktfamilie, optionale Open-Source-Komponentenliste aus Host-Angaben) und *Weitere Projekte* (`PortfolioView` mit der aktuellen App, markiert als *Diese Anwendung*; entfällt bei leerem Katalog). Beide entstehen offline; Links öffnen erst nach Klick über `on_link` des Hosts. Native Info-Menüeinträge rufen den Host-Befehl `open_settings("about")`, damit es nur eine Informationsfläche gibt.
 
+Seit Bento 0.8.0 (D114, G3) liefert `license_view.license_pages(entitlements, on_import=..., on_remove=...)` die Seite *Lizenz und Premium*. Sie zeigt, was `glide_shell.licensing.Entitlements` entschieden hat, und behauptet nie einen Kauf; `SettingsView(is_entitled=entitlements.is_entitled)` sperrt nur Einstellungen mit `requires`, `SettingsView.refresh()` folgt einer geänderten Lizenz.
+
 Seit Bento 0.5.6 stellt `glide_bento.marketing.ProductAboutView` die gemeinsame, portierbare Über- und Produktfamilienansicht (Hauptprodukt-Hero-Karte, weitere Programme ohne Doppelung und technische Informationen als Tabelle) samt dynamischem Themewechsel (`update_theme`) bereit. Seit Bento 0.5.4 bleibt ein nachträglich gesetzter oder ersetzter Kartenkopf über Body und Footer. Die Aktionsknöpfe wechseln Farbe und Schrift mit dem Theme.
 
-Stand 11.12.2026 · Glide 1.3.1 · Bento 0.7.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.130.0 · Ebene B (D100)
+Stand 11.12.2026 · Glide 1.3.1 · Bento 0.8.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.131.0 · Ebene B (D100)
 
 **Seit 0.5.1 (Python-3.11-Kompatibilität für Glide, STEPS und Chess & Chains):** `layout.py` importiert `BentoCardSpec`/`BentoTokens` wieder vor `effective_span`, und `card.py` (`BentoCard.set_theme`) nutzt `str | None` statt unimportiertem `Optional[str]`, damit das Paket auch unter Python 3.11 (sofortige Auswertung von Typannotationen vor PEP 649) fehlerfrei importiert.
 
@@ -37,6 +39,7 @@ Es stellt bereit:
 - **`grid.py` (`BentoGrid`)**: Adaptiver Tkinter-Container, der Karten dynamisch über 1, 2 oder 3 Spalten verteilt.
 - **`components.py` (`BentoMetric`, `BentoActions`, `BentoEmptyState`, `BentoDivider`)**: Vorgefertigte, konsistente Inhaltskomponenten für Bento-Karten.
 - **`settings_view.py`**: kategorisierte Einstellungsoberfläche (`SettingsView`, 0.6.0; `product_pages` 0.7.0).
+- **`license_view.py`**: Lizenzseite für die Einstellungskategorie `license` (`LicenseView`, `license_pages`, 0.8.0).
 - **`data.py`, `charts.py`, `marketing.py`, `gallery.py`, `showcase.py`, `demo.py`, `selftest.py`**: Visualisierungsdatenverträge, 17 Diagramm-/Kennzahlbausteine, Ökosystem-Produktkarten, 55 Kompositionen, Galerie-Register, Referenzhost und 16/16 Selbsttest.
 
 ---
