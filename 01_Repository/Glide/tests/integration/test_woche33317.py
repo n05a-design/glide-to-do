@@ -212,8 +212,12 @@ with tempfile.TemporaryDirectory(prefix='glide-woche-') as directory:
         source_widget.event_generate('<ButtonRelease-1>',x=5,y=5,rootx=cell.winfo_rootx()+10,rooty=cell.winfo_rooty()+10);idle()
         assert task(a_id)['planned_date']==day and task(a_id)['due']==due
         old=copy.deepcopy(app.lists)
+        errors.clear()
         with patch.object(app,'save_items',return_value=False):assert not app.calendar_plan_selection([a_id],target)
         assert app.lists==old
+        # WA-62: Ein fehlgeschlagenes Speichern wird genau einmal gemeldet (keine falsche Erfolgsmeldung), der Bestand ist zurückgenommen.
+        assert len(errors)==1 and 'Fehler beim Speichern' in errors[0],errors
+        errors.clear()
         checks.append('Kalender: echter Return- und Dragweg, Randscrollen und Abbruch außerhalb des Inhalts, ausschließlich Bearbeitungstag, ein Undo, Speicherfehler zurückgenommen')
         app.open_calendar_view();idle();app._calendar_pool.selection_set(a_id);app.calendar_choose_day(day)
         with patch.object(app,'themed_choice_dialog',return_value=None):
