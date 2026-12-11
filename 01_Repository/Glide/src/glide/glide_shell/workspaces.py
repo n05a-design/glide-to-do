@@ -442,6 +442,9 @@ class WorkspaceHost(tk.Frame):
     def set_sidebar_state(self, state, persist=True):
         if state not in SIDEBAR_STATES:
             raise ValueError(f"unknown sidebar state {state!r}")
+        if not self.sidebar_applies():
+            # Panel workspace: the choice stays as it is and nothing is persisted.
+            return self.sidebar_state
         self.sidebar_user_state = state
         self._apply_sidebar()
         if persist and callable(self.on_sidebar_state):
@@ -476,8 +479,8 @@ class WorkspaceHost(tk.Frame):
         if state == "hidden" or not self.sidebar_applies():
             fokus = self.focus_get() if self.winfo_exists() else None
             self.sidebar.pack_forget()
-            if state == "hidden" and fokus is not None and str(fokus).startswith(str(self.sidebar)):
-                ziel = self._toggles[0] if self._toggles else self.area
+            if fokus is not None and (str(fokus) == str(self.sidebar) or str(fokus).startswith(str(self.sidebar) + ".")):
+                ziel = self._toggles[0] if self._toggles and self.sidebar_applies() else self.area
                 ziel.focus_set()
         else:
             self.sidebar.configure(width=self.sidebar_width if state == "expanded" else self.compact_width)
@@ -487,7 +490,9 @@ class WorkspaceHost(tk.Frame):
                 self._build_nav()
                 self._build_footer()
                 self._built_state = state
+        wirksam = self.sidebar_applies()
         for knopf in self._toggles:
+            knopf.set_enabled(wirksam)
             knopf._draw()
 
     def _sidebar_scrolled(self, first, last):

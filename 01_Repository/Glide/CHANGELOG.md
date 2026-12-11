@@ -5,7 +5,7 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
-- **Shell 0.15.1 (System V1.128.1):** `Workspace.sidebar=False` blendet die Shell-Leiste für Arbeitsbereiche mit eigenem Seitenfeld aus (Referenzhost Chess & Chains), ohne die gespeicherte Wahl zu ändern.
+- **Shell 0.15.1 (System V1.128.1):** `Workspace.sidebar=False` blendet die Shell-Leiste für Arbeitsbereiche mit eigenem Seitenfeld aus (Referenzhost Chess & Chains), ohne die gespeicherte Wahl zu ändern. Umschalter und `set_sidebar_state` sind dort wirkungslos (Umschalter deaktiviert); der Fokus wandert beim Wechsel aus der Leiste.
 
 - **D113 Gemeinsame Seitenleiste (Shell 0.15.0, System V1.128.0):** `WorkspaceHost` führt einen Umschalter Erweitert → Kompakt → Ausgeblendet, der auch bei ausgeblendeter Leiste erreichbar bleibt, mit zustandsabhängigem Hinweis, fester Einstellungs-Fußzeile, scrollbarem Navigationsbereich und responsiver Verschmälerung ohne Speicherung; `migrate_sidebar_state` übernimmt `sidebar_visible`/`sidebar_narrow`. `ScrollRouter` routet Mausrad und Trackpad über das Toplevel-Bindtag. `ShellButton` malt Ecken und Ruhefläche in der Farbe seines tatsächlichen Trägers statt fest in der Kartenfarbe. Glides eigene Oberfläche übernimmt den Vertrag erst in Phase F (T393).
 
