@@ -634,6 +634,10 @@ class SettingsView(tk.Frame):
         self.texts = {**default_texts(language), **self._texts_override}
         self._rebuild()
 
+    def refresh(self):
+        """Rebuild after the host's entitlements changed (Bento 0.8.0); the draft is kept."""
+        self._rebuild()
+
     def update_theme(self, context):
         self.context = context
         self._rebuild()

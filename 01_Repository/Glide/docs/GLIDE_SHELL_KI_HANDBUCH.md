@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 11.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.130.0 · Glide Shell 0.16.0 (kompatibel seit 0.6.2) · Glide Bento 0.7.0 · Aufgabenformat 27
+Stand 11.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.131.0 · Glide Shell 0.17.0 (kompatibel seit 0.6.2) · Glide Bento 0.8.0 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -44,6 +44,7 @@ src/glide/glide_shell/
   spellcheck.py        Shell-Paket 20  Portabler Rechtschreibvertrag ohne feste Engine (0.8.0)
   color_roles.py       Shell-Paket 21  Farbrollen, Kontrastprüfung und ThemeProvider (0.10.0)
   settings_registry.py Shell-Paket 22  Einstellungsregister, Kategorien, Entwurf und Framework-Infos (0.10.0, 0.16.0)
+  licensing.py         Shell-Paket 30  Offline-Lizenz- und Berechtigungsvertrag ohne eigene Kryptografie (0.17.0)
   controls.py          Shell-Paket 23  Allgemeine Bedienelemente und HeaderCard (0.13.0)
   workspaces.py        Shell-Paket 24  Arbeitsbereiche, Navigation, Seitenleiste und Scroll-Routing (0.10.0, 0.15.0)
   software_catalog.py  Shell-Paket 25  Offline-Softwarekatalog, Produktmanifest, system_info (0.11.0)
@@ -87,6 +88,7 @@ Die verbindliche Liste aller öffentlichen Funktionen und Methoden mit Parameter
 | `spellcheck` | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends` | **Nur portabler Vertrag & Basis-Wortlistenprüfer** (Tk-frei); *keine* produktiv in Glide integrierte Live-Rechtschreib-Engine (Host bindet bei Bedarf eigene Wörterbücher/Backends an) |
 | `color_roles` | `relative_luminance`, `contrast_ratio`, `neutral_theme`, `complete`, `with_accent`, `validate`, `ThemeProvider` | Markenakzentfarbe (`with_accent`); prüft Kontrastrollen (hell/dunkel) und benachrichtigt Subscriber bei Theme-Wechsel |
 | `settings_registry` | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info`; seit 0.16.0 `SettingsCategory`, `SettingsCard`, `STANDARD_CATEGORIES`, `SettingsDraft`, `SettingsNavigation`, `shell_cards` | deklarative Host-Einstellungen neben bestehendem Speicherformat; erzeugt keine eigene Datei |
+| `licensing` | `Entitlements` (`is_entitled`, `require`, `load`, `subscribe`), `License`, `parse_document`, `verify_document`, `SignatureVerifier`, `RejectingVerifier` (0.17.0, G3). Grenzen: kein Schutz gegen Programmmanipulation, kein Widerruf vor Ablauf, keine Gerätebindung, lokale Uhr mit Toleranz und zuletzt gesehener Zeit |
 | `controls` | `ShellButton`, `SearchField`, `Tooltip`, `attach_tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard` | Theme-Rollen und Aktions-Rückrufe; `HeaderCard` stellt seit 0.13.0 neutrale Identitäts-/Werkzeugslots bereit, `Toolbar` räumt Bindungen/Timer beim Widget-Abbau auf |
 | `workspaces` | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost`, `SIDEBAR_STATES`, `next_sidebar_state`, `sidebar_toggle_action`, `effective_sidebar_state`, `migrate_sidebar_state`, `ScrollRouter`, `wheel_units`, `touchpad_vertical`, `WheelAccumulator` | Fachbereichs-Definitionen und View-Fabriken; verwaltet Navigation, Zustand und sauberen Ansichtsabbau. Seit 0.15.0 (D113) gemeinsame Seitenleiste Erweitert → Kompakt → Ausgeblendet mit einem Umschalter, fester Einstellungs-Fußzeile und responsiver Verschmälerung getrennt von der gespeicherten Wahl; Mausrad/Trackpad über das Toplevel-Bindtag ([Vertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#seitenleiste-einstellungs-fußzeile-und-scrollen-shell-0150-d113)) |
 | `software_catalog` | `text`, `validate_url`, `open_link`, `Product`, `Catalog`, `parse`, `load`, `load_ecosystem`, `AppInfo`, `system_info` | Offline-Katalog (`ECOSYSTEM_CATALOG.json`); weist unsichere URLs/Farben/Status ab, öffnet Links nur auf Klick; `system_info` liefert Technikstände für „Über“ |

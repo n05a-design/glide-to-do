@@ -332,6 +332,22 @@ RAW += [
      "Shared categorised settings: pinned footer categories with About and More projects, one Bento card per group, save only through the host."),
 ]
 
+def _license_view(master, env):
+    from glide_shell import licensing
+    from .license_view import LicenseView
+    entitlements = licensing.Entitlements("example", {"example.export_pdf", "example.extra_themes"})
+    return LicenseView(master, _ctx(env), entitlements, language="en", on_import=lambda: None,
+                       feature_labels={"example.export_pdf": "PDF export (example)",
+                                       "example.extra_themes": "Extra themes (example)"})
+
+
+RAW += [
+    ("license-view", "Licence page", "Settings", ("LicenseView", "BentoCard", "BentoTable", "BentoActions"),
+     "licensing.Entitlements (host verifier injected)", "import licence file through the host, follow entitlements",
+     ("licence", "premium"), _license_view,
+     "Licence status and premium features for the settings category; no purchase claim, free features stay free."),
+]
+
 COMPOSITION_IDS = tuple(f"bento.viz.{r[0]}" for r in RAW)
 
 

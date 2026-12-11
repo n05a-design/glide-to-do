@@ -95,6 +95,17 @@ Der Commit-/Pushauftrag vom 10.11.2026 wurde erfüllt; der Inhaber mergte PR #75
 
 **Noch offene technische Releasevorbereitung (WA-46):** Ein CycloneDX-1.6-Inventar mit geprüftem Pre-build-/Incomplete-Umfang sowie Lizenz-/Bauinventare und SHA-256-Dateilisten sind vorhanden. Ein dokumentierter Mac-Baustand enthielt 24 BOM-Komponenten und 37 Lizenzdateien ohne Schemafehler; der vollständige Abhängigkeitsgraph und der abschließende Abgleich eines freigegebenen Releaseartefakts fehlen weiterhin. WA-46 ist daher offen und darf nicht als vollständiger SBOM-/Releaseabschluss ausgewiesen werden. Neuere Fassungen von Bauwerkzeugen sind im [Abhängigkeitsabgleich](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/abschlussabgleich_2026-11-02/README.md) dokumentiert; ein Upgrade verlangt neue native Bau-/Startbelege.
 
+## Premium-Lizenzen: Schlüssel, Prüfung und Grenzen (D114 G3, 11.12.2026)
+
+Status: technische Grundlage (Shell 0.17.0 `licensing`, Bento 0.8.0 `license_view`), **kein** Vertrieb, keine Preise, keine Laufzeiten, kein Lizenzserver. Diese Punkte bleiben Inhaberentscheidungen.
+
+- **Stufen:** `free` (ohne Lizenz, alle bestehenden Funktionen), `premium` (Produkte im Feld `products`), `ecosystem_premium` (alle Ökosystemprodukte, wenn `products` leer), `development` (nur in Hosts mit `allow_development=True`, nie in Lieferbauten).
+- **Signaturverfahren:** ausschließlich eine etablierte Bibliothek im Host (Vorschlag Ed25519); die Shell enthält keine Kryptografie. Wahl der Bibliothek ist eine offene Inhaberentscheidung (neue Laufzeitabhängigkeit).
+- **Schlüssel:** Der private Signaturschlüssel liegt nur offline beim Inhaber (z. B. Passwortmanager oder Hardware-Token), nie im Repository, in OneDrive-Übergabebeständen, CI-Geheimnissen ohne Freigabe oder in einer App. Die App enthält nur öffentliche Schlüssel mit `key_id`; Schlüsselwechsel über neue `key_id`, alte bleiben bis zum Ablauf ihrer Lizenzen eingetragen.
+- **Testlizenzen:** Tests erzeugen Schlüssel zur Laufzeit (Test-Double), versionieren keinen Schlüssel und keine echte Lizenz.
+- **Grenzen (ehrlich):** Eine Offline-Prüfung verhindert keine Manipulation des installierten Programms und ist kein DRM- oder Kopierschutz. Widerruf vor Ablauf ist ohne Netz nicht möglich. Keine Gerätebindung. Die lokale Uhr wird mit Toleranz (`clock_skew`, Standard 24 h) und der vom Host gespeicherten zuletzt gesehenen Zeit geprüft; eine zurückgestellte Uhr verlängert keine abgelaufene Lizenz über diese Zeit hinaus.
+- **Pflichten des Hosts:** geschützte Aktionen rufen `Entitlements.require(feature_id)` selbst; UI-Zustand ist keine Prüfung. Bestehende kostenlose Funktionen werden nie in `premium_features` aufgenommen.
+
 ## Signierung und Notarisierung
 
 Zertifikate, Zugangsdaten und Kennungen werden nicht erfunden und **nie im Repository gespeichert**.

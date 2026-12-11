@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.16.0 · Lizenz MPL-2.0
+Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.17.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -174,6 +174,7 @@ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisiert
 - **Speichern:** Änderungen liegen im `SettingsDraft` und überleben Kategoriewechsel; ein Punkt am Kategorienamen zeigt ungespeicherte Änderungen. Nur „Speichern“ übergibt an den Host; ein Speicherfehler lässt alle Eingaben stehen. „Standard wiederherstellen“ wirkt auf die aktive Kategorie und erst mit Speichern. Ungültige Eingaben stehen direkt unter dem Feld, ohne technischen Schlüssel.
 - **Karten:** eine klar abgegrenzte Gruppe je Karte, keine verschachtelten Rahmen, Beschreibung kurz und unter dem Feld; eine Spalte bei schmalem, zwei bis drei bei breitem Inhalt; Inhalt scrollt bei kleinen Fenstern, Knöpfe werden nicht abgeschnitten.
 - **Suche:** sucht Beschriftung, Beschreibung, Karte und Kategorie in der aktiven Sprache; ein Treffer wählt die Kategorie und setzt den Fokus auf das Feld.
+- **Lizenzseite (Shell 0.17.0, Bento 0.8.0, G3):** `glide_shell.licensing.Entitlements` entscheidet, `glide_bento.license_view` zeigt Stufe, Grund einer Ablehnung, Lizenznehmer, Laufzeit und Premium-Funktionen. Kein Kaufknopf, kein Preis, keine Erfolgsmeldung ohne geprüfte Lizenzdatei; Hinweis, dass heutige Funktionen kostenlos bleiben. Import und Entfernen über Host-Rückrufe. Grenzen und Schlüsselregeln: [Veröffentlichung](../../../docs/10_VEROEFFENTLICHUNG.md#premium-lizenzen-schlüssel-prüfung-und-grenzen-d114-g3-11122026).
 - **Lizenz:** `requires` kennzeichnet eine Einstellung als lizenzpflichtig; gesperrt wird nur, wenn der Host `is_entitled` übergibt und die Berechtigung fehlt. Die geschützte Aktion prüft die Berechtigung selbst erneut; bestehende kostenlose Funktionen werden nie gesperrt.
 - **Einstieg:** Fußzeile der Seitenleiste (D113), Cmd/Strg+, und App-Menü rufen denselben Host-Befehl `open_settings(category=None)`; Info-Menüeinträge öffnen `about` bzw. `ecosystem` direkt.
 - **Über diese App / Weitere Projekte (Bento 0.7.0, G2):** Seiten aus `glide_bento.settings_view.product_pages` mit dem gemeinsamen Katalog. „Über diese App“ zeigt Produktinformation, technische Angaben und optional Open-Source-Komponenten nur aus Host-Angaben, aber keine Produktfamilie; die steht allein unter „Weitere Projekte“ (alle Katalogprodukte, aktuelle App markiert). Keine zweite Info-Oberfläche, kein Netzwerkzugriff beim Aufbau, keine Telemetrie, Links erst nach Klick. „Standard wiederherstellen“ ist auf diesen Seiten deaktiviert. Eine bestehende kompakte Ökosystemkarte des Hosts (z. B. Chess & Chains) bleibt nach Inhaberentscheidung erhalten und verweist auf dieselbe Kategorie.

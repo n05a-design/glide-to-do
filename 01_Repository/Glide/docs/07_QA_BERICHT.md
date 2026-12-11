@@ -1,3 +1,11 @@
+## D114 Premium-Grundlage G3 (11.12.2026)
+
+Branch `claude/project-thread-i0ct8m-g3` auf G2 (`2f0095f`), Shell 0.17.0, Bento 0.8.0, System V1.131.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Lizenzen.** Signaturprüfung nur mit Test-Double (HMAC der Standardbibliothek, Zufallsschlüssel je Lauf); ein echter Ed25519-Prüfer ist nicht geprüft, weil die Bibliothekswahl offen ist.
+
+- Gezielt grün: siehe Teilprüfungen im PR (T397, T398, T396, T395, T394, T312, T319, Bento-Importregel, Selbsttests, T375, `test_glide_system.py`, Konformität, CI-Grundstufe).
+- Sichtbelege der Lizenzseite (kostenlos, Premium) unter Xvfb; keine nativen Bilder.
+- **NOT TESTED:** echter Signaturprüfer, macOS/Tk 9, Windows, physische Bedienung, Screenreader, Host-Einbindung in Glide/STEPS/Chess & Chains (G6).
+
 ## D114 Produktidentität G2 (11.12.2026)
 
 Branch `claude/project-thread-i0ct8m-g2` auf G1 (`7f6556d`, enthält den T393-Windows-Fix `6f828d9e` aus #238), Shell 0.16.0 (unverändert), Bento 0.7.0, System V1.130.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche App-Angaben.**
