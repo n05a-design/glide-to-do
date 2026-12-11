@@ -159,7 +159,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.129.0 · Glide Shell 0.16.0 · Glide Bento 0.6.0
+Stand 11.12.2026 · Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.130.0 · Glide Shell 0.16.0 · Glide Bento 0.7.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

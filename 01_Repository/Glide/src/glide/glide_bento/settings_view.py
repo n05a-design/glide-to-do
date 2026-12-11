@@ -36,6 +36,15 @@ Public interface:
   - `is_entitled(feature_id) -> bool` (G3 hook). Without it, nothing is
     locked. A locked setting stays visible and readable but is not editable;
     the protected *action* must check the entitlement again.
+- `product_pages(catalog, current_id, app_info=None, *, on_link=None,
+  about=None, ecosystem=None)` (0.7.0, G2) -> `{"about": factory,
+  "ecosystem": factory}` for `pages=`. "About this app" is
+  `marketing.ProductAboutView` without the family section (no duplicate),
+  "More projects" is `marketing.PortfolioView` with every catalogued product
+  and the current app marked. Offline: the catalog is local, links open only
+  through `on_link` after a click. `about`/`ecosystem` pass extra keyword
+  arguments (e.g. `credits`, `extra_links`, `components`, `license_text`).
+- `INFO_CATEGORIES` – ids a native About/Info command should open.
 - `default_texts(language)`, `TEXTS`.
 """
 from __future__ import annotations
@@ -67,6 +76,32 @@ TEXTS = {
         "nav": "Categories", "empty": "This category has no settings.",
     },
 }
+
+
+INFO_CATEGORIES = ("about", "ecosystem")
+
+
+def product_pages(catalog, current_id, app_info=None, *, on_link=None, about=None, ecosystem=None):
+    """Page factories for the footer categories "about" and "ecosystem" (G2)."""
+    from .marketing import PortfolioView, ProductAboutView
+
+    about_options = dict(about or {})
+    ecosystem_options = dict(ecosystem or {})
+
+    def about_page(parent, context, language):
+        return ProductAboutView(parent, context, catalog, current_id=current_id, app_info=app_info,
+                                language=language, on_link=on_link, include_family=False, **about_options)
+
+    def ecosystem_page(parent, context, language):
+        options = {"include_current": True, "grid_margin": 0, **ecosystem_options}
+        return PortfolioView(parent, context, catalog, current_id=current_id, language=language,
+                             on_link=on_link, **options)
+
+    pages = {"about": about_page}
+    # No catalogue, no category: an empty "More projects" entry would be a dead end.
+    if catalog is not None and catalog.products():
+        pages["ecosystem"] = ecosystem_page
+    return pages
 
 
 def default_texts(language="en"):
@@ -313,6 +348,7 @@ class SettingsView(tk.Frame):
             if page is not None:
                 page.pack(fill="both", expand=True, padx=(0, tokens.grid_margin))
         cards = self.registry.cards(cid, self.draft.values())
+        self._set_enabled(self.defaults_button, bool(cards))
         if not cards and cid not in self.pages:
             tk.Label(self.content, text=self._t("empty"), bg=bg, fg=self._c("text_muted"),
                      font=self._f(tokens.font_size_body)).pack(fill="x", padx=tokens.grid_margin, pady=tokens.gap_relaxed)
@@ -369,6 +405,17 @@ class SettingsView(tk.Frame):
         if error.cget("text"):
             error.pack(fill="x")
         self._errors[setting.key] = error
+
+    @staticmethod
+    def _set_enabled(widget, flag):
+        """Restore defaults only where the category has settings (pages such as about have none)."""
+        if hasattr(widget, "set_enabled"):
+            widget.set_enabled(flag)
+            return
+        try:
+            widget.configure(state="normal" if flag else "disabled")
+        except tk.TclError:
+            pass
 
     def _disable(self, widget):
         try:

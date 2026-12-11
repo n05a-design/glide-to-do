@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 10.12.2026 · Glide 1.3.1 · Glide Shell 0.16.0 · Lizenz MPL-2.0
+Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.16.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -176,6 +176,7 @@ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisiert
 - **Suche:** sucht Beschriftung, Beschreibung, Karte und Kategorie in der aktiven Sprache; ein Treffer wählt die Kategorie und setzt den Fokus auf das Feld.
 - **Lizenz:** `requires` kennzeichnet eine Einstellung als lizenzpflichtig; gesperrt wird nur, wenn der Host `is_entitled` übergibt und die Berechtigung fehlt. Die geschützte Aktion prüft die Berechtigung selbst erneut; bestehende kostenlose Funktionen werden nie gesperrt.
 - **Einstieg:** Fußzeile der Seitenleiste (D113), Cmd/Strg+, und App-Menü rufen denselben Host-Befehl `open_settings(category=None)`; Info-Menüeinträge öffnen `about` bzw. `ecosystem` direkt.
+- **Über diese App / Weitere Projekte (Bento 0.7.0, G2):** Seiten aus `glide_bento.settings_view.product_pages` mit dem gemeinsamen Katalog. „Über diese App“ zeigt Produktinformation, technische Angaben und optional Open-Source-Komponenten nur aus Host-Angaben, aber keine Produktfamilie; die steht allein unter „Weitere Projekte“ (alle Katalogprodukte, aktuelle App markiert). Keine zweite Info-Oberfläche, kein Netzwerkzugriff beim Aufbau, keine Telemetrie, Links erst nach Klick. „Standard wiederherstellen“ ist auf diesen Seiten deaktiviert. Eine bestehende kompakte Ökosystemkarte des Hosts (z. B. Chess & Chains) bleibt nach Inhaberentscheidung erhalten und verweist auf dieselbe Kategorie.
 
 ### Seitenleiste, Einstellungs-Fußzeile und Scrollen (Shell 0.15.0, D113)
 
