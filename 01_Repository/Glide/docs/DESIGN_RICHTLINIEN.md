@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.127.3 · Glide Shell 0.14.3 · Glide Bento 0.5.7
+Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.128.0 · Glide Shell 0.15.0 · Glide Bento 0.5.7
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -147,6 +147,8 @@ Gilt für die Auswahl E-U1 A, E-U2 A und E-U3 A und für jede künftige Fläche 
 ### Kurze Umschaltbefehle (Inhaberanweisung 25.10.2026)
 
 Sichtbare Umschaltbefehle nennen die Funktion ohne den redundanten Zusatz „ein/aus“, „ein-/ausblenden“ oder „Ein-/Ausschalten“: „Kompaktmodus“, „Seitenleiste“, „Detailbereich“, „Stundenraster“. Der Zustand ergibt sich aus der sichtbaren Wirkung oder der Zustandsmarkierung. Das gilt appweit für Menüs, Aktionssuche, Hilfe, Tooltips und Schaltflächen; im Dialog „Startseite einrichten“ heißt der Schalter „Sichtbarkeit“. Hinweise zu zwei verschiedenen Strukturaktionen wie Ein- und Ausrücken bleiben eindeutig bezeichnet.
+
+**Gemeinsame Seitenleiste (D113, 10.12.2026):** Für Shell-Anwendungen gilt der Seitenleistenvertrag der Shell: ein Umschalter Erweitert → Kompakt → Ausgeblendet, auch bei ausgeblendeter Leiste erreichbar; der Hinweis nennt den nächsten Schritt („Leiste verschmälern“, „Leiste ausblenden“, „Leiste einblenden“). Einstellungen sitzen in der festen Fußzeile der Leiste (kompakt: zentriertes Zahnrad mit Hinweis; ausgeblendet: App-Menü und Cmd/Strg+,); separate Kopf-Einstellungsknöpfe und Theme-Umschalter entfallen. Responsive Verschmälerung speichert nicht. Verbindliche Fassung: [Shell-Designvertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#seitenleiste-einstellungs-fußzeile-und-scrollen-shell-0150-d113). Glides eigene Seitenleiste übernimmt den Vertrag in Phase F nach Owner-Merge; bis dahin gelten die bestehenden Glide-Regeln dieses Abschnitts.
 
 ### Begriffe: „Seite“ statt „Markdown“ (Inhaberanweisung 25.10.2026)
 

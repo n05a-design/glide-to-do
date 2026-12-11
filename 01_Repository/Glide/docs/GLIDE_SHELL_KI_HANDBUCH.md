@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 09.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.127.3 · Glide Shell 0.14.3 (kompatibel seit 0.6.2) · Glide Bento 0.5.7 · Aufgabenformat 27
+Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.128.0 · Glide Shell 0.15.0 (kompatibel seit 0.6.2) · Glide Bento 0.5.7 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -45,7 +45,7 @@ src/glide/glide_shell/
   color_roles.py       Shell-Paket 21  Farbrollen, Kontrastprüfung und ThemeProvider (0.10.0)
   settings_registry.py Shell-Paket 22  Einstellungsregister und Framework-Infos (0.10.0)
   controls.py          Shell-Paket 23  Allgemeine Bedienelemente und HeaderCard (0.13.0)
-  workspaces.py        Shell-Paket 24  Arbeitsbereiche, Navigation und Ansichts-Host (0.10.0)
+  workspaces.py        Shell-Paket 24  Arbeitsbereiche, Navigation, Seitenleiste und Scroll-Routing (0.10.0, 0.15.0)
   software_catalog.py  Shell-Paket 25  Offline-Softwarekatalog, Produktmanifest, system_info (0.11.0)
   symbols.py           Shell-Paket 26  Symbolvertrag, Anbieter, Favoriten, sichere PNG-/SVG-Prüfung (0.11.0)
   resources.py         Shell-Paket 27  Begrenzte LRU-Caches mit Anzahl- und Kostenbudget (0.11.0)
@@ -88,7 +88,7 @@ Die verbindliche Liste aller öffentlichen Funktionen und Methoden mit Parameter
 | `color_roles` | `relative_luminance`, `contrast_ratio`, `neutral_theme`, `complete`, `with_accent`, `validate`, `ThemeProvider` | Markenakzentfarbe (`with_accent`); prüft Kontrastrollen (hell/dunkel) und benachrichtigt Subscriber bei Theme-Wechsel |
 | `settings_registry` | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` | deklarative Host-Einstellungen neben bestehendem Speicherformat; erzeugt keine eigene Datei |
 | `controls` | `ShellButton`, `SearchField`, `Tooltip`, `attach_tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard` | Theme-Rollen und Aktions-Rückrufe; `HeaderCard` stellt seit 0.13.0 neutrale Identitäts-/Werkzeugslots bereit, `Toolbar` räumt Bindungen/Timer beim Widget-Abbau auf |
-| `workspaces` | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` | Fachbereichs-Definitionen und View-Fabriken; verwaltet Navigation, Zustand und sauberen Ansichtsabbau |
+| `workspaces` | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost`, `SIDEBAR_STATES`, `next_sidebar_state`, `sidebar_toggle_action`, `effective_sidebar_state`, `migrate_sidebar_state`, `ScrollRouter`, `wheel_units`, `touchpad_vertical`, `WheelAccumulator` | Fachbereichs-Definitionen und View-Fabriken; verwaltet Navigation, Zustand und sauberen Ansichtsabbau. Seit 0.15.0 (D113) gemeinsame Seitenleiste Erweitert → Kompakt → Ausgeblendet mit einem Umschalter, fester Einstellungs-Fußzeile und responsiver Verschmälerung getrennt von der gespeicherten Wahl; Mausrad/Trackpad über das Toplevel-Bindtag ([Vertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#seitenleiste-einstellungs-fußzeile-und-scrollen-shell-0150-d113)) |
 | `software_catalog` | `text`, `validate_url`, `open_link`, `Product`, `Catalog`, `parse`, `load`, `load_ecosystem`, `AppInfo`, `system_info` | Offline-Katalog (`ECOSYSTEM_CATALOG.json`); weist unsichere URLs/Farben/Status ab, öffnet Links nur auf Klick; `system_info` liefert Technikstände für „Über“ |
 | `symbols` | `Symbol`, `SymbolRegistry`, `SymbolState`, `inspect_svg`, `inspect_png` | Anbieter mit Lizenz-/Herkunftsangabe; `inspect_svg`/`inspect_png` lehnen unsichere SVGs (Skripte, Event-Handler, externe Referenzen, DTD/Entities) und defekte PNGs ab |
 | `resources` | `cache_key`, `BoundedCache` | explizite Schlüssel, `max_items` & `max_cost`; LRU-Verdrängung, Statistik, gezielte Invalidierung (kein unbegrenztes Wachstum) |
@@ -177,6 +177,7 @@ Kompatibilitätsnamen mit `glide` bleiben bewusst: `_glide_modal_active`, `_glid
 | T376 | [`tests/tools/test_framework_aktualisierung.py`](../tests/tools/test_framework_aktualisierung.py) | Werkzeugtest | Aktualisierung 0.6.2 (`7dcd8dc0`) → 0.11.0 inkl. Bento-Erstinstallation, Sicherung, Host-Vertrag und bytegenaue Rückkehr |
 | T378 | [`tests/integration/test_ecosystem_bausteine.py`](../tests/integration/test_ecosystem_bausteine.py) | echtes Tk | Katalog, Symbole (8 SVG-Angriffsmuster), `BoundedCache`, `PortfolioView`, `SymbolPicker`, 96 Diagrammdarstellungen, `TaskQueue` |
 | T379 | [`tests/integration/test_ecosystem_glide.py`](../tests/integration/test_ecosystem_glide.py) | volle App | „Über“, „Weitere Programme“, Symbolbibliothek PNG/SVG, Sicherung `symbol_library`, Projektübersicht |
+| T393 | [`tests/unit/test_shell_seitenleiste.py`](../tests/unit/test_shell_seitenleiste.py) | Unit + echtes Tk | Seitenleistenvertrag D113 (Zyklus, Migration, responsive Trennung, Fußzeile, Theme), `ShellButton`-Elternfläche, `ScrollRouter` |
 
 Glide-seitige Verhaltenstests, die beim Umbau eines Glide-Moduls unverändert grün bleiben müssen: `test_ui_design.py`, `test_action_menu.py`, `test_runtime_config.py` (simuliert macOS/Windows/Linux über `rc.os`, `rc.IS_MACOS`, `rc.IS_WINDOWS` – deshalb liest `runtime_config._platform()` diese Werte zur Aufrufzeit), `test_appearance.py`, `test_compact_mode.py`, `test_undo_history.py`, `test_i18n.py` (T329, `modifier_labels`).
 

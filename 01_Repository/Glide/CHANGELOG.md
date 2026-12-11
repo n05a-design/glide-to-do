@@ -7,6 +7,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 - **WA-62 Mehrfachauswahl, erstes Paket:** Die Auswahlleiste zeigt Anzahl, Einplanen und „Auswahl aufheben“; weitere Aktionen weichen bei schmaler Spalte in den Überlauf „…“. Gemeinsames Einplanen in Liste und Tabelle prüft vor dem Schreiben Liste, Sichtbarkeit und Eignung der Auswahl, schreibt in einer Transaktion mit einem Rückgängig-Schritt und meldet bei Speicherfehler keinen Erfolg. Eingeklappte oder gelöschte Zeilen bleiben bei Auswahl, Bereichsauswahl und Wiederherstellung nach dem Neuzeichnen außen vor (`task_selection.py`, T392).
 
+- **D113 Gemeinsame Seitenleiste (Shell 0.15.0, System V1.128.0):** `WorkspaceHost` führt einen Umschalter Erweitert → Kompakt → Ausgeblendet, der auch bei ausgeblendeter Leiste erreichbar bleibt, mit zustandsabhängigem Hinweis, fester Einstellungs-Fußzeile, scrollbarem Navigationsbereich und responsiver Verschmälerung ohne Speicherung; `migrate_sidebar_state` übernimmt `sidebar_visible`/`sidebar_narrow`. `ScrollRouter` routet Mausrad und Trackpad über das Toplevel-Bindtag. `ShellButton` malt Ecken und Ruhefläche in der Farbe seines tatsächlichen Trägers statt fest in der Kartenfarbe. Glides eigene Oberfläche übernimmt den Vertrag erst in Phase F (T393).
+
 - Die globale Schnellsuche fasst Befehle wieder unter „Aktionen“ bzw. „Actions“ zusammen. Die Suche mit `>` verwendet die Kategorien des Befehlskatalogs (System V1.127.3).
 
 - Unverknüpfte Erwähnungen lassen sich wieder mit ihrem geprüften Ziel verbinden.

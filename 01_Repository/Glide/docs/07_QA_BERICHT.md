@@ -1,3 +1,13 @@
+## D113 Seitenleiste, Einstellungs-Fußzeile und Scroll-Routing (10.12.2026)
+
+Branch `claude/project-thread-8yt71s` auf Main `e6516f9d`, Shell 0.15.0, System V1.128.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
+
+- CI-Grundstufe bestanden (alle 19 Schritte, Lieferstand bytegleich, Datenschutz, Ablagegröße).
+- Gezielt: T319, T353, T393 (12 Fälle), T330, T333 (Selbsttest 16/16 inklusive Seitenleistenzyklus), T337, T375, T312, `test_bento_components.py`, `test_glide_system.py`, T338, T339 grün.
+- Befund während der Prüfung: Die Ruhefläche der Variante `quiet` auf farbigen Kacheln bleibt nach Bento-Vertrag „Aktionen auf farbigen Kacheln“ die Kartenfläche; nur außerhalb farbiger Kacheln übernimmt sie die Trägerfläche.
+- Die Referenzhost-Fixture sucht Aktionsknöpfe ohne den neuen Umschalter; in einem flachen Klon schlägt T337 mangels Commit `3c91e0c8` fehl (Umgebung, nach `git fetch --unshallow` grün).
+- **NOT TESTED:** macOS/Tk 9 (Trackpad `<TouchpadScroll>`, Aqua-Darstellung), Windows, physische Bedienung, Glide-App selbst (übernimmt den Vertrag erst in Phase F), Übernahme in Chess & Chains/STEPS (erst nach Owner-Merge und neuem Checkpoint).
+
 ## M3-Suchregression in PR #236 (09.12.2026)
 
 Die Vollmatrix auf `989ed1ad` brach in `test_features330.py` bei der globalen Suche nach „Neue Zeichnung“ ab. `action_hits()` verwendete auch hier die Kategorie „Neu anlegen“. System V1.127.3 stellt für die globale Suche die lokalisierte Gruppe „Aktionen“ bzw. „Actions“ wieder her. Die Befehlssuche mit `>` nutzt die Kataloggruppen. Die Integrationssuite behält die ursprüngliche Assertion. `test_content_search.py` prüft beide Suchmodi in DE/EN.
