@@ -1,6 +1,6 @@
 # Dokumentationsindex
 
-Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.128.0 · Glide Bento 0.5.7 · Glide Shell 0.15.0
+Stand 11.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.131.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
 
 Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und historische Prioritäten aus dem Einstieg entfernt. Dieser Index beschreibt Zuständigkeiten; datierte Prüfungsergebnisse stehen im QA-Bericht.
 
@@ -12,7 +12,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 - **Aufgaben und nächste Auswahl:** [einzige Roadmap](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) und [Meilenstein-Plan v1.0](../../../00_Arbeitsvorbereitung/Glide_Meilenstein_v1_Plan.md).
 - **System-und-Modulpflege:** [Glide-System](../src/glide/README.md) – verbindliches vollständiges Modul-, Feature-, Baustein-, QA- und Testinventar; unabhängig versioniert über [`GLIDE_SYSTEM_VERSION`](../GLIDE_SYSTEM_VERSION) (Start V1.0), Änderungen samt Versionsverlauf im selben Commit.
 - **Prüfung und Lieferung:** [QA-Bericht](07_QA_BERICHT.md); Versionsnummer, gezielte Prüfung, Vollmatrix, Paketlieferung und menschliche Abnahme getrennt beurteilen.
-- **Produktentscheidungen und Gestaltung:** [Arbeitsrichtung](ARBEITSRICHTUNG.md) (D01–D113), [Design Richtlinien](DESIGN_RICHTLINIEN.md).
+- **Produktentscheidungen und Gestaltung:** [Arbeitsrichtung](ARBEITSRICHTUNG.md) (D01–D114), [Design Richtlinien](DESIGN_RICHTLINIEN.md).
 - **Architektur, Bestand und Zielbild:** [Architektur](02_ARCHITECTURE.md), [Glide-System](../src/glide/README.md) und [Shell-Konzept](GLIDE_SHELL_FRAMEWORK_KONZEPT.md) haben getrennte Zuständigkeiten.
 - **An der Glide Shell arbeiten:** [Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md), Nutzung für Folgeprojekte in [`glide_shell/README.de.md`](../src/glide/glide_shell/README.de.md).
 - **Am Glide Bento Box System arbeiten:** [Bento-Konzept](GLIDE_BENTO_SYSTEM_KONZEPT.md), Gestaltungsvertrag in [`glide_bento/BENTO_DESIGN_CONTRACT.md`](../src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md), Nutzung für Folgeprojekte in [`glide_bento/README.de.md`](../src/glide/glide_bento/README.de.md).
@@ -34,7 +34,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und histor
 | [20 Funktionen](20_FUNKTIONEN.md) | Gültiges Verhalten je Bereich mit Pflichtsuiten und Herkunft (frühere Verträge 45–79, Master-Serie 01–06 und Ecosystem E01–E05) |
 | [English user guide](user-guide/README.md) | Kontrollierte englische Übersetzung von 20 Funktionen für Nutzer (1 Einstiegsseite `README.md` + 12 Themenseiten = 13 Dateien), keine zweite Fachautorität |
 | [27 Vorlagen im Unternehmensalltag](27_VORLAGEN_PRAXISANLEITUNG.md) | Praxisanleitung zum Vorlagenkatalog |
-| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D113 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
+| [Arbeitsrichtung](ARBEITSRICHTUNG.md) | Auftrag, Leitgedanken, Entscheidungen D01–D114 (D49 mit Korrekturvorbehalt), frühere gültige Antworten und Arbeitsablauf |
 | [Dokumentenpflege](DOKUMENTENPFLEGE.md) | Zentrale Pflegematrix mit führenden Quellen und Änderungsbezügen; Konsolidierung, Aufbewahrung und Prüfgrenzen |
 | [Gemini-Wissensbasis (historischer Stand 19.–22.11.2026)](ai/gemini/README.md) | Eingefrorener, historischer Wissensstand vor Bento 0.2–0.4, Master-Serie 01–06 und Ecosystem E01–E06; nicht als aktuelle Entwicklungsgrundlage verwenden |
 | [Glide Shell – Arbeitshandbuch für KI-Agenten](GLIDE_SHELL_KI_HANDBUCH.md) | Einstieg für Agenten (Shell 0.13.1): alle 29 Module, Host-Verträge, erzwungene Regeln, Tests T055/T312–T339/T353/T375–T376, Prüfwege, Versionierung, Übernahme und Prüfliste |

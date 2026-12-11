@@ -121,6 +121,47 @@ class SeitenleisteMitTk(unittest.TestCase):
         self.assertEqual(self.gespeichert, ["compact", "hidden", "expanded"] * 2)
         self.assertTrue(self.host.sidebar_toggle.winfo_ismapped(), "toggle bleibt erreichbar")
 
+    def test_arbeitsbereich_mit_eigenem_seitenfeld_blendet_die_leiste_aus(self):
+        registry = WorkspaceRegistry([
+            Workspace("a", "A", lambda m, _h: tk.Label(m, text="a")),
+            Workspace("b", "B", lambda m, _h: tk.Label(m, text="b"), sidebar=False),
+        ])
+        host = WorkspaceHost(self.root, registry, color_roles.neutral_theme("light"), compact_below=0)
+        host.pack(fill="both", expand=True)
+        host.show("a")
+        self.root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        host.show("b")
+        self.root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertFalse(host.sidebar_applies())
+        self.assertEqual(host.sidebar_user_state, "expanded", "die Nutzerwahl bleibt unberührt")
+        gespeichert = []
+        host.on_sidebar_state = gespeichert.append
+        host.set_sidebar_state("compact")
+        host.toggle_sidebar()
+        self.root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertEqual((host.sidebar_user_state, gespeichert), ("expanded", []), "Umschalten im Panel-Bereich ist wirkungslos")
+        umschalter = host.make_sidebar_toggle(self.root)
+        host.show("a")
+        self.root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertEqual(host.sidebar_state, "expanded", "Rückwechsel stellt die bisherige Konfiguration wieder her")
+        self.assertTrue(umschalter.enabled)
+        host.show("b")
+        self.assertFalse(umschalter.enabled)
+        # Fokus auf einem Leistenknopf wandert beim Wechsel in den Panel-Bereich nicht auf einen versteckten Knopf.
+        host.show("a")
+        self.root.update()
+        host.nav_buttons["a"].focus_force()
+        self.root.update()
+        host.show("b")
+        self.root.update()
+        fokus = self.root.focus_get()
+        self.assertFalse(fokus is not None and str(fokus).startswith(str(host.sidebar) + "."))
+        host.destroy()
+
     def test_umschalter_bleibt_im_zustand_hidden_sichtbar(self):
         self.host.set_sidebar_state("hidden")
         self.root.update()
