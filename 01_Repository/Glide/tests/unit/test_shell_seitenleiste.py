@@ -136,13 +136,30 @@ class SeitenleisteMitTk(unittest.TestCase):
         self.assertFalse(host.sidebar.winfo_ismapped())
         self.assertFalse(host.sidebar_applies())
         self.assertEqual(host.sidebar_user_state, "expanded", "die Nutzerwahl bleibt unberührt")
+        gespeichert = []
+        host.on_sidebar_state = gespeichert.append
+        host.set_sidebar_state("compact")
         host.toggle_sidebar()
         self.root.update()
-        self.assertFalse(host.sidebar.winfo_ismapped(), "Umschalten holt die Leiste nicht in ein Panel-Fenster")
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertEqual((host.sidebar_user_state, gespeichert), ("expanded", []), "Umschalten im Panel-Bereich ist wirkungslos")
+        umschalter = host.make_sidebar_toggle(self.root)
         host.show("a")
         self.root.update()
         self.assertTrue(host.sidebar.winfo_ismapped())
-        self.assertEqual(host.sidebar_state, "compact")
+        self.assertEqual(host.sidebar_state, "expanded", "Rückwechsel stellt die bisherige Konfiguration wieder her")
+        self.assertTrue(umschalter.enabled)
+        host.show("b")
+        self.assertFalse(umschalter.enabled)
+        # Fokus auf einem Leistenknopf wandert beim Wechsel in den Panel-Bereich nicht auf einen versteckten Knopf.
+        host.show("a")
+        self.root.update()
+        host.nav_buttons["a"].focus_force()
+        self.root.update()
+        host.show("b")
+        self.root.update()
+        fokus = self.root.focus_get()
+        self.assertFalse(fokus is not None and str(fokus).startswith(str(host.sidebar) + "."))
         host.destroy()
 
     def test_umschalter_bleibt_im_zustand_hidden_sichtbar(self):

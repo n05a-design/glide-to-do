@@ -192,6 +192,7 @@ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisiert
 - **Migration:** `migrate_sidebar_state(visible, narrow, stored)` übernimmt alte Schalter `sidebar_visible`/`sidebar_narrow` verlustfrei; ein gültiger gespeicherter Zustand hat Vorrang.
 - **Anatomie:** Navigation oben, scrollbarer Mittelbereich (Bildlaufleiste nur bei Bedarf), feste Fußzeile mit Trennlinie. Die Fußzeile ruft `on_settings` – den bestehenden zentralen Einstellungsbefehl des Hosts; die Shell baut keinen zweiten Einstellungsdialog. Ohne `on_settings` entfällt die Fußzeile.
 - **Kein Theme-Schnellschalter:** Hosts führen keine separaten Theme-Umschalter oder Kopf-Einstellungsknöpfe neben der Fußzeile; das Theme wird nur in den Einstellungen gewählt.
+- **Arbeitsbereich mit eigenem Seitenfeld (0.15.1):** `Workspace.sidebar=False` blendet die Shell-Leiste dort aus. Umschalter (deaktiviert) und `set_sidebar_state` sind dort wirkungslos, die gespeicherte Wahl bleibt unverändert und kommt beim Rückwechsel unverändert zurück; der Fokus wandert aus der Leiste auf den Arbeitsbereich.
 - **Kontext bleibt:** Zustandswechsel erhalten aktiven Arbeitsbereich, Navigation und Inhalt; nur die Leiste wird neu aufgebaut.
 - **Texte:** `labels` überschreibt die englischen Vorgaben (`collapse`, `hide`, `show`, `settings`); der Host übergibt übersetzte Texte.
 
