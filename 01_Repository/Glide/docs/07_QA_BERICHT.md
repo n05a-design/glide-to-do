@@ -1,3 +1,7 @@
+## D113-Nachtrag: Arbeitsbereich mit eigenem Seitenfeld (11.12.2026)
+
+Beim Übernehmen von Checkpoint `2a133b94` (Shell 0.15.0) in Chess & Chains zeigte sich, dass der Host für das Brett ein eigenes Seitenfeld hat und die Shell-Leiste dort nicht zeigen darf. Shell 0.15.1 ergänzt `Workspace.sidebar` und `WorkspaceHost.sidebar_applies()`. **Linux/Tk 8.6, künstliche Daten:** T393 (13 Fälle), T319, T353 grün; CI-Grundstufe siehe PR. **NOT TESTED:** macOS/Tk 9, Windows.
+
 ## D113 Seitenleiste, Einstellungs-Fußzeile und Scroll-Routing (10.12.2026)
 
 Branch `claude/project-thread-8yt71s` auf Main `e6516f9d`, Shell 0.15.0, System V1.128.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
