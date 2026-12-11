@@ -2,9 +2,11 @@
 
 **Layer B Component & Composition System for Python/Tkinter**
 
+Since Bento 0.6.0 (D114), `glide_bento.settings_view.SettingsView` is the shared categorised settings surface for every host: header with local search, category navigation with a pinned lower block (licence, about, more projects), a content area that alone changes on category switches, one Bento card per registered group and save/discard/restore-defaults actions. It renders what the host registered in `glide_shell.settings_registry` and saves only through the host's `on_save`; edits survive category switches in a `SettingsDraft`. Import it explicitly.
+
 Since Bento 0.5.6, `glide_bento.marketing.ProductAboutView` provides the unified, portable About & Ecosystem Product Family view (hero card, sibling ecosystem products without duplication, and runtime technical details table) with dynamic theme switching (`update_theme`). Since Bento 0.5.4, a header added or replaced later stays above the card body and footer. Header action buttons follow theme colors and fonts.
 
-Status as of 11.12.2026 · Glide 1.3.1 · Bento 0.5.7 · Glide Shell ≥ 0.12.0 · Glide-System V1.128.1 · Layer B (D100)
+Status as of 10.12.2026 · Glide 1.3.1 · Bento 0.6.0 · Glide Shell ≥ 0.12.0 · Glide-System V1.129.0 · Layer B (D100)
 
 **Since 0.5.1 (Python 3.11 compatibility for Glide, STEPS, and Chess & Chains):** `layout.py` imports `BentoCardSpec`/`BentoTokens` before `effective_span`, and `card.py` (`BentoCard.set_theme`) uses `str | None` instead of unimported `Optional[str]`, ensuring clean imports on Python 3.11 (eager annotation evaluation before PEP 649).
 
@@ -32,6 +34,7 @@ It provides:
 - **`card.py` (`BentoCard`, `BentoHeader`)**: Composable rounded card container with auto-height synchronization, focus ring, hover styling, and semantic sub-areas.
 - **`grid.py` (`BentoGrid`)**: Responsive Tkinter container automatically reflowing child cards across 1, 2, or 3 columns based on measured width.
 - **`components.py` (`BentoMetric`, `BentoActions`, `BentoEmptyState`, `BentoDivider`)**: Reusable card content widgets.
+- **`settings_view.py`**: categorised settings surface (`SettingsView`, 0.6.0).
 - **`data.py`, `charts.py`, `marketing.py`, `gallery.py`, `showcase.py`, `demo.py`, `selftest.py`**: Visualisation data contracts, 17 chart/metric widgets, ecosystem product cards, 55 compositions, gallery registry, reference host and 16/16 self-test.
 
 ---

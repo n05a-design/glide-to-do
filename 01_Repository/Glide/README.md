@@ -1,10 +1,10 @@
 # Glide – Desktop-Planer
 
-Stand 11.12.2026 · Quellstand 1.3.1 · Aufgabenformat 27 · Glide-System V1.128.1 · Glide Bento 0.5.7 · Glide Shell 0.15.1
+Stand 10.12.2026 · Quellstand 1.3.1 · Aufgabenformat 27 · Glide-System V1.129.0 · Glide Bento 0.6.0 · Glide Shell 0.16.0
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
-> **Projektstatus:** Quellstand Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease 1.2.1), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.128.0 im Arbeitsstand, Glide Bento 0.5.7, Glide Shell 0.15.0 (kompatibel seit 0.6.2) einschließlich der neutralen `HeaderCard`. `07_Python-Versionen` ist auf 1.3.1 synchronisiert, aber noch nicht paketiert oder veröffentlicht. Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease mit Paketen ist **Glide 1.2.1** (30.11.2026). Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
+> **Projektstatus:** Quellstand Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease 1.2.1), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.129.0 im Arbeitsstand, Glide Bento 0.6.0, Glide Shell 0.16.0 (kompatibel seit 0.6.2) einschließlich der neutralen `HeaderCard`. `07_Python-Versionen` ist auf 1.3.1 synchronisiert, aber noch nicht paketiert oder veröffentlicht. Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease mit Paketen ist **Glide 1.2.1** (30.11.2026). Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
 
 **Verbindliche technische Gesamtliste:** [Glide-System](src/glide/README.md), eigenständig versioniert in [`GLIDE_SYSTEM_VERSION`](GLIDE_SYSTEM_VERSION) (Start **V1.0**) – Module, Features, Wiederverwendung, Bausteine, Tests und System-und-Modulpflege. Diese Katalogversion ist unabhängig von Glides Anwendungs- und Datenformatversion.
 

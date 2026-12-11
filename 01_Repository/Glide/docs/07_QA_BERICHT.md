@@ -1,3 +1,12 @@
+## D114 Einstellungsarchitektur G1 (10.12.2026)
+
+Branch `claude/project-thread-i0ct8m` auf D113-Head `18d28449`, Shell 0.16.0, Bento 0.6.0, System V1.129.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
+
+- Gezielt grün: T394 (18 Fälle, Tk-frei), T395 (8 Fälle, Tk), T319 Importregel/API, Bento-Importregel, T312 Konformität, T393, T343, T330/T333 Shell-Selbsttest 16/16, Bento-Selbsttest 16/16, T375 Checkpoint aus der Kopie, Bento-Referenzhost, `test_glide_system.py`, `test_framework_aktualisierung.py`, `glide_shell.conformance` „conform“.
+- Sichtbelege der Referenzzusammenstellung hell/dunkel/klein (980×640, 640×460) unter Xvfb; keine nativen Bilder.
+- Bekannt, unverändert gegenüber D113: T337 scheitert im flachen Klon an Commit `3c91e0c8` (Umgebung).
+- **NOT TESTED:** macOS/Tk 9, Windows, physische Bedienung und Screenreader, Glide-App-Dialog (noch nicht auf `SettingsView` umgestellt), STEPS/Chess & Chains (Übernahme G6 nach Owner-Merge und Checkpoint).
+
 ## D113-Nachtrag: Arbeitsbereich mit eigenem Seitenfeld (11.12.2026)
 
 Beim Übernehmen von Checkpoint `2a133b94` (Shell 0.15.0) in Chess & Chains zeigte sich, dass der Host für das Brett ein eigenes Seitenfeld hat und die Shell-Leiste dort nicht zeigen darf. Shell 0.15.1 ergänzt `Workspace.sidebar` und `WorkspaceHost.sidebar_applies()`. **Linux/Tk 8.6, künstliche Daten:** T393 (13 Fälle), T319, T353 grün; CI-Grundstufe siehe PR. **NOT TESTED:** macOS/Tk 9, Windows.
