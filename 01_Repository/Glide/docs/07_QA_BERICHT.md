@@ -1,3 +1,12 @@
+## D114 Produktidentität G2 (11.12.2026)
+
+Branch `claude/project-thread-i0ct8m-g2` auf G1 (`7f6556d`, enthält den T393-Windows-Fix `6f828d9e` aus #238), Shell 0.16.0 (unverändert), Bento 0.7.0, System V1.130.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche App-Angaben.**
+
+- Gezielt grün: T396 (6 Fälle, Tk), T395 (8), T394 (18), T312 Konformität, T319 Importregel/API, Bento-Importregel, T393, Bento-Referenzhost, Shell-Selbsttest 16/16 aus der Kopie, Bento-Selbsttest 16/16, T375 Checkpoint (Shell 0.16.0, Bento 0.7.0, 71 Dateien), `test_framework_aktualisierung.py`, `test_bento_components.py`, `test_glide_system.py`, `glide_shell.conformance` „conform“; Galerie-Zusammenstellung `settings-view` mit echten Produktseiten einzeln aufgebaut.
+- Sichtbelege „Über diese App“ und „Weitere Projekte“ unter Xvfb (keine nativen Bilder): Kopf und technische Angaben ohne Produktfamilie; alle drei Katalogprodukte, aktuelle App markiert. Aufbau mit gesperrtem `socket` ohne Netzzugriff; Link erst nach Knopfdruck.
+- Nicht abgeschlossen: vollständige `test_component_gallery.py` im Container (Laufzeit über 600 s, wie bei G1).
+- **NOT TESTED:** macOS/Tk 9, Windows, physische Bedienung und Screenreader, Glide-App-Dialog und native Info-Menüs (Umstellung auf `open_settings("about")` erst in der Host-Übernahme), STEPS/Chess & Chains (G6 nach Owner-Merge und Checkpoint).
+
 ## D114 Einstellungsarchitektur G1 (10.12.2026)
 
 Branch `claude/project-thread-i0ct8m` auf D113-Head `18d28449`, Shell 0.16.0, Bento 0.6.0, System V1.129.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**

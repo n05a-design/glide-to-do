@@ -1,5 +1,7 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
+**D114 Produktidentität (G2) 11.12.2026.** Branch `claude/project-thread-i0ct8m-g2` (Draft-PR auf G1, Merge nur mit Owner-Freigabe) bringt Bento 0.7.0 / System V1.130.0: `settings_view.product_pages` für „Über diese App“ und „Weitere Projekte“, `ProductAboutView(include_family, components)`, T396. Hosts rufen für Info-Menüeinträge `open_settings("about")`; Übernahme erst in G6.
+
 **D114 Einstellungsarchitektur (G1) 10.12.2026.** Branch `claude/project-thread-i0ct8m` (Draft-PR auf #238, Merge nur mit Owner-Freigabe) bringt Shell 0.16.0 / Bento 0.6.0 / System V1.129.0: kategorisierter Einstellungsvertrag in `glide_shell.settings_registry` und gemeinsame Oberfläche `glide_bento.settings_view.SettingsView`; T394/T395. Glide-App-Dialog, STEPS und Chess & Chains noch nicht umgestellt (G6, nach Checkpoint). Nächste Pakete G2/G3 bauen darauf auf.
 
 **D113 Seitenleiste 10.12.2026.** Branch `claude/project-thread-8yt71s` (Draft-PR, Merge nur mit Owner-Freigabe) bringt Shell 0.15.0 / System V1.128.0: gemeinsamer Seitenleistenvertrag in `glide_shell.workspaces` (ein Umschalter, feste Einstellungs-Fußzeile, responsive Trennung, Migration), `ScrollRouter` und `ShellButton`-Trägerfläche; T393. Nachweis Linux/Tk 8.6 im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Offen: native macOS/Windows-Prüfung, neuer Framework-Checkpoint nach Merge, Übernahme in Glide-App, Chess & Chains (Host-Fixes in deren Draft-PR #83) und STEPS. Der parallele Einstellungs-Auftrag plant Shell 0.16.0; WA-62 belegt T392.
@@ -25,7 +27,7 @@
 
 > **Phase III:** [Entwicklungsregister](Glide_Phase3_Register.md) und [Startseiten-Prüfstand](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Für Übergabe und restliche Anforderungen zuerst den Startseitenabschnitt im Register lesen.
 
-Stand 10.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.129.0 · Glide Bento 0.6.0 · Glide Shell 0.16.0 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D114
+Stand 11.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.130.0 · Glide Bento 0.7.0 · Glide Shell 0.16.0 · Softwarekatalog 2026.12.07 · Entscheidungen D01–D114
 
 Unmittelbarer Einstieg für jeden Entwicklungsagenten: aktueller Entwicklungs-, Prüf-, Liefer- und Release-Stand, verbindliche Versionsmatrix, Arbeitsregeln und nächster konkreter Auftrag. Aufgaben und Rest führt der [Entwicklungsplan](Glide_Entwicklungsplan.md), den Meilenstein Release 1.0 der [Meilenstein-Plan](Glide_Meilenstein_v1_Plan.md), Prüfergebnisse der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und Entscheidungen die [Arbeitsrichtung](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 
