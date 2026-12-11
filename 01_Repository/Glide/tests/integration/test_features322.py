@@ -336,13 +336,20 @@ with tempfile.TemporaryDirectory(prefix="glide-features322-") as folder:
         # Reihenfolge und Normalisierung. Neu hinzugekommene Karten bleiben in
         # bestehenden persönlichen Auswahlen ausgeblendet; unbekannte Schlüssel
         # fallen heraus.
-        gepruft = app.normalize_personal_settings({"home_tile_order": ["stats", "gibtsnicht", "clock"],
-                                                   "home_tiles_hidden": ["week", "falsch"],
-                                                   "home_columns": "17", "home_tiles_330": True,
-                                                   "home_tiles_gallery": True})  # B04: Übergang ebenso ausgenommen
+        alt = {"home_tile_order": ["stats", "gibtsnicht", "clock"],
+               "home_tiles_hidden": ["week", "falsch"],
+               "home_columns": "17", "home_tiles_330": True,
+               "home_tiles_gallery": True}  # B04: Übergang ebenso ausgenommen
+        vorher = copy.deepcopy(alt)
+        gepruft = app.normalize_personal_settings(alt)
+        assert alt == vorher, "normalize_personal_settings darf die Eingabe nicht verändern"
         assert gepruft["home_tile_order"] == ["stats", "clock"]
         assert gepruft["home_tiles_hidden"] == ["week", "projects", "capture", "knowledge", "ai", "start"]
         assert gepruft["home_columns"] == "auto"
+        # Bewusst wieder eingeblendete Arbeitskarten bleiben beim nächsten Aufruf sichtbar.
+        gepruft["home_tiles_hidden"].remove("projects")
+        erneut = app.normalize_personal_settings(gepruft)
+        assert "projects" not in erneut["home_tiles_hidden"], erneut["home_tiles_hidden"]
         # Die Hilfsrechnungen der neuen Kacheln.
         assert len(app.home_week_overview()) == 7
         assert all(isinstance(anzahl, int) for _tag, anzahl in app.home_week_overview())

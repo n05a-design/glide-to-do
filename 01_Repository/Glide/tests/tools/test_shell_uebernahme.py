@@ -1120,7 +1120,9 @@ class Quelle(unittest.TestCase):
         git(self.repo, "commit", "-qam", "ohne Lizenz")
         code, text = self.aufruf("--commit", "HEAD", self.ziel)
         self.assertEqual(code, 3, text)
-        shutil.rmtree(self.shell)
+        # Die private Quellkopie auslagern, damit der Fehlquellenfall auch mit
+        # geerbten schreibgeschützten Windows-Verzeichnisattributen prüfbar ist.
+        self.shell.rename(pathlib.Path(self._temp.name) / "ausgelagerte-shell")
         git(self.repo, "commit", "-qam", "ohne Shell")
         code, text = self.aufruf(self.ziel)
         self.assertEqual(code, 3, text)

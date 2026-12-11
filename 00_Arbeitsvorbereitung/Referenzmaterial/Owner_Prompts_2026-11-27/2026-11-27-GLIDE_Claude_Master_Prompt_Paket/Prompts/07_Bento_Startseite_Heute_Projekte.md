@@ -1,0 +1,49 @@
+# GLIDE – Teil 07/13: Bento-System, Startseite, Heute und Projekt-Dashboard
+
+**Vorgänger:** Teil 06: Prompt-Management, KI-Projektkontexte, Dokumente und Anhänge
+
+**Nachfolger:** Teil 08: Pinnwand, Kanban, Mindmaps und visuelle Arbeitsbereiche. Der Nutzer übergibt ihn separat; jetzt nicht ausführen.
+
+## Verbindliche Serienregeln (gelten in jedem Teil)
+- Repository: https://github.com/n05a-design/glide-to-do. Arbeite am tatsächlich aktuellen, vom Nutzer vorgesehenen **bestehenden lokalen Entwicklungsbranch**. Der historische Claude-Branch ist ein Prüfbezug, nicht blind der aktuelle Stand. Vor Beginn `git status`, Branch, HEAD und vorhandene fremde Änderungen prüfen; falls auf main oder unklare Arbeitsbasis, nicht dort schreiben, Konflikt melden. Keine fremden Worktrees verändern.
+- **Dies ist nur ein Teil-Prompt einer zusammenhängenden Serie.** Der Nutzer übergibt die Teile einzeln. Bearbeite ausschließlich diesen Teil und zwingend notwendige, begrenzte Abhängigkeiten; nicht ungefragt den nächsten Teil vorziehen. Der nächste Teil kommt nach Abschluss/Übergabe durch den Nutzer. Keine Wiederholung bereits verifiziert erledigter Arbeit.
+- **Bis zum Abschluss aller Teile einschließlich finaler Prüfung: keinen neuen Branch, keinen PR, keinen Push, keinen Merge, keinen Tag, keinen Release.** Lokale Änderungen sicher auf dem bestehenden Arbeitsstand erhalten. Lokale Checkpoint-Commits auf diesem bestehenden Branch nur wenn vom Nutzer/Arbeitsvertrag erlaubt und ohne fremde Änderungen; sonst Arbeitsbaum und geänderte Dateien dokumentieren. Kein Reset, Clean, Stash, Force-Push, automatischer Rebase oder irreversible Git-Aktion. Teil 13 enthält das einzige abschließende Branch-/PR-Tor. Keine Zwischenlieferung als Veröffentlichung ausgeben.
+- Lies die maßgeblichen aktuellen Repository-Anweisungen und kanonischen Plan/Entscheidungen; verwende vorhandene IDs, APIs, Komponenten und Tests. Gleiche die Anforderungsmatrix und den Serienstatus aus Teil 01 ab. Bei Abweichung von diesem Auftrag: Quelle, Wirkung und Lösung dokumentieren. Keine Nutzerentscheidung erfinden; sichere unabhängige Aufgaben weiterbearbeiten, wenn Freigabe für Format, Abhängigkeit oder grundlegenden Architekturwechsel fehlt.
+- Shell First, D100-Schichten, Glide als tatsächliches Showcase, Local First, Datenkontrolle, Undo/Redo, bestehende Funktionen und stabile Identitäten bewahren. Allgemeine Bausteine zentral, Fachlogik Tk-frei soweit sinnvoll. Keine Fremd-UI, keine unnötigen Abhängigkeiten, kein zweites Datenmodell, keine unbemerkte Übertragung. Tk-Thread/Lebenszyklus/Fokus/Skalierung berücksichtigen.
+- Implementierung statt bloßer Roadmap, außer der Punkt verlangt eine Recherche/Machbarkeitsentscheidung. Jede freigegebene UI-Funktion in echter App erreichbar und funktional; gemeinsame Komponenten mit Showcase- und Host-Nachweis. Dokumentiere nicht verfügbare Teile präzise statt sie grün zu deklarieren. D51: gezielte Tests im Paket, gemeinsame volle Prüfung im letzten Teil. Tests nur mit isolierten künstlichen Daten, keine echten Nutzerdaten. DE/EN, Windows/macOS/Linux, Light/Dark, Accessibility/Tastatur, DPI und Mindestfenster berücksichtigen; nicht ausgeführte Plattformtests ehrlich ausweisen.
+- Behalte einen kanonischen Serienstatus und Traceability je ID. Dokumentiere Nutzerentscheidungen an führenden Stellen (keine parallelen Regelwerke); historische Nachweise nicht umdeuten. Bei Teilabschluss: Ausgangs-/Endstand, Änderungen, tatsächliche UI-Einstiege, Nachweise/Tests, nicht ausgeführte Prüfungen, Blockaden, Freigaben, nächste Abhängigkeiten, lokaler Git-Status. Sage ausdrücklich, ob dieser Teil vollständig, teilweise oder blockiert ist. Warte auf den nächsten vom Nutzer gesendeten Prompt; keine Hintergrundarbeit oder automatische Fortsetzung.
+
+---
+
+## Ziel und Referenzen
+BENTO-01–05 und vorhandene L1-Spezifikation tatsächlich innerhalb von Glide umsetzen. R01 (Projektübersicht, Halbkreis, Punktaktivität), R02 (Zeitleiste/Abhängigkeiten), R03 (Projektarbeitsbereich), R04 (Roadmap/Kanban) als Inspiration, keine fremden Marken/Assets übernehmen. Bento 0.2.0 war im früheren Branch aus main integriert; aktuellen Bestand prüfen. Die Komponentengalerie muss in Glide erreichbar sein, nicht nur als `python -m glide_bento.demo`.
+
+## Architektur und Design
+- D100-Schichten, bestehende `glide_bento`, Token-Vertrag, Multi-Span/Bandmodell, Retention, Breakpoints und öffentliche APIs erhalten. Karten mit Standard-, Themenfarben-/Akzent- und weicher Akzent-Hintergrundrolle sowie semantischen Hintergründen; automatische geeignete Vordergrundfarbe, Kontrast, Icons, Hover/Auswahl, Light/Dark, Live-Theme-Wechsel. Keine festen Produktfarben in Bento; Regeln gegen visuelle Unruhe.
+- Layoutsystem: Einzelkarte, gleiche/ungleiche Spalten, asymmetrisch, Haupt-/Nebenboxen, Kennzahlenzeile, Diagramm-Fokus, kombinierte Dashboards, verschiedene Dichten, responsive Größen. Konfigurierbare Presets (Fokus/Planung/Kreativ etc.), Größen-/Reihenfolgenwahl, Drag-&-Drop soweit sicher. Bestehende Kachelauswahl/Einstellungen bewahren. Gemeinsame Layoutverträge statt UI-Neubau je Karte.
+- Datenquelle, Projektion/Aggregation, Visualisierung und Interaktion trennen. Keine Kopplung an Glide-Fachmodule in Bento. Dynamische App-Daten, fehlende Werte, Division durch null, Zeitraum/Filter/Rundung, Datenschutz, Performance. Keine fingierten KPIs in Produktion; Demo-Daten ausdrücklich kennzeichnen.
+
+## Komponentenbibliothek und Katalog
+Die ursprüngliche Orientierung sind mindestens 60 sinnvoll unterscheidbare Komponenten/Varianten; keine künstliche Aufblähung. Inventarisiere vorhandene und entwickle repräsentative funktionale Komponenten, danach weitere nach fachlichem Nutzen. Vollständigen Katalog mit tatsächlich implementiert vs. geplant, echten Vorschauen und Datenverträgen führen. Folgende Gruppen abdecken:
+- Kennzahlen: Einzel-KPI, Trend, Vergleich, Zielwert, Mini-Diagramm, KPI-Gruppe, Statusübersicht, Prozentanzeige.
+- Fortschritt: linear, Kreis/Donut, Halbkreis/Gauge, segmentiert, Projekt, Meilenstein, Aufgaben, Ziel, mehrdimensionale Übersicht.
+- Diagramme: vertikale/horizontale Balken, gruppiert/gestapelt, Linie, Fläche, Sparkline, Heatmap/Kalender-Heatmap, Scatter, Histogramm, Treemap, Punkt-/Aktivitätsdiagramm.
+- Zeit/Aktivität: Tag, Woche, Monat, Jahr, Aktivitätskalender, Zeitleiste, Zeitverteilung, Verlauf, Fokuszeit, Termine, Arbeitsbelastung.
+- Projekte/Aufgaben: offen/erledigt/überfällig, Prioritäts-/Kategorie-/Projektverteilung, Status, Meilensteine, Abhängigkeiten, nächste Aktionen, fachlich begründete Projektgesundheit, kompakte Tabellen.
+- Wissen: zuletzt bearbeitete Seiten, neue Notizen, Kategorien, Verknüpfungen/Backlinks, Dokumente, Wissensaktivität, Inhaltsübersichten.
+- Kombinationen: Text+KPI, Text+Chart, Icon+KPI, Chart+Vergleich, KPI+Fortschritt, Kalender+Aufgaben, Projekt+Zeit, Fortschritt+Meilensteine, Bild+Beschreibung, Logo+Softwareinfo, interaktive KPI-Gruppe, Chart+Detail.
+- Interaktionen: Schnellaktionen, Filter, Umschalter, Zeitraumwahl, Sortierung, Navigation, Eingabefelder, Aufgabenliste, konfigurierbare Widgets, Drill-down, Gantt/Abhängigkeits-/Flussdiagramm (gemeinsame Visualisierung mit Teil 08).
+Für jede Komponente: ID/Name, Zweck, Anwendungsfälle, visuelle Vorschau, Datenanforderungen/-vertrag, Größen/Responsive, Theme, Interaktionen, leere/Fehler-/Ladezustände, Accessibility, Performance, Wiederverwendbarkeit, Implementierungs-/Prüfstatus, Glide-Ort. Alle freigegebenen allgemeinen Komponenten in der eingebauten Galerie demonstrieren, möglichst zusätzlich reale Nutzung. Nicht jede exotische Variante muss produziert werden, aber jede nicht umgesetzte Originalanforderung bleibt sichtbar offen und begründet.
+
+## Produktive Integration
+**Startseite:** konfigurierbare Bento-Karten/Mehrspalten, Akzentflächen, Fortschritt (Halbkreis), aktive Projekte, Wochenaktivität (Punkte), Aufgaben-/Zeitstatistiken, Prompt-/Wissensübersicht, Schnellaktionen. Keine bestehenden Kacheln/Interaktionen verlieren.
+
+**Heute:** ruhiges Tagescockpit, Aufgabenfortschritt, freie Kapazität, Termine, Fokuszeit, Tagesziele, nächste Aktionen, Zeitpuffer, direkte Aufgabe erstellen, Zeitplanung. Bestehende Planungslogik, Frist vs. Arbeitstag und WA-12/WA-53 respektieren; vorhandene Daten verwenden. WA-12 Rest, WA-08 und WA-20 nur soweit für die zugesagten Anzeigen nötig oder bereits freigegeben, keine ungefragte vollständige neue Roadmap-Phase.
+
+**Projekt-Dashboard L1:** ein reales Projekt/Ordner, Projektinformationen, Aufgabenstatus/Fortschritt, Phasen/Meilensteine, Seiten, Notizen, Prompts, Dokumente, Zeitverteilung, Roadmap, Zeitleiste, Abhängigkeiten/Flussdiagramm und Wechsel zu Listen/Tabellen/Board. Kein neues paralleles Projektmodell. Definition des Fortschritts (Nenner, Unteraufgaben, leere Projekte), Zeitwerte und blockierende Beziehungen fachlich nachvollziehbar. Teil 08 integriert die eigentlichen Kanban-/Graph-Interaktionen; hier Datenverträge und sichtbare Projektionen herstellen. Abhängige Prompt-/Dokumentenfeatures nicht fingieren.
+
+## Abnahme
+Theme-Wechsel demonstrieren, Startseite/Heute/Projekt-Dashboard nativ öffnen, echte Mutation in Aufgaben aktualisiert Kennzahlen, Filter/Zeitraum/Leere prüfen, Layouts bei mindestens 860×700 und 1280×800 bzw. geltenden Mindestgrößen prüfen. Autonome Shell-/Bento-Tests plus echte Glide-Integration, Retention/Reflow und Performance. Komponenten-Galerie aus der App erreichbar; Showcase-Abdeckungsmatrix aktualisiert; Screenshots mit synthetischen Daten. Keine reine Dokumentationsabgabe.
+
+## Übergabe
+Aktualisiere den kanonischen Serienstatus mit den konkreten Belegen. Melde verbleibende Blockaden und den lokalen Git-Stand. Erstelle jetzt keinen neuen Branch, keinen Push und keinen PR. Beende diesen Teil und warte auf den nächsten Prompt des Nutzers.
