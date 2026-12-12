@@ -297,3 +297,13 @@ Nicht in der Shell und nicht freigegeben: S12 Barrierefreiheit (`accessibility*`
 4. Gezielte Prüfung aus §5, dann Grundstufe.
 5. In Claude-Code-Sitzungen lädt der Projekt-Skill `glide-shell` (`.claude/skills/glide-shell/SKILL.md`) dieses Handbuch.
 6. Wer die Shell nicht ändert, sondern in einem **neuen Projekt nutzt**, liest stattdessen [`KI_ANLEITUNG_NEUE_PROJEKTE.md`](../src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md) im Paket; der Startprompt dafür steht in [`STARTPROMPT_KI.md`](../src/glide/glide_shell/STARTPROMPT_KI.md).
+
+
+## Produktinfo und Katalog in Folgeprojekten
+
+Der [Owner-Vertrag vom 03.12.2026](ARBEITSRICHTUNG.md#inhabervorgaben-aus-der-phase-iii-abnahme-03122026) gilt ausdrücklich für Glide, STEPS, Chess & Chains und spätere Hosts.
+
+- **Shell:** Offlinedaten über `software_catalog.Catalog` und `AppInfo`, Linkvalidierung und Öffnen auf Nutzeraktion. Produktidentität, Credits, Profil und Linkziele gehören in die Host-/Katalogdaten. Gemeinsame Bedienelemente und Fokusregeln bleiben Shell-Verträge.
+- **Bento:** Gemeinsame quadratische Produktkarten, visuelle Rollen und Bildfallbacks aus `glide_bento.marketing`. Startseiten-Komposition und Visualisierungen folgen dem [Bento-Vertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#darstellung-in-der-produktfamilie-owner-vorgabe-03122026).
+- **Host:** Bindet „Über <Produkt>“ und „Weitere Programme“ in den regulären Hilfe-Einstieg ein. Übernimmt die produktbezogenen Texte, Versionen, Lizenz und Bilder. Verlinkt im eigenen Repo die Übernahmequelle und dokumentiert den eingesetzten Checkpoint und den eigenen Hell-/Dunkel-, Tastatur- und Paketnachweis.
+- **Übernahme:** Kanonische Implementierung zuerst in Glide prüfen. Anschließend aus dem freigegebenen gemeinsamen Checkpoint mit `shell_uebernehmen.py --mit-bento` übernehmen. E07 bleibt historischer Referenzstand. Der Umsetzungseintrag in STEPS und Chess & Chains folgt dem jeweiligen Integrationssprint E07-A/B; dieses Handbuch gibt beiden denselben prüfbaren Vertrag.
