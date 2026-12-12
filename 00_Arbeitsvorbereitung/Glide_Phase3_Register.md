@@ -1,5 +1,7 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
+**Nachtrag 12.12.2026.** Main `cac16f3d62f4687fd5dcdbdacd7728ca3f74f218` enthält #246 (Speicherfehler), #247 (Seiteneditor) und #248 (G6-Matrix/R6). #244 ist geschlossen. Der G6.1-Arbeitsbranch `feat/glide-g6-1-settings-inventory` führt den Nachholschnitt auf V1.132.0 und T400. Dokumentation, Prüfstatus und nächster Umsetzungsschnitt stehen in der [G6-Integrationsmatrix](Glide_G6_Integrationsmatrix_und_Plan.md).
+
 **M2-Integrationskandidat 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
 
 **Historischer Produktschnitt vor der Konsolidierung (08.12.2026).** Heute/Woche nutzen die vorhandene Planungsbilanz. Eine eigene Wochenvorschau zeigt offene Fälligkeiten, Aufwand, Kapazität und erledigte geplante Aufgaben. Die Schnellerfassung nutzt je Kontext eine vorgeschlagene Zielliste und hält Entwürfe in der Sitzung. Fehlerhafte Wochentagskapazitäten erhalten den Eingabefokus. Produktstand getrennt von der laufenden Integrationsprüfung in PR #234.
@@ -8,7 +10,7 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-Stand 11.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.131.0 · Shell 0.17.0 · Bento 0.8.0.
+Stand 12.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
 
 **Integrationsgrenzen:** M1-Integration abgeschlossen (`bd67a96d`), menschliche Produktabnahme (D111/D112 Sicht-/Tastatur-/Kontrast-/Sprachprüfung) weiter offen. `P08` bleibt `BLOCKIERT`, PDF-Produktionssperre und Fail-close bleiben wirksam. `M15` bleibt deaktiviert. Folgen für STEPS `#311` und Chess & Chains `#71` lokal vorgeprüft, aber bis zur Main-Übernahme nicht auf GitHub gepusht.
 

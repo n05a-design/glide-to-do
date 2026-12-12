@@ -8,7 +8,7 @@
 
 **Historischer Entwicklungsschnitt vor der Konsolidierung (08.12.2026).** Der Kandidat 1.3.1 baut auf `83f4c218` des gemeinsamen Entwicklungsbranchs auf. Main `bd67a96d` trägt den bisherigen unveröffentlichten Kandidaten 1.3.0. Der bestehende PR #234 ist das einzige Integrationstor. Nach seinem Prüfstart folgen Heute, Woche und Schnellerfassung separat auf dem gemeinsamen Entwicklungsbranch. Die native Abnahme der produktiven Dialoge sowie A10 und das externe macOS-SIGTERM-Verhalten (D110/#233) bleiben offen.
 
-**Stand 12.12.2026 (Main `28f17bac`):** Konsolidierung (Phase A) und kanonischer Framework-Checkpoint `bcdd407c191fa8b2` (Phase B) sind abgeschlossen; PR #246 (Speicherfehlermeldung) und PR #247 (Seiteneditor, Bildeinfügen) sind offen. Die produktive Einbindung von D113/D114 in Glide (G6) ist nicht freigegeben; Integrationsmatrix, Einstellungsinventar und Arbeitspakete G6.1 bis G6.6: [Glide_G6_Integrationsmatrix_und_Plan.md](Glide_G6_Integrationsmatrix_und_Plan.md).
+**Stand 12.12.2026.** Main `cac16f3d62f4687fd5dcdbdacd7728ca3f74f218` enthält #246 (Speicherfehler), #247 (Seiteneditor) und #248 (G6-Matrix/R6). #244 ist geschlossen. Der G6.1-Arbeitsbranch `feat/glide-g6-1-settings-inventory` führt den Nachholschnitt auf V1.132.0 und T400. Dokumentation, Prüfstatus und nächster Umsetzungsschnitt stehen in der [G6-Integrationsmatrix](Glide_G6_Integrationsmatrix_und_Plan.md).
 
 **Framework-Schnitt D114 / G3 Premium-Grundlage (11.12.2026):** `glide_shell.licensing` (Shell 0.17.0) und `glide_bento.license_view` (Bento 0.8.0), System V1.131.0, T397/T398. Status: implementiert und gezielt geprüft (Linux/Tk 8.6, Test-Prüfer); über PR #241 in main gemergt (`3c43321b`, 11.12.2026), Post-Merge-Lauf siehe QA-Bericht. Offen (Inhaber): Signaturbibliothek (Vorschlag `cryptography`/Ed25519), Lizenzmodelle, Preise, Laufzeiten, Vertrieb, Schlüsselverwahrung. Restumfang: Host-Einbindung mit echtem Prüfer und Premium-Merkmalsliste je Produkt in G6.
 
@@ -43,7 +43,7 @@
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 11.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.131.0 · Shell 0.17.0 · Bento 0.8.0.
+Stand 12.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
 
 **Technischer Meilenstein M1 (07.12.2026):** PR [#232](https://github.com/n05a-design/glide-to-do/pull/232) (`febe4035`) ist per Merge-Commit in Main `bd67a96ded47f40a6c5ce14d6ddf3aef22fb2e88` integriert (`V1.122`, `Shell 0.13.3`, `Bento 0.5.6`, `ECOSYSTEM_CATALOG 2026.12.07`, Checkpoint-Format 2); menschliche Produktabnahme bleibt getrennt und offen (`P08` BLOCKIERT, `M15` deaktiviert). Der lokale Branch `feat/glide-milestone1-action-contrast` übernimmt die Product-Excellence-Bausteine (`V1.123`) sowie den gemeinsamen Aktionskontrast-Vertrag (`V1.124`, `Shell 0.13.4`, `Bento 0.5.7`) sauber auf Basis `bd67a96d`.
 

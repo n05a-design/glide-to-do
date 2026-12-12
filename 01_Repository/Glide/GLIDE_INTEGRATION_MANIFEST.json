@@ -62,6 +62,15 @@
     ],
     "exceptions": []
   },
+  "settings": {
+    "contract": "D114/G6.1",
+    "status": "prepared",
+    "entry": "src/glide/app.pyw::ListApp.show_settings_dialog",
+    "inventory": "src/glide/settings_inventory.py",
+    "checks": [
+      "tests/unit/test_einstellungsinventar.py"
+    ]
+  },
   "header": {
     "contract": "D112",
     "component": "glide_shell.controls.HeaderCard",

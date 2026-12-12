@@ -1,8 +1,8 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 12.12.2026 · Glide 1.3.1 · Shell 0.17.0 · Bento 0.8.0 · Glide-System V1.131.0 · Aufgabenformat 27 · Austauschformat 2 · Checkpoint-Format 2 · Grundlage: Main `28f17bac`, kanonischer Framework-Checkpoint `bcdd407c191fa8b2`.
+Stand 12.12.2026 · Glide 1.3.1 · Shell 0.17.0 · Bento 0.8.0 · Glide-System V1.132.0 (G6.1) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
-Dieses Dokument ist eine Entscheidungsvorlage. **Es ändert keinen Produktcode.** Die produktive G6-Host-Umstellung (Glide übernimmt `SettingsView`, `WorkspaceHost` und Co.) ist nicht freigegeben und braucht eine gesonderte Owner-Freigabe (Abschnitt 8). Alle Befunde stammen aus dem Quelltext von Main `28f17bac`, dem Aufrufpfad und den genannten Tests. Was nicht geprüft wurde, steht ausdrücklich als „nicht geprüft“ da.
+Abschnitte 1–4 dokumentieren die historische Matrix. Abschnitt 5 führt den implementierten G6.1-Hostvertrag. Die produktive G6-Host-Umstellung (Glide übernimmt `SettingsView`, `WorkspaceHost` und Co.) ist nicht freigegeben und braucht eine gesonderte Owner-Freigabe (Abschnitt 8). Alle Befunde stammen aus dem Quelltext von Main `28f17bac`, dem Aufrufpfad und den genannten Tests. Was nicht geprüft wurde, steht ausdrücklich als „nicht geprüft“ da.
 
 ## 1. Arbeitsweise und Belegarten
 
@@ -56,32 +56,63 @@ Die Shell bleibt frei von Glide-Fachlogik: `test_shell_importregel` prüft das, 
 
 Produktiv genutzt werden Karten, Raster, Layout-Planer, Leerzustand, Kennzahlen, Aktionsreihen, Diagramme, `ProductAboutView` und das Portfolio. Nur im Framework und in der Galerie leben `SettingsView`, `LicenseView`, `product_pages` und die Einstellungs-Kartenhierarchien. Nach heutigem Stand gibt es keine zweite, parallele Bento-Komponente in Glide, die ein vorhandenes Framework-Bauteil nachbaut. Die Abweichungen liegen in der Fachanwendung (eigener Einstellungsdialog, eigene Seitenleiste), nicht im Bento-System. Allgemeine Erweiterungen, die G6 vermutlich braucht (benutzerdefinierte Zeilenrenderer für Seitenleistenbereiche, Hintergrundauswahl, Startseiten-Kacheln), gehören dem Bento-System; der Mechanismus `renderers` in `SettingsView` ist dafür bereits vorgesehen, aber für Glides Sonderfälle nicht erprobt.
 
-## 5. Einstellungsinventar (Grundlage für G6.1 und G6.3)
+## 5. Einstellungsinventar als Hostvertrag
 
-Quelle: `show_settings_dialog` samt `submit` (`app.pyw:33604–34500`), `ui_design.SETTINGS_CATEGORIES`, Laufzeitabfrage der Oberfläche und der Standardwerte auf Main `28f17bac` mit künstlichen Daten (98 Einstellungsschlüssel insgesamt, davon die folgenden im Dialog).
+Maßgeblich für die Klassifikation sind [M160](../01_Repository/Glide/src/glide/settings_inventory.py) und [T400](../01_Repository/Glide/tests/unit/test_einstellungsinventar.py). Der leere Format-2-Normalisierer liefert 93 Schlüssel. 14 weitere entstehen erst beim Speichern oder bei bestimmten Aktionen. Der frühere Wert 98 aus dem historischen Dialogdurchlauf erfasste nur einen Teil dieser optionalen Pfade. Insgesamt sind **107 aktuelle Schlüssel** zugeordnet (31 Dialogfelder, vier Spiegelwerte, acht Aktionseinstellungen, 24 an anderen Oberflächen gepflegte Einstellungen, 33 interne Werte und sieben Migrationswerte). Drei entfernte Schlüssel sind zusätzlich erfasst.
 
-**Heutige Kategorien des Dialogs (10):** Allgemein, Profil, Startseite, Darstellung, Navigation, Aufgaben, Tagesplanung, Benachrichtigungen, Sprache, Daten.
+### Dialogfelder, Spiegelwerte und Ziele
 
-| Heutige Kategorie | Einstellungen (Schlüssel) | Zielkategorie D114 (Vorschlag) |
+Standardwerte und Typen werden für skalare Registry-Einträge aus `ListApp.normalize_personal_settings({})` übernommen. Die Werte unten erläutern den geprüften Ausgangsstand. Persistenz ist für alle Zeilen `settings.json` über `ListApp.save_settings` und `write_json_atomic`. DE/EN-Schlüssel und Zielkategorien stehen in M160. T400 prüft diese Zuordnung und die bekannten Schreibpfade. Die Startseiten-, Planungs- und Benachrichtigungseinstellungen wirken nach Übernahme. Änderungen an der Startansicht werden beim nächsten Start sichtbar. Einen Teil der festen Leisten baut Glide beim Sprachwechsel erst nach Neustart neu.
+
+| Heute → D114 | Schlüssel, Typ und Standard | Validierung, Abhängigkeit, Vorschau oder Migration |
 |---|---|---|
-| Allgemein | `startup_view`, `start_on_home`, `startup_list_id`, `week_start` | Allgemein |
-| Profil | `profile_name`, `profile_logo`, `accent_color` | Allgemein (Name, Logo), Erscheinungsbild (Akzentfarbe) |
-| Startseite | `show_home_stats`, `show_moon_phase`, `show_yearly_stats`, `show_seconds`; Schaltfläche „Startseite einrichten …“ (`show_home_tiles_dialog`) | App-Funktionen |
-| Darstellung | Design (`design`, `theme`, `color_mode`, `glass_mode`), `design_auto`, `background_color`, `backdrops`, `ui_font_size`, `ui_font_family`, `ui_font_weight` | Erscheinungsbild |
-| Navigation | `sidebar_sections_visible`, `sidebar_section_order`, `sidebar_open_targets`; „Bereiche zurücksetzen“ | Bedienung |
-| Aufgaben | `action_feedback`, `animations_enabled`, Bedienhinweise (`glide_interaction.HINTS_SETTING`), `history_enabled` | Bedienung (Rückmeldung, Hinweise), Daten und Speicher (`history_enabled`) |
-| Tagesplanung | `daily_goal`, `daily_capacity_minutes`, `calendar_buffer_minutes`, `daily_capacity_by_weekday`; Wege „Tageshinweise …“, „Kalender als Belegzeiten …“ | App-Funktionen |
-| Benachrichtigungen | `reminder_attention`, `system_notifications`; „Systemmitteilung testen“ | Bedienung |
-| Sprache | `language` | Allgemein |
-| Daten | Schaltfläche „Datenordner wechseln …“ (`show_data_folder_dialog`) | Daten und Speicher |
+| Allgemein → Allgemein | `startup_view` Auswahl `last`, `startup_list_id` Text leer, `start_on_home` Spiegel bool falsch | `STARTUP_VIEW_KEYS`; Listen-ID bis 200 Zeichen, Auswahl aus vorhandenen Listen. Renderer `startup_list` nur bei `list`. Ohne wählbares Ziel fällt der Dialog beim Speichern auf `home` zurück. Die alte Markierung initialisiert fehlendes `startup_view` und wird beim Übernehmen gespiegelt. |
+| Allgemein → Allgemein | `week_start` Auswahl `monday` | `monday` oder `sunday`; Kalenderbezug. |
+| Profil → Allgemein | `profile_name` Text leer, `profile_logo` Text `G` | Getrimmt höchstens 60 Zeichen bzw. 1–3 alphanumerische Zeichen. Der Normalisierer glättet den Namen und bereinigt das gespeicherte Monogramm. Wirkung ab Übernahme, keine Dateiauswahl für das Profillogo. |
+| Profil → Erscheinungsbild | `accent_color` Auswahl `accent` | Akzentpalette der App, lokalisiert. Gilt nach Übernahme. `profile_logo_color` gehört einem anderen Einstieg. |
+| Startseite → App-Funktionen | `show_home_stats`, `show_moon_phase`, `show_yearly_stats`, `show_seconds` bool wahr | Boolesch. Startseiten-Kachelauswahl kann den Statistikschalter ebenfalls setzen. |
+| Darstellung → Erscheinungsbild | `design` Auswahl `glass_light`; `design_auto` Designpaar-Objekt, aus durch fehlenden Schlüssel; `theme`, `color_mode`, `glass_mode` Spiegel `light`, `standard`, wahr | `DESIGNS`, `appearance.normalize_auto`, `pair_for` und Systemmodusauflösung. Designbeschreibung und Hintergrundmuster im Dialog folgen der Auswahl. `set_design` hält Kompatibilitätsspiegel aktuell; aus alten Werten wird bei fehlendem Design einmalig das passende Design abgeleitet. |
+| Darstellung → Erscheinungsbild | `background_color` Auswahl `default`, `backdrops` Objekt leer | Farbrolle aus `appearance.BACKGROUND_CHOICES`; je Design nur bekannte `backdrop`-Presets, keine beliebigen Nutzerbildpfade. Presets haben lokale Miniaturvorschauen. Die Wahl eines Presets setzt die Hintergrundfarbe auf die Designvorgabe. |
+| Darstellung → Erscheinungsbild | `ui_font_family` Text leer, `ui_font_size` Auswahl `mittel`, `ui_font_weight` Auswahl `Automatisch` | Familie über `font_catalog.style_for` und Hostfont-Auswahl, gespeicherter Text auf 120 Zeichen begrenzt; Größe und Gewicht aus den Hosttabellen. Schriftcaches, Theme und Ansicht werden nach Übernahme aktualisiert. |
+| Navigation → Bedienung | `sidebar_sections_visible` Objekt mit allen Bereichen sichtbar; `sidebar_section_order` Liste; `sidebar_open_targets` Objekt mit Hauptansicht als Ziel | Drei zusammengehörende Schlüssel, `sidebar_policy.normalize_visibility/normalize_section_order/normalize_open_targets` und vorhandene Standardreihenfolge. „Bereiche zurücksetzen“ bearbeitet den Entwurf und wird erst beim Speichern wirksam. |
+| Aufgaben → Bedienung | `action_feedback` Auswahl `auto`, `animations_enabled` bool wahr, `show_hints` bool falsch | Rückmeldungsstufen stammen aus `ACTION_FEEDBACK_KEYS`; `auto` hängt vom Design ab. Aus `view_hints` wird bei fehlendem gültigem Schalter die alte Wahl migriert. Kompakte und schmale Ansichten unterdrücken Hinweise unabhängig vom Schalter. |
+| Aufgaben → Daten und Speicher | `history_enabled` bool wahr | Aktiviert das Änderungsprotokoll. Undo-/Redo-Stapel und ihre Lebensdauer sind kein Format-2-Dialogfeld. |
+| Tagesplanung → App-Funktionen | `daily_goal` int 5, `daily_capacity_minutes` int 0, `calendar_buffer_minutes` int 0 | Ganze Werte ab null bis `DAILY_GOAL_MAX`, `DAILY_CAPACITY_MAX` bzw. `CALENDAR_BUFFER_MAX`; null deaktiviert den jeweiligen Effekt. |
+| Tagesplanung → App-Funktionen | `daily_capacity_by_weekday` Liste mit sieben Nullwerten | Sieben Positionen, je `None` (allgemeine Kapazität) oder ganze Minuten zwischen null und `DAILY_CAPACITY_MAX`. |
+| Benachrichtigungen → Bedienung | `reminder_attention` bool wahr, `system_notifications` bool falsch | Zustellung nutzt vorhandene Plattformfähigkeiten; Testaktion ist unabhängig vom Entwurf. |
+| Sprache → Allgemein | `language` Auswahl `system` | `system`, `de`, `en`; Sprachwechsel aktualisiert Menüs, Vorlagen und Ansichten. Neustarthinweis für feste Leisten bleibt erhalten. |
 
-Die Zielkategorien Barrierefreiheit, Datenschutz, Lizenz und Premium, Über diese App und Weitere Projekte haben heute **keine** registrierten Einstellungen. Nach der D114-Regel „leere Kategorien werden nicht angezeigt“ erscheinen nur Kategorien mit tatsächlichen Einstellungen; „Über diese App“ und „Weitere Projekte“ füllt `product_pages` mit dem Softwarekatalog, „Lizenz und Premium“ erst nach Owner-Entscheidung.
+### Host-Aktionen und Pfade außerhalb des Hauptdialogs
 
-**Speichersemantik heute** (muss erhalten bleiben): Der Dialog ist modal und wirkt nur bei „Speichern“ (Enter), Abbrechen oder Escape verwirft. Validierung vor dem Schreiben mit Rücksprung auf die betroffene Kategorie (`settings_category_for(...)`): Textlogo 1–3 alphanumerische Zeichen, Name höchstens 60 Zeichen, Tagesziel bis `DAILY_GOAL_MAX`, Kapazität und Puffer als ganze Minuten bis `DAILY_CAPACITY_MAX` beziehungsweise `CALENDAR_BUFFER_MAX`, Wochenkapazität je Tag leer oder ganze Zahl. Dann `settings.update(...)`, Sprache, Design (`set_design`), Hintergründe, `save_settings(show_error=True)`; bei Speicherfehler Rollback auf den vorherigen Stand und Sprache, Design. Nach dem Schreiben: Schrift neu anwenden, Theme anwenden, Menüleiste und Vorlagenbezeichnungen bei Sprachwechsel neu aufbauen, Seitenleiste, Kopfzeile und Baum aktualisieren, Hinweis auf Neustart für feste Leisten. Der Dialog wird zwischengespeichert und beim erneuten Öffnen wiederverwendet, wenn Kontext (Einstellungen, Theme, Schrift, Listenpfade) unverändert ist.
+| Aktion und Ziel | Eigene Werte und Regeln |
+|---|---|
+| Startseite einrichten → App-Funktionen | `home_tile_order`, `home_tiles_hidden` (Listen, Standardauswahl über `home_tiles.normalize`), `home_columns` (`auto`), `home_calendar_mode` (`month`), `home_density` (`normal`) und der geteilte Schalter `show_home_stats`. Hostdialog speichert unmittelbar nach eigener Bestätigung. Kachelmenüs pflegen getrennt `home_filter_tiles` (Liste gültiger Filter-IDs, leer). `home_tile_span` (Objekt gültiger Kachelgrößen, leer) wird in beiden Einstiegen gepflegt. |
+| Tageshinweise → App-Funktionen | `daily_hints` (Konfigurationsobjekt, fehlender Schlüssel verwendet `daily_hints.normalize`); interner `daily_hint_state` (Objekt, fehlender Schlüssel, Tagesstatus und Zurückstellen). |
+| Kalender als Belegzeiten → App-Funktionen | `busy_calendar` (Konfigurationsobjekt, fehlender Schlüssel; `busy_calendar.normalize_config`). Auswahl und Validierung des Imports verbleiben im Hostdialog. |
+| Systemmitteilung testen → Bedienung | Löst die vorhandene native Probe aus und schreibt keinen Einstellungswert. |
+| Datenordner wechseln → Daten und Speicher | Verwendet die vorhandene Datenordneraktion und deren Konfigurationspfad außerhalb von `settings.json`. |
 
-**Abbildung auf die Registry:** Die meisten Einträge sind `bool`, `int`, `str` oder `choice` und lassen sich als `Setting` mit Standardwert, Grenzen und Validator abbilden. Sonderfälle brauchen eigene Renderer in `SettingsView(renderers=...)` oder bleiben Host-Aktionen: Design-/Hintergrundwahl mit Vorschau, Schriftwahl, Seitenleistenbereiche (Sichtbarkeit, Reihenfolge, Ziele), Wochenkapazität (Liste mit leeren Einträgen), Startliste (hängt von Listen im Bestand ab), Schaltflächen zu Unterdialogen. Der Registry-Vertrag „bekannte Schlüssel werden validiert, unbekannte bleiben erhalten“ (`SettingsRegistry.normalize`) schützt vor Verlust; `SettingsDraft.commit(save)` hält bei Speicherfehler alle Eingaben, wie es der heutige Dialog durch Rollback leistet.
+Andere Nutzereinstellungen behalten ihre vorhandenen, kontextgebundenen Einstiege aus M160. Dazu zählen Tabellenlayout und Sortierung, Listenansicht, Ordner/Karten, Zeichnen und Paletten, Pinboards, Filter, Austauschrezepte, Fokusdauer, Tagesansicht, Seitenfavoriten und Seitenbreite, Leistenmodus sowie die Monogrammfarbe. Sie werden bei G6.3 weder als zweite zentrale Einstellung angelegt noch durch einen Registry-Standard überschrieben. Ihre Typen und Standardwerte folgen dem gleichen Format-2-Normalisierer. Für die optionalen Werte nutzt `exchange_recipes` eine leere Liste am Katalogeintritt, `filter_mode` die gespeicherte Auswahl oder den früheren `hide_done`-Schalter und `plan_day_grid` ein fehlendes Feld als falsch.
 
-Nicht untersucht wurden: Auswirkungen jeder Einstellung auf Vorschauzustände außerhalb des Dialogs und Neustartanforderungen einzelner Schalter jenseits der oben genannten Sprachhinweise. Das gehört in G6.1.
+| Heutiger Kontext für externe Einstellungen | Typ, Standard und Validierung |
+|---|---|
+| Startseite | `home_filter_tiles`: Liste leer; gültige gespeicherte Filter, bis `MAX_HOME_FILTER_TILES`. |
+| Listen-/Ordnerübersicht und Tabelle | `library_card_size`: Auswahl `medium` (small/medium/large). `list_detail_mode`: Auswahl `standard` aus `LIST_DETAIL_MODES`. `list_group_by`: Objekt leer, bekannte Gruppenfelder und begrenzte Liste. `table_columns`: Objekt leer, bekannte Spalten je Liste, Titel bleibt. `table_nesting`: Objekt leer, je Liste nur `nested`. `table_sort`: Objekt leer, bekannte Spalte und `asc/desc` je Liste. `filter_mode`: optionale Auswahl all/open, alter Schalter `hide_done` als Rückfall. |
+| Seiten, Galerie und Pinnwand | `page_favorites`: Liste leer, eindeutige gültige Zeichenketten. `pinned_pages`: Liste leer, eindeutige Listen-/Ordner-IDs mit Obergrenze. `page_full_width`: bool falsch. `gallery_tile_size`: Objekt leer mit zulässiger Größenwahl je Galerie. `pinboards`: Objekt leer, bestehender Pinnwand-Normalisierer und `pinboard_pages.persist`. |
+| Seitenleiste und Profil | `sidebar_visible` bool wahr, `sidebar_narrow` bool falsch; beide über Host-Toggle und spätere Workspace-Migration. `profile_logo_color`: Auswahl `accent` aus `LIST_COLOR_KEYS`, separate Farbwahl am Monogramm. |
+| Aufgaben, Fokus und Tagesplan | `focus_minutes`: int 25, `focus_timer.normalize_minutes`. `today_routines`: Liste leer, `routines.normalize_selection`. `plan_day_grid`: bool, fehlt bis zur Ansichtswahl und gilt dann als falsch. |
+| Zeichnung und Austausch | `drawing_tools`: Objekt, Profil/Palette/Vorschau aus `normalize_drawing_tools`, begrenzte gültige Farb- und Palettenwerte. `exchange_recipes`: optionale Liste, der Rezeptkatalog validiert und normalisiert Datensätze. |
+| Gespeicherte Filter und Ansichten | `saved_filters`: Liste leer, Filter-Normalisierer mit Erhalt additiver Felder. `saved_view_conditions_v1` und `saved_view_layouts_v1`: Objekte leer, normalisiert durch `SavedFilters.normalize_settings` mit kompatiblen Ansichtsdefinitionen. |
+
+Für diese externen Pfade gilt weiter die Lokalisierung des bestehenden Menüs oder Dialogs. Sie wirken am jeweiligen Kontext oder nach Rückkehr in die konfigurierte Ansicht. G6.1 führt keinen neuen Vorschau- oder Neustartpfad ein. T400 prüft ihre Inventarzuordnung; die Verhaltensprüfung verbleibt in den bestehenden Bereichstests.
+
+Interne Werte haben keine D114-Kategorie, eigene Vorschau oder Lokalisierung. Dazu gehören die letzte Ansicht und Auswahl, Fenster-/Breitenzustand, Tab-/Navigationszustände, Aktivitätszähler, Gismo-Zustand, Timer und Formatmarken. `active_folder_id`, `active_list_id`, `view_mode` und `title` werden beim Speichern aus dem aktuellen Hostzustand geschrieben. Fehlende Auswahl-IDs sind leer, die Rückfallansicht ist `list`, der Titel hat den lokalisierten Standard „Meine Liste“. `release_notes_seen` ist eine optionale, geprüfte Versionsmarke. `data_format_written` ist eine interne optionale Ganzzahl und wird erst bei einer nicht leeren Sammlung gesetzt. Eine ältere wiedergefundene Aufgabenfassung löst damit den vorhandenen Wiederherstellungshinweis aus. `today_plan` und `today_plan_migrated` erhalten den bestehenden Import in die Tagesplanung. Die vier `home_tiles_*`-Migrationsmarken verhindern erneutes Ausblenden neuer Kacheln. `view_hints` wird übernommen und entfernt, `mascot_name` und `mascot_playful` werden planmäßig entfernt. Unbekannte additive Schlüssel bleiben beim Laden und Speichern erhalten.
+
+### Vertrag für den nächsten Schnitt
+
+M160 erzeugt **25 skalare Settings**. Sechs zusammengesetzte Felder (Designpaar, Hintergründe, drei Seitenleistenfelder und Wochenkapazität) verwenden eigene Host-Routen. Die Shell unterstützt nur bool, int, float, str und choice. Der Adapter muss die zusammengesetzten Werte als solche erhalten. Er darf sie weder als zweite persistente Quelle noch als unvalidierte Freitextwerte anlegen. Die Felder `design`, `startup_list_id` und `ui_font_family` haben bereits eine skalare Registry-Definition und zusätzlich eine Renderer-Zuordnung. Optionstexte sind im jeweiligen Host-Lokalisierungspfad zu übernehmen.
+
+`show_settings_dialog` besitzt einen modalen Entwurf für seine Felder. Beim Speichern validiert er zuerst und springt bei Fehlern zur passenden Kategorie zurück. Er setzt dann Design und Sprache, schreibt über `save_settings(show_error=True)` und stellt bei Fehlschlag Einstellungen, Design, Theme und Sprache wieder her. Erfolgreich gespeicherte Werte lösen Font-, Theme-, Menü-, Vorlagen-, Seitenleisten- und Ansichtsaktualisierung aus. Abbrechen/Escape verwerfen Dialogfelder. Separat bestätigte Host-Aktionen besitzen schon heute eigene Wirkungen. Der nächste Schnitt muss deren Verhältnis zum Elternentwurf ausdrücklich absichern, damit ein alter Entwurf keinen bestätigten Unterdialogwert überschreibt.
 
 ## 6. Produktinformationen und Lizenzgrundlage
 
@@ -91,16 +122,11 @@ Nicht untersucht wurden: Auswirkungen jeder Einstellung auf Vorschauzustände au
 
 ## 7. Implementierungsplan G6.1 bis G6.6
 
-Reihenfolge und Abhängigkeiten: G6.1 → G6.2 und G6.3 (unabhängig voneinander) → G6.4 → G6.5 → G6.6. Jedes Paket ist ein eigener Pull Request gegen Main, ohne Force-Push, mit voller Matrix. **Keines startet ohne die jeweilige Owner-Freigabe.** Die Versionsfolgen folgen D104: nur tatsächlich weiterentwickelte Komponenten wechseln; das Glide-System führt eine neue Katalogversion je inhaltlicher Katalogänderung (siehe Abschnitt 10).
+Reihenfolge: G6.1 → G6.3 → G6.2 → G6.4 → G6.5 → G6.6. G6.3 verwendet den bestehenden Menüeinstieg und benötigt G6.2 technisch nicht. Jedes Paket ist ein eigener Pull Request gegen Main, ohne Force-Push, mit voller Matrix. **Die produktiven Pakete G6.2 bis G6.5 starten erst nach der jeweiligen Owner-Freigabe.** Die Versionsfolgen folgen D104: nur tatsächlich weiterentwickelte Komponenten wechseln; das Glide-System führt eine neue Katalogversion je inhaltlicher Katalogänderung (siehe Abschnitt 10).
 
-### G6.1 Integrationsvertrag und Bestandszuordnung (nur Dokumentation und Prüfung)
+### G6.1 Integrationsvertrag und Einstellungsinventar
 
-- **Ziel:** verbindliche Zuordnung jeder heutigen Einstellung und jedes Sidebar-/Scroll-Bausteins zu Registry/Bento/Host, Datenkompatibilitätsnachweis.
-- **Dateien:** dieses Dokument, `docs/ARCHITEKTUR`-Abschnitt, Inventartest `tests/unit/test_einstellungsinventar.py` (neu: jede im Dialog schreibende Einstellung ist einem Registry-Eintrag oder einer begründeten Host-Aktion zugeordnet).
-- **Vorhanden:** Inventar (Abschnitt 5), `settings_compat.py`, `SETTINGS_VERSION` 2.
-- **Änderungen:** Inventartest, Abbildungstabelle als Code (Host-Registrierungsliste ohne UI), keine Oberfläche.
-- **Abhängigkeiten:** keine. **Versionen:** keine App-, Shell- oder Bento-Änderung; Katalogänderung (neuer Test) nach D104 bewerten. **Daten:** keine. **Designsystem:** keine.
-- **Prüfung:** Inventartest, `test_settings_compat`, Importregel. **Abnahme:** jede der 98 Schlüssel ist als „im Dialog“, „anderswo gesetzt“ oder „intern“ klassifiziert. **Risiko:** niedrig. **Rollback:** Revert des Pull Requests. **Owner-Entscheidung:** keine.
+Implementiert im Entwicklungsbranch auf Main `cac16f3d`. M160 legt Kategorien, Aktionen und Renderer-Zuordnungen fest. T400 sichert Abdeckung, Quellen für Standardwerte und Datenkompatibilität ab. Verwendet werden die vorhandenen Verträge D104, D106 und D114. Die Anpassungen liegen im Glide-Host, ohne Änderung an der produktiven UI, an den Framework-Laufzeitdateien oder am persistierten Format. Rückweg: Revert des G6.1-PR.
 
 ### G6.2 Seitenleisten- und Workspace-Integration (D113)
 
@@ -118,6 +144,10 @@ Reihenfolge und Abhängigkeiten: G6.1 → G6.2 und G6.3 (unabhängig voneinander
 - **Änderungen:** Registrierung mit Standardwerten und Validatoren aus den heutigen Konstanten (`DAILY_GOAL_MAX` u. a.), Abbruch/Standard/Übernahme über den Entwurf, nachgelagerte Wirkung (`apply_ui_font`, `apply_theme`, Sprachwechsel) als Host-Rückruf nach `commit`, Rollback bei Speicherfehler wie heute. Der Zwischenspeicher des Dialogs entfällt oder wird erhalten, je nach Messung.
 - **Abhängigkeiten:** G6.1; unabhängig von G6.2, soweit der Fußzeilen-Einstieg über das Menü bleibt. **Versionen:** App, System; Bento nur bei neuen Renderern (0.9.0). **Daten:** keine Formatänderung, `SETTINGS_VERSION` 2 bleibt; Round-Trip-Test aller Schlüssel gegen echte Alt-Sicherungen mit künstlichen Daten. **Designsystem:** Kategorien des Zielmodells, Bento-Karten je Gruppe, leere Kategorien ausgeblendet.
 - **Prüfung:** neue Gegenprobe „vorher/nachher gleiche gespeicherte Werte“ je Einstellung, Validierungsfälle (Logo, Name, Zahlenbereiche) mit Rücksprung auf Kategorie, Kategoriewechsel behält Entwurf, Standardwerte wirken erst nach Übernahme, Abbruch stellt Vorzustand her, Speicherfehler (nutzt die in #246 korrigierte Meldungslogik nicht unmittelbar, aber dieselbe Fail-close-Haltung), Sprach- und Designwechsel. Nativ: Bedienung per Tastatur, Screenreader. **Abnahme:** keine Einstellung geht verloren (Inventartest aus G6.1 grün), kein zweiter Einstellungsdialog. **Risiken:** hoch (größte Einzeländerung, Persistenz), Sonderfälle Hintergrund/Seitenleiste. **Rollback:** alter Dialog bleibt bis zur Abnahme per Schalter erreichbar, danach Revert. **Owner:** Entscheidung 1.
+
+**Implementierungsauftrag nach Freigabe.** `app.pyw::ListApp.show_settings_dialog` wird zum Host-Einstieg. Ein Tk-freier Adapter überführt skalare und zusammengesetzte Werte des Inventars in den zentralen Entwurf und beim Speichern zurück ins Format 2. `SettingsView` verwendet bestehende Renderer-Slots für skalare Spezialfälle. Für die sechs zusammengesetzten Felder vor der Verdrahtung einen Adaptertest erstellen und danach den engsten vorhandenen Erweiterungspunkt für ihre Bedienung wählen. Die Host-Aktionen bekommen denselben Einstieg aus dem Abschnitt, müssen aber ihre heutige Schreibgrenze behalten. „Bereiche zurücksetzen“ bleibt eine Renderer-Aktion am Entwurf.
+
+Das Speichern muss Validierung und Fokusziel vor dem ersten Host-Schreibvorgang ermitteln. Die bisherige Fehleranzeige und Wiederherstellung von Einstellungen, Sprache und Design bleiben erhalten. Im Entwurf werden ungültige Rohtexte, Standardwerte und Kategorieänderungen bis zur Bestätigung verwaltet. Bei Kollisionen mit Unterdialogen deren bestätigte Werte übernehmen, unbeteiligte ungespeicherte Eingaben behalten und einen gezielten Test für `show_home_stats` ergänzen. Renderervorschauen dürfen nur den Dialog verändern. Native Windows- und macOS-Tests prüfen Tastatur, Fokus, DE/EN, hell/dunkel, Schrift und Skalierung. Den Altdialog nach erfolgreichem Paritätsnachweis entfernen. Ein Rückfall während der Einführung endet spätestens mit der Abnahme. Eine Framework-Erweiterung wird erst nach Nachweis einer fehlenden Fähigkeit entschieden.
 
 ### G6.4 Produktidentität und weitere Projekte
 
@@ -140,7 +170,7 @@ Reihenfolge und Abhängigkeiten: G6.1 → G6.2 und G6.3 (unabhängig voneinander
 2. **Seitenleiste:** Glides Listenbaum als Inhalt in `WorkspaceHost` einhängen (empfohlen: kleinster Eingriff, Shell bleibt neutral) oder neuen allgemeinen Navigationsbaum-Baustein in der Shell bauen.
 3. **Reihenfolge:** G6.3 (Einstellungen) vor G6.2 (Seitenleiste) umsetzen (empfohlen: größerer Nutzen bei beherrschbarem Risiko, Altdialog als Rückfallebene).
 4. **Lizenzseite sichtbar machen?** Ja/Nein, und welche Wortwahl. Dazu die Auswahl einer Signaturbibliothek und das kommerzielle Modell (ausdrücklich nicht Teil dieses Plans).
-5. **Systemversion nach D104** (Abschnitt 10): einmalige Fortschreibung auf V1.131.1 jetzt oder gebündelt mit G6.1, beides mit neuem Checkpoint.
+5. **Merge G6.1.** Erst nach Freigabe integrieren und danach den Checkpoint aus qualifiziertem Main neu erzeugen.
 
 ## 9. Reference-Edition-Bewertung: Abweichungen je Ebene
 
@@ -151,18 +181,18 @@ Bewertet wurde nur, was am Quelltext, an Tests oder an Läufen belegt ist.
 | Eigener Einstellungsdialog statt `SettingsView` | `app.pyw:33604` ff. | Glide-Fachanwendung (G6.3) |
 | Eigene Seitenleiste statt `WorkspaceHost`, eigenes Mausrad statt `ScrollRouter` | `update_sidebar_list`, `bind_mousewheel` | Glide-Fachanwendung; Frage nach Shell-Erweiterung (Owner-Entscheidung 2) |
 | Produktinfo außerhalb der Einstellungskategorien | `app.pyw:73781`, `73914` | Glide-Fachanwendung (G6.4) |
-| Seiteneditor: Restmarkierung und Ansichtssprung nach Mehrfach-Bildeinfügen | reproduziert, Ursache und Korrektur in PR #247 | Glide-Fachanwendung, behoben im PR (kein Zusammenhang mit `ScrollRouter` gefunden) |
-| Speicherfehlermeldung nannte pauschal die Datensperre | PR #246 | Glide-Fachanwendung, behoben im PR |
+| Seiteneditor: Restmarkierung und Ansichtssprung nach Mehrfach-Bildeinfügen | reproduziert, Ursache und Korrektur in PR #247 | Glide-Fachanwendung, integriert über #247 (kein Zusammenhang mit `ScrollRouter` gefunden) |
+| Speicherfehlermeldung nannte pauschal die Datensperre | PR #246 | Glide-Fachanwendung, integriert über #246 |
 | Keine native Bedienprüfung für D113/D114, Screenreader, Windows-DPI, persönliche Abnahme | QA-Bericht, Abschnitte „Nicht geprüft“ | Prüfarchitektur |
 | Versionsfortschreibung des Systemregisters bei Katalogänderungen (WA-62: M158, T392 ohne Systemversionswechsel) | `GLIDE_SYSTEM_VERSION` 1.131.0 vor und nach WA-62 | Prüfarchitektur / Dokumentationspflege (Abschnitt 10) |
 
 Nicht in diesem Lauf bewertet, daher offen: Typografie, Abstände, Farbkontraste in allen Designs, Schriftgrößen, DPI-Skalierung, responsive Geometrie, Kalender, Wissensbereiche, Quicksuche, Kontextmenüs und Dialoge im Einzelnen, Lade-, Leer- und Fehlerzustände im Einzelnen, Performance außerhalb der gemessenen Mehrfachauswahl. Dafür fehlt die native Bedienprüfung; sie lässt sich nicht aus dem Quelltext ersetzen.
 
-## 10. D104: Fortschreibung der Systemversion
+## 10. D104 und Checkpoint
 
-D104 verlangt für das Glide-System (Register) „jede inhaltliche Katalogänderung im selben Commit“ ([Arbeitsregeln](../01_Repository/Glide/AGENTS.md#versionierung-je-komponente-d104)). WA-62 führte das Modul `task_selection.py` (M158) und den Test T392 ein, ohne dass `GLIDE_SYSTEM_VERSION` (1.131.0, zuletzt geändert mit G3) weitergeschrieben wurde. Die automatische Prüfung (`test_glide_system`, Standprüfung) erkennt das nicht, weil sie nur die Konsistenz der genannten Stände prüft. **Streng gelesen ist eine Fortschreibung erforderlich** (Patchstufe, V1.131.1, mit Eintrag für M158 und T392); die PRs #246 und #247 fügen zusätzlich M159 und T399 ein (nur #247).
+Der Katalogschritt **V1.132.0 (Minor)** bündelt M158/T392, M159/T399, Speicherfehler-/R6-Nachträge und M160/T400. Das Register definiert neue Modul- oder Prüfdefinitionen als Minor. Die frühere Patch-Empfehlung V1.131.1 ist damit überholt. App 1.3.1, Shell 0.17.0, Bento 0.8.0, Aufgabenformat 27 und die Formate Einstellungen/Austausch/Checkpoint jeweils 2 behalten ihren Stand.
 
-Warum sie noch nicht erfolgt ist: Der Versionsstand steht auch in den Framework-Dokumenten, die der kanonische Checkpoint `bcdd407c191fa8b2` enthält (`glide_shell/AI_MIGRATION_EXISTING_APPS.md`, `KI_*`, Bento-Verträge; das Checkpoint-Manifest führt `glide_system_version` 1.131.0). Eine Fortschreibung verändert diese Dateien und macht einen neuen Checkpoint nötig. Der Owner will den vorhandenen Checkpoint nicht unnötig ersetzen. Empfehlung: **eine** gebündelte Fortschreibung auf V1.131.1 (M158, T392, M159, T399) zusammen mit dem Beginn von G6.1, danach genau ein neuer Checkpoint aus dem qualifizierten Main. Keine pauschale Anhebung von App-, Shell- oder Bento-Version: Shell 0.17.0, Bento 0.8.0 und App 1.3.1 bleiben, denn weder WA-62 noch die beiden Korrekturen ändern deren Verträge.
+Die Framework-Vertragsdokumente tragen den neuen Katalogstand. Die enthaltenen Shell-/Bento-Laufzeitdateien ändern sich dadurch nicht. Der qualifizierte historische Checkpoint `bcdd407c191fa8b2` bleibt verfügbar. Ein neuer Checkpoint folgt auf Merge und Qualifikation von Main. Experimentelle Branch-Checkpoints werden nicht verteilt.
 
 ## 11. Nicht geprüft und offen
 
