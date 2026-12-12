@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src/glide'))
-from save_result import SaveResult
+from save_result import SaveResult, failure_message, rollback
 from task_editing import ChangeRecord
 from exchange_recipes import preview_text
 import json
@@ -56,3 +56,68 @@ class SaveResults(unittest.TestCase):
         self.assertEqual(result.changed_ids, {'b'})
         self.assertEqual(result.focus_id, 'b')
         self.assertIs(result.saved, True)
+
+
+class _FakeApp:
+    def __init__(self, read_only=False, fail_apply=False):
+        self._data_read_only = read_only
+        self.fail_apply = fail_apply
+        self.undo_stack = ['alt']
+        self.history = 'neu'
+        self.dirty = True
+        self.applied = []
+        self.logged = []
+
+    def read_only_notice(self):
+        return 'Der Bestand ist schreibgeschützt (Datensperre verloren).'
+
+    def apply_snapshot(self, snapshot, save=True):
+        if self.fail_apply:
+            raise RuntimeError('kaputt')
+        self.applied.append((snapshot, save))
+
+    def log_error(self, text):
+        self.logged.append(text)
+
+
+class FailureMessages(unittest.TestCase):
+    RESTORED = 'Der vorherige Datenstand wurde wiederhergestellt.'
+
+    def test_general_failure_is_not_blamed_on_data_lock(self):
+        for result in (None, SaveResult(), SaveResult(error='Datei gesperrt durch anderes Programm')):
+            text = failure_message(_FakeApp(), result, True)
+            self.assertNotIn('Datensperre', text)
+            self.assertTrue(text.startswith('Die Änderungen konnten nicht gespeichert werden.'))
+            self.assertIn(self.RESTORED, text)
+            self.assertIn('Bitte versuchen Sie es erneut.', text)
+
+    def test_unknown_cause_without_result_uses_generic_text(self):
+        self.assertEqual(failure_message(_FakeApp(), None, True),
+                         'Die Änderungen konnten nicht gespeichert werden. '
+                         'Der vorherige Datenstand wurde wiederhergestellt. Bitte versuchen Sie es erneut.')
+
+    def test_concrete_causes_are_kept(self):
+        lock = SaveResult(error='Die Datensperre ließ sich nicht prüfen oder erneuern.')
+        self.assertIn('Datensperre ließ sich nicht prüfen', failure_message(_FakeApp(), lock, True))
+        self.assertIn('Datensperre verloren', failure_message(_FakeApp(read_only=True), None, True))
+        guard = SaveResult(error='Der Bestandswächter hat das Schreiben abgebrochen.')
+        self.assertIn('Bestandswächter', failure_message(_FakeApp(), guard, True))
+
+    def test_restore_is_only_confirmed_when_rollback_worked(self):
+        text = failure_message(_FakeApp(), SaveResult(error='Platte voll'), False)
+        self.assertNotIn(self.RESTORED, text)
+        self.assertNotIn('Bitte versuchen Sie es erneut', text)
+        self.assertIn('nicht vollständig wiederhergestellt', text)
+        self.assertIn('Platte voll.', text)
+
+    def test_rollback_success_restores_state_in_memory_only(self):
+        app = _FakeApp()
+        self.assertTrue(rollback(app, 0, 'alt-verlauf', False))
+        self.assertEqual(app.applied, [('alt', False)])
+        self.assertEqual((app.history, app.dirty, app.undo_stack), ('alt-verlauf', False, []))
+
+    def test_rollback_failure_is_reported_not_raised(self):
+        app = _FakeApp(fail_apply=True)
+        self.assertFalse(rollback(app, 0, 'alt-verlauf', False))
+        self.assertEqual(app.history, 'neu')
+        self.assertTrue(app.logged)

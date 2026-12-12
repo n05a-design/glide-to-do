@@ -13,7 +13,7 @@ import i18n as glide_i18n
 class ChangeRecord:
     """Gemeinsamer Ergebniszustand vorhandener Punkt-/Seitenleistenmutationen."""
 
-    __slots__ = ('changed', 'focus_id', 'selection', 'saved', 'save_result', 'changed_ids', 'changed_lists')
+    __slots__ = ('changed', 'focus_id', 'selection', 'saved', 'save_result', 'changed_ids', 'changed_lists', 'rolled_back')
 
     def __init__(self, selection):
         self.changed = False
@@ -23,6 +23,7 @@ class ChangeRecord:
         self.selection = list(selection)
         self.changed_ids = set()
         self.changed_lists = set()
+        self.rolled_back = None
 
     def mark(self, focus_id=None):
         self.changed = True

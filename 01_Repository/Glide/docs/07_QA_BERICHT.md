@@ -1,10 +1,12 @@
-## Konsolidierungsabschluss und G6-Integrationsstand (12.12.2026)
+## Seiteneditor: Restmarkierung und Ansichtssprung nach Mehrfach-Bildeinfügen (12.12.2026)
 
-Main `28f17bac`. Genau ein Remote-Branch, keine offenen Pull Requests zum Abschluss der Konsolidierung (danach #246 und #247), Vollmatrix auf Main grün: Glide-Dokumentation, Glide-Prüfung, Glide-Paket macOS arm64 und Push on main erfolgreich. Lieferparität `abgleich_07.py`: 164 Code-Dateien und 169 Ressourcen, keine Abweichung. Kanonischer Framework-Checkpoint `bcdd407c191fa8b2` (Format 2, 73 Dateien, `--pruefen` bestanden, zweimal regeneriert mit gleicher Snapshot-ID). Archiv `glide-archiv-2026-12-11`: 106 Manifest-Einträge, alle Prüfsummen gültig, Wiederherstellung geprobt. **Nicht belegt:** OneDrive-Cloud-Verfügbarkeit (persönliches Konto, ohne Anmeldung nicht sichtbar).
+**Ursache (reproduziert, Windows 11, Python 3.14.7, Tk 9.0.4, künstliche Daten):** `PageEditor.insert_images` wählte das zuletzt eingefügte Bild aus (`select_image`) und setzte dessen Zeichenfläche in den Tastaturfokus; der Textcursor (`insert`) blieb an der alten Stelle, bei einem Drop also weit vom Ablageort. Der blaue Rahmen des ausgewählten Bildes blieb stehen, solange nicht in den Text geklickt wurde (nur `<Button-1>` hob die Auswahl auf). Beim Weiterschreiben scrollt Tk den Cursor ins Bild und die Ansicht sprang dorthin zurück: im Messlauf von Ansichtsanteil 0,54 auf 0,0. Beide Symptome haben dieselbe Ursache. `ScrollRouter` ist daran nicht beteiligt: Der Fehler tritt im Seiteneditor ohne Shell-Seitenleiste auf, und mit der Korrektur verschwindet er, ohne dass `ScrollRouter` verändert wurde.
 
-**D104-Befund:** WA-62 ergänzte M158 und T392 ohne Fortschreibung von `GLIDE_SYSTEM_VERSION` (1.131.0); streng gelesen ist V1.131.1 erforderlich. Die Fortschreibung ändert Framework-Dokumente im kanonischen Checkpoint und wurde deshalb nicht stillschweigend durchgeführt; Empfehlung und Begründung in [Glide_G6_Integrationsmatrix_und_Plan.md](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#10-d104-fortschreibung-der-systemversion). App-, Shell- und Bento-Version bleiben unverändert.
+**Korrektur:** Neues Modul `page_images.py` (M159): `finish_insert` setzt den Cursor hinter die eingefügten Bilder, hebt die Bildauswahl auf, gibt dem Text den Fokus und sorgt nur für Cursor-Sichtbarkeit; ein Tastendruck im Text beendet jede Bildauswahl; Escape bricht ein laufendes Bildziehen samt Ziehmarke und Zugzustand ab (zweites Escape hebt die Auswahl auf). Keine Änderung an Dokumentformat, Bildankern, Layout oder Speicherung. `app.pyw` wächst nicht (WA-50).
 
-**G6-Integrationsstand (Quelltext Main `28f17bac`):** `AppHost`, `HeaderCard`, Bento-Kacheln, `ProductAboutView` und Softwarekatalog sind produktiv in Glide. `WorkspaceHost`, `ScrollRouter`, `settings_registry`, `SettingsView`, `product_pages`, `licensing` und `LicenseView` sind implementiert und getestet (T393 bis T398), in Glide aber nicht eingebunden; die Einstellungen laufen weiter über `show_settings_dialog` (`app.pyw:33604`). Details, Einstellungsinventar und Plan: [G6-Dokument](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md). **Nicht geprüft:** native Bedienung auf macOS und Windows, Screenreader, persönliche Abnahme.
+**Rot-/Grün-Gegenprobe:** `tests/integration/test_seiteneditor_bilder.py` (T399) schlägt auf Main `28f17bac` fehl („Bild bleibt ausgewählt“) und besteht mit der Korrektur. Geprüft werden ein und mehrere Bilder an Anfang, Mitte und Ende, im gescrollten Editor, Weiterschreiben ohne Ansichtssprung (höchstens drei Zeilen), Fokus im Text, keine Auswahl oder Ziehmarke, Escape-Abbruch, Rückgängig/Wiederholen, Speichern und erneutes Öffnen, Hell und Dunkel, zwei Fenstergrößen, keine Callbackfehler.
+
+**Nicht geprüft:** Bedienung per echter Maus und echtem Explorer/Finder-Drop auf macOS und Windows, Screenreader, Windows-DPI-Skalierung, persönliche Abnahme. Die Tests erzeugen Tk-Ereignisse im Prozess.
 
 ## WA-62 Mehrfachauswahl und Einplanung, Messlauf (11.12.2026)
 
@@ -14,6 +16,16 @@ Branch `claude/project-thread-5k0tpy` (PR #237) auf Main `3c43321b`, System V1.1
 - **Diagnose:** `messung_auswahl.py --timeout <s>` (Standard 900) gibt per faulthandler die Stapel aus und beendet den Lauf; die Ausgabe wird je Größe sofort geschrieben.
 - **Gemessen** (Median in ms, 5 Wertungsrunden nach Warmlauf, 5000 Punkte; Auswahlleiste / Einplanen inkl. Speichern / Rückgängig / Wiederholen): Liste 10: 5,5 / 348,9 / 373,9 / 396,0; Liste 1000: 9,6 / 380,6 / 407,8 / 434,6; Liste 5000: 25,9 / 530,4 / 542,4 / 557,5; Tabelle 10: 5,7 / 234,9 / 280,8 / 294,4; Tabelle 1000: 9,9 / 263,7 / 323,7 / 321,0; Tabelle 5000: 25,9 / 409,7 / 463,1 / 475,7. Keine Callbackfehler. Gesamtlauf 102 s. Einzelmessung eines Rechners, kein Plattformvergleich.
 - **NOT TESTED:** macOS/Tk 9, Linux-Vollprüfung außerhalb der PR-Matrix, physische Bedienung, Screenreader.
+
+## Speicherfehlermeldung bei fehlgeschlagener Mehrfachänderung (12.12.2026)
+
+**Befund:** `item_change(..., rollback_failed=True)` zeigte bei Speicherfehler `change.save_result.error`, bei fehlendem Ergebnis aber `read_only_notice()`, also den Hinweis auf die Datensperre, obwohl keine Sperre beteiligt war. Die Meldung sagte nie, ob der Bestand zurückgenommen wurde.
+
+**Korrektur:** `save_result.failure_message` unterscheidet allgemeinen Speicherfehler, unbekannte Ursache, nicht prüfbare oder nicht erneuerbare Datensperre, verlorene Sperre (schreibgeschützt), Bestandswächter und Dateifehler und nennt konkrete Ursachen unverändert. „Der vorherige Datenstand wurde wiederhergestellt. Bitte versuchen Sie es erneut.“ steht nur, wenn `save_result.rollback` die Rücknahme tatsächlich ausgeführt hat; scheitert sie, warnt die Meldung stattdessen („nicht vollständig wiederhergestellt“, Glide neu starten, Bestand prüfen) und bestätigt keine Datensicherheit. Genau eine Meldung, kein Erfolgstoast, Undo-Stapel und Fail-close-Verhalten unverändert; DE/EN-Schlüssel `mod.save_result.failure.*`. `app.pyw` schrumpft um zwei Zeilen, die WA-50-Sperrklinke ist nachgezogen.
+
+**Prüfung (lokal, künstliche Daten, Windows 11, Python 3.14.7):** `test_save_result.py` (sechs neue Fälle: allgemeiner Fehler ohne Datensperren-Hinweis, unbekannte Ursache, konkrete Ursachen, Rücknahme nur bei Erfolg bestätigt, erfolgreiche und gescheiterte Rücknahme), `test_woche33317.py` und `test_planen33313.py` (genau eine Meldung, Bestand unverändert, Wiederherstellung bestätigt, kein Datensperren-Text), `test_modulbudget`, `test_i18n`, lokale CI-Grundstufe.
+
+**Nicht geprüft:** Bedienung per echter Oberfläche mit einem tatsächlich ausgefallenen Dateisystem, macOS-Aufbau.
 
 ## D114 Premium-Grundlage G3 (11.12.2026)
 
