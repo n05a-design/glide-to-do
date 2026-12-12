@@ -104,7 +104,10 @@ REPO_TEIL = "01_Repository/Glide"
 APP = REPO / "src/glide/app.pyw"
 
 # Formatangaben in einer Standzeile oder Tabellenzeile.
+# Eigene Formate mit eigener Zählung („Checkpoint-Format 2", „Austausch-Format 2")
+# sind keine Aufgabenformatstufe; alle anderen Schreibweisen bleiben streng.
 FORMATSTUFE = re.compile(
+    r"(?<!Checkpoint-)(?<!Austausch-)(?<!Vorlagen-)(?<!Einstellungs-)"
     r"\b(?:Aufgaben|Daten|Dokument)?[Ff]ormat\s+(\d+)\b")
 FORMATBEREICH = re.compile(
     r"[Ff]ormate?\s+(\d+)\s*(?:bis|–|-)\s*(\d+)")

@@ -440,6 +440,19 @@ class Einstiegspruefung(unittest.TestCase):
         beleg = self.check("tests/qa-3.32.2/lauf/README.md", "# Lauf\n**Aktuell:** Quelle 3.32.2.\n")
         self.assertFalse(any("(R15)" in f for f in beleg.fehler))
 
+    def test_other_format_counters_are_not_read_as_task_format(self):
+        ok = self.check("README.md", "# Glide\nStand 01.10.2026 · Glide 3.32.3 · Aufgabenformat 20 · "
+                                     "Austauschformat 2 · Checkpoint-Format 2\n")
+        self.assertFalse(any("(R6)" in f for f in ok.fehler), ok.fehler)
+        for text in ("Checkpoint-Format 2", "Austausch-Format 2"):
+            self.assertEqual(stand.FORMATSTUFE.findall(text), [])
+        # Veraltete Aufgabenformatangaben werden weiterhin erkannt, auch hyphenisiert.
+        for text in ("Aufgabenformat 15", "Datenformat 13", "Format 20", "Aufgaben-Format 15"):
+            self.assertTrue(stand.FORMATSTUFE.findall(text), text)
+        alt = self.check("README.md", "# Glide\nStand 01.10.2026 · Glide 3.32.3 · Aufgabenformat 15 · "
+                                      "Checkpoint-Format 2\n")
+        self.assertTrue(any("(R6)" in f for f in alt.fehler), alt.fehler)
+
     def test_current_stand_line_uses_actual_suite_count(self):
         old = self.check("tests/README.md",
                          "# Prüfungen\nStand 01.10.2026 · Glide 3.32.3 · 55 Suiten\n")
