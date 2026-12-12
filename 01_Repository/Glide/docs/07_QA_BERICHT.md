@@ -7,6 +7,16 @@ Branch `claude/project-thread-5k0tpy` (PR #237) auf Main `3c43321b`, System V1.1
 - **Gemessen** (Median in ms, 5 Wertungsrunden nach Warmlauf, 5000 Punkte; Auswahlleiste / Einplanen inkl. Speichern / Rückgängig / Wiederholen): Liste 10: 5,5 / 348,9 / 373,9 / 396,0; Liste 1000: 9,6 / 380,6 / 407,8 / 434,6; Liste 5000: 25,9 / 530,4 / 542,4 / 557,5; Tabelle 10: 5,7 / 234,9 / 280,8 / 294,4; Tabelle 1000: 9,9 / 263,7 / 323,7 / 321,0; Tabelle 5000: 25,9 / 409,7 / 463,1 / 475,7. Keine Callbackfehler. Gesamtlauf 102 s. Einzelmessung eines Rechners, kein Plattformvergleich.
 - **NOT TESTED:** macOS/Tk 9, Linux-Vollprüfung außerhalb der PR-Matrix, physische Bedienung, Screenreader.
 
+## Speicherfehlermeldung bei fehlgeschlagener Mehrfachänderung (12.12.2026)
+
+**Befund:** `item_change(..., rollback_failed=True)` zeigte bei Speicherfehler `change.save_result.error`, bei fehlendem Ergebnis aber `read_only_notice()`, also den Hinweis auf die Datensperre, obwohl keine Sperre beteiligt war. Die Meldung sagte nie, ob der Bestand zurückgenommen wurde.
+
+**Korrektur:** `save_result.failure_message` unterscheidet allgemeinen Speicherfehler, unbekannte Ursache, nicht prüfbare oder nicht erneuerbare Datensperre, verlorene Sperre (schreibgeschützt), Bestandswächter und Dateifehler und nennt konkrete Ursachen unverändert. „Der vorherige Datenstand wurde wiederhergestellt. Bitte versuchen Sie es erneut.“ steht nur, wenn `save_result.rollback` die Rücknahme tatsächlich ausgeführt hat; scheitert sie, warnt die Meldung stattdessen („nicht vollständig wiederhergestellt“, Glide neu starten, Bestand prüfen) und bestätigt keine Datensicherheit. Genau eine Meldung, kein Erfolgstoast, Undo-Stapel und Fail-close-Verhalten unverändert; DE/EN-Schlüssel `mod.save_result.failure.*`. `app.pyw` schrumpft um zwei Zeilen, die WA-50-Sperrklinke ist nachgezogen.
+
+**Prüfung (lokal, künstliche Daten, Windows 11, Python 3.14.7):** `test_save_result.py` (sechs neue Fälle: allgemeiner Fehler ohne Datensperren-Hinweis, unbekannte Ursache, konkrete Ursachen, Rücknahme nur bei Erfolg bestätigt, erfolgreiche und gescheiterte Rücknahme), `test_woche33317.py` und `test_planen33313.py` (genau eine Meldung, Bestand unverändert, Wiederherstellung bestätigt, kein Datensperren-Text), `test_modulbudget`, `test_i18n`, lokale CI-Grundstufe.
+
+**Nicht geprüft:** Bedienung per echter Oberfläche mit einem tatsächlich ausgefallenen Dateisystem, macOS-Aufbau.
+
 ## D114 Premium-Grundlage G3 (11.12.2026)
 
 Branch `claude/project-thread-i0ct8m-g3` auf G2 (`2f0095f`), Shell 0.17.0, Bento 0.8.0, System V1.131.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Lizenzen.** Signaturprüfung nur mit Test-Double (HMAC der Standardbibliothek, Zufallsschlüssel je Lauf); ein echter Ed25519-Prüfer ist nicht geprüft, weil die Bibliothekswahl offen ist.

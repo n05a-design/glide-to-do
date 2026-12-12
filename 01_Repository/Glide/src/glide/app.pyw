@@ -201,6 +201,7 @@ import editor_flush as glide_flush  # noqa: E402
 import data_lock as glide_lock  # noqa: E402
 from item_index import ItemIndex  # noqa: E402
 from save_result import SaveResult  # noqa: E402
+import save_result as glide_save_result  # noqa: E402
 from persistence import PersistenceCoordinator, PersistencePlan  # noqa: E402
 import storage_health as glide_storage
 import session_guard as glide_session
@@ -60930,15 +60931,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             change.save_result = getattr(self, '_last_save_result', None)
             change.changed_lists = set(affected_lists or ())
             if rollback_failed and not change.saved:
-                snapshot = self.undo_stack.pop(undo_depth)
-                self.apply_snapshot(snapshot, save=False)
-                self.history = history_before
-                self.dirty = dirty_before
+                change.rolled_back = glide_save_result.rollback(self, undo_depth, history_before, dirty_before)
         if rollback_failed and change.saved:
             self.trim_undo_stack()
         if rollback_failed and not change.saved:
             self.show_error(glide_i18n.t("ui.save_items_result.error_while_saving", "Fehler beim Speichern"),
-                            change.save_result.error if change.save_result is not None else self.read_only_notice())
+                            glide_save_result.failure_message(self, change.save_result, bool(change.rolled_back)))
             return
         if change.save_result is not None:
             change.save_result = change.save_result.finish_settings(getattr(self, '_last_settings_batch_saved', None))

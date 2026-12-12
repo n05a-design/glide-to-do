@@ -217,6 +217,7 @@ with tempfile.TemporaryDirectory(prefix='glide-woche-') as directory:
         assert app.lists==old
         # WA-62: Ein fehlgeschlagenes Speichern wird genau einmal gemeldet (keine falsche Erfolgsmeldung), der Bestand ist zurückgenommen.
         assert len(errors)==1 and 'Fehler beim Speichern' in errors[0],errors
+        assert 'Der vorherige Datenstand wurde wiederhergestellt' in errors[0] and 'Datensperre' not in errors[0],errors
         errors.clear()
         checks.append('Kalender: echter Return- und Dragweg, Randscrollen und Abbruch außerhalb des Inhalts, ausschließlich Bearbeitungstag, ein Undo, Speicherfehler zurückgenommen')
         app.open_calendar_view();idle();app._calendar_pool.selection_set(a_id);app.calendar_choose_day(day)
