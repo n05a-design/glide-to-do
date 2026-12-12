@@ -16,6 +16,8 @@ Unter macOS `Showcase_Start.command` direkt aus dem Finder öffnen. Unter Window
 
 Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsstand-Stadtlicht`; eigene Änderungen bleiben dort gespeichert. Die Beispieldaten sind auf Freitag, den 20.11.2026, bezogen. In Heute und Kalender lässt sich dieser Tag direkt auswählen.
 
+Auf macOS den Terminal-Befehl verwenden. Öffnet Finder stattdessen den Python-Quelltext oder erscheint `zsh: no such file or directory: /usr/bin/env python3`, hat Finder Interpreter und Argument als einzigen Dateinamen behandelt. Im Terminal löst `/usr/bin/env python3` den Interpreter getrennt auf. Der Starter verwendet den Python-Lieferstand aus `07_Python-Versionen`. Für die Abnahme eines neueren Quellcommits Glide aus dessen Quelle mit getrenntem `GLIDE_DATA_DIR` starten und die App-Sicherung dort wiederherstellen.
+
 | Datei | Verwendung |
 |---|---|
 | [Glide-Showcase_App.glideapp](Glide-Showcase_App.glideapp) | Gesamtes Beispiel mit Startseite, globaler Pinnwand, Einstellungen und Reisetagebuch. Für einen separaten Datenordner. |

@@ -74,6 +74,14 @@ Den finalen Quellcommit und das dazugehörige geprüfte native Paket festhalten.
 - [ ] **D111, Startseite und Markenauftritt:** „Hier starten“ bis zur gerundeten Außenkante, Gismo, Bento-Visualisierungen, grafischen Über-Dialog und Markenlinks in DE und EN prüfen. Theme wechseln und mit dem Tastaturfokus zur Ausgangsansicht zurückkehren.
 - [ ] **Offener Produktumfang:** Kategorisierte Einstellungen, Eingabereiter, zusätzliche Infografiken und appübergreifende About-Komponenten gegen das Phase-III-Register abgleichen. STEPS, Chess & Chains und P09-D bis P09-F als getrennte spätere Freigaben festhalten.
 
+## Phase III – H01-Fortsetzung und Nachprüfung der Owner-Vorgaben
+
+- [ ] **H01.3 Stadtlicht:** Im isolierten Showcase zuerst den Reiseführer, dann „Reiseplan“ öffnen. Denselben Showcase nach regulärem Schließen erneut starten. Datenbestand und Design müssen erhalten bleiben.
+- [ ] **H02 Startseite:** „Hier starten“, Themenfarbe, Gismo und grafische Gewichtung mit Leerbestand und Stadtlicht bewerten. Visuelle Hierarchie, Erfassungszugang, angepasste Kacheln und schmale Ansicht prüfen.
+- [ ] **H04 Listen:** In einer ungefilterten, manuell sortierten Liste offene und erledigte Punkte vergleichen. Erledigt-Status vor der Nummer. Am Sechs-Punkte-Griff vor bzw. hinter eine andere Aufgabe ziehen. Einfügeindikator, Reihenfolge, Speichern, Undo/Redo und Hierarchie prüfen. Anschließend sortierte oder gefilterte Ansicht als Gegenprobe.
+- [ ] **H06/H14 Navigation und Dialoge:** „Mehr anzeigen“ und „Weniger anzeigen“, Menüknopf und erste Menüaktion prüfen. Erweiterte Eingabe aus Startseite, Heute und den oberen Sonderansichten öffnen. Ziel und vorhandene Eingaben beim Reiterwechsel, Tab-Fokus, Abbrechen und Speichern kontrollieren.
+- [ ] **H19 Produktfamilie:** In „Über“ jedes Hosts App-Marke, beide Credits, GitHub-Profil, Website und Instagram prüfen. In „Weitere Programme“ drei sichtbare Produktlogos und quadratische Karten prüfen. Links per Klick und Tastatur auslösen. Hell/Dunkel, breite und schmale Geometrie, DE/EN, native Paketressourcen und den eingesetzten Checkpoint erfassen.
+
 ## Phase III – Paket 08: KI-Arbeitsbereich (noch offen)
 
 Nur mit künstlichen Inhalten und einem leeren temporären `GLIDE_DATA_DIR`; keine echten Schlüssel, Pfade oder Nutzerdokumente. Automatisierte Tk-Prüfungen ersetzen diese menschliche/native Abnahme nicht. Für jeden Lauf Plattform, App-/Quellhash, Python, Tcl/Tk, Skalierung, Fenstergröße, Sprache, Design und Ergebnis festhalten.
