@@ -183,6 +183,7 @@ import content_search as glide_search  # noqa: E402
 import save_comparison as glide_comparison  # noqa: E402
 import view_metrics as glide_metrics  # noqa: E402
 import interaction_policy as glide_interaction
+import task_selection as glide_selection
 import runtime_config as glide_runtime_config
 import object_references as glide_objects
 import exchange_recipes as glide_recipes
@@ -24205,8 +24206,7 @@ class ListApp:
                     ids.append(source[1])
             return list(dict.fromkeys(ids))
         if self.view_mode in ("list", self.TABLE_VIEW):
-            return [item_id for item_id in self.get_selected_item_ids()
-                    if self.is_schedulable_item(self.find_item(item_id)[0])]
+            return [item["id"] for item in self.quick_plan_items(self.get_selected_item_ids())]
         return []
 
     def skip_repeat_occurrences(self, item_ids=None, missed=False):
@@ -24274,12 +24274,8 @@ class ListApp:
                              command=lambda ids=list(item_ids): self.skip_repeat_occurrences(ids, missed=True))
 
     def quick_plan_items(self, item_ids):
-        result = []
-        for item_id in dict.fromkeys(item_ids or ()):
-            found = self.find_item_in_lists(item_id)
-            if found and self.is_schedulable_item(found[0]):
-                result.append(found[0])
-        return result
+        return [found[0] for found in self.find_items_in_lists(item_ids).values()
+                if self.is_schedulable_item(found[0])]
 
     def planning_available(self, day, item_ids=()):
         """Rest nach Einplanen; voller Zieltag, unabhängig von Suche/Offenfilter."""
@@ -24293,44 +24289,14 @@ class ListApp:
         return day_relief.available_text(self.planning_available(day, item_ids))
 
     def apply_quick_plan(self, item_ids, day, toast=True):
-        """Nur planned_date, ein Undo-Schritt, frische Objekte nach jedem Undo."""
-        items = self.quick_plan_items(item_ids)
-        changed = glide_planning.changed_ids(items, day)
-        if not changed:
-            return 0
-        rows = tuple(self.tree.selection())
-        focus = self.tree.focus()
-        scroll = self.tree.yview()
-        with self.item_change(changed, restore=False, local=True) as change:
-            for item_id in changed:
-                self.find_item_in_lists(item_id)[0]["planned_date"] = day
-            change.mark()
-        # In Heute können umgeplante Aufgaben verschwinden; nur überlebende
-        # Zeilen wieder markieren. Allgemeine Listenaktionen bleiben unverändert.
-        surviving = [row for row in rows if self.tree.exists(row)]
-        if surviving:
-            self.tree.selection_set(surviving)
-            self.tree.focus(focus if focus in surviving else surviving[-1])
-        if scroll:
-            self.tree.yview_moveto(scroll[0])
-        self.sync_selection_bar()
-        if not change.saved:
-            return 0
-        if toast:
-            text = (glide_i18n.t("toast.task_without_workday", "1 Aufgabe ohne Bearbeitungstag")
-                    if len(changed) == 1 and day is None
-                    else (glide_i18n.t("toast.tasks_without_workday", "{n} Aufgaben ohne Bearbeitungstag", n=len(changed))
-                          if day is None
-                          else glide_i18n.t(
-                              "toast.tasks_planned", "{n} Aufgaben für {day} eingeplant · {available}",
-                              n=len(changed), day=self.relative_day_text(day),
-                              available=self.planning_available_text(day))))
-            self.show_undo_toast(text)
-        return len(changed)
+        return glide_selection.apply_plan(self, item_ids, day, toast)
 
-    def choose_quick_plan(self, choice, item_ids=None, review=False, shown_day=None):
+    def choose_quick_plan(self, choice, item_ids=None, review=False, shown_day=None, *, scope=None):
         ids = tuple(self.quick_plan_selection() if item_ids is None else item_ids)
         if not ids:
+            return "break"
+        scope = glide_selection.plan_scope(self) if scope is None else scope
+        if not review and not glide_selection.scope_valid(self, scope, ids):
             return "break"
         if choice == "date":
             items = self.quick_plan_items(ids)
@@ -24344,7 +24310,8 @@ class ListApp:
             day = shown_day or glide_planning.target_day(choice, date.today(), self.settings.get("week_start"))
         if review:
             return self.day_review_decide(choice, target_day=day)
-        self.apply_quick_plan(ids, day)
+        if glide_selection.scope_valid(self, scope, ids):
+            self.apply_quick_plan(ids, day)
         return "break"
 
     def build_quick_plan_menu(self, parent=None, item_ids=None, review=False, dispatch=None):
@@ -24356,8 +24323,10 @@ class ListApp:
                  if self.is_schedulable_item(item)]
         selected = self.quick_plan_items(ids)
         reference = date.today()
-        choose = dispatch or self.choose_quick_plan
-        for choice, label in glide_planning.CHOICES:
+        choose = dispatch or functools.partial(self.choose_quick_plan, scope=glide_selection.plan_scope(self))
+        labels = glide_selection.plan_labels()
+        for choice, _ in glide_planning.CHOICES:
+            label = labels[choice]
             day = None
             if choice not in ("date", "unplan"):
                 day = glide_planning.target_day(choice, reference, self.settings.get("week_start"))
@@ -47614,7 +47583,7 @@ class ListApp:
         self.tree.bind("<Double-Button-1>", self.activate_tree_row)
         self.tree.bind("<Return>", self.activate_tree_row)
         self.tree.bind("<<TreeviewSelect>>", self.sync_task_inspector_selection, add="+")
-        self.tree.bind("<<TreeviewSelect>>", lambda _event: self.show_quick_plan_row(), add="+")
+        self.tree.bind("<<TreeviewSelect>>", self.schedule_row_actions, add="+")
         self.tree.bind("<Button-3>", self.show_item_context_menu)
         if IS_MACOS:
             # Unter macOS meldet Tk den Rechtsklick als Knopf 2. Auf Windows
@@ -47696,9 +47665,13 @@ class ListApp:
         self.labels_button = self.make_button(leiste.inner, glide_i18n.t("ui.create_ui.labels", '{labels}  Labels', labels=self.ICONS['labels']),
                                               self.show_selection_labels_menu, "muted", **knopf)
         self.delete_button = self.make_button(leiste.inner, glide_i18n.t("button.delete", "Löschen"), self.delete_item, "delete", **knopf)
+        self.clear_selection_button = self.make_button(leiste.inner, glide_i18n.t("ui.quick_plan.clear", "Auswahl aufheben"),
+                                                       lambda: glide_selection.clear_selection(self), "muted", **knopf)
+        self.selection_overflow_button = self.make_button(leiste.inner, self.ICONS["overflow"],
+                                                          lambda: glide_selection.show_overflow(self), "muted", width=32)
         self.selection_buttons = (self.flag_button, self.due_button, self.plan_button,
                                   self.labels_button, self.delete_button)
-        self.tree.bind("<<TreeviewSelect>>", self.sync_selection_bar, add="+")
+        self.tree.bind("<<TreeviewSelect>>", lambda _event: glide_selection.schedule_sync(self), add="+")
         self.tree.bind("<Leave>", self.leave_quick_plan_row, add="+")
         self.tree.bind("<Configure>", self.schedule_row_actions, add="+")
 
@@ -48051,51 +48024,7 @@ class ListApp:
         return "break"
 
     def sync_action_density(self, event=None):
-        """Ordnet die Auswahlleiste nach der Breite, ohne Knöpfe zu stauchen.
-
-        Breit: Anzahl und alle fünf Knöpfe. Darunter weicht zuerst die Anzahl,
-        bei Mindestbreite bleiben Wichtigkeit, Fällig, Einplanen und Löschen.
-        Abgeleitete Ansichten zeigen die gemeinsame Einplanen-Aktion; andere
-        Änderungen bleiben dort im Kontextmenü.
-        """
-        rahmen = getattr(self, "button_frame", None)
-        leiste = getattr(self, "selection_bar", None)
-        if rahmen is None or leiste is None:
-            return
-        try:
-            breite = int(rahmen.winfo_width())
-        except tk.TclError:
-            return
-        if breite <= 1:
-            return
-        stufe = 2 if breite >= self.SELECTION_BAR_FULL else 1 if breite >= self.SELECTION_BAR_COMPACT else 0
-        signature = (stufe, self.view_mode in self.DERIVED_ITEM_VIEWS)
-        if signature == getattr(self, "_action_density_columns", None):
-            return
-        self._action_density_columns = signature
-        sichtbar = list(self.selection_buttons) if stufe else [self.flag_button, self.due_button, self.plan_button, self.delete_button]
-        if self.view_mode in self.DERIVED_ITEM_VIEWS:
-            sichtbar = [self.plan_button]
-        try:
-            for widget in (self.selection_count_label, *self.selection_buttons):
-                widget.grid_forget()
-            for spalte in range(6):
-                leiste.inner.columnconfigure(spalte, weight=0, uniform="")
-            spalte = 0
-            if stufe == 2:
-                self.selection_count_label.grid(row=0, column=0, sticky="w", padx=(6, 12))
-                spalte = 1
-            for index, knopf in enumerate(sichtbar):
-                leiste.inner.columnconfigure(spalte + index, weight=1, uniform="auswahl")
-                knopf.grid(row=0, column=spalte + index, sticky="ew",
-                           padx=(0, 0 if index == len(sichtbar) - 1 else 6))
-        except tk.TclError:
-            pass
-
-    # Breite der Inhaltsspalte, ab der die Auswahlleiste mehr zeigt: fünf
-    # Knöpfe zu rund 110 Pixeln plus Abstände, mit Anzahl rund 120 mehr.
-    SELECTION_BAR_FULL = 720
-    SELECTION_BAR_COMPACT = 600
+        glide_selection.layout(self)
 
     def selection_bar_ids(self):
         """Markierte Punkte, an denen die Auswahlleiste wirkt."""
@@ -48104,7 +48033,7 @@ class ListApp:
         if self.view_mode in self.DERIVED_ITEM_VIEWS:
             return self.quick_plan_selection()
         try:
-            return list(self.get_selected_item_ids() or [])
+            return self.get_selected_item_ids()
         except (AttributeError, tk.TclError):
             return []
 
@@ -48117,13 +48046,17 @@ class ListApp:
         if getattr(self, "button_frame", None) is None or getattr(self, "selection_bar", None) is None:
             return
         ids = self.selection_bar_ids()
+        plannable = bool(self.quick_plan_selection()) if ids else False
         if ids:
             try:
                 self.selection_count_label.configure(
                     text=glide_i18n.t("ui.sync_selection_bar.1_item", "1 Punkt") if len(ids) == 1 else glide_i18n.t("ui.sync_selection_bar.items", '{len} Punkte', len=len(ids)))
             except tk.TclError:
                 pass
+        self.plan_button.configure(state="normal" if plannable and not self._data_read_only else "disabled",
+                                   takefocus=int(plannable and not self._data_read_only))
         self.sync_card_foot()
+        self.sync_action_density()
 
     def show_selection_labels_menu(self, event=None):
         """Labels der markierten Punkte zuweisen oder lösen."""
@@ -58693,8 +58626,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         self.update_stats_label()
 
-        if selected_id is None:
-            selected_id = self.get_selected_item_id()
+        selection = (selected_id,) if selected_id else self.get_selected_item_ids()
+        focus = selected_id or self.tree.focus()
         self.remember_expanded_state()
 
         for row_id in self.tree.get_children(""):
@@ -58715,11 +58648,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.finish_tree_refresh()
             return
 
-        if selected_id and self.tree.exists(selected_id):
-            self.tree.selection_set(selected_id)
-            self.tree.focus(selected_id)
-            self.see_unless_folded(selected_id)
-
+        glide_selection.restore_selection(self, selection, focus)
         self.finish_tree_refresh()
 
     def refresh_table_view(self, selected_id=None):
@@ -58758,7 +58687,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.tree.column(key, anchor="w", stretch=key == "title" and "title" not in stored_widths,
                              width=width, minwidth=self.TABLE_COLUMN_MIN_WIDTH)
         self.update_stats_label()
-        current_selection = selected_id or self.tree.focus()
+        selection = (selected_id,) if selected_id else self.get_selected_item_ids()
+        focus = selected_id or self.tree.focus()
         for row_id in self.tree.get_children(""):
             self.tree.delete(row_id)
         entries = self.table_entries(apply_filters=True)
@@ -58772,10 +58702,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # und bleibt damit auch auf Tk-Versionen mit abweichender #0-Logik sichtbar.
         self.fill_table_rows(entries, columns)
         self.fit_table_columns()
-        if current_selection and self.tree.exists(current_selection):
-            self.tree.selection_set(current_selection)
-            self.tree.focus(current_selection)
-            self.see_unless_folded(current_selection)
+        glide_selection.restore_selection(self, selection, focus)
         self.finish_tree_refresh()
 
     def get_in_progress_items(self, apply_filters=True):
@@ -60777,6 +60704,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if not hasattr(self, "tree"):
             return []
         selection = self.tree.selection()
+        if glide_selection.regular_view(self):
+            selection = glide_selection.visible_ids(self.tree, selection)
         index = ItemIndex(self.items) if len(selection) > 1 else None
         selected = []
         for item_id in selection:
@@ -60840,7 +60769,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         target_id = self.tree_row_at(event.y)
         if not target_id or target_id == self.EMPTY_ROW_ID:
             return "break"
-        ids = self.iter_tree_ids()
+        ids = self.get_visible_tree_iids() if glide_selection.regular_view(self) else self.iter_tree_ids()
         if target_id not in ids:
             return "break"
         anchor_id = self.selection_anchor_id or self.get_selected_item_id() or target_id

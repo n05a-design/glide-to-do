@@ -1884,6 +1884,8 @@
   "ui.format_planning_summary.of_which_done": "of which {format_estimated_minutes} done",
   "ui.format_planning_summary.planned": "{format_estimated_minutes} planned",
   "ui.show_quick_plan_row.task_actions": "Task actions",
+  "ui.quick_plan.weekend": "Weekend",
+  "ui.quick_plan.clear": "Clear selection",
   "ui.choose_quick_plan.schedule": "Schedule",
   "ui.add_repeat_skip_entries.skip_missed_occurrences": "Skip missed occurrences",
   "ui.skip_repeat_occurrences.nothing_to_skip": "Nothing to skip: {grund}.",

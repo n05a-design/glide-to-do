@@ -198,12 +198,18 @@ with tempfile.TemporaryDirectory(prefix="glide-mindestgroesse-") as ordner:
         app.set_active_list(normal["id"])
         groesse(860, 700)
         assert app.height_density() == "minimal"
-        # Auswahlleiste: bei Mindestbreite nur Wichtigkeit, Fällig, Löschen.
+        # Auswahlleiste (WA-62, 10.12.2026): bei Mindestbreite Anzahl, Einplanen,
+        # Auswahl aufheben und Überlauf; Wichtigkeit, Fällig, Labels und Löschen
+        # bleiben über den Überlauf (Kontextmenü) erreichbar.
         app.tree.selection_set(next(iid for iid in app.tree.get_children("") if app.find_item(iid)))
         ruhe()
         assert app.selection_bar.winfo_ismapped()
-        sichtbar = [knopf for knopf in app.selection_buttons if knopf.winfo_ismapped()]
-        assert app.delete_button in sichtbar and app.flag_button in sichtbar
+        sichtbar = [knopf for knopf in (*app.selection_buttons, app.clear_selection_button)
+                    if knopf.winfo_ismapped()]
+        assert app.plan_button in sichtbar and app.clear_selection_button in sichtbar
+        assert app.selection_count_label.winfo_ismapped()
+        if not app.delete_button.winfo_ismapped():
+            assert app.selection_overflow_button.winfo_ismapped()
         for knopf in sichtbar:
             assert knopf.winfo_width() >= knopf.text_width() + 12, (knopf.text, knopf.winfo_width())
         app.tree.selection_set(())

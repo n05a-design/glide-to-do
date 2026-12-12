@@ -466,10 +466,10 @@ class I18nTests(unittest.TestCase):
                          "3 items created")
 
     def test_undo_toasts_use_translated_or_prepared_text(self):
-        source_path = SRC / "app.pyw"
-        tree = source_tree(source_path)
+        # Seit WA-62 (10.12.2026) liegt der Einplanen-Toast in task_selection.py.
         calls = [
-            node for node in ast.walk(tree)
+            node for name in ("app.pyw", "task_selection.py")
+            for node in ast.walk(source_tree(SRC / name))
             if isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
             and node.func.attr == "show_undo_toast"

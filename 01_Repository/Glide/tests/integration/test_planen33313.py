@@ -314,11 +314,13 @@ with tempfile.TemporaryDirectory(prefix="glide-planen-") as folder:
             app.undo_last_change(); idle()
             # Save failure must not announce successful scheduling or advance review.
             select("list", [a["id"]])
-            with patch.object(app, "save_items", return_value=False), patch.object(app, "show_undo_toast") as toast:
+            before = fresh(a["id"]).copy()
+            undo_before = len(app.undo_stack)
+            with (patch.object(app, "save_items", return_value=False),
+                  patch.object(app, "show_undo_toast") as toast, patch.object(app, "show_error") as error):
                 assert app.apply_quick_plan([a["id"]], tomorrow) == 0
-                assert not toast.called
-            app.undo_last_change(); idle()
-            assert fresh(a["id"])["planned_date"] == today
+                assert not toast.called and error.called
+            assert fresh(a["id"]) == before and len(app.undo_stack) == undo_before
             # Persist and reload after a real menu mutation; stable IDs survive restart.
             app.apply_quick_plan([a["id"], b["id"]], tomorrow)
             saved = json.loads(Path(mod.SAVE_FILE).read_text(encoding="utf-8"))
