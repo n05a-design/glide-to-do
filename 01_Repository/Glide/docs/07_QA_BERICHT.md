@@ -1,3 +1,13 @@
+## Seiteneditor: Restmarkierung und Ansichtssprung nach Mehrfach-Bildeinfügen (12.12.2026)
+
+**Ursache (reproduziert, Windows 11, Python 3.14.7, Tk 9.0.4, künstliche Daten):** `PageEditor.insert_images` wählte das zuletzt eingefügte Bild aus (`select_image`) und setzte dessen Zeichenfläche in den Tastaturfokus; der Textcursor (`insert`) blieb an der alten Stelle, bei einem Drop also weit vom Ablageort. Der blaue Rahmen des ausgewählten Bildes blieb stehen, solange nicht in den Text geklickt wurde (nur `<Button-1>` hob die Auswahl auf). Beim Weiterschreiben scrollt Tk den Cursor ins Bild und die Ansicht sprang dorthin zurück: im Messlauf von Ansichtsanteil 0,54 auf 0,0. Beide Symptome haben dieselbe Ursache. `ScrollRouter` ist daran nicht beteiligt: Der Fehler tritt im Seiteneditor ohne Shell-Seitenleiste auf, und mit der Korrektur verschwindet er, ohne dass `ScrollRouter` verändert wurde.
+
+**Korrektur:** Neues Modul `page_images.py` (M159): `finish_insert` setzt den Cursor hinter die eingefügten Bilder, hebt die Bildauswahl auf, gibt dem Text den Fokus und sorgt nur für Cursor-Sichtbarkeit; ein Tastendruck im Text beendet jede Bildauswahl; Escape bricht ein laufendes Bildziehen samt Ziehmarke und Zugzustand ab (zweites Escape hebt die Auswahl auf). Keine Änderung an Dokumentformat, Bildankern, Layout oder Speicherung. `app.pyw` wächst nicht (WA-50).
+
+**Rot-/Grün-Gegenprobe:** `tests/integration/test_seiteneditor_bilder.py` (T399) schlägt auf Main `28f17bac` fehl („Bild bleibt ausgewählt“) und besteht mit der Korrektur. Geprüft werden ein und mehrere Bilder an Anfang, Mitte und Ende, im gescrollten Editor, Weiterschreiben ohne Ansichtssprung (höchstens drei Zeilen), Fokus im Text, keine Auswahl oder Ziehmarke, Escape-Abbruch, Rückgängig/Wiederholen, Speichern und erneutes Öffnen, Hell und Dunkel, zwei Fenstergrößen, keine Callbackfehler.
+
+**Nicht geprüft:** Bedienung per echter Maus und echtem Explorer/Finder-Drop auf macOS und Windows, Screenreader, Windows-DPI-Skalierung, persönliche Abnahme. Die Tests erzeugen Tk-Ereignisse im Prozess.
+
 ## WA-62 Mehrfachauswahl und Einplanung, Messlauf (11.12.2026)
 
 Branch `claude/project-thread-5k0tpy` (PR #237) auf Main `3c43321b`, System V1.131.0 unverändert. **Windows 11, Python 3.14.7, Tk 9.0.4, künstliche Daten im temporären `GLIDE_DATA_DIR`.**

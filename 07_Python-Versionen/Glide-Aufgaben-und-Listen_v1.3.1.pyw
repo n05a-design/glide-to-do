@@ -198,6 +198,7 @@ import undo_history as glide_undo  # noqa: E402
 import structural_guard as glide_guard  # noqa: E402
 import load_phases as glide_load  # noqa: E402
 import editor_flush as glide_flush  # noqa: E402
+import page_images as glide_page_images  # noqa: E402
 import data_lock as glide_lock  # noqa: E402
 from item_index import ItemIndex  # noqa: E402
 from save_result import SaveResult  # noqa: E402
@@ -10640,6 +10641,7 @@ class PageEditor(RichNoteEditor):
         self.text.bind('<KeyRelease>', lambda e: self.spread_line_tags(), add='+')
         self.text.bind('<FocusOut>', lambda e: self.flush())
         self.text.bind('<Button-1>', lambda e: self.select_image(None), add='+')
+        self.text.bind('<KeyPress>', lambda e: glide_page_images.deselect_on_typing(self), add='+')
         self.text.bind('<Button-1>', self.click_toggle_arrow, add='+')
         # Rechtsklick und schwebende Formatleiste (29.09.2026, R4).
         self.text.bind('<Button-3>', self.show_context_menu)
@@ -13465,7 +13467,7 @@ class PageEditor(RichNoteEditor):
             view.bind(sequenz, lambda e, k=key: self.image_menu(k, e))
         for sequenz in ('<Delete>', '<BackSpace>'):
             view.bind(sequenz, lambda e, k=key: self.remove_image(k))
-        view.bind('<Escape>', lambda e: self.select_image(None))
+        view.bind('<Escape>', lambda e: glide_page_images.escape(self))
         for sequenz, modus in (('<Left>', 'left'), ('<Right>', 'right'), ('<Up>', 'center')):
             view.bind(f'<Alt-{sequenz[1:]}', lambda e, k=key, m=modus: self.set_image_mode(k, m))
         # Das Mausrad über einem Bild scrollt die Seite, nicht das Bild.
@@ -13940,11 +13942,9 @@ class PageEditor(RichNoteEditor):
             self.insert_anchor(key, 'glide_bildziel')
             self.text.mark_set('glide_bildziel', f'glide_bildziel +2c')
             neu.append(key)
-        self.text.mark_unset('glide_bildziel')
         self.flush()
         self.layout_images()
-        if neu:
-            self.select_image(neu[-1])
+        glide_page_images.finish_insert(self, neu)
         key = "editor.status.image_inserted" if len(neu) == 1 else "editor.status.images_inserted"
         fallback = glide_i18n.t("editor.status.image_inserted", "1 Bild eingefügt") if len(neu) == 1 else glide_i18n.t("editor.status.images_inserted", "{count} Bilder eingefügt")
         self.status.configure(text=glide_i18n.t(key, fallback, count=len(neu)))
