@@ -87,7 +87,8 @@ EXTERNAL_FIELDS = (
 
 INTERNAL_FIELDS = (
     "active_folder_id", "active_list_id", "active_saved_filter", "active_tab", "activity_history",
-    "compact_window", "completion_history", "daily_hint_state", "detail_pane", "detail_pane_width",
+    "compact_window", "completion_history", "daily_hint_state", "data_format_written",
+    "detail_pane", "detail_pane_width",
     "group_sections_closed", "label_sections_closed", "mascot_care", "open_tabs",
     "overview_sections_closed", "page_recent", "recent_labels", "recent_lists", "recent_move_targets",
     "recent_pages", "release_notes_seen", "routine_done_days", "settings_version", "side_view_width",

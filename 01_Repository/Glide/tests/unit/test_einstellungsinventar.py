@@ -47,15 +47,40 @@ def key_values(node):
     return set()
 
 
-def settings_keys(node, *, writes_only=False, receiver="self.settings"):
+def is_host_settings(node):
+    """Recognize the canonical receiver and its lookup with a fallback."""
+    if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+        return is_host_settings(node.values[0])
+    if isinstance(node, ast.IfExp):
+        return is_host_settings(node.body)
+    if isinstance(node, ast.Call) and ast.unparse(node.func) == "getattr":
+        return len(node.args) >= 2 and ast.unparse(node.args[0]) == "self" and (
+            isinstance(node.args[1], ast.Constant) and node.args[1].value == "settings")
+    return ast.unparse(node) == "self.settings"
+
+
+def settings_keys(node, *, writes_only=False, receiver=None):
+    if receiver is None:
+        aliases = {
+            target.id for assignment in ast.walk(node)
+            if isinstance(assignment, ast.Assign) and is_host_settings(assignment.value)
+            for target in assignment.targets if isinstance(target, ast.Name)
+        }
+
+        def matches(value):
+            return isinstance(value, ast.Name) and value.id in aliases or is_host_settings(value)
+    else:
+        def matches(value):
+            return ast.unparse(value) == receiver
+
     keys = set()
     for expr in ast.walk(node):
-        if isinstance(expr, ast.Subscript) and ast.unparse(expr.value) == receiver:
+        if isinstance(expr, ast.Subscript) and matches(expr.value):
             if not writes_only or isinstance(expr.ctx, (ast.Store, ast.Del)):
                 keys.update(key_values(expr.slice))
         if not isinstance(expr, ast.Call) or not isinstance(expr.func, ast.Attribute):
             continue
-        if ast.unparse(expr.func.value) != receiver:
+        if not matches(expr.func.value):
             continue
         operation = expr.func.attr
         if operation in {"pop", "setdefault"} or (operation == "get" and not writes_only):
@@ -172,6 +197,18 @@ class SettingsInventoryTests(unittest.TestCase):
         loaded = host.load_settings()
         self.assertEqual({key: loaded[key] for key in raw}, raw)
         self.assertFalse(path.with_name("settings.before-v1.json").exists())
+
+    def test_host_records_last_written_data_format(self):
+        host = self.host.__new__(self.host)
+        host.folders = [{"id": "synthetic-folder"}]
+        host.settings = dict(self.defaults)
+        with patch.object(host, "save_settings", return_value=True) as save:
+            host.remember_written_data_format()
+            self.assertEqual(host.settings["data_format_written"], self.host.DATA_SCHEMA_VERSION)
+            save.assert_called_once_with()
+            host.remember_written_data_format()
+            save.assert_called_once_with()
+        self.assertIn("data_format_written", settings_keys(self.methods["remember_written_data_format"]))
 
     def test_synthetic_legacy_settings_migrate_on_existing_path(self):
         self.assertEqual(set(inventory.RETIRED_FIELDS),
