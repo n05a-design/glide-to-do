@@ -1,10 +1,12 @@
 # Aktuelle startbare Python-Fassung
 
-Stand 08.12.2026 · Glide 1.3.1 (lokaler Kandidat; kein Paket oder Release) · Aufgabenformat 27 · Vorlagenformat 2 · Glide-System V1.121
+Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.132.0
 
 Der Einstellungsdialog legt seine Spaltenumbrüche nach der anfänglichen Fenstergeometrie fest, damit die Umbruchanpassung die Größenmessung nicht rückkoppelt.
 
 Die startbare Python-Fassung `Glide-Aufgaben-und-Listen_v1.3.1.pyw` ist der unveröffentlichte Entwicklungskandidat aus dem gemeinsamen Entwicklungsbranch. Sie enthält die kategorisierten Dialoge, A11-Typografie und die aktualisierte Projektübersicht. Aufgabenformat 27, Vorlagenformat 2, Shell 0.13.4 und Bento 0.5.7 gelten für diese Lieferung. Die frühere 1.3.0-Hauptdatei liegt im Archiv. Eigenständige Pakete durchlaufen eine separate native Prüfung.
+
+G6.1 liefert `settings_inventory.py` als vorbereitenden Hostvertrag. Der produktive Einstellungsdialog wird weiterhin aus der startbaren Hauptdatei aufgerufen.
 
 ## Historischer Lieferstand 1.2.1
 
