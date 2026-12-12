@@ -35,3 +35,47 @@ class SaveResult:
         if saved is False:
             errors += (glide_i18n.t("mod.save_result.finish_settings.the_additional_settings_could", 'Die zusätzlichen Einstellungen konnten nicht gespeichert werden.'),)
         return replace(self, settings_pending=False, settings_saved=saved, followup_errors=errors)
+
+
+def rollback(app, undo_depth, history_before, dirty_before):
+    """Nimmt einen fehlgeschlagenen Speichervorgang im Arbeitsspeicher zurück; meldet, ob das gelang."""
+    try:
+        app.apply_snapshot(app.undo_stack.pop(undo_depth), save=False)
+        app.history = history_before
+        app.dirty = dirty_before
+    except Exception as exc:  # die Rücknahme darf die Fehlermeldung nie verhindern
+        try:
+            app.log_error(f"Rücknahme nach Speicherfehler fehlgeschlagen: {exc!r}")
+        except Exception:
+            pass
+        return False
+    return True
+
+
+def _sentence(text):
+    text = " ".join(str(text).split())
+    return text if text.endswith((".", "!", "?")) else text + "."
+
+
+def failure_cause(app, result):
+    """Konkrete Ursache oder None: Sperrverlust, Sperrprüfung, Wächter oder Dateifehler stehen im Ergebnis."""
+    if getattr(app, "_data_read_only", False):
+        return app.read_only_notice()
+    error = getattr(result, "error", None)
+    return _sentence(error) if error else None
+
+
+def failure_message(app, result, rolled_back):
+    """Meldung nach fehlgeschlagenem Speichern. Die Wiederherstellung wird nur bei tatsächlichem Erfolg bestätigt."""
+    parts = [glide_i18n.t("mod.save_result.failure.base", "Die Änderungen konnten nicht gespeichert werden.")]
+    cause = failure_cause(app, result)
+    if cause:
+        parts.append(cause)
+    if rolled_back:
+        parts.append(glide_i18n.t("mod.save_result.failure.restored", "Der vorherige Datenstand wurde wiederhergestellt."))
+        parts.append(glide_i18n.t("mod.save_result.failure.retry", "Bitte versuchen Sie es erneut."))
+    else:
+        parts.append(glide_i18n.t("mod.save_result.failure.not_restored",
+                                  "Der vorherige Datenstand konnte nicht vollständig wiederhergestellt werden. "
+                                  "Bitte Glide neu starten und den Bestand prüfen."))
+    return " ".join(parts)
