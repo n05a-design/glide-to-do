@@ -1,6 +1,6 @@
 # Branch-Konsolidierung auf main (10./11.12.2026)
 
-Stand 11.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Ausgangs-main `e6516f9d`, danach PR #238 (`40529200`), #242, #239 bis #241 (main `3c43321b`).
+Stand 12.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Ausgangs-main `e6516f9d`, danach PR #238 (`40529200`), #242, #239 bis #241 (main `3c43321b`).
 
 Dieses Protokoll belegt, was aus den Entwicklungsbranches in main übernommen wurde und warum der Rest nicht übernommen wird. Wiederherstellung aller Stände: OneDrive-Archiv `glide-archiv-2026-12-11` (Git-Bundle mit 126 Refs, Patches je Branch, SHA-256-Manifest, Anleitung; Wiederherstellungsprobe 126/126 SHAs identisch). Verfahren: Merge-Base, `git cherry` (Patch-IDs), Datei- und Zeilenabgleich gegen main, bei Code zusätzlich Lauf der Branch-Prüfung gegen main. Klassen: 1 identisch, 2 äquivalent, 3 durch neuere Implementierung ersetzt, 4 historisch, 5 noch zu übernehmen.
 
@@ -20,3 +20,9 @@ Dieses Protokoll belegt, was aus den Entwicklungsbranches in main übernommen wu
 | `claude/etappe4-release-v1` (`f62e7bd8`), `glide_ci_recovery` (`8fba89a0`) | Release-Stand 1.0.0 und CI-Wiederherstellung (Versionsstand 3.70.0 auf 1.0.0) | 4 | historisch, nur im Archiv |
 
 Die Kette PR #239 bis #241 (G1 bis G3, D114) ist inzwischen in main gemergt (`3c43321b`). Die Integrationsprobe #244 (Branch `claude/project-thread-demgma`, Head `d2615baa`, kombinierte #242 und G1 bis G3) wurde geschlossen und nicht gemergt; Baumabgleich gegen main `3c43321b`: sechs Dateien weichen ab, ausnahmslos als ältere Fassung (Shell 0.15.1 ohne die Härtung von `set_sidebar_state` und Fokusrückfall in `workspaces.py`, ohne den zugehörigen Test, ohne den DESIGN_RICHTLINIEN-Absatz, Registerzeile und CHANGELOG-Formatierung). Es gibt keinen fehlenden und weiterhin gültigen Inhalt, nichts wird übernommen. Der Remote-Branch wird nach Owner-Freigabe gelöscht; der Stand ist im OneDrive-Archiv (`glide-ergaenzung-2026-12-11.bundle`, `refs/remotes/origin/claude/project-thread-demgma`) wiederherstellbar.
+
+## Abschluss (12.12.2026)
+
+PR #243 (historische Konsolidierung, Merge `f8318b1f`) und PR #237 (WA-62, Merge `28f17bac`) sind regulär nach main gemergt; alle Pflichtprüfungen einschließlich macOS-arm64-Paket (dritter Lauf nach Runner-Ausfall ohne Quelländerung) und Merge-Tor waren grün. Die Nachläufe auf Main (Dokumentation, Glide-Prüfung, macOS-Paket, Push) sind erfolgreich. Es gibt genau einen Remote-Branch `main` und keine offenen Pull Requests zum Zeitpunkt der Konsolidierung; die drei Branches `claude/project-thread-2x25rk`, `claude/project-thread-5k0tpy` und `claude/project-thread-demgma` sind entfernt und über das Archiv wiederherstellbar (Basisbundle mit 126 Referenzen, Ergänzungsbundles vom 11. und 12.12.2026, Referenzlisten, SHA-256-Manifest mit 106 Einträgen, kanonischer Checkpoint `bcdd407c191fa8b2`). Wiederherstellung geprobt: Basisbundle geklont, beide Ergänzungen eingespielt, die SHAs `3c43321b`, `4c5cfec8`, `66939fe6` sind vorhanden und verbunden.
+
+**Offen:** Die OneDrive-Cloud-Verfügbarkeit ist nicht belegt. Die Ablage liegt im persönlichen OneDrive; eine Sicht auf den Cloud-Stand (Synchronisationsstatus oder Dateigröße des Bundles `glide-alle-refs.bundle`, 1.151.820.640 Byte, auf onedrive.live.com) war ohne Anmeldung des Besitzers nicht möglich. Bis zu diesem Nachweis gilt das Archiv als lokal gesichert, nicht als cloudgesichert.
