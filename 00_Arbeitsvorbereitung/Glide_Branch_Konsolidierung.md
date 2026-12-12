@@ -1,5 +1,7 @@
 # Branch-Konsolidierung auf main (10./11.12.2026)
 
+**Nachtrag 12.12.2026.** Main `cac16f3d62f4687fd5dcdbdacd7728ca3f74f218` enthält #246 (Speicherfehler), #247 (Seiteneditor) und #248 (G6-Matrix/R6). #244 ist geschlossen. Der G6.1-Arbeitsbranch `feat/glide-g6-1-settings-inventory` führt den Nachholschnitt auf V1.132.0 und T400. Dokumentation, Prüfstatus und nächster Umsetzungsschnitt stehen in der [G6-Integrationsmatrix](Glide_G6_Integrationsmatrix_und_Plan.md).
+
 Stand 12.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Ausgangs-main `e6516f9d`, danach PR #238 (`40529200`), #242, #239 bis #241 (main `3c43321b`).
 
 Dieses Protokoll belegt, was aus den Entwicklungsbranches in main übernommen wurde und warum der Rest nicht übernommen wird. Wiederherstellung aller Stände: OneDrive-Archiv `glide-archiv-2026-12-11` (Git-Bundle mit 126 Refs, Patches je Branch, SHA-256-Manifest, Anleitung; Wiederherstellungsprobe 126/126 SHAs identisch). Verfahren: Merge-Base, `git cherry` (Patch-IDs), Datei- und Zeilenabgleich gegen main, bei Code zusätzlich Lauf der Branch-Prüfung gegen main. Klassen: 1 identisch, 2 äquivalent, 3 durch neuere Implementierung ersetzt, 4 historisch, 5 noch zu übernehmen.

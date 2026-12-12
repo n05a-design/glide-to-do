@@ -1,5 +1,7 @@
 # Prüfplan – Glide
 
+**D114/G6.1:** Der [Glide-Hostvertrag für Einstellungen](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#5-einstellungsinventar-als-hostvertrag) ordnet die Format-2-Schlüssel ihren heutigen und geplanten Schreibpfaden zu. T400 qualifiziert Inventar, DE/EN, Defektgegenprobe und synthetische Format-2- beziehungsweise Altstände.
+
 **Pflegebezug:** Geänderte Prüfverfahren und Pflichtfälle werden nach der [Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) mit ausführbaren Tests, System-Testkatalog und Funktionsverträgen abgeglichen. Ergebnisse gehören in den [QA-Bericht](07_QA_BERICHT.md); vorhandene Testdateien allein sind kein Ausführungsnachweis.
 
 ## Pflichtprüfungen für den Funktionsumfang 3.61.0
