@@ -1,3 +1,11 @@
+## Konsolidierungsabschluss und G6-Integrationsstand (12.12.2026)
+
+Main `28f17bac`. Genau ein Remote-Branch, keine offenen Pull Requests zum Abschluss der Konsolidierung (danach #246 und #247), Vollmatrix auf Main grün: Glide-Dokumentation, Glide-Prüfung, Glide-Paket macOS arm64 und Push on main erfolgreich. Lieferparität `abgleich_07.py`: 164 Code-Dateien und 169 Ressourcen, keine Abweichung. Kanonischer Framework-Checkpoint `bcdd407c191fa8b2` (Format 2, 73 Dateien, `--pruefen` bestanden, zweimal regeneriert mit gleicher Snapshot-ID). Archiv `glide-archiv-2026-12-11`: 106 Manifest-Einträge, alle Prüfsummen gültig, Wiederherstellung geprobt. **Nicht belegt:** OneDrive-Cloud-Verfügbarkeit (persönliches Konto, ohne Anmeldung nicht sichtbar).
+
+**D104-Befund:** WA-62 ergänzte M158 und T392 ohne Fortschreibung von `GLIDE_SYSTEM_VERSION` (1.131.0); streng gelesen ist V1.131.1 erforderlich. Die Fortschreibung ändert Framework-Dokumente im kanonischen Checkpoint und wurde deshalb nicht stillschweigend durchgeführt; Empfehlung und Begründung in [Glide_G6_Integrationsmatrix_und_Plan.md](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#10-d104-fortschreibung-der-systemversion). App-, Shell- und Bento-Version bleiben unverändert.
+
+**G6-Integrationsstand (Quelltext Main `28f17bac`):** `AppHost`, `HeaderCard`, Bento-Kacheln, `ProductAboutView` und Softwarekatalog sind produktiv in Glide. `WorkspaceHost`, `ScrollRouter`, `settings_registry`, `SettingsView`, `product_pages`, `licensing` und `LicenseView` sind implementiert und getestet (T393 bis T398), in Glide aber nicht eingebunden; die Einstellungen laufen weiter über `show_settings_dialog` (`app.pyw:33604`). Details, Einstellungsinventar und Plan: [G6-Dokument](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md). **Nicht geprüft:** native Bedienung auf macOS und Windows, Screenreader, persönliche Abnahme.
+
 ## WA-62 Mehrfachauswahl und Einplanung, Messlauf (11.12.2026)
 
 Branch `claude/project-thread-5k0tpy` (PR #237) auf Main `3c43321b`, System V1.131.0 unverändert. **Windows 11, Python 3.14.7, Tk 9.0.4, künstliche Daten im temporären `GLIDE_DATA_DIR`.**

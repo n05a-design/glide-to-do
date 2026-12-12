@@ -13,6 +13,7 @@ Am 04.11.2026 zusammengeführt und gekürzt: historische Sitzungs- und Lieferzus
 | [Entwicklungsplan](Glide_Entwicklungsplan.md) | Einzige Roadmap mit Aufgabenstatus, Paketgrenzen und offenen Entscheidungen |
 | [E07-A STEPS](Ecosystem/E07A_STEPS_Integration.md) | Vorbereiteter, separater Integrationsauftrag für STEPS (E07-A, früher E03); Übergabe erst nach Freigabe des E06-Checkpoints |
 | [E07-B Chess & Chains](Ecosystem/E07B_Chess_and_Chains_Integration.md) | Vorbereiteter, separater Integrationsauftrag für Chess & Chains (E07-B, früher E03); Übergabe erst nach Freigabe des E06-Checkpoints |
+| [G6: Integrationsmatrix und Plan](Glide_G6_Integrationsmatrix_und_Plan.md) | Tatsächlicher Integrationsstand von D113/D114 in Glide, Einstellungsinventar, Reference-Edition-Bewertung, Arbeitspakete G6.1 bis G6.6 und Owner-Entscheidungen (Entscheidungsvorlage, keine Umsetzung) |
 | [Analyse](Glide_Analyse.md) | Datierte technische und fachliche Befunde mit Quellenstand und Prüfgrenzen |
 | [Markt und Vorbilder](Glide_Markt_und_Vorbilder.md) | Herstellerquellen, Vergleiche und eingeordnete Vorschläge |
 | [Manuelle Prüfung](Glide_Manuelle_Pruefung.md) | Native Bedienung, Sicht, DPI/Mehrmonitor und plattformspezifische Abnahme |
