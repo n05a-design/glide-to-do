@@ -10,6 +10,9 @@ Die Glide Shell ist das wiederverwendbare Tk-Fundament aus [Glide](../../../READ
 
 Diese Anleitung beschreibt die Nutzung. Maßgeblich für Grenzen und Entscheidungen ist das [Shell-Konzept §7](../../../docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md#7-paket-glide_shell-und-übernahme-in-folgeprojekte-d95-20112026).
 
+
+D115 führt Linksbündigkeit und gemeinsame Abstandsrollen für Folgeprojekte. [Portabler Designvertrag](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing).
+
 ## Voraussetzungen
 
 - Python 3 mit `tkinter`; geprüft mit Python 3.14.5 und Tk 9.1.0 auf macOS, Linux und Windows.

@@ -35,3 +35,5 @@ Aktionsgriff, Ablageanzeige und optische Glyphenzentrierung (Shell 0.9.0) nutzen
 Für Startseiten gilt ergänzend der [verbindliche Bento-Startseitenvertrag](../../../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Allgemeine Navigation, Einstellungen und Fokus bleiben Shell-Verträge. Der Host liefert Karten, Fachaktionen und das Integrationsmanifest.
 
 Seit Shell 0.18.0 trägt der Einstellungsentwurf validierte Objekte und Listen, ungültige Rohtexte und feldweisen Abgleich nach eigenständig bestätigten Host-Aktionen. Siehe T394/T401 und Shell-Handbuch.
+
+Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vertrag. Host-Adapter übernehmen die gemeinsamen Referenzwerte. M3 klärt die neutrale Quelle; Shell bleibt unabhängig von Bento.

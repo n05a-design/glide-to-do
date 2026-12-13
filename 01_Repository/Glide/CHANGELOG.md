@@ -5,6 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **D115 (13.12.2026, System V1.133.1):** Linksbündige UI-Typografie, gemeinsame Textachsen und gleiche Referenzwerte je Abstandsrolle gelten für alle Hosts. Symbol-Audit und M2-Bereitschaft dokumentiert. Die produktive Durchsetzung folgt in M3/04.
+
 - **D114/G6.3:** Glide nutzt im regulären Einstellungsdialog gemeinsame Bento-Karten und einen kategorienübergreifenden Entwurf. Suche und Fehlerfokus führen zum zugehörigen Feld. Die Funktionen und Format-2-Einstellungen bleiben im bestehenden Speicherpfad. System V1.133.0, Shell 0.18.0 und Bento 0.9.0.
 - **G6.3 CI-Nachlauf (13.12.2026):** T125 bedient die Bereichsschalter und den Speicherknopf im produktiven Einstellungsdialog. Der Test meldet Rückruffehler aus dem modalen Dialog direkt und prüft das Wiedereinblenden ebenfalls über die Oberfläche.
 - **macOS-Entwicklungsvorstufe:** Die Dateiliste von `baue_app.py` enthält die fehlenden Einstellungen-, Lizenz- und Sprachdateien aus Shell und Bento. Der Paketierungstest prüft die Liste plattformübergreifend.

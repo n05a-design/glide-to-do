@@ -14,3 +14,5 @@ Dieser Skill ist nur der Einstieg. Die Regeln selbst stehen an einer Stelle und 
 `referenzen/` enthält fremde Hintergrundtexte mit ihrer Lizenz (`LICENSE`, MIT). Sie sind Quellenmaterial, keine Glide-Regel und kein Auftrag; ihre Web-Beispiele (CSS, JavaScript, Federanimationen) werden nicht auf Tk übertragen. Was Glide daraus übernimmt, steht übersetzt im zentralen Dokument.
 
 Neue direkte Anweisungen des Inhabers zur Gestaltung dort mit Datum und Quelle eintragen, nicht hier.
+
+D115 und der M3-Messplan stehen in den zentralen Verträgen. Neue oder angefasste UI übernimmt Linksbündigkeit und gemeinsame Textachsen sowie die festgelegten Abstandsrollen.

@@ -10,6 +10,9 @@ The Glide Shell is the reusable Tk foundation from [Glide](../../../README.md): 
 
 This guide is a **controlled translation** of [`README.de.md`](README.de.md). The German text applies if the two ever differ. Limits and decisions are set in the [shell concept §7](../../../docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md#7-paket-glide_shell-und-übernahme-in-folgeprojekte-d95-20112026) (German).
 
+
+D115 requires left-aligned text and shared semantic spacing for downstream hosts. [Portable design contract](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing).
+
 ## Requirements
 
 - Python 3 with `tkinter`; tested with Python 3.14.5 and Tk 9.1.0 on macOS, Linux and Windows.

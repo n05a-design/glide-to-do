@@ -1,16 +1,19 @@
-# Glide-System V1.133.0
+# Glide-System V1.133.1
 
-Stand 12.12.2026 · Glide 1.3.1 · Glide-System V1.133.0 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.133.0` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.133.1` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
 > **Prüfgrenze:** Das Erstinventar stammt aus dem Audit vom 07.11.2026 auf Commit `74717a85`. Quell- und Testdateien wurden mit `main` `37750811` abgeglichen. *Vorhanden* ≠ *getestet* ≠ *übertragbar*: Ein hohes Potenzial ist nur eine architektonische Ersteinschätzung. Gültige Abnahme stets mit aktuellem Commit, Plattform, konkretem Lauf und dem [QA-Bericht](../../docs/07_QA_BERICHT.md) nachweisen.
 
+[D115 und E03-Audit](../../docs/07_QA_BERICHT.md#m2-readiness-und-d115-13122026) belegen den Vertrags- und Prüfstand für Symbolfamilien, Rollen und Objekttypen.
+
 ## Versionsverlauf des Glide-Systems
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.133.1** | 13.12.2026 | D115: verbindliche Textachsen und semantische Abstandsrollen. F091/F164, M144/M145/M148 und T378/T379 im Symbolaudit rückverfolgt. | Katalogpflege und Designvertrag. App, Shell-/Bento-Laufzeit und Formate bleiben auf dem qualifizierten G6.3-Stand. |
 | **V1.133.0** | 12.12.2026 | D114/G6.3: produktiver Einstellungsdialog mit M161/M162 und T401/T402. Shell 0.18.0 für strukturierte Werte, Rohentwürfe und Abgleich, Bento 0.9.0 für Host-Aktionen, Validierungsfokus und lokales Scrollen. | App-Kandidat 1.3.1, Formate 27/2/2/2. |
 | **V1.132.0** | 12.12.2026 | D104-Nachholschnitt für M158/T392 (WA-62), M159/T399 (Seiteneditor), Speicherfehler-Rollback und R6-Standprüfung. D114/G6.1 ergänzt das Host-Inventar und die vorbereitende Registry (M160/T400). | App 1.3.1, Shell 0.17.0, Bento 0.8.0. Einstellungsformat 2; keine produktive Dialogumstellung. |
 | **V1.131.0** | 11.12.2026 | Shell 0.17.0 / Bento 0.8.0 (D114, G3 Premium-Grundlage): neues Shell-Paket 30 `licensing` (M156) mit Stufen free/premium/ecosystem_premium/development, Lizenzdokument `glide-license` v1 (kanonische Nutzlast, Base64-Signatur), Prüfung von Signatur, Schlüssel-ID, Produkt, Laufzeit, Uhrabweichung und zuletzt gesehener Zeit; `Entitlements` als einzige Entscheidungsstelle (`is_entitled`, `require`, `subscribe`), freie Funktionen bleiben frei, Entwicklungslizenzen nur mit `allow_development`. Keine eigene Kryptografie und kein Schlüssel in der Shell: den Signaturprüfer injiziert der Host (`SignatureVerifier`), Standard `RejectingVerifier`. Bento `license_view` (M157) mit `LicenseView` und `license_pages` für die Kategorie `license`, ohne Kauf-, Preis- oder Aktivierungsbehauptung; `SettingsView.refresh` nach Berechtigungswechsel. Galerie `license-view`. Neue Prüfungen T397/T398. | App unverändert 1.3.1 (Kandidat), keine Lieferung |

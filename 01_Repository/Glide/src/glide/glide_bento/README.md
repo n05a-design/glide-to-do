@@ -12,7 +12,7 @@ Since Bento 0.8.0 (D114, G3), `license_view.license_pages(entitlements, on_impor
 
 Since Bento 0.5.6, `glide_bento.marketing.ProductAboutView` provides the unified, portable About & Ecosystem Product Family view (hero card, sibling ecosystem products without duplication, and runtime technical details table) with dynamic theme switching (`update_theme`). Since Bento 0.5.4, a header added or replaced later stays above the card body and footer. Header action buttons follow theme colors and fonts.
 
-Status as of 12.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.0 · Layer B (D100)
+Status as of 13.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.1 · Layer B (D100)
 
 **Since 0.5.1 (Python 3.11 compatibility for Glide, STEPS, and Chess & Chains):** `layout.py` imports `BentoCardSpec`/`BentoTokens` before `effective_span`, and `card.py` (`BentoCard.set_theme`) uses `str | None` instead of unimported `Optional[str]`, ensuring clean imports on Python 3.11 (eager annotation evaluation before PEP 649).
 
@@ -27,6 +27,9 @@ Status as of 12.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 
 **Version check & adoption (since 0.3.0, updated 0.5.0):** on import Bento checks `SHELL_MIN_VERSION` (`0.12.0`; `0.11.0` in 0.4.0, `0.7.0` in 0.3.0) against the installed shell and stops with `ShellVersionError` when it is too old or incompatible. Take it over together with the shell: `shell_uebernehmen.py --mit-bento` (writes `BENTO_MANIFEST.json`). `glide_bento.showcase.bento_entries()` returns all 62 Bento gallery entries (7 core + 55 compositions) for a `glide_shell.showcase.ShowcaseRegistry`; Glide shows them under Help › "Component gallery …".
 
 ---
+
+
+D115 applies to text alignment and semantic spacing in cards, actions and SettingsView. [Bento design contract](BENTO_DESIGN_CONTRACT.md#d115--alignment-and-semantic-spacing).
 
 ## 1. Overview (15 modules)
 

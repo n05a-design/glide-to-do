@@ -1,16 +1,16 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
+Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D115 · Formate 27/2/2/2
+
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
 **Branch-Konsolidierung 11.12.2026.** Alle historischen Entwicklungsbranches sind gegen main abgeglichen und im OneDrive-Archiv wiederherstellbar gesichert; Ergebnis, Klassifikation und Stand der Branch-Bereinigung im [Konsolidierungsprotokoll](Glide_Branch_Konsolidierung.md). Owner-Ursprungsmaterial liegt unter [Archiv_Owner_Referenzmaterial](Archiv_Owner_Referenzmaterial/README.md).
 
-**Stand 13.12.2026.** GitHub-Main steht nach [#249](https://github.com/n05a-design/glide-to-do/pull/249) auf `181a3df891dc60f09a48497b8480a56610a05777`. D114/G6.3 wird im bestehenden [PR #250](https://github.com/n05a-design/glide-to-do/pull/250) auf `feat/glide-g6-3-settings-integration` und im isolierten Worktree `glide-g6-3/glide-to-do` weitergeführt. Die CI-Korrektur stellt T125 auf den produktiven Dialog um und macht Fehler im modalen Rückruf diagnostizierbar. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d114g63--produktive-einstellungen-12122026) und die [PR-Prüfungen](https://github.com/n05a-design/glide-to-do/pull/250/checks) führen Nachweise und Abnahmegrenzen. `b733f501` liegt separat auf `docs/glide-ablage-audit-2026-12-13` und gehört zu Auftrag 02.
+**Stand 13.12.2026.** [PR #250](https://github.com/n05a-design/glide-to-do/pull/250) ist auf `a5f6a769da63e1af63e2c3eeead26c17c7588897` integriert. Sämtliche Main-Nachläufe sind grün. Der [M2-/D115-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-readiness-und-d115-13122026) dokumentiert Folgestände, Symbol-Audit, Layoutbefunde und Testgrenzen.
 
-**Übernahme.** Lokaler OneDrive-Checkout auf `4398529c`, lokaler Main auf `239d4247` (58 Commits hinter GitHub), Owner-Ablagestand `884cfd44` und historischer Claude-Worktree `d8d85f71`. Der OneDrive-Checkout enthält sechs geänderte oder fehlende verfolgte Dateien sowie zehn untracked Pfade. Kein Stash gelistet. Der isolierte Worktree für G6.3 verwendet GitHub-Main. Historische Sicherungen und das nach der Qualifikation ergänzte G6.1-Main-Bundle liegen im lokalen OneDrive-Ordner `glide-archiv-2026-12-11`.
+**Übernahme.** Technischer Format-2-Kandidat `e48097d4b5fd3d25`, Shell 0.18.0, Bento 0.9.0. Pin-Freigabe offen. Der kanonische G6.1-Checkpoint `d644a9a2c7c0f231` bleibt Referenz. Die lokalen OneDrive- und historischen Arbeitsstände bleiben geschützt. `b733f501` steht separat auf `docs/glide-ablage-audit-2026-12-13`.
 
-**Kanonischer G6.1-Checkpoint.** Format 2 aus `181a3df8`, Kennung `d644a9a2c7c0f231` (Kurzform), lokal im synchronisierten Projektordner abgelegt. Das Integrationsmanifest führt ihn als Referenz für den Framework-Vorstand von G6.3. Prüfdaten und Wiederholungsnachweis stehen im QA-Bericht.
-
-**Fortsetzung.** G6.3 über den Entwicklungsbranch qualifizieren und die Owner-Freigabe für den Merge einholen. Danach kann G6.2 separat den bestehenden Glide-Listenbaum in die Shell-Seitenleiste einbetten, mit eigener Qualifikation und Freigabe. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
+**Fortsetzung.** [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) gilt für neue oder angefasste Oberflächen. M2-Freigaben, Folgeaufträge und M3/04 stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#m2--readiness-und-getrennte-freigaben). Automatische Objektsymbole und die Architektur der gemeinsamen Token-Quelle sind separate Owner-Entscheidungen. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 
 ## Historische Arbeits- und Prüfnachweise
 

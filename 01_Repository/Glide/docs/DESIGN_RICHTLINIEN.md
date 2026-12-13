@@ -35,6 +35,16 @@ Die sechs Produktprinzipien vom 01.10.2026 sind die Grundlage jeder Gestaltungse
 
 ## Verbindliche Gestaltungsvorgaben
 
+### D115 – Typografie, Textachsen und semantische Abstände
+
+Verbindlich seit der Inhaberentscheidung vom 13.12.2026 für Glide, das Glide-System, Shell, Bento, STEPS, Chess & Chains und zukünftige Hosts. Neue oder angefasste Oberflächen richten Header, Titel und Untertitel, Karten, Kennzahlen, Navigation, Ordner und Listen, Einstellungen, Dialoge, Formulare, Tabellenüberschriften, Suchergebnisse, Leerzustände, Hinweise und reguläre beschriftete Aktionen linksbündig aus. Zusammengehörende Texte beginnen an einer gemeinsamen linken Achse. Fachliche Hierarchie behält einheitliche Einrückungen. Beim Messen den tatsächlichen Textbeginn einschließlich Eltern-Padding, Symbol und Symbolabstand berücksichtigen.
+
+Fenster, Bildcontainer, Logos und reine Symbole dürfen geometrisch zentriert sein. Vertikale Ausrichtung bleibt frei nach ihrer Rolle. Funktionale Brett- oder Diagrammkoordinaten, native OS-Elemente, bewusst benutzerformatierte Dokumenttexte und rechtsbündige numerische Vergleichsspalten sind Ausnahmen. In Tabellen bleibt die reguläre Überschrift linksbündig. Die Ausnahme folgt dem konkreten Zweck und wird mit dem betroffenen Bereich festgehalten.
+
+Die [verbindliche Referenztabelle im portablen Vertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing) reist mit dem Framework. Sie führt bestehende Bento-Tokens und den D112-Abstand.
+
+Für Padding, Margin, Gap und Text-/Symbolachsen entscheidet die semantische Rolle. Responsive Varianten haben eine eigene benannte Rolle. Theme und Host wählen für dieselbe gemeinsame Rolle denselben Referenzwert. Der Skalierungsvertrag rechnet ihn genau einmal um. Physische Geräte-Pixel hängen vom Display ab. D112 führt den 10er-Anschluss ohne doppelten Innenrand. D113 führt die eigene Seitenleistengeometrie. Bei widersprüchlichen oder fehlenden Abstandsrollen gilt der [M3-Auftrag im Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#m3--umsetzung-von-d115); zusätzliche Werte brauchen eine belegte Rolle und Entscheidung.
+
 ### Bedienelemente schützen (B15, 15.10.2026)
 
 Jeder Button benötigt einen eindeutigen Zweck und eine Funktion. Er muss in den vorgesehenen Fenstergrößen sichtbar, lesbar und erreichbar bleiben. Texte, Hinweise, Bilder und andere Bereiche dürfen seine Fläche weder überdecken noch abschneiden. Reicht Platz nicht, müssen Layout, Umbruch oder Scrollbereich reagieren. Wirkungsloses Bedienelement ausblenden oder seinen tatsächlichen Zustand verständlich darstellen.

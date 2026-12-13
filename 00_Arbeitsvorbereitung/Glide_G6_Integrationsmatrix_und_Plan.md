@@ -1,6 +1,6 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 12.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.0 (G6.3) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 12.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
 Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2, G6.4 und G6.5 erfordern eine eigene produktive Freigabe.
 
@@ -121,6 +121,8 @@ M160 erzeugt **25 skalare Settings**. Sechs zusammengesetzte Felder (Designpaar,
 **Lizenz (D114/G3).** Erhalten bleiben `glide_shell.licensing` und `glide_bento.license_view` als technische Grundlage ohne Kommerzialisierung. Nicht freigegeben und in diesem Plan nicht vorgesehen: Bezahlschranken, Einschränkung kostenloser Funktionen, Preise, Kaufprozesse, Produktionsschlüssel, Lizenzserver, Gerätebindung, Telemetrie, neue Laufzeitabhängigkeiten. Eine Einbindung der Lizenzseite in Glide (G6.5) wäre rein darstellend (Stufe „Free“, keine gesperrte Funktion) und braucht Owner-Entscheidung 4.
 
 ## 7. Implementierungsplan G6.1 bis G6.6
+
+**Stand nach G6.3.** PR #250 ist auf `a5f6a769` mit grünen Main-Nachweisen integriert. Die bestehende Paritätsmatrix bleibt Referenz. M2 verwendet den dokumentierten technischen Checkpoint-Kandidaten nach Freigabe und qualifiziert die bereits vorhandenen Einstellungsadapter der Folgeprodukte. Die [Auftragsmatrix](Glide_Entwicklungsplan.md#m2--readiness-und-getrennte-freigaben) führt den nächsten jeweiligen Schnitt. [Checkpoint und Belege](../01_Repository/Glide/docs/07_QA_BERICHT.md#m1-und-checkpoint-nachweis).
 
 Reihenfolge: G6.1 → G6.3 → G6.2 → G6.4 → G6.5 → G6.6. G6.3 verwendet den bestehenden Menüeinstieg und benötigt G6.2 technisch nicht. Jedes Paket ist ein eigener Pull Request gegen Main, ohne Force-Push, mit voller Matrix. **Die produktiven Pakete G6.2, G6.4 und G6.5 starten erst nach der jeweiligen Owner-Freigabe.** Die Versionsfolgen folgen D104: nur tatsächlich weiterentwickelte Komponenten wechseln; das Glide-System führt eine neue Katalogversion je inhaltlicher Katalogänderung (siehe Abschnitt 10).
 
