@@ -1,13 +1,13 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 (Dokumentationsstand von PR #251) · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 
 ## 1. Tatsächlicher Stand
 
 - **Qualifizierter Main:** [PR #250](https://github.com/n05a-design/glide-to-do/pull/250) ist auf `a5f6a769da63e1af63e2c3eeead26c17c7588897` integriert. System V1.133.0. [Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/49083337583), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/49083337581), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/49083337651) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/49083337053) bestanden.
-- **Dokumentationsstand:** [PR #251](https://github.com/n05a-design/glide-to-do/pull/251) enthält D115, D116, M2-Readiness und das Symbol-/Layoutaudit. GitHub führt den Integrationsstatus. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-readiness-und-d115-13122026) führt die Befunde und Prüfgrenzen. Der letzte veröffentlichte Prerelease ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1).
+- **Dokumentationsstand:** [PR #251](https://github.com/n05a-design/glide-to-do/pull/251) enthält D115, D116, M2-Readiness und das Symbol-/Layoutaudit. Integriert auf qualifiziertem Main `6b886eb15390fe680c515bb17378e2c2f7cda0dd`. Die [Main-Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/49113222956) ist grün. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-readiness-und-d115-13122026) führt die Befunde und Prüfgrenzen. Der letzte veröffentlichte Prerelease ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1).
 - **Checkpoint und Abnahme:** G6.1-Pin `d644a9a2c7c0f231` als historische Referenz. Technischer Main-Kandidat `e48097d4b5fd3d25` mit Shell 0.18.0 und Bento 0.9.0. Die Pin-Freigabe, native Bedienabnahmen, [Windows A10](Glide_Manuelle_Pruefung.md#a10--windows-paket-131-auf-monitoren-mit-verschiedener-skalierung), persönliche Abnahme und unabhängiger Cloud-Abruf stehen separat aus.
 
 ## 2. Zuständige Dokumente und Autoritätsmatrix
@@ -24,7 +24,7 @@ Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassung
 
 ## 3. Nächste Arbeit und Handlungsanweisungen
 
-Der [Entwicklungsplan](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die Reihenfolge. Die [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) führt den Restumfang. Den Dokumentationsrest aus `b733f501` nach qualifizierter Integration von #251 auf dem tatsächlichen Main erneut abgleichen. [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) führt den Vertrag. D116 bleibt ein [separater Folgeauftrag](Glide_Entwicklungsplan.md#sym-01--standardsymbole-nach-d116). Die M3-Messvorbereitung aus Auftrag 04 liegt im OneDrive-Archiv unter `m3-vorbereitung-2026-12-13`. Die produktive Umsetzung folgt nach M2-Gate und den jeweiligen Freigaben. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
+Der [Entwicklungsplan](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die Reihenfolge. Die [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) führt den Restumfang. Der Dokumentationsrest aus `b733f501` ist in diesem Schnitt selektiv auf die qualifizierte Main-Basis übertragen. Der nächste M2-Pin braucht eine separate Freigabe. [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) führt den Vertrag. D116 bleibt ein [separater Folgeauftrag](Glide_Entwicklungsplan.md#sym-01--standardsymbole-nach-d116). Die M3-Messvorbereitung aus Auftrag 04 liegt im OneDrive-Archiv unter `m3-vorbereitung-2026-12-13`. Die produktive Umsetzung folgt nach M2-Gate und den jeweiligen Freigaben. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 
 ## Historische Arbeits- und Prüfnachweise
 
