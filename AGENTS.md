@@ -2,14 +2,14 @@
 
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
-Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.133.0 · Glide Bento 0.9.0 · Glide Shell 0.18.0
+Stand 13.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.133.1 · Glide Bento 0.9.0 · Glide Shell 0.18.0
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
 ## Verbindliche Quellen (gezielt lesen, nicht das ganze Repository)
 
 1. [`01_Repository/Glide/AGENTS.md`](01_Repository/Glide/AGENTS.md) – Arbeitsregeln, Produktgrenzen, Abschlusskriterium.
-2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D114 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
+2. [`00_Arbeitsvorbereitung/Glide_Uebergabe.md`](00_Arbeitsvorbereitung/Glide_Uebergabe.md) – aktueller Stand; Entscheidungen D01–D116 in [`docs/ARBEITSRICHTUNG.md`](01_Repository/Glide/docs/ARBEITSRICHTUNG.md).
 3. [`docs/DOKUMENTENPFLEGE.md`](01_Repository/Glide/docs/DOKUMENTENPFLEGE.md) – führende Quelle je Thema; zusammenführen statt parallel pflegen.
 4. **Gestaltung:** [`docs/DESIGN_RICHTLINIEN.md`](01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md) ist für jede neue oder angefasste Oberfläche verbindlich.
 

@@ -13,3 +13,5 @@ Dieser Skill ist nur der Einstieg für die Entwicklung. Inhalt und Regeln stehen
 4. **Darstellung prüfen:** `python3 -B tests/tools/ki_ausgabe.py DATEI [--oberflaeche]` legt eine KI-Ausgabe mit dem echten Glide-Code an und vergleicht Feld für Feld, mit `--oberflaeche` in einer echten Glide-Instanz mit Neustart und abgelesener Anzeige. Die Vollprüfung führt `tests/integration/test_ki_ausgabe_darstellung.py` aus.
 
 Arbeitsregeln, Entscheidungen und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md` und `docs/ARBEITSRICHTUNG.md`; der Produkt-Skill wird nicht um Entwicklungsregeln ergänzt.
+
+Systemglyphen und individuelle Objektbilder haben getrennte Pfade. Für Objekttypen, `icon`, Symbolbibliothek und native Prüfgrenzen gilt der verlinkte Funktionsvertrag (E03).

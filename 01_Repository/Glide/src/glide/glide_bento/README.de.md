@@ -12,7 +12,7 @@ Seit Bento 0.8.0 (D114, G3) liefert `license_view.license_pages(entitlements, on
 
 Seit Bento 0.5.6 stellt `glide_bento.marketing.ProductAboutView` die gemeinsame, portierbare Über- und Produktfamilienansicht (Hauptprodukt-Hero-Karte, weitere Programme ohne Doppelung und technische Informationen als Tabelle) samt dynamischem Themewechsel (`update_theme`) bereit. Seit Bento 0.5.4 bleibt ein nachträglich gesetzter oder ersetzter Kartenkopf über Body und Footer. Die Aktionsknöpfe wechseln Farbe und Schrift mit dem Theme.
 
-Stand 12.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.0 · Ebene B (D100)
+Stand 13.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.1 · Ebene B (D100)
 
 **Seit 0.5.1 (Python-3.11-Kompatibilität für Glide, STEPS und Chess & Chains):** `layout.py` importiert `BentoCardSpec`/`BentoTokens` wieder vor `effective_span`, und `card.py` (`BentoCard.set_theme`) nutzt `str | None` statt unimportiertem `Optional[str]`, damit das Paket auch unter Python 3.11 (sofortige Auswertung von Typannotationen vor PEP 649) fehlerfrei importiert.
 
@@ -27,6 +27,9 @@ Stand 12.12.2026 · Glide 1.3.1 · Bento 0.9.0 · Glide Shell ≥ 0.18.0 · Glid
 **Versionsprüfung & Übernahme (seit 0.3.0, aktualisiert 0.5.0):** Bento prüft beim Import `SHELL_MIN_VERSION` (`0.12.0`; in 0.4.0 `0.11.0`, in 0.3.0 noch `0.7.0`) gegen die installierte Shell und bricht mit `ShellVersionError` ab, wenn sie zu alt oder inkompatibel ist. Übernahme zusammen mit der Shell: `shell_uebernehmen.py --mit-bento` (schreibt `BENTO_MANIFEST.json`). `glide_bento.showcase.bento_entries()` liefert alle 62 Bento-Galerieeinträge (7 Kernkomponenten + 55 Kompositionen) für einen `glide_shell.showcase.ShowcaseRegistry`; Glide zeigt sie unter Hilfe › „Komponenten-Galerie …“.
 
 ---
+
+
+D115 gilt für Texte und semantische Abstände in Karten, Aktionen und SettingsView. [Bento-Designvertrag](BENTO_DESIGN_CONTRACT.md#d115--alignment-and-semantic-spacing).
 
 ## 1. Übersicht (15 Module)
 

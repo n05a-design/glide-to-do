@@ -18,6 +18,8 @@ Glides G6.1-Checkpoint `d644a9a2c7c0f231` und die vorigen Checkpoints sind im Ar
 
 ### M1 – Framework-Matrix und Übernahme
 
+**Aktueller Nachweis.** G6.3 ist auf `a5f6a769` integriert und die Post-Merge-Workflows bestanden. Der technische Format-2-Nachfolger `e48097d4b5fd3d25` reproduziert Shell 0.18.0 und Bento 0.9.0. Der M2-Übernahmepin und Freigabeweg stehen im [QA-Nachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#m1-und-checkpoint-nachweis). Die folgende Vergleichsmatrix dokumentiert den Ausgangsvergleich.
+
 Der vollständige Vergleich wurde je Dateipfad mit Git-Blob-IDs für die drei Remote-Stände und die lokale Glide-Arbeitsfassung ausgeführt. Die verwalteten Framework-Dateien auf STEPS-Main und Chess-Main sind untereinander identisch. Gegen ihren Quellcommit unterscheiden sich nur die zwei erzeugten Übernahmemanifeste und die mitgelieferte Shell-Lizenzdatei. Glides G6.1-Main weicht von `3c43321b` in acht Framework-Dokumenten ab, bei den Framework-Laufzeitdateien stimmen die Git-Blobs überein.
 
 | Komponente | Verantwortung und führender Stand | Lokale Abweichung und Nachweis |
@@ -37,9 +39,9 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 | Phase/IDs | Abhängigkeit und überprüfbares Gate | Status und geführter Nachweis | Ursprünglich / Rest |
 |---|---|---|---|
 | M0.1–M0.3 | GitHub, lokale Stände, Checkpoints, Abgleich und priorisierter Einstieg dokumentiert | GEPRÜFT anhand der Ausgangsstände oben. Fremde ungesicherte Bestände sind inventarisiert und bleiben außerhalb des Schnitts | 2–4 h / 0 h für den abgeglichenen Nachweis |
-| M1.1–M1.4 | M0. Gleiche Modulbasis, klarer Source-of-Truth, reproduzierbare Übernahme und Rückkehr. G6.3-Quellstand technisch qualifizieren, PR prüfen, nach Freigabe Main-Checkpoint | IN BEARBEITUNG. Vergleich und G6.1-Checkpoint liegen vor. T125 ist im bestehenden [PR #250](https://github.com/n05a-design/glide-to-do/pull/250/checks) lokal korrigiert und geprüft. Vollmatrix des Korrekturstands, native Bedienabnahmen und Merge-Freigabe sind eigene Tore. | 4–8 h / 2–4 h plus CI und Merge-Freigabe |
-| M2.1–M2.7 | M1. Alle Host-Einstellungen nach Schlüssel und Semantik inventarisieren. Struktur, Datenrundlauf, Vorschau, Abbruch, Speicherfehler, Konflikt und echte Produktpfade in allen drei Hosts nachweisen | IN BEARBEITUNG in Glide (G6.3-Vorarbeit). Produkte nutzen verschiedene Schlüssel, Formate und Vorschauverträge. Weitere Adoption und Abnahme nach M1 | 5–10 h / 5–10 h plus externe Übernahme |
-| M3.1–M3.4 | M2. Rollen/Controls auflisten, nur belegte Doppelungen bearbeiten. Vergleichsansichten DE/EN, hell/dunkel, Font, DPI und native Tastatur | OFFEN. Designvertrag und Referenzprüfungen liegen vor | 6–12 h / 5–10 h |
+| M1.1–M1.4 | M0. Gleiche Modulbasis, klarer Source-of-Truth, reproduzierbare Übernahme und Rückkehr. | Quell-, CI- und Distributionsnachweis technisch erfüllt. Owner-Freigabe des neuen M2-Pins offen. | Referenzcheck und Freigabe des Pins |
+| M2.1–M2.7 | M1. Host-Semantik, Datenrundlauf, Vorschau, Abbruch, Speicherfehler, Konflikt und echte Produktpfade in allen drei Hosts. | G6.3 produktiv und qualifiziert. STEPS und Chess nutzen bereits SettingsView mit älterem Pin. Getrennte Folgeaufträge und Freigaben stehen unten. | Host-Übernahme und native Abnahmen |
+| M3.1–M3.4 | M2. Gemeinsame Textachsen und Abstandsrollen, belegte Änderungen und Plattformprüfung. | D115 entschieden. Audit durchgeführt. Umsetzung folgt mit Auftrag 04 nach M2-Freigaben. | 5–10 h plus Host-Abnahmen |
 | M4.1–M4.13 | M3. Je Arbeitsbereich einen vollständigen Ablauf vom Erzeugen bis zum Neustart prüfen, vorhandene Kernfunktionen stabilisieren | OFFEN. Reihenfolge Start/Home, Projekte, Navigation, Aufgaben, Heute, Kalender, Seiten, Editor, Suche, visuelle Arbeitsbereiche, Pixel-Werkstatt, Ansichtsfortsetzung, Einstellungen | 6–12 h / 6–12 h |
 | M5.1–M5.3 | M4. Kalt-/Warmstart, Einstellungen, Übersichten, Wechsel, Scrollen, Editor, Suche, Rendering, Speichern, Speicher und Langzeitbetrieb auf einem fixierten synthetischen Bestand messen. Jede Optimierung mit Gegenmessung | OFFEN. Vorhandene Messwerkzeuge zuerst verwenden | 6–12 h / 6–12 h |
 | M6.1–M6.12 | M5. Datenintegrität, Speicherfehler, Wiederherstellung, Migration, Undo/Redo, Locks, Schreibabbruch, Crash, Lifecycle, Plattformen, Langzeit und Pflichtmatrix. Keine blockierenden P0/P1 | OFFEN. Historische Nachweise übernehmen und mit dem eingefrorenen Kandidaten ergänzen | 5–10 h / 5–10 h |
@@ -47,7 +49,36 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 
 **Phase III.** P01–P04 und P06 bleiben in M4, P09–P10 in M3/M4, P11–P13 in M5, P14–P15 und P23 in M1/M6, P19/P21/P22/P24 in den jeweiligen Qualitäts- und Liefergates bis M7. P05/M15, neue PDF-Funktionen aus P07, P08, P16–P18 und P20 bleiben als Bestand oder Backlog im [Phase-III-Register](Glide_Phase3_Register.md#pakete). Bestehende visuelle, KI- und Exportfunktionen bleiben Gegenstand der Regressionstests. Neue Produktfunktionen, Kanban-/Mindmap-Erweiterungen, neue Vorlagen- und PDF-Systeme, Marketing und neue Cloud-Dienste liegen hinter M7.
 
-**Nächster ausführbarer Schritt.** G6.3 auf der eingefrorenen Main-Basis lokal streng prüfen, den autorisierten Branch und regulären PR sichern und die Pflichtmatrix beobachten. Erst nach qualifiziertem Merge den gemeinsamen Folgecheckpoint erstellen und die beiden Hostaufträge mit exaktem Pin versehen. M7 verbleiben geschätzt 33–66 effektive Stunden ab diesem Stand, zuzüglich externer Gates und Erprobung.
+**Nächster Arbeitsschritt.** Den technischen M2-Pin zur Owner-Freigabe vorlegen und die betroffenen Host-Aufträge aus den vorhandenen E07-Dokumenten starten, sobald ihre Freigaben vorliegen. D116 führt die Standardsymbole als eigenen Folgeauftrag.
+
+### M2 – Readiness und getrennte Freigaben
+
+| Arbeitspaket | Nächster konkreter Schnitt | Eingang und Abnahme |
+|---|---|---|
+| Glide G6.3 | Den integrierten Stand als Basis verwenden. | T400/T401/T402 sowie Vollmatrix belegt. Native Fenster-/Schrift-, Fokus- und Bedienabnahme bleibt offen. |
+| STEPS E07A/M2 | Bestehendes SettingsPanel auf qualifiziertem Pin weiterführen. Normalisierte Schlüssel und Altimport aus dem vorhandenen Inventar gegen aktuellen Main abgleichen. | Freigabe des Pins und eigener Host-Auftrag. DE/EN, Apply/Reset, ungültige Rohtexte, Vorschau/Rücknahme, Save-Fehler, Konflikte, Host-Aktionen und Neueröffnung/Neustart über echte Einstiege prüfen. Native Zielplattformen, vollständige Host-CI, Manifest und Rückkehr belegen. |
+| Chess & Chains E07B/M2 | Bestehendes SettingsWindow, ADR-010 und Host-Speicher an freigegebenen Pin anbinden. Vorhandenes Inventar und PQ-Nachweise nachziehen. | Freigabe des Pins und eigener Host-Auftrag. Erhalt von Vorschau, Übernahme, Abbruch/Escape, Sprachmarke, erneutem Öffnen, Fokus/Scrollen und stabiler Studio-/Puzzle-Identität. Plattformtests, komplette Checks, Übernahme-/Rollback-Nachweis. |
+| Glide G6.2 | Vorhandenen Fachbaum in `WorkspaceHost` einhängen und `ScrollRouter` einmal anbinden. | Gesonderte Freigaben gemäß G6-Matrix. Drei Zustände, feste Fußzeile, Listen-/Ordnerregeln, Drag/Undo, Navigation, Fokus, Mausrad und Trackpad auf Windows/macOS prüfen. |
+| Glide G6.4 | Info-Menü zum bestehenden `product_pages`-Einstieg führen, sobald Inhalte und Bedienwege gleichwertig belegt sind. | Eigener freigegebener PR. Offline, genau eine Darstellung pro Produktinformation, DE/EN, Links nur nach Klick und native Einstiege prüfen. |
+| Glide G6.5 | Bestehenden Lizenzbaustein ausschließlich für Information anbinden. | Eigener freigegebener PR. Offline und informative Darstellung der freien Stufe. Freie Funktionen weiter vollständig verfügbar. |
+| G6.6 | Systemübergreifende Matrix mit den tatsächlichen Pins abschließen. | Nach den freigegebenen Schnitten. Commit, Paket, Pfade, Tastatur/Trackpad, Scale, DE/EN, Themes, Screenreader-Grenzen, Pflege und Rückkehr getrennt je Host. |
+
+D114/G6.5 beinhaltet keine kommerzielle Freigabe. Preise, Schlüssel, Lizenzserver, Gerätebindung und zusätzliche Kryptografie bleiben außerhalb des Auftrags. [G6-Matrix und Freigaben](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) · [E07A](Ecosystem/E07A_STEPS_Integration.md) · [E07B](Ecosystem/E07B_Chess_and_Chains_Integration.md).
+
+#### SYM-01 – Standardsymbole nach D116
+
+Der Owner hat einen Folgeauftrag für ein Standardsymbol je gewöhnlichem Glide-Objekttyp gewählt. Die vorhandene Symbolbibliothek und individuelle Zuweisung bleiben produktiv. Der Folgeauftrag definiert vor Umsetzung eine eindeutige Typ-/ID-Matrix, stabile Standardsymbole im bestehenden Registry-Vertrag, Verhalten bei fehlender Ressource, Priorität individueller Icons und denselben Rückfall in Navigation, Übersichten und Suche. Systemglyphen, Aktionen, Status, Markenlogos und Fachgrafiken bleiben eigenständige Rollen. Die Standardsymbol-Entscheidung gilt für Glide.
+
+Abnahme des späteren Schnitts je Typ und Ansicht umfasst Standard, individuelle Übersteuerung und Rückfall beim Entfernen, DE/EN, Kontrast, DPI, linke Textachsen nach D115 sowie Tastatur- und Screenreader-Bedienung. Bestehende `icon`-Daten, Sicherungen und das Aufgabenformat bleiben erhalten. Typ-Matrix und konkrete Umsetzung brauchen den eigenen abgegrenzten Folgeauftrag.
+
+### M3 – Umsetzung von D115
+
+1. Auftrag 04 startet nach geklärten M2-Freigaben. Die gemessenen Fälle aus dem [Audit](../01_Repository/Glide/docs/07_QA_BERICHT.md#alignment--und-spacing-audit) je Ansicht als Baseline fixieren. Gleichartige Rollen anhand von Textbeginn, Widget-Geometrie und Funktion zuordnen. D112 und D113 separat bestätigen.
+2. Owner-Entscheidung zur neutralen Token-Quelle einholen. Die vorhandene Shell als Quelle mit Bento-Adapter und eine eigenständige neutrale Datenquelle anhand von Importgraph, Skalierung, Verteilung und Drift-Nachweis vergleichen. Fehlende Rollen für Sidebar, Settings, Aktionsflächen und optionale Symbole erst nach Baseline mit Referenzwerten belegen.
+3. In der gemeinsamen verantwortlichen Schicht konsolidieren. In freigegebenen Host-Schnitten abweichende Ausrichtungs- und Spacing-Aufrufe auf den Vertrag umstellen. Host-Daten, bestehende Funktionen, Fachkoordinaten, Icon-Zuweisung und Datenformate bewahren. D104 und WA-39/WA-50 pro veränderter Komponente prüfen.
+4. Abnahme im echten produktiven Einstieg mit Geometrie- und Konfigurationsassertions, DE/EN, Light/Dark/Kontrast, kleinen und schmalen Fenstern, Schriftgrenzen und 100/150/200 % einschließlich Monitorwechsel. Ein gemeinsamer Textbeginn je Gruppe, ein Skalierungsschritt je Rolle, D112 18×15/10, unveränderte D113-Erreichbarkeit, numerische Vergleichsspalten und fachliche Ausnahmen nachweisen. Tastatur, Fokus, Umbruch, Scrollen, Maus/Trackpad und tatsächliche Ansagen separat prüfen. In der Vollmatrix Regressionen zu Daten, Paket und Bedienung grün. Native und persönliche Befunde getrennt führen.
+
+**Entscheidungsvorlage zur Token-Quelle.** In Variante A führt ein fachneutraler Shell-Vertrag das Rollenregister und Bento projiziert daraus vorhandene Tokennamen. Das entspricht der heutigen Import-Richtung und hält die Verteilung im vorhandenen Checkpoint. Zu prüfen sind ein stabiler Vertrag ohne Tk-Import und die Semantik alter Host-Overrides. Variante B hält einen gemeinsamen versionierten Datenvertrag unterhalb von Shell und Bento. Beide konsumieren denselben Datenbestand. Das trennt Rollenbesitz von der Widget-Schicht, braucht jedoch einen eindeutigen Paket- und Checkpoint-Pfad sowie einen Byteparitätsnachweis. Zur Freigabe je Variante Source of Truth, Kompatibilität, Skalierung, Lizenz/Lieferung, Verbraucher und einen Test für Rollen-Drift vorlegen.
 
 **Historischer M2-Integrationskandidat vom 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
 
@@ -1062,7 +1093,7 @@ Statuswerte: Nicht begonnen · Analysiert · Konzipiert · Teilweise implementie
 | VIS-02 | Gruppierte Werkzeugleisten | 08 | Nicht begonnen | Pinnwand, Shell | MS-01 | Shell | – |
 | VIS-03 | Mindmaps | 08 | Nicht begonnen | neue Ansicht | DS-02 | Format | – |
 | SHELL-01/02 | Softwarekatalog „Weitere Programme“ | 09 | Konzipiert | Shell/Bento | MS-01 | Shell, Bento | – |
-| SYM-01 | Symbolbibliothek | 09 | Nicht begonnen | `ICONS`, Shell | MS-01 | Shell | – |
+| SYM-01 | Symbolbibliothek | 09 | Produktiv umgesetzt (E03, F164). „Nicht begonnen“ war der frühere Planstand. | `glide_shell.symbols`, `symbol_picker`, Glide `symbol_library` und `app.pyw` | MS-01, E03 | Shell-Vertrag, Glide-Host | [T378/T379 und offene native Abnahmen](../01_Repository/Glide/docs/07_QA_BERICHT.md#symbolaudit) |
 | PIXEL-01/02 | Pixel-Ebenen und weitere Werkstattfunktionen | 09 | Konzipiert | `drawing.py` | DS-02 | Zeichnungsformat | – |
 | TPL-01 | Erweiterte Vorlagenbibliothek, Klassifikation, Arbeitsumgebungen | 10 | Nicht begonnen | Vorlagen | – | ggf. Vorlagenformat | – |
 | PERF-02 | Progressive Bilddarstellung | 11 | Nicht begonnen | Bildseite, `image_conversion` | – | App | Messung Median/p95 |
@@ -1302,7 +1333,7 @@ Inhaberauftrag vom 28.11.2026: Vor der Aktualisierung von STEPS und Chess & Chai
 |---|---|---|---|
 | E01 | Development Consolidation | E01 | erledigt (`f8b89359`) |
 | E02 | Shell Framework Hardening | E02 | umgesetzt (`18becaf0`, `b2f7c13f`, `9e8527c4`); CI-Befunde A/B in E03 lokal behoben |
-| E03 | Shared Software Ecosystem, Marketing & Symbol System | neu | umgesetzt, lokal (§4.8.10) |
+| E03 | Shared Software Ecosystem, Marketing & Symbol System | neu | Symbolbibliothek produktiv in Glide-Main. Historischer erster lokaler Stand §4.8.10. [Aktueller Nachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#symbolaudit). Projektübergreifende Aktivierung ist hostbezogen. |
 | E04 | Bento Visualization & Composition System | alt E04 (Bento-Ausbau) | umgesetzt, lokal (§4.8.10) |
 | E05 | Performance, Rendering & Caching Foundation | alt E05 | teilweise, lokal (§4.8.10) |
 | E06 | Unified Framework Integration Checkpoint | neu (Teile alt E02/E03) | Historischer Checkpoint `a75783840fa855fe` aus `a5662506`. Bytevertrag und Rückkehr lokal korrigiert. Finaler Checkpoint und Freigabe offen. [E06-Abschlussprüfung](../01_Repository/Glide/docs/07_QA_BERICHT.md#e06-abschlussprüfung-und-freigabestand-28112026) |

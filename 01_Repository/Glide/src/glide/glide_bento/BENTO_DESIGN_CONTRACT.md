@@ -2,13 +2,19 @@
 
 Bento 0.9.0 benötigt Glide Shell `0.18.0`.
 
-Stand 12.12.2026 · Glide 1.3.1 · Bento Version 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.0 · Entscheidungen D100, D106, D110, D112
+Stand 13.12.2026 · Glide 1.3.1 · Bento Version 0.9.0 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.1 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
 Dieser Gestaltungsvertrag definiert die verbindlichen visuellen und interaktiven Standards für alle Bento-Komponenten (`glide_bento`). Er gilt gleichermaßen für Glide als Host sowie für jedes Folgeprojekt, das Bento übernimmt.
 
 ---
+
+
+## D115 – Alignment and semantic spacing
+
+Regular UI text, including card titles, subtitles, metrics, empty states and labelled actions, follows a shared left text axis within each content group. Shared spacing roles use the same logical-unit reference values across hosts and themes. Host token providers preserve these reference values and apply scaling once. The D112 compact HeaderCard keeps 18 × 15 padding. The 12 × 10 variant applies to compact content cards. See the [portable D115 role table and exceptions](../glide_shell/DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing).
+
 
 ## Aktionen auf farbigen Kacheln
 

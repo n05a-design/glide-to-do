@@ -2,6 +2,9 @@
 
 Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
+
+Die zukünftige D115-Bedienabnahme für gemeinsame Textachsen und Abstandsrollen folgt dem [M3-Auftrag](Glide_Entwicklungsplan.md#m3--umsetzung-von-d115). Mit synthetischen Daten je Host DE/EN, helle und dunkle Themes, unterschiedliche Schrift- und Fenstergrößen sowie DPI- und Monitorwechsel prüfen. Geometrie, Fokus, Trackpad und tatsächliche Ansagen getrennt protokollieren.
+
 ## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
 
 Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DPI, Ergebnis und gegebenenfalls Bild oder Fehlermeldung festhalten. Synthetischer Showcase „Stadtlicht / City Light“ (Bezugsdatum 07.12.2026, ausschließlich mit isoliertem `GLIDE_DATA_DIR` außerhalb OneDrive; Starter liegt im OneDrive-Prüfpaket `tests/qa-1.3.0/product-excellence-m3-prep-2026-12-07/`). **A10 (Windows-DPI-Prüfung am nativen Paket) und P08 (PDF-Freigabe) bleiben ausdrücklich offen.**
