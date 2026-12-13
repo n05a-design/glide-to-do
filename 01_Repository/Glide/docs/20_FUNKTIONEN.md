@@ -1,6 +1,6 @@
 # Funktionen – Glide
 
-**D114/G6.1:** Der [Glide-Hostvertrag für Einstellungen](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#5-einstellungsinventar-als-hostvertrag) ordnet die Format-2-Schlüssel ihren heutigen und geplanten Schreibpfaden zu. M160 bereitet die Registry aus den vorhandenen Host-Standardwerten vor. Der produktive Einstieg bleibt `ListApp.show_settings_dialog`.
+**Einstellungen im Entwicklungskandidaten (D114/G6.3).** Über den bisherigen Einstieg öffnen sich Allgemein, Erscheinungsbild, Bedienung, App-Funktionen und Daten und Speicher. Die Suche springt zum passenden Feld. Beim Wechsel der Kategorie bleiben Eingaben erhalten. „Standard wiederherstellen“ betrifft die aktive Kategorie und wirkt dauerhaft erst mit „Speichern“. „Abbrechen“ oder Esc schließen den Entwurf. Bestätigungen in Startseiten-Konfiguration, Tageshinweisen oder Belegkalender gelten unmittelbar. Die Sprache steht unter Allgemein. Bei einem Fehler springt Glide zur betroffenen Eingabe.
 
 Glide 1.3.1 ist der unveröffentlichte Entwicklungskandidat. Die Installationspakete des letzten öffentlichen Prereleases gehören zu v1.2.1. Der Versionsschnitt benötigt keine Datenmigration.
 

@@ -69,3 +69,12 @@ Fehlende allgemeine Funktionen nicht lokal bauen, sondern melden: anforderndes P
 ## 6. Abnahme
 
 Start und Bedienung (Windows; macOS/Linux soweit verfügbar), Konformität und Selbsttests aus der Kopie grün, alle Kriterien aus Abschnitt 4.1 inkl. Sicht- und Bediennachweisen erfüllt, Fachregressionen vor und nach der Integration grün, Datensicherung vor Formatänderungen, Leistungsmessung vorher/nachher mit eigenen Werkzeugen (keine Übernahme der Glide-Zahlen), Liste gemeldeter Framework-Anforderungen, Kompatibilitätszeile für die Matrix in Glide. Alle Prüfläufe unbeaufsichtigt (kein Dialog wartet auf den Inhaber).
+
+## Folgeauftrag Unified Foundation M1/M2 (13.12.2026)
+
+Auf Freigabe und qualifizierten Glide-Main-Checkpoint warten. Bei Start den neueren Main gegen c78c57c625e0b9a85037e05ec75de8c9eb1b3ceb prüfen und auf einem isolierten Produktbranch arbeiten. Die jetzige Basis ist der Checkpoint 240d2b605216bc2d. Der nächste Pin ist der qualifizierte Nachfolger mit Shell 0.18.0/Bento 0.9.0 oder dem tatsächlich freigegebenen kompatiblen Stand. Kennung, Quell-SHA und beide Manifest-SHA-256 vor der Übernahme notieren.
+
+1. Mit künstlichen Daten die bestehenden Einstellungen aus src/chess_and_chains/storage/settings.py und src/chess_and_chains/ui/settings_window.py inventarisieren. Typ, Standard, DE/EN-Label, Bereich, Zeitpunkt, Zurücksetzen, Altbestand und Kategorie A–E aus dem Masterplan belegen.
+2. Aus der Checkpoint-Ablage ausführen: `python -B <Checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <Sicherung-außerhalb-Repo> src`. Danach denselben Werkzeugpfad mit `--pruefen --mit-bento src` ausführen. Update- und Rückkehrprobe aus einer getrennten synthetischen Kopie mit `--zurueck <Sicherung> --mit-bento src`.
+3. Produktspezifische Adapter prüfen. Temporäre Scroll- oder Header-Anpassungen erst entfernen, wenn die neue gemeinsame Oberfläche denselben Tastatur-, Fremdbindungs- und Geometrievertrag nachweist. Produktspeicherung, Systemsprachmarke und Fachzustand im Host belassen.
+4. Abnahme in Chess & Chains: scripts/verify_glide_integration.py, tests/test_settings_window.py, ADR-010, Vorschau/Verwerfen/Speichern/Escape, PQ04.5 mit stabiler Studio- und Puzzle-Identität, vollständiges Checks-Gate. Format- und Produktdaten unverändert verifizieren. Plattform, Revision, Logs, Paketstatus und verbleibende Owner-Gates in dessen kanonischer Übergabe nachführen. Ergebnis und Checkpoint-ID an Glide M2 zurückmelden.

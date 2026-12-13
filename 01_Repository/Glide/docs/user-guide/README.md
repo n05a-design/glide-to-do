@@ -25,11 +25,15 @@ This guide explains how to use Glide in English. It is a **controlled translatio
 
 ## Interface language
 
-Glide 1.0.2 offers German and English. Choose **Settings › Appearance & Controls › Language** (*Einstellungen › Darstellung und Bedienung › Sprache*): *Automatic (System)*, *Deutsch* or *English*. The automatic setting uses English when the operating system reports an English locale and German otherwise. Your saved settings and data do not change when you switch the language.
+Glide offers German and English. In the 1.3.1 development candidate, choose **Settings › General › Language**. In the public prerelease, choose **Settings › Appearance & Controls › Language** (*Einstellungen › Darstellung und Bedienung › Sprache*): *Automatic (System)*, *Deutsch* or *English*. The automatic setting uses English when the operating system reports an English locale and German otherwise. Your saved settings and data do not change when you switch the language.
 
 **The whole interface is available in English** (D93, since Glide 1.0.0): menus, views, dialogs, messages, the built-in manual and the keyboard shortcut overview, the AI format description, the built-in templates and the default titles of new lists, pages and drawings. TXT and CSV exports use the chosen language, and Glide reads exports in either language. Quick capture understands English and German date and repeat words (for example `tomorrow`, `every week`, `morgen`, `jede Woche`). Only the names you gave your own content stay as you wrote them. Date formats and system dialogs follow your operating system. After switching the language in Settings, some fixed bars of the main window change after the next start; Glide says so when you switch. Please report missing or wrong translations with the [localization issue form](https://github.com/n05a-design/glide-to-do/issues/new?template=lokalisierung.yml).
 
 **How this guide names controls:** labels in **bold** are what the English interface shows. Quick-capture words are given in `code` style.
+
+## Settings in the 1.3.1 development candidate
+
+Settings opens from the existing menu or sidebar. Browse **General**, **Appearance**, **Interaction**, **App Features**, and **Data & Storage**, or use search to reach a field. Switching categories keeps your edits. **Restore defaults** stages defaults for the current category. **Save** applies the draft. **Cancel** or Escape discards your edits in the main window. Changes you confirm in the Home setup, daily hints, or busy calendar dialogs apply immediately.
 
 ## Keeping the guide in sync
 

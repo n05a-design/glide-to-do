@@ -1,6 +1,8 @@
 # Arbeitsregeln für Claude Code – Glide
 
-Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
+**Aktiver Meilenstein.** [Unified Foundation & Daily Driver](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
+
+Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.133.0 · Glide Bento 0.9.0 · Glide Shell 0.18.0
 
 Aktueller Quell-, Prüf- und Lieferstand: [Übergabe](00_Arbeitsvorbereitung/Glide_Uebergabe.md) und [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md). Aufgabenstatus und konkrete Gitautorisierung stehen im [Entwicklungsplan](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) sowie im [Meilenstein-Plan v1.0](00_Arbeitsvorbereitung/Glide_Meilenstein_v1_Plan.md).
 

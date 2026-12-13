@@ -476,3 +476,7 @@ Grundlage sind die [Entscheidungen aus der Phase-III-Abnahme](ARBEITSRICHTUNG.md
 - **Kopf und Seitenleiste.** „…“ verwendet dieselben Größen, Rollen, Rahmen und Zustände wie benachbarte Kopfaktionen. „Einstellungen …“ beginnt das Menü und steht oberhalb eines Trenners. Startseite und Heute bleiben schnell erreichbar. „Mehr anzeigen“ und „Weniger anzeigen“ machen den Zustand für Maus und Tastatur nachvollziehbar.
 - **Reiter.** Einstellungen nach Themen und die erweiterte Eingabe nach Arbeitsabschnitten gruppieren. Ein Dialog behält seine bestehenden Eingaben beim Reiterwechsel, führt Fehler zum richtigen Feld und bietet jederzeit die regulären Abschlussaktionen. Vorhandene Daten- und Fokusverträge bleiben maßgeblich.
 - **Listen.** Erledigt-Markierung vor der Listenposition. Der Griff vermittelt bei zulässigem Ziehen ein stabiles, sichtbares Ziel vor oder hinter einer Zeile. Mit Maus, Trackpad und dem bestehenden Tastaturweg prüfen. Nach dem Drop müssen Objektidentität, Reihenfolge und Undo/Redo nachvollziehbar bleiben.
+
+### Einstellungen nach D114/G6.3
+
+Glide verwendet die gemeinsame Kategorienavigation und Bento-Karten. Eingaben, Auswahl und Fehler verwenden dieselben Token- und Fokusrollen wie die anderen Dialoge. Hinweise und Beschriftungen brechen im Inhaltsbereich um. Kopf und Abschlussaktionen bleiben erreichbar, während die Karten scrollen. Design-, Hintergrund-, Monogramm- und Schriftmuster wirken im Dialog.

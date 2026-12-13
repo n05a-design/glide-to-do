@@ -313,30 +313,32 @@ with tempfile.TemporaryDirectory(prefix="glide-tempo-") as ordner:
         # --- E01: Umbruch im aktiven Einstellungsbereich -------------------
         def run_modal(dialog, *a, **k):
             dialog.deiconify()
-            panels = dialog._settings_panels
-            assert len(panels) == 10
-            for key, panel in panels.items():
-                dialog._activate_settings_category(key)
+            view = dialog.settings_view
+            assert tuple(view.nav_items) == ("general", "appearance", "interaction", "app", "data")
+            for key in view.nav_items:
+                view.select(key)
                 widths = []
                 for width in (740, 920):
                     dialog.geometry(f"{width}x660")
                     dialog.update()
                     assert dialog.winfo_width() == width, (width, dialog.winfo_width())
-                    assert [name for name, pane in panels.items() if pane.winfo_ismapped()] == [key], key
-                    wrap = panel._glide_wrap
-                    assert 160 <= wrap <= panel.winfo_width(), (key, width, wrap)
-                    labels = [widget for widget in panel.winfo_children()
-                              if isinstance(widget, (mod.tk.Label, mod.GlideCheckbutton))]
-                    assert labels and all(int(widget.cget("wraplength")) == wrap for widget in labels), (key, width)
-                    widths.append(wrap)
-                if key == "general":
-                    assert widths[0] < widths[1], (key, widths)
+                    assert view.active == key and view.controls
+                    assert view.canvas.winfo_width() > 0
+                    assert view.save_button.winfo_ismapped()
+                    assert view.save_button.winfo_rootx() >= view.actions.winfo_rootx()
+                    labels = [child for child in descendants(view.content)
+                              if isinstance(child, (mod.tk.Label, mod.GlideCheckbutton))
+                              and int(child.cget("wraplength")) > 0]
+                    assert labels and all(int(label.cget("wraplength")) <= max(label.winfo_width(), 320)
+                                          for label in labels if label.winfo_ismapped())
+                    widths.append(view.canvas.winfo_width())
+                assert widths[0] < widths[1], (key, widths)
             dialog.destroy()
 
         with patch.object(app, "run_modal", side_effect=run_modal):
             app.show_settings_dialog()
         ruhe(0.1)
-        pruefungen.append("E01: je ein sichtbarer Einstellungsbereich mit einheitlichem Umbruch bei zwei Breiten")
+        pruefungen.append("E01: aktive Bento-Gruppen, Umbruch und feste Speicheraktion bei zwei Breiten")
 
         ruhe(0.2)
         assert not fehler, fehler

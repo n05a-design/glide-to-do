@@ -283,15 +283,15 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-updates-') as tmp:
             def settings_check(dialog):
                 print(f"[test_ui_updates] Theme {theme}: settings_check Start...", flush=True)
                 assert dialog.cget('bg')==app.theme['bg']
-                dialog._settings_category_buttons['profile'].event_generate('<Button-1>')
+                dialog.settings_view.select("general")
                 dialog.update()
-                fields = [w for w in descendants(dialog._settings_panels['profile']) if isinstance(w, mod.tk.Entry)]
+                fields = [w for w in (dialog.settings_view.controls['profile_name'], *descendants(dialog.settings_view.controls['profile_logo'])) if isinstance(w, mod.tk.Entry)]
                 assert len(fields) == 2 and all(field.winfo_ismapped() for field in fields)
                 fields[0].delete(0,'end'); fields[0].insert(0,'Tim')
                 fields[1].delete(0,'end'); fields[1].insert(0,'TV')
-                dialog._settings_category_buttons['general'].event_generate('<Button-1>')
+                dialog.settings_view.select('general')
                 dialog.update()
-                startup = next(w for w in descendants(dialog._settings_panels['general']) if isinstance(w,(mod.tk.OptionMenu,mod.MacOptionMenu))
+                startup = next(w for w in descendants(dialog.settings_view.controls['startup_view']) if isinstance(w,(mod.tk.OptionMenu,mod.MacOptionMenu))
                                and w.cget('text') in ('Letzte Ansicht','Startseite','Vorlagen'))
                 assert startup.winfo_ismapped()
                 startup['menu'].invoke(1)

@@ -107,7 +107,8 @@ def main():
                     timings[key].append((time.perf_counter() - start) * 1000)
                     if pending_dialog[0] is not None:
                         dialog, pending_dialog[0] = pending_dialog[0], None
-                        getattr(dialog, "glide_close", dialog.destroy)()
+                        if dialog.winfo_exists():
+                            getattr(dialog, "glide_close", dialog.destroy)()
                         settle()
                 settle()
             counts["startseite"] = len(tuple(app.iter_descendants(app.home_content)))
@@ -126,7 +127,8 @@ def main():
                 def settings():
                     app.show_settings_dialog()
                     dialog, pending_dialog[0] = pending_dialog[0], None
-                    getattr(dialog, "glide_close", dialog.destroy)()
+                    if dialog.winfo_exists():
+                        getattr(dialog, "glide_close", dialog.destroy)()
                     settle()
                 def state(host):
                     gc.collect()
@@ -140,7 +142,7 @@ def main():
                     ("startseite", app.set_home_view, home, lambda: app.home_content),
                     ("bibliothek", app.set_library_view, library, lambda: app.home_content),
                     ("einstellungen", lambda: None, settings,
-                     lambda: pending_dialog[0] or app._settings_dialog_cache[1]),
+                     lambda: root),
                 ):
                     prepare()
                     settle()

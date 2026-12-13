@@ -1,8 +1,8 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 12.12.2026 · Glide 1.3.1 · Shell 0.17.0 · Bento 0.8.0 · Glide-System V1.132.0 (G6.1) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 12.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.0 (G6.3) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
-Abschnitte 1–4 dokumentieren die historische Matrix. Abschnitt 5 führt den implementierten G6.1-Hostvertrag. Die produktive G6-Host-Umstellung (Glide übernimmt `SettingsView`, `WorkspaceHost` und Co.) ist nicht freigegeben und braucht eine gesonderte Owner-Freigabe (Abschnitt 8). Alle Befunde stammen aus dem Quelltext von Main `28f17bac`, dem Aufrufpfad und den genannten Tests. Was nicht geprüft wurde, steht ausdrücklich als „nicht geprüft“ da.
+Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2, G6.4 und G6.5 erfordern eine eigene produktive Freigabe.
 
 ## 1. Arbeitsweise und Belegarten
 
@@ -122,11 +122,11 @@ M160 erzeugt **25 skalare Settings**. Sechs zusammengesetzte Felder (Designpaar,
 
 ## 7. Implementierungsplan G6.1 bis G6.6
 
-Reihenfolge: G6.1 → G6.3 → G6.2 → G6.4 → G6.5 → G6.6. G6.3 verwendet den bestehenden Menüeinstieg und benötigt G6.2 technisch nicht. Jedes Paket ist ein eigener Pull Request gegen Main, ohne Force-Push, mit voller Matrix. **Die produktiven Pakete G6.2 bis G6.5 starten erst nach der jeweiligen Owner-Freigabe.** Die Versionsfolgen folgen D104: nur tatsächlich weiterentwickelte Komponenten wechseln; das Glide-System führt eine neue Katalogversion je inhaltlicher Katalogänderung (siehe Abschnitt 10).
+Reihenfolge: G6.1 → G6.3 → G6.2 → G6.4 → G6.5 → G6.6. G6.3 verwendet den bestehenden Menüeinstieg und benötigt G6.2 technisch nicht. Jedes Paket ist ein eigener Pull Request gegen Main, ohne Force-Push, mit voller Matrix. **Die produktiven Pakete G6.2, G6.4 und G6.5 starten erst nach der jeweiligen Owner-Freigabe.** Die Versionsfolgen folgen D104: nur tatsächlich weiterentwickelte Komponenten wechseln; das Glide-System führt eine neue Katalogversion je inhaltlicher Katalogänderung (siehe Abschnitt 10).
 
 ### G6.1 Integrationsvertrag und Einstellungsinventar
 
-Implementiert im Entwicklungsbranch auf Main `cac16f3d`. M160 legt Kategorien, Aktionen und Renderer-Zuordnungen fest. T400 sichert Abdeckung, Quellen für Standardwerte und Datenkompatibilität ab. Verwendet werden die vorhandenen Verträge D104, D106 und D114. Die Anpassungen liegen im Glide-Host, ohne Änderung an der produktiven UI, an den Framework-Laufzeitdateien oder am persistierten Format. Rückweg: Revert des G6.1-PR.
+In Main `181a3df8` über #249 integriert. M160 legt Kategorien, Aktionen und Renderer-Zuordnungen fest. T400 sichert Abdeckung, Quellen für Standardwerte und Datenkompatibilität ab. Der Stand ist die Grundlage für G6.3.
 
 ### G6.2 Seitenleisten- und Workspace-Integration (D113)
 
@@ -138,16 +138,21 @@ Implementiert im Entwicklungsbranch auf Main `cac16f3d`. M160 legt Kategorien, A
 
 ### G6.3 Gemeinsame Einstellungsoberfläche
 
-- **Ziel:** Ersatz von `show_settings_dialog` durch `SettingsView` mit Registry und Entwurf; Host-Registrierung der Glide-Einstellungen; Entfernen der Altimplementierung.
-- **Dateien:** neues Glide-Modul für die Registrierung (Einstellungen, Renderer für Design/Hintergrund/Schrift/Seitenleistenbereiche/Wochenkapazität), `app.pyw` (Aufruf, Wegfall der 990 Zeilen: WA-50 begünstigt das), `settings_compat.py`, Menü-Einträge.
-- **Vorhanden:** Registry, `SettingsDraft`, `SettingsView`, T394/T395.
-- **Änderungen:** Registrierung mit Standardwerten und Validatoren aus den heutigen Konstanten (`DAILY_GOAL_MAX` u. a.), Abbruch/Standard/Übernahme über den Entwurf, nachgelagerte Wirkung (`apply_ui_font`, `apply_theme`, Sprachwechsel) als Host-Rückruf nach `commit`, Rollback bei Speicherfehler wie heute. Der Zwischenspeicher des Dialogs entfällt oder wird erhalten, je nach Messung.
-- **Abhängigkeiten:** G6.1; unabhängig von G6.2, soweit der Fußzeilen-Einstieg über das Menü bleibt. **Versionen:** App, System; Bento nur bei neuen Renderern (0.9.0). **Daten:** keine Formatänderung, `SETTINGS_VERSION` 2 bleibt; Round-Trip-Test aller Schlüssel gegen echte Alt-Sicherungen mit künstlichen Daten. **Designsystem:** Kategorien des Zielmodells, Bento-Karten je Gruppe, leere Kategorien ausgeblendet.
-- **Prüfung:** neue Gegenprobe „vorher/nachher gleiche gespeicherte Werte“ je Einstellung, Validierungsfälle (Logo, Name, Zahlenbereiche) mit Rücksprung auf Kategorie, Kategoriewechsel behält Entwurf, Standardwerte wirken erst nach Übernahme, Abbruch stellt Vorzustand her, Speicherfehler (nutzt die in #246 korrigierte Meldungslogik nicht unmittelbar, aber dieselbe Fail-close-Haltung), Sprach- und Designwechsel. Nativ: Bedienung per Tastatur, Screenreader. **Abnahme:** keine Einstellung geht verloren (Inventartest aus G6.1 grün), kein zweiter Einstellungsdialog. **Risiken:** hoch (größte Einzeländerung, Persistenz), Sonderfälle Hintergrund/Seitenleiste. **Rollback:** alter Dialog bleibt bis zur Abnahme per Schalter erreichbar, danach Revert. **Owner:** Entscheidung 1.
+Der reguläre Einstieg `ListApp.show_settings_dialog` verwendet `SettingsView`, M160, den Tk-freien Hostadapter M161 und die Renderer-Komposition M162. Der vorherige Dialog ist über die Git-Basis `181a3df8` nachvollziehbar. Rückweg beim Integrationsversuch ist der Revert.
 
-**Implementierungsauftrag nach Freigabe.** `app.pyw::ListApp.show_settings_dialog` wird zum Host-Einstieg. Ein Tk-freier Adapter überführt skalare und zusammengesetzte Werte des Inventars in den zentralen Entwurf und beim Speichern zurück ins Format 2. `SettingsView` verwendet bestehende Renderer-Slots für skalare Spezialfälle. Für die sechs zusammengesetzten Felder vor der Verdrahtung einen Adaptertest erstellen und danach den engsten vorhandenen Erweiterungspunkt für ihre Bedienung wählen. Die Host-Aktionen bekommen denselben Einstieg aus dem Abschnitt, müssen aber ihre heutige Schreibgrenze behalten. „Bereiche zurücksetzen“ bleibt eine Renderer-Aktion am Entwurf.
+Die erste Spalte der Paritätstabelle in Abschnitt 5 nennt den bisherigen und den neuen Einstiegsweg. Typ, Altvalidierung, Persistenz und bisherige Wirkung stehen pro Feld beziehungsweise Aktion in derselben Tabelle. G6.3 verwendet die dort genannten Typen, Grenzen, Datenpfade und Host-Effekte. Für alle Zeilen prüft T400 die Zuordnung. T401 prüft Host-Validierung, Format-2-Übernahme und Konfliktabgleich. T402 und die weitergeführten Produktregressionen prüfen die produktiven Bedienwege. „Aus“ für die Designautomatik bleibt auf Platte ein fehlender Schlüssel. Leere Wochentage bleiben `None`, null Minuten bleiben `0`.
 
-Das Speichern muss Validierung und Fokusziel vor dem ersten Host-Schreibvorgang ermitteln. Die bisherige Fehleranzeige und Wiederherstellung von Einstellungen, Sprache und Design bleiben erhalten. Im Entwurf werden ungültige Rohtexte, Standardwerte und Kategorieänderungen bis zur Bestätigung verwaltet. Bei Kollisionen mit Unterdialogen deren bestätigte Werte übernehmen, unbeteiligte ungespeicherte Eingaben behalten und einen gezielten Test für `show_home_stats` ergänzen. Renderervorschauen dürfen nur den Dialog verändern. Native Windows- und macOS-Tests prüfen Tastatur, Fokus, DE/EN, hell/dunkel, Schrift und Skalierung. Den Altdialog nach erfolgreichem Paritätsnachweis entfernen. Ein Rückfall während der Einführung endet spätestens mit der Abnahme. Eine Framework-Erweiterung wird erst nach Nachweis einer fehlenden Fähigkeit entschieden.
+| Zusätzlicher Paritätsbeleg | G6.3-Verhalten |
+|---|---|
+| Startauswahl und Startlisten-ID | Bedingte Anzeige und eigene ID-Auswahl mit stabiler Zuordnung bei gleichen Listennamen. Ein ungültiges Ziel führt vor dem Speichern zum Feld zurück. Die geladene Altdatei behält Glides bisherigen Start-Fallback. |
+| Profil, Akzent und Schrift | Profilvalidierung im Entwurf. Monogramm- und Schriftmuster im Dialog. Die produktive Schrift und der Akzent werden nach dem Speichern aktualisiert. |
+| Design, Automatik und Hintergrund | Paarbildung, Systemauflösung, Spiegel über `set_design`, je Design dieselben Hintergrundmuster. Auswahl eines Musters setzt weiterhin die Hintergrundfarbe auf den Designstandard. |
+| Seitenleistenwerte | Sichtbarkeit und Reihenfolge im gemeinsamen Editor. Öffnungsziele aus dem bestehenden Seitenleistenpfad werden geladen und beim Zurücksetzen wie bisher auf Hauptansicht gesetzt. |
+| Startseitenkonfiguration | Bestätigt der Unterdialog, übernimmt der Hauptentwurf dessen `show_home_stats` und hält übrige Eingaben. Einschalten des Hauptschalters blendet die Statistik-Kachel wieder ein. |
+| Sonstige Host-Aktionen | Tageshinweise, Belegkalender, Systemmitteilungsprobe und Datenordnerwechsel nutzen ihre bisherigen Bestätigungs- und Speicherwege. |
+| Abbruch, Standard und Validierung | Esc/Abbrechen beenden den Hauptentwurf. Standard wirkt auf die aktive Kategorie. Fehler behalten Rohtext und springen zum betroffenen Feld. Speicherfehler behalten den Entwurf und lassen Sprache und Theme beim Vorzustand. |
+
+D104: System V1.133.0, Shell 0.18.0 (strukturierte Entwurfswerte, Rohtext, Abgleich), Bento 0.9.0 (Host-Aktionen je Karte, Fehlerfokus, lokales Scrollen). Der App-Kandidat bleibt 1.3.1. Die Formate bleiben 27/2/2/2. Prüfstand und Grenzen führt der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d114g63--produktive-einstellungen-12122026).
 
 ### G6.4 Produktidentität und weitere Projekte
 

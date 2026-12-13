@@ -123,6 +123,7 @@ class SettingsViewTest(unittest.TestCase):
         self.assertEqual(self.saved["shell.font_scale"], 1.0)
 
     def test_suche_springt_zur_einstellung(self):
+        self.win.focus_force()
         treffer = self.view.search("bewegung")
         self.assertEqual([t.key for t in treffer], ["shell.reduced_motion"])
         self.view._open_hit(treffer[0])

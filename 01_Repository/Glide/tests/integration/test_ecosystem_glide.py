@@ -228,24 +228,22 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
         # des registrierenden Hauptfensters entfernen, ohne Shutdown-Ausnahme.
         app.WINDOWS_CHROME_RETRY_DELAYS_MS = (60_000,) * len(chrome_delays)
     def inspect_settings():
-        dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "_settings_panels")), None)
+        dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "settings_view")), None)
         if dlg is None:
             root.after(40, inspect_settings)
             return
-        panels = dlg._settings_panels
+        view = dlg.settings_view
         if mod.IS_WINDOWS:
             jobs = tuple(dlg._glide_chrome_jobs)
             assert jobs, "Windows-Retry muss beim Schließen noch ausstehen"
             settings_check["chrome_jobs"] = jobs
             settings_check["chrome_commands"] = [root.tk.call("after", "info", job)[0] for job in jobs]
-        settings_check["count"] = len(panels)
-        settings_check["initial_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
-        dlg._activate_settings_category("planning")
-        dlg.update_idletasks()
-        settings_check["planning_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
-        dlg._activate_settings_category("appearance")
-        dlg.update_idletasks()
-        settings_check["appearance_packed"] = [k for k, p in panels.items() if p.winfo_manager() == "pack"]
+        settings_check["categories"] = tuple(view.nav_items)
+        settings_check["initial"] = view.active
+        view.select("app")
+        assert "daily_capacity_minutes" in view.controls
+        view.select("appearance")
+        assert "design" in view.controls
         dlg.event_generate("<Escape>")
     root.after(60, inspect_settings)
     app.show_settings_dialog()
@@ -257,10 +255,8 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
         for command in settings_check["chrome_commands"]:
             assert not root.tk.call("info", "commands", command), command
             assert command not in root._tclCommands, command
-    assert settings_check.get("count") == 10, settings_check
-    assert settings_check.get("initial_packed") == ["general"], settings_check
-    assert settings_check.get("planning_packed") == ["planning"], settings_check
-    assert settings_check.get("appearance_packed") == ["appearance"], settings_check
+    assert settings_check.get("categories") == ("general", "appearance", "interaction", "app", "data")
+    assert settings_check.get("initial") == "general"
 
     # Kategorisierte erweiterte Eingabe: fünf Reiter, Wechsel und Validierungs-Rücksprung.
     form_check = {}
@@ -282,7 +278,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     assert form_check.get("buttons") == ["content", "planning", "repeat", "organization", "more"], form_check
     assert form_check.get("initial") == ["content"], form_check
     assert form_check.get("org") == ["organization"], form_check
-    schritte.append("Einstellungen (10 Kategorien) und erweiterte Eingabe (5 Reiter)")
+    schritte.append("Einstellungen (5 Kategorien) und erweiterte Eingabe (5 Reiter)")
 
     for widget in list(root.winfo_children()):
         try:

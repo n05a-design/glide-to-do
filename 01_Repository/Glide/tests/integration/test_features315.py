@@ -257,10 +257,10 @@ with tempfile.TemporaryDirectory(prefix="glide-features315-") as folder:
             def settings_dialog(dialog, parent=None):
                 dialog.geometry("780x640")
                 dialog.update()
-                dialog._activate_settings_category("planning")
+                dialog.settings_view.select("app")
                 dialog.update()
                 widgets = list(descendants(dialog))
-                feld = next(w for w in descendants(dialog._settings_panels["planning"])
+                feld = next(w for w in descendants(dialog.settings_view.content)
                             if w.winfo_name() == "daily_capacity")
                 assert feld.winfo_ismapped()
                 speichern = next(w for w in widgets if isinstance(w, mod.RoundedButton) and w.text == "Speichern")

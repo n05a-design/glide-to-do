@@ -3,11 +3,11 @@
   "version": 1,
   "host": "glide",
   "provenance": {
-    "framework_checkpoint": "b7e9025efd705f08",
+    "framework_checkpoint": "d644a9a2c7c0f231",
     "framework_checkpoint_status": "reference-only",
-    "framework_checkpoint_bento": "0.5.2",
-    "shell": "0.17.0",
-    "bento": "0.8.0"
+    "framework_checkpoint_bento": "0.8.0",
+    "shell": "0.18.0",
+    "bento": "0.9.0"
   },
   "about": {
     "contract": 1,
@@ -63,12 +63,25 @@
     "exceptions": []
   },
   "settings": {
-    "contract": "D114/G6.1",
-    "status": "prepared",
+    "contract": "D114/G6.3",
+    "status": "integrated",
     "entry": "src/glide/app.pyw::ListApp.show_settings_dialog",
     "inventory": "src/glide/settings_inventory.py",
     "checks": [
-      "tests/unit/test_einstellungsinventar.py"
+      "tests/unit/test_einstellungsinventar.py",
+      "tests/unit/test_settings_host.py",
+      "tests/integration/test_settings_glide.py",
+      "tests/integration/test_settings_view.py"
+    ],
+    "components": [
+      "glide_shell.settings_registry.SettingsRegistry",
+      "glide_shell.settings_registry.SettingsDraft",
+      "glide_bento.settings_view.SettingsView"
+    ],
+    "adapter": "src/glide/settings_host.py",
+    "renderers": "src/glide/settings_dialog.py",
+    "exceptions": [
+      "about-and-licensing: G6.4/G6.5"
     ]
   },
   "header": {

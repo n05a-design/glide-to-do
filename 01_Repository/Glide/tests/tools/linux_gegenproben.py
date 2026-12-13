@@ -90,15 +90,31 @@ CASES = (
      'self.settings.get("week_start"))\n        if review:',
      'assert fresh(a["id"])["planned_date"] == chosen'),
     ("hintergrundvorschau", "test_hintergrund330.py",
-     # Beide Wege (Reiterwechsel und Scrollen) bauen dasselbe Vorschauraster.
-     'def hintergrund_aufbauen(*_args):\n            design = design_schluessel.get',
-     'def hintergrund_aufbauen(*_args):\n            return\n            design = design_schluessel.get',
+     '        def draw():\n            for child in parent.winfo_children():',
+     '        def draw():\n            return\n            for child in parent.winfo_children():',
      'assert gesehen.get("kacheln") == 6'),
     ("dialogabschluss", "test_fenster330.py",
-     'dialog._glide_chrome_jobs = set()\n            dialog.withdraw()\n            dialog._glide_modal_finished.set(True)',
-     'dialog._glide_chrome_jobs = set()\n            dialog._glide_modal_finished.set(True)',
+     'dialog.bind("<Escape>", lambda _event: (dialog.destroy(), "break")[1])',
+     'dialog.bind("<Escape>", lambda _event: "break")',
      'Esc schließt nicht'),
+    ("einstellungen-rohtext", "test_settings_glide.py",
+     'return deepcopy(self._raw.get(key))',
+     'return None',
+     'self.assertEqual(target.get(), "not minutes")',
+     ('ProductSettingsTests.test_invalid_input_survives_navigation_and_focus_precedes_write',)),
+    ("einstellungen-hostabgleich", "test_settings_glide.py",
+     'if key in confirmed or before.get(key) != after.get(key):',
+     'if False:',
+     'self.assertFalse(view.controls["show_home_stats"].variable.get())',
+     ('ProductSettingsTests.test_geometry_and_confirmed_action_in_the_glide_window',)),
 )
+
+SOURCES = {
+    "hintergrundvorschau": "settings_dialog.py",
+    "dialogabschluss": "settings_dialog.py",
+    "einstellungen-rohtext": "glide_shell/settings_registry.py",
+    "einstellungen-hostabgleich": "settings_host.py",
+}
 
 
 def main():
@@ -138,8 +154,8 @@ def main():
             # Einzelne Suiten verwenden weitere Prüfhelfer relativ zum Repo.
             shutil.copytree(REPO / "tests/tools", clone / "tests/tools",
                             ignore=shutil.ignore_patterns("__pycache__"))
-            app = clone / "src/glide/app.pyw"
-            source = app.read_text(encoding="utf-8")
+            mutation_target = clone / "src/glide" / SOURCES.get(name, "app.pyw")
+            source = mutation_target.read_text(encoding="utf-8")
             if source.count(old) != 1:
                 raise ValueError(f"Mutation {name} ist nicht mehr eindeutig")
             source = source.replace(old, new)
@@ -157,7 +173,7 @@ def main():
                                     "grund": "Positive Basis dieser Suite nicht grün"})
                     print(f"{name}: NICHT BELEGT (positive Basis dieser Suite nicht grün)", flush=True)
                     continue
-            app.write_text(source, encoding="utf-8")
+            mutation_target.write_text(source, encoding="utf-8")
             run = subprocess.run(command, cwd=clone, env=env, capture_output=True,
                                  text=True, encoding="utf-8", errors="replace", timeout=900)
             output = run.stdout + run.stderr
@@ -170,7 +186,7 @@ def main():
                             "erwartete_beobachtung": observation, "gegenprobe_rot": ok})
             print(f"{name}: {'passend rot' if ok else 'NICHT BELEGT'}", flush=True)
     (args.protokoll / "ergebnis.json").write_text(json.dumps(
-        {"plattform": sys.platform, "gegenproben": results}, ensure_ascii=False, indent=2) + "\n")
+        {"plattform": sys.platform, "gegenproben": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0 if all(result["gegenprobe_rot"] for result in results) else 1
 
 

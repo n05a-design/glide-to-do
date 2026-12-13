@@ -1,6 +1,6 @@
 # Prüfplan – Glide
 
-**D114/G6.1:** Der [Glide-Hostvertrag für Einstellungen](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#5-einstellungsinventar-als-hostvertrag) ordnet die Format-2-Schlüssel ihren heutigen und geplanten Schreibpfaden zu. T400 qualifiziert Inventar, DE/EN, Defektgegenprobe und synthetische Format-2- beziehungsweise Altstände.
+**D114/G6.3.** T394/T395 prüfen den gemeinsamen Entwurf und die Bento-Sicht. T400 prüft das Inventar. T401 prüft den Tk-freien Hostadapter mit Format-2-Rundlauf, Validierungsabbruch, Speicherfehler und Konfliktabgleich. T402 prüft produktive Glide-Kategorien, Bedienwege, Fehlerfokus und Fenstergeometrie mit künstlichen Daten. Native Bedien-, DPI- und Screenreader-Abnahmen bleiben eigenständige Nachweise.
 
 **Pflegebezug:** Geänderte Prüfverfahren und Pflichtfälle werden nach der [Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) mit ausführbaren Tests, System-Testkatalog und Funktionsverträgen abgeglichen. Ergebnisse gehören in den [QA-Bericht](07_QA_BERICHT.md); vorhandene Testdateien allein sind kein Ausführungsnachweis.
 

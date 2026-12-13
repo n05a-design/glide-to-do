@@ -127,15 +127,11 @@ class SettingsInventoryTests(unittest.TestCase):
             self.assert_inventory_matches({**self.defaults, "unclassified_example": True})
 
     def test_dialog_fields_cover_actual_writes_including_design_mirrors(self):
-        dialog = self.methods["show_settings_dialog"]
-        writes = settings_keys(dialog, writes_only=True)
-        writes |= settings_keys(self.methods["set_design"], writes_only=True)
-        self.assertEqual(writes, {field.key for field in inventory.DIALOG_FIELDS} | set(inventory.DIALOG_MIRRORS))
-        actions = {node.attr for node in ast.walk(dialog) if isinstance(node, ast.Attribute)
-                   and isinstance(node.value, ast.Name) and node.value.id == "self"
-                   and (node.attr.startswith("show_") and node.attr != "show_info"
-                        or node.attr == "test_system_notification")}
-        self.assertEqual(actions, set(inventory.HOST_ACTIONS))
+        registry = inventory.build_registry(self.host, self.locales, composite=True)
+        self.assertEqual(set(registry.keys()), {field.key for field in inventory.DIALOG_FIELDS})
+        self.assertTrue(set(inventory.DIALOG_MIRRORS).isdisjoint(registry.keys()))
+        self.assertEqual(settings_keys(self.methods["set_design"], writes_only=True) - {"design"},
+                         {"theme", "color_mode", "glass_mode"})
         shared = {"show_home_tiles_dialog": {"show_home_stats"},
                   "show_daily_hint_settings": {"daily_hint_state"}}
         for name, (_, _, label, keys) in inventory.HOST_ACTIONS.items():

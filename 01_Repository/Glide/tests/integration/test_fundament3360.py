@@ -192,7 +192,7 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
                 def inspect():
                     try:
                         opened.append(dialog)
-                        dialog._activate_settings_category("planning")
+                        dialog.settings_view.select("app")
                         dialog.update()
                         capacity = next(w for w in app.iter_descendants(dialog) if w.winfo_name() == "daily_capacity")
                         assert capacity.winfo_ismapped(), "E01: Planungskapazität ist nicht sichtbar"
@@ -214,13 +214,11 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
             app.show_settings_dialog()
             settle()
             first = opened[-1]
-            assert first.winfo_exists() and first.state() == "withdrawn", "E01: wiederverwendbares Einstellungsfenster fehlt"
+            assert not first.winfo_exists(), "E01: Dialog und Entwurf müssen nach Abbruch freigegeben sein"
             assert root.grab_current() is None, "E01: geschlossener Dialog hält den Griff"
-            initial_widgets = tuple(app.iter_descendants(first))
             app.show_settings_dialog()
             settle()
-            assert opened[-1] is first, "E01: unveränderter Dialog erneut aufgebaut"
-            assert tuple(app.iter_descendants(first)) == initial_widgets, "E01: unveränderte Bereiche erneut aufgebaut"
+            assert opened[-1] is not first and not opened[-1].winfo_exists()
             app.settings["daily_capacity_minutes"] = 481
             app.show_settings_dialog()
             settle()
@@ -234,7 +232,7 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
             settle()
             assert root.grab_current() is None
             app.run_modal = original_modal
-            print("OK E01: echter Modalweg, Abbruch/Zurücksetzen, Wiederverwendung, Kontextwechsel, Zerstören")
+            print("OK E01: echter Modalweg, Abbruch/Zurücksetzen, erneutes Öffnen, Kontextwechsel, Zerstören")
         assert not errors, errors
     finally:
         app.cancel_pending_callbacks()
