@@ -12,6 +12,69 @@ M1-Quell- und CI-Tor ist erfüllt. Der vorhandene G6.1-Pin `d644a9a2c7c0f231352d
 | Shell-Manifest SHA-256 | `86954f1ca924ca1f096a62c862965e500da9f47892f772bfccc088bdbf3f722c` |
 | Bento-Manifest SHA-256 | `0b4d0a7638d0a23799b627dda45ee403dc0b9c40210c3fb66e0babe63ab7c180` |
 
+### M2-Checkpoint nach Auftrag 02
+
+[PR #252](https://github.com/n05a-design/glide-to-do/pull/252) ist integriert.
+Der exakte Main `448515ff31ece5361c863aa0130e9a8097bdf7b1` bestand die
+[Vollmatrix auf Main](https://github.com/n05a-design/glide-to-do/actions/runs/49145025765)
+einschließlich Windows-Tk-9.1-Vollprüfung, eigenständigem Windows-Paket und
+Merge-Tor. [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/49145025738)
+und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/49145024156)
+waren erfolgreich. Der macOS-Job wird beim Main-Push vertragsgemäß
+übersprungen. Der [native Paket- und isolierte Startbeleg](https://github.com/n05a-design/glide-to-do/actions/runs/49138999873/job/151160681651)
+verwendete PR-Testmerge `bd778041b5d6af3f1ecc0de81d4f4c6335e5ed62`
+des PR-Heads `6b11f797318a99a21273f728822055bec1b84d1e`.
+Testmerge, PR-Head und Main haben Git-Tree `b45997f9049c59900f57ec702f9511a6272dde76`. Die
+separaten persönlichen und nativen Bedienabnahmen bleiben offen.
+
+| Merkmal | Geprüfter Wert |
+| --- | --- |
+| Verbindlicher M2-Übernahmepin | `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` |
+| Quellcommit | `448515ff31ece5361c863aa0130e9a8097bdf7b1` |
+| Komponenten | Glide 1.3.1, Shell 0.18.0, Bento 0.9.0, System V1.133.1 |
+| Formate und Entscheidungen | Aufgaben 27, Einstellungen 2, Austausch 2, Checkpoint 2, D01–D116 |
+| Shell-Manifest SHA-256 | `5b90a5219d3329019ae1bd3891083b86fcdf7aecc58c041df8e8bae602555b6d` |
+| Bento-Manifest SHA-256 | `1c04e263c35faddca59436187334e2f510f274b1f3b5ed2516fd8b839af76bac` |
+| Ablage | Privates Glide-Archiv / `auftrag-02-2026-12-13/m2-checkpoint-d10a92005e2e2c50/` |
+
+`framework_checkpoint.py --commit` lief zweimal außerhalb des Checkouts.
+73 Nutzdateien, SHA-256-Manifest, Format-2-Kennung und alle identitätsrelevanten
+Daten sind gleich. Das Erzeugungsdatum ist Metadatum. 71 Nutzdateien sind mit
+Git-Blob und SHA-256 belegt. Zwei Paketmanifeste werden aus der eingefrorenen
+Quelle erzeugt. Die Snapshot-ID wird bei Übernahme im Host referenziert.
+Die Checkpoint-Quelle trägt keine Selbstreferenz.
+
+T375, beide 16/16-Selbsttests aus dem Checkpoint und die Übernahme aus den
+beiliegenden Werkzeugen bestanden auf Windows. Ein isolierter Referenzordner
+übernahm von Shell 0.17.0/Bento 0.8.0 mit Pin `240d2b60…`.
+`--zurueck` stellte 71 verwaltete Dateien bytegleich
+wieder her. Die unabhängige Host-Datei blieb erhalten. Im Git-Lieferbaum
+`07_Python-Versionen` stimmten 339 Quell-/Lieferpaare bytegleich überein.
+
+Gegenüber dem erhaltenen Kandidaten `e48097d4b5fd3d255dcb46e9cf20083e8a741aeee486b2f5c0d9bfe025463f7f` sind 60 der 71 Git-Blob-Dateien
+bytegleich. Die elf Änderungen betreffen ausschließlich die nachstehenden
+portablen Verträge und Begleitdokumente. Die beiden generierten Paketmanifeste
+folgen der neuen Quellprovenienz. Laufzeitcode, Werkzeuge, Lizenz und Ressourcen
+sind bytegleich.
+
+- `src/glide_bento/BENTO_DESIGN_CONTRACT.md`
+- `src/glide_bento/README.de.md`
+- `src/glide_bento/README.md`
+- `src/glide_shell/AI_GUIDE_NEW_PROJECTS.md`
+- `src/glide_shell/AI_MIGRATION_EXISTING_APPS.md`
+- `src/glide_shell/DESIGN_RICHTLINIEN.md`
+- `src/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md`
+- `src/glide_shell/KI_MIGRATION_BESTEHENDE_ANWENDUNG.md`
+- `src/glide_shell/README.de.md`
+- `src/glide_shell/README.md`
+- `src/glide_shell/STARTPROMPT_KI.md`
+
+D115 enthält Linksausrichtung, gemeinsame Textachsen und identische
+Referenzwerte je semantischer Abstandsrolle für alle Hosts. Die technische
+Durchsetzung bleibt M3. D116 bleibt ein Glide-spezifischer Folgeauftrag.
+Der Inhaber hat diesen exakten Checkpoint am 13.12.2026 als verbindlichen M2-Übernahmepin freigegeben.
+E07A und E07B starten nach den jeweiligen Host-Freigaben.
+
 ### Symbolaudit
 
 Der historische E03-Quellnachweis auf [G6.1](https://github.com/n05a-design/glide-to-do/tree/181a3df891dc60f09a48497b8480a56610a05777) führt M144/M145/M148, F091/F164, T378/T379 und System V1.98. Der aktuelle Stand enthält dieselben produktiven Einstiege. [Funktionsvertrag](20_FUNKTIONEN.md#symbolbibliothek-mit-png-svg-import-ecosystem-e03), [Systemregister](../src/glide/README.md) und D59/D84/D110 belegen Zusammenspiel und Grenzen.
