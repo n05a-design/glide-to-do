@@ -1,6 +1,6 @@
 ﻿# Glide – Übergabe an eine neue Sitzung
 
-Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D115 · Formate 27/2/2/2
+Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
@@ -10,7 +10,7 @@ Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 �
 
 **Übernahme.** Technischer Format-2-Kandidat `e48097d4b5fd3d25`, Shell 0.18.0, Bento 0.9.0. Pin-Freigabe offen. Der kanonische G6.1-Checkpoint `d644a9a2c7c0f231` bleibt Referenz. Die lokalen OneDrive- und historischen Arbeitsstände bleiben geschützt. `b733f501` steht separat auf `docs/glide-ablage-audit-2026-12-13`.
 
-**Fortsetzung.** [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) gilt für neue oder angefasste Oberflächen. M2-Freigaben, Folgeaufträge und M3/04 stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#m2--readiness-und-getrennte-freigaben). Automatische Objektsymbole und die Architektur der gemeinsamen Token-Quelle sind separate Owner-Entscheidungen. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
+**Fortsetzung.** [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) gilt für neue oder angefasste Oberflächen. M2-Freigaben, Folgeaufträge und M3/04 stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#m2--readiness-und-getrennte-freigaben). D116 legt automatische Objekttyp-Symbole als [eigenen Folgeauftrag](Glide_Entwicklungsplan.md#sym-01--standardsymbole-nach-d116) fest. Die Architektur der gemeinsamen Token-Quelle ist offen. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 
 ## Historische Arbeits- und Prüfnachweise
 

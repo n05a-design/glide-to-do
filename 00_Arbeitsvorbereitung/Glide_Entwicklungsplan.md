@@ -49,7 +49,7 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 
 **Phase III.** P01–P04 und P06 bleiben in M4, P09–P10 in M3/M4, P11–P13 in M5, P14–P15 und P23 in M1/M6, P19/P21/P22/P24 in den jeweiligen Qualitäts- und Liefergates bis M7. P05/M15, neue PDF-Funktionen aus P07, P08, P16–P18 und P20 bleiben als Bestand oder Backlog im [Phase-III-Register](Glide_Phase3_Register.md#pakete). Bestehende visuelle, KI- und Exportfunktionen bleiben Gegenstand der Regressionstests. Neue Produktfunktionen, Kanban-/Mindmap-Erweiterungen, neue Vorlagen- und PDF-Systeme, Marketing und neue Cloud-Dienste liegen hinter M7.
 
-**Nächster Arbeitsschritt.** Den technischen M2-Pin zur Owner-Freigabe vorlegen und die betroffenen Host-Aufträge aus den vorhandenen E07-Dokumenten starten, sobald ihre Freigaben vorliegen. Symbol-Defaults sind eine separate Produktentscheidung.
+**Nächster Arbeitsschritt.** Den technischen M2-Pin zur Owner-Freigabe vorlegen und die betroffenen Host-Aufträge aus den vorhandenen E07-Dokumenten starten, sobald ihre Freigaben vorliegen. D116 führt die Standardsymbole als eigenen Folgeauftrag.
 
 ### M2 – Readiness und getrennte Freigaben
 
@@ -65,7 +65,11 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 
 D114/G6.5 beinhaltet keine kommerzielle Freigabe. Preise, Schlüssel, Lizenzserver, Gerätebindung und zusätzliche Kryptografie bleiben außerhalb des Auftrags. [G6-Matrix und Freigaben](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) · [E07A](Ecosystem/E07A_STEPS_Integration.md) · [E07B](Ecosystem/E07B_Chess_and_Chains_Integration.md).
 
-**Owner-Entscheidung für SYM-01.** Soll jeder gewöhnliche Objekttyp künftig ein automatisches Standardsymbol bekommen? Variante A erhält die aktuelle ruhige Seitenleiste und individuelle Zuweisung. Variante B ergänzt ein semantisches Standardicon je definiertem Typ. Vor Variante B sind Typen, Symbolquelle, Fallback in Suche und Übersicht, Verhältnis zu individuellen Icons, Pflege, DE/EN-Beschriftung und Screenreader-Verhalten festzulegen. Bis zur Entscheidung gilt der heutige Stand.
+#### SYM-01 – Standardsymbole nach D116
+
+Der Owner hat einen Folgeauftrag für ein Standardsymbol je gewöhnlichem Glide-Objekttyp gewählt. Die vorhandene Symbolbibliothek und individuelle Zuweisung bleiben produktiv. Der Folgeauftrag definiert vor Umsetzung eine eindeutige Typ-/ID-Matrix, stabile Standardsymbole im bestehenden Registry-Vertrag, Verhalten bei fehlender Ressource, Priorität individueller Icons und denselben Rückfall in Navigation, Übersichten und Suche. Systemglyphen, Aktionen, Status, Markenlogos und Fachgrafiken bleiben eigenständige Rollen. Die Standardsymbol-Entscheidung gilt für Glide.
+
+Abnahme des späteren Schnitts je Typ und Ansicht umfasst Standard, individuelle Übersteuerung und Rückfall beim Entfernen, DE/EN, Kontrast, DPI, linke Textachsen nach D115 sowie Tastatur- und Screenreader-Bedienung. Bestehende `icon`-Daten, Sicherungen und das Aufgabenformat bleiben erhalten. Typ-Matrix und konkrete Umsetzung brauchen den eigenen abgegrenzten Folgeauftrag.
 
 ### M3 – Umsetzung von D115
 
