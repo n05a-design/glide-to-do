@@ -33,3 +33,5 @@ Seit Shell 0.10.0 (E02): Farbrollen und Theme-Provider (`color_roles`), Einstell
 Aktionsgriff, Ablageanzeige und optische Glyphenzentrierung (Shell 0.9.0) nutzen den [portablen Designvertrag](../../../01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md). Der Host bestimmt gültige Ziele und Datenmutationen.
 
 Für Startseiten gilt ergänzend der [verbindliche Bento-Startseitenvertrag](../../../01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Allgemeine Navigation, Einstellungen und Fokus bleiben Shell-Verträge. Der Host liefert Karten, Fachaktionen und das Integrationsmanifest.
+
+Seit Shell 0.18.0 trägt der Einstellungsentwurf validierte Objekte und Listen, ungültige Rohtexte und feldweisen Abgleich nach eigenständig bestätigten Host-Aktionen. Siehe T394/T401 und Shell-Handbuch.

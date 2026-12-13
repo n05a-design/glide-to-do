@@ -1,6 +1,6 @@
 # Architektur – Glide
 
-**D114/G6.1:** Der [Glide-Hostvertrag für Einstellungen](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#5-einstellungsinventar-als-hostvertrag) ordnet die Format-2-Schlüssel ihren heutigen und geplanten Schreibpfaden zu. M160 bereitet die Registry aus den vorhandenen Host-Standardwerten vor. Der produktive Einstieg bleibt `ListApp.show_settings_dialog`.
+**D114/G6.3.** Der reguläre App-Einstieg öffnet die gemeinsame SettingsView. M160/M161 verwalten Registry, Format-2-Vertrag, Entwurf und Transaktion. M162 komponiert Produkteditoren und Host-Aktionen. Der bestehende atomare Speicherpfad bleibt führend. Die Schichten und Paritätsbelege stehen in der [G6-Matrix](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#g63-gemeinsame-einstellungsoberfläche).
 
 **Abgrenzung und Pflege:** Dieses Dokument beschreibt die bestehende Architektur und ihre Regeln. Das [Glide-System](../src/glide/README.md) führt den Bestand und seine Kopplungen, das [Shell-Konzept](GLIDE_SHELL_FRAMEWORK_KONZEPT.md) das Entkopplungsziel. Änderungen an diesen Grenzen werden nach der [zentralen Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) mit Roadmap, Funktionen, Datenverträgen und Prüfungen abgeglichen.
 
@@ -8,7 +8,7 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
+Stand 12.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.133.0 · Glide Bento 0.9.0 · Glide Shell 0.18.0
 
 Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Glide liefert Projektionen und Aktionen. Bento plant Inhaltskarten, die Shell stellt gemeinsame Bedienrollen und seit D112 die strukturelle `HeaderCard` für globale Identität und vorhandene Such-/Werkzeugzeilen bereit.
 

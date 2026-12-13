@@ -51,7 +51,7 @@ GLIDE_USAGE = {
     "bento.empty_state": (("ui.component_gallery.usage.empty_states", "Leerzustände der Startseite und der Seitenübersicht"),),
     "bento.divider": (GALLERY_ONLY,),
     # Die Startseite nutzt den Planer mit eigenen Behältern, nicht das Grid-Widget (Lücke, Teil 07).
-    "bento.grid": (GALLERY_ONLY,),
+    "bento.grid": (("settings.title", "Einstellungen"),),
     "bento.layout_planner": (("ui.component_gallery.usage.home_planner", "Startseite: Spalten- und Bandplanung"),),
 }
 
@@ -64,6 +64,7 @@ _PRODUKTIV_E04 = {"bento.viz.metric-trend": _DASHBOARD, "bento.viz.metric-lower-
                   "bento.viz.dashboard": _DASHBOARD,
                   "bento.viz.product-card": (("ui.component_gallery.usage.more_programs", "Hilfe › Weitere Programme"),),
                   "bento.viz.portfolio": (("ui.component_gallery.usage.more_programs", "Hilfe › Weitere Programme"),),
+                  "bento.viz.settings-view": (("settings.title", "Einstellungen"),),
                   "bento.viz.product-about": (("ui.component_gallery.usage.about", "Hilfe › Über Glide"),)}
 
 

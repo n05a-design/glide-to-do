@@ -139,6 +139,7 @@
   "settings.daily_goal": "Daily goal · completed tasks (0 = off)",
   "settings.daily_capacity": "Daily capacity · minutes (0 = off)",
   "settings.calendar_buffer": "Calendar buffer after appointments · minutes (0 = off)",
+  "settings.error.start_list": "Choose an existing list.",
   "settings.error.calendar_buffer": "Please enter a whole number of minutes from 0 to {maximum} for the calendar buffer.",
   "settings.daily_hints": "Daily prompts …",
   "settings.busy_calendar": "Calendar as busy times …",

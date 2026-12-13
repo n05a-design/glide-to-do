@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Glide host contract for D114. The production dialog does not import it."""
+"""Glide host inventory and registry definitions for D114."""
 
 from dataclasses import dataclass
 
 import appearance
-from glide_shell.settings_registry import Setting, SettingsRegistry, standard_categories
+import backdrop
+import i18n
+import sidebar_policy
+from glide_shell.settings_registry import Setting, SettingsCard, SettingsRegistry, standard_categories
 from interaction_policy import HINTS_SETTING, LEGACY_HINTS_SETTING
 
 
@@ -103,13 +106,8 @@ MIGRATION_FIELDS = (
 RETIRED_FIELDS = (LEGACY_HINTS_SETTING, "mascot_name", "mascot_playful")
 
 
-def build_registry(host, labels):
-    """Describe scalar controls from the existing host defaults and DE/EN catalogues.
-
-    Composite fields keep their persistent type and belong to the renderer
-    routes above. G6.3 must stage and validate them with the host adapter
-    before wiring SettingsView to the existing save path.
-    """
+def build_registry(host, labels, *, composite=False):
+    """Build the G6.1 scalar inventory or the complete G6.3 host registry."""
     defaults = host.normalize_personal_settings({})
     choices = {
         "startup_view": host.STARTUP_VIEW_KEYS,
@@ -136,8 +134,30 @@ def build_registry(host, labels):
     categories = sorted({field.category for field in DIALOG_FIELDS})
     registry = SettingsRegistry(categories=standard_categories(*categories))
     visibility = {"startup_list_id": lambda values: values.get("startup_view") == "list"}
+    if composite:
+        defaults.setdefault("design_auto", {})
+        validators.update(
+            profile_name=lambda value: len(value.strip()) <= 60 or i18n.t("settings.error.name"),
+            profile_logo=lambda value: (1 <= len(value.strip()) <= 3 and value.strip().isalnum()) or
+            i18n.t("settings.error.logo"),
+            design_auto=lambda value: not value or (
+                all(isinstance(key, str) for key in value.values())
+                and appearance.normalize_auto(value, host.DESIGNS) == value),
+            backdrops=lambda value: all(isinstance(preset, str) and backdrop.find_preset(design, preset)
+                                        for design, preset in value.items()),
+            sidebar_sections_visible=lambda value: value == sidebar_policy.normalize_visibility(value)
+            and all(isinstance(flag, bool) for flag in value.values()),
+            sidebar_section_order=lambda value: all(isinstance(key, str) for key in value)
+            and value == sidebar_policy.normalize_section_order(value),
+            sidebar_open_targets=lambda value: value == sidebar_policy.normalize_open_targets(value),
+            daily_capacity_by_weekday=lambda value: len(value) == 7 and all(
+                minutes is None or type(minutes) is int and 0 <= minutes <= host.DAILY_CAPACITY_MAX
+                for minutes in value),
+        )
+        for key in ("sidebar_section_order", "sidebar_open_targets"):
+            visibility[key] = lambda _values: False
     for field in DIALOG_FIELDS:
-        if field.kind in ("dict", "list"):
+        if not composite and field.kind in ("dict", "list"):
             continue
         key = field.key
         maximum = limits.get(key)
@@ -148,4 +168,9 @@ def build_registry(host, labels):
             minimum=0 if maximum is not None else None, maximum=maximum,
             validator=validators.get(key), visible_when=visibility.get(key),
         ))
+    if composite:
+        groups = dict.fromkeys((field.category, field.current_category) for field in DIALOG_FIELDS)
+        for index, (category, group) in enumerate(groups):
+            titles = {lang: catalog[f"settings.category.{category if category == 'data' else group}"] for lang, catalog in labels.items()}
+            registry.register_card(SettingsCard(group, category, titles["en"], order=index, labels=titles))
     return registry

@@ -21,12 +21,33 @@ with tempfile.TemporaryDirectory(prefix='glide-bereiche-') as d:
  def labels(menu):
   return [menu.entrycget(i,'label') for i in range(menu.index('end')+1) if menu.type(i) in ('command','cascade')]
  original_modal=a.run_modal
+ def drive_modal(dialog, parent, submit):
+  callback_errors = []
+  previous_handler = root.report_callback_exception
+
+  def fail(error):
+   callback_errors.append(error)
+   if dialog.winfo_exists():
+    dialog.destroy()
+
+  root.report_callback_exception = lambda _kind, error, trace: fail(error.with_traceback(trace))
+  submission = root.after(100, submit)
+  deadline = root.after(5000, lambda: fail(AssertionError('Testdialog nach der Eingabe noch offen')))
+  try:
+   original_modal(dialog, parent)
+  finally:
+   root.after_cancel(submission)
+   root.after_cancel(deadline)
+   root.report_callback_exception = previous_handler
+  if callback_errors:
+   raise AssertionError('Rückruf im Testdialog fehlgeschlagen') from callback_errors[0]
+
  def form_modal(dialog,parent=None):
   def submit():
    fields=[w for w in descendants(dialog) if isinstance(w,mod.tk.Entry)]
    assert fields;fields[-1].delete(0,'end');fields[-1].insert(0,'Testordner')
    button=next(w for w in descendants(dialog) if isinstance(w,mod.RoundedButton) and w.text=='Anlegen');click(button)
-  dialog.after(100,submit);original_modal(dialog,parent)
+  drive_modal(dialog,parent,submit)
  try:
   idle();inbox=next(e for e in a.lists if a.is_inbox_list(e))
   entries={kind:a.new_list_object('Beispiel '+kind,[],list_kind=kind) for kind in ('tasks','page','note','drawing','gallery')}
@@ -102,18 +123,36 @@ with tempfile.TemporaryDirectory(prefix='glide-bereiche-') as d:
   # Settings are exercised through the real modal loop and the actual Save button.
   def settings_modal(dialog,parent=None):
    def submit():
-    nodes=descendants(dialog)
-    for section in ('pages','notes','drawings'):
-     check=next(w for w in nodes if w.winfo_name()=='setting_sidebar_'+section);check.invoke()
-    click(next(w for w in nodes if isinstance(w,mod.RoundedButton) and w.text=='Speichern'))
-   dialog.after(100,submit);original_modal(dialog,parent)
-  a.run_modal=settings_modal;click(a.settings_button);idle();a.run_modal=original_modal
+    view = dialog.settings_view
+    view.select('interaction')
+    checks = {
+     widget.cget('text'): widget
+     for widget in descendants(view.controls['sidebar_sections_visible'])
+     if isinstance(widget, mod.GlideCheckbutton)
+    }
+    for section in ('pages', 'notes', 'drawings'):
+     checks[a.sidebar_section_title(section)].invoke()
+    view.save_button.command()
+   drive_modal(dialog, parent, submit)
+  def toggle_sections():
+   a.run_modal = settings_modal
+   try:
+    a.show_settings_dialog()
+   finally:
+    a.run_modal = original_modal
+   idle()
+
+  toggle_sections()
   assert a.sidebar_section_visible('lists')
   for section in ('pages','notes','drawings'):
    assert not getattr(a,section+'_title_row').winfo_manager()
   assert all(a.get_sidebar_tree_for_iid('list:'+e['id']) is a.sidebar_listbox for e in a.lists if not a.is_inbox_list(e))
-  saved=json.loads(Path(mod.SETTINGS_FILE).read_text());assert saved['sidebar_sections_visible']=={'pages':False,'lists':True,'notes':False,'drawings':False}
-  a.settings['sidebar_sections_visible']={};a.save_settings();a.update_sidebar_list();idle()
+  saved = json.loads(Path(mod.SETTINGS_FILE).read_text(encoding='utf-8'))
+  hidden_sections = {'pages': False, 'lists': True, 'notes': False, 'drawings': False}
+  assert saved['settings_version'] == 2
+  assert saved['sidebar_sections_visible'] == hidden_sections
+  assert a.load_settings()['sidebar_sections_visible'] == hidden_sections
+  toggle_sections()
   order=[str(w) for w in a.sidebar_frame.pack_slaves()]
   rows=[a.pages_title_row,a.sidebar_title_row,a.notes_title_row,a.drawings_title_row];assert [order.index(str(w)) for w in rows]==sorted(order.index(str(w)) for w in rows)
   # Heights and logo at small/large font and narrow window; theme changes keep logo aligned.

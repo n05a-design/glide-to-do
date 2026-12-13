@@ -139,6 +139,7 @@
   "settings.daily_goal": "Tagesziel · erledigte Aufgaben (0 = aus)",
   "settings.daily_capacity": "Tageskapazität · Minuten (0 = aus)",
   "settings.calendar_buffer": "Terminpuffer nach Kalenderterminen · Minuten (0 = aus)",
+  "settings.error.start_list": "Bitte eine vorhandene Liste wählen.",
   "settings.error.calendar_buffer": "Bitte für den Terminpuffer ganze Minuten von 0 bis {maximum} eingeben.",
   "settings.daily_hints": "Tageshinweise …",
   "settings.busy_calendar": "Kalender als Belegzeiten …",

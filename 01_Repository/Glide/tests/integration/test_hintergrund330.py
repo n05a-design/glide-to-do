@@ -215,17 +215,17 @@ with tempfile.TemporaryDirectory(prefix="glide-hintergrund-") as ordner:
         def messen(self, dialog, parent=None):
             def zaehlen():
                 try:
-                    rahmen = self._backdrop_choice_frame
+                    rahmen = dialog.settings_view.controls["backdrops"]
                     gesehen["kacheln"] = sum(1 for zelle in rahmen.winfo_children() for kind in zelle.winfo_children()
                                              if isinstance(kind, mod.tk.Canvas))
                 finally:
                     dialog.destroy()
             def sichtbar_machen():
                 try:
-                    if hasattr(dialog, "_activate_settings_category"):
-                        dialog._activate_settings_category("appearance")
+                    if hasattr(dialog, "settings_view"):
+                        dialog.settings_view.select("appearance")
                         dialog.update_idletasks()
-                    rahmen = self._backdrop_choice_frame
+                    rahmen = dialog.settings_view.controls["backdrops"]
                     canvas = rahmen.master
                     while not isinstance(canvas, mod.tk.Canvas):
                         canvas = canvas.master

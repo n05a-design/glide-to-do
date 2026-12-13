@@ -1,6 +1,8 @@
 # Glide – Phase-III-Entwicklungsregister (persistent)
 
-**Nachtrag 12.12.2026.** Main `cac16f3d62f4687fd5dcdbdacd7728ca3f74f218` enthält #246 (Speicherfehler), #247 (Seiteneditor) und #248 (G6-Matrix/R6). #244 ist geschlossen. Der G6.1-Arbeitsbranch `feat/glide-g6-1-settings-inventory` führt den Nachholschnitt auf V1.132.0 und T400. Dokumentation, Prüfstatus und nächster Umsetzungsschnitt stehen in der [G6-Integrationsmatrix](Glide_G6_Integrationsmatrix_und_Plan.md).
+**Aktiver Meilenstein.** [Unified Foundation & Daily Driver](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
+
+**D114/G6.3, 12.12.2026.** PR #249 (G6.1) ist in Main `181a3df8` gemergt. G6.3 baut darauf auf und führt die produktiven Glide-Einstellungen über den bisherigen Einstieg in das gemeinsame Framework. Die [G6-Integrationsmatrix](Glide_G6_Integrationsmatrix_und_Plan.md#g63-gemeinsame-einstellungsoberfläche) führt Umsetzung, Prüfgrenzen und den anschließenden G6.2-Schnitt.
 
 **M2-Integrationskandidat 08.12.2026.** PR [#234](https://github.com/n05a-design/glide-to-do/pull/234) bündelt Produktstand `95c169ee`, die Dialogkorrekturen und die aus [#235](https://github.com/n05a-design/glide-to-do/pull/235) nach Main `834d6529` integrierte TaskQueue-Korrektur. App 1.3.1, Shell 0.14.1, Bento 0.5.7 und System V1.126. A10, Owner-Abnahme, Freigabe von #234 und externer SIGTERM [#233](https://github.com/n05a-design/glide-to-do/issues/233) stehen separat aus. Den endgültigen Format-2-Checkpoint nach der Freigabe aus qualifiziertem Main ableiten.
 

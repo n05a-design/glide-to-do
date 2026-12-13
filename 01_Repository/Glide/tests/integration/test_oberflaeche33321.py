@@ -81,20 +81,26 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         app.set_design("glass_dark")
         ruhe()
 
-        def einstellungen(auto):
+        def einstellungen(auto, *, speichern=True):
+            fenster = []
+
             def run_modal(dialog, *a, **k):
+                fenster.append(dialog)
                 dialog.update()
-                dialog._settings_category_buttons["appearance"].event_generate("<Button-1>")
+                dialog.settings_view.select("appearance")
                 dialog.update_idletasks()
                 haken = next(w for w in descendants(dialog) if w.winfo_name() == "setting_design_auto")
                 assert haken.winfo_ismapped()
                 if (str(haken.getvar(str(haken.cget("variable")))) in ("1", "True", "true")) != auto:
                     haken.invoke()
-                knopf = next(w for w in descendants(dialog) if getattr(w, "text", None) == "Speichern")
-                knopf.command()
+                if speichern:
+                    dialog.settings_view.save_button.command()
+                else:
+                    dialog.glide_close()
             with patch.object(app, "run_modal", side_effect=run_modal):
                 app.show_settings_dialog()
             ruhe()
+            return fenster[0]
 
         einstellungen(True)
         assert app.settings["design_auto"] == {"light": "glass_light", "dark": "glass_dark"}, app.settings.get("design_auto")
@@ -110,7 +116,11 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         # Pixel ohne helles Gegenstück: bei hellem System „Hell“.
         app.set_design("pixel")
         system["dunkel"] = False
-        einstellungen(True)
+        # Fokusereignisse würden den Kontext nach dem Abbruch unabhängig vom Dialog wechseln.
+        with patch.object(app, "sync_system_appearance", return_value=False):
+            erstes_fenster = einstellungen(True, speichern=False)
+            assert app.settings["design_auto"] == {"light": "glass_light", "dark": "glass_dark"}
+            assert einstellungen(True) is erstes_fenster
         assert app.settings["design_auto"] == {"light": "light", "dark": "pixel"}
         assert app.design_name() == "light"
         system["dunkel"] = True
