@@ -323,15 +323,21 @@ class Konformitaet(unittest.TestCase):
             datei.write("\nfrom . import grid\n")
         self.assertIn("cycles", self.regeln())
 
-    def test_inkompatible_version(self):
+    def _mutate_required_shell(self, replacement):
+        from glide_bento import SHELL_MIN_VERSION
+
         kopf = self.temp / "glide_bento" / "__init__.py"
-        kopf.write_text(kopf.read_text(encoding="utf-8").replace('SHELL_MIN_VERSION = "0.12.0"',
-                                                                   'SHELL_MIN_VERSION = "1.0.0"'), encoding="utf-8")
+        source = kopf.read_text(encoding="utf-8")
+        original = f'SHELL_MIN_VERSION = "{SHELL_MIN_VERSION}"'
+        self.assertEqual(source.count(original), 1)
+        kopf.write_text(source.replace(original, replacement), encoding="utf-8")
+
+    def test_inkompatible_version(self):
+        self._mutate_required_shell('SHELL_MIN_VERSION = "1.0.0"')
         self.assertEqual(self.regeln(), ["versions"])
 
     def test_fehlende_mindestversion(self):
-        kopf = self.temp / "glide_bento" / "__init__.py"
-        kopf.write_text(kopf.read_text(encoding="utf-8").replace('SHELL_MIN_VERSION = "0.12.0"', ''), encoding="utf-8")
+        self._mutate_required_shell("")
         self.assertEqual(self.regeln(), ["versions"])
 
 

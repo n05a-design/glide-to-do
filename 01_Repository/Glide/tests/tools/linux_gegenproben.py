@@ -94,7 +94,7 @@ CASES = (
      '        def draw():\n            return\n            for child in parent.winfo_children():',
      'assert gesehen.get("kacheln") == 6'),
     ("dialogabschluss", "test_fenster330.py",
-     'dialog.bind("<Escape>", lambda _event: (dialog.destroy(), "break")[1])',
+     'dialog.bind("<Escape>", self.cancel)',
      'dialog.bind("<Escape>", lambda _event: "break")',
      'Esc schließt nicht'),
     ("einstellungen-rohtext", "test_settings_glide.py",

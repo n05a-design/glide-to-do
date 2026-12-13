@@ -33604,41 +33604,9 @@ class ListApp:
         return entry if change.saved else None
 
     def show_settings_dialog(self):
-        existing = getattr(self, "_settings_dialog", None)
-        if existing is not None and existing.winfo_exists():
-            self.bring_dialog_to_front(existing)
-            return
-        from settings_dialog import SettingsDialog
+        from settings_dialog import open_settings_dialog
 
-        dialog = self._new_dialog(glide_i18n.t("settings.title"), withdrawn=True,
-                                  resizable=(True, True), minsize=(620, 480))
-        self._settings_dialog = dialog
-
-        def closed(event):
-            if event.widget is dialog:
-                self._settings_dialog = None
-                for job in tuple(getattr(dialog, "_glide_chrome_jobs", ())):
-                    self.root.after_cancel(job)
-                    self._after_ids.discard(job)
-
-        dialog.bind("<Destroy>", closed, add="+")
-        try:
-            settings = SettingsDialog(self, dialog, MonogramTile)
-            self._center_dialog(dialog, min_width=850, min_height=650)
-            self._schedule_windows_chrome_theme(dialog)
-            waiting_for_focus = True
-
-            def focus_category(event):
-                nonlocal waiting_for_focus
-                if event.widget is dialog and waiting_for_focus:
-                    waiting_for_focus = False
-                    settings.view.nav_items["general"].focus_set()
-
-            dialog.bind("<FocusIn>", focus_category, add="+")
-            self.run_modal(dialog)
-        finally:
-            if dialog.winfo_exists():
-                dialog.destroy()
+        open_settings_dialog(self, MonogramTile)
 
     def save_theme_setting(self):
         self.save_settings()

@@ -8,6 +8,7 @@ import appearance
 import backdrop
 import font_catalog
 import i18n
+import render_retention
 import sidebar_policy
 from glide_bento.settings_view import SettingsView
 from glide_shell.custom_controls import GlideCheckbutton
@@ -29,6 +30,41 @@ CHOICE_LABELS = {
 }
 
 
+def settings_context(app):
+    """Reuse the window only while every input to the editor is still current."""
+    return render_retention.snapshot((
+        tuple((field.key, app.settings.get(field.key)) for field in DIALOG_FIELDS),
+        app.theme, i18n.get_language(), app.paths.settings_file,
+        tuple((entry.get("id"), app.list_path_title(entry)) for entry in app.lists),
+    ))
+
+
+def open_settings_dialog(app, monogram_factory):
+    current = getattr(app, "_settings_controller", None)
+    if current is not None and getattr(current.dialog, "_glide_modal_active", False):
+        app.bring_dialog_to_front(current.dialog)
+        return
+    context = settings_context(app)
+    if current is not None:
+        if current.context == context:
+            current.run()
+            return
+        current.dialog.destroy()
+    dialog = app._new_dialog(i18n.t("settings.title"), withdrawn=True,
+                             resizable=(True, True), minsize=(620, 480))
+    try:
+        current = SettingsDialog(app, dialog, monogram_factory)
+        current.context = context
+        app._settings_controller = current
+        app._settings_dialog = dialog
+        app._center_dialog(dialog, min_width=850, min_height=650)
+        current.run()
+    except Exception:
+        if dialog.winfo_exists():
+            dialog.destroy()
+        raise
+
+
 class SettingsDialog:
     def __init__(self, app, dialog, monogram_factory):
         self.app = app
@@ -37,6 +73,11 @@ class SettingsDialog:
         self.draft = self.host.draft
         self.monogram_factory = monogram_factory
         self.previous_language = app.settings.get("language", "system")
+        self.waiting_for_focus = False
+        dialog._glide_modal_finished = tk.BooleanVar(master=dialog, value=False)
+        dialog.glide_close = self.cancel
+        dialog.bind("<Destroy>", self.closed, add="+")
+        dialog.bind("<FocusIn>", self.focus_on_open, add="+")
         actions = {}
         for name, (group, category, label, _) in HOST_ACTIONS.items():
             # Data storage currently shares its card with the data category's history preference.
@@ -52,14 +93,56 @@ class SettingsDialog:
             dialog, app.glide_bento_context(), self.host.registry, self.draft,
             language=i18n.get_language(), title=i18n.t("settings.title"),
             renderers=renderers, card_actions=actions, on_validate=self.host.validate,
-            on_save=self.host.persist, on_saved=self.saved, on_close=dialog.destroy, modal=True,
+            on_save=self.host.persist, on_saved=self.saved, on_close=self.cancel, modal=True,
             texts={"close": i18n.t("button.cancel")}, nav_width=168,
         )
         self.view.pack(fill="both", expand=True)
         dialog.settings_view = self.view
-        dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-        dialog.bind("<Escape>", lambda _event: (dialog.destroy(), "break")[1])
+        dialog.protocol("WM_DELETE_WINDOW", self.cancel)
+        dialog.bind("<Escape>", self.cancel)
         dialog.bind("<Return>", self.submit)
+
+    def run(self):
+        dialog = self.dialog
+        if self.view.draft.is_dirty():
+            self.view.discard()
+        if self.view.search_var.get():
+            self.view.search_var.set("")
+        if self.view.active != "general":
+            self.view.select("general")
+        self.view.canvas.yview_moveto(0)
+        self.view.nav_canvas.yview_moveto(0)
+        dialog._glide_modal_finished.set(False)
+        self.waiting_for_focus = True
+        self.app._schedule_windows_chrome_theme(dialog)
+        self.app.run_modal(dialog)
+
+    def focus_on_open(self, event):
+        if event.widget is self.dialog and self.waiting_for_focus:
+            self.waiting_for_focus = False
+            self.view.nav_items["general"].focus_set()
+
+    def cancel_chrome_retries(self):
+        dialog = self.dialog
+        for job in tuple(getattr(dialog, "_glide_chrome_jobs", ())):
+            self.app.root.after_cancel(job)
+            self.app._after_ids.discard(job)
+        dialog._glide_chrome_jobs = set()
+
+    def cancel(self, _event=None):
+        self.cancel_chrome_retries()
+        self.dialog.grab_release()
+        self.dialog.withdraw()
+        self.dialog._glide_modal_finished.set(True)
+        return "break"
+
+    def closed(self, event):
+        if event.widget is self.dialog:
+            self.cancel_chrome_retries()
+            self.dialog._glide_modal_finished.set(True)
+            if getattr(self.app, "_settings_dialog", None) is self.dialog:
+                self.app._settings_dialog = None
+                self.app._settings_controller = None
 
     def submit(self, _event=None):
         self.view.save()

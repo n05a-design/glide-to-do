@@ -42,7 +42,13 @@ class ProductSettingsTests(unittest.TestCase):
         self.root.update()
 
     def open(self, inspect):
-        with patch.object(self.app, "run_modal", inspect):
+        def inspect_and_close(dialog):
+            try:
+                inspect(dialog)
+            finally:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+        with patch.object(self.app, "run_modal", inspect_and_close):
             self.app.show_settings_dialog()
         self.assertIsNone(self.app._settings_dialog)
         self.assertEqual(self.errors, [])

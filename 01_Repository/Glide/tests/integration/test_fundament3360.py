@@ -214,11 +214,11 @@ with tempfile.TemporaryDirectory(prefix="glide-fundament-") as data:
             app.show_settings_dialog()
             settle()
             first = opened[-1]
-            assert not first.winfo_exists(), "E01: Dialog und Entwurf müssen nach Abbruch freigegeben sein"
+            assert first.winfo_exists() and first.state() == "withdrawn", "E01: Dialog muss verdeckt sein"
             assert root.grab_current() is None, "E01: geschlossener Dialog hält den Griff"
             app.show_settings_dialog()
             settle()
-            assert opened[-1] is not first and not opened[-1].winfo_exists()
+            assert opened[-1] is first, "E01: unveränderter Kontext soll das Fenster wiederverwenden"
             app.settings["daily_capacity_minutes"] = 481
             app.show_settings_dialog()
             settle()
