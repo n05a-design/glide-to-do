@@ -1,8 +1,8 @@
 # Aktuelle startbare Python-Fassung
 
-Stand 13.12.2026 · Glide 1.3.1 (Entwicklungskandidat) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.133.1
+Stand 14.12.2026 · Glide 1.3.1 (Entwicklungskandidat) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.133.2
 
-Die startbare Python-Fassung `Glide-Aufgaben-und-Listen_v1.3.1.pyw` trägt den Entwicklungsschnitt D114/G6.3. Über den regulären Einstieg verwendet sie die gemeinsamen Einstellungen mit Shell 0.18.0 und Bento 0.9.0. Mitgeliefert werden `settings_inventory.py`, `settings_host.py`, `settings_dialog.py` und die DE/EN-Ressourcen. Die eigenständigen Windows- und Mac-Pakete werden separat qualifiziert.
+Die startbare Python-Fassung `Glide-Aufgaben-und-Listen_v1.3.1.pyw` trägt den Entwicklungsschnitt D114/G6.3. Über den regulären Einstieg verwendet sie die gemeinsamen Einstellungen mit Shell 0.18.0 und Bento 0.9.1. Mitgeliefert werden `settings_inventory.py`, `settings_host.py`, `settings_dialog.py` und die DE/EN-Ressourcen. Die eigenständigen Windows- und Mac-Pakete werden separat qualifiziert.
 
 ## Historischer Lieferstand 1.2.1
 

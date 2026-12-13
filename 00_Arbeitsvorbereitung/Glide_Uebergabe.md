@@ -1,6 +1,6 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 14.12.2026 · Glide 1.3.1 · Glide-System V1.133.2 · Glide Shell 0.18.0 · Glide Bento 0.9.1 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 
