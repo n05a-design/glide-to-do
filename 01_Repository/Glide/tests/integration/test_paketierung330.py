@@ -14,6 +14,7 @@ import importlib.util
 import os
 import plistlib
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -52,6 +53,18 @@ with tempfile.TemporaryDirectory(prefix="glide-paketierung-") as ordner:
         assert (REPO / "assets/icons" / name).read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", name
     assert "assets\\icons\\glide.ico" in text, "Verknüpfung nimmt das Glide-Symbol"
 
+    vorstufe = runpy.run_path(str(REPO / "packaging/macos/baue_app.py"))
+    quelle = vorstufe["QUELLE"]
+    dateien = set(vorstufe["DATEIEN"])
+    pflichtdateien = {"settings_inventory.py", "settings_host.py", "settings_dialog.py"}
+    for paket in ("glide_shell", "glide_bento"):
+        pflichtdateien.update(
+            datei.relative_to(quelle).as_posix()
+            for datei in (quelle / paket).iterdir()
+            if datei.suffix in {".py", ".json"} and datei.is_file()
+        )
+    assert pflichtdateien <= dateien, f"macOS-Vorstufe fehlt: {sorted(pflichtdateien - dateien)}"
+
     gebaut = "übersprungen (kein macOS)"
     if sys.platform == "darwin" and (Path(sys.base_prefix) / "Resources/Python.app").is_dir():
         ziel = Path(ordner) / "bundle"
@@ -59,6 +72,8 @@ with tempfile.TemporaryDirectory(prefix="glide-paketierung-") as ordner:
                               capture_output=True, text=True, timeout=300)
         assert lauf.returncode == 0, lauf.stderr[-2000:]
         app = ziel / "Glide.app"
+        for datei in sorted(pflichtdateien):
+            assert (app / "Contents/Resources/glide" / datei).is_file(), datei
         with open(app / "Contents/Info.plist", "rb") as datei:
             info = plistlib.load(datei)
         assert info["CFBundleIdentifier"] == mod.APP_BUNDLE_ID
