@@ -173,15 +173,15 @@ D104: System V1.133.0, Shell 0.18.0 (strukturierte Entwurfswerte, Rohtext, Abgle
 
 ## 8. Erforderliche Owner-Entscheidungen
 
-1. **Freigabe der produktiven G6-Host-Umstellung** je Paket (G6.2 bis G6.5). Ohne sie bleibt Glide bei Stufe 4/3 der Matrix.
+1. **Freigabe der produktiven G6-Host-Umstellung** je offenem Paket (G6.2, G6.4, G6.5). G6.3 ist über #250 qualifiziert integriert.
 2. **Seitenleiste:** Glides Listenbaum als Inhalt in `WorkspaceHost` einhängen (empfohlen: kleinster Eingriff, Shell bleibt neutral) oder neuen allgemeinen Navigationsbaum-Baustein in der Shell bauen.
-3. **Reihenfolge:** G6.3 (Einstellungen) vor G6.2 (Seitenleiste) umsetzen (empfohlen: größerer Nutzen bei beherrschbarem Risiko, Altdialog als Rückfallebene).
+3. **Reihenfolge umgesetzt:** G6.3 ging über #250 der separat freizugebenden Seitenleistenintegration G6.2 voraus.
 4. **Lizenzseite sichtbar machen?** Ja/Nein, und welche Wortwahl. Dazu die Auswahl einer Signaturbibliothek und das kommerzielle Modell (ausdrücklich nicht Teil dieses Plans).
-5. **Merge G6.1.** Erst nach Freigabe integrieren und danach den Checkpoint aus qualifiziertem Main neu erzeugen.
+5. **G6.1 abgeschlossen.** [PR #249](https://github.com/n05a-design/glide-to-do/pull/249), Main-Qualifikation und Checkpoint sind dokumentiert. Die Freigabe des neueren M2-Übernahmepins bleibt getrennt.
 
 ## 9. Reference-Edition-Bewertung: Abweichungen je Ebene
 
-Bewertet wurde nur, was am Quelltext, an Tests oder an Läufen belegt ist.
+Diese Tabelle dokumentiert den historischen Reference-Edition-Befund vor G6.3. Den heutigen Stand und die Restpakete führt Abschnitt 7.
 
 | Abweichung | Beleg | Ebene |
 |---|---|---|
@@ -199,7 +199,11 @@ Nicht in diesem Lauf bewertet, daher offen: Typografie, Abstände, Farbkontraste
 
 Der Katalogschritt **V1.132.0 (Minor)** bündelt M158/T392, M159/T399, Speicherfehler-/R6-Nachträge und M160/T400. Das Register definiert neue Modul- oder Prüfdefinitionen als Minor. Die frühere Patch-Empfehlung V1.131.1 ist damit überholt. App 1.3.1, Shell 0.17.0, Bento 0.8.0, Aufgabenformat 27 und die Formate Einstellungen/Austausch/Checkpoint jeweils 2 behalten ihren Stand.
 
-Die Framework-Vertragsdokumente tragen den neuen Katalogstand. Die enthaltenen Shell-/Bento-Laufzeitdateien ändern sich dadurch nicht. Der qualifizierte historische Checkpoint `bcdd407c191fa8b2` bleibt verfügbar. Ein neuer Checkpoint folgt auf Merge und Qualifikation von Main. Experimentelle Branch-Checkpoints werden nicht verteilt.
+Der G6.1-Katalogwechsel betraf die Vertragsdokumente. Die Shell-/Bento-Laufzeitdateien blieben bytegleich. Die historischen Checkpoints `bcdd407c191fa8b2` und `d644a9a2c7c0f231352d825a585fbb76b80050eb758648ddaff68f72dad17eb4` bleiben erhalten. Der G6.1-Format-2-Checkpoint stammt aus Git-Blobs von Main `181a3df891dc60f09a48497b8480a56610a05777`. Der Wiederherstellungsnachweis liegt im OneDrive-Archiv unter `g6-1-main-2026-12-12/WIEDERHERSTELLUNG.md`.
+
+Für G6.3 liegt der verifizierte Format-2-Kandidat `e48097d4b5fd3d255dcb46e9cf20083e8a741aeee486b2f5c0d9bfe025463f7f` aus qualifiziertem Main `a5f6a769da63e1af63e2c3eeead26c17c7588897` vor. Er führt System V1.133.0, Shell 0.18.0 und Bento 0.9.0. Gegenüber PR #251 sind 60 der 71 Git-Blob-Nutzdateien bytegleich. Elf Framework-Dokumente ändern sich, darunter die verteilten Shell- und Bento-Designverträge für D115. Laufzeit, Werkzeuge, Lizenz und Ressourcen sind in den verglichenen Checkpoint-Dateien bytegleich. Die zwei generierten Paketmanifeste gehören zur exakten Kandidatenherkunft. D116 bleibt ein Glide-Folgeauftrag im Entscheidungsregister. Die [QA-Belege](../01_Repository/Glide/docs/07_QA_BERICHT.md#m1-und-checkpoint-nachweis) führen die Manifest-Hashes.
+
+Für die Übernahme des D115-Vertrags ist nach Integration und Qualifikation der tatsächlich maßgeblichen Main-Revision ein Nachfolger mit den enthaltenen Vertragsdokumenten vorgesehen. Ein reiner Laufzeitbezug auf den vorhandenen Kandidaten braucht eine ausdrückliche Entscheidung und einen belegten, separat zugänglichen Vertragsstand. Verteilung und Übernahmepin folgen der eigenen Freigabe.
 
 ## 11. Nicht geprüft und offen
 

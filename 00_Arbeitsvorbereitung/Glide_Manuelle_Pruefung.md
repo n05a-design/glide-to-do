@@ -45,7 +45,7 @@ Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahm
 
 ## Interaktive Nachabnahme Phase III (05.12.2026)
 
-Vorbereitung für die menschliche Abnahme nach grüner Matrix am finalen PR-#215-Head (Entscheidung D in der [Übergabe](Glide_Uebergabe.md#konsolidierte-entscheidungen-af-stand-05122026-keine-davon-getroffen)). Die Cloud-Sitzung konnte weder die OneDrive-Ablage noch ein natives Fenster erreichen; die Umgebung entsteht deshalb lokal auf dem Prüfrechner.
+Vorbereitung für die menschliche Abnahme nach grüner Matrix am finalen PR-#215-Head (Entscheidung D in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#konsolidierte-entscheidungen-af-stand-05122026-keine-davon-getroffen)). Die Cloud-Sitzung konnte weder die OneDrive-Ablage noch ein natives Fenster erreichen; die Umgebung entsteht deshalb lokal auf dem Prüfrechner.
 
 **Testumgebung (isoliert, synthetisch):**
 
