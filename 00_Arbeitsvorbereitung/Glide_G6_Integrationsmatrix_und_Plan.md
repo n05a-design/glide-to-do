@@ -1,6 +1,6 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 12.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 13.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
 Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2, G6.4 und G6.5 erfordern eine eigene produktive Freigabe.
 
@@ -135,7 +135,7 @@ In Main `181a3df8` über #249 integriert. M160 legt Kategorien, Aktionen und Ren
 - **Ziel:** Glide nutzt die gemeinsamen Seitenleistenzustände, die feste Einstellungs-Fußzeile und `ScrollRouter`, ohne Funktionsverlust (Listenbaum, Ordner, Ziehen, Suche, Tastaturbedienung).
 - **Dateien:** `app.pyw` (Seitenleistenaufbau), `sidebar_policy.py`, möglicherweise neues Glide-Adaptermodul; ggf. Shell-Erweiterung `glide_shell/workspaces.py`.
 - **Vorhanden:** `WorkspaceHost`, Zustandsmigration `migrate_sidebar_state` (übernimmt `sidebar_visible`/`sidebar_narrow`), T393, Referenzhosts. **Kern der Entscheidung:** Glides Seitenleiste ist ein Listenbaum mit Ziehen; `Workspace` modelliert Arbeitsbereiche mit Ansicht. Entweder Glide hängt seinen Baum als Navigationsinhalt in den Host (kleiner Eingriff, Shell bleibt frei von Glide-Logik) oder die Shell erhält einen allgemeinen Navigationsbaum-Baustein (größer, wiederverwendbar für STEPS).
-- **Abhängigkeiten:** G6.1, Owner-Entscheidung 2. **Versionen:** Shell nur bei Erweiterung (0.18.0), App 1.3.x im Zuge der Produktionsrunde, System. **Daten:** Einstellungen `sidebar_*` werden gelesen und migriert; Format unverändert, Migration muss rückwärtskompatibel bleiben (ältere Glide-Fassungen lesen dieselbe Datei). **Designsystem:** Seitenleistenvertrag D113 gilt unverändert.
+- **Abhängigkeiten:** G6.1, Owner-Entscheidung 2. **Versionen:** Ausgangspunkt Shell 0.18.0/Bento 0.9.0. Nur bei einer tatsächlichen Framework-Erweiterung wird nach D104 die betroffene Komponentenversion weitergeführt. App und System folgen ihren eigenen D104-Verträgen. **Daten:** Einstellungen `sidebar_*` werden gelesen und migriert; Format unverändert, Migration muss rückwärtskompatibel bleiben (ältere Glide-Fassungen lesen dieselbe Datei). **Designsystem:** Seitenleistenvertrag D113 gilt unverändert.
 - **Prüfung:** T393, Glide-Seitenleistentests, `test_tempo33319` (Seitenleistenaufbau je Aktion höchstens einmal), Tastatur- und Fokustests, Windows-/macOS-Sichtprüfung, Mausrad und Trackpad nativ. **Abnahme:** keine Regression der Listennavigation; Zustände persistieren; Fußzeile erreichbar auch bei ausgeblendeter Leiste. **Risiken:** hoch (zentrale Oberfläche, Performanceziele der Seitenleiste). **Rollback:** Schalter im Adapter, Rückkehr zur alten Seitenleiste; Revert. **Owner:** Entscheidungen 1 und 2.
 
 ### G6.3 Gemeinsame Einstellungsoberfläche
