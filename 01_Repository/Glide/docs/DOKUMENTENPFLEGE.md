@@ -2,7 +2,7 @@
 
 **Schutzauftrag 08.11.2026:** Im laufenden Gesamt-/Steps-Audit bleiben die historischen Originalnachweise erhalten. Die vorbereitete Alterskürzung von `tests/qa-3.50.0` und der zugehörigen Releaseplanungsfixture wurde zurückgenommen; 225 Dateien gegen die Git-Blobs von Main `d7e017f` geprüft. `ablagegroesse.GESCHUETZTE_QA_VERSIONEN` und `GESCHUETZTE_REFERENZEN` schützen diesen konkreten Bestand auch vor `ablage_kuerzen.py`. Die Größen-, Bild- und Fremdrestprüfungen gelten weiter. Der ursprüngliche Kürzungsnachweis bleibt datierte Vorgeschichte, der [Bewahrungsnachtrag](../tests/qa-3.50.7/validierung_2026-11-07/bewahrung_nachtrag.json) belegt die Rücknahme. Allgemeine neue Archivkopien entstehen dadurch nicht.
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.121 · Entscheidungen D01–D114
+Stand 13.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Entscheidungen D01–D116
 
 Am 04.11.2026 zusammengeführt und gekürzt: chronologische Auditwiederholungen durch Provenienzverweise ersetzt; geltende Regeln und Zuständigkeiten erhalten.
 
@@ -117,7 +117,7 @@ Seit D52–D54 führt jede Entwicklungsrunde den bestehenden Entwicklungsplan fo
 
 Die zweiwöchentliche Recherche darf belegte Fakten und markierte Vorschläge lokal aktualisieren; sie entscheidet keine Features und führt keine Git-/Releaseaktion aus. Ihr tatsächlicher Automationsstatus ist bei Bedarf gesondert zu prüfen.
 
-Frühere Datei-/Dokumentaudits stehen in [Analyse §13.17](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1317-datei--und-dokumentationsaudit-vom-27102026), [§13.20](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1320-einarbeitung-des-abnahmeaudits-und-dateiabgleich-vom-29102026) und [§13.21](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1321-abschlussabgleich-von-roadmap-featurelisten-und-dokumentation). Die datierten Nachweise bleiben innerhalb ihrer Aufbewahrung erhalten; frühere Fundzahlen sind keine heutigen Bestandszahlen. Der Word-/PDF-Abnahmebericht ist ein unveränderter Prüfbeleg. Historische Referenzen beim Kürzen auf eine belegte Git-Fassung umstellen; vorhandene Linkanker bei präziseren Überschriften als Alias erhalten.
+Frühere Datei-/Dokumentaudits stehen in [Analyse §13.17](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1317-datei--und-dokumentationsaudit-vom-27102026), [§13.20](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1320-einarbeitung-des-abnahmeaudits-und-dateiabgleich-vom-29102026) und [§13.21](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1321-abschlussabgleich-von-roadmap-featurelisten-und-dokumentation). Die datierten Nachweise bleiben innerhalb ihrer Aufbewahrung erhalten; frühere Fundzahlen sind keine heutigen Bestandszahlen. Der Word-/PDF-Abnahmebericht ist ein unveränderter Prüfbeleg. Historische Referenzen beim Kürzen auf die unveränderliche Git-Fassung (Commit und Abschnittsanker) umstellen; vorhandene Linkanker bei präziseren Überschriften als Alias erhalten.
 
 Separate Worktrees, Branches, Stashes und Git-Objekte gehören nicht zur Dokumentbereinigung. Arbeitskopien erst nach Prüfung ihrer eigenen Änderungen und lokalen Belege sowie gesicherter Integration auflösen. Ignorierte Dateien sind nicht automatisch entbehrlich. Crashdumps, Originaleingänge und Nutzerreferenzen nach ihrem Zweck prüfen; keine Sammellöschung aufgrund eines Ignore-Eintrags.
 
