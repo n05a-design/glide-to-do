@@ -18,7 +18,7 @@ Glides G6.1-Checkpoint `d644a9a2c7c0f231` und die vorigen Checkpoints sind im Ar
 
 ### M1 – Framework-Matrix und Übernahme
 
-**Aktueller Nachweis.** Main `448515ff` und der kanonisch erzeugte Format-2-D115-Nachfolger `d10a92005e2e2c50…` sind technisch qualifiziert. [Checkpoint und Freigabeweg](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02). M2-Pin-Freigabe und beide Host-Aufträge bleiben getrennt offen. Die folgende Matrix dokumentiert den historischen Ausgangsvergleich.
+**Aktueller Nachweis.** Main `448515ff` und der kanonisch erzeugte Format-2-D115-Nachfolger `d10a92005e2e2c50…` sind technisch qualifiziert. [Checkpoint und Freigabeweg](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02). Der Inhaber hat den M2-Pin am 13.12.2026 freigegeben. Beide Host-Aufträge brauchen weiterhin ihre eigene Freigabe. Die folgende Matrix dokumentiert den historischen Ausgangsvergleich.
 
 Der vollständige Vergleich wurde je Dateipfad mit Git-Blob-IDs für die drei Remote-Stände und die lokale Glide-Arbeitsfassung ausgeführt. Die verwalteten Framework-Dateien auf STEPS-Main und Chess-Main sind untereinander identisch. Gegen ihren Quellcommit unterscheiden sich nur die zwei erzeugten Übernahmemanifeste und die mitgelieferte Shell-Lizenzdatei. Glides G6.1-Main weicht von `3c43321b` in acht Framework-Dokumenten ab, bei den Framework-Laufzeitdateien stimmen die Git-Blobs überein.
 
@@ -39,7 +39,7 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 | Phase/IDs | Abhängigkeit und überprüfbares Gate | Status und geführter Nachweis | Ursprünglich / Rest |
 |---|---|---|---|
 | M0.1–M0.3 | GitHub, lokale Stände, Checkpoints, Abgleich und priorisierter Einstieg dokumentiert | GEPRÜFT anhand der Ausgangsstände oben. Fremde ungesicherte Bestände sind inventarisiert und bleiben außerhalb des Schnitts | 2–4 h / 0 h für den abgeglichenen Nachweis |
-| M1.1–M1.4 | M0. Gleiche Modulbasis, klarer Source-of-Truth, reproduzierbare Übernahme und Rückkehr. | Quell-, CI- und Distributionsnachweis technisch erfüllt. Owner-Freigabe des neuen M2-Pins offen. | Referenzcheck und Freigabe des Pins |
+| M1.1–M1.4 | M0. Gleiche Modulbasis, klarer Source-of-Truth, reproduzierbare Übernahme und Rückkehr. | Quell-, CI- und Distributionsnachweis technisch erfüllt. Inhaberfreigabe des M2-Pins am 13.12.2026 erteilt. | Dokumentationsintegration der Pin-Freigabe |
 | M2.1–M2.7 | M1. Host-Semantik, Datenrundlauf, Vorschau, Abbruch, Speicherfehler, Konflikt und echte Produktpfade in allen drei Hosts. | G6.3 produktiv und qualifiziert. STEPS und Chess nutzen bereits SettingsView mit älterem Pin. Getrennte Folgeaufträge und Freigaben stehen unten. | Host-Übernahme und native Abnahmen |
 | M3.1–M3.4 | M2. Gemeinsame Textachsen und Abstandsrollen, belegte Änderungen und Plattformprüfung. | D115 entschieden. Audit durchgeführt. Umsetzung folgt mit Auftrag 04 nach M2-Freigaben. | 5–10 h plus Host-Abnahmen |
 | M4.1–M4.13 | M3. Je Arbeitsbereich einen vollständigen Ablauf vom Erzeugen bis zum Neustart prüfen, vorhandene Kernfunktionen stabilisieren | OFFEN. Reihenfolge Start/Home, Projekte, Navigation, Aufgaben, Heute, Kalender, Seiten, Editor, Suche, visuelle Arbeitsbereiche, Pixel-Werkstatt, Ansichtsfortsetzung, Einstellungen | 6–12 h / 6–12 h |
@@ -49,15 +49,15 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 
 **Phase III.** P01–P04 und P06 bleiben in M4, P09–P10 in M3/M4, P11–P13 in M5, P14–P15 und P23 in M1/M6, P19/P21/P22/P24 in den jeweiligen Qualitäts- und Liefergates bis M7. P05/M15, neue PDF-Funktionen aus P07, P08, P16–P18 und P20 bleiben als Bestand oder Backlog im [Phase-III-Register](Glide_Phase3_Register.md#pakete). Bestehende visuelle, KI- und Exportfunktionen bleiben Gegenstand der Regressionstests. Neue Produktfunktionen, Kanban-/Mindmap-Erweiterungen, neue Vorlagen- und PDF-Systeme, Marketing und neue Cloud-Dienste liegen hinter M7.
 
-**Nächster Arbeitsschritt.** Den technischen M2-Pin zur Owner-Freigabe vorlegen und die betroffenen Host-Aufträge aus den vorhandenen E07-Dokumenten starten, sobald ihre Freigaben vorliegen. D116 führt die Standardsymbole als eigenen Folgeauftrag.
+**Nächster Arbeitsschritt.** Die Pin-Freigabe über PR #253 dokumentieren. Danach sind die M2-Nachläufe E07A für STEPS und E07B für Chess & Chains einzeln freizugeben. D116 führt die Standardsymbole als eigenen Folgeauftrag.
 
 ### M2 – Readiness und getrennte Freigaben
 
 | Arbeitspaket | Nächster konkreter Schnitt | Eingang und Abnahme |
 |---|---|---|
 | Glide G6.3 | Den integrierten Stand als Basis verwenden. | T400/T401/T402 sowie Vollmatrix belegt. Native Fenster-/Schrift-, Fokus- und Bedienabnahme bleibt offen. |
-| STEPS E07A/M2 | Bestehendes SettingsPanel auf qualifiziertem Pin weiterführen. Normalisierte Schlüssel und Altimport aus dem vorhandenen Inventar gegen aktuellen Main abgleichen. | Freigabe des Pins und eigener Host-Auftrag. DE/EN, Apply/Reset, ungültige Rohtexte, Vorschau/Rücknahme, Save-Fehler, Konflikte, Host-Aktionen und Neueröffnung/Neustart über echte Einstiege prüfen. Native Zielplattformen, vollständige Host-CI, Manifest und Rückkehr belegen. |
-| Chess & Chains E07B/M2 | Bestehendes SettingsWindow, ADR-010 und Host-Speicher an freigegebenen Pin anbinden. Vorhandenes Inventar und PQ-Nachweise nachziehen. | Freigabe des Pins und eigener Host-Auftrag. Erhalt von Vorschau, Übernahme, Abbruch/Escape, Sprachmarke, erneutem Öffnen, Fokus/Scrollen und stabiler Studio-/Puzzle-Identität. Plattformtests, komplette Checks, Übernahme-/Rollback-Nachweis. |
+| STEPS E07A/M2 | Bestehendes SettingsPanel auf qualifiziertem Pin weiterführen. Normalisierte Schlüssel und Altimport aus dem vorhandenen Inventar gegen aktuellen Main abgleichen. | Pin freigegeben. Eigener Host-Auftrag erforderlich. DE/EN, Apply/Reset, ungültige Rohtexte, Vorschau/Rücknahme, Save-Fehler, Konflikte, Host-Aktionen und Neueröffnung/Neustart über echte Einstiege prüfen. Native Zielplattformen, vollständige Host-CI, Manifest und Rückkehr belegen. |
+| Chess & Chains E07B/M2 | Bestehendes SettingsWindow, ADR-010 und Host-Speicher an freigegebenen Pin anbinden. Vorhandenes Inventar und PQ-Nachweise nachziehen. | Pin freigegeben. Eigener Host-Auftrag erforderlich. Erhalt von Vorschau, Übernahme, Abbruch/Escape, Sprachmarke, erneutem Öffnen, Fokus/Scrollen und stabiler Studio-/Puzzle-Identität. Plattformtests, komplette Checks, Übernahme-/Rollback-Nachweis. |
 | Glide G6.2 | Vorhandenen Fachbaum in `WorkspaceHost` einhängen und `ScrollRouter` einmal anbinden. | Gesonderte Freigaben gemäß G6-Matrix. Drei Zustände, feste Fußzeile, Listen-/Ordnerregeln, Drag/Undo, Navigation, Fokus, Mausrad und Trackpad auf Windows/macOS prüfen. |
 | Glide G6.4 | Info-Menü zum bestehenden `product_pages`-Einstieg führen, sobald Inhalte und Bedienwege gleichwertig belegt sind. | Eigener freigegebener PR. Offline, genau eine Darstellung pro Produktinformation, DE/EN, Links nur nach Klick und native Einstiege prüfen. |
 | Glide G6.5 | Bestehenden Lizenzbaustein ausschließlich für Information anbinden. | Eigener freigegebener PR. Offline und informative Darstellung der freien Stufe. Freie Funktionen weiter vollständig verfügbar. |

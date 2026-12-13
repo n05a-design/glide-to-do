@@ -29,7 +29,7 @@ separaten persönlichen und nativen Bedienabnahmen bleiben offen.
 
 | Merkmal | Geprüfter Wert |
 | --- | --- |
-| M2-Kandidat, Freigabe offen | `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` |
+| Verbindlicher M2-Übernahmepin | `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` |
 | Quellcommit | `448515ff31ece5361c863aa0130e9a8097bdf7b1` |
 | Komponenten | Glide 1.3.1, Shell 0.18.0, Bento 0.9.0, System V1.133.1 |
 | Formate und Entscheidungen | Aufgaben 27, Einstellungen 2, Austausch 2, Checkpoint 2, D01–D116 |
@@ -72,7 +72,7 @@ sind bytegleich.
 D115 enthält Linksausrichtung, gemeinsame Textachsen und identische
 Referenzwerte je semantischer Abstandsrolle für alle Hosts. Die technische
 Durchsetzung bleibt M3. D116 bleibt ein Glide-spezifischer Folgeauftrag.
-Der Checkpoint wird für eine ausdrückliche M2-Pin-Freigabe vorgelegt.
+Der Inhaber hat diesen exakten Checkpoint am 13.12.2026 als verbindlichen M2-Übernahmepin freigegeben.
 E07A und E07B starten nach den jeweiligen Host-Freigaben.
 
 ### Symbolaudit
