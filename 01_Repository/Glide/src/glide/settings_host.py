@@ -14,11 +14,15 @@ class SettingsHost:
         self.registry = build_registry(app, catalogs, composite=True)
         saved = app.normalize_personal_settings(app.settings)
         self.draft = SettingsDraft(self.registry, {key: saved[key] for key in self.registry.keys() if key in saved})
+        self.reconcile_design_pair()
+        self.invalid_weekday = None
+
+    def reconcile_design_pair(self):
+        """Use the current design as the automatic pair when it has changed outside the dialog."""
         pair = self.draft.value("design_auto")
         design = self.draft.value("design")
         if pair and design not in pair.values():
-            self.draft.set("design_auto", appearance.pair_for(design, app.DESIGNS))
-        self.invalid_weekday = None
+            self.draft.set("design_auto", appearance.pair_for(design, self.app.DESIGNS))
 
     def list_ids(self):
         return {entry["id"] for entry in self.app.lists if entry.get("id")}

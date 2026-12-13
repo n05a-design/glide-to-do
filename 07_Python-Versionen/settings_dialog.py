@@ -47,7 +47,7 @@ def open_settings_dialog(app, monogram_factory):
     context = settings_context(app)
     if current is not None:
         if current.context == context:
-            current.run()
+            current.run(reopening=True)
             return
         current.dialog.destroy()
     dialog = app._new_dialog(i18n.t("settings.title"), withdrawn=True,
@@ -102,10 +102,12 @@ class SettingsDialog:
         dialog.bind("<Escape>", self.cancel)
         dialog.bind("<Return>", self.submit)
 
-    def run(self):
+    def run(self, *, reopening=False):
         dialog = self.dialog
-        if self.view.draft.is_dirty():
-            self.view.discard()
+        if reopening:
+            if self.view.draft.is_dirty():
+                self.view.discard()
+            self.host.reconcile_design_pair()
         if self.view.search_var.get():
             self.view.search_var.set("")
         if self.view.active != "general":
