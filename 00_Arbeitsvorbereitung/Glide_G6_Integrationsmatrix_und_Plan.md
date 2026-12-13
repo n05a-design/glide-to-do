@@ -203,7 +203,7 @@ Der G6.1-Katalogwechsel betraf die Vertragsdokumente. Die Shell-/Bento-Laufzeitd
 
 Für G6.3 liegt der verifizierte Format-2-Kandidat `e48097d4b5fd3d255dcb46e9cf20083e8a741aeee486b2f5c0d9bfe025463f7f` aus qualifiziertem Main `a5f6a769da63e1af63e2c3eeead26c17c7588897` vor. Er führt System V1.133.0, Shell 0.18.0 und Bento 0.9.0. Gegenüber PR #251 sind 60 der 71 Git-Blob-Nutzdateien bytegleich. Elf Framework-Dokumente ändern sich, darunter die verteilten Shell- und Bento-Designverträge für D115. Laufzeit, Werkzeuge, Lizenz und Ressourcen sind in den verglichenen Checkpoint-Dateien bytegleich. Die zwei generierten Paketmanifeste gehören zur exakten Kandidatenherkunft. D116 bleibt ein Glide-Folgeauftrag im Entscheidungsregister. Die [QA-Belege](../01_Repository/Glide/docs/07_QA_BERICHT.md#m1-und-checkpoint-nachweis) führen die Manifest-Hashes.
 
-Für die Übernahme des D115-Vertrags ist nach Integration und Qualifikation der tatsächlich maßgeblichen Main-Revision ein Nachfolger mit den enthaltenen Vertragsdokumenten vorgesehen. Ein reiner Laufzeitbezug auf den vorhandenen Kandidaten braucht eine ausdrückliche Entscheidung und einen belegten, separat zugänglichen Vertragsstand. Verteilung und Übernahmepin folgen der eigenen Freigabe.
+Der aktuelle [D115-Nachfolgecheckpoint](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02) `d10a92005e2e2c50…` aus qualifiziertem Main `448515ff` führt diese elf Änderungen. Seine Übernahme als M2-Pin braucht die ausdrückliche Inhaberfreigabe. Die technische Umsetzung von D115 und D116 ist ein späterer Arbeitsschnitt.
 
 ## 11. Nicht geprüft und offen
 

@@ -6,9 +6,12 @@ Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassung
 
 ## 1. Tatsächlicher Stand
 
-- **Qualifizierter Main:** [PR #250](https://github.com/n05a-design/glide-to-do/pull/250) ist auf `a5f6a769da63e1af63e2c3eeead26c17c7588897` integriert. System V1.133.0. [Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/49083337583), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/49083337581), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/49083337651) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/49083337053) bestanden.
+- **Historischer G6.3-Merge:** [PR #250](https://github.com/n05a-design/glide-to-do/pull/250) ist auf `a5f6a769da63e1af63e2c3eeead26c17c7588897` integriert. System V1.133.0. [Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/49083337583), [macOS-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/49083337581), [Dokumentation](https://github.com/n05a-design/glide-to-do/actions/runs/49083337651) und [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/49083337053) bestanden.
 - **Dokumentationsstand:** [PR #251](https://github.com/n05a-design/glide-to-do/pull/251) enthält D115, D116, M2-Readiness und das Symbol-/Layoutaudit. Integriert auf qualifiziertem Main `6b886eb15390fe680c515bb17378e2c2f7cda0dd`. Die [Main-Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/49113222956) ist grün. Der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-readiness-und-d115-13122026) führt die Befunde und Prüfgrenzen. Der letzte veröffentlichte Prerelease ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1).
-- **Checkpoint und Abnahme:** G6.1-Pin `d644a9a2c7c0f231` als historische Referenz. Technischer Main-Kandidat `e48097d4b5fd3d25` mit Shell 0.18.0 und Bento 0.9.0. Die Pin-Freigabe, native Bedienabnahmen, [Windows A10](Glide_Manuelle_Pruefung.md#a10--windows-paket-131-auf-monitoren-mit-verschiedener-skalierung), persönliche Abnahme und unabhängiger Cloud-Abruf stehen separat aus.
+- **Qualifizierter Main und M2-Kandidat:** PR #252 auf `448515ff31ece5361c863aa0130e9a8097bdf7b1`.
+  Der [Format-2-Checkpoint](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02) `d10a92005e2e2c50…` ist technisch qualifiziert.
+  Die ausdrückliche M2-Pin-Freigabe sowie E07A/E07B bleiben offen.
+  Native Bedienabnahme, [Windows A10](Glide_Manuelle_Pruefung.md#a10--windows-paket-131-auf-monitoren-mit-verschiedener-skalierung), persönliche Abnahme und unabhängiger Cloud-Abruf stehen separat aus.
 
 ## 2. Zuständige Dokumente und Autoritätsmatrix
 

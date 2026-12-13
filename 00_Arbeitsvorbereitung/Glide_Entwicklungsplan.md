@@ -18,7 +18,7 @@ Glides G6.1-Checkpoint `d644a9a2c7c0f231` und die vorigen Checkpoints sind im Ar
 
 ### M1 – Framework-Matrix und Übernahme
 
-**Aktueller Nachweis.** G6.3 ist auf `a5f6a769` integriert und die Post-Merge-Workflows bestanden. Der technische Format-2-Nachfolger `e48097d4b5fd3d25` reproduziert Shell 0.18.0 und Bento 0.9.0. Der M2-Übernahmepin und Freigabeweg stehen im [QA-Nachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#m1-und-checkpoint-nachweis). Die folgende Vergleichsmatrix dokumentiert den Ausgangsvergleich.
+**Aktueller Nachweis.** Main `448515ff` und der kanonisch erzeugte Format-2-D115-Nachfolger `d10a92005e2e2c50…` sind technisch qualifiziert. [Checkpoint und Freigabeweg](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02). M2-Pin-Freigabe und beide Host-Aufträge bleiben getrennt offen. Die folgende Matrix dokumentiert den historischen Ausgangsvergleich.
 
 Der vollständige Vergleich wurde je Dateipfad mit Git-Blob-IDs für die drei Remote-Stände und die lokale Glide-Arbeitsfassung ausgeführt. Die verwalteten Framework-Dateien auf STEPS-Main und Chess-Main sind untereinander identisch. Gegen ihren Quellcommit unterscheiden sich nur die zwei erzeugten Übernahmemanifeste und die mitgelieferte Shell-Lizenzdatei. Glides G6.1-Main weicht von `3c43321b` in acht Framework-Dokumenten ab, bei den Framework-Laufzeitdateien stimmen die Git-Blobs überein.
 
