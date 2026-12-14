@@ -4,6 +4,14 @@
 
 **Verbindlicher Inhaberauftrag vom 13.12.2026.** Glide wird als lokale, installierbare Alltagsanwendung konsolidiert. Vorrang haben die gemeinsame Framework- und Einstellungsbasis, wiederholbare Arbeitsabläufe und Datensicherheit. Die Reihenfolge ist M0 → M1 → M2 → M3 → M4 → M5 → M6 → M7. Gezielte Qualifikation bereits implementierter Einstellungen ist Teil des Framework-Gates M1. Die projektübergreifende Produktabnahme folgt unter M2. Vorbereitungen bei externer Blockade brauchen eine belegte Unabhängigkeit und schließen das blockierte Gate nicht. App-Kandidat ist bereits 1.3.1. Die ursprüngliche Zielmarke 1.3.0 begründet keinen Downgrade. Den Release-Stand legt D51/D104 nach Qualifikation fest.
 
+
+**Begleitende Buildpflege (14.12.2026).** Dependabot PR #256:
+Lizenzmanifest und Build-Pins fuer PyInstaller-Hooks 2026.11
+und pypdf 7.3.1 synchronisiert. Lokale Rot-/Gruen-Gegenprobe
+und gezielte Regression bestanden. Native CI und Integration
+stehen aus. Details im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#dependabot-buildpflege-14122026).
+Meilensteinfolge, Produktfreigaben und Framework-Pins unveraendert.
+
 ### M0 – Ausgangsstände und Arbeitsreste
 
 | Projekt | GitHub-Main und CI | Quell-/Formatstand | Lokale Entwicklung und private Ablage | Veröffentlichung |
