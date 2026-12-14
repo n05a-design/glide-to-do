@@ -7,6 +7,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 - **E07B-Recovery (14.12.2026, Bento 0.9.1, System V1.133.2):** Bento liest native Tk-Abstände für Einstellungsnavigation und Textumbrüche in Pixeln. Das behebt einen Aqua-Rückruffehler im gemeinsamen Einstellungsdialog. Der [QA-Bericht](docs/07_QA_BERICHT.md#e07b-aqua-korrektur) führt den Korrekturkandidaten und seine Freigabeschritte.
 
+- **Oeffentliche Dokumentationspflege (14.12.2026):** DE/EN-Projekt-READMEs, Lieferreferenzen, Probedaten und Benutzerhandbuch konsolidiert. Automatische Pruefung der oeffentlichen Framework-Standzeilen und Lieferreferenzen ergaenzt. Keine Produkt- oder Versionsaenderung.
+
 - **D115 (13.12.2026, System V1.133.1):** Linksbündige UI-Typografie, gemeinsame Textachsen und gleiche Referenzwerte je Abstandsrolle gelten für alle Hosts. Symbol-Audit und M2-Bereitschaft dokumentiert. Die produktive Durchsetzung folgt in M3/04. D116 plant ein Standardsymbol je gewöhnlichem Glide-Objekttyp als eigenen Folgeauftrag.
 
 - **D114/G6.3:** Glide nutzt im regulären Einstellungsdialog gemeinsame Bento-Karten und einen kategorienübergreifenden Entwurf. Suche und Fehlerfokus führen zum zugehörigen Feld. Die Funktionen und Format-2-Einstellungen bleiben im bestehenden Speicherpfad. System V1.133.0, Shell 0.18.0 und Bento 0.9.0.

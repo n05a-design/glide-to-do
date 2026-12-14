@@ -171,6 +171,8 @@ class SystemUndModulpflegeTests(unittest.TestCase):
         projekt = ROOT.parents[1]
 
         erwartungen = [
+            (projekt / "README.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}"]),
+            (projekt / "README.de.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}"]),
             (projekt / "AGENTS.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
             (projekt / "CLAUDE.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
             (projekt / "00_Arbeitsvorbereitung" / "Glide_Uebergabe.md", [f"V{sys_ver}", f"Shell {shell_ver}", f"Bento {bento_ver}", f"D01–D{max_d}"]),
@@ -189,6 +191,65 @@ class SystemUndModulpflegeTests(unittest.TestCase):
         for pfad, tokens in erwartungen:
             befunde = check_active_versions(pfad.read_text(encoding="utf-8"), tokens)
             self.assertEqual(befunde, [], f"{pfad.name}: fehlende aktuelle Versionsangaben {befunde}")
+
+    def test_public_readme_framework_status_line(self):
+        system = (ROOT / "GLIDE_SYSTEM_VERSION").read_text(
+            encoding="utf-8"
+        ).strip()
+
+        shell = re.search(
+            r'SHELL_VERSION\s*=\s*"([^"]+)"',
+            (ROOT / "src/glide/glide_shell/__init__.py").read_text(
+                encoding="utf-8"
+            ),
+        ).group(1)
+
+        bento = re.search(
+            r'BENTO_VERSION\s*=\s*"([^"]+)"',
+            (ROOT / "src/glide/glide_bento/__init__.py").read_text(
+                encoding="utf-8"
+            ),
+        ).group(1)
+
+        project = ROOT.parents[1]
+
+        for filename, label in (
+            ("README.md", "Glide System"),
+            ("README.de.md", "Glide-System"),
+        ):
+            with self.subTest(filename=filename):
+                text = (project / filename).read_text(encoding="utf-8")
+
+                lines = re.findall(
+                    r"(?m)^(?:Status as of|Stand) "
+                    r"\d{2}\.\d{2}\.\d{4} \u00b7 .+$",
+                    text,
+                )
+
+                self.assertEqual(len(lines), 1)
+
+                expected = (
+                    f"\u00b7 {label} V{system} "
+                    f"\u00b7 Glide Shell {shell} "
+                    f"\u00b7 Glide Bento {bento}"
+                )
+
+                self.assertTrue(
+                    lines[0].endswith(expected),
+                    f"{filename}: stale framework status line",
+                )
+
+        delivery = (
+            project / "07_Python-Versionen/README.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn(
+            f"`glide_shell/` (Ebene C, {shell})", delivery
+        )
+
+        self.assertIn(
+            f"`glide_bento/` (Ebene B, {bento})", delivery
+        )
 
     def test_framework_handbuecher_nennen_alle_module(self):
         shell_stems = sorted(p.stem for p in (ROOT / "src" / "glide" / "glide_shell").glob("*.py") if p.name != "__init__.py")

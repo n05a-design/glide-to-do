@@ -70,7 +70,7 @@ Glide's capabilities are structured across six cohesive product pillars:
 1. **Task Management:** Hierarchical lists, folders, subtasks, checklists, labels, custom colors, due dates, recurrence, dependencies, and saved views.
 2. **Day Planning:** Separate work dates, due dates, effort estimates, calendar events, routines, focus sessions, and available time; compare planning suggestions before applying them.
 3. **Personal Knowledge:** Formatted pages, blocks, notes, journals, local file attachments, backlinks, and explicit usage locations.
-4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. Glide Bento 0.5.2 provides a responsive one- to three-column layout (Python 3.11–3.14 compatible) and the ecosystem portfolio.
+4. **Visual Workspace:** Lists, tables, boards, pinboards, weekly and monthly calendars, and a configurable home dashboard. Glide Bento provides a responsive one- to three-column layout (Python 3.11–3.14 compatible) and the ecosystem portfolio.
 5. **Creative Tools:** Integrated pixel workshop with animated stamps, color palettes, and custom artwork generation for projects and covers.
 6. **Open Data & AI Exchange:** Local-first file storage, import/export for Markdown, CSV, iCalendar, JSON Canvas, and `.glideexchange` files; AI integration via the open [agent skill](01_Repository/Glide/skills/glide-to-do/README.md) without cloud lock-in.
 
@@ -110,7 +110,7 @@ python3 src/glide/app.pyw
 
 On Windows, use `python src\glide\app.pyw` for the second command. The main window requires at least **860 × 700 px**; compact mode can use **480 × 560 px**. See the [technical quickstart (German)](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand) for other start options and prerequisites. Try the [showcase (German)](05_Probelisten_Testdaten/Showcase/README.md) with synthetic data.
 
-The [English user guide](01_Repository/Glide/docs/user-guide/README.md) covers the public v1.2.1 prerelease and the features of the 1.2.1 source, from getting started to troubleshooting. Additions in the 1.3.0 development candidate are described in the German reference first. It is a controlled translation of the authoritative [German function reference](01_Repository/Glide/docs/20_FUNKTIONEN.md), which also covers every limit in detail.
+The [English user guide](01_Repository/Glide/docs/user-guide/README.md) covers the public v1.2.1 prerelease and the features of the 1.2.1 source, from getting started to troubleshooting. Additions in the 1.3.1 development candidate are described in the German reference first. It is a controlled translation of the authoritative [German function reference](01_Repository/Glide/docs/20_FUNKTIONEN.md), which also covers every limit in detail.
 
 ## Your data
 
@@ -162,7 +162,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 12.12.2026 · Glide 1.3.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.132.0 · Glide Shell 0.17.0 · Glide Bento 0.8.0
+Status as of 14.12.2026 · Glide 1.3.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.133.2 · Glide Shell 0.18.0 · Glide Bento 0.9.1
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

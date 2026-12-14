@@ -107,6 +107,8 @@ Neue Dokumente nur, wenn kein bestehendes das Thema trägt. Neue Fachquellen geh
 
 ## Was die Standprüfung erzwingt
 
+**Verbindlicher Abgleich des oeffentlichen Projekteinstiegs:** Bei Aenderungen der App-, System-, Shell-, Bento-, Skill- oder Datenformatversion die aktiven READMEs DE/EN, Lieferdokumentation, Benutzerhandbuecher und Agenteneinstiege gegen die kanonischen Versionsquellen abgleichen. Entwicklungskandidat und veroeffentlichter Release bleiben getrennt. Marketingbilder, Social Preview und Download-Links auf Aktualisierungsbedarf pruefen. Historische Nachweise nicht umetikettieren. `test_glide_system.py` prueft die oeffentlichen Framework-Standzeilen und die Lieferreferenzen.
+
 `tests/tools/standpruefung.py` (Regeln R1–R15) prüft im Git-Checkout die bereits versionierten aktiven Markdown-Dokumente: Standzeile mit der aktuellen Version, Formatstufen gegen den Code, bekannte überholte Aussagen, vollständige Modullisten, erreichbare relative Links, aktuelle Titel und erste Vollprüfungsaufrufe, Suitezahl in Standzeilen. Neue, noch nicht vorgemerkte Dateien separat in den Link-/Inhaltsabgleich aufnehmen; nach Aufnahme in Git werden sie vom regulären Lauf erfasst. Erzeugte Pakete unter `build/` sind Kopien, keine aktiven Dokumente. Dokumente mit Version oder Datum im Namen sowie der gehashte Mac-Paketlizenzbeleg gelten als festgeschrieben; datierte Bestandsaufnahmen bleiben historische Befunde.
 
 Die Standprüfung kontrolliert definierte Muster und Dateiziele. Beim fachlichen Abgleich zusätzlich Symbolnamen, Aufrufer und relevante Tests im Quellstand prüfen. Bei Markdown-Links mit Fragment auch die Zielüberschrift oder den expliziten HTML-Anker prüfen. Releaseaussagen mit dem tatsächlich getesteten Commit und den jeweiligen Jobs abgleichen.
