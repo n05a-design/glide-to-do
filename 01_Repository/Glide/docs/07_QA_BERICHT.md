@@ -3079,3 +3079,7 @@ FW09 WA-50-Nachlauf (14.12.2026): Die erste lokale Grundstufe nach der Auslageru
 ## FW09 – Lokale Grundstufe bestanden (14.12.2026)
 
 Nachweis 14.12.2026: Die vollständige lokale CI-Grundstufe unter Windows/Python 3.14.7 bestand mit Exitcode 0 einschließlich Werkzeugtests, Fachlogik mit und ohne Systemzeitzonen, statischer Analysen, Tk-Startprobe und strengem bytegleichem Lieferstand. Die zwei Python-3.11-Importproben waren im separaten Konformitätslauf mangels Interpreter übersprungen; die Remote-Vollmatrix, Referenz-Mac-Vollprüfung, neuer Git-Blob-Checkpoint, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe bleiben offen.
+
+## FW09 – Bytegleicher SVG-Lieferstand (14.12.2026)
+
+Der Korrekturcommit `81e9971` stimmt mit dem gesicherten Git-Dateibaum und dem qualifizierten Quellcode überein. Drei SVG-Dateien des Lieferordners wurden im alten Worktree als geändert gemeldet. Die Originalarbeitskopie bleibt erhalten. Der Lieferordner erhält dieselbe explizite LF-Regel wie das Quellpaket. Git-Blob- und Checkout-Filter-Gegenprobe (autocrlf=true/false) für alle drei SVGs bestanden; SVG-Blobs und Framework-Pakete unverändert. Remote-Vollmatrix, neuer Checkpoint und Owner-Freigabe bleiben offen.
