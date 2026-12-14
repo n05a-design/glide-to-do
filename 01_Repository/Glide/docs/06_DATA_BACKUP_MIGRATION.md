@@ -356,7 +356,7 @@ Verbindlich vor jeder neuen Objektart: (1) stabile 32-hex-Kennung, nie aus Titel
 
 ## KI-Arbeitsbereich (Teil 06, fortgeschrieben 02.12.2026)
 
-**Paket 07 – Dokumentdateien:** Verwaltete Dateien bleiben unter `attachments/`; Pfadpfade und Journalangaben werden gegen Überschreitung, absolute Fremdpfade und Symlinks geprüft. Exportkopien sind blockweise und atomar. pypdf 7.2.0 ist ein optionaler Textadapter für PDF-Textschichten; PDF-Dateien werden nicht verändert, verschlüsselte oder bildbasierte PDFs erhalten keinen Texttreffer. OCR/M06 bleibt offen.
+**Paket 07 – Dokumentdateien:** Verwaltete Dateien bleiben unter `attachments/`; Pfadpfade und Journalangaben werden gegen Überschreitung, absolute Fremdpfade und Symlinks geprüft. Exportkopien sind blockweise und atomar. pypdf (urspr. 7.2.0; aktueller Build-Pin 7.3.1) ist ein optionaler Textadapter für PDF-Textschichten; PDF-Dateien werden nicht verändert, verschlüsselte oder bildbasierte PDFs erhalten keinen Texttreffer. OCR/M06 bleibt offen.
 
 **Formatentscheidung:** kein Wechsel des Aufgabenformats. Ein Prompt ist eine gewöhnliche Seite (`list_kind` `page`): Titel, Freitext, Labels, Ordner als Projekt, Favorit (`page_favorites`), Archiv, Verweise, Kapitel und Suche kommen aus Format 27. Was Format 27 nicht kennt, steht in der Begleitdatei `ai_workspace.json` (Format `glide-ai-workspace` 1, Modul `ai_workspace`, atomar über `local_json_store`), geschrieben nur mit Datensperre und nie im Schreibschutz. Ältere Glide-Fassungen ignorieren die Datei und den Sicherungsabschnitt; sie sehen Prompts als normale Seiten.
 

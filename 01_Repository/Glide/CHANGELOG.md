@@ -5,6 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **Dependency-Pflege (14.12.2026):** PyInstaller-Hooks 2026.11 und pypdf 7.3.1; Build-Pins und macOS-Lizenzmanifest synchronisiert. Original-Lizenzbelege und Paket-Hashes abgeglichen. App-, Framework- und Datenformatversionen unverändert. PDF-Produktionsfreigabe bleibt blockiert.
+
 - **E07B-Recovery (14.12.2026, Bento 0.9.1, System V1.133.2):** Bento liest native Tk-Abstände für Einstellungsnavigation und Textumbrüche in Pixeln. Das behebt einen Aqua-Rückruffehler im gemeinsamen Einstellungsdialog. Der [QA-Bericht](docs/07_QA_BERICHT.md#e07b-aqua-korrektur) führt den Korrekturkandidaten und seine Freigabeschritte.
 
 - **D115 (13.12.2026, System V1.133.1):** Linksbündige UI-Typografie, gemeinsame Textachsen und gleiche Referenzwerte je Abstandsrolle gelten für alle Hosts. Symbol-Audit und M2-Bereitschaft dokumentiert. Die produktive Durchsetzung folgt in M3/04. D116 plant ein Standardsymbol je gewöhnlichem Glide-Objekttyp als eigenen Folgeauftrag.

@@ -13,6 +13,13 @@ Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassung
   Der Inhaber hat den Pin am 13.12.2026 freigegeben. Der Dokumentationsschnitt läuft über [PR #253](https://github.com/n05a-design/glide-to-do/pull/253). E07A und E07B brauchen eigene Host-Freigaben.
   Native Bedienabnahme, [Windows A10](Glide_Manuelle_Pruefung.md#a10--windows-paket-131-auf-monitoren-mit-verschiedener-skalierung), persönliche Abnahme und unabhängiger Cloud-Abruf stehen separat aus.
 
+
+- **Buildpflege (14.12.2026):** Dependabot #256 auf isoliertem
+  Reparaturbranch korrigiert. Originalpakete und Lizenzhashes
+  verifiziert, lokale Regression bestanden. Native CI und
+  Integration ausstehend. [QA-Nachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#dependabot-buildpflege-14122026).
+  Keine Aenderung der Framework-Checkpoint-Freigaben.
+
 ## 2. Zuständige Dokumente und Autoritätsmatrix
 
 | Bedarf | Einstieg |

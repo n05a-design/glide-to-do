@@ -1,3 +1,50 @@
+## Dependabot-Buildpflege (14.12.2026)
+
+Ausgangsbasis: Main `49f05a1a`. Dependabot PR #256 aktualisiert
+PyInstaller-Hooks auf 2026.11 und pypdf auf 7.3.1.
+
+Die rote CI-Grundstufe wurde lokal unter Windows mit Python 3.14.7
+reproduziert: Das macOS-Lizenzmanifest enthielt alte Versionsangaben.
+
+- Baseline: 6/6 Lizenztests bestanden.
+- Rot-Gegenprobe: 1 erwarteter Fehler nach Dependency-Update.
+- Original-Wheels: SHA-256 gegen beide Build-Requirements verifiziert.
+- Original-Lizenztexte: bytegleich; bestehende Hashes erhalten.
+- Manifestkorrektur: vier Versions- und Quellenangaben.
+- Gruen-Gegenprobe: 6/6 Lizenztests bestanden.
+- Lizenzvertrag, AI-Workspace-Regression und synthetischer
+  pypdf-Funktionstest lokal bestanden.
+
+App-, Shell-, Bento-, System- und Datenformatversionen unveraendert.
+Keine neuen Laufzeitabhaengigkeiten und keine Freigabe des
+PDF-Produktionspfads. Native CI-Matrix, Paketpruefung und
+Main-Nachqualifikation stehen aus.
+
+### Windows-Pruefumgebung und CI-Nachlauf
+
+Die erste vollstaendige Grundstufe innerhalb einer Windows-venv
+scheiterte an fuenf prozessbezogenen Tests. Die PID-Gegenprobe
+belegte einen zusaetzlichen Python-Weiterleitungsprozess.
+
+Mit direktem System-Python 3.14.7:
+
+- Data Lock: 15/15 bestanden, einschliesslich 1000 Prozessuebergaben.
+- Runtime Diagnostics: 19/19 bestanden.
+- Strenge CI-Grundstufe: Exitcode 0.
+- Fachlogik mit und ohne Systemzeitzonen bestanden.
+- Tk-Startprobe und alle statischen Analysen bestanden.
+- Lieferstand bytegleich zu src/glide.
+- Fremdcode-, Datenschutz-, Ablage- und Synchronisationspruefung bestanden.
+
+Die virtuelle Umgebung bleibt fuer isolierte Dependency-Tests
+geeignet. Prozessbezogene Windows-Pruefungen erfolgen mit direktem
+System-Python entsprechend der regulaeren CI-Konfiguration.
+
+Keine Aenderung an Produktcode, Sicherheitsmechanismen oder
+Testbedingungen. Allgemeine Windows-venv-Kompatibilitaet ist
+nicht Gegenstand dieses Wartungsschnitts.
+Native GitHub-Vollmatrix und Paketnachweise stehen aus.
+
 ## E07B-Aqua-Korrektur
 
 Am 14.12.2026 auf Glide-Main `ac2ae47da5d804ac08abda08407565b8e7055eb9` begonnen. Die [Chess-Aqua-Regressionsprobe](https://github.com/n05a-design/chess-and-chains/actions/runs/49174331158/job/151272499500) zeigt, dass Tk ein Objekt des Typs `_tkinter.Tcl_Obj` für `wraplength` zurückgeben kann. `SettingsView` liest Textumbruch und Breite der Kategorienavigation mit der nativen Tk-Pixelumrechnung. Numerische Pixelwerte und Tk-Abstände wie `2m` oder `2c` folgen derselben Umrechnung. Layout-Tokens und Schnittstellen bleiben erhalten.
