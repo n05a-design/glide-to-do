@@ -53,6 +53,24 @@ T395 deckt die Umrechnung im schmalen Dialog mit echten Configure-Ereignissen ab
 
 Der Inhaber gab am 14.12.2026 die D104-Fortschreibung auf Bento `0.9.1` und Glide-System `V1.133.2` frei. App, Shell und Datenformate behalten ihre Versionsstände. Der freigegebene Checkpoint `d10a92005e2e2c50…` bleibt unverändert. Ein neuer Checkpoint erfordert Merge und Main-Nachqualifikation. Die Übernahme in die Host-Anwendungen erfordert eine eigene Pin-Freigabe.
 
+## Oeffentliche README-Konsolidierung (14.12.2026)
+
+Ausgangsbasis: Main `49f05a1a`.
+
+- Glide 1.3.1, System V1.133.2, Shell 0.18.0, Bento 0.9.1.
+- Aufgabenformat 27; oeffentlicher Prerelease weiterhin v1.2.1.
+- Oeffentliche READMEs DE/EN und Lieferreferenzen korrigiert.
+- Systemtests: 15/15 bestanden.
+- Dokumentationstests: 30/30 bestanden.
+- Standpruefung: 167 aktive Dokumente.
+- Negative Gegenprobe: beide veralteten READMEs abgewiesen.
+- Dokumentationspflegevertrag dauerhaft konkretisiert.
+
+Keine Produktcode-, Format- oder Framework-Aenderung.
+Historische Nachweise bleiben erhalten.
+Neue native Marketingaufnahmen und Social Preview stehen aus.
+Finale CI und GitHub-Integration sind gesondert nachzuweisen.
+
 ## M2-Readiness und D115 (13.12.2026)
 
 ### M1 und Checkpoint-Nachweis

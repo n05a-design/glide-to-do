@@ -32,6 +32,13 @@ Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassung
 | Dokumentationspflege | [Pflegematrix](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) |
 | Historische lokale Arbeit und Wiederherstellung | [Branch-Konsolidierung](Glide_Branch_Konsolidierung.md), [Owner-Originale](Archiv_Owner_Referenzmaterial/README.md) und OneDrive-Archiv mit `WIEDERHERSTELLUNG.md` |
 
+**Oeffentliche Dokumentationspflege (14.12.2026):**
+Projekt-READMEs und Lieferreferenzen auf den kanonischen
+Quellstand synchronisiert. Die automatische Versionspruefung
+kontrolliert nun auch die oeffentlichen Standzeilen.
+Die visuelle Modernisierung des GitHub-Auftritts bleibt
+ein separater Folgeauftrag.
+
 ## 3. Nächste Arbeit und Handlungsanweisungen
 
 Für E07B ist die [Bento-Aqua-Korrektur](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) in Prüfung. Der bisherige M2-Pin bleibt der freigegebene Stand. Erst nach Glide-Merge und Main-Nachqualifikation den korrigierten Checkpoint erzeugen und dem Inhaber gesondert vorlegen.

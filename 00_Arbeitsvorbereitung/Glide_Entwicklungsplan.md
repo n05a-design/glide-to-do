@@ -24,6 +24,13 @@ Zum Abgleichzeitpunkt war in allen drei Repositories ausschließlich `main` auf 
 
 Glides G6.1-Checkpoint `d644a9a2c7c0f231` und die vorigen Checkpoints sind im Archiv erhalten. STEPS und Chess & Chains verwenden die Basis `240d2b605216bc2d` aus `3c43321b`. Die Vorarbeiten G1–G3 und G6.1, D113, WA-62, Bildeditor- und Speicherfehlerkorrektur liegen auf Glide-Main. G6.3 ist der lokale Folgeschnitt, G6.2/G6.4/G6.5 bleiben eigenständige Folgearbeiten. Änderungen im P08, PDF-Produktionspfad und M15 sind zurückgestellt. Siehe [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md) und [QA](../01_Repository/Glide/docs/07_QA_BERICHT.md).
 
+**Begleitende Dokumentationspflege (14.12.2026):**
+Oeffentliche Projekt-READMEs, Lieferdokumentation und
+Versionspruefungen konsolidiert. Als separater Folgeauftrag:
+native Marketingaufnahmen des Entwicklungskandidaten 1.3.1,
+zweisprachige Galerie und GitHub Social Preview aktualisieren.
+Keine Aenderung der Meilensteinfolge oder Release-Freigaben.
+
 ### M1 – Framework-Matrix und Übernahme
 
 **E07B-Recovery.** Der [Aqua-Abstandsfehler der SettingsView](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) muss vor der erneuten Host-Qualifikation im Bento-Quellstand geschlossen werden. Der neue M2-Pin folgt erst nach Glide-Merge, Main-Nachqualifikation und separater Freigabe. UI01 startet nach integriertem und nachqualifiziertem Chess-E07B.
