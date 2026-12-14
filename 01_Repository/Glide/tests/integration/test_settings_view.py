@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import tkinter as tk
 import unittest
+from unittest.mock import patch
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "glide"
 if str(SRC) not in sys.path:
@@ -90,6 +91,25 @@ class SettingsViewTest(unittest.TestCase):
         unten = self.view.nav_items["ecosystem"]
         self.assertLessEqual(unten.winfo_rooty() + unten.winfo_height(),
                              self.view.nav.winfo_rooty() + self.view.nav.winfo_height(), "unterer Eintrag sichtbar")
+
+    def test_schmaler_dialog_verarbeitet_native_tk_abstandswerte(self):
+        with patch.object(self.root, "report_callback_exception") as fehler:
+            self.win.geometry("560x500")
+            self.view.select("appearance")
+            self.pump()
+            label = self.view.nav_items["appearance"]
+            # Tk can return either a distance string or a native Tcl object.
+            label.configure(wraplength="2m")
+            label.event_generate("<Configure>", width=240)
+            fehler.assert_not_called()
+            self.assertEqual(label.winfo_pixels(str(label.cget("wraplength"))), 210)
+
+            nav = self.view.nav
+            nav.configure(width="2c")
+            nav.master.event_generate("<Configure>", width=200)
+            self.assertEqual(nav.winfo_pixels(str(nav.cget("width"))), self.view.nav_width)
+            self.pump()
+        fehler.assert_not_called()
 
     def test_wechsel_baut_nur_inhalt_und_erhaelt_entwurf(self):
         nav_vorher = dict(self.view.nav_items)

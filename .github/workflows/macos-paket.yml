@@ -86,6 +86,32 @@ jobs:
           sudo installer -pkg "$pkg" -target / > "$RUNNER_TEMP/glide-macos-runtime/installation.log" 2>&1
           "$MAC_PYTHON" -B -c 'import platform,sys; assert sys.version_info[:3] == (3,14,5); assert platform.machine() == "arm64"'
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: python311
+        with:
+          python-version: "3.11"
+
+      - name: Native Einstellungen mit Aqua Tk (Python 3.11 und 3.14)
+        env:
+          GLIDE_REQUIRE_TK: "1"
+          PYTHON_311: ${{ steps.python311.outputs.python-path }}
+        run: |
+          for py in "$PYTHON_311" "$MAC_PYTHON"; do
+            export GLIDE_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/glide-settings-XXXXXX")"
+            "$py" -B - <<'PY'
+          import sys
+          import tkinter as tk
+          root = tk.Tk()
+          try:
+              system = root.tk.call("tk", "windowingsystem")
+              print(sys.version, root.tk.call("info", "patchlevel"), system)
+              assert system == "aqua", system
+          finally:
+              root.destroy()
+          PY
+            "$py" -B -m unittest -v tests/integration/test_settings_view.py
+          done
+
       - name: Originalruntime und konkrete Bauquellen einfrieren
         env:
           GLIDE_VOLLPRUEFUNG: ${{ github.event_name == 'workflow_dispatch' && inputs.vollpruefung }}

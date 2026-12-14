@@ -55,9 +55,12 @@ class MacWorkflowTests(unittest.TestCase):
 
     def test_only_verified_actions_and_original_installer_are_used(self):
         actions = re.findall(r"uses:\s*([^\s]+)", self.source)
-        self.assertEqual(len(actions), 3)
-        for action in actions:
-            self.assertRegex(action, r"^actions/(checkout|upload-artifact)@[0-9a-f]{40}$")
+        self.assertEqual(len(actions), 4)
+        self.assertEqual(sum(bool(re.fullmatch(r"actions/checkout@[0-9a-f]{40}", action))
+                             for action in actions), 1)
+        self.assertEqual(sum(bool(re.fullmatch(r"actions/upload-artifact@[0-9a-f]{40}", action))
+                             for action in actions), 2)
+        self.assertEqual(actions.count("actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"), 1)
         self.assertIn("https://www.python.org/ftp/python/3.14.5/python-3.14.5-macos11.pkg", self.source)
         self.assertIn("b28a8dc33c456dd06c97024697d63ca916cfb494594c06fa3e4ef4d41fa82335", self.source)
         self.assertIn("shasum -a 256 -c -", self.source)
@@ -68,7 +71,7 @@ class MacWorkflowTests(unittest.TestCase):
         scripts = []
         for block in run_blocks(self.source):
             scripts.extend(re.findall(r"<<'PY'\n(.*?)^PY$", block, re.MULTILINE | re.DOTALL))
-        self.assertEqual(len(scripts), 2)
+        self.assertEqual(len(scripts), 3)
         for script in scripts:
             ast.parse(script, filename=str(WORKFLOW))
 
@@ -77,13 +80,21 @@ class MacWorkflowTests(unittest.TestCase):
         if executable is None:
             self.skipTest("Keine lokale Bash für Shell-Syntaxprüfung verfügbar")
         blocks = list(run_blocks(self.source))
-        self.assertEqual(len(blocks), 11)
+        self.assertEqual(len(blocks), 12)
         with tempfile.TemporaryDirectory() as directory:
             for index, block in enumerate(blocks):
                 path = Path(directory) / f"step-{index}.sh"
                 path.write_text(block, encoding="utf-8")
                 result = subprocess.run([executable, "-n", str(path)], capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_aqua_settings_use_both_runtimes_in_an_isolated_profile(self):
+        step = self.source.split("- name: Native Einstellungen mit Aqua Tk", 1)[1].split("      - name:", 1)[0]
+        self.assertIn('python-version: "3.11"', self.source)
+        self.assertIn('for py in "$PYTHON_311" "$MAC_PYTHON"', step)
+        self.assertIn('GLIDE_DATA_DIR="$(mktemp -d', step)
+        self.assertIn('assert system == "aqua"', step)
+        self.assertIn('tests/integration/test_settings_view.py', step)
 
     def test_optional_full_qa_uses_native_runtime_and_preserves_evidence(self):
         self.assertRegex(self.source, r"vollpruefung:\n\s+description:.*\n\s+type: boolean\n\s+default: false")

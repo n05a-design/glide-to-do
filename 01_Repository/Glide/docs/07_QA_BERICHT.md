@@ -1,3 +1,11 @@
+## E07B-Aqua-Korrektur
+
+Am 14.12.2026 auf Glide-Main `ac2ae47da5d804ac08abda08407565b8e7055eb9` begonnen. Die [Chess-Aqua-Regressionsprobe](https://github.com/n05a-design/chess-and-chains/actions/runs/49174331158/job/151272499500) zeigt, dass Tk ein Objekt des Typs `_tkinter.Tcl_Obj` für `wraplength` zurückgeben kann. `SettingsView` liest Textumbruch und Breite der Kategorienavigation mit der nativen Tk-Pixelumrechnung. Numerische Pixelwerte und Tk-Abstände wie `2m` oder `2c` folgen derselben Umrechnung. Layout-Tokens und Schnittstellen bleiben erhalten.
+
+T395 deckt die Umrechnung im schmalen Dialog mit echten Configure-Ereignissen ab. Die macOS-Paketprüfung führt T395 mit Aqua/Python 3.11 und der gepinnten Python-3.14-Runtime aus. Lokal unter Windows bestand T395 vollständig, beide Framework-Selbsttests bestanden 16/16 und der Lieferabgleich meldete keine Abweichungen. Die Pflichtmatrix des PR führt den unabhängigen CI-Nachweis.
+
+Der Inhaber gab am 14.12.2026 die D104-Fortschreibung auf Bento `0.9.1` und Glide-System `V1.133.2` frei. App, Shell und Datenformate behalten ihre Versionsstände. Der freigegebene Checkpoint `d10a92005e2e2c50…` bleibt unverändert. Ein neuer Checkpoint erfordert Merge und Main-Nachqualifikation. Die Übernahme in die Host-Anwendungen erfordert eine eigene Pin-Freigabe.
+
 ## M2-Readiness und D115 (13.12.2026)
 
 ### M1 und Checkpoint-Nachweis

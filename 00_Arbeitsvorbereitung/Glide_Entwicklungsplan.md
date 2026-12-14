@@ -18,6 +18,8 @@ Glides G6.1-Checkpoint `d644a9a2c7c0f231` und die vorigen Checkpoints sind im Ar
 
 ### M1 – Framework-Matrix und Übernahme
 
+**E07B-Recovery.** Der [Aqua-Abstandsfehler der SettingsView](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) muss vor der erneuten Host-Qualifikation im Bento-Quellstand geschlossen werden. Der neue M2-Pin folgt erst nach Glide-Merge, Main-Nachqualifikation und separater Freigabe. UI01 startet nach integriertem und nachqualifiziertem Chess-E07B.
+
 **Aktueller Nachweis.** Main `448515ff` und der kanonisch erzeugte Format-2-D115-Nachfolger `d10a92005e2e2c50…` sind technisch qualifiziert. [Checkpoint und Freigabeweg](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02). Der Inhaber hat den M2-Pin am 13.12.2026 freigegeben. Beide Host-Aufträge brauchen weiterhin ihre eigene Freigabe. Die folgende Matrix dokumentiert den historischen Ausgangsvergleich.
 
 Der vollständige Vergleich wurde je Dateipfad mit Git-Blob-IDs für die drei Remote-Stände und die lokale Glide-Arbeitsfassung ausgeführt. Die verwalteten Framework-Dateien auf STEPS-Main und Chess-Main sind untereinander identisch. Gegen ihren Quellcommit unterscheiden sich nur die zwei erzeugten Übernahmemanifeste und die mitgelieferte Shell-Lizenzdatei. Glides G6.1-Main weicht von `3c43321b` in acht Framework-Dokumenten ab, bei den Framework-Laufzeitdateien stimmen die Git-Blobs überein.

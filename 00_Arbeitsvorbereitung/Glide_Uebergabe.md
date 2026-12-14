@@ -1,6 +1,6 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Stand 13.12.2026 · Glide 1.3.1 · Glide-System V1.133.1 · Glide Shell 0.18.0 · Glide Bento 0.9.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 14.12.2026 · Glide 1.3.1 · Glide-System V1.133.2 · Glide Shell 0.18.0 · Glide Bento 0.9.1 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 
@@ -26,6 +26,8 @@ Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassung
 | Historische lokale Arbeit und Wiederherstellung | [Branch-Konsolidierung](Glide_Branch_Konsolidierung.md), [Owner-Originale](Archiv_Owner_Referenzmaterial/README.md) und OneDrive-Archiv mit `WIEDERHERSTELLUNG.md` |
 
 ## 3. Nächste Arbeit und Handlungsanweisungen
+
+Für E07B ist die [Bento-Aqua-Korrektur](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) in Prüfung. Der bisherige M2-Pin bleibt der freigegebene Stand. Erst nach Glide-Merge und Main-Nachqualifikation den korrigierten Checkpoint erzeugen und dem Inhaber gesondert vorlegen.
 
 Der [Entwicklungsplan](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die Reihenfolge. Die [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) führt den Restumfang. Der Dokumentationsrest aus `b733f501` ist in diesem Schnitt selektiv auf die qualifizierte Main-Basis übertragen. Der nächste M2-Pin braucht eine separate Freigabe. [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) führt den Vertrag. D116 bleibt ein [separater Folgeauftrag](Glide_Entwicklungsplan.md#sym-01--standardsymbole-nach-d116). Die M3-Messvorbereitung aus Auftrag 04 liegt im OneDrive-Archiv unter `m3-vorbereitung-2026-12-13`. Die produktive Umsetzung folgt nach M2-Gate und den jeweiligen Freigaben. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 
