@@ -73400,15 +73400,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                  "muted").pack(side="right")
         wahl = tk.Frame(outer, bg=self.theme["bg"])
         wahl.pack(fill="x", pady=(0, 10))
-        for variable, beschriftung, optionen in (
-                (zustand["theme"], glide_i18n.t("ui.component_gallery.theme", "Design"), (
-                    ("current", glide_i18n.t("ui.component_gallery.theme_current", "Aktiv")),
-                    ("light", glide_i18n.t("ui.component_gallery.theme_light", "Hell")),
-                    ("dark", glide_i18n.t("ui.component_gallery.theme_dark", "Dunkel")))),
-                (zustand["width"], glide_i18n.t("ui.component_gallery.width", "Breite"), (
-                    ("narrow", glide_i18n.t("ui.component_gallery.width_narrow", "Schmal")),
-                    ("medium", glide_i18n.t("ui.component_gallery.width_medium", "Mittel")),
-                    ("wide", glide_i18n.t("ui.component_gallery.width_wide", "Breit"))))):
+        for key, beschriftung, optionen in glide_component_gallery.choice_groups(glide_i18n.t):
+            variable = zustand[key]
             tk.Label(wahl, text=beschriftung, bg=self.theme["bg"], fg=self.theme["muted"],
                      font=app_font(10, "bold")).pack(side="left", padx=(0, 6))
             for wert, text in optionen:
@@ -73444,17 +73437,31 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         balken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
                                      thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
                                      width=10, radius=5)
-        canvas.configure(yscrollcommand=balken.set)
+        querbalken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
+                                         thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
+                                         width=10, radius=5, orient="horizontal")
+        canvas.configure(yscrollcommand=balken.set, xscrollcommand=querbalken.set)
         balken.set_command(canvas.yview)
-        balken.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
+        querbalken.set_command(canvas.xview)
+        flaeche.columnconfigure(0, weight=1)
+        flaeche.rowconfigure(0, weight=1)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        balken.grid(row=0, column=1, sticky="ns")
+        querbalken.grid(row=1, column=0, sticky="ew")
         inhalt = tk.Frame(canvas, bg=self.theme["bg"])
         fenster = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+
+        def vorschau_breite(_event=None):
+            breite = glide_component_gallery.viewport_width(zustand["width"].get(), canvas.winfo_width())
+            if int(float(canvas.itemcget(fenster, "width"))) != breite:
+                canvas.itemconfigure(fenster, width=breite)
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
         inhalt.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(fenster, width=event.width))
+        canvas.bind("<Configure>", vorschau_breite)
         self.bind_mousewheel(canvas)
         self.bind_mousewheel(dialog, target=canvas)
-        zustand.update(canvas=canvas, content=inhalt)
+        zustand.update(canvas=canvas, content=inhalt, preview_width=vorschau_breite)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.bind("<Destroy>", lambda event: self._forget_component_gallery(event, dialog), add="+")
         self.render_component_gallery()
@@ -73491,15 +73498,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: palette))
         env = glide_shell_showcase.ShowcaseEnv(palette=palette, font=app_font, extra={"bento_context": kontext})
         zustand.update(palette=palette, env=env, area_width=breite)
+        zustand["preview_width"]()
+        zustand["canvas"].xview_moveto(0)
         suche = zustand.get("search")
         treffer = zustand["registry"].search(suche.get() if suche is not None else "", zustand.get("category").get() if zustand.get("category") else None)
-        reihenfolge = []
-        for framework in zustand["registry"].frameworks():
-            eintraege = [e for e in treffer if e.framework == framework]
-            if eintraege:
-                reihenfolge.append(("heading", framework))
-                reihenfolge += [("entry", e) for e in eintraege]
-        zustand["queue"] = reihenfolge
+        zustand["queue"] = glide_component_gallery.grouped_queue(zustand["registry"], treffer)
         zustand["expected"] = [e.id for e in treffer]
         if zustand.get("count_label") is not None:
             zustand["count_label"].configure(text=glide_i18n.t("ui.component_gallery.count", "{n} Einträge", n=len(treffer)))
@@ -73540,14 +73543,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def _component_gallery_card(self, zustand, entry):
         palette, env, breite = zustand["palette"], zustand["env"], zustand["area_width"]
         bg = self.theme["bg"]
-        felder = (("ui.component_gallery.field.states", "Zustände", "states"),
-                  ("ui.component_gallery.field.sizes", "Größen", "sizes"),
-                  ("ui.component_gallery.field.theming", "Design", "theming"),
-                  ("ui.component_gallery.field.limits", "Grenzen", "limits"),
-                  ("ui.component_gallery.field.category", "Kategorie", "category"),
-                  ("ui.component_gallery.field.components", "Grundkomponenten", "components"),
-                  ("ui.component_gallery.field.data", "Datenvertrag", "data_contract"),
-                  ("ui.component_gallery.field.scenarios", "Einsatz", "scenarios"))
         inhalt = zustand["content"]
         flaeche = palette.get("card", bg)
         karte = tk.Frame(inhalt, bg=flaeche, highlightthickness=1,
@@ -73559,19 +73554,24 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                  font=app_font(12, "bold"), anchor="w").pack(side="left")
         tk.Label(kopf, text=f"{entry.framework} {entry.version} · {entry.id}", bg=flaeche,
                  fg=palette.get("muted"), font=app_font(9), anchor="e").pack(side="right")
-        zeilen = [entry.summary]
-        for key, fallback, attribut in felder:
-            wert = getattr(entry, attribut, "")
-            if wert:
-                text = ", ".join(wert) if isinstance(wert, tuple) else str(wert)
-                zeilen.append(glide_i18n.t(key, fallback) + ": " + text)
-        zeilen.append(glide_i18n.t("ui.component_gallery.field.used_in", "In Glide") + ": "
-                      + "; ".join(glide_component_gallery.usage_texts(entry, glide_i18n.t)))
+        zeilen = glide_component_gallery.description_lines(entry, glide_i18n.t)
         tk.Label(karte, text="\n".join(zeilen), bg=flaeche, fg=palette.get("text"),
                  font=app_font(10), anchor="w", justify="left", wraplength=680).pack(fill="x", padx=14)
-        bereich = tk.Frame(karte, bg=flaeche)
-        bereich.pack(anchor="w", padx=14, pady=(8, 12))
-        tk.Frame(bereich, bg=flaeche, width=breite, height=1).pack(anchor="w")
+        # D105: Die Vorführbreite ist ein fester Hostvertrag, kein Mindestwert.
+        # Die natürliche Höhe bleibt dynamisch. Kindwidgets dürfen die Breite
+        # nicht zurückverhandeln (PortfolioView 1/2-Spalten-Livelock bei 360 px).
+        vorschau = tk.Canvas(karte, bg=flaeche, width=breite, height=1,
+                             bd=0, highlightthickness=0, takefocus=False)
+        vorschau.pack(anchor="w", padx=14, pady=(8, 12))
+        bereich = tk.Frame(vorschau, bg=flaeche, bd=0, highlightthickness=0)
+        vorschau.create_window(0, 0, window=bereich, anchor="nw", width=breite)
+
+        def vorschau_hoehe(event):
+            hoehe = max(1, event.height)
+            if int(float(vorschau.cget("height"))) != hoehe:
+                vorschau.configure(height=hoehe)
+
+        bereich.bind("<Configure>", vorschau_hoehe, add="+")
         try:
             widget = entry.build(bereich, env)
             widget.pack(fill="x")

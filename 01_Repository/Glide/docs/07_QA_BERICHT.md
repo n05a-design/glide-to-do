@@ -3055,3 +3055,31 @@ Windows 11, Python 3.15, Tk 9, künstliche Daten. Quellstand `dfcbae7f` plus Arb
 - **Regression Teil 06:** 28 Integrationssuiten bestanden (T360, T361, Teil-03-Editor, Befunde 1127, `test_features316/322/330`, `test_glide`, `test_import3410`, `test_release37`, Sicherungszentrale, Speicherstatus, Schutzrunde, Wiederanlauf, T363–T372, T374, Shell-Demo- und Referenzhost, Shell-Selbsttest, Custom Controls, Modalvertrag). Unit-Suite 1.475, Shell 0.9.1 13/13, Bento 16/16, Konformität `conform`.
 - **CI-Grundstufe:** Der erste Lauf in der bytegenau wiederhergestellten Prüfkopie (`t06-ende`, 185 Dateien gleich) fand einen berechtigten Gestaltungsbefund: Das Oberflächenmodul nutzte `ttk.Combobox` und `tk.Checkbutton` statt Glides Auswahlfeld und `GlideCheckbutton` (D106). Umgestellt, danach CI-Grundstufe bestanden; Lieferstand-Hinweis mit 26 Abweichungen, `07_Python-Versionen` unverändert. Protokoll `%USERPROFILE%/gq/t05/ci9`.
 
+
+## FW01–FW07 – Entwicklungskandidat V1.134 (14.12.2026)
+
+Frühere Windows-Prüfungen: acht Upstream-Suiten, API 13/13, Galerie-Unit 5/5. Native Galerie meldete `narrow=1, wide=1`; instrumentierter Vergleich endete ohne Geometrienachweis. Die Versionspflege ist kein zusätzlicher Testnachweis. Neue Prüfungen müssen dem exakten Kandidaten zugeordnet werden. Vollmatrix, Paketnachweis und Inhaberfreigabe offen.
+
+## FW09 – lokale Windows-Qualifikation (14.12.2026)
+
+FW09: 83 echte Komponenten; Vorschau 360/640/960/360 px mit Raster 1/2/3/1 und Portfolio 1/2/2/1, stabile Layoutlaeufe nach Rueckwechsel; Hell/Dunkel, Suche, Kategorie, Eingaben und Datenintegritaet bestanden. Fix: verbindliche Canvas-Vorführbreite bei dynamischer Höhe; keine Änderung an der allgemeinen BentoGrid-/PortfolioView-API. Lieferabgleich 168 Code-Dateien/169 Ressourcen; Standprüfung 167 Dokumente; Galerie-Unit 5/5, Bento 22/22, Produktseiten 6/6, Systemregister 15/15. Checkpoint-Integrationstest 8bc20683c4d6b40a (73 Dateien), kein freigegebener Commit-Pin. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen.
+
+Historische Fehlversuche bleiben unverändert dokumentiert. Keine Aussage über Remote-CI oder Cloud-Sicherung.
+
+## FW09 – WA-50 CI-Nachlauf (14.12.2026)
+
+PR #260: CI 1073 auf `2d922120` scheiterte an WA-50/T322 (31 zusätzliche App-/ListApp-Zeilen, eine zusätzliche Methode über 50 Zeilen). Tk-freie Galeriemetadaten, Auswahloptionen und Stapelreihenfolge aus ListApp nach `component_gallery.py` ausgelagert; Canvas-Vorführbreite und Framework-API unverändert. Lokale Rot-/Grün-Gegenprobe, Galerie-Unit und native Windows-Galerie, Lieferabgleich, Stand- und Systemprüfung bestanden. Vollständige Grundstufe/Vollmatrix des neuen Stands, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe offen. Historischer Git-Blob-Checkpoint `b973ec1b3f446fdf0d357443f31b5d0a2714e046e96a3d2281ccad1646bc2255` aus `2d922120` war reproduzierbar, ist aber kein Freigabepin; nach neuem Quellcommit erneut erzeugen.
+
+Budget vorher: `{'app_zeilen': 74576, 'listapp_methoden': 2055, 'listapp_zeilen': 52017, 'listapp_methoden_ueber_50_zeilen': 207}`; nachher: `{'app_zeilen': 74545, 'listapp_methoden': 2055, 'listapp_zeilen': 51986, 'listapp_methoden_ueber_50_zeilen': 206}`. Keine Grenzwertanhebung.
+
+## FW09 – Versionsassert-Nachlauf (14.12.2026)
+
+FW09 WA-50-Nachlauf (14.12.2026): Die erste lokale Grundstufe nach der Auslagerung erreichte 1733 Fachlogik-Unit-Tests und scheiterte an zwei veralteten Sollwerttests in `test_shell_konformitaet.Versionen`. Die drei expliziten Paketwerte auf Shell 0.19.0, Bento 0.10.0 und Shell-Mindestversion 0.19.0 nachgezogen; die alten und neuen Assertions lokal als Rot-/Grün-Gegenprobe geprüft. Versionsnummern, Framework-Bytes, WA-50-Grenzen, Nutzerdaten und Produktfunktionen unverändert. Vollständige Grundstufe des neuen Kandidaten, Remote-Vollmatrix, neuer Commit-Checkpoint, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe bleiben getrennte Gates.
+
+## FW09 – Lokale Grundstufe bestanden (14.12.2026)
+
+Nachweis 14.12.2026: Die vollständige lokale CI-Grundstufe unter Windows/Python 3.14.7 bestand mit Exitcode 0 einschließlich Werkzeugtests, Fachlogik mit und ohne Systemzeitzonen, statischer Analysen, Tk-Startprobe und strengem bytegleichem Lieferstand. Die zwei Python-3.11-Importproben waren im separaten Konformitätslauf mangels Interpreter übersprungen; die Remote-Vollmatrix, Referenz-Mac-Vollprüfung, neuer Git-Blob-Checkpoint, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe bleiben offen.
+
+## FW09 – Bytegleicher SVG-Lieferstand (14.12.2026)
+
+Der Korrekturcommit `81e9971` stimmt mit dem gesicherten Git-Dateibaum und dem qualifizierten Quellcode überein. Drei SVG-Dateien des Lieferordners wurden im alten Worktree als geändert gemeldet. Die Originalarbeitskopie bleibt erhalten. Der Lieferordner erhält dieselbe explizite LF-Regel wie das Quellpaket. Git-Blob- und Checkout-Filter-Gegenprobe (autocrlf=true/false) für alle drei SVGs bestanden; SVG-Blobs und Framework-Pakete unverändert. Remote-Vollmatrix, neuer Checkpoint und Owner-Freigabe bleiben offen.

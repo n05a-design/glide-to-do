@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
     mod.ListApp.system_is_dark = lambda self: False
     import glide_bento
     from glide_shell import custom_controls
+    from glide_shell.controls import SidebarSurface
 
     fehler = []
     root = mod.tk.Tk()
@@ -110,6 +111,14 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
             assert isinstance(w["shell.listbox"], custom_controls.GlideListbox)
             assert isinstance(w["shell.scale"], custom_controls.GlideScale)
             assert finde(w["shell.auto_scrollbar"], custom_controls.ThemedAutoScrollbar) is not None
+            assert isinstance(w["shell.sidebar_surface"], SidebarSurface)
+            panel = w["shell.sidebar_surface"]
+            panel.set_radius(0)
+            ruhe(0.05)
+            assert panel.radius == 0
+            panel.set_radius(18)
+            ruhe(0.05)
+            assert panel.radius == 18
             assert isinstance(w["bento.card"], glide_bento.BentoCard)
             assert isinstance(w["bento.metric"], glide_bento.BentoMetric)
             assert isinstance(w["bento.empty_state"], glide_bento.BentoEmptyState)
@@ -149,12 +158,40 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
             pruefungen.append(f"Designwechsel baut neu auf (Karte hell {karten['light']}, dunkel {karten['dark']})")
 
             spalten = {}
-            for breite in ("narrow", "wide"):
+            for breite in ("narrow", "medium", "wide", "narrow"):
+                print("GALLERY_PHASE", breite, flush=True)
                 zustand["width"].set(breite)
                 app.render_component_gallery()
                 app.finish_component_gallery()
                 ruhe(0.4)
-                spalten[breite] = zustand["widgets"]["bento.grid"].current_columns
+                raster = zustand["widgets"]["bento.grid"]
+                spalten[breite] = raster.current_columns
+                print("GALLERY_GEOMETRY", breite, "preview", zustand["area_width"],
+                      "grid", raster.winfo_width(), "parent", raster.master.winfo_width(),
+                      "content", zustand["content"].winfo_width(),
+                      "viewport", zustand["canvas"].winfo_width(),
+                      "dialog", dialog.geometry(), "columns", raster.current_columns,
+                      "mapped", raster.winfo_ismapped(), flush=True)
+                sollbreite = zustand["area_width"]
+                assert raster.winfo_width() == sollbreite, (breite, raster.winfo_width(), sollbreite)
+                assert raster.master.winfo_width() == sollbreite, (breite, raster.master.winfo_width())
+                sollspalten = {"narrow": 1, "medium": 2, "wide": 3}[breite]
+                assert raster.current_columns == sollspalten, (breite, raster.current_columns, sollspalten)
+                # Regression: die tatsächlich betroffene verschachtelte Produktfamilie.
+                about = zustand["widgets"]["bento.viz.product-about"]
+                familie = about.family_view
+                assert familie is not None, "PortfolioView fehlt"
+                assert about.winfo_width() == familie.winfo_width() == sollbreite, (
+                    breite, about.winfo_width(), familie.winfo_width(), sollbreite)
+                erwartete_familie = min(2, len(familie.cards), sollspalten)
+                assert familie.current_columns == erwartete_familie, (
+                    breite, familie.current_columns, erwartete_familie)
+                laeufe = (raster.layout_runs, familie.layout_runs)
+                ruhe(0.15)
+                assert laeufe == (raster.layout_runs, familie.layout_runs), (
+                    "Raster nicht stabil", breite, laeufe, raster.layout_runs, familie.layout_runs)
+                print("GALLERY_STABLE", breite, "grid", raster.current_columns,
+                      "portfolio", familie.current_columns, "layout_runs", laeufe, flush=True)
             assert spalten["narrow"] < spalten["wide"], spalten
             pruefungen.append(f"Breite steuert das echte Raster ({spalten['narrow']} → {spalten['wide']} Spalten)")
             # Suche und Kategorie (E04): Filter über die Kompositionsbibliothek, ohne Treffer ein Hinweis.

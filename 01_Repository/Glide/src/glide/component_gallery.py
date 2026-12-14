@@ -43,6 +43,7 @@ GLIDE_USAGE = {
     "shell.tooltip": (GALLERY_ONLY,),
     "shell.toolbar": (GALLERY_ONLY,),
     "shell.header_card": (("ui.component_gallery.usage.unified_header_card", "Glide: gemeinsame Kopf- und Werkzeugkachel"),),
+    "shell.sidebar_surface": (("settings.title", "Einstellungen"),),
     "shell.workspaces": (GALLERY_ONLY,),
     "shell.theme_provider": (GALLERY_ONLY,),
     "bento.card": (("ui.component_gallery.usage.home_cards", "Startseite: Kacheln"),),
@@ -121,3 +122,53 @@ def usage_texts(entry, translate):
             key, fallback = item
             texte.append(translate(key, fallback))
     return texte
+
+
+def description_lines(entry, translate):
+    """Localized gallery metadata; independent of Tk and host state."""
+    felder = (("ui.component_gallery.field.states", "Zustände", "states"),
+              ("ui.component_gallery.field.sizes", "Größen", "sizes"),
+              ("ui.component_gallery.field.theming", "Design", "theming"),
+              ("ui.component_gallery.field.limits", "Grenzen", "limits"),
+              ("ui.component_gallery.field.category", "Kategorie", "category"),
+              ("ui.component_gallery.field.components", "Grundkomponenten", "components"),
+              ("ui.component_gallery.field.data", "Datenvertrag", "data_contract"),
+              ("ui.component_gallery.field.scenarios", "Einsatz", "scenarios"))
+    zeilen = [entry.summary]
+    for key, fallback, attribut in felder:
+        wert = getattr(entry, attribut, "")
+        if wert:
+            text = ", ".join(wert) if isinstance(wert, tuple) else str(wert)
+            zeilen.append(translate(key, fallback) + ": " + text)
+    zeilen.append(translate("ui.component_gallery.field.used_in", "In Glide") + ": "
+                  + "; ".join(usage_texts(entry, translate)))
+    return zeilen
+
+
+def choice_groups(translate):
+    """Ordered theme and width options with host-translated labels."""
+    return (
+        ("theme", translate("ui.component_gallery.theme", "Design"), (
+            ("current", translate("ui.component_gallery.theme_current", "Aktiv")),
+            ("light", translate("ui.component_gallery.theme_light", "Hell")),
+            ("dark", translate("ui.component_gallery.theme_dark", "Dunkel")))),
+        ("width", translate("ui.component_gallery.width", "Breite"), (
+            ("narrow", translate("ui.component_gallery.width_narrow", "Schmal")),
+            ("medium", translate("ui.component_gallery.width_medium", "Mittel")),
+            ("wide", translate("ui.component_gallery.width_wide", "Breit")))))
+
+
+def grouped_queue(registry, entries):
+    """Batch queue in registry order, omitting empty framework headings."""
+    reihenfolge = []
+    for framework in registry.frameworks():
+        eintraege = [e for e in entries if e.framework == framework]
+        if eintraege:
+            reihenfolge.append(("heading", framework))
+            reihenfolge += [("entry", e) for e in eintraege]
+    return reihenfolge
+
+
+def viewport_width(key, available):
+    """Keep selected preview width accessible; 14 px pad + 1 px border per side."""
+    return max(available, width_for(key) + 30)

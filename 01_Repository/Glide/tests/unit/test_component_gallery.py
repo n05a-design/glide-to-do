@@ -51,5 +51,27 @@ class Galerie(unittest.TestCase):
         self.assertEqual(galerie.usage_texts(entry, lambda k, f: f), ["Nur in der Galerie"])
 
 
+    def test_gallery_metadata_and_batch_queue(self):
+        registry = galerie.build_registry()
+        entry = registry.get("bento.metric")
+        fallback = lambda key, text: text
+        lines = galerie.description_lines(entry, fallback)
+        self.assertEqual(lines[0], entry.summary)
+        self.assertEqual(lines[-1], "In Glide: Nur in der Galerie")
+        self.assertEqual(galerie.grouped_queue(registry, [entry]), [("heading", entry.framework), ("entry", entry)])
+        self.assertEqual(galerie.grouped_queue(registry, []), [])
+        groups = galerie.choice_groups(fallback)
+        self.assertEqual([g[0] for g in groups], ["theme", "width"])
+        self.assertEqual([v for v, _ in groups[0][2]], ["current", "light", "dark"])
+        self.assertEqual([v for v, _ in groups[1][2]], ["narrow", "medium", "wide"])
+        self.assertEqual(galerie.viewport_width("narrow", 1042), 1042)
+        self.assertEqual(galerie.viewport_width("wide", 600), 990)
+        for lang in ("de", "en"):
+            catalog = json.loads((SRC / "resources" / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
+            translate = lambda key, fallback: catalog[key]
+            self.assertTrue(galerie.choice_groups(translate))
+            for item in registry:
+                self.assertEqual(galerie.description_lines(item, translate)[0], item.summary)
+
 if __name__ == "__main__":
     unittest.main()

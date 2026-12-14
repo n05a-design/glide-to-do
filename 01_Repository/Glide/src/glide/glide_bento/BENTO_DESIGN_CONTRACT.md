@@ -1,8 +1,8 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Bento 0.9.1 benötigt Glide Shell `0.18.0`.
+Bento 0.10.0 benötigt Glide Shell `0.19.0`.
 
-Stand 14.12.2026 · Glide 1.3.1 · Bento Version 0.9.1 · Glide Shell ≥ 0.18.0 · Glide-System V1.133.2 · Entscheidungen D100, D106, D110, D112
+Stand 14.12.2026 · Glide 1.3.1 · Bento Version 0.10.0 · Glide Shell ≥ 0.19.0 · Glide-System V1.134 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
@@ -67,7 +67,7 @@ Jede Bento-Karte (`BentoCard`) folgt einer dreiteiligen Grundstruktur:
 
 Die Shell-Kopfkarte aus D112 ist eine strukturelle Hostfläche, keine Bento-Dashboardkarte und kein Element des Bento-Layouts. `glide_bento` importiert weder `HeaderCard` noch ein anderes Shell-UI-Widget; Shell und Bento bleiben über dem Host voneinander unabhängig. Der Host setzt beide Komponenten zusammen.
 
-Für eine erkennbare gemeinsame Kartenfamilie liefert der Host in beiden Ebenen dieselben semantischen Rollen: `card` für die zusammenhängende Fläche und `line` für die Außenkontur. Konturbreite und Radius richten sich nach dem jeweils gültigen Host-Token-/Designvertrag; Bento hält seine Tokenwerte, Shell erhält Radius und Innenabstände als Hostparameter. Im Glide-Host entsprechen die `HeaderCard`-Innenabstände denselben `HOME_CARD_PAD_X/Y`-Werten wie die Inhaltskacheln (18 × 15 px); diese gemeinsame Skala gilt auch im Kompaktmodus. Andere Hosts leiten beide Kartenarten aus ihren gemeinsamen Host-Tokens ab. Die Komponenten teilen keine Bento-Implementierung, kein Layoutmodell und keine importierte Token-Skala. Dekorative Schatten, Verläufe oder Sonderfarben entstehen nicht.
+Für eine erkennbare gemeinsame Kartenfamilie liefert der Host in beiden Ebenen dieselben semantischen Rollen: `card` für die zusammenhängende Fläche und `line` für die Außenkontur. Konturbreite und Radius richten sich nach dem jeweils gültigen Host-Token-/Designvertrag; Bento hält seine Tokenwerte, Shell erhält Radius und Innenabstände als Hostparameter. Im Glide-Host entsprechen die `HeaderCard`-Innenabstände denselben `HOME_CARD_PAD_X/Y`-Werten wie die Inhaltskacheln (18 × 15 px); diese gemeinsame Skala gilt auch im Kompaktmodus. Andere Hosts leiten beide Kartenarten aus ihren gemeinsamen Host-Tokens ab. Die Komponenten teilen keine Bento-Implementierung, kein Layoutmodell und keine importierte Token-Skala. Dekorative Schatten, Verläufe oder Sonderfarben entstehen nicht automatisch. Im lokalen FW01–FW07-Entwicklungskandidaten ist ein expliziter semantischer Host-Schatten `card_shadow` (beziehungsweise der vorhandene aktivierte `glass_shadow` im Bento-Kontext) zulässig; die gemeinsame Shell-Geometrie reserviert dafür 2 px innerhalb der Fläche. Ohne Schattenvorgabe bleibt die Fläche flach.
 
 Die äußeren Kanten der Kopfkarte und des Hauptinhalts fluchten links und rechts. Der Abstand zur Inhaltskarte folgt dem bereits gültigen Hostvertrag (in Glide `CONTENT_TOOLBAR_GAP = 10 px`) und darf nicht durch zusätzliche Packränder oder eine künstliche Kopfzeile vergrößert werden. Themewechsel müssen beide semantischen Flächenrollen synchron aktualisieren; Titel- und Überschrift-Widgets verwenden jeweils dieselbe semantische Kartenfläche wie ihr Träger, statt im Light-/Dark-Theme die Fensterfläche durchscheinen zu lassen. Responsive Layouts bleiben Host-/Shell-Verantwortung und verändern nicht die fachliche Konfiguration dynamischer Bento-Karten. Im Kompaktmodus entsteht keine zusätzliche Werkzeugzeile.
 
@@ -158,6 +158,14 @@ Für einen produktiven Startseiteneinstieg gilt der [gemeinsame Startseitenvertr
 2. **Weitere Programme des Ökosystems (`PortfolioView` mit `include_current=False`):** stellt ausschließlich die Schwesterprodukte der Produktfamilie ohne Doppelung der eigenen Anwendung dar und bewahrt je Produkt eigenes Logo, Markenfarbe und verifizierte Katalogangaben.
 3. **Technische Informationen (volle Breite, `BentoTable`):** laufende App-Version, Glide Shell, Glide Bento, Python, Tk, Betriebssystem, Lizenz sowie optionale Host-Zusatzzeilen.
 4. **Host-Neutralität & Offline-Vertrag:** keine hartkodierten Produkttexte oder Netzabfragen; vollständige DE/EN-Lokalisierung, dynamischer Themewechsel (`update_theme`) und sichere Ressourcenfreigabe bei `<Destroy>`.
+
+### Gemeinsame Flächengeometrie (FW01–FW07, Entwicklungskandidat)
+
+`BentoCard` verwendet die gemeinsame Geometrie aus der Shell. Kontur und Fokus folgen den vorhandenen Tokens, die Fläche ihrer semantischen Füllrolle. Der Radius folgt bei einem Themewechsel `context.tokens.card_radius`, sofern der Host nicht ausdrücklich einen eigenen Radius am Kartenkonstruktor übergeben hat. Ein expliziter Radius bleibt erhalten. Der Wert 0 bleibt eckig.
+
+`SettingsView` verwendet `SidebarSurface` mit den Karten-, Kontur- und Abstandstokens des Kontextes. Die Kategoriezeilen besitzen eine abgerundete Auswahlfläche und eine kontrastabhängige innere Fokusmarkierung; ihre Rundung überschreitet weder Karten- noch Button-Radius. Text, Umbruch, Tastaturfolge, Kategorienwechsel, Entwurfsmarkierung, Scroll-Routing und untere Kategorien bleiben erhalten. Das native Suchfeld bleibt unverändert. Eine Screenreader-Gesamtabnahme ist dadurch nicht nachgewiesen.
+
+Diese Regeln beschreiben den lokalen Kandidaten. Die erforderliche Shell-Mindestversion wird erst mit der formalen D104-Versionspflege festgelegt; keine Übernahme aus einem unqualifizierten Entwicklungscheckpoint.
 
 ### Einstellungen seit Bento 0.9.0
 

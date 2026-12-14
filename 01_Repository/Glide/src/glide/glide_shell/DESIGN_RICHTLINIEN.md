@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.18.0 · Lizenz MPL-2.0
+Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.19.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -179,6 +179,16 @@ Eine Abweichung vom gemeinsamen Standard braucht einen Eintrag im Projekt mit: b
 Die Shell besitzt weder Bento-Komponenten noch Produktlogik. Eine Bento-Karte ist keine Voraussetzung für die Kopfkarte und wird nicht in sie eingebettet. Hosts richten die Außenkanten bündig an ihrem Inhaltsbereich aus und halten den bestehenden Inhalt-Werkzeug-Abstand ein. Für Glide verwendet der Host denselben globalen Karten-Innenabstand wie für seine Bento-Inhaltskacheln (`HOME_CARD_PAD_X/Y`: 18 × 15 px), auch im Kompaktslot; allgemeine Hosts leiten beide Werte aus ihren gemeinsamen Karten-Tokens ab, statt eigene Kopf-Innenränder einzuführen. Alle Überschrift-Widgets im Kopf übernehmen die semantische Kartenfläche ihrer Träger, auch nach einem Laufzeit-Themenwechsel; die Host-Fensterfläche darf nicht hinter einem Text-Widget sichtbar werden. Responsive Organisation und Fokus-/Theme-Verhalten bleiben in der Shell; die Host-Anwendung entscheidet, welche vorhandenen Inhalte sichtbar sind. Im Kompaktmodus belegt der Host den Kompaktslot der bestehenden einzeiligen Struktur; `HeaderCard` erzeugt keine zusätzliche Zeile.
 
 Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mindestens breite und schmale Größen, Tastatur-/Fokuszugänglichkeit, Fluchten mit dem Inhaltsbereich, keine Restflächen sowie Erhalt der Host-Such- und Aktionssemantik. Das komponentenspezifische Glide-Verhalten und dessen Messwerte stehen im [D112-Entscheidungsnachweis](../../../docs/ARBEITSRICHTUNG.md#d112--unified-header-card-inhaberauftrag-04122026); portable Implementierungs- und Plattformstände stehen im [Systemregister und QA-Bericht](../../../src/glide/README.md#framework-komponenten-und-showcase-abdeckung).
+
+### Gemeinsame Karten- und Seitenleistenflächen (FW01–FW07, Entwicklungskandidat)
+
+Die Shell stellt `custom_controls.card_surface_geometry` und `update_card_surface` als fachlogikfreie gemeinsame Geometrie bereit. Konturen bleiben innerhalb der Zeichenfläche; Radius 0 bleibt eckig, größere Radien werden auf die tatsächliche Fläche begrenzt. Ein optionaler `card_shadow`-Farbwert des Hosts aktiviert eine um 2 px versetzte Silhouette innerhalb der Fläche; ohne diese Rolle bleibt die Oberfläche flach. Keine Unschärfe, kein zusätzlicher Außenrand, keine erzwungene Schattenfarbe. Bento kann dieselbe Geometrie verwenden, ohne eine Rückabhängigkeit der Shell zu erzeugen.
+
+`HeaderCard` erhält den optionalen Schlüsselwortparameter `border_width=1`. `SidebarSurface(master, *, background, fill, outline, radius=12, width=200, shadow=None, border_width=1, minimum_pad_y=2)` trägt echte Kindwidgets auf einer abgerundeten Fläche; `set_radius` und `set_surface` aktualisieren ihre Darstellung. `WorkspaceHost` erhält `sidebar_radius=12` und `sidebar_minimum_pad_y=2` als optionale Schlüsselwortargumente. `set_sidebar_radius(radius)` bindet den aktuellen Host-Radius ohne Aufbau einer neuen Navigation. Expanded, Compact, Hidden, Scroll-Routing und fester Einstellungsfuß bleiben erhalten. Die Fußtrennlinie liegt oberhalb der Einstellungsaktion.
+
+`ShellButton` ergänzt `text_anchor="center"` und `text_inset=10` als optionale Schlüsselwortargumente. Mit `text_anchor="w"` werden Navigationsbeschriftungen linksbündig und bei Platzmangel visuell gekürzt; der vollständige logische Text bleibt erhalten und ist in der Navigation per Tooltip erreichbar. Symbolknöpfe bleiben zentriert. Der Tastaturfokus wird vollständig innerhalb der Zeichenfläche gezeichnet und bei Bedarf kontrastabhängig angepasst. Bestehende Aufrufe, Zustände und Aktionen bleiben kompatibel.
+
+Dieser Abschnitt dokumentiert den lokalen Kandidaten, keine Freigabe für einen neuen Framework-Pin. Versions-, Galerie-/Systemregisterpflege und plattformübergreifende Freigabe folgen dem bestehenden D104-Vertrag.
 
 ### Einstellungen (Shell 0.16.0, Bento 0.6.0, D114)
 
