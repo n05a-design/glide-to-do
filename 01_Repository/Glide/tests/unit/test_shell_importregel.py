@@ -52,6 +52,9 @@ SHELL_MODULE = {
         "DropIndicator.clear": [],
         "symbol_ink_offset": ["bounds", "scale", "advance", "ascent", "linespace"],
         "rounded_rect_points": ["x1", "y1", "x2", "y2", "radius"],
+        "card_surface_geometry": ["width", "height", "radius", "border_width", "shadow"],
+        "update_card_surface": ["canvas", "surface_item", "shadow_item", "width", "height", "radius",
+                                "fill", "outline", "border_width", "shadow"],
         "bind_resize": ["widget", "callback", "add"],
         "paint_canvas_backdrop": ["canvas"],
         "set_font_provider": ["provider"],
@@ -276,7 +279,8 @@ SHELL_MODULE = {
         "framework_info": [],
     },
     "controls": {
-        "ShellButton.__init__": ["master", "text", "command", "roles", "variant", "size", "icon", "font", "width"],
+        "ShellButton.__init__": ["master", "text", "command", "roles", "variant", "size", "icon", "font", "width",
+                                 "text_anchor", "text_inset"],
         "ShellButton.invoke": [],
         "ShellButton.set_theme": ["roles"],
         "ShellButton.set_text": ["text"],
@@ -296,7 +300,11 @@ SHELL_MODULE = {
         "Toolbar.add_group": ["name"],
         "Toolbar.plan": ["available"],
         "ToolGroup.add_button": ["text", "command"],
-        "HeaderCard.__init__": ["master", "roles", "radius", "padding_x", "padding_y"],
+        "HeaderCard.__init__": ["master", "roles", "radius", "padding_x", "padding_y", "border_width"],
+        "SidebarSurface.__init__": ["master", "background", "fill", "outline", "radius", "width",
+                                    "shadow", "border_width", "minimum_pad_y"],
+        "SidebarSurface.set_radius": ["radius"],
+        "SidebarSurface.set_surface": ["background", "fill", "outline", "shadow"],
         "HeaderCard.set_theme": ["roles"],
     },
     "workspaces": {
@@ -307,7 +315,8 @@ SHELL_MODULE = {
         "WorkspaceHost.__init__": ["master", "registry", "roles", "on_change", "on_error", "font",
                                    "sidebar_state", "on_sidebar_state", "on_settings", "labels",
                                    "compact_below", "hide_below", "sidebar_width", "compact_width",
-                                   "toggle_in_actionbar"],
+                                   "toggle_in_actionbar", "sidebar_radius", "sidebar_minimum_pad_y"],
+        "WorkspaceHost.set_sidebar_radius": ["radius"],
         "WorkspaceHost.make_sidebar_toggle": ["master"],
         "WorkspaceHost.toggle_sidebar": [],
         "WorkspaceHost.set_sidebar_state": ["state", "persist"],
@@ -543,6 +552,32 @@ class Schnittstelle(unittest.TestCase):
                 with self.subTest(modul=modul, name=name):
                     self.assertIn(name, vorhanden)
                     self.assertEqual(vorhanden[name], args)
+
+    def test_neue_flaechenparameter_bleiben_optionale_schluesselwortargumente(self):
+        # Die bisherige Aufrufkonvention bleibt unveraendert. Neue Optionen
+        # duerfen keine erforderlichen oder positionalen Argumente werden.
+        vertrag = (
+            ("controls", "ShellButton", ["self", "master", "text", "command", "roles", "variant", "size", "icon", "font", "width"],
+             ["secondary", "medium", False, None, None], {"text_anchor": "center", "text_inset": 10}),
+            ("controls", "HeaderCard", ["self", "master", "roles", "radius", "padding_x", "padding_y"],
+             [], {"border_width": 1}),
+            ("workspaces", "WorkspaceHost", ["self", "master", "registry", "roles", "on_change", "on_error", "font"],
+             [None, None, None], {"sidebar_state": "expanded", "on_sidebar_state": None,
+                                  "on_settings": None, "labels": None, "compact_below": 0, "hide_below": 0,
+                                  "sidebar_width": 200, "compact_width": 56, "toggle_in_actionbar": True,
+                                  "sidebar_radius": 12, "sidebar_minimum_pad_y": 2}),
+        )
+        for modul, name, positional, defaults, keywords in vertrag:
+            with self.subTest(modul=modul, name=name):
+                klasse = next(k for k in baum(modul).body if isinstance(k, ast.ClassDef) and k.name == name)
+                args = next(k.args for k in klasse.body if isinstance(k, ast.FunctionDef) and k.name == "__init__")
+                self.assertEqual(args.posonlyargs, [])
+                self.assertIsNone(args.vararg)
+                self.assertIsNone(args.kwarg)
+                self.assertEqual([arg.arg for arg in args.args], positional)
+                self.assertEqual([ast.literal_eval(v) for v in args.defaults], defaults)
+                self.assertEqual([arg.arg for arg in args.kwonlyargs], list(keywords))
+                self.assertEqual([ast.literal_eval(v) for v in args.kw_defaults], list(keywords.values()))
 
     def test_zeitgeberbereich_nennt_sein_attribut(self):
         werte = {}

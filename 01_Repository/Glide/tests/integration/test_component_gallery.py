@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
     mod.ListApp.system_is_dark = lambda self: False
     import glide_bento
     from glide_shell import custom_controls
+    from glide_shell.controls import SidebarSurface
 
     fehler = []
     root = mod.tk.Tk()
@@ -110,6 +111,14 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
             assert isinstance(w["shell.listbox"], custom_controls.GlideListbox)
             assert isinstance(w["shell.scale"], custom_controls.GlideScale)
             assert finde(w["shell.auto_scrollbar"], custom_controls.ThemedAutoScrollbar) is not None
+            assert isinstance(w["shell.sidebar_surface"], SidebarSurface)
+            panel = w["shell.sidebar_surface"]
+            panel.set_radius(0)
+            ruhe(0.05)
+            assert panel.radius == 0
+            panel.set_radius(18)
+            ruhe(0.05)
+            assert panel.radius == 18
             assert isinstance(w["bento.card"], glide_bento.BentoCard)
             assert isinstance(w["bento.metric"], glide_bento.BentoMetric)
             assert isinstance(w["bento.empty_state"], glide_bento.BentoEmptyState)
