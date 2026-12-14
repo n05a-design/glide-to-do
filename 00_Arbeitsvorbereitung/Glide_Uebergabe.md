@@ -1,16 +1,22 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## FW09 – lokal qualifizierter Quellkandidat (14.12.2026)
+
+FW09: 83 echte Komponenten; Vorschau 360/640/960/360 px mit Raster 1/2/3/1 und Portfolio 1/2/2/1, stabile Layoutlaeufe nach Rueckwechsel; Hell/Dunkel, Suche, Kategorie, Eingaben und Datenintegritaet bestanden. Fix: verbindliche Canvas-Vorführbreite bei dynamischer Höhe; keine Änderung an der allgemeinen BentoGrid-/PortfolioView-API. Lieferabgleich 168 Code-Dateien/169 Ressourcen; Standprüfung 167 Dokumente; Galerie-Unit 5/5, Bento 22/22, Produktseiten 6/6, Systemregister 15/15. Checkpoint-Integrationstest 8bc20683c4d6b40a (73 Dateien), kein freigegebener Commit-Pin. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen.
+
+Nächster Auftrag: Quellcommit auf bestehendem Feature-Branch, CI-Vollmatrix, offizieller reproduzierbarer Git-Blob-Checkpoint und Owner-Freigabe. App 1.3.1, Shell 0.19.0, Bento 0.10.0, System V1.134. Keine Consumer-Pin-Änderung, kein Merge/Release. OneDrive-Cloud-Nachweis offen.
+
 ## FW01–FW07 – übertragbarer Quellcode-Kandidat (14.12.2026)
 
 Branch `feature/fw01-fw07-unified-surfaces` enthält die tatsächlichen Shell-/Bento-Änderungen, Galerieintegration, Designverträge und den ergänzten API-Test. Recovery-Commit `f9b766aa2e4418f294458b5c9ba74645bc3cbb82` bleibt als unabhängige Sicherung bestehen. Kein freigegebener Framework-Pin.
 
 Lokaler Nachweis: FW01–FW06-Komponentenprüfungen erfolgreich, acht Upstream-Suiten bestanden, API-Vertrag 13/13, Galerie-Unit 5/5. Native Galerie offen (`narrow=1, wide=1`); Vergleichsdiagnose Original/Kandidat jeweils Prozesscode `3489660927` ohne verwertbare Geometriemessung. Ursache noch nicht geklärt. Historische Referenz `7dcd8dc04366f88943fa17827882cef4d81421b8` wird für die offizielle Checkpoint-Prüfung benötigt.
 
-D104: bestehende Versionskonstanten hier bewusst noch unverändert, weil unfertiger Entwicklungsbranch. Vorschlag Shell 0.19.0, Bento 0.10.0, System V1.134; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
+D104: Entwicklungskandidat Shell 0.19.0, Bento 0.10.0, System V1.134; Bento benötigt Shell 0.19.0. Noch kein qualifizierter oder freigegebener Pin; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
 
-Nächster Auftrag: Galeriefehler reproduzieren (Original und Kandidat ohne zusätzliche Instrumentierung, dann minimale Diagnose); Ursache korrigieren, Pflichtassertionen erhalten; vollständige D104-/22-Punkte-Konsolidierung. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
+Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 14.12.2026 · Glide 1.3.1 · Glide-System V1.133.2 · Glide Shell 0.18.0 · Glide Bento 0.9.1 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 14.12.2026 · Glide 1.3.1 · Glide-System V1.134 · Glide Shell 0.19.0 · Glide Bento 0.10.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from glide_shell import custom_controls, color_roles, window_lifetime
+from glide_shell import custom_controls, color_roles, text_fit, window_lifetime
 
 SIZES = {"small": 28, "medium": 34, "large": 42}
 VARIANTS = ("primary", "secondary", "danger", "quiet")
@@ -84,7 +84,7 @@ class ShellButton(tk.Canvas):
     """Themed canvas button (see module docstring)."""
 
     def __init__(self, master, text, command, roles, variant="secondary", size="medium",
-                 icon=False, font=None, width=None):
+                 icon=False, font=None, width=None, *, text_anchor="center", text_inset=10):
         if variant not in VARIANTS:
             raise ValueError(f"variant must be one of {VARIANTS}")
         if size not in SIZES:
@@ -96,6 +96,12 @@ class ShellButton(tk.Canvas):
         self.text, self.command, self.variant, self.icon = str(text), command, variant, bool(icon)
         self.font = _font(self, font, 11 if icon else 10)
         self.fixed_width = width
+        if text_anchor not in ("center", "w"):
+            raise ValueError("text_anchor must be center or w")
+        if isinstance(text_inset, bool) or not isinstance(text_inset, int) or text_inset < 0:
+            raise ValueError("text_inset must be a non-negative integer")
+        self.text_anchor = text_anchor
+        self.text_inset = text_inset
         self.enabled = True
         self.hovered = self.pressed = self.focused = False
         for sequence, handler in (("<Enter>", self._enter), ("<Leave>", self._leave),
@@ -210,26 +216,40 @@ class ShellButton(tk.Canvas):
     def _draw(self):
         try:
             self.delete("all")
-            w, h = max(self.winfo_width(), int(self["width"])), max(self.winfo_height(), int(self["height"]))
-            if self.winfo_width() > 1:
-                w = self.winfo_width()
+            w = self.winfo_width() if self.winfo_width() > 1 else int(self["width"])
+            h = self.winfo_height() if self.winfo_height() > 1 else int(self["height"])
             fill, outline, ink = self.colours()
             surface = self._surface(self.master)
             if self.cget("bg") != surface:
                 self.configure(bg=surface)
-            radius = min(10, h // 2 - 1)
+            radius = max(0, min(10, (min(w, h) - 2) // 2))
             versatz = 1 if self.pressed else 0
             self.create_polygon(custom_controls.rounded_rect_points(1, 1 + versatz, w - 2, h - 2, radius),
                                 smooth=True, fill=fill, outline=outline, width=1)
-            if self.focused and self.enabled:
+            if self.focused and self.enabled and min(w, h) >= 7:
+                # Draw inside the button: the 2px stroke must not be clipped.
+                # The ordinary focus role can equal the primary button fill.
                 palette = self._card_action_colors()
-                if palette:
-                    self.create_polygon(custom_controls.rounded_rect_points(4, 4, w - 5, h - 5, radius - 3),
-                                        smooth=True, fill="", outline=palette.focus, width=2, tags=("focus",))
-                else:
-                    self.create_polygon(custom_controls.rounded_rect_points(-1, -1, w, h, radius + 2), smooth=True,
-                                        fill="", outline=self.roles["focus"], width=2)
-            self.create_text(w // 2, h // 2 + versatz, text=self.text, fill=ink, font=self.font)
+                focus = palette.focus if palette else self.roles["focus"]
+                if color_roles.contrast_ratio(focus, fill) < 3.0:
+                    focus = ink
+                    if color_roles.contrast_ratio(focus, fill) < 3.0:
+                        focus = max(("#000000", "#FFFFFF"),
+                                    key=lambda colour: color_roles.contrast_ratio(colour, fill))
+                inset = min(4, (min(w, h) - 3) // 2)
+                inner_radius = max(0, min(radius - inset + 1,
+                                           (min(w, h) - 1 - 2 * inset) // 2))
+                self.create_polygon(custom_controls.rounded_rect_points(
+                    inset, inset, w - inset - 1, h - inset - 1, inner_radius),
+                    smooth=True, fill="", outline=focus, width=2, tags=("focus",))
+            if self.text_anchor == "w" and not self.icon:
+                # Preserve the full logical text; only the painted caption is fitted.
+                measure = custom_controls._font_obj(self, self.font).measure
+                inset = min(self.text_inset, max(0, w // 2))
+                caption = text_fit.fit(self.text, measure, max(0, w - 2*inset))
+                self.create_text(inset, h // 2 + versatz, text=caption, anchor="w", fill=ink, font=self.font)
+            else:
+                self.create_text(w // 2, h // 2 + versatz, text=self.text, fill=ink, font=self.font)
         except tk.TclError:
             pass
 
@@ -487,10 +507,61 @@ class Toolbar(tk.Frame):
         self.rows = (zeilen[-1] + 1) if zeilen else 1
 
 
+class SidebarSurface(tk.Frame):
+    "Full-height card surface with ordinary Frame geometry for navigation."
+    # The non-interactive canvas is placed behind the existing packed children.
+    # Insets keep rectangular child surfaces away from the rounded corners.
+
+    def __init__(self, master, *, background, fill, outline, radius=12, width=200, shadow=None, border_width=1, minimum_pad_y=2):
+        if isinstance(radius, bool) or not isinstance(radius, int) or radius < 0:
+            raise ValueError("radius must be a non-negative integer")
+        self.radius = radius
+        self._surface_fill = fill
+        self._surface_outline = outline
+        self._surface_shadow = shadow
+        self.border_width = border_width
+        self.minimum_pad_y = max(2, minimum_pad_y)
+        super().__init__(master, bg=background, width=width, bd=0,
+                         highlightthickness=0, padx=2, pady=max(self.minimum_pad_y, radius) + (2 if shadow else 0), takefocus=0)
+        self._surface_canvas = tk.Canvas(self, bg=background, bd=0,
+                                         highlightthickness=0, takefocus=0)
+        self._surface_canvas.place(x=0, y=0, relwidth=1, relheight=1, bordermode="outside")
+        self.tk.call("lower", str(self._surface_canvas))
+        self._shadow = self._surface_canvas.create_polygon(
+            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", outline="", splinesteps=24, tags=("sidebar_shadow",))
+        self._surface = self._surface_canvas.create_polygon(
+            1, 1, 2, 1, 2, 2, 1, 2, smooth=bool(radius), splinesteps=24,
+            fill=fill, outline=outline, width=1, tags=("sidebar_surface",))
+        self.bind("<Configure>", self._draw_surface, add="+")
+
+    def set_radius(self, radius):
+        if isinstance(radius, bool) or not isinstance(radius, int) or radius < 0:
+            raise ValueError("radius must be a non-negative integer")
+        if radius != self.radius:
+            self.radius = radius
+            self.configure(pady=max(self.minimum_pad_y, radius) + (2 if self._surface_shadow else 0))
+            self._draw_surface()
+
+    def set_surface(self, background, fill, outline, shadow=None):
+        self.configure(bg=background)
+        self._surface_canvas.configure(bg=background)
+        self._surface_fill, self._surface_outline, self._surface_shadow = fill, outline, shadow
+        self.configure(pady=max(self.minimum_pad_y, self.radius) + (2 if shadow else 0))
+        self._draw_surface()
+
+    def _draw_surface(self, _event=None):
+        w, h = self.winfo_width(), self.winfo_height()
+        if min(w, h) <= 3:
+            return
+        custom_controls.update_card_surface(
+            self._surface_canvas, self._surface, self._shadow, w, h, self.radius,
+            self._surface_fill, self._surface_outline, self.border_width, self._surface_shadow)
+
+
 class HeaderCard(tk.Canvas):
     """One rounded surface for a host header and its existing tools row."""
 
-    def __init__(self, master, roles, radius, padding_x, padding_y):
+    def __init__(self, master, roles, radius, padding_x, padding_y, *, border_width=1):
         self.roles = color_roles.complete(roles)
         values = (radius, padding_x, padding_y)
         if any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in values):
@@ -498,6 +569,7 @@ class HeaderCard(tk.Canvas):
         self.radius = radius
         self.padding_x = padding_x
         self.padding_y = padding_y
+        self.border_width = border_width
         super().__init__(master, width=1, height=1, bg=self.roles["bg"],
                          highlightthickness=0, bd=0, takefocus=0)
         self.body = tk.Frame(self, bg=self.roles["card"], takefocus=0)
@@ -508,12 +580,15 @@ class HeaderCard(tk.Canvas):
         self._body_window = self.create_window(
             self.padding_x + 1, self.padding_y + 1, anchor="nw", window=self.body
         )
+        self._shadow = self.create_polygon(
+            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", outline="", splinesteps=24, tags=("surface_shadow",))
         self._surface = self.create_polygon(
             1, 1, 2, 1, 2, 2, 1, 2,
             smooth=True, splinesteps=24, fill=self.roles["card"],
             outline=self.roles["line"], width=1, tags=("surface",),
         )
         self.tag_lower(self._surface, self._body_window)
+        self.tag_lower(self._shadow, self._surface)
         self._layout_scope = window_lifetime.scope_for(self)
         self._layout_job = None
         self.bind("<Configure>", self._on_configure, add="+")
@@ -530,6 +605,7 @@ class HeaderCard(tk.Canvas):
         for widget in (self.body, self.identity, self.compact, self.tools):
             widget.configure(bg=self.roles["card"])
         self._draw()
+        self.schedule_layout()
 
     def schedule_layout(self):
         if self._layout_job is None:
@@ -557,7 +633,7 @@ class HeaderCard(tk.Canvas):
             # klemmte body und seine Zeilen auf den alten Wert, sodass kein
             # Ereignis mehr kam (Rückmeldung Chess & Chains, 07.12.2026).
             self.itemconfigure(self._body_window, height=0)
-            height = body_height + 2 * self.padding_y + 2
+            height = body_height + 2 * self.padding_y + 2 + (2 if self.roles.get("card_shadow") else 0)
             if int(self.cget("height")) != height:
                 self.configure(height=height)
             self._draw()
@@ -569,11 +645,8 @@ class HeaderCard(tk.Canvas):
             width, height = self.winfo_width(), self.winfo_height()
             if width <= 2 or height <= 2:
                 return
-            self.coords(self._surface, custom_controls.rounded_rect_points(
-                1, 1, width - 1, height - 1, self.radius
-            ))
-            self.itemconfigure(
-                self._surface, fill=self.roles["card"], outline=self.roles["line"]
-            )
+            custom_controls.update_card_surface(
+                self, self._surface, self._shadow, width, height, self.radius,
+                self.roles["card"], self.roles["line"], self.border_width, self.roles.get("card_shadow"))
         except tk.TclError:
             return

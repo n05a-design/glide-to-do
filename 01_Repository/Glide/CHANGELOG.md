@@ -5,6 +5,8 @@ Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der R
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
 
+- **FW01–FW07 (14.12.2026, Shell 0.19.0, Bento 0.10.0, System V1.134):** Gemeinsame Flächengeometrie, kontrastabhängige Fokusrahmen, SidebarSurface, Navigation und Einstellungen. Additive API, keine App- oder Datenformatänderung. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen. Galerie-Vorführbreite fixiert; Regression für verschachtelte Portfolioansicht und Rückwechsel ergänzt.
+
 - **Dependency-Pflege (14.12.2026):** PyInstaller-Hooks 2026.11 und pypdf 7.3.1; Build-Pins und macOS-Lizenzmanifest synchronisiert. Original-Lizenzbelege und Paket-Hashes abgeglichen. App-, Framework- und Datenformatversionen unverändert. PDF-Produktionsfreigabe bleibt blockiert.
 
 - **E07B-Recovery (14.12.2026, Bento 0.9.1, System V1.133.2):** Bento liest native Tk-Abstände für Einstellungsnavigation und Textumbrüche in Pixeln. Das behebt einen Aqua-Rückruffehler im gemeinsamen Einstellungsdialog. Der [QA-Bericht](docs/07_QA_BERICHT.md#e07b-aqua-korrektur) führt den Korrekturkandidaten und seine Freigabeschritte.

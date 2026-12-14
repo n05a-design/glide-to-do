@@ -56,8 +56,10 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import font as tkfont
 
+from glide_shell import color_roles, custom_controls
 from glide_shell.custom_controls import GlideCheckbutton, GlideRadiobutton, ThemedAutoScrollbar
 from glide_shell.settings_registry import SettingsNavigation
+from glide_shell.controls import SidebarSurface
 from glide_shell.workspaces import ScrollRouter
 
 from .card import BentoCard
@@ -113,6 +115,115 @@ def product_pages(catalog, current_id, app_info=None, *, on_link=None, about=Non
 def default_texts(language="en"):
     code = (language or "en").split("-")[0]
     return dict(TEXTS.get(code, TEXTS["en"]))
+
+
+class _SettingsCategoryRow(tk.Canvas):
+    """A selection row, not a command button: wrapped caption and bounded focus."""
+
+    def __init__(self, master, context, text):
+        self.context = context
+        tokens = context.tokens
+        self._text = text
+        self._font = context.resolve_font(tokens.font_size_small)
+        self._wraplength = 0
+        self._justify = "left"
+        self._fill = context.resolve_color("card_bg")
+        self._ink = context.resolve_color("text_secondary")
+        self._focus_color = context.resolve_color("focus")
+        self._focused = False
+        self._text_pad = 12
+        self._vertical_pad = 7
+        self._radius = min(tokens.button_radius, tokens.card_radius)
+        font = tkfont.Font(root=master, font=self._font)
+        height = max(28, font.metrics("linespace") + 2 * self._vertical_pad + 4)
+        super().__init__(master, width=1, height=height, bg=self._fill, bd=0,
+                         highlightthickness=0, cursor="hand2", takefocus=True)
+        self.bind("<Configure>", self._redraw, add="+")
+        self.bind("<FocusIn>", lambda _e: self._set_focus(True), add="+")
+        self.bind("<FocusOut>", lambda _e: self._set_focus(False), add="+")
+
+    def cget(self, key):
+        if key == "text":
+            return self._text
+        if key == "font":
+            return self._font
+        if key == "wraplength":
+            return self._wraplength
+        if key in ("bg", "background", "highlightbackground"):
+            return self._fill
+        if key in ("fg", "foreground"):
+            return self._ink
+        return super().cget(key)
+
+    def configure(self, cnf=None, **kw):
+        if cnf is None and not kw:
+            return super().configure()
+        if isinstance(cnf, str) and not kw:
+            return super().configure(cnf)
+        options = dict(cnf or {}, **kw)
+        changed = False
+        for key, attr in (("text", "_text"), ("font", "_font"), ("wraplength", "_wraplength"),
+                          ("justify", "_justify"), ("bg", "_fill"), ("background", "_fill"),
+                          ("fg", "_ink"), ("foreground", "_ink")):
+            if key in options:
+                value = options.pop(key)
+                if key == "wraplength":
+                    value = self.winfo_pixels(str(value))
+                if value != getattr(self, attr):
+                    setattr(self, attr, value)
+                    changed = True
+        # Native rectangular focus border is replaced by the canvas ring.
+        options.pop("highlightbackground", None)
+        if options:
+            super().configure(**options)
+        if changed:
+            self._redraw()
+
+    config = configure
+    __getitem__ = cget
+
+    def _set_focus(self, focused):
+        self._focused = focused
+        self._redraw()
+
+    def _redraw(self, _event=None):
+        w, h = self.winfo_width(), self.winfo_height()
+        if w <= 2 or h <= 2:
+            return
+        self.delete("all")
+        # The wrap request is retained for the existing SettingsView contract;
+        # the painted text always stays within the actual allocated row width.
+        pad = min(self._text_pad + 2, max(1, (w - 4) // 2))
+        available = max(1, w - 2 * pad)
+        width = min(available, self._wraplength) if self._wraplength > 0 else available
+        text = self.create_text(pad, h // 2, anchor="w", text=self._text,
+                                font=self._font, fill=self._ink, width=width,
+                                justify=self._justify, tags=("category_text",))
+        bbox = self.bbox(text)
+        if bbox:
+            desired = max(28, bbox[3] - bbox[1] + 2 * self._vertical_pad + 4)
+            if int(super().cget("height")) != desired:
+                super().configure(height=desired)
+        main, _ = custom_controls.card_surface_geometry(w, h, self._radius)
+        if main is not None:
+            points, radius = main
+            surface = self.create_polygon(points, smooth=bool(radius), splinesteps=24,
+                                          fill=self._fill, outline="", tags=("category_surface",))
+            self.tag_lower(surface, text)
+        if self._focused and min(w, h) >= 9:
+            def as_hex(value):
+                return "#" + "".join(f"{v // 257:02x}" for v in self.winfo_rgb(value))
+            def ratio(value):
+                return color_roles.contrast_ratio(as_hex(value), as_hex(self._fill))
+            focus = self._focus_color
+            if ratio(focus) < 3:
+                focus = max((self._ink, "#000000", "#FFFFFF"), key=ratio)
+            inset = 3
+            radius = max(0, min(self._radius - inset + 1, (min(w, h) - 1 - 2 * inset) // 2))
+            ring = self.create_polygon(custom_controls.rounded_rect_points(
+                inset, inset, w - 1 - inset, h - 1 - inset, radius),
+                smooth=bool(radius), fill="", outline=focus, width=2, tags=("focus",))
+            self.tag_lower(ring, text)
 
 
 class SettingsView(tk.Frame):
@@ -214,15 +325,18 @@ class SettingsView(tk.Frame):
 
         body = tk.Frame(self, bg=bg)
         body.pack(side="top", fill="both", expand=True, padx=(tokens.grid_margin, 0))
-        self.nav = tk.Frame(body, bg=self._c("card_bg"), width=self.nav_width, highlightthickness=1,
-                            highlightbackground=self._c("card_border"))
+        self.nav = SidebarSurface(body, background=bg, fill=self._c("card_bg"),
+                                  outline=self._c("card_border"), radius=tokens.card_radius, width=self.nav_width,
+                                  border_width=tokens.border_width, minimum_pad_y=tokens.gap_compact,
+                                  shadow=self.context.theme.get("card_shadow") or
+                                  (self.context.glass_shadow if self.context.glass_mode else None))
         self.nav.pack(side="left", fill="y")
         self.nav.pack_propagate(False)
         nav_fill = self._c("card_bg")
         self.nav_footer = tk.Frame(self.nav, bg=nav_fill)
-        self.nav_footer.pack(side="bottom", fill="x", pady=(0, tokens.gap_compact))
+        self.nav_footer.pack(side="bottom", fill="x")
         self.nav_canvas = tk.Canvas(self.nav, bg=nav_fill, width=1, height=1, bd=0, highlightthickness=0)
-        self.nav_canvas.pack(fill="both", expand=True, pady=(tokens.gap_compact, 0))
+        self.nav_canvas.pack(fill="both", expand=True)
         self.nav_main = tk.Frame(self.nav_canvas, bg=nav_fill)
         nav_window = self.nav_canvas.create_window(0, 0, window=self.nav_main, anchor="nw")
         self.nav_main.bind("<Configure>", lambda _event: self.nav_canvas.configure(
@@ -288,10 +402,7 @@ class SettingsView(tk.Frame):
             label = self.registry.label(category, self.language)
             symbol = self.context.resolve_icon(category.symbol) if category.symbol else ""
             text = f"{symbol}  {label}" if symbol and symbol != category.symbol else label
-            item = tk.Label(parent, text=text, anchor="w", padx=12, pady=7, cursor="hand2", takefocus=True,
-                            bg=self._c("card_bg"), fg=self._c("text_secondary"), font=self._f(tokens.font_size_small),
-                            highlightthickness=tokens.focus_width, highlightbackground=self._c("card_bg"),
-                            highlightcolor=self._c("focus"))
+            item = _SettingsCategoryRow(parent, self.context, text)
             item.pack(fill="x", padx=4, pady=1)
             self._wrap(item, reserve=30)
             item.category_id = category.id

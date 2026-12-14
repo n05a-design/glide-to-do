@@ -73444,17 +73444,34 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         balken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
                                      thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
                                      width=10, radius=5)
-        canvas.configure(yscrollcommand=balken.set)
+        querbalken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
+                                         thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
+                                         width=10, radius=5, orient="horizontal")
+        canvas.configure(yscrollcommand=balken.set, xscrollcommand=querbalken.set)
         balken.set_command(canvas.yview)
-        balken.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
+        querbalken.set_command(canvas.xview)
+        flaeche.columnconfigure(0, weight=1)
+        flaeche.rowconfigure(0, weight=1)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        balken.grid(row=0, column=1, sticky="ns")
+        querbalken.grid(row=1, column=0, sticky="ew")
         inhalt = tk.Frame(canvas, bg=self.theme["bg"])
         fenster = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+
+        def vorschau_breite(_event=None):
+            # Die Galeriekarte hat 14 px Rand je Seite und 1 px Kontur.
+            # Die gewählte Vorführbreite bleibt auch in kleinen Fenstern erreichbar.
+            minimum = glide_component_gallery.width_for(zustand["width"].get()) + 30
+            breite = max(canvas.winfo_width(), minimum)
+            if int(float(canvas.itemcget(fenster, "width"))) != breite:
+                canvas.itemconfigure(fenster, width=breite)
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
         inhalt.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(fenster, width=event.width))
+        canvas.bind("<Configure>", vorschau_breite)
         self.bind_mousewheel(canvas)
         self.bind_mousewheel(dialog, target=canvas)
-        zustand.update(canvas=canvas, content=inhalt)
+        zustand.update(canvas=canvas, content=inhalt, preview_width=vorschau_breite)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.bind("<Destroy>", lambda event: self._forget_component_gallery(event, dialog), add="+")
         self.render_component_gallery()
@@ -73491,6 +73508,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: palette))
         env = glide_shell_showcase.ShowcaseEnv(palette=palette, font=app_font, extra={"bento_context": kontext})
         zustand.update(palette=palette, env=env, area_width=breite)
+        zustand["preview_width"]()
+        zustand["canvas"].xview_moveto(0)
         suche = zustand.get("search")
         treffer = zustand["registry"].search(suche.get() if suche is not None else "", zustand.get("category").get() if zustand.get("category") else None)
         reihenfolge = []
@@ -73569,9 +73588,21 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                       + "; ".join(glide_component_gallery.usage_texts(entry, glide_i18n.t)))
         tk.Label(karte, text="\n".join(zeilen), bg=flaeche, fg=palette.get("text"),
                  font=app_font(10), anchor="w", justify="left", wraplength=680).pack(fill="x", padx=14)
-        bereich = tk.Frame(karte, bg=flaeche)
-        bereich.pack(anchor="w", padx=14, pady=(8, 12))
-        tk.Frame(bereich, bg=flaeche, width=breite, height=1).pack(anchor="w")
+        # D105: Die Vorführbreite ist ein fester Hostvertrag, kein Mindestwert.
+        # Die natürliche Höhe bleibt dynamisch. Kindwidgets dürfen die Breite
+        # nicht zurückverhandeln (PortfolioView 1/2-Spalten-Livelock bei 360 px).
+        vorschau = tk.Canvas(karte, bg=flaeche, width=breite, height=1,
+                             bd=0, highlightthickness=0, takefocus=False)
+        vorschau.pack(anchor="w", padx=14, pady=(8, 12))
+        bereich = tk.Frame(vorschau, bg=flaeche, bd=0, highlightthickness=0)
+        vorschau.create_window(0, 0, window=bereich, anchor="nw", width=breite)
+
+        def vorschau_hoehe(event):
+            hoehe = max(1, event.height)
+            if int(float(vorschau.cget("height"))) != hoehe:
+                vorschau.configure(height=hoehe)
+
+        bereich.bind("<Configure>", vorschau_hoehe, add="+")
         try:
             widget = entry.build(bereich, env)
             widget.pack(fill="x")

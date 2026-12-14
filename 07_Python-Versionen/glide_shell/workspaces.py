@@ -68,7 +68,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from glide_shell import app_host, color_roles, custom_controls
-from glide_shell.controls import ShellButton, Tooltip, _font
+from glide_shell.controls import ShellButton, SidebarSurface, Tooltip, _font
 
 SIDEBAR_STATES = ("expanded", "compact", "hidden")
 SIDEBAR_LABELS = {"collapse": "Collapse sidebar", "hide": "Hide sidebar", "show": "Show sidebar",
@@ -365,7 +365,7 @@ class WorkspaceHost(tk.Frame):
     def __init__(self, master, registry, roles, on_change=None, on_error=None, font=None, *,
                  sidebar_state="expanded", on_sidebar_state=None, on_settings=None, labels=None,
                  compact_below=0, hide_below=0, sidebar_width=200, compact_width=56,
-                 toggle_in_actionbar=True):
+                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2):
         self.roles = color_roles.complete(roles)
         super().__init__(master, bg=self.roles["bg"])
         self.registry, self.on_change, self.on_error = registry, on_change, on_error
@@ -383,7 +383,9 @@ class WorkspaceHost(tk.Frame):
         self._toggles = []
         self._tooltips = []
 
-        self.sidebar = tk.Frame(self, bg=self.roles["card"], width=self.sidebar_width)
+        self.sidebar = SidebarSurface(self, background=self.roles["bg"], fill=self.roles["card"],
+                                      outline=self.roles["line"], radius=sidebar_radius, width=self.sidebar_width,
+                                      shadow=self.roles.get("card_shadow"), minimum_pad_y=sidebar_minimum_pad_y)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
         # Footer first, so it keeps its place at the bottom while the middle scrolls.
@@ -450,6 +452,10 @@ class WorkspaceHost(tk.Frame):
         if persist and callable(self.on_sidebar_state):
             self.on_sidebar_state(state)
         return self.sidebar_state
+
+    def set_sidebar_radius(self, radius):
+        """Apply the host's current shared card radius without rebuilding navigation."""
+        self.sidebar.set_radius(radius)
 
     def set_available_width(self, width):
         """Responsive narrowing; the stored user choice stays untouched."""
@@ -531,7 +537,7 @@ class WorkspaceHost(tk.Frame):
         if not callable(self.on_settings):
             self.sidebar_divider.pack_forget()
             return
-        self.sidebar_divider.pack(side="bottom", fill="x", before=self.sidebar_footer)
+        self.sidebar_divider.pack(side="bottom", fill="x", after=self.sidebar_footer)
         if self.sidebar_state == "compact":
             knopf = ShellButton(self.sidebar_footer, SETTINGS_GLYPH, self.on_settings, self.roles, variant="quiet",
                                 icon=True, font=self.font)
@@ -540,8 +546,9 @@ class WorkspaceHost(tk.Frame):
         else:
             knopf = ShellButton(self.sidebar_footer, f"{SETTINGS_GLYPH}  {self.labels['settings']}",
                                 self.on_settings, self.roles, variant="quiet",
-                                width=self.sidebar_width - 16, font=self.font)
-            knopf.pack(padx=8, pady=8, anchor="w")
+                                width=self.sidebar_width - 16, font=self.font, text_anchor="w")
+            knopf.pack(fill="x", padx=8, pady=8, anchor="w")
+            self._tooltips.append(Tooltip(knopf, lambda: self.labels["settings"], self.roles))
         self.settings_button = knopf
 
     # --- Navigation ------------------------------------------------------------
@@ -578,8 +585,10 @@ class WorkspaceHost(tk.Frame):
                     self._tooltips.append(Tooltip(knopf, workspace.title, self.roles))
                 else:
                     knopf = ShellButton(self.sidebar_nav, workspace.title, lambda w=workspace.id: self.show(w),
-                                        self.roles, variant="quiet", width=self.sidebar_width - 16, font=self.font)
-                    knopf.pack(padx=8, pady=1, anchor="w")
+                                        self.roles, variant="quiet", width=self.sidebar_width - 16, font=self.font,
+                                        text_anchor="w")
+                    knopf.pack(fill="x", padx=8, pady=1, anchor="w")
+                    self._tooltips.append(Tooltip(knopf, workspace.title, self.roles))
                 knopf.bind("<Up>", lambda _e, w=workspace.id: self._focus_nav(w, -1))
                 knopf.bind("<Down>", lambda _e, w=workspace.id: self._focus_nav(w, 1))
                 knopf.bind("<FocusIn>", lambda _e, k=knopf: self._reveal_nav(k), add="+")
@@ -659,7 +668,8 @@ class WorkspaceHost(tk.Frame):
         t = self.roles
         for widget in (self, self.area, self.actionbar, self.area.master):
             widget.configure(bg=t["bg"])
-        for widget in (self.sidebar, self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
+        self.sidebar.set_surface(t["bg"], t["card"], t["line"], t.get("card_shadow"))
+        for widget in (self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
             widget.configure(bg=t["card"])
         self.sidebar_divider.configure(bg=t["line"])
         self.sidebar_scrollbar.set_theme(t["card"], t["line"], t["muted"], t["text"])

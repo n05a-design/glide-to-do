@@ -1,5 +1,9 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
+## FW01–FW07 – gemeinsamer Framework-Kandidat (14.12.2026)
+
+Quellkandidat Shell 0.19.0 / Bento 0.10.0 / System V1.134. App und Formate unverändert. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen. Erst danach getrennte Host-Übernahme für Chess & Chains und STEPS. Historische E07-Aufträge und deren Nachweise bleiben unverändert.
+
 ## Unified Foundation & Daily Driver
 
 **Verbindlicher Inhaberauftrag vom 13.12.2026.** Glide wird als lokale, installierbare Alltagsanwendung konsolidiert. Vorrang haben die gemeinsame Framework- und Einstellungsbasis, wiederholbare Arbeitsabläufe und Datensicherheit. Die Reihenfolge ist M0 → M1 → M2 → M3 → M4 → M5 → M6 → M7. Gezielte Qualifikation bereits implementierter Einstellungen ist Teil des Framework-Gates M1. Die projektübergreifende Produktabnahme folgt unter M2. Vorbereitungen bei externer Blockade brauchen eine belegte Unabhängigkeit und schließen das blockierte Gate nicht. App-Kandidat ist bereits 1.3.1. Die ursprüngliche Zielmarke 1.3.0 begründet keinen Downgrade. Den Release-Stand legt D51/D104 nach Qualifikation fest.

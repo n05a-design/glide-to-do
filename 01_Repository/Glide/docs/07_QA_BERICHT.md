@@ -3055,3 +3055,13 @@ Windows 11, Python 3.15, Tk 9, künstliche Daten. Quellstand `dfcbae7f` plus Arb
 - **Regression Teil 06:** 28 Integrationssuiten bestanden (T360, T361, Teil-03-Editor, Befunde 1127, `test_features316/322/330`, `test_glide`, `test_import3410`, `test_release37`, Sicherungszentrale, Speicherstatus, Schutzrunde, Wiederanlauf, T363–T372, T374, Shell-Demo- und Referenzhost, Shell-Selbsttest, Custom Controls, Modalvertrag). Unit-Suite 1.475, Shell 0.9.1 13/13, Bento 16/16, Konformität `conform`.
 - **CI-Grundstufe:** Der erste Lauf in der bytegenau wiederhergestellten Prüfkopie (`t06-ende`, 185 Dateien gleich) fand einen berechtigten Gestaltungsbefund: Das Oberflächenmodul nutzte `ttk.Combobox` und `tk.Checkbutton` statt Glides Auswahlfeld und `GlideCheckbutton` (D106). Umgestellt, danach CI-Grundstufe bestanden; Lieferstand-Hinweis mit 26 Abweichungen, `07_Python-Versionen` unverändert. Protokoll `%USERPROFILE%/gq/t05/ci9`.
 
+
+## FW01–FW07 – Entwicklungskandidat V1.134 (14.12.2026)
+
+Frühere Windows-Prüfungen: acht Upstream-Suiten, API 13/13, Galerie-Unit 5/5. Native Galerie meldete `narrow=1, wide=1`; instrumentierter Vergleich endete ohne Geometrienachweis. Die Versionspflege ist kein zusätzlicher Testnachweis. Neue Prüfungen müssen dem exakten Kandidaten zugeordnet werden. Vollmatrix, Paketnachweis und Inhaberfreigabe offen.
+
+## FW09 – lokale Windows-Qualifikation (14.12.2026)
+
+FW09: 83 echte Komponenten; Vorschau 360/640/960/360 px mit Raster 1/2/3/1 und Portfolio 1/2/2/1, stabile Layoutlaeufe nach Rueckwechsel; Hell/Dunkel, Suche, Kategorie, Eingaben und Datenintegritaet bestanden. Fix: verbindliche Canvas-Vorführbreite bei dynamischer Höhe; keine Änderung an der allgemeinen BentoGrid-/PortfolioView-API. Lieferabgleich 168 Code-Dateien/169 Ressourcen; Standprüfung 167 Dokumente; Galerie-Unit 5/5, Bento 22/22, Produktseiten 6/6, Systemregister 15/15. Checkpoint-Integrationstest 8bc20683c4d6b40a (73 Dateien), kein freigegebener Commit-Pin. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen.
+
+Historische Fehlversuche bleiben unverändert dokumentiert. Keine Aussage über Remote-CI oder Cloud-Sicherung.
