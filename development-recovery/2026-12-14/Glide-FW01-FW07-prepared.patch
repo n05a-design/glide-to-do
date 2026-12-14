@@ -1,0 +1,808 @@
+diff --git a/01_Repository/Glide/src/glide/component_gallery.py b/01_Repository/Glide/src/glide/component_gallery.py
+index 70f9c64..368d21f 100644
+--- a/01_Repository/Glide/src/glide/component_gallery.py
++++ b/01_Repository/Glide/src/glide/component_gallery.py
+@@ -43,6 +43,7 @@ GLIDE_USAGE = {
+     "shell.tooltip": (GALLERY_ONLY,),
+     "shell.toolbar": (GALLERY_ONLY,),
+     "shell.header_card": (("ui.component_gallery.usage.unified_header_card", "Glide: gemeinsame Kopf- und Werkzeugkachel"),),
++    "shell.sidebar_surface": (("settings.title", "Einstellungen"),),
+     "shell.workspaces": (GALLERY_ONLY,),
+     "shell.theme_provider": (GALLERY_ONLY,),
+     "bento.card": (("ui.component_gallery.usage.home_cards", "Startseite: Kacheln"),),
+diff --git a/01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md b/01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md
+index 14acdc0..558c92a 100644
+--- a/01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md
++++ b/01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md
+@@ -67,7 +67,7 @@ Jede Bento-Karte (`BentoCard`) folgt einer dreiteiligen Grundstruktur:
+ 
+ Die Shell-Kopfkarte aus D112 ist eine strukturelle Hostfläche, keine Bento-Dashboardkarte und kein Element des Bento-Layouts. `glide_bento` importiert weder `HeaderCard` noch ein anderes Shell-UI-Widget; Shell und Bento bleiben über dem Host voneinander unabhängig. Der Host setzt beide Komponenten zusammen.
+ 
+-Für eine erkennbare gemeinsame Kartenfamilie liefert der Host in beiden Ebenen dieselben semantischen Rollen: `card` für die zusammenhängende Fläche und `line` für die Außenkontur. Konturbreite und Radius richten sich nach dem jeweils gültigen Host-Token-/Designvertrag; Bento hält seine Tokenwerte, Shell erhält Radius und Innenabstände als Hostparameter. Im Glide-Host entsprechen die `HeaderCard`-Innenabstände denselben `HOME_CARD_PAD_X/Y`-Werten wie die Inhaltskacheln (18 × 15 px); diese gemeinsame Skala gilt auch im Kompaktmodus. Andere Hosts leiten beide Kartenarten aus ihren gemeinsamen Host-Tokens ab. Die Komponenten teilen keine Bento-Implementierung, kein Layoutmodell und keine importierte Token-Skala. Dekorative Schatten, Verläufe oder Sonderfarben entstehen nicht.
++Für eine erkennbare gemeinsame Kartenfamilie liefert der Host in beiden Ebenen dieselben semantischen Rollen: `card` für die zusammenhängende Fläche und `line` für die Außenkontur. Konturbreite und Radius richten sich nach dem jeweils gültigen Host-Token-/Designvertrag; Bento hält seine Tokenwerte, Shell erhält Radius und Innenabstände als Hostparameter. Im Glide-Host entsprechen die `HeaderCard`-Innenabstände denselben `HOME_CARD_PAD_X/Y`-Werten wie die Inhaltskacheln (18 × 15 px); diese gemeinsame Skala gilt auch im Kompaktmodus. Andere Hosts leiten beide Kartenarten aus ihren gemeinsamen Host-Tokens ab. Die Komponenten teilen keine Bento-Implementierung, kein Layoutmodell und keine importierte Token-Skala. Dekorative Schatten, Verläufe oder Sonderfarben entstehen nicht automatisch. Im lokalen FW01–FW07-Entwicklungskandidaten ist ein expliziter semantischer Host-Schatten `card_shadow` (beziehungsweise der vorhandene aktivierte `glass_shadow` im Bento-Kontext) zulässig; die gemeinsame Shell-Geometrie reserviert dafür 2 px innerhalb der Fläche. Ohne Schattenvorgabe bleibt die Fläche flach.
+ 
+ Die äußeren Kanten der Kopfkarte und des Hauptinhalts fluchten links und rechts. Der Abstand zur Inhaltskarte folgt dem bereits gültigen Hostvertrag (in Glide `CONTENT_TOOLBAR_GAP = 10 px`) und darf nicht durch zusätzliche Packränder oder eine künstliche Kopfzeile vergrößert werden. Themewechsel müssen beide semantischen Flächenrollen synchron aktualisieren; Titel- und Überschrift-Widgets verwenden jeweils dieselbe semantische Kartenfläche wie ihr Träger, statt im Light-/Dark-Theme die Fensterfläche durchscheinen zu lassen. Responsive Layouts bleiben Host-/Shell-Verantwortung und verändern nicht die fachliche Konfiguration dynamischer Bento-Karten. Im Kompaktmodus entsteht keine zusätzliche Werkzeugzeile.
+ 
+@@ -159,6 +159,14 @@ Für einen produktiven Startseiteneinstieg gilt der [gemeinsame Startseitenvertr
+ 3. **Technische Informationen (volle Breite, `BentoTable`):** laufende App-Version, Glide Shell, Glide Bento, Python, Tk, Betriebssystem, Lizenz sowie optionale Host-Zusatzzeilen.
+ 4. **Host-Neutralität & Offline-Vertrag:** keine hartkodierten Produkttexte oder Netzabfragen; vollständige DE/EN-Lokalisierung, dynamischer Themewechsel (`update_theme`) und sichere Ressourcenfreigabe bei `<Destroy>`.
+ 
++### Gemeinsame Flächengeometrie (FW01–FW07, Entwicklungskandidat)
++
++`BentoCard` verwendet die gemeinsame Geometrie aus der Shell. Kontur und Fokus folgen den vorhandenen Tokens, die Fläche ihrer semantischen Füllrolle. Der Radius folgt bei einem Themewechsel `context.tokens.card_radius`, sofern der Host nicht ausdrücklich einen eigenen Radius am Kartenkonstruktor übergeben hat. Ein expliziter Radius bleibt erhalten. Der Wert 0 bleibt eckig.
++
++`SettingsView` verwendet `SidebarSurface` mit den Karten-, Kontur- und Abstandstokens des Kontextes. Die Kategoriezeilen besitzen eine abgerundete Auswahlfläche und eine kontrastabhängige innere Fokusmarkierung; ihre Rundung überschreitet weder Karten- noch Button-Radius. Text, Umbruch, Tastaturfolge, Kategorienwechsel, Entwurfsmarkierung, Scroll-Routing und untere Kategorien bleiben erhalten. Das native Suchfeld bleibt unverändert. Eine Screenreader-Gesamtabnahme ist dadurch nicht nachgewiesen.
++
++Diese Regeln beschreiben den lokalen Kandidaten. Die erforderliche Shell-Mindestversion wird erst mit der formalen D104-Versionspflege festgelegt; keine Übernahme aus einem unqualifizierten Entwicklungscheckpoint.
++
+ ### Einstellungen seit Bento 0.9.0
+ 
+ Suchfeld und Titel haben eigene Zeilen. Der Kartenbereich scrollt im Fenster des Hosts. Host-Aktionen erscheinen in ihrer jeweiligen Karte. Modale Hosts können die gemeinsame Leiste für Standard, Abbrechen und Speichern verwenden. Vor einem Schreibversuch führt der Validierungsrückruf zu Kategorie und Feld. Die Mindestversion der Shell ist 0.18.0.
+diff --git a/01_Repository/Glide/src/glide/glide_bento/card.py b/01_Repository/Glide/src/glide/glide_bento/card.py
+index 507bfe2..5d368b4 100644
+--- a/01_Repository/Glide/src/glide/glide_bento/card.py
++++ b/01_Repository/Glide/src/glide/glide_bento/card.py
+@@ -9,7 +9,7 @@ import tkinter as tk
+ from typing import Any, Callable
+ 
+ from glide_shell import window_lifetime
+-from glide_shell.custom_controls import bind_resize, rounded_rect_points
++from glide_shell.custom_controls import bind_resize, card_surface_geometry
+ from .context import BentoContext
+ from .specs import BentoCardSpec
+ from .tokens import DEFAULT_TOKENS
+@@ -201,6 +201,7 @@ class BentoCard(tk.Canvas):
+         self.pad_y = kwargs.pop("inner_pad_y", tokens.card_padding_y if self.spec.variant != "compact" else tokens.card_compact_padding_y)
+         self.inner_pad_x = self.pad_x
+         self.inner_pad_y = self.pad_y
++        self._radius_from_context = "radius" not in kwargs
+         self.radius = kwargs.pop("radius", tokens.card_radius)
+         self.fill_key = kwargs.pop("fill_key", "card")
+         self.outline_key = kwargs.pop("outline_key", "line")
+@@ -386,29 +387,22 @@ class BentoCard(tk.Canvas):
+         elif self._hovered and self.command:
+             card_bg = self.context.resolve_color("hover", card_bg)
+ 
+-        # Optionaler Glass-Modus
+-        if self.context.glass_mode and self.context.glass_shadow:
+-            self.create_polygon(
+-                rounded_rect_points(1, 2, w - 1, h, self.radius),
+-                smooth=True,
+-                splinesteps=24,
+-                fill="",
+-                outline=self.context.glass_shadow,
+-                width=2,
+-                tags=("surface",),
+-            )
+-
+-        # Hauptpolygon (Füllung und Kontur)
++        # Flat themes remain flat. The existing glass role or an explicit
++        # shared host card_shadow role enables the same bounded silhouette.
++        shadow = self.context.theme.get("card_shadow") or (
++            self.context.glass_shadow if self.context.glass_mode else None)
+         outline_width = tokens.focus_width if self._focused else tokens.border_width
+-        self.create_polygon(
+-            rounded_rect_points(1, 1, w - 1, h - 1, self.radius),
+-            smooth=True,
+-            splinesteps=24,
+-            fill=card_bg,
+-            outline=border,
+-            width=outline_width,
+-            tags=("surface",),
+-        )
++        main, lower = card_surface_geometry(w, h, self.radius, outline_width, bool(shadow))
++        if main is None:
++            return
++        if lower is not None:
++            points, radius = lower
++            self.create_polygon(points, smooth=bool(radius), splinesteps=24,
++                                fill=shadow, outline="", tags=("surface", "surface_shadow"))
++        points, radius = main
++        self.create_polygon(points, smooth=bool(radius), splinesteps=24,
++                            fill=card_bg, outline=border if outline_width else "",
++                            width=outline_width, tags=("surface",))
+ 
+     def _bind_interactions(self) -> None:
+         """Verknüpft Maus- und Tastaturinteraktionen für anklickbare Karten."""
+@@ -460,6 +454,8 @@ class BentoCard(tk.Canvas):
+         """
+         if isinstance(context_or_bg, BentoContext):
+             self.context = context_or_bg
++            if self._radius_from_context:
++                self.radius = self.context.tokens.card_radius
+             self.bg_color = self.context.resolve_color("canvas_bg")
+             self.fill_color = self.context.resolve_color(
+                 self.fill_key, self.context.resolve_color("card_bg")
+diff --git a/01_Repository/Glide/src/glide/glide_bento/settings_view.py b/01_Repository/Glide/src/glide/glide_bento/settings_view.py
+index f9e5ba3..8cbe1c5 100644
+--- a/01_Repository/Glide/src/glide/glide_bento/settings_view.py
++++ b/01_Repository/Glide/src/glide/glide_bento/settings_view.py
+@@ -56,8 +56,10 @@ from __future__ import annotations
+ import tkinter as tk
+ from tkinter import font as tkfont
+ 
++from glide_shell import color_roles, custom_controls
+ from glide_shell.custom_controls import GlideCheckbutton, GlideRadiobutton, ThemedAutoScrollbar
+ from glide_shell.settings_registry import SettingsNavigation
++from glide_shell.controls import SidebarSurface
+ from glide_shell.workspaces import ScrollRouter
+ 
+ from .card import BentoCard
+@@ -115,6 +117,115 @@ def default_texts(language="en"):
+     return dict(TEXTS.get(code, TEXTS["en"]))
+ 
+ 
++class _SettingsCategoryRow(tk.Canvas):
++    """A selection row, not a command button: wrapped caption and bounded focus."""
++
++    def __init__(self, master, context, text):
++        self.context = context
++        tokens = context.tokens
++        self._text = text
++        self._font = context.resolve_font(tokens.font_size_small)
++        self._wraplength = 0
++        self._justify = "left"
++        self._fill = context.resolve_color("card_bg")
++        self._ink = context.resolve_color("text_secondary")
++        self._focus_color = context.resolve_color("focus")
++        self._focused = False
++        self._text_pad = 12
++        self._vertical_pad = 7
++        self._radius = min(tokens.button_radius, tokens.card_radius)
++        font = tkfont.Font(root=master, font=self._font)
++        height = max(28, font.metrics("linespace") + 2 * self._vertical_pad + 4)
++        super().__init__(master, width=1, height=height, bg=self._fill, bd=0,
++                         highlightthickness=0, cursor="hand2", takefocus=True)
++        self.bind("<Configure>", self._redraw, add="+")
++        self.bind("<FocusIn>", lambda _e: self._set_focus(True), add="+")
++        self.bind("<FocusOut>", lambda _e: self._set_focus(False), add="+")
++
++    def cget(self, key):
++        if key == "text":
++            return self._text
++        if key == "font":
++            return self._font
++        if key == "wraplength":
++            return self._wraplength
++        if key in ("bg", "background", "highlightbackground"):
++            return self._fill
++        if key in ("fg", "foreground"):
++            return self._ink
++        return super().cget(key)
++
++    def configure(self, cnf=None, **kw):
++        if cnf is None and not kw:
++            return super().configure()
++        if isinstance(cnf, str) and not kw:
++            return super().configure(cnf)
++        options = dict(cnf or {}, **kw)
++        changed = False
++        for key, attr in (("text", "_text"), ("font", "_font"), ("wraplength", "_wraplength"),
++                          ("justify", "_justify"), ("bg", "_fill"), ("background", "_fill"),
++                          ("fg", "_ink"), ("foreground", "_ink")):
++            if key in options:
++                value = options.pop(key)
++                if key == "wraplength":
++                    value = self.winfo_pixels(str(value))
++                if value != getattr(self, attr):
++                    setattr(self, attr, value)
++                    changed = True
++        # Native rectangular focus border is replaced by the canvas ring.
++        options.pop("highlightbackground", None)
++        if options:
++            super().configure(**options)
++        if changed:
++            self._redraw()
++
++    config = configure
++    __getitem__ = cget
++
++    def _set_focus(self, focused):
++        self._focused = focused
++        self._redraw()
++
++    def _redraw(self, _event=None):
++        w, h = self.winfo_width(), self.winfo_height()
++        if w <= 2 or h <= 2:
++            return
++        self.delete("all")
++        # The wrap request is retained for the existing SettingsView contract;
++        # the painted text always stays within the actual allocated row width.
++        pad = min(self._text_pad + 2, max(1, (w - 4) // 2))
++        available = max(1, w - 2 * pad)
++        width = min(available, self._wraplength) if self._wraplength > 0 else available
++        text = self.create_text(pad, h // 2, anchor="w", text=self._text,
++                                font=self._font, fill=self._ink, width=width,
++                                justify=self._justify, tags=("category_text",))
++        bbox = self.bbox(text)
++        if bbox:
++            desired = max(28, bbox[3] - bbox[1] + 2 * self._vertical_pad + 4)
++            if int(super().cget("height")) != desired:
++                super().configure(height=desired)
++        main, _ = custom_controls.card_surface_geometry(w, h, self._radius)
++        if main is not None:
++            points, radius = main
++            surface = self.create_polygon(points, smooth=bool(radius), splinesteps=24,
++                                          fill=self._fill, outline="", tags=("category_surface",))
++            self.tag_lower(surface, text)
++        if self._focused and min(w, h) >= 9:
++            def as_hex(value):
++                return "#" + "".join(f"{v // 257:02x}" for v in self.winfo_rgb(value))
++            def ratio(value):
++                return color_roles.contrast_ratio(as_hex(value), as_hex(self._fill))
++            focus = self._focus_color
++            if ratio(focus) < 3:
++                focus = max((self._ink, "#000000", "#FFFFFF"), key=ratio)
++            inset = 3
++            radius = max(0, min(self._radius - inset + 1, (min(w, h) - 1 - 2 * inset) // 2))
++            ring = self.create_polygon(custom_controls.rounded_rect_points(
++                inset, inset, w - 1 - inset, h - 1 - inset, radius),
++                smooth=bool(radius), fill="", outline=focus, width=2, tags=("focus",))
++            self.tag_lower(ring, text)
++
++
+ class SettingsView(tk.Frame):
+     """Categorised settings surface; see module docstring."""
+ 
+@@ -214,15 +325,18 @@ class SettingsView(tk.Frame):
+ 
+         body = tk.Frame(self, bg=bg)
+         body.pack(side="top", fill="both", expand=True, padx=(tokens.grid_margin, 0))
+-        self.nav = tk.Frame(body, bg=self._c("card_bg"), width=self.nav_width, highlightthickness=1,
+-                            highlightbackground=self._c("card_border"))
++        self.nav = SidebarSurface(body, background=bg, fill=self._c("card_bg"),
++                                  outline=self._c("card_border"), radius=tokens.card_radius, width=self.nav_width,
++                                  border_width=tokens.border_width, minimum_pad_y=tokens.gap_compact,
++                                  shadow=self.context.theme.get("card_shadow") or
++                                  (self.context.glass_shadow if self.context.glass_mode else None))
+         self.nav.pack(side="left", fill="y")
+         self.nav.pack_propagate(False)
+         nav_fill = self._c("card_bg")
+         self.nav_footer = tk.Frame(self.nav, bg=nav_fill)
+-        self.nav_footer.pack(side="bottom", fill="x", pady=(0, tokens.gap_compact))
++        self.nav_footer.pack(side="bottom", fill="x")
+         self.nav_canvas = tk.Canvas(self.nav, bg=nav_fill, width=1, height=1, bd=0, highlightthickness=0)
+-        self.nav_canvas.pack(fill="both", expand=True, pady=(tokens.gap_compact, 0))
++        self.nav_canvas.pack(fill="both", expand=True)
+         self.nav_main = tk.Frame(self.nav_canvas, bg=nav_fill)
+         nav_window = self.nav_canvas.create_window(0, 0, window=self.nav_main, anchor="nw")
+         self.nav_main.bind("<Configure>", lambda _event: self.nav_canvas.configure(
+@@ -288,10 +402,7 @@ class SettingsView(tk.Frame):
+             label = self.registry.label(category, self.language)
+             symbol = self.context.resolve_icon(category.symbol) if category.symbol else ""
+             text = f"{symbol}  {label}" if symbol and symbol != category.symbol else label
+-            item = tk.Label(parent, text=text, anchor="w", padx=12, pady=7, cursor="hand2", takefocus=True,
+-                            bg=self._c("card_bg"), fg=self._c("text_secondary"), font=self._f(tokens.font_size_small),
+-                            highlightthickness=tokens.focus_width, highlightbackground=self._c("card_bg"),
+-                            highlightcolor=self._c("focus"))
++            item = _SettingsCategoryRow(parent, self.context, text)
+             item.pack(fill="x", padx=4, pady=1)
+             self._wrap(item, reserve=30)
+             item.category_id = category.id
+diff --git a/01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md b/01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md
+index d8edbf6..b505127 100644
+--- a/01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md
++++ b/01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md
+@@ -180,6 +180,16 @@ Die Shell besitzt weder Bento-Komponenten noch Produktlogik. Eine Bento-Karte is
+ 
+ Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mindestens breite und schmale Größen, Tastatur-/Fokuszugänglichkeit, Fluchten mit dem Inhaltsbereich, keine Restflächen sowie Erhalt der Host-Such- und Aktionssemantik. Das komponentenspezifische Glide-Verhalten und dessen Messwerte stehen im [D112-Entscheidungsnachweis](../../../docs/ARBEITSRICHTUNG.md#d112--unified-header-card-inhaberauftrag-04122026); portable Implementierungs- und Plattformstände stehen im [Systemregister und QA-Bericht](../../../src/glide/README.md#framework-komponenten-und-showcase-abdeckung).
+ 
++### Gemeinsame Karten- und Seitenleistenflächen (FW01–FW07, Entwicklungskandidat)
++
++Die Shell stellt `custom_controls.card_surface_geometry` und `update_card_surface` als fachlogikfreie gemeinsame Geometrie bereit. Konturen bleiben innerhalb der Zeichenfläche; Radius 0 bleibt eckig, größere Radien werden auf die tatsächliche Fläche begrenzt. Ein optionaler `card_shadow`-Farbwert des Hosts aktiviert eine um 2 px versetzte Silhouette innerhalb der Fläche; ohne diese Rolle bleibt die Oberfläche flach. Keine Unschärfe, kein zusätzlicher Außenrand, keine erzwungene Schattenfarbe. Bento kann dieselbe Geometrie verwenden, ohne eine Rückabhängigkeit der Shell zu erzeugen.
++
++`HeaderCard` erhält den optionalen Schlüsselwortparameter `border_width=1`. `SidebarSurface(master, *, background, fill, outline, radius=12, width=200, shadow=None, border_width=1, minimum_pad_y=2)` trägt echte Kindwidgets auf einer abgerundeten Fläche; `set_radius` und `set_surface` aktualisieren ihre Darstellung. `WorkspaceHost` erhält `sidebar_radius=12` und `sidebar_minimum_pad_y=2` als optionale Schlüsselwortargumente. `set_sidebar_radius(radius)` bindet den aktuellen Host-Radius ohne Aufbau einer neuen Navigation. Expanded, Compact, Hidden, Scroll-Routing und fester Einstellungsfuß bleiben erhalten. Die Fußtrennlinie liegt oberhalb der Einstellungsaktion.
++
++`ShellButton` ergänzt `text_anchor="center"` und `text_inset=10` als optionale Schlüsselwortargumente. Mit `text_anchor="w"` werden Navigationsbeschriftungen linksbündig und bei Platzmangel visuell gekürzt; der vollständige logische Text bleibt erhalten und ist in der Navigation per Tooltip erreichbar. Symbolknöpfe bleiben zentriert. Der Tastaturfokus wird vollständig innerhalb der Zeichenfläche gezeichnet und bei Bedarf kontrastabhängig angepasst. Bestehende Aufrufe, Zustände und Aktionen bleiben kompatibel.
++
++Dieser Abschnitt dokumentiert den lokalen Kandidaten, keine Freigabe für einen neuen Framework-Pin. Versions-, Galerie-/Systemregisterpflege und plattformübergreifende Freigabe folgen dem bestehenden D104-Vertrag.
++
+ ### Einstellungen (Shell 0.16.0, Bento 0.6.0, D114)
+ 
+ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisierte Oberfläche, keine lange Einzelseite. Die Shell beschreibt (`settings_registry`), Bento zeigt (`glide_bento.settings_view.SettingsView`), der Host registriert nur seine tatsächlichen Einstellungen und speichert selbst.
+diff --git a/01_Repository/Glide/src/glide/glide_shell/controls.py b/01_Repository/Glide/src/glide/glide_shell/controls.py
+index d8aca0d..17c7358 100644
+--- a/01_Repository/Glide/src/glide/glide_shell/controls.py
++++ b/01_Repository/Glide/src/glide/glide_shell/controls.py
+@@ -40,7 +40,7 @@ from __future__ import annotations
+ 
+ import tkinter as tk
+ 
+-from glide_shell import custom_controls, color_roles, window_lifetime
++from glide_shell import custom_controls, color_roles, text_fit, window_lifetime
+ 
+ SIZES = {"small": 28, "medium": 34, "large": 42}
+ VARIANTS = ("primary", "secondary", "danger", "quiet")
+@@ -84,7 +84,7 @@ class ShellButton(tk.Canvas):
+     """Themed canvas button (see module docstring)."""
+ 
+     def __init__(self, master, text, command, roles, variant="secondary", size="medium",
+-                 icon=False, font=None, width=None):
++                 icon=False, font=None, width=None, *, text_anchor="center", text_inset=10):
+         if variant not in VARIANTS:
+             raise ValueError(f"variant must be one of {VARIANTS}")
+         if size not in SIZES:
+@@ -96,6 +96,12 @@ class ShellButton(tk.Canvas):
+         self.text, self.command, self.variant, self.icon = str(text), command, variant, bool(icon)
+         self.font = _font(self, font, 11 if icon else 10)
+         self.fixed_width = width
++        if text_anchor not in ("center", "w"):
++            raise ValueError("text_anchor must be center or w")
++        if isinstance(text_inset, bool) or not isinstance(text_inset, int) or text_inset < 0:
++            raise ValueError("text_inset must be a non-negative integer")
++        self.text_anchor = text_anchor
++        self.text_inset = text_inset
+         self.enabled = True
+         self.hovered = self.pressed = self.focused = False
+         for sequence, handler in (("<Enter>", self._enter), ("<Leave>", self._leave),
+@@ -210,26 +216,40 @@ class ShellButton(tk.Canvas):
+     def _draw(self):
+         try:
+             self.delete("all")
+-            w, h = max(self.winfo_width(), int(self["width"])), max(self.winfo_height(), int(self["height"]))
+-            if self.winfo_width() > 1:
+-                w = self.winfo_width()
++            w = self.winfo_width() if self.winfo_width() > 1 else int(self["width"])
++            h = self.winfo_height() if self.winfo_height() > 1 else int(self["height"])
+             fill, outline, ink = self.colours()
+             surface = self._surface(self.master)
+             if self.cget("bg") != surface:
+                 self.configure(bg=surface)
+-            radius = min(10, h // 2 - 1)
++            radius = max(0, min(10, (min(w, h) - 2) // 2))
+             versatz = 1 if self.pressed else 0
+             self.create_polygon(custom_controls.rounded_rect_points(1, 1 + versatz, w - 2, h - 2, radius),
+                                 smooth=True, fill=fill, outline=outline, width=1)
+-            if self.focused and self.enabled:
++            if self.focused and self.enabled and min(w, h) >= 7:
++                # Draw inside the button: the 2px stroke must not be clipped.
++                # The ordinary focus role can equal the primary button fill.
+                 palette = self._card_action_colors()
+-                if palette:
+-                    self.create_polygon(custom_controls.rounded_rect_points(4, 4, w - 5, h - 5, radius - 3),
+-                                        smooth=True, fill="", outline=palette.focus, width=2, tags=("focus",))
+-                else:
+-                    self.create_polygon(custom_controls.rounded_rect_points(-1, -1, w, h, radius + 2), smooth=True,
+-                                        fill="", outline=self.roles["focus"], width=2)
+-            self.create_text(w // 2, h // 2 + versatz, text=self.text, fill=ink, font=self.font)
++                focus = palette.focus if palette else self.roles["focus"]
++                if color_roles.contrast_ratio(focus, fill) < 3.0:
++                    focus = ink
++                    if color_roles.contrast_ratio(focus, fill) < 3.0:
++                        focus = max(("#000000", "#FFFFFF"),
++                                    key=lambda colour: color_roles.contrast_ratio(colour, fill))
++                inset = min(4, (min(w, h) - 3) // 2)
++                inner_radius = max(0, min(radius - inset + 1,
++                                           (min(w, h) - 1 - 2 * inset) // 2))
++                self.create_polygon(custom_controls.rounded_rect_points(
++                    inset, inset, w - inset - 1, h - inset - 1, inner_radius),
++                    smooth=True, fill="", outline=focus, width=2, tags=("focus",))
++            if self.text_anchor == "w" and not self.icon:
++                # Preserve the full logical text; only the painted caption is fitted.
++                measure = custom_controls._font_obj(self, self.font).measure
++                inset = min(self.text_inset, max(0, w // 2))
++                caption = text_fit.fit(self.text, measure, max(0, w - 2*inset))
++                self.create_text(inset, h // 2 + versatz, text=caption, anchor="w", fill=ink, font=self.font)
++            else:
++                self.create_text(w // 2, h // 2 + versatz, text=self.text, fill=ink, font=self.font)
+         except tk.TclError:
+             pass
+ 
+@@ -487,10 +507,61 @@ class Toolbar(tk.Frame):
+         self.rows = (zeilen[-1] + 1) if zeilen else 1
+ 
+ 
++class SidebarSurface(tk.Frame):
++    "Full-height card surface with ordinary Frame geometry for navigation."
++    # The non-interactive canvas is placed behind the existing packed children.
++    # Insets keep rectangular child surfaces away from the rounded corners.
++
++    def __init__(self, master, *, background, fill, outline, radius=12, width=200, shadow=None, border_width=1, minimum_pad_y=2):
++        if isinstance(radius, bool) or not isinstance(radius, int) or radius < 0:
++            raise ValueError("radius must be a non-negative integer")
++        self.radius = radius
++        self._surface_fill = fill
++        self._surface_outline = outline
++        self._surface_shadow = shadow
++        self.border_width = border_width
++        self.minimum_pad_y = max(2, minimum_pad_y)
++        super().__init__(master, bg=background, width=width, bd=0,
++                         highlightthickness=0, padx=2, pady=max(self.minimum_pad_y, radius) + (2 if shadow else 0), takefocus=0)
++        self._surface_canvas = tk.Canvas(self, bg=background, bd=0,
++                                         highlightthickness=0, takefocus=0)
++        self._surface_canvas.place(x=0, y=0, relwidth=1, relheight=1, bordermode="outside")
++        self.tk.call("lower", str(self._surface_canvas))
++        self._shadow = self._surface_canvas.create_polygon(
++            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", outline="", splinesteps=24, tags=("sidebar_shadow",))
++        self._surface = self._surface_canvas.create_polygon(
++            1, 1, 2, 1, 2, 2, 1, 2, smooth=bool(radius), splinesteps=24,
++            fill=fill, outline=outline, width=1, tags=("sidebar_surface",))
++        self.bind("<Configure>", self._draw_surface, add="+")
++
++    def set_radius(self, radius):
++        if isinstance(radius, bool) or not isinstance(radius, int) or radius < 0:
++            raise ValueError("radius must be a non-negative integer")
++        if radius != self.radius:
++            self.radius = radius
++            self.configure(pady=max(self.minimum_pad_y, radius) + (2 if self._surface_shadow else 0))
++            self._draw_surface()
++
++    def set_surface(self, background, fill, outline, shadow=None):
++        self.configure(bg=background)
++        self._surface_canvas.configure(bg=background)
++        self._surface_fill, self._surface_outline, self._surface_shadow = fill, outline, shadow
++        self.configure(pady=max(self.minimum_pad_y, self.radius) + (2 if shadow else 0))
++        self._draw_surface()
++
++    def _draw_surface(self, _event=None):
++        w, h = self.winfo_width(), self.winfo_height()
++        if min(w, h) <= 3:
++            return
++        custom_controls.update_card_surface(
++            self._surface_canvas, self._surface, self._shadow, w, h, self.radius,
++            self._surface_fill, self._surface_outline, self.border_width, self._surface_shadow)
++
++
+ class HeaderCard(tk.Canvas):
+     """One rounded surface for a host header and its existing tools row."""
+ 
+-    def __init__(self, master, roles, radius, padding_x, padding_y):
++    def __init__(self, master, roles, radius, padding_x, padding_y, *, border_width=1):
+         self.roles = color_roles.complete(roles)
+         values = (radius, padding_x, padding_y)
+         if any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in values):
+@@ -498,6 +569,7 @@ class HeaderCard(tk.Canvas):
+         self.radius = radius
+         self.padding_x = padding_x
+         self.padding_y = padding_y
++        self.border_width = border_width
+         super().__init__(master, width=1, height=1, bg=self.roles["bg"],
+                          highlightthickness=0, bd=0, takefocus=0)
+         self.body = tk.Frame(self, bg=self.roles["card"], takefocus=0)
+@@ -508,12 +580,15 @@ class HeaderCard(tk.Canvas):
+         self._body_window = self.create_window(
+             self.padding_x + 1, self.padding_y + 1, anchor="nw", window=self.body
+         )
++        self._shadow = self.create_polygon(
++            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", outline="", splinesteps=24, tags=("surface_shadow",))
+         self._surface = self.create_polygon(
+             1, 1, 2, 1, 2, 2, 1, 2,
+             smooth=True, splinesteps=24, fill=self.roles["card"],
+             outline=self.roles["line"], width=1, tags=("surface",),
+         )
+         self.tag_lower(self._surface, self._body_window)
++        self.tag_lower(self._shadow, self._surface)
+         self._layout_scope = window_lifetime.scope_for(self)
+         self._layout_job = None
+         self.bind("<Configure>", self._on_configure, add="+")
+@@ -530,6 +605,7 @@ class HeaderCard(tk.Canvas):
+         for widget in (self.body, self.identity, self.compact, self.tools):
+             widget.configure(bg=self.roles["card"])
+         self._draw()
++        self.schedule_layout()
+ 
+     def schedule_layout(self):
+         if self._layout_job is None:
+@@ -557,7 +633,7 @@ class HeaderCard(tk.Canvas):
+             # klemmte body und seine Zeilen auf den alten Wert, sodass kein
+             # Ereignis mehr kam (Rückmeldung Chess & Chains, 07.12.2026).
+             self.itemconfigure(self._body_window, height=0)
+-            height = body_height + 2 * self.padding_y + 2
++            height = body_height + 2 * self.padding_y + 2 + (2 if self.roles.get("card_shadow") else 0)
+             if int(self.cget("height")) != height:
+                 self.configure(height=height)
+             self._draw()
+@@ -569,11 +645,8 @@ class HeaderCard(tk.Canvas):
+             width, height = self.winfo_width(), self.winfo_height()
+             if width <= 2 or height <= 2:
+                 return
+-            self.coords(self._surface, custom_controls.rounded_rect_points(
+-                1, 1, width - 1, height - 1, self.radius
+-            ))
+-            self.itemconfigure(
+-                self._surface, fill=self.roles["card"], outline=self.roles["line"]
+-            )
++            custom_controls.update_card_surface(
++                self, self._surface, self._shadow, width, height, self.radius,
++                self.roles["card"], self.roles["line"], self.border_width, self.roles.get("card_shadow"))
+         except tk.TclError:
+             return
+diff --git a/01_Repository/Glide/src/glide/glide_shell/custom_controls.py b/01_Repository/Glide/src/glide/glide_shell/custom_controls.py
+index a0949ef..fdacb76 100644
+--- a/01_Repository/Glide/src/glide/glide_shell/custom_controls.py
++++ b/01_Repository/Glide/src/glide/glide_shell/custom_controls.py
+@@ -79,6 +79,51 @@ def rounded_rect_points(x1, y1, x2, y2, radius):
+     ]
+ 
+ 
++def card_surface_geometry(width, height, radius, border_width=1, shadow=False):
++    """Return bounded rounded paths (points, actual radius) for fill and shadow.
++
++    Border strokes stay inside the canvas. A shadow is opt-in and reserves two
++    bottom pixels; themes without a shadow keep their existing flat surface.
++    No dependency on Bento or host-specific design settings.
++    """
++    inset = max(1, (border_width + 1) // 2)
++    x1, y1 = inset, inset
++    x2, y2 = width - 1 - inset, height - 1 - inset
++    shadow_path = None
++    if shadow and y2 - y1 >= 4 and x2 - x1 >= 2:
++        shadow_path = True
++        y2 -= 2
++    if x2 <= x1 or y2 <= y1:
++        return None, None
++    actual_radius = max(0, min(radius, (x2-x1)//2, (y2-y1)//2))
++    if shadow_path is not None:
++        # Same radius on the offset silhouette and the main surface.
++        shadow_path = (rounded_rect_points(x1, y1+2, x2, y2+2, actual_radius), actual_radius)
++    return (rounded_rect_points(x1, y1, x2, y2, actual_radius), actual_radius), shadow_path
++
++
++def update_card_surface(canvas, surface_item, shadow_item, width, height, radius,
++                        fill, outline, border_width=1, shadow=None):
++    """Update retained surface items; keep a hidden shadow when not requested."""
++    main, lower = card_surface_geometry(width, height, radius, border_width, bool(shadow))
++    if main is None:
++        canvas.itemconfigure(surface_item, state="hidden")
++        canvas.itemconfigure(shadow_item, state="hidden")
++        return
++    points, actual_radius = main
++    canvas.coords(surface_item, *points)
++    canvas.itemconfigure(surface_item, state="normal", fill=fill,
++                         outline=outline if border_width else "", width=border_width,
++                         smooth=bool(actual_radius))
++    if lower is None:
++        canvas.itemconfigure(shadow_item, state="hidden")
++    else:
++        points, actual_radius = lower
++        canvas.coords(shadow_item, *points)
++        canvas.itemconfigure(shadow_item, state="normal", fill=shadow, outline="",
++                             smooth=bool(actual_radius))
++
++
+ def bind_resize(widget, callback, add=None):
+     """Ruft callback(event) nur, wenn sich die Größe des Widgets geändert hat."""
+     def bei_groesse(event):
+diff --git a/01_Repository/Glide/src/glide/glide_shell/showcase.py b/01_Repository/Glide/src/glide/glide_shell/showcase.py
+index 25cce5b..12edd77 100644
+--- a/01_Repository/Glide/src/glide/glide_shell/showcase.py
++++ b/01_Repository/Glide/src/glide/glide_shell/showcase.py
+@@ -131,7 +131,7 @@ SHELL_COMPONENTS = ("shell.canvas_label", "shell.checkbutton", "shell.radiobutto
+                     "shell.scale", "shell.auto_scrollbar", "shell.text_fit", "shell.spellcheck",
+                     "shell.action_handle", "shell.drop_indicator",
+                     "shell.button", "shell.search_field", "shell.tooltip", "shell.toolbar", "shell.workspaces",
+-                    "shell.header_card", "shell.theme_provider")
++                    "shell.header_card", "shell.sidebar_surface", "shell.theme_provider")
+ 
+ 
+ def _theme(env):
+@@ -220,6 +220,23 @@ def _build_header_card(master, env):
+     return card
+ 
+ 
++def _build_sidebar_surface(master, env):
++    import tkinter as tk
++    from glide_shell.controls import ShellButton, SidebarSurface
++    roles = _theme(env)
++    panel = SidebarSurface(master, background=roles["bg"], fill=roles["card"],
++                           outline=roles["line"], radius=18, width=200,
++                           shadow=roles.get("card_shadow"))
++    panel.configure(height=156)
++    panel.pack_propagate(False)
++    tk.Label(panel, text="Navigation", anchor="w", bg=roles["card"],
++             fg=roles["muted"]).pack(fill="x", padx=8, pady=(0, 4))
++    for caption, radius in (("Flat · 0", 0), ("Standard · 12", 12), ("Large · 18", 18)):
++        ShellButton(panel, caption, lambda value=radius: panel.set_radius(value), roles,
++                    variant="quiet", size="small", text_anchor="w").pack(fill="x", padx=4, pady=1)
++    return panel
++
++
+ def _build_workspaces(master, env):
+     import tkinter as tk
+     from glide_shell import workspaces
+@@ -449,6 +466,10 @@ def shell_entries(version=None):
+                       states=("identity only", "identity + tools", "compact identity"),
+                       sizes=("fills host width",), theming="card, bg, line",
+                       build=_build_header_card, **gemeinsam),
++        ShowcaseEntry("shell.sidebar_surface", "SidebarSurface", module="glide_shell.controls",
++                      summary="Shared rounded carrier surface for navigation and settings.",
++                      states=("flat", "rounded", "optional shadow"), sizes=("host width and radius",),
++                      theming="bg, card, line, optional card_shadow", build=_build_sidebar_surface, **gemeinsam),
+         ShowcaseEntry("shell.workspaces", "WorkspaceHost", module="glide_shell.workspaces",
+                       summary="Product areas as workspaces: sidebar navigation, lazy views, actions, status, teardown.",
+                       states=("selected", "keep_alive", "rebuilt"), sizes=("sidebar 200 px",),
+diff --git a/01_Repository/Glide/src/glide/glide_shell/workspaces.py b/01_Repository/Glide/src/glide/glide_shell/workspaces.py
+index 836363d..afd6334 100644
+--- a/01_Repository/Glide/src/glide/glide_shell/workspaces.py
++++ b/01_Repository/Glide/src/glide/glide_shell/workspaces.py
+@@ -68,7 +68,7 @@ from dataclasses import dataclass, field
+ from typing import Callable
+ 
+ from glide_shell import app_host, color_roles, custom_controls
+-from glide_shell.controls import ShellButton, Tooltip, _font
++from glide_shell.controls import ShellButton, SidebarSurface, Tooltip, _font
+ 
+ SIDEBAR_STATES = ("expanded", "compact", "hidden")
+ SIDEBAR_LABELS = {"collapse": "Collapse sidebar", "hide": "Hide sidebar", "show": "Show sidebar",
+@@ -365,7 +365,7 @@ class WorkspaceHost(tk.Frame):
+     def __init__(self, master, registry, roles, on_change=None, on_error=None, font=None, *,
+                  sidebar_state="expanded", on_sidebar_state=None, on_settings=None, labels=None,
+                  compact_below=0, hide_below=0, sidebar_width=200, compact_width=56,
+-                 toggle_in_actionbar=True):
++                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2):
+         self.roles = color_roles.complete(roles)
+         super().__init__(master, bg=self.roles["bg"])
+         self.registry, self.on_change, self.on_error = registry, on_change, on_error
+@@ -383,7 +383,9 @@ class WorkspaceHost(tk.Frame):
+         self._toggles = []
+         self._tooltips = []
+ 
+-        self.sidebar = tk.Frame(self, bg=self.roles["card"], width=self.sidebar_width)
++        self.sidebar = SidebarSurface(self, background=self.roles["bg"], fill=self.roles["card"],
++                                      outline=self.roles["line"], radius=sidebar_radius, width=self.sidebar_width,
++                                      shadow=self.roles.get("card_shadow"), minimum_pad_y=sidebar_minimum_pad_y)
+         self.sidebar.pack(side="left", fill="y")
+         self.sidebar.pack_propagate(False)
+         # Footer first, so it keeps its place at the bottom while the middle scrolls.
+@@ -451,6 +453,10 @@ class WorkspaceHost(tk.Frame):
+             self.on_sidebar_state(state)
+         return self.sidebar_state
+ 
++    def set_sidebar_radius(self, radius):
++        """Apply the host's current shared card radius without rebuilding navigation."""
++        self.sidebar.set_radius(radius)
++
+     def set_available_width(self, width):
+         """Responsive narrowing; the stored user choice stays untouched."""
+         self._available_width = width
+@@ -531,7 +537,7 @@ class WorkspaceHost(tk.Frame):
+         if not callable(self.on_settings):
+             self.sidebar_divider.pack_forget()
+             return
+-        self.sidebar_divider.pack(side="bottom", fill="x", before=self.sidebar_footer)
++        self.sidebar_divider.pack(side="bottom", fill="x", after=self.sidebar_footer)
+         if self.sidebar_state == "compact":
+             knopf = ShellButton(self.sidebar_footer, SETTINGS_GLYPH, self.on_settings, self.roles, variant="quiet",
+                                 icon=True, font=self.font)
+@@ -540,8 +546,9 @@ class WorkspaceHost(tk.Frame):
+         else:
+             knopf = ShellButton(self.sidebar_footer, f"{SETTINGS_GLYPH}  {self.labels['settings']}",
+                                 self.on_settings, self.roles, variant="quiet",
+-                                width=self.sidebar_width - 16, font=self.font)
+-            knopf.pack(padx=8, pady=8, anchor="w")
++                                width=self.sidebar_width - 16, font=self.font, text_anchor="w")
++            knopf.pack(fill="x", padx=8, pady=8, anchor="w")
++            self._tooltips.append(Tooltip(knopf, lambda: self.labels["settings"], self.roles))
+         self.settings_button = knopf
+ 
+     # --- Navigation ------------------------------------------------------------
+@@ -578,8 +585,10 @@ class WorkspaceHost(tk.Frame):
+                     self._tooltips.append(Tooltip(knopf, workspace.title, self.roles))
+                 else:
+                     knopf = ShellButton(self.sidebar_nav, workspace.title, lambda w=workspace.id: self.show(w),
+-                                        self.roles, variant="quiet", width=self.sidebar_width - 16, font=self.font)
+-                    knopf.pack(padx=8, pady=1, anchor="w")
++                                        self.roles, variant="quiet", width=self.sidebar_width - 16, font=self.font,
++                                        text_anchor="w")
++                    knopf.pack(fill="x", padx=8, pady=1, anchor="w")
++                    self._tooltips.append(Tooltip(knopf, workspace.title, self.roles))
+                 knopf.bind("<Up>", lambda _e, w=workspace.id: self._focus_nav(w, -1))
+                 knopf.bind("<Down>", lambda _e, w=workspace.id: self._focus_nav(w, 1))
+                 knopf.bind("<FocusIn>", lambda _e, k=knopf: self._reveal_nav(k), add="+")
+@@ -659,7 +668,8 @@ class WorkspaceHost(tk.Frame):
+         t = self.roles
+         for widget in (self, self.area, self.actionbar, self.area.master):
+             widget.configure(bg=t["bg"])
+-        for widget in (self.sidebar, self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
++        self.sidebar.set_surface(t["bg"], t["card"], t["line"], t.get("card_shadow"))
++        for widget in (self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
+             widget.configure(bg=t["card"])
+         self.sidebar_divider.configure(bg=t["line"])
+         self.sidebar_scrollbar.set_theme(t["card"], t["line"], t["muted"], t["text"])
+diff --git a/01_Repository/Glide/tests/integration/test_component_gallery.py b/01_Repository/Glide/tests/integration/test_component_gallery.py
+index fdbde8e..d944755 100644
+--- a/01_Repository/Glide/tests/integration/test_component_gallery.py
++++ b/01_Repository/Glide/tests/integration/test_component_gallery.py
+@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
+     mod.ListApp.system_is_dark = lambda self: False
+     import glide_bento
+     from glide_shell import custom_controls
++    from glide_shell.controls import SidebarSurface
+ 
+     fehler = []
+     root = mod.tk.Tk()
+@@ -110,6 +111,14 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
+             assert isinstance(w["shell.listbox"], custom_controls.GlideListbox)
+             assert isinstance(w["shell.scale"], custom_controls.GlideScale)
+             assert finde(w["shell.auto_scrollbar"], custom_controls.ThemedAutoScrollbar) is not None
++            assert isinstance(w["shell.sidebar_surface"], SidebarSurface)
++            panel = w["shell.sidebar_surface"]
++            panel.set_radius(0)
++            ruhe(0.05)
++            assert panel.radius == 0
++            panel.set_radius(18)
++            ruhe(0.05)
++            assert panel.radius == 18
+             assert isinstance(w["bento.card"], glide_bento.BentoCard)
+             assert isinstance(w["bento.metric"], glide_bento.BentoMetric)
+             assert isinstance(w["bento.empty_state"], glide_bento.BentoEmptyState)
+diff --git a/01_Repository/Glide/tests/unit/test_shell_importregel.py b/01_Repository/Glide/tests/unit/test_shell_importregel.py
+index 66f86d4..e1065e7 100644
+--- a/01_Repository/Glide/tests/unit/test_shell_importregel.py
++++ b/01_Repository/Glide/tests/unit/test_shell_importregel.py
+@@ -52,6 +52,9 @@ SHELL_MODULE = {
+         "DropIndicator.clear": [],
+         "symbol_ink_offset": ["bounds", "scale", "advance", "ascent", "linespace"],
+         "rounded_rect_points": ["x1", "y1", "x2", "y2", "radius"],
++        "card_surface_geometry": ["width", "height", "radius", "border_width", "shadow"],
++        "update_card_surface": ["canvas", "surface_item", "shadow_item", "width", "height", "radius",
++                                "fill", "outline", "border_width", "shadow"],
+         "bind_resize": ["widget", "callback", "add"],
+         "paint_canvas_backdrop": ["canvas"],
+         "set_font_provider": ["provider"],
+@@ -276,7 +279,8 @@ SHELL_MODULE = {
+         "framework_info": [],
+     },
+     "controls": {
+-        "ShellButton.__init__": ["master", "text", "command", "roles", "variant", "size", "icon", "font", "width"],
++        "ShellButton.__init__": ["master", "text", "command", "roles", "variant", "size", "icon", "font", "width",
++                                 "text_anchor", "text_inset"],
+         "ShellButton.invoke": [],
+         "ShellButton.set_theme": ["roles"],
+         "ShellButton.set_text": ["text"],
+@@ -296,7 +300,11 @@ SHELL_MODULE = {
+         "Toolbar.add_group": ["name"],
+         "Toolbar.plan": ["available"],
+         "ToolGroup.add_button": ["text", "command"],
+-        "HeaderCard.__init__": ["master", "roles", "radius", "padding_x", "padding_y"],
++        "HeaderCard.__init__": ["master", "roles", "radius", "padding_x", "padding_y", "border_width"],
++        "SidebarSurface.__init__": ["master", "background", "fill", "outline", "radius", "width",
++                                    "shadow", "border_width", "minimum_pad_y"],
++        "SidebarSurface.set_radius": ["radius"],
++        "SidebarSurface.set_surface": ["background", "fill", "outline", "shadow"],
+         "HeaderCard.set_theme": ["roles"],
+     },
+     "workspaces": {
+@@ -307,7 +315,8 @@ SHELL_MODULE = {
+         "WorkspaceHost.__init__": ["master", "registry", "roles", "on_change", "on_error", "font",
+                                    "sidebar_state", "on_sidebar_state", "on_settings", "labels",
+                                    "compact_below", "hide_below", "sidebar_width", "compact_width",
+-                                   "toggle_in_actionbar"],
++                                   "toggle_in_actionbar", "sidebar_radius", "sidebar_minimum_pad_y"],
++        "WorkspaceHost.set_sidebar_radius": ["radius"],
+         "WorkspaceHost.make_sidebar_toggle": ["master"],
+         "WorkspaceHost.toggle_sidebar": [],
+         "WorkspaceHost.set_sidebar_state": ["state", "persist"],
+@@ -544,6 +553,32 @@ class Schnittstelle(unittest.TestCase):
+                     self.assertIn(name, vorhanden)
+                     self.assertEqual(vorhanden[name], args)
+ 
++    def test_neue_flaechenparameter_bleiben_optionale_schluesselwortargumente(self):
++        # Die bisherige Aufrufkonvention bleibt unveraendert. Neue Optionen
++        # duerfen keine erforderlichen oder positionalen Argumente werden.
++        vertrag = (
++            ("controls", "ShellButton", ["self", "master", "text", "command", "roles", "variant", "size", "icon", "font", "width"],
++             ["secondary", "medium", False, None, None], {"text_anchor": "center", "text_inset": 10}),
++            ("controls", "HeaderCard", ["self", "master", "roles", "radius", "padding_x", "padding_y"],
++             [], {"border_width": 1}),
++            ("workspaces", "WorkspaceHost", ["self", "master", "registry", "roles", "on_change", "on_error", "font"],
++             [None, None, None], {"sidebar_state": "expanded", "on_sidebar_state": None,
++                                  "on_settings": None, "labels": None, "compact_below": 0, "hide_below": 0,
++                                  "sidebar_width": 200, "compact_width": 56, "toggle_in_actionbar": True,
++                                  "sidebar_radius": 12, "sidebar_minimum_pad_y": 2}),
++        )
++        for modul, name, positional, defaults, keywords in vertrag:
++            with self.subTest(modul=modul, name=name):
++                klasse = next(k for k in baum(modul).body if isinstance(k, ast.ClassDef) and k.name == name)
++                args = next(k.args for k in klasse.body if isinstance(k, ast.FunctionDef) and k.name == "__init__")
++                self.assertEqual(args.posonlyargs, [])
++                self.assertIsNone(args.vararg)
++                self.assertIsNone(args.kwarg)
++                self.assertEqual([arg.arg for arg in args.args], positional)
++                self.assertEqual([ast.literal_eval(v) for v in args.defaults], defaults)
++                self.assertEqual([arg.arg for arg in args.kwonlyargs], list(keywords))
++                self.assertEqual([ast.literal_eval(v) for v in args.kw_defaults], list(keywords.values()))
++
+     def test_zeitgeberbereich_nennt_sein_attribut(self):
+         werte = {}
+         for knoten in baum("window_lifetime").body:

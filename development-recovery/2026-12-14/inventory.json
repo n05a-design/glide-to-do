@@ -1,0 +1,103 @@
+{
+  "base": "3b3cc9cb3be05b3cbab1dac09def2fea133d3ef0",
+  "files_sha256": {
+    "01_Repository/Glide/src/glide/glide_bento/card.py": "768195823ed58158be908aa3cc9c237f04b7b428da30841224c66c5c7bd1aa82",
+    "01_Repository/Glide/src/glide/glide_bento/settings_view.py": "fe578b3ac4f05c244fdd94ede3f94a05f0f2911989935dc488940dcf62cd4414",
+    "01_Repository/Glide/src/glide/glide_shell/controls.py": "f1e8c14c368eabc01c571e1eeeb79bd5d311f48af6fd9b1ca799fbb672771b0a",
+    "01_Repository/Glide/src/glide/glide_shell/custom_controls.py": "e0ea3549a438c79c0970b8211fe9bca2733f80e398a3e4f4c9e2ede2b2e719b5",
+    "01_Repository/Glide/src/glide/glide_shell/workspaces.py": "7d19270ce6893d1093128db200e4acb167b4bf73c27bc6999de25e7fa24a24f0",
+    "01_Repository/Glide/tests/unit/test_shell_importregel.py": "59cafed69f5037e82fc6c6f13cd6956e3f4079534edeac09577c2d919f94d8db",
+    "01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md": "5629bd16570a5a831d9a6f95fd1037dfa2e70a9c37180061c493ba09c0f434ce",
+    "01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md": "b7c33a626b7cd447587531102a8134504b4525b0bc2e2e6a6be65887ce077add",
+    "01_Repository/Glide/src/glide/glide_shell/showcase.py": "f0e24257c6cc547ad6ae9aaa0db9ad52b73189a02e615ac10537cc7fff7a1893",
+    "01_Repository/Glide/src/glide/component_gallery.py": "9d7cd03b9d0def534273ba4f0652fffb953f931324a310f64c4aef084c11e2eb",
+    "01_Repository/Glide/tests/integration/test_component_gallery.py": "c64b8347ce10f4751c28366129e2cfb5f44638af1f3b4815b241f44f247d0943"
+  },
+  "patch_sha256": "ca185a449eb0cdbb7cf808d2b622515da1b612a62ab7ee90b347b13d4cdcad8f",
+  "upstream_checks": [
+    {
+      "stage": "baseline",
+      "module": "tests.unit.test_shell_seitenleiste",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.unit.test_bento_components",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.unit.test_bento_layout",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.unit.test_shell_importregel",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.unit.test_bento_importregel",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.integration.test_settings_view",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.integration.test_settings_product_pages",
+      "exit": 0
+    },
+    {
+      "stage": "baseline",
+      "module": "tests.integration.test_settings_glide",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.unit.test_shell_seitenleiste",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.unit.test_bento_components",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.unit.test_bento_layout",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.unit.test_bento_importregel",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.integration.test_settings_view",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.integration.test_settings_product_pages",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.integration.test_settings_glide",
+      "exit": 0
+    },
+    {
+      "stage": "candidate",
+      "module": "tests.unit.test_shell_importregel",
+      "exit": 0
+    }
+  ],
+  "preparation_checks": {
+    "gallery-unit": 0,
+    "gallery-native": 1
+  }
+}
