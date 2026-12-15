@@ -1,3 +1,7 @@
+## D104 CI-Nachlauf: Inline-Umbenennen T163 (15.12.2026)
+
+D104 CI-Nachlauf (15.12.2026), PR #261: Vollprüfung auf `5318c4df` ([Lauf 49530390926](https://github.com/n05a-design/glide-to-do/actions/runs/49530390926)) scheiterte auf Linux und Windows in T163 bei `Umbenennen not in folder_menu_labels`. Bereits vor D104 waren Inline-Umbenennen und der gemeinsame Bearbeiten-Dialog getrennte Wege; die frühere Negativprüfung auf „Umbenennen …“ durfte durch die Textbereinigung nicht zur Negativprüfung auf den existierenden Inline-Befehl werden. Der neue Test prüft Anzahl, Aktivierbarkeit und Dispatch für Ordner und Listen getrennt vom Bearbeiten-Dialog. Bestehende native Inline-Editor- und Dialogprüfungen bleiben erhalten. Nur Test und Dokumentation geändert; keine neue lokale native Prüfung, erneute GitHub-Vollmatrix, Checkpoint und Freigabe offen.
+
 ## D104 CI-Nachlauf: Leerzustandsvertrag T352 (15.12.2026)
 
 D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.

@@ -29,6 +29,30 @@ def load_module():
     return module
 
 
+def assert_sidebar_inline_rename_route(app, root, menu, row):
+    """Check the existing inline command independently of its visible label suffix.
+
+    This checks dispatch; the real editor, commit and rejection are tested below.
+    """
+    from unittest.mock import patch
+
+    indices = [i for i in range(menu.index("end") + 1)
+               if menu.type(i) == "command" and menu.entrycget(i, "label") == "Umbenennen"]
+    assert len(indices) == 1, (row, indices)
+    assert menu.entrycget(indices[0], "state") == "normal", row
+    expected_iid = app.find_sidebar_iid(row)
+    with patch.object(app, "find_sidebar_iid", wraps=app.find_sidebar_iid) as lookup, \
+            patch.object(app, "begin_sidebar_rename") as inline, \
+            patch.object(app, "edit_folder_details") as folder_dialog, \
+            patch.object(app, "edit_list_details") as list_dialog:
+        menu.invoke(indices[0])
+        root.update()
+        lookup.assert_any_call(row)
+        inline.assert_called_once_with(expected_iid)
+        folder_dialog.assert_not_called()
+        list_dialog.assert_not_called()
+
+
 def assert_windows_menu_surface(app):
     """FW09: the four menu controls belong to the header card, not the window."""
     bar = app.custom_menubar
@@ -796,7 +820,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         if folder_menu.type(index) != "separator"
     ]
     assert "Bearbeiten (Titel, Beschreibungstext)" in folder_menu_labels
-    assert "Umbenennen" not in folder_menu_labels
+    assert_sidebar_inline_rename_route(app, root, folder_menu, ("folder", second_folder["id"]))
     assert "Beschreibungstext bearbeiten" not in folder_menu_labels
     assert "Ordner mit Listen in den Papierkorb" in folder_menu_labels
     original_page_dialog = app.themed_page_details_dialog
@@ -812,7 +836,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     ]
     folder_menu.invoke(command_indices[description_index])
     folder_menu.destroy()
-    root.update()  # Einträge mit „…“ laufen seit 29.09.2026 im nächsten Leerlauf
+    root.update()  # Auch verzögert ausgeführte Menübefehle müssen abgeschlossen sein.
     assert second_folder["note"] == "Beschreibung von Ordner B"
     assert second_folder["title"] == "Ordner B"
 
@@ -824,7 +848,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         if list_menu.type(index) != "separator"
     ]
     assert "Bearbeiten (Titel, Beschreibungstext)" in list_menu_labels
-    assert "Umbenennen" not in list_menu_labels
+    assert_sidebar_inline_rename_route(app, root, list_menu, ("list", new_project_list["id"]))
     assert "In den Papierkorb" in list_menu_labels
     list_menu.destroy()
     app.themed_page_details_dialog = lambda *_args, **_kwargs: {
