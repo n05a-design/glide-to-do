@@ -78,7 +78,7 @@ def fall_uebersicht(lauf):
         entry.insert(0, 'KEIN TREFFER')
         lauf.idle()
         assert not tree.get_children()
-        assert button(dialog, mod, 'Wiederherstellen …').cget('state') == 'disabled'
+        assert button(dialog, mod, 'Wiederherstellen').cget('state') == 'disabled'
 
     visit(lauf, 'Sicherungsübersicht', app.show_backup_catalog, action)
     assert path.read_bytes() == before
@@ -94,7 +94,7 @@ def fall_datei_fehler(lauf):
 
     def action(dialog):
         with patch.object(mod.filedialog, 'askopenfilename', return_value=str(path)):
-            button(dialog, mod, 'Datei …').command()
+            button(dialog, mod, 'Datei').command()
         lauf.idle()
         state = dialog._glide_backup_catalog
         assert any(row.path == str(path) for row in state['rows'].values())
@@ -138,7 +138,7 @@ def fall_wiederherstellen(lauf):
     with patch.object(app, 'ask_yes_no', return_value=False), patch.object(
             app, 'import_full_backup', wraps=app.import_full_backup) as restore:
         visit(lauf, 'Sicherungsübersicht', app.show_backup_catalog,
-              lambda dialog: button(dialog, mod, 'Wiederherstellen …').command())
+              lambda dialog: button(dialog, mod, 'Wiederherstellen').command())
     restore.assert_called_once_with(path=str(path))
     assert [entry['id'] for entry in app.lists] == ids
     assert Path(mod.SAVE_FILE).read_bytes() == before

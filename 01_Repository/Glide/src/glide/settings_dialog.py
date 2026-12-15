@@ -12,6 +12,7 @@ import render_retention
 import sidebar_policy
 from glide_bento.settings_view import SettingsView
 from glide_shell.custom_controls import GlideCheckbutton
+from glide_shell.controls import padded_entry
 from settings_host import SettingsHost
 from settings_inventory import DIALOG_FIELDS, HOST_ACTIONS
 
@@ -227,12 +228,14 @@ class SettingsDialog:
         return label
 
     @staticmethod
-    def entry(parent, view, var, width, **kwargs):
+    def entry(parent, view, var, width, *, layout=None, **kwargs):
         color = view.context.resolve_color
-        return tk.Entry(parent, textvariable=var, width=width, bg=color("input"), fg=color("text_primary"),
-                        insertbackground=color("text_primary"), relief="flat", highlightthickness=1,
-                        highlightbackground=color("line"), highlightcolor=color("focus"), takefocus=True,
-                        font=view.context.resolve_font(view.context.tokens.font_size_body), **kwargs)
+        widget = padded_entry(parent, textvariable=var, width=width, bg=color("input"), fg=color("text_primary"),
+                              insertbackground=color("text_primary"), relief="flat", highlightthickness=1,
+                              highlightbackground=view._c("input_border"), highlightcolor=view._c("focus"), takefocus=True,
+                              font=view.context.resolve_font(view.context.tokens.font_size_body), **kwargs)
+        widget.field_frame.pack(**({"fill": "x"} if layout is None else layout))
+        return widget
 
     def picker(self, row, labels, selected, change, colors=None):
         variable = tk.StringVar(master=row, value=labels.get(selected, ""))
@@ -308,8 +311,7 @@ class SettingsDialog:
         parent = self.frame(row)
         value = draft.raw(setting.key)
         var = tk.StringVar(master=parent, value=draft.value(setting.key) if value is None else value)
-        widget = self.entry(parent, view, var, 5)
-        widget.pack(side="left", fill="x", expand=True)
+        widget = self.entry(parent, view, var, 5, layout={"side": "left", "fill": "x", "expand": True})
         widget.variable = var
         preview = self.monogram_factory(parent, draft.value(setting.key), *self.app.monogram_colors(),
                                         bg_color=parent.cget("bg"), size=56, radius=14)
@@ -509,10 +511,9 @@ class SettingsDialog:
             line.pack(fill="x")
             var = tk.StringVar(master=line, value=values[index])
             variables.append(var)
-            field = self.entry(line, view, var, 5, name=f"weekday_capacity_{index}")
+            field = self.entry(line, view, var, 5, layout={"side": "right"}, name=f"weekday_capacity_{index}")
             fields.append(field)
             field.variable = var
-            field.pack(side="right")
             self.text(line, view, i18n.t(f"settings.weekday.full.{day}"))
         for var in variables:
             var.trace_add("write", lambda *_: self.host.set_weekdays([value.get() for value in variables]))

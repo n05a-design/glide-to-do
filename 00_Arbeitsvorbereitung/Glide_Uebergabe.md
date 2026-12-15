@@ -1,5 +1,21 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
+
+Glide Shell 0.19.1, Glide Bento 0.10.1 (Mindest-Shell 0.19.1), System V1.134.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter, menübezogener Inventur statt Satzzeichen; native Regression noch offen. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+
+## FW09 – Feld- und Flächennorm, erster gemeinsamer Schnitt (14.12.2026)
+
+Owner-Nachtrag: Standard-Einzeilenfelder verwenden eine gemeinsame Mindesthöhe 42 px (mit Schriftwachstum), 12 px Textinnenrand und Host-Feldkontur/Fokus. Kompakte Galerie (34 px) und bestehende Hauptwerkzeuge (38 px) bleiben gesonderte Dichtestufen. Formular-Entries/Spinboxes und reguläre Glide-Auswahlfelder nutzen den gemeinsamen Höhenvertrag; Suchfeld in Settings und Host-Editoren erhalten eine gepolsterte Rahmenfläche. Windows-Menüleiste nutzt die Kartenfarbe ihrer Kopfzeile statt der Fensterfarbe. Feste Settings-Aktionskarte nutzt den regulären Karteninnenrand; Scrollbereiche bleiben bei passendem Inhalt am Ursprung und scrollen nur bei echtem Überlauf. Bisherige Karten- und Galerieprüfungen bleiben wirksam. Statische appweite Aufrufstelleninventur liegt im lokalen Nachweis UI_CONTROL_INVENTORY.json/.csv. Nicht migrierte Sonder-/Altaufrufe und native Mehrzeilenfelder sind keine freigegebene Vollabnahme. Gezielte Regression, danach Sichtprüfung, Restmigration, D104-Versionspflege und Vollmatrix; keine Freigabe/Verbraucherpinnung.
+
+## Visueller FW09-Nachtrag – Einstellungen (14.12.2026)
+
+Owner-Sichtprüfung: Galerie-Filterhöhe und Zentrierung abgenommen; Einstellungen mit linker Suchbeschriftung, Kopf-/Kategorie-/Suchergebnis-/Aktionskarten, mehr Luft am Formularende und Host-Farbrollen nachgearbeitet. Kartenabstandstokens bleiben unverändert; die letzte Formularzeile erhält den vorhandenen kompakten Abstand. Auswahl nutzt die Host-Rollen selection/selection_text, Eingabefokus und Feldkontur nutzen Host-Rollen mit neutralem Fallback. Native Dialog-Chrome, Seitenleisten- und Host-Seitenvertrag bleiben erhalten. Die neue Geometrie, Theme-/Sprachwechsel, Einstellungs-Host und unveränderte Galerie wurden lokal geprüft; erneute Sichtabnahme, D104-Versionspflege, Vollmatrix, neuer Checkpoint und Übernahme bleiben offen.
+
+## UI-Nachtrag – Suchachse und Galerie-Filterhöhe (14.12.2026)
+
+Separater lokaler Kandidat auf `44888ef0b7a874e362b4c39d5bb05298f0bfbd4a`. Die Einstellungssuche folgt der linken Eingabeachse der ersten Bento-Karte über Navigationsbreite, Inhaltsabstand und Karteninnenabstand. Die kompakte Kategorieauswahl der Galerie verwendet dieselbe Schriftgröße wie das Suchfeld und teilt dessen Zeilenhöhe. Reguläre Auswahllisten bleiben unverändert. Rot-/Grün-Geometrieproben, Einstellungen, native Galerie, Lieferabgleich, Systemregister und WA-50 lokal bestanden. Der bisherige publizierte Commit und Checkpoint bleiben erhalten. Neue Framework-Bytes: Versionsentscheidung, erneuter Commit-Export, CI und Sichtabnahme vor Übernahme. Keine Änderung am App-/Datenformat, keine Freigabe und kein Consumer-Pin-Wechsel.
+
 ## FW09 – lokal qualifizierter Quellkandidat (14.12.2026)
 
 FW09: 83 echte Komponenten; Vorschau 360/640/960/360 px mit Raster 1/2/3/1 und Portfolio 1/2/2/1, stabile Layoutlaeufe nach Rueckwechsel; Hell/Dunkel, Suche, Kategorie, Eingaben und Datenintegritaet bestanden. Fix: verbindliche Canvas-Vorführbreite bei dynamischer Höhe; keine Änderung an der allgemeinen BentoGrid-/PortfolioView-API. Lieferabgleich 168 Code-Dateien/169 Ressourcen; Standprüfung 167 Dokumente; Galerie-Unit 5/5, Bento 22/22, Produktseiten 6/6, Systemregister 15/15. Checkpoint-Integrationstest 8bc20683c4d6b40a (73 Dateien), kein freigegebener Commit-Pin. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen.
@@ -12,11 +28,11 @@ Branch `feature/fw01-fw07-unified-surfaces` enthält die tatsächlichen Shell-/B
 
 Lokaler Nachweis: FW01–FW06-Komponentenprüfungen erfolgreich, acht Upstream-Suiten bestanden, API-Vertrag 13/13, Galerie-Unit 5/5. Native Galerie offen (`narrow=1, wide=1`); Vergleichsdiagnose Original/Kandidat jeweils Prozesscode `3489660927` ohne verwertbare Geometriemessung. Ursache noch nicht geklärt. Historische Referenz `7dcd8dc04366f88943fa17827882cef4d81421b8` wird für die offizielle Checkpoint-Prüfung benötigt.
 
-D104: Entwicklungskandidat Shell 0.19.0, Bento 0.10.0, System V1.134; Bento benötigt Shell 0.19.0. Noch kein qualifizierter oder freigegebener Pin; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
+D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.1, System V1.134.1; Bento benötigt Shell 0.19.1. Noch kein qualifizierter oder freigegebener Pin; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 14.12.2026 · Glide 1.3.1 · Glide-System V1.134 · Glide Shell 0.19.0 · Glide Bento 0.10.0 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.1 · Glide Shell 0.19.1 · Glide Bento 0.10.1 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

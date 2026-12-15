@@ -305,7 +305,7 @@ class ReferenceFrameDialog:
         tk.Button(actions, text="Zurücksetzen", command=self._reset).pack(side="left")
         tk.Button(actions, text="Abbrechen", command=self.window.destroy).pack(side="right")
         tk.Button(actions, text="Nur als Referenz", command=self._apply_reference).pack(side="right", padx=4)
-        tk.Button(actions, text="Nachzeichnen…", command=self._trace).pack(side="right")
+        tk.Button(actions, text="Nachzeichnen", command=self._trace).pack(side="right")
 
         self._refresh_preview()
         self.window.protocol("WM_DELETE_WINDOW", self.window.destroy)
@@ -424,7 +424,7 @@ class DrawingPrototype:
                 indicatoron=False, width=4,
             ).pack(side="left", padx=(3, 0))
 
-        self.color_button = tk.Button(tools, text="Farbspektrum…", command=self.choose_color)
+        self.color_button = tk.Button(tools, text="Farbspektrum", command=self.choose_color)
         self.color_button.pack(side="left", padx=(10, 3))
         self.color_entry = tk.Entry(tools, width=9, textvariable=self.color)
         self.color_entry.pack(side="left")

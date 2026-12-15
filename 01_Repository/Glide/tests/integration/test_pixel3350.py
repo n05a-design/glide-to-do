@@ -180,11 +180,11 @@ with tempfile.TemporaryDirectory(prefix="glide-pixel-") as ordner:
             return run_modal
 
         app.run_modal = vorschau("Abbrechen")
-        symbol.invoke(eintraege(symbol)["Grund durchsichtig …"])
+        symbol.invoke(eintraege(symbol)["Grund durchsichtig"])
         ruhe()
         assert vorschauen and not gespeichert and not os.path.exists(ziel)
         app.run_modal = vorschau("Exportieren")
-        symbol.invoke(eintraege(symbol)["Grund durchsichtig …"])
+        symbol.invoke(eintraege(symbol)["Grund durchsichtig"])
         ruhe()
         daten = Path(ziel).read_bytes()
         assert daten == modell.to_ico(transparent_background=True)

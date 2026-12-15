@@ -70,6 +70,62 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         erste = app.tree.get_children("")[0]
         assert app.inline_task_mark.winfo_rootx() == app.tree.winfo_rootx() + app.tree_text_inset(erste), (
             app.inline_task_mark.winfo_rootx(), app.tree.winfo_rootx(), app.tree_text_inset(erste))
+        # FW09: only the outer action grip, even in nested and group rows.
+        assert app.tree.item(erste, "text").startswith("□ 1. "), "FW09_INNER_GRIP_PRESENT"
+        assert aufgabengriff._row_owner == erste and aufgabengriff.winfo_ismapped()
+        original_menu = app.show_item_context_menu
+        menu_rows = []
+        app.show_item_context_menu = lambda event: menu_rows.append(app.tree.identify_row(event.y)) or "break"
+        try:
+            aufgabengriff.command()
+            assert menu_rows == [erste], menu_rows
+        finally:
+            app.show_item_context_menu = original_menu
+
+        def click_checkbox(iid):
+            box = app.tree.bbox(iid, "#0")
+            y = box[1] + box[3] // 2
+            x = next(x for x in range(box[0], box[0] + box[2])
+                     if app.tree.identify_element(x, y) == "text")
+            width = app.tree_cell_font(iid, "#0").measure(app.tree.item(iid, "text")[:1])
+            app.tree.event_generate("<ButtonPress-1>", x=x + max(0, width // 2), y=y)
+            app.tree.event_generate("<ButtonRelease-1>", x=x + max(0, width // 2), y=y)
+            settle()
+
+        click_checkbox(erste)
+        assert app.find_item(erste)[0]["done"] and app.tree.item(erste, "text").startswith("✓ ")
+        click_checkbox(erste)
+        assert not app.find_item(erste)[0]["done"]
+        box = app.tree.bbox(erste, "#0")
+        y = box[1] + box[3] // 2
+        x = next(x for x in range(box[0], box[0] + box[2]) if app.tree.identify_element(x, y) == "text")
+        x += app.tree_cell_font(erste, "#0").measure("□ 1. ") + 2
+        app.tree.event_generate("<ButtonPress-1>", x=x, y=y)
+        assert not app.drag_start_id and not app.find_item(erste)[0]["done"]
+        app.tree.event_generate("<ButtonRelease-1>", x=x, y=y)
+        settle()
+        app.add_item(raw_text="Gruppe")
+        settle()
+        items = app.current_list()["items"]
+        group = next(item for item in items if item["text"] == "Gruppe")
+        child = next(item for item in items if item["id"] == erste)
+        assert app.set_item_kind(group, app.ITEM_KIND_GROUP)
+        items.remove(child)
+        group["children"].append(child)
+        assert app.save_items()
+        app.refresh_tree()
+        settle()
+        app.show_quick_plan_row()
+        settle()
+        assert not app.tree.item(group["id"], "text").startswith(app.ICONS["block_handle"])
+        assert app.tree.item(erste, "text").startswith("□ ")
+        mapped = [b._row_owner for b in app._row_action_buttons if b.winfo_ismapped()]
+        assert mapped.count(group["id"]) == mapped.count(erste) == 1, mapped
+        click_checkbox(erste)
+        assert app.find_item(erste)[0]["done"]
+        click_checkbox(erste)
+        assert not app.find_item(erste)[0]["done"]
+        print("FW09_SINGLE_GRIP_OK: task, group, nested checkbox, menu and title click", flush=True)
         app.current_list()["items"].clear()
         assert app.save_items()
         app.refresh_tree()

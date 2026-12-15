@@ -202,7 +202,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
         entries = app.app_action_entries()
         assert len(entries) >= 50
         assert {'Datei','Bearbeiten','Ansicht','Hilfe'} == {a['category'] for a in entries}
-        for label in ('Als CSV …','Aufgabensicherung laden …','Gruppe auflösen','Nach Wichtigkeit','Tastenkürzel anzeigen'):
+        for label in ('Als CSV','Aufgabensicherung laden','Gruppe auflösen','Nach Wichtigkeit','Tastenkürzel anzeigen'):
             assert any(a['label'] == label for a in entries)
         text = mod.tk.Entry(root)
         text.pack(); text.insert(0,'Auswahl kopieren'); text.selection_range(0,7); text.focus_force(); root.update()

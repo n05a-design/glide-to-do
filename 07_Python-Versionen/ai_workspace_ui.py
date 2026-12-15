@@ -225,12 +225,12 @@ class PromptEditor:
         fuss.pack(side="bottom", fill="x", padx=16, pady=10)
         for text, befehl, rolle in (
                 (T("editor.copy", "Prompt kopieren"), lambda: copy_text(app, render(app, self.list_id)[0]), "accent"),
-                (T("editor.context", "Kontext …"), self.kontext_waehlen, "muted"),
-                (T("editor.custom", "Eigenes Feld …"), self.eigenes_feld, "muted"),
+                (T("editor.context", "Kontext"), self.kontext_waehlen, "muted"),
+                (T("editor.custom", "Eigenes Feld"), self.eigenes_feld, "muted"),
                 (T("editor.version", "Version speichern"), self.version_speichern, "muted"),
-                (T("editor.versions", "Versionen …"), lambda: VersionsDialog(app, self.list_id, self), "muted"),
-                (T("editor.export", "Übergabe und Export …"), lambda: ExportDialog(app, self.list_id), "muted"),
-                (T("editor.report", "Bericht übernehmen …"), lambda: report_import(app, self.list_id), "muted"),
+                (T("editor.versions", "Versionen"), lambda: VersionsDialog(app, self.list_id, self), "muted"),
+                (T("editor.export", "Übergabe und Export"), lambda: ExportDialog(app, self.list_id), "muted"),
+                (T("editor.report", "Bericht übernehmen"), lambda: report_import(app, self.list_id), "muted"),
                 (T("editor.follow_up", "Folgeauftrag"), lambda: app.ai_create_follow_up(self.list_id), "muted"),
                 (T("editor.open_page", "Freitext öffnen"), lambda: app.set_active_list(self.list_id), "muted")):
             fuss.add(button(app, fuss, text, befehl, rolle))
@@ -347,10 +347,10 @@ class PromptEditor:
         self.geaendert()
 
     def eigenes_feld(self):
-        name = self.app.themed_input_dialog(T("editor.custom", "Eigenes Feld …"), T("editor.custom_name", "Feldname:"))
+        name = self.app.themed_input_dialog(T("editor.custom", "Eigenes Feld"), T("editor.custom_name", "Feldname:"))
         if not name:
             return
-        gruppe = self.app.themed_input_dialog(T("editor.custom", "Eigenes Feld …"),
+        gruppe = self.app.themed_input_dialog(T("editor.custom", "Eigenes Feld"),
                                               T("editor.custom_group", "Gruppe (vorhandene oder neue):"), initial="Eigene Angaben")
         if not gruppe:
             return
@@ -516,7 +516,7 @@ class VersionsDialog:
         for text, befehl in ((T("versions.compare", "Mit aktuellem Stand vergleichen"), vergleichen),
                              (T("versions.restore", "Version wiederherstellen"), wiederherstellen),
                              (T("versions.duplicate", "Als neuen Prompt"), duplizieren),
-                             (T("versions.export", "Exportieren …"), exportieren),
+                             (T("versions.export", "Exportieren"), exportieren),
                              (T("button.close", "Schließen"), d.destroy)):
             fuss.add(button(app, fuss, text, befehl))
         self.d, self.baum = d, baum
@@ -590,10 +590,10 @@ class ExportDialog:
         self.vorschau.bind("<<Modified>>", self._vorschau_geaendert)
         for text, befehl, rolle in ((T("export.copy", "Kopieren"), self.kopieren, "accent"),
                                     (T("export.copy_plain", "Ohne Kontext kopieren"), self.ohne_kontext, "muted"),
-                                    (T("export.save_md", "Als Markdown …"), lambda: self.speichern(".md"), "muted"),
-                                    (T("export.save_txt", "Als Text …"), lambda: self.speichern(".txt"), "muted"),
-                                    (T("export.save_json_full", "Vollständiges JSON-Backup …" if lang() == "de" else "Full JSON backup …"), self.json_speichern, "muted"),
-                                    (T("export.package", "Kontextpaket (ZIP) …"), self.paket, "muted"),
+                                    (T("export.save_md", "Als Markdown"), lambda: self.speichern(".md"), "muted"),
+                                    (T("export.save_txt", "Als Text"), lambda: self.speichern(".txt"), "muted"),
+                                    (T("export.save_json_full", "Vollständiges JSON-Backup" if lang() == "de" else "Full JSON backup"), self.json_speichern, "muted"),
+                                    (T("export.package", "Kontextpaket (ZIP)"), self.paket, "muted"),
                                     (T("export.open_provider", "Anbieter öffnen"), self.anbieter_oeffnen, "muted"),
                                     (T("export.mark", "Als übergeben markieren"), self.markieren, "muted"),
                                     (T("button.close", "Schließen"), d.destroy, "muted")):
@@ -689,7 +689,7 @@ class ExportDialog:
             meldung = T("export.file_content_changed",
                         "Dateiinhalt seit Auswahl verändert: {name}. Öffne den Export erneut und prüfe den Anhang.",
                         name=exc.file_name)
-        self.app.show_error(T("export.package", "Kontextpaket (ZIP) …"), meldung)
+        self.app.show_error(T("export.package", "Kontextpaket (ZIP)"), meldung)
 
     def paket(self, ziel=None):
         dateien = []
@@ -812,14 +812,14 @@ class PromptLibrary:
         self.baum.pack(fill="both", expand=True, padx=16)
         self.baum.bind("<Double-1>", lambda _e: self.oeffnen())
         for text, befehl, rolle in ((T("library.new", "Neuer Prompt"), lambda: app.ai_create_prompt(open_editor=True), "accent"),
-                                    (T("library.from_template", "Aus Vorlage …"), app.ai_create_from_template, "muted"),
+                                    (T("library.from_template", "Aus Vorlage"), app.ai_create_from_template, "muted"),
                                     (T("library.open", "Bearbeiten"), self.oeffnen, "muted"),
                                     (T("library.duplicate", "Duplizieren"), self.duplizieren, "muted"),
                                     (T("library.favorite", "Favorit"), self.favorit, "muted"),
                                     (T("library.archive_btn", "Archivieren"), self.archivieren, "muted"),
                                     (T("library.save_template", "Als Vorlage speichern"), self.als_vorlage, "muted"),
                                     (T("library.chain", "Auftragskette"), self.kette, "muted"),
-                                    (T("library.restore", "Aus Sicherung …"), lambda: app.ai_restore_from_backup(), "muted"),
+                                    (T("library.restore", "Aus Sicherung"), lambda: app.ai_restore_from_backup(), "muted"),
                                     (T("button.close", "Schließen"), d.destroy, "muted")):
             fuss.add(button(app, fuss, text, befehl, rolle))
         self.fuellen()
@@ -958,7 +958,7 @@ class ProfileDialog:
                 zeile.pack(fill="x")
                 label(app, zeile, f"{a['title']} · " + T("profile.revision", "Fassung {n}", n=a["version"])).pack(side="left")
                 button(app, zeile, T("profile.edit", "Bearbeiten"), lambda a=a: self.anweisung(key, a["id"])).pack(side="right")
-            button(app, innen, T("profile.add_instruction", "Neue Anweisung …"), lambda: self.anweisung(key, None)).pack(anchor="w", pady=4)
+            button(app, innen, T("profile.add_instruction", "Neue Anweisung"), lambda: self.anweisung(key, None)).pack(anchor="w", pady=4)
 
         def speichern():
             for key_, t in felder.items():
@@ -1105,12 +1105,12 @@ class DocumentLibrary:
         self.vorschau = text_field(app, rechts, height=20)
         self.vorschau.pack(fill="both", expand=True)
         self.baum.bind("<<TreeviewSelect>>", lambda _e: self.zeigen())
-        for text, befehl, rolle in ((T("docs.import", "Importieren …"), lambda: app.ai_import_documents(), "accent"),
-                                    (T("docs.new_version", "Neue Version …"), self.neue_version, "muted"),
+        for text, befehl, rolle in ((T("docs.import", "Importieren"), lambda: app.ai_import_documents(), "accent"),
+                                    (T("docs.new_version", "Neue Version"), self.neue_version, "muted"),
                                     (T("docs.open", "Öffnen"), self.oeffnen, "muted"),
-                                    (T("docs.export", "Version exportieren …"), self.exportieren, "muted"),
+                                    (T("docs.export", "Version exportieren"), self.exportieren, "muted"),
                                     (T("docs.restore_version", "Ältere Version zurückholen"), self.version_zurueck, "muted"),
-                                    (T("docs.link", "Mit Prompt verbinden …"), self.verbinden, "muted"),
+                                    (T("docs.link", "Mit Prompt verbinden"), self.verbinden, "muted"),
                                     (T("docs.check", "Integrität prüfen"), self.pruefen, "muted"),
                                     (T("docs.archive", "Archivieren"), self.archivieren, "muted"),
                                     (T("button.close", "Schließen"), d.destroy, "muted")):
@@ -1204,7 +1204,7 @@ class DocumentLibrary:
         self._vorschau_generation += 1
         generation = self._vorschau_generation
         self.vorschau.delete("1.0", "end")
-        self.vorschau.insert("1.0", T("docs.pdf_extracting", "PDF wird isoliert ausgewertet …"))
+        self.vorschau.insert("1.0", T("docs.pdf_extracting", "PDF wird isoliert ausgewertet"))
 
         def worker():
             try:
@@ -1276,7 +1276,7 @@ class DocumentLibrary:
         if not self.gewaehlt():
             return
         doc = self.app.ai_workspace().documents[self.gewaehlt()]
-        wahl = self.app.themed_choice_dialog(T("docs.export", "Version exportieren …"), T("docs.pick_version", "Welche Version?"),
+        wahl = self.app.themed_choice_dialog(T("docs.export", "Version exportieren"), T("docs.pick_version", "Welche Version?"),
                                              [(v["id"], f"{i + 1}: {v['name']} · {v['created'][:16]}") for i, v in enumerate(doc["versions"])])
         v = next((x for x in doc["versions"] if x["id"] == wahl), None)
         if v:
@@ -1284,7 +1284,7 @@ class DocumentLibrary:
             if ziel:
                 allow_overwrite = False
                 if os.path.lexists(ziel):
-                    if not self.app.ask_yes_no(T("docs.export", "Version exportieren …"),
+                    if not self.app.ask_yes_no(T("docs.export", "Version exportieren"),
                                                T("docs.overwrite", "Die vorhandene Datei „{name}“ ersetzen?",
                                                  name=os.path.basename(ziel)), default="no"):
                         return
@@ -1319,7 +1319,7 @@ class DocumentLibrary:
         if not did:
             return
         ws = self.app.ai_workspace()
-        ziel = self.app.themed_choice_dialog(T("docs.link", "Mit Prompt verbinden …"), T("docs.pick_prompt", "Prompt:"),
+        ziel = self.app.themed_choice_dialog(T("docs.link", "Mit Prompt verbinden"), T("docs.pick_prompt", "Prompt:"),
                                              [(k, page_title(self.app, k)) for k in ws.prompts])
         if ziel:
             ws.relate(ziel, "document", did)

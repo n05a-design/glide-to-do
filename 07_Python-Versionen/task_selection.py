@@ -98,7 +98,7 @@ def plan_labels():
         "tomorrow": i18n.t("calendar.tomorrow", "Morgen"),
         "weekend": i18n.t("ui.quick_plan.weekend", "Wochenende"),
         "next_week": i18n.t("ui.build_home_week_menu.next_week", "Nächste Woche"),
-        "date": i18n.t("ui.home_batch.date", "Datum …"),
+        "date": i18n.t("ui.home_batch.date", "Datum"),
         "unplan": i18n.t("ui.render_calendar.no_day", "Ohne Tag"),
     }
 

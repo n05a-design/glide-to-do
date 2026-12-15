@@ -6,7 +6,7 @@ import i18n as glide_i18n
 
 CHOICES = (("today", "Heute"), ("tomorrow", "Morgen"),
            ("weekend", "Wochenende"), ("next_week", "Nächste Woche"),
-           ("date", "Datum …"), ("unplan", "Ohne Tag"))
+           ("date", "Datum"), ("unplan", "Ohne Tag"))
 
 
 def target_day(choice, reference, week_start="monday"):

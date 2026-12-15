@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix="glide-etappe1-") as ordner:
                     yield from alle(root.nametowidget(menu.entrycget(i, "menu")))
         beschriftungen = list(alle(menues[-2]))
         assert "Als Symbol exportieren (ICO)" in beschriftungen, beschriftungen
-        assert "Palette importieren (.gpl, .hex, .ase) …" in list(alle(menues[-1]))
+        assert "Palette importieren (.gpl, .hex, .ase)" in list(alle(menues[-1]))
 
         # G11: selbstfüllende Platzhalter
         heute = date.today()

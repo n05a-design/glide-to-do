@@ -45,12 +45,13 @@ SIDE_LOOKUP_LABEL = "Markierung in Nebenansicht suchen"
 PLACEHOLDER_LABELS = frozenset({"Keine", "Kein Objekt ausgewählt"})
 _SELECTION_LABELS = frozenset({"Ausschneiden", "Kopieren"})
 _LINE_LABELS = frozenset({"Zeile nach oben", "Zeile nach unten", "Zeile duplizieren", "Zeile löschen"})
-_WRITE_LABELS = frozenset({"Aufgabe verknüpfen …", "In Liste übernehmen …"})
+_WRITE_LABELS = frozenset({"Aufgabe verknüpfen", "In Liste übernehmen"})
 
 
 def reason_for(label, path, context=None):
     """Verständlicher Grund für einen gesperrten Eintrag."""
     context = context or {}
+    label = label.removesuffix("…").removesuffix("...").rstrip()
     path = tuple(path or ())
     if label in ("Keine", "Kein Objekt ausgewählt"):
         return EMPTY_REASON
@@ -64,7 +65,7 @@ def reason_for(label, path, context=None):
         return SELECTION_REASON
     if label in _LINE_LABELS:
         return LINE_REASON
-    if label == "In Liste übernehmen …":
+    if label == "In Liste übernehmen":
         return OWN_TASK_REASON
     if label == "Titelbild entfernen":
         return NO_COVER_REASON

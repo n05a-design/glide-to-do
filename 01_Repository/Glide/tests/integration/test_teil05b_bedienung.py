@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory(prefix="glide-05b-", ignore_cleanup_errors=True
     assert gezeigt, "Kapitelmenü nicht gezeigt"
     eintraege = [gezeigt[-1].entrycget(i, "label") for i in range(gezeigt[-1].index("end") + 1)
                  if gezeigt[-1].type(i) == "command"]
-    assert eintraege[-1] == "Blockaktionen …" and any("Umbenennen" in e for e in eintraege), eintraege
+    assert eintraege[-1] == "Blockaktionen" and any("Umbenennen" in e for e in eintraege), eintraege
     pruefungen.append("Kapitelgriff: Kapitelaktionen plus Blockaktionen")
 
     # --- Leseposition über Neustart --------------------------------------------

@@ -1,9 +1,19 @@
 ﻿# Änderungsverlauf
 
+## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
+
+Glide Shell 0.19.1, Glide Bento 0.10.1 (Mindest-Shell 0.19.1), System V1.134.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter, menübezogener Inventur statt Satzzeichen; native Regression noch offen. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 
 
 ## 1.3.1 – Unveröffentlicht (Entwicklungskandidat, 09.12.2026)
+
+- **FW09 Feldnorm (14.12.2026):** gemeinsame Standardfeldhöhe und Textinnenrand, Windows-Menüflächenrolle und reguläre Aktionskartenränder; appweite Restinventur und Sichtabnahme offen.
+
+- **Visueller FW09-Nachtrag (14.12.2026):** Einstellungen als Kartenkomposition mit linksbündiger Suche, unterem Formularabstand und Host-Auswahlfarben. Sichtabnahme und Versionspflege offen.
+
+- **UI-Nachtrag (14.12.2026):** Einstellungssuche auf Karten-Eingabeachse; kompakte Galerie-Kategorieauswahl auf gleicher Höhe wie Suchfeld. Separater lokaler Kandidat, keine Framework-Freigabe.
 
 - **FW01–FW07 (14.12.2026, Shell 0.19.0, Bento 0.10.0, System V1.134):** Gemeinsame Flächengeometrie, kontrastabhängige Fokusrahmen, SidebarSurface, Navigation und Einstellungen. Additive API, keine App- oder Datenformatänderung. Native Galerie unter Windows lokal bestanden; offizieller Checkpoint-Integrationstest bestanden. Plattform-Vollmatrix, reproduzierbarer Commit-Export, Sichtabnahme, Paketnachweis und Freigabe offen. Galerie-Vorführbreite fixiert; Regression für verschachtelte Portfolioansicht und Rückwechsel ergänzt. PR #260: CI 1073 auf `2d922120` scheiterte an WA-50/T322 (31 zusätzliche App-/ListApp-Zeilen, eine zusätzliche Methode über 50 Zeilen). Tk-freie Galeriemetadaten, Auswahloptionen und Stapelreihenfolge aus ListApp nach `component_gallery.py` ausgelagert; Canvas-Vorführbreite und Framework-API unverändert. Lokale Rot-/Grün-Gegenprobe, Galerie-Unit und native Windows-Galerie, Lieferabgleich, Stand- und Systemprüfung bestanden. Vollständige Grundstufe/Vollmatrix des neuen Stands, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe offen. FW09 WA-50-Nachlauf (14.12.2026): Die erste lokale Grundstufe nach der Auslagerung erreichte 1733 Fachlogik-Unit-Tests und scheiterte an zwei veralteten Sollwerttests in `test_shell_konformitaet.Versionen`. Die drei expliziten Paketwerte auf Shell 0.19.0, Bento 0.10.0 und Shell-Mindestversion 0.19.0 nachgezogen; die alten und neuen Assertions lokal als Rot-/Grün-Gegenprobe geprüft. Versionsnummern, Framework-Bytes, WA-50-Grenzen, Nutzerdaten und Produktfunktionen unverändert. Vollständige Grundstufe des neuen Kandidaten, Remote-Vollmatrix, neuer Commit-Checkpoint, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe bleiben getrennte Gates. Nachweis 14.12.2026: Die vollständige lokale CI-Grundstufe unter Windows/Python 3.14.7 bestand mit Exitcode 0 einschließlich Werkzeugtests, Fachlogik mit und ohne Systemzeitzonen, statischer Analysen, Tk-Startprobe und strengem bytegleichem Lieferstand. Die zwei Python-3.11-Importproben waren im separaten Konformitätslauf mangels Interpreter übersprungen; die Remote-Vollmatrix, Referenz-Mac-Vollprüfung, neuer Git-Blob-Checkpoint, Sichtabnahme, Cloud-Nachweis und Owner-Freigabe bleiben offen. Historischer Git-Blob-Checkpoint `b973ec1b3f446fdf0d357443f31b5d0a2714e046e96a3d2281ccad1646bc2255` aus `2d922120` war reproduzierbar, ist aber kein Freigabepin; nach neuem Quellcommit erneut erzeugen.
 

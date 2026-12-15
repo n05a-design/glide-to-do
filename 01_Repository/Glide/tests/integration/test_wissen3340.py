@@ -149,7 +149,7 @@ with tempfile.TemporaryDirectory(prefix="glide-wissen-") as ordner:
         with patch.object(editor, "popup", side_effect=menues.append):
             editor.show_page_menu()
         menu = menues[-1]
-        menu.invoke(eintraege(menu)["Drucken und PDF …"])
+        menu.invoke(eintraege(menu)["Drucken und PDF"])
         ruhe()
         html, name, titel = gedruckt[-1]
         assert name == "glide_seite" and titel == "Seite drucken"
@@ -200,7 +200,7 @@ with tempfile.TemporaryDirectory(prefix="glide-wissen-") as ordner:
                 patch.object(mod.filedialog, "asksaveasfilename", return_value=ziel):
             editor.show_page_menu()
             menu = menues[-1]
-            menu.invoke(eintraege(menu)["Als Markdown speichern …"])
+            menu.invoke(eintraege(menu)["Als Markdown speichern"])
             ruhe()
         text = Path(ziel).read_text(encoding="utf-8")
         assert "](Bild%20Seite%20Bilder/" in text and "file:" not in text, text[:300]
@@ -297,7 +297,7 @@ with tempfile.TemporaryDirectory(prefix="glide-wissen-") as ordner:
         assert f"({aktion['path']} › Filter erklären)" in kopf, (kopf, aktion["path"])
         zeile = next(row for row, quelle in app.in_progress_item_sources.items() if quelle[1] == a["id"])
         menu = app.build_in_progress_context_menu(zeile)
-        menu.invoke(eintraege(menu)["Warum steht das hier? …"])
+        menu.invoke(eintraege(menu)["Warum steht das hier?"])
         ruhe()
         titel, text = infos[-1][:2]
         assert titel == "Warum steht „Passt“ hier?", titel

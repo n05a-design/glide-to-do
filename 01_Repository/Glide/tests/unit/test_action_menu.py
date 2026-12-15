@@ -56,6 +56,16 @@ class EntryTests(unittest.TestCase):
         # Fehlende Markierung bleibt der eigentliche Grund.
         self.assertEqual(by_label['Kopieren'].reason, action_menu.SELECTION_REASON)
 
+    def test_plain_action_labels_keep_disabled_reasons(self):
+        plain = [(key, label.removesuffix("…").rstrip(), path, active, group, kind)
+                 for key, label, path, active, group, kind in rows()]
+        values = action_menu.entries(plain, SECTIONS, skip={"Blockaktionen suchen"})
+        by_label = {entry.label: entry for entry in values}
+        self.assertNotIn("Blockaktionen suchen", by_label)
+        self.assertEqual(by_label["In Liste übernehmen"].reason, action_menu.OWN_TASK_REASON)
+        self.assertEqual(action_menu.reason_for("Aufgabe verknüpfen", (), {"read_only": True}),
+                         action_menu.READ_ONLY_REASON)
+
     def test_unknown_group_and_kind_fall_back(self):
         values = action_menu.entries([((0,), 'Etwas', (), True, 9, 'cascade'),
                                       ((1,), '', (), True, 0, 'command')], ('Eins',))

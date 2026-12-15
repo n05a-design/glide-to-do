@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 11.12.2026 · Glide 1.3.1 · Glide Shell 0.19.0 · Lizenz MPL-2.0
+Stand 15.12.2026 · Glide 1.3.1 · Glide Shell 0.19.1 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -243,3 +243,13 @@ Noch nicht vorhanden: segmentierte Auswahl, Inline-Eingabe, aufklappbare Abschni
 `DropIndicator` zeichnet über dem vorhandenen Ziel und belegt keinen Platz im Layout. Vor und nach einer Zeile steht eine horizontale Linie, im Zielcontainer und bei einem ungültigen Ziel eine Seitenmarkierung. Der Host liefert Zielrechteck, Einrückung, Themenfarbe und Gültigkeit.
 
 Vergleichbare Symbolknöpfe erhalten feste quadratische Außenmaße und sichtbaren Tastaturfokus. `symbol_ink_offset` berechnet den Versatz aus Glyphenbegrenzung, Vorschub und Zeilenmetriken. Die App liefert die tatsächliche Schrift und ihre Skalierung.
+
+
+### Owner-Nachtrag 15.12.2026 – sichtbare Aktionstexte
+
+Statische sichtbare Button-, Menü- und Dialogbeschriftungen enden nicht mit `...` oder `…`.
+Aktionen klar benennen, auch wenn sie ein weiteres Fenster öffnen. Das gilt für Deutsch
+und Englisch in Glide, Chess & Chains und STEPS. Ein eigenständiges Mehr-Symbol,
+semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige dynamische
+Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
+mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.

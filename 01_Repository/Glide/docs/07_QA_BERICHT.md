@@ -3083,3 +3083,39 @@ Nachweis 14.12.2026: Die vollständige lokale CI-Grundstufe unter Windows/Python
 ## FW09 – Bytegleicher SVG-Lieferstand (14.12.2026)
 
 Der Korrekturcommit `81e9971` stimmt mit dem gesicherten Git-Dateibaum und dem qualifizierten Quellcode überein. Drei SVG-Dateien des Lieferordners wurden im alten Worktree als geändert gemeldet. Die Originalarbeitskopie bleibt erhalten. Der Lieferordner erhält dieselbe explizite LF-Regel wie das Quellpaket. Git-Blob- und Checkout-Filter-Gegenprobe (autocrlf=true/false) für alle drei SVGs bestanden; SVG-Blobs und Framework-Pakete unverändert. Remote-Vollmatrix, neuer Checkpoint und Owner-Freigabe bleiben offen.
+
+## UI-Nachtrag – Suchachse und Galerie-Filterhöhe (14.12.2026)
+
+Separater lokaler Kandidat auf `44888ef0b7a874e362b4c39d5bb05298f0bfbd4a`. Die Einstellungssuche folgt der linken Eingabeachse der ersten Bento-Karte über Navigationsbreite, Inhaltsabstand und Karteninnenabstand. Die kompakte Kategorieauswahl der Galerie verwendet dieselbe Schriftgröße wie das Suchfeld und teilt dessen Zeilenhöhe. Reguläre Auswahllisten bleiben unverändert. Rot-/Grün-Geometrieproben, Einstellungen, native Galerie, Lieferabgleich, Systemregister und WA-50 lokal bestanden. Der bisherige publizierte Commit und Checkpoint bleiben erhalten. Neue Framework-Bytes: Versionsentscheidung, erneuter Commit-Export, CI und Sichtabnahme vor Übernahme. Keine Änderung am App-/Datenformat, keine Freigabe und kein Consumer-Pin-Wechsel.
+
+## Visueller FW09-Nachtrag – Einstellungen (14.12.2026)
+
+Owner-Sichtprüfung: Galerie-Filterhöhe und Zentrierung abgenommen; Einstellungen mit linker Suchbeschriftung, Kopf-/Kategorie-/Suchergebnis-/Aktionskarten, mehr Luft am Formularende und Host-Farbrollen nachgearbeitet. Kartenabstandstokens bleiben unverändert; die letzte Formularzeile erhält den vorhandenen kompakten Abstand. Auswahl nutzt die Host-Rollen selection/selection_text, Eingabefokus und Feldkontur nutzen Host-Rollen mit neutralem Fallback. Native Dialog-Chrome, Seitenleisten- und Host-Seitenvertrag bleiben erhalten. Die neue Geometrie, Theme-/Sprachwechsel, Einstellungs-Host und unveränderte Galerie wurden lokal geprüft; erneute Sichtabnahme, D104-Versionspflege, Vollmatrix, neuer Checkpoint und Übernahme bleiben offen.
+
+## FW09 – Feld- und Flächennorm, erster gemeinsamer Schnitt (14.12.2026)
+
+Owner-Nachtrag: Standard-Einzeilenfelder verwenden eine gemeinsame Mindesthöhe 42 px (mit Schriftwachstum), 12 px Textinnenrand und Host-Feldkontur/Fokus. Kompakte Galerie (34 px) und bestehende Hauptwerkzeuge (38 px) bleiben gesonderte Dichtestufen. Formular-Entries/Spinboxes und reguläre Glide-Auswahlfelder nutzen den gemeinsamen Höhenvertrag; Suchfeld in Settings und Host-Editoren erhalten eine gepolsterte Rahmenfläche. Windows-Menüleiste nutzt die Kartenfarbe ihrer Kopfzeile statt der Fensterfarbe. Feste Settings-Aktionskarte nutzt den regulären Karteninnenrand; Scrollbereiche bleiben bei passendem Inhalt am Ursprung und scrollen nur bei echtem Überlauf. Bisherige Karten- und Galerieprüfungen bleiben wirksam. Statische appweite Aufrufstelleninventur liegt im lokalen Nachweis UI_CONTROL_INVENTORY.json/.csv. Nicht migrierte Sonder-/Altaufrufe und native Mehrzeilenfelder sind keine freigegebene Vollabnahme. Gezielte Regression, danach Sichtprüfung, Restmigration, D104-Versionspflege und Vollmatrix; keine Freigabe/Verbraucherpinnung.
+
+
+### Visueller Ecosystem-Nachtrag 15.12.2026 (lokaler Kandidat)
+
+FW09-Einstellungsflächen bleiben erhalten. Chess-Kataloglogo V.03-03 aus
+Chess-Commit `2c2c48c0bc05f63bec9eb61b23d18848dd8919af`; Original-SVG SHA-256 `cf0603b2df50a71e58288496ff041bd4ce7728911b0debb89dba22e30eed325b`.
+Das Katalog-SVG entfernt nur die externe DTD, PNG aus dem versionierten 256-px-Export.
+Logo-Sicherheitsprüfung separat protokolliert. Aktionssuffixe in UI-Sprachkatalogen
+und eindeutig erkannten UI-Literalen korrigiert; übrige Treffer im externen Audit.
+Vollständige native Qualifizierung und formale Framework-Versionierung offen.
+Die fehlgeschlagenen Intel-Vollprüfungen bleiben unverändert dokumentiert.
+
+
+### Textaudit-Nachtrag 15.12.2026
+
+429 verbliebene Glide-Literale anhand des überprüften Audits korrigiert,
+inklusive Fallbacks und Aktionsgruppierung. Alte Aktionsnamen bleiben als
+Abfrageeingabe kompatibel. Zwei semantische Treffer bleiben bewusst erhalten:
+Traceback-Auslassung und die dynamische Kürzungsassertion. Visuelle Abnahme
+der gemeinsamen Vorschau durch den Owner; native Vollprüfung offen.
+
+### D104 / FW09-Ecosystem: lokaler Konsolidierungsschnitt (15.12.2026)
+
+Vorheriger Stand: TEST_REFERENCE_STATIC_PASS, 85 ausgewählte Tests bestanden auf dessen Bytes. Neuer Kandidat: Shell 0.19.1, Bento 0.10.1, System V1.134.1. Katalog 2026.12.15 aktualisiert nur die Logo-Provenienz und Ressource, keine neue GitHub-Metadatenprüfung zum Katalogdatum. Von 34 Suffix-Prädikaten bleiben 31 funktionale und eine semantische Negativprüfung erhalten; zwei Teststellen werden nachgezogen. Fensterwegtest behält mindestens 40 Fenster, Fehler- und Esc-Prüfungen; zusätzliche Abdeckung je Menüquelle. Die native Suite ist nicht ausgeführt. Prüfprotokolle des neuen Schnitts separat in RESULTS.json; keine Übertragung früherer Laufresultate auf neue Bytes. App-/Datenformate, historische Nachweise und Host-Pins unverändert. Kein qualifizierter Git-Blob-Checkpoint oder Release.

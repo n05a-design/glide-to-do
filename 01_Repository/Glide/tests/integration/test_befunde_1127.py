@@ -285,7 +285,7 @@ with tempfile.TemporaryDirectory(prefix="glide-1127-") as ordner:
         text.mark_set("insert", "1.8")
         menu = link_editor.build_context_menu()
         labels = [menu.entrycget(i, "label") for i in range(menu.index("end") + 1) if menu.type(i) != "separator"]
-        for erwartet in ("Link öffnen", "Link kopieren", "Link bearbeiten …", "Link entfernen"):
+        for erwartet in ("Link öffnen", "Link kopieren", "Link bearbeiten", "Link entfernen"):
             assert erwartet in labels, labels
         menu.destroy()
         tag = link_editor.link_tag_at()
@@ -370,7 +370,7 @@ with tempfile.TemporaryDirectory(prefix="glide-1127-") as ordner:
         unter = root.nametowidget(menue.entrycget(menue.index("end"), "menu")) if menue.type("end") == "cascade" else menue
         eintraege = {unter.entrycget(i, "label"): unter.entrycget(i, "state") for i in range((unter.index("end") or 0) + 1)
                      if unter.type(i) == "command"}
-        assert eintraege.get("Neues Label anlegen …") == "normal", eintraege
+        assert eintraege.get("Neues Label anlegen") == "normal", eintraege
         menue.destroy()
         app.set_home_view()
         ruhe(0.8)

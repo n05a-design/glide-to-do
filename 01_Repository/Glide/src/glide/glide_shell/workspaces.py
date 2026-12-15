@@ -278,7 +278,8 @@ class ScrollRouter:
 
 def _yview_scroller(widget):
     def scroll(steps):
-        widget.yview_scroll(steps, "units")
+        if steps and _can_scroll(widget, 1 if steps > 0 else -1):
+            widget.yview_scroll(steps, "units")
     return scroll
 
 

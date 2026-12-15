@@ -187,9 +187,9 @@ with tempfile.TemporaryDirectory(prefix="glide-aufraeumen-") as ordner:
                      if menue.type(index) == "command"]
         # Seit 3.33.1 nimmt „Listen“ jede Art auf, also auch Buch und Notizbuch
         # (Vertrag 74); gleiche Reihenfolge wie im Ordnermenü (test_features330).
-        assert eintraege == ["Aus Vorlage …", "Neue Liste …", "Neue Seite", "Neue Notiz …", "Neue Pinnwand …", "Neue Galerie",
-                             "Neue Zeichnung", "Neuer Ordner …", "Neues Buch …", "Neues Notizbuch …",
-                             "Listen importieren …"], eintraege
+        assert eintraege == ["Aus Vorlage", "Neue Liste", "Neue Seite", "Neue Notiz", "Neue Pinnwand", "Neue Galerie",
+                             "Neue Zeichnung", "Neuer Ordner", "Neues Buch", "Neues Notizbuch",
+                             "Listen importieren"], eintraege
         listen_iid = f"list:{normal['id']}"
         app.sidebar_listbox.see(listen_iid)
         ruhe()

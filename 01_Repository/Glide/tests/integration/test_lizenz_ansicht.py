@@ -102,7 +102,7 @@ class LizenzSeite(unittest.TestCase):
         for verboten in ("Kaufen", "Preis", "€", "aktiviert", "gekauft"):
             self.assertNotIn(verboten, alle)
         self.assertIn("bleiben kostenlos", alle)
-        self.assertEqual([b.cget("text") for b in v.actions.buttons], ["Lizenzdatei importieren …"])
+        self.assertEqual([b.cget("text") for b in v.actions.buttons], ["Lizenzdatei importieren"])
         v.actions.buttons[0].invoke()
         self.assertEqual(self.importe, [1])
         self.assertEqual({r["state"] for r in v.features_table.rows}, {"Nicht enthalten"})

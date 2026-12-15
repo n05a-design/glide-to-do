@@ -27,7 +27,7 @@ class TestEcosystemCatalogTruthfulness(unittest.TestCase):
         ids = [p.id for p in cat.products()]
         self.assertEqual(ids, ["glide", "steps", "chess-and-chains"])
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(cat.catalog_version, "2026.12.07")
+        self.assertEqual(cat.catalog_version, "2026.12.15")
         for prod in cat.products():
             self.assertTrue(software_catalog.text(prod.summary, "de"))
             self.assertTrue(software_catalog.text(prod.summary, "en"))

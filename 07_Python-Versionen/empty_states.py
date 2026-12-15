@@ -63,10 +63,10 @@ def _t(key, default, **values):
 
 def _action(action_id):
     labels = {
-        "home_setup": ("home_setup", "Startseite einrichten …"),
+        "home_setup": ("home_setup", "Startseite einrichten"),
         "home_restore": ("home_restore", "Standardkacheln zeigen"),
         "use_template": ("use_template", "Vorlage verwenden"),
-        "plan_day": ("plan_day", "Arbeitstag planen …"),
+        "plan_day": ("plan_day", "Arbeitstag planen"),
         "open_inbox": ("open_inbox", "Erste Aufgabe anlegen"),
         "new_page": ("new_page", "Erste Seite erstellen"),
         "pin_items": ("pin_items", "Element hinzufügen"),
@@ -180,22 +180,22 @@ OVERVIEWS = {
     "notes": EmptyPrompt("empty.notes.create", "Eine neue Notiz schreiben", CREATE_NOTE),
     "drawings": EmptyPrompt("empty.drawings.create", "Eine neue Zeichnung anlegen", CREATE_DRAWING),
     "notebooks": EmptyPrompt("empty.notebooks.create",
-                            "Ein Notizbuch für datierte Einträge anlegen …", CREATE_NOTEBOOK),
+                            "Ein Notizbuch für datierte Einträge anlegen", CREATE_NOTEBOOK),
     # Startseitenkacheln und Bibliothek
     "galleries": EmptyPrompt("empty.galleries.create", "Eine neue Galerie für Bilder anlegen", CREATE_GALLERY),
     "boards": EmptyPrompt("empty.boards.open_global", "Die globale Pinnwand öffnen und erste Karten anlegen",
                          OPEN_GLOBAL_BOARD),
-    "labels": EmptyPrompt("empty.labels.manage", "Labels anlegen und verwalten …", MANAGE_LABELS),
-    "library": EmptyPrompt("empty.library.create_list", "Eine neue Liste anlegen …", CREATE_LIST),
-    "templates": EmptyPrompt("empty.templates.import", "Vorlagen hinzufügen …", IMPORT_TEMPLATES),
+    "labels": EmptyPrompt("empty.labels.manage", "Labels anlegen und verwalten", MANAGE_LABELS),
+    "library": EmptyPrompt("empty.library.create_list", "Eine neue Liste anlegen", CREATE_LIST),
+    "templates": EmptyPrompt("empty.templates.import", "Vorlagen hinzufügen", IMPORT_TEMPLATES),
     "gallery_images": EmptyPrompt("empty.gallery.add_images",
                                  "Bilder hinzufügen … – sie werden wie Anhänge dieser Galerie gesichert.",
                                  ADD_IMAGES),
 }
 
 MENUS = {
-    "labels": EmptyPrompt("empty.menu.create_label", "Neues Label anlegen …", MANAGE_LABELS),
-    "areas": EmptyPrompt("empty.menu.create_area", "Neuen Bereich anlegen …", CREATE_AREA),
+    "labels": EmptyPrompt("empty.menu.create_label", "Neues Label anlegen", MANAGE_LABELS),
+    "areas": EmptyPrompt("empty.menu.create_area", "Neuen Bereich anlegen", CREATE_AREA),
 }
 
 

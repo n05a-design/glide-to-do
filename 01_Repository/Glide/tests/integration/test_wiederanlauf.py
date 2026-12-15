@@ -224,7 +224,7 @@ def fall_layout(lauf):
                         lauf.idle(5)
                         labels = {b.text for b in knoepfe(dialog, mod.RoundedButton)}
                         required = {mod.RoundedButton.action_text(value) for value in
-                                    ("Bestand freigeben", "Sicherungen …", "Schließen")}
+                                    ("Bestand freigeben", "Sicherungen", "Schließen")}
                         assert required <= labels, labels
                         n, errors = knopf_befunde(dialog, mod, context)
                         assert not errors, errors

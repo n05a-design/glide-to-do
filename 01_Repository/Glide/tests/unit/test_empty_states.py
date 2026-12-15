@@ -85,7 +85,7 @@ class EmptyStateTests(unittest.TestCase):
         i18n.set_language("en")
         en = empty_states.empty_state("today")
         self.assertEqual(en.title, "Nothing is planned for today yet")
-        self.assertEqual(en.primary[1], "Plan the workday …")
+        self.assertEqual(en.primary[1], "Plan the workday")
         for context in empty_states.CONTEXTS:
             state = empty_states.empty_state(context)
             self.assertNotRegex(state.title + state.description, "[äöüß]", context)

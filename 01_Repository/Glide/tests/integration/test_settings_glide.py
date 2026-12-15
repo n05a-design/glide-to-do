@@ -60,7 +60,7 @@ class ProductSettingsTests(unittest.TestCase):
             view = dialog.settings_view
             view.select("app")
             fields = view.controls["daily_capacity_by_weekday"]
-            day = fields.winfo_children()[2].nametowidget("weekday_capacity_2")
+            day = next(w for w in self.app.iter_descendants(fields) if w.winfo_name() == "weekday_capacity_2")
             day.variable.set("not minutes")
             view.select("general")
             view.controls["profile_name"].variable.set("Synthetic")
@@ -81,6 +81,64 @@ class ProductSettingsTests(unittest.TestCase):
         previous = self.app.settings["profile_name"]
         self.open(inspect)
         self.assertEqual(self.app.settings["profile_name"], previous)
+
+    def test_standard_geometry_and_menu_surface(self):
+        app = self.app
+        from glide_shell.controls import FIELD_TEXT_INSET, single_line_height
+
+        def menu_check():
+            if self.module.IS_WINDOWS:
+                self.assertEqual(app.custom_menubar.cget("bg"), app.title_row.cget("bg"))
+                self.assertTrue(all(b.bg_key == "card" for b in app.custom_menu_buttons))
+                self.assertTrue(all(b.cget("bg") == app.title_row.cget("bg") for b in app.custom_menu_buttons))
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            for geometry in ("640x510", "1000x740"):
+                dialog.geometry(geometry)
+                view.select("general")
+                dialog.update()
+                expected = view.search_entry.field_frame.winfo_height()
+                found_entries = found_choices = 0
+                for widget in app.iter_descendants(view.content):
+                    if hasattr(widget, "field_frame"):
+                        frame = widget.field_frame
+                        self.assertEqual(frame.winfo_height(), expected)
+                        self.assertGreaterEqual(widget.winfo_rootx() - frame.winfo_rootx(), FIELD_TEXT_INSET)
+                        found_entries += 1
+                    elif isinstance(widget, self.module.AppOptionMenu):
+                        self.assertEqual(widget.master.master.winfo_height(), expected)
+                        found_choices += 1
+                self.assertGreater(found_entries, 0)
+                self.assertGreater(found_choices, 0)
+                self.assertEqual(expected, single_line_height(view.search_entry, view.search_entry.cget("font")))
+                print("HOST_STANDARD_GEOMETRY", geometry, expected, found_entries, found_choices, flush=True)
+                view.select("data")
+                dialog.update()
+                from glide_shell.workspaces import ScrollRouter
+                router = ScrollRouter.for_widget(view)
+                canvas = view.canvas
+                bounds = canvas.bbox(view._content_window)
+                viewport = canvas.winfo_height()
+                canvas.yview_moveto(0)
+                dialog.update()
+                router.route(view.content, 6)
+                dialog.update()
+                if bounds[3] <= viewport:
+                    self.assertEqual(canvas.yview(), (0.0, 1.0), "Daten und Speicher: no overflow")
+                    self.assertEqual(canvas.canvasy(0), 0.0)
+                else:
+                    self.assertLess(canvas.yview()[1] - canvas.yview()[0], 1.0)
+                    self.assertGreater(canvas.yview()[0], 0.0, "real data overflow remains scrollable")
+                print("HOST_DATA_SCROLL", geometry, bounds[3], viewport, canvas.yview(), flush=True)
+
+        original = app.design_name()
+        for design in ("light", "dark"):
+            app.set_design(design)
+            self.root.update()
+            menu_check()
+            self.open(inspect)
+        app.set_design(original)
 
     def test_geometry_and_confirmed_action_in_the_glide_window(self):
         from settings_inventory import HOST_ACTIONS

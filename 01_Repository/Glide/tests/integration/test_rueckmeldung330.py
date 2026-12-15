@@ -238,6 +238,10 @@ with tempfile.TemporaryDirectory(prefix="glide-rueckmeldung-") as ordner:
         assert app.button_color_key("confirm", "Suche löschen") == "muted"
         assert app.button_color_key("accent", "Wiederherstellen") == "confirm"
         assert app.button_color_key("confirm", "Speichern …") == "muted"
+        # Dialogöffnung ist eine explizite Rolle; echte Bestätigung bleibt grün.
+        for label in ("Speichern", "Save", "Wiederherstellen", "Restore", "Create backup"):
+            assert app.button_color_key("dialog_open", label) == "muted", label
+            assert app.button_color_key("confirm", label) == "confirm", label
         assert app.theme["add"] and app.theme["add"] != app.theme["delete"]
         assert app.button_color_key("accent") == "muted" and app.button_color_key("export") == "muted"
         assert app.button_color_key(app.theme["confirm"]) == "confirm"

@@ -100,6 +100,20 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
             dialog.geometry("1100x800+30+30")
             ruhe(0.4)
             assert app.finish_component_gallery() == gesamt
+            suche = zustand["search"]
+            dropdown = finde(suche.master, mod.AppOptionMenu)
+            assert dropdown is not None, "category dropdown missing"
+            rahmen = dropdown.master.master
+
+            def filter_geometrie():
+                ruhe(0.1)
+                print("GALLERY_FILTER_HEIGHT", suche.winfo_height(), rahmen.winfo_height(),
+                      "requested", suche.winfo_reqheight(), rahmen.winfo_reqheight(), flush=True)
+                assert rahmen.winfo_reqheight() <= suche.winfo_reqheight(), "GALLERY_FILTER_HEIGHT_MISMATCH"
+                assert suche.winfo_height() == rahmen.winfo_height(), "GALLERY_FILTER_HEIGHT_MISMATCH"
+                assert suche.winfo_rooty() == rahmen.winfo_rooty(), "GALLERY_FILTER_AXIS_MISMATCH"
+
+            filter_geometrie()
             erwartet = mod.glide_component_gallery.expected_components()
             assert set(zustand["widgets"]) == set(erwartet), set(erwartet) - set(zustand["widgets"])
             assert not zustand["failures"], zustand["failures"]
@@ -198,6 +212,7 @@ with tempfile.TemporaryDirectory(prefix="glide-galerie-") as ordner:
             zustand["search"].set("heatmap")
             zustand["search"].flush()
             app.finish_component_gallery()
+            filter_geometrie()
             assert set(zustand["widgets"]) == {"bento.viz.heatmap", "bento.viz.calendar", "bento.viz.calendar-sparse"}, set(zustand["widgets"])
             zustand["search"].set("")
             zustand["search"].flush()

@@ -6,8 +6,8 @@
     "framework_checkpoint": "d644a9a2c7c0f231",
     "framework_checkpoint_status": "reference-only",
     "framework_checkpoint_bento": "0.8.0",
-    "shell": "0.19.0",
-    "bento": "0.10.0"
+    "shell": "0.19.1",
+    "bento": "0.10.1"
   },
   "about": {
     "contract": 1,
