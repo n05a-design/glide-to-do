@@ -1,3 +1,7 @@
+## D104 CI-Nachlauf: Leerzustandsvertrag T352 (15.12.2026)
+
+D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.
+
 ## Dependabot-Buildpflege (14.12.2026)
 
 Ausgangsbasis: Main `49f05a1a`. Dependabot PR #256 aktualisiert

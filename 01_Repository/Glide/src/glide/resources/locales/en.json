@@ -3132,7 +3132,7 @@
   "empty.labels.manage": "Create and manage labels",
   "empty.library.create_list": "Create a new list",
   "empty.templates.import": "Add templates",
-  "empty.gallery.add_images": "Add images … – they are backed up like attachments of this gallery.",
+  "empty.gallery.add_images": "Add images – they are backed up like attachments of this gallery.",
   "empty.menu.create_label": "Create a new label",
   "empty.menu.create_area": "Create a new area",
   "empty.journal.first_entry": "Create the first entry of this notebook",

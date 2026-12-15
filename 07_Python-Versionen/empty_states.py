@@ -158,7 +158,7 @@ SHOW_ALL_DAYS = "show_all_days"
 PROMPT_ACTIONS = frozenset({FOCUS_ENTRY, RESET_FILTER, CREATE_PAGE, CREATE_NOTE, CREATE_DRAWING, CREATE_NOTEBOOK,
                      CREATE_LIST, CREATE_GALLERY, CREATE_JOURNAL_ENTRY, CREATE_AREA, OPEN_GLOBAL_BOARD,
                      MANAGE_LABELS, IMPORT_TEMPLATES, ADD_IMAGES, SHOW_ALL_DAYS})
-# Handlungen, nach denen ein Dialog oder Fenster folgt: nur ihre Texte tragen „…“.
+# Handlungen, nach denen ein Dialog oder Fenster folgt; die Kennung ist unabhängig vom sichtbaren Text.
 DIALOG_ACTIONS = frozenset({CREATE_NOTEBOOK, CREATE_LIST, CREATE_AREA, MANAGE_LABELS, IMPORT_TEMPLATES, ADD_IMAGES})
 
 
@@ -189,7 +189,7 @@ OVERVIEWS = {
     "library": EmptyPrompt("empty.library.create_list", "Eine neue Liste anlegen", CREATE_LIST),
     "templates": EmptyPrompt("empty.templates.import", "Vorlagen hinzufügen", IMPORT_TEMPLATES),
     "gallery_images": EmptyPrompt("empty.gallery.add_images",
-                                 "Bilder hinzufügen … – sie werden wie Anhänge dieser Galerie gesichert.",
+                                 "Bilder hinzufügen – sie werden wie Anhänge dieser Galerie gesichert.",
                                  ADD_IMAGES),
 }
 
