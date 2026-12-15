@@ -3206,6 +3206,9 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert app.title_label.winfo_ismapped() and visible_subtitle
     for widget in visible_subtitle:
         assert widget.winfo_rooty() >= app.title_label.winfo_rooty() + app.title_label.winfo_height() - 1
+        # D104: Kennzahlen und Kurzbeschreibung teilen die Kartenfläche.
+        assert widget.winfo_rgb(widget.cget("bg")) == widget.winfo_rgb(widget.master.cget("bg")), (
+            "D104_HEADER_SUBTITLE_SURFACE", widget.cget("text"), widget.cget("bg"), widget.master.cget("bg"))
     header_list["labels"] = saved_header_labels
     app.update_page_labels()
 

@@ -2,7 +2,11 @@
 
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
-Glide Shell 0.19.1, Glide Bento 0.10.1 (Mindest-Shell 0.19.1), System V1.134.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter, menübezogener Inventur statt Satzzeichen; native Regression noch offen. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.
+
+Bento 0.10.2: Einstellungs-Scrollbereiche bereinigen Tcl-Destroy-Bindungen im eigenen Rückruf statt vor deren Dispatch. Kein API- oder Formatwechsel; Regression T402 erweitert. Die frühere native Rot-/Grün-Gegenprobe steht im [QA-Bericht](docs/07_QA_BERICHT.md).
+
+Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
 
 Stand 04.12.2026: Die Versionen 3.51.0 bis 3.33.18 sind am 14.11.2026 nach der Regel „sieben neueste ausführlich“ auf je eine Tabellenzeile gekürzt; ausführliche Einträge und die Nachträge vom 08./09.11.2026 trägt Git.
 

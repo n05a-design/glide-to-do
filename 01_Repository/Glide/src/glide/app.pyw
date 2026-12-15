@@ -47245,7 +47245,7 @@ class ListApp:
         entry = self.current_list() if self.view_mode == "list" else None
         edit = (glide_pages.edit_time_text(entry.get("updated_at"))
                 if chips and self.is_page_list(entry) else None)
-        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("bg"), self.theme.get("muted"))
+        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("card"), self.theme.get("muted"))
         sichtbar = bool(chips or notiz)
         if signatur == getattr(self, "_chip_signature", None) and sichtbar == bool(zeile.winfo_manager()):
             return
@@ -47259,7 +47259,7 @@ class ListApp:
         # Kennzahlen als Text mit Trennpunkt, ohne Kasten: Auf dem Verlauf stand
         # jede als eigenes Feld in der Eingabefarbe (Rückmeldung 26.09.2026).
         for index, text in enumerate(([edit[0]] if edit else []) + chips):
-            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["bg"], fg=self.theme["muted"],
+            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["card"], fg=self.theme["muted"],
                                font=app_font(glide_design.FONT_SIZES["caption"], "bold"), inset_y=0, padx=0, pady=0, fit_ink=True)
             chip.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[6]))
             if text == getattr(self, "_link_chip_text", None) and not (edit and index == 0):
@@ -47269,7 +47269,7 @@ class ListApp:
                 glide_window_lifetime.scope_for(chip).after(60000, self.tick_page_edit_time, chip)
         if notiz:
             vorsatz = "·  " if chips or kennzahlen else ""
-            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["bg"], fg=self.theme["muted"],
+            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["card"], fg=self.theme["muted"],
                                   font=app_font(glide_design.FONT_SIZES["caption"], "italic"), inset_y=0, padx=0, pady=0, fit_ink=True,
                                   cursor="hand2" if bearbeitbar else "")
             etikett._header_note = (vorsatz, notiz)

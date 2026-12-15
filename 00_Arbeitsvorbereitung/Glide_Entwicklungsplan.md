@@ -2,7 +2,11 @@
 
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
-Glide Shell 0.19.1, Glide Bento 0.10.1 (Mindest-Shell 0.19.1), System V1.134.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter, menübezogener Inventur statt Satzzeichen; native Regression noch offen. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.
+
+D104-Restfolge: versionierter Bento-Lifecycle-Kandidat, Lieferparität, Grundstufe und volle lokale Prüfung, CI-Matrix und Sichtabnahme, qualifizierter Git-Blob-Checkpoint, Inhaberfreigabe und getrennte Host-Übernahmen. Status und genaue Nachweise im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md); M1 bleibt offen.
+
+Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
 
 D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.
 
@@ -166,7 +170,7 @@ Abnahme des späteren Schnitts je Typ und Ansicht umfasst Standard, individuelle
 
 Stand 12.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
 
-Stand 15.12.2026 · Glide 1.3.1 (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.134.1 · Shell 0.19.1 · Bento 0.10.1.
+Stand 15.12.2026 · Glide 1.3.1 (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.134.2 · Shell 0.19.1 · Bento 0.10.2.
 
 **Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) ist vom Inhaber gemergt (Main `287a3a14`). Windows-Vollprüfung bleibt rot, jetzt in `test_ki_arbeitsablauf` (Kontextpaket); die Prüfung meldet die Ursache künftig ausdrücklich. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026).
 

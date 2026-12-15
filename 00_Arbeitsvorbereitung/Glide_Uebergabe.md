@@ -2,7 +2,11 @@
 
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
-Glide Shell 0.19.1, Glide Bento 0.10.1 (Mindest-Shell 0.19.1), System V1.134.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter, menübezogener Inventur statt Satzzeichen; native Regression noch offen. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.
+
+Nächster Schritt: Lieferabgleich und Vollqualifizierung des neuen Kandidaten, danach gemeinsames Git-Tor und erst nach Freigabe Consumer-Übernahme. Die Rot-/Grün-Nachweise und offenen Gates stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+
+Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
 
 D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.
 
@@ -32,11 +36,11 @@ Branch `feature/fw01-fw07-unified-surfaces` enthält die tatsächlichen Shell-/B
 
 Lokaler Nachweis: FW01–FW06-Komponentenprüfungen erfolgreich, acht Upstream-Suiten bestanden, API-Vertrag 13/13, Galerie-Unit 5/5. Native Galerie offen (`narrow=1, wide=1`); Vergleichsdiagnose Original/Kandidat jeweils Prozesscode `3489660927` ohne verwertbare Geometriemessung. Ursache noch nicht geklärt. Historische Referenz `7dcd8dc04366f88943fa17827882cef4d81421b8` wird für die offizielle Checkpoint-Prüfung benötigt.
 
-D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.1, System V1.134.1; Bento benötigt Shell 0.19.1. Noch kein qualifizierter oder freigegebener Pin; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
+D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento benötigt Shell 0.19.1. Noch kein qualifizierter oder freigegebener Pin; vollständige Versions-/Register-/Manifestpflege, reproduzierbarer offizieller Checkpoint, native Vollmatrix/CI, Sichtabnahme und Freigabe offen. Kein Merge oder Release vor Abschluss dieser Gates. Kein neuer STEPS-/Chess-Pin, keine OneDrive-Cloud-Verifizierung.
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.1 · Glide Shell 0.19.1 · Glide Bento 0.10.1 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.2 · Glide Shell 0.19.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

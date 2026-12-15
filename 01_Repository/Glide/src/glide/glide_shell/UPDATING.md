@@ -1,10 +1,10 @@
 # Updating an existing shell copy
 
-Shell 0.19.1 / Bento 0.10.1: local FW09/Ecosystem corrective candidate; Bento requires Shell 0.19.1. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
+Shell 0.19.1 / Bento 0.10.2: local FW09/Ecosystem corrective candidate; Bento requires Shell 0.19.1. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
 
 Shell 0.19.0 / Bento 0.10.0: additive optional surface parameters; Bento requires Shell 0.19.0. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
 
-Status as of 15.12.2026 · Glide 1.3.1 (local development candidate; latest published prerelease v1.2.1) · Glide Shell 0.19.1 (path from 0.6.2) · Glide Bento 0.10.1 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
+Status as of 15.12.2026 · Glide 1.3.1 (local development candidate; latest published prerelease v1.2.1) · Glide Shell 0.19.1 (path from 0.6.2) · Glide Bento 0.10.2 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
 
 This contract applies to follow-up projects that keep `glide_shell` as a managed copy with `SHELL_MANIFEST.json` (STEPS and Chess & Chains record shell 0.6.2 from Glide commit `7dcd8dc0` in their `SHELL_MANIFEST.json`, checked on 28.11.2026). It describes what changes, how to update and how to return to the previous state.
 

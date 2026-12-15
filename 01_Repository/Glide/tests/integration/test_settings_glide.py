@@ -185,5 +185,102 @@ class ProductSettingsTests(unittest.TestCase):
         self.assertNotEqual(app.settings["profile_name"], "Synthetic")
 
 
+def _exercise_scroll_region_lifetime(root, bind_region):
+    """Inspect real Tcl bgerror, sibling bindings, scrolling and destruction."""
+    import tkinter as tk
+
+    errors = []
+    old_bgerror = root.tk.call("interp", "bgerror", "")
+    old_report = root.report_callback_exception
+    callback = root.register(lambda message, options: errors.append(str(message)))
+    root.tk.call("interp", "bgerror", "", callback)
+    root.report_callback_exception = lambda *exc: errors.append(repr(exc[1]))
+    top = tk.Toplevel(root)
+    top.geometry("420x300")
+    seen = []
+    top.bind("<Destroy>", lambda event: seen.append(str(event.widget)), add="+")
+
+    def bindings():
+        return top.bind("<Destroy>").split()
+
+    def commands():
+        return set(root.tk.splitlist(root.tk.call("info", "commands", "*removed")))
+
+    def make_region():
+        canvas = tk.Canvas(top, height=100, width=160, bd=0, highlightthickness=0)
+        canvas.pack(side="left")
+        content = tk.Frame(canvas)
+        # Preserve a short child so the frame's requested size really shrinks.
+        tk.Frame(content, height=20, width=100).pack()
+        tall = tk.Frame(content, height=400, width=100)
+        tall.pack()
+        window = canvas.create_window(0, 0, window=content, anchor="nw")
+        return canvas, tall, bind_region(canvas, content, window)
+
+    try:
+        baseline = bindings()
+        initial_commands = commands()
+        keep, tall, scroll = make_region()
+        root.update()
+        survivor = bindings()
+        survivor_commands = commands()
+        assert len(survivor_commands - initial_commands) == 1, survivor_commands
+        assert keep.yview()[1] < 1.0, keep.yview()
+        scroll(6)
+        root.update()
+        assert keep.yview()[0] > 0.0, keep.yview()
+        tall.destroy()
+        root.update()
+        assert keep.yview() == (0.0, 1.0), keep.yview()
+        # The surviving binding must remain installed and callable after each removal.
+        for mapped in (True, True, False):
+            canvas, _child, _scroll = make_region()
+            if mapped:
+                root.update()
+            # In the unmapped case a pending idle refresh must be cancelled.
+            path = str(canvas)
+            canvas.destroy()
+            root.update()
+            assert bindings() == survivor, "Unrelated Destroy binding removed"
+            assert commands() == survivor_commands, "Destroyed canvas Tcl command leaked"
+            assert path in seen, "Unrelated Destroy listener was not dispatched"
+        keep.destroy()
+        root.update()
+        assert bindings() == baseline, "Destroy binding leaked"
+        assert commands() == initial_commands, "Tcl command leaked"
+        # Also close a dialog containing both live regions, as in SettingsView.
+        make_region()
+        make_region()
+        root.update()
+        top.destroy()
+        root.update()
+        assert commands() == initial_commands, "Toplevel teardown leaked commands"
+        assert str(top) in seen, "Toplevel listener was not dispatched"
+        return errors
+    finally:
+        if top.winfo_exists():
+            top.destroy()
+        root.update()
+        root.report_callback_exception = old_report
+        root.tk.call("interp", "bgerror", "", old_bgerror)
+        root.deletecommand(callback)
+
+
+class ScrollRegionLifetimeTests(unittest.TestCase):
+    def test_destroy_dispatch_preserves_other_bindings_and_cleans_scroll_regions(self):
+        import tkinter as tk
+        from glide_bento.settings_view import _bind_scroll_region
+
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            if os.environ.get("GLIDE_REQUIRE_TK") == "1":
+                raise
+            self.skipTest(str(exc))
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        self.assertEqual(_exercise_scroll_region_lifetime(root, _bind_scroll_region), [])
+
+
 if __name__ == "__main__":
     unittest.main()

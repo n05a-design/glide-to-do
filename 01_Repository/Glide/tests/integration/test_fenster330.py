@@ -348,6 +348,20 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                  ('drawing.menu.import.replace', 'SVG/JSON importieren'),
                  ('drawing.menu.import.clipboard', 'Aus der Zwischenablage einfügen'))}
     aufgerufene_wege = {bereich: set() for bereich in FENSTER_AKTIONEN}
+    # The folder-backed list context menu creates these objects directly.
+    # Its root-level counterpart still opens the creation dialog.
+    DIREKT_ANLEGEN = {
+        mod.glide_i18n.t("menu.file.new_page", "Neue Seite"): "page",
+        mod.glide_i18n.t("menu.file.new_gallery", "Neue Galerie"): "gallery",
+        mod.glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"): "drawing",
+    }
+    direkt_geprueft = set()
+
+    def direkt_art(bereich, weg, label):
+        if (bereich == "context_list" and liste.get("folder_id") and weg
+                and weg[-1] == mod.glide_i18n.t("ui.build_list_menu.create_new", "Neu anlegen")):
+            return DIREKT_ANLEGEN.get(label)
+        return None
 
     def fenster_labels(bereich, weg):
         labels = {mod.glide_i18n.t(key, fallback)
@@ -356,6 +370,8 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                 and weg[-1] == mod.glide_i18n.t("ui.build_list_menu.create_new", 'Neu anlegen')):
             labels.update(mod.glide_i18n.t("ui.build_list_menu.new", 'Neue {label}', label=info["label"])
                           for info in mod.tr_table(app.LIST_KINDS).values())
+            if liste.get("folder_id"):
+                labels.update(DIREKT_ANLEGEN)
         return labels
 
     def menue_durchlaufen(menu, weg, bereich):
@@ -387,6 +403,8 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                 continue
             aufgerufene_wege[bereich].add(label)
             vorher = zustand()
+            direkt = direkt_art(bereich, weg, label)
+            ids_vorher = {e["id"] for e in app.lists} if direkt else set()
             offen_vorher = set(nicht_modale())
             try:
                 menu.invoke(index)
@@ -405,7 +423,19 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                 except mod.tk.TclError:
                     pass
                 ruhe()
-            if zustand() == vorher:
+            if direkt:
+                neue = [e for e in app.lists if e["id"] not in ids_vorher]
+                ids_nachher = {e["id"] for e in app.lists}
+                if (len(neue) != 1 or not ids_vorher <= ids_nachher
+                        or neue[0].get("list_kind") != direkt
+                        or neue[0].get("folder_id") != liste["folder_id"]
+                        or app.active_list_id != neue[0]["id"]
+                        or zustand()[:3] != vorher[:3]):
+                    befunde.append(("Direkte Anlage fehlgeschlagen", " › ".join(weg + [label]),
+                                    (direkt, len(neue))))
+                else:
+                    direkt_geprueft.add(direkt)
+            elif zustand() == vorher:
                 offene_wege.append(" › ".join(weg + [label]))
             if getattr(app, "_quick_open", None) is not None:
                 app.close_quick_open()
@@ -467,6 +497,11 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                     "menu.help.component_gallery", "menu.help.more_programs"):
             fallback = dict(FENSTER_AKTIONEN["menubar"])[key]
             assert mod.glide_i18n.t(key, fallback) in aufgerufene_wege["menubar"], key
+        # Direkte Anlage ist ein eigener, tatsächlich geprüfter Bedienvertrag.
+        if (liste.get("folder_id")
+                and app.sidebar_section_for("folder", liste["folder_id"]) == "lists"):
+            assert direkt_geprueft == set(DIREKT_ANLEGEN.values()), direkt_geprueft
+        print("Direkte Kontextmenü-Anlagen geprüft:", sorted(direkt_geprueft))
         # Eine explizit erfasste Fensteraktion öffnet ein Fenster oder sagt, warum nicht.
         assert not offene_wege, offene_wege
         assert not [b for b in befunde if b[0] != "Foto"], befunde[:10]

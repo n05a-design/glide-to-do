@@ -162,7 +162,13 @@ with tempfile.TemporaryDirectory(prefix="glide-workspace310-") as folder:
         assert not getattr(app, "_active_dropdown", None)
         assert root.grab_current() is None
         assert not errors, errors
+        # Synthetic keyboard input requires a foreground test window.
+        # Acquire only the root; the production focus_card must focus the canvas.
+        root.focus_force()
+        root.update()
+        assert root.focus_displayof() is not None, "Test window has no display focus"
         w.focus_card(target["id"]); root.update()
+        assert root.focus_get() is w.canvas, "Pinnwand muss vor Alt+Rechts den Tastaturfokus besitzen"
         old_card = copy.deepcopy(next(card for card in w.board()["cards"] if card["item_id"] == target["id"]))
         w.canvas.event_generate("<Alt-Right>"); root.update()
         new_card = copy.deepcopy(next(card for card in w.board()["cards"] if card["item_id"] == target["id"]))

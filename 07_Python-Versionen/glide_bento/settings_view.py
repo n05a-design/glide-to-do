@@ -257,26 +257,22 @@ def _bind_scroll_region(canvas, content, window):
         schedule()
 
     def removed(event):
-        if str(event.widget).startswith(str(content) + "."):
-            schedule()
-
-    def cleanup(event):
         nonlocal pending
-        if event.widget is not canvas:
-            return
-        if pending is not None:
-            canvas.after_cancel(pending)
-            pending = None
-        try:
+        if event.widget is canvas:
+            if pending is not None:
+                canvas.after_cancel(pending)
+                pending = None
+            # Tk dispatches a snapshot of the event's bindtag scripts. Removing
+            # the toplevel command in an earlier canvas binding leaves that
+            # snapshot pointing to a deleted command. Unbind here instead.
             top.unbind("<Destroy>", destroy_id)
-        except tk.TclError:
-            pass
+        elif str(event.widget).startswith(str(content) + "."):
+            schedule()
 
     content.bind("<Configure>", schedule, add="+")
     content.bind("<Map>", schedule, add="+")
     canvas.bind("<Configure>", resize, add="+")
     destroy_id = top.bind("<Destroy>", removed, add="+")
-    canvas.bind("<Destroy>", cleanup, add="+")
     schedule()
 
     def scroll(steps):
