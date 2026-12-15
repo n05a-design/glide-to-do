@@ -996,7 +996,9 @@ class Uebernahme(unittest.TestCase):
             proj_repro.mkdir(parents=True, exist_ok=True)
             marker_repro = proj_repro / "marker_repro.txt"
             alt_cmd = f"cd -LiteralPath 'nicht_vorhanden_xyz'; Set-Content -LiteralPath '{marker_repro.name}' -Value 'ausgefuehrt'"
-            res_alt = subprocess.run([pwsh, "-NoProfile", "-Command", alt_cmd], cwd=str(proj_repro), capture_output=True, text=True)
+            res_alt = subprocess.run([pwsh, "-NoProfile", "-Command", alt_cmd], cwd=str(proj_repro), capture_output=True, text=False)
+            self.assertIsInstance(res_alt.stderr, bytes)
+            self.assertTrue(res_alt.stderr, "Fehlerausgabe des Altverhaltens fehlt")
             self.assertTrue(marker_repro.exists(), "Altverhalten ohne -ErrorAction Stop muss Folgebefehl ausführen")
             if marker_repro.exists():
                 marker_repro.unlink()
@@ -1020,8 +1022,9 @@ class Uebernahme(unittest.TestCase):
                 if marker_ok.exists():
                     marker_ok.unlink()
                 cmd_ok = f"{set_loc_part}; Set-Content -LiteralPath '{marker_ok.name}' -Value 'ok'"
-                res_ok = subprocess.run([pwsh, "-NoProfile", "-Command", cmd_ok], cwd=str(proj_base), capture_output=True, text=True)
-                self.assertEqual(res_ok.returncode, 0, f"{pwsh} fehlgeschlagen auf {rel}: {res_ok.stderr}")
+                res_ok = subprocess.run([pwsh, "-NoProfile", "-Command", cmd_ok], cwd=str(proj_base), capture_output=True, text=False)
+                self.assertIsInstance(res_ok.stderr, bytes)
+                self.assertEqual(res_ok.returncode, 0, f"{pwsh} fehlgeschlagen auf {rel}: {res_ok.stderr!r}")
                 self.assertTrue(marker_ok.exists(), f"Marker wurde in {shell.parent} nicht erzeugt")
                 marker_ok.unlink()
 
@@ -1032,7 +1035,9 @@ class Uebernahme(unittest.TestCase):
                 ps_escaped_rel = rel.replace("'", "''")
                 bad_set_loc = f"Set-Location -LiteralPath '{ps_escaped_rel}/nicht_vorhanden_unterordner' -ErrorAction Stop"
                 cmd_fail = f"{bad_set_loc}; Set-Content -LiteralPath '{marker_fail.name}' -Value 'fail'"
-                res_fail = subprocess.run([pwsh, "-NoProfile", "-Command", cmd_fail], cwd=str(proj_base), capture_output=True, text=True)
+                res_fail = subprocess.run([pwsh, "-NoProfile", "-Command", cmd_fail], cwd=str(proj_base), capture_output=True, text=False)
+                self.assertIsInstance(res_fail.stderr, bytes)
+                self.assertTrue(res_fail.stderr, f"Fehlerausgabe fehlt bei {rel}")
                 self.assertNotEqual(res_fail.returncode, 0, f"{pwsh} hätte abbrechen müssen bei nicht existentem Pfad {rel}")
                 self.assertFalse(marker_fail.exists(), f"Folgebefehl wurde trotz fehlerhaftem Pfad ausgeführt unter {pwsh}!")
                 self.assertFalse((shell.parent / "marker_fail.txt").exists())
