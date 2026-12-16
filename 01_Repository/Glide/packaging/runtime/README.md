@@ -14,11 +14,11 @@ Der offizielle macOS-Paketinstaller bleibt bis zum
 separaten Lizenz- und Paketierungsabgleich auf 3.14.5.
 Die lokalen QA-Belege sind keine Paketfreigabe.
 
-Stand 08.12.2026 · Glide 1.3.1 · eigene Tcl/Tk 9.1 · Reader bis Bedarf zurückgestellt
+Stand 16.12.2026 · Glide 1.3.1 · eigene Tcl/Tk 9.1 · Reader bis Bedarf zurückgestellt
 
 `baue_runtime.py` exportiert saubere Git-Originale aus den Pins in `runtime_contract.py` und baut Tcl, Tk und die dazu passende CPython-3.14-Erweiterung `_tkinter` in einem neuen Ziel außerhalb von OneDrive. Installierte Python-Header und Quellheader müssen bis auf die Zeilenenden bytegleich sein (der python.org-Installer für Windows liefert CRLF, der Git-Export LF). Native Ziele: macOS arm64, Windows x64 mit MSVC, Linux x64 mit verpflichtendem ATK/AT-SPI. Es gibt keine Systeminstallation.
 
-`runtime_patches.py` wendet ausschließlich die in `patches.json` dokumentierten Korrekturen auf die exportierte Baukopie an. Quellpin, Originalbytes, Diffbytes und Ergebnisbytes müssen passen. Originalquellen bleiben unverändert. Die Mac-Korrektur betrifft bestätigte native Verträge bei Aktionswarteschlange, deaktivierten Inhalten, Fokus, Verfügbarkeit, Kennungen, Hilfe und Aufgabengruppen. Jede vorgemerkte Aktion besitzt Interpreter und Kommandodaten; entfernte, versteckte, deaktivierte oder ersetzte Ziele werden verworfen. Interpreterlöschung entfernt ausstehende Aktionen.
+`runtime_patches.py` wendet ausschließlich die in `patches.json` dokumentierten Korrekturen auf die exportierte Baukopie an. Quellpin, Originalbytes, Diffbytes und Ergebnisbytes müssen passen. Originalquellen bleiben unverändert. `lizenzen_tk91_macos.py` prüft und bereitet die Original-Lizenzbelege aus den exakt gepinnten Tcl/Tk-9.1-Quellen für das macOS-Paket vor (ohne Runtimebau). Die Mac-Korrektur betrifft bestätigte native Verträge bei Aktionswarteschlange, deaktivierten Inhalten, Fokus, Verfügbarkeit, Kennungen, Hilfe und Aufgabengruppen. Jede vorgemerkte Aktion besitzt Interpreter und Kommandodaten; entfernte, versteckte, deaktivierte oder ersetzte Ziele werden verworfen. Interpreterlöschung entfernt ausstehende Aktionen.
 
 `hole_runtimequellen.py` lädt die offiziellen festen Git-Pins ausschließlich in ein neues Hosted-CI-Ziel unter `RUNNER_TEMP`. Der vorhandene Workflow `Glide-Prüfung` mit manuellem Bereich `zugang400` baut Linux und anschließend Windows; Linux prüft die reale externe AT-SPI-Textschnittstelle, Windows den Aufgaben-Kernablauf und danach tatsächliche NVDA-Sprache mit isoliertem Profil. Die nativen Vollprüfungen je Lieferung bleiben zusätzlich erforderlich.
 

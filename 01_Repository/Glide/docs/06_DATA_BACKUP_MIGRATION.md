@@ -4,7 +4,7 @@
 
 **Aufgabentitel seit 3.50.5, Nachtrag 06.11.:** Neuanlage und tatsächliches Umbenennen begrenzen auf 40; automatische Übernahmen und explizite neue Duplikate sichern den Originaltitel in Beschreibung/Notiz. Vorlagenquellen und Bestandstitel bei Laden, Metadatenänderung, Sicherungswiederherstellung und Export erhalten. Lange Vorlagen-/Galerienotizen beim Normalisieren nicht abschneiden, damit Originale erhalten bleiben. Die historische vorgesicherte Container-Titelkürzung bleibt gesondert. Datenformat bleibt 26.
 
-Stand 08.12.2026 · Glide 1.0.3 (Entwicklungskandidat 1.3.1) · Aufgabenformat 27 · Glide-System V1.102
+Stand 16.12.2026 · Glide 1.3.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.135
 
 **Historischer Formatwechsel 3.44.0 (22.10.2026):** Aufgabenformat 26 (FP-02), FP-01 und WA-27–WA-30 sowie die obersten Einstellungsnamespaces von FP-03/FP-04 wurden als Python-Fassung geliefert. [Datierter Schutznachweis](https://github.com/n05a-design/glide-to-do/blob/2b1ee0fedc32acb3ae1feff26d8848c26a457be6/01_Repository/Glide/tests/qa-3.43.1/schutzrunde_2026-10-18/README.md). Damals konnten Pakete 3.42.0 Format 26 nur lesend öffnen. **Der erste öffentliche Stand 3.50.0 verwendet weiterhin Aufgabenformat 26. Tatsächliche Paketlieferungen und Prüfungen stehen im QA-Bericht.** Aktuelle native/Menschenabnahmen und FP-01-Prüfadapterbefund getrennt im [QA-Bericht](07_QA_BERICHT.md).
 
@@ -60,6 +60,10 @@ Ein harter Interpreterabbruch darf keine aufwendige Rettung aus dem möglicherwe
 **Lokale Sitzungsdateien:** `session_guard.py` legt technische Marker pro Geräte-/Datenpfadkennung außerhalb synchronisierter Aufgabendaten ab (Windows `%LOCALAPPDATA%/Glide/sessions`, macOS `~/Library/Application Support/Glide/sessions`, Linux `$XDG_STATE_HOME/glide/sessions`). Mit `GLIDE_DATA_DIR` liegen sie ausschließlich darunter in `.glide-session`. Ein sauberer Abschluss erfordert geladene und gespeicherte Daten; lebende/fremde Besitzer werden nie übernommen. Originalvorsicherungen liegen bei den Daten unter `backups/wiederanlauf`, eine fehlende Originaldatei wird ausdrücklich als Abwesenheit protokolliert. Eine reguläre Sicherung ersetzt keine unabhängige Datenträgerkopie.
 
 **Begrenzte Diagnose:** Windows `%LOCALAPPDATA%/Glide/Diagnostics`, macOS `~/Library/Logs/Glide`, Linux `$XDG_STATE_HOME/glide/diagnostics`; mit `GLIDE_DATA_DIR` ausschließlich darunter in `diagnostics`. Feste Metadatenfelder, höchstens acht abgeschlossene Belege mit jeweils 32 KiB; laufende Sitzungen sind von der Rotation ausgenommen. Keine Aufgabeninhalte, Zugangsdaten oder automatische Übertragung. Fehlende Rechte werden als Diagnoseproblem sichtbar; keine Rettung im fehlerhaften Prozess. Native Dumps bleiben eigenständige lokale Belege.
+
+## Format 27 (D107, seit Teil 05 / Entwicklungskandidat 1.1.0)
+
+Aufgabenformat 27 ergänzt stabile Kapitelanker (`anchor:<hex>` in `rich_note`), Kapitelverweise (`glide://list/<id>#<Anker>`) über `chapters.py`/`object_references.py` sowie den getrennten Navigationsort `nav_parent_id` an Listen über `sidebar_policy.py` (Rückfall auf den Heimatordner bei fehlendem oder verwaistem Ziel). Vor dem ersten Überschreiben einer älteren Speicherdatei legt Glide die unrotierte Vorsicherung `liste_vor_format27_*.json` an; ältere Fassungen bis Format 26 öffnen Format 27 schreibgeschützt. Der Referenzbestand liegt in `tests/fixtures/current_v27/reference_v27.json` (Rundlauf-, Migrations- und Altleserproben in `T364`/`T365`/`T368`/`T371`/`T372`). Die Begleitdateien (`ai_workspace.json`, `symbol_library.json`, `input_drafts.json`, `view_positions.json`, `data_status.json`) nutzen ihre eigenen Format-1-Verträge über `local_json_store.py` (siehe [Dateninventar](#dateninventar-und-sicherungsumfang-teil-05b-28112026)).
 
 ## Format 26 (FP-02, seit 3.44.0)
 

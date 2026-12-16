@@ -1275,11 +1275,11 @@ Das statische AST-Inventar vom 08.11.2026 zählt 94 Quelldateien, davon 88 ohne 
 
 ### Framework-Kompatibilität (Glide, Shell, Bento)
 
-Stand 27.11.2026, Quellstand `main` @ `e8eee591`. Gilt für die Paketversionen in `glide_shell/__init__.py` (`SHELL_VERSION`) und `glide_bento/__init__.py` (`BENTO_VERSION`); die Regeln zum Fortschreiben stehen in den [Arbeitsregeln, Versionierung je Komponente](../../AGENTS.md#versionierung-je-komponente-d104). Eine Zeile je tatsächlich gebauter oder entwickelter Kombination; Prüfstände stehen im [QA-Bericht](../../docs/07_QA_BERICHT.md).
+Stand 16.12.2026, lokaler Integrationsbranch `codex/d104-runtime-31411-integration` @ `74e5bad1` (Basis `main` @ `d34e193b`). Gilt für die Paketversionen in `glide_shell/__init__.py` (`SHELL_VERSION`) und `glide_bento/__init__.py` (`BENTO_VERSION`); die Regeln zum Fortschreiben stehen in den [Arbeitsregeln, Versionierung je Komponente](../../AGENTS.md#versionierung-je-komponente-d104). Eine Zeile je tatsächlich gebauter oder entwickelter Kombination; Prüfstände stehen im [QA-Bericht](../../docs/07_QA_BERICHT.md).
 
 | Glide | Stand | Shell | Bento | Bento setzt voraus | Geänderte öffentliche Schnittstellen | Folgen für Folgeprojekte |
 |---|---|---|---|---|---|---|
-| 1.3.1 | FW09/Ecosystem lokaler Entwicklungskandidat | 0.19.1 | 0.10.2 | Shell ≥ 0.19.1 | Korrektur von Darstellung, Beschriftungen und Ressourcen; keine beabsichtigte öffentliche API-Änderung | Übernahme erst nach qualifiziertem und freigegebenem Git-Blob-Checkpoint. |
+| 1.3.1 | D104 Runtime-Integration & FW09/Ecosystem lokaler Entwicklungskandidat (Checkpoint `fca4b1ef8272e460`, unfreigegeben) | 0.19.1 | 0.10.2 | Shell ≥ 0.19.1 | Korrektur von Darstellung, Beschriftungen und Ressourcen; keine beabsichtigte öffentliche API-Änderung | Übernahme erst nach voller nativer/Remote-Qualifizierung, Sichtabnahme und Inhaberfreigabe des Git-Blob-Checkpoints. |
 | 1.3.1 | FW01–FW07 Entwicklungsbranch, noch nicht freigegeben | 0.19.0 | 0.10.0 | Shell ≥ 0.19.0 | Additive Flächen-/Textparameter, SidebarSurface und `set_sidebar_radius` | Übernahme erst nach qualifiziertem und freigegebenem Checkpoint. |
 | 1.3.1 | E07B-Korrekturkandidat in PR #254 | 0.18.0 | 0.9.1 | Shell ≥ 0.18.0 | Interne Tk-Abstandsumrechnung, öffentliche Schnittstellen unverändert | Nach qualifiziertem Main Checkpoint erzeugen und separat freigeben. |
 | 1.0.2 | Prerelease `v1.0.2` mit Paketen | 0.6.2 | – (Bento noch nicht enthalten) | – | – | Shell-Übernahme über `shell_uebernehmen.py` (T337) |

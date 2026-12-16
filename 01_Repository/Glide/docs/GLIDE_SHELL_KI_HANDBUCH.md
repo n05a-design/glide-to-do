@@ -7,7 +7,7 @@ Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell 
 | Frage | Führende Quelle |
 |---|---|
 | Was gehört zur Shell, was bleibt bei Glide, warum? | [Shell-Konzept](GLIDE_SHELL_FRAMEWORK_KONZEPT.md), §6 „Validierte Grenzen“ und §7 „Paket `glide_shell`“ |
-| Welche Entscheidungen gelten? | [Arbeitsrichtung](ARBEITSRICHTUNG.md), D86, D94–D112 |
+| Welche Entscheidungen gelten? | [Arbeitsrichtung](ARBEITSRICHTUNG.md), D86, D94–D116 |
 | Wie nutzt ein Folgeprojekt die Shell? | [`glide_shell/README.de.md`](../src/glide/glide_shell/README.de.md) (führend), [`README.md`](../src/glide/glide_shell/README.md) (englische Fassung) |
 | Welche Module und Tests gibt es (M-/T-Nummern)? | [Glide-System](../src/glide/README.md), Modultabelle und Testtabelle |
 | Wie ist die Shell in Glide eingebaut? | [Architektur](02_ARCHITECTURE.md), Abschnitt 0 & „Shell-Paket `glide_shell`“ |

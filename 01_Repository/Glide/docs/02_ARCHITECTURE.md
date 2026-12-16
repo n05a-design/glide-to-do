@@ -16,31 +16,32 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ Ebene A – Glide Application (108 Module in src/glide/, app.pyw)         │
+│ Ebene A – Glide Application (114 Module in src/glide/, app.pyw)         │
 │ Aufgaben, Seiten/Kapitel, Pinnwände, Pixel, KI-Arbeitsbereich,          │
 │ Symbolbibliothek, Projektübersicht, Komponenten-Galerie, Format 27      │
 └───────────────────┬────────────────────────────────────┬────────────────┘
                     │                                    │
                     ▼                                    ▼
 ┌─────────────────────────────────────┐  ┌────────────────────────────────┐
-│ Ebene B – Glide Bento 0.5.6 (15 M.) │  │ Ebene C – Glide Shell 0.14.0   │
+│ Ebene B – Glide Bento 0.10.2 (16 M.)│  │ Ebene C – Glide Shell 0.19.1   │
 │ Karten, Multi-Span-Grid, Layout,    ├─►│ (29 Module, kompatibel ≥0.6.2) │
 │ 17 Visualisierungsbausteine,        │  │ AppHost, Workspaces, Controls, │
-│ 55 Kompositionen, PortfolioView     │  │ HeaderCard, Controls, Catalog, │
-└─────────────────────────────────────┘  │ Symbols, BoundedCache,         │
-                                         │ TaskQueue, Modal, Conformance  │
+│ 55 Kompositionen, SettingsView,     │  │ HeaderCard, Licensing, Catalog,│
+│ LicenseView, PortfolioView          │  │ SettingsRegistry, Symbols,     │
+└─────────────────────────────────────┘  │ BoundedCache, TaskQueue,       │
+                                         │ Modal, Conformance             │
                                          └────────────────┬───────────────┘
                                                           ▼
                                             Python ≥ 3.12 · Tkinter / Tk 9
 
-Ebene D – Glide-System (src/glide/README.md, V1.116): einzige vollständige Modul- und Testinventarliste.
+Ebene D – Glide-System (src/glide/README.md, V1.135): einzige vollständige Modul- und Testinventarliste (161 Python-Quelldateien einschließlich Paketinitialisierungen).
 ```
 
-- **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.5.5) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.12.0"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.13.2) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353).
+- **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.10.2) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.19.1"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.19.1) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353).
 - **Unified Header Card (D112):** `glide_shell.controls.HeaderCard` gruppiert die bestehende Identitäts- und Werkzeug-/Suchzeile in einer gemeinsamen Shell-Fläche. Der Host liefert Inhalte und Verhalten; optionale Slots bleiben ohne Leerraum. Glide übergibt Kopfkarte und Inhaltskacheln dieselben globalen Innenabstände (18 × 15 px), auch im Kompaktmodus; Überschrift-Widgets verwenden in Light/Dark dieselbe Kartenfläche wie ihr Träger. Bento bleibt unabhängig und beschreibt nur die gemeinsame Karten-, Flächen- und Fluchtsemantik. Im Kompaktmodus bleibt die bestehende einzeilige Struktur ohne zusätzliche Suche.
 - **Software-Ökosystem & Marketing (E03):** `glide_shell/software_catalog.py` liest das produktneutrale Manifest `ECOSYSTEM_CATALOG.json` (offline, geprüfte Links/Farben, Öffnen erst nach Klick) und liefert `system_info` für „Über Glide“; `glide_bento/marketing.py` (`ProductCard`, `PortfolioView`) stellt „Hilfe › Weitere Programme“ dar.
 - **Symbolsystem (E03):** Portabler Vertrag (`glide_shell/symbols.py` mit `inspect_svg`/`inspect_png` inkl. Skript-/Entity-/Größenabwehr, `SymbolRegistry`, `SymbolState`) und Auswahldialog (`glide_shell/symbol_picker.py`) in der Shell; Glide-spezifische Persistenz als `symbol_library.json` (Format `glide-symbol-library` 1, `symbol_library.py`) ohne Speicherung der PNG-/SVG-Rohdateien.
-- **Visualisierungen, Projektübersicht & Galerie (E04):** `glide_bento/data.py` (Tk-freie Datenverträge) und `glide_bento/charts.py` (Basisklasse `BentoChart` + 17 Visualisierungsbausteine) sowie `glide_bento/gallery.py` (55 Kompositionen). Produktive Glide-Einsatzorte: Startseite (`render_home`), Projektübersicht (`project_dashboard.py`, Ansicht › Projektübersicht) und Komponenten-Galerie (`component_gallery.py`, Hilfe › Komponenten-Galerie, 78 Einträge = 16 Shell + 62 Bento).
+- **Visualisierungen, Projektübersicht & Galerie (E04):** `glide_bento/data.py` (Tk-freie Datenverträge) und `glide_bento/charts.py` (Basisklasse `BentoChart` + 17 Visualisierungsbausteine) sowie `glide_bento/gallery.py` (55 Kompositionen). Produktive Glide-Einsatzorte: Startseite (`render_home`), Projektübersicht (`project_dashboard.py`, Ansicht › Projektübersicht) und Komponenten-Galerie (`component_gallery.py`, Hilfe › Komponenten-Galerie, 83 Einträge = 18 Shell + 65 Bento).
 - **Kapitelarchitektur & Format 27 (Teil 03/05, D107):** `chapters.py` verwaltet stabile Kapitelanker (`anchor:<hex>`), Gliederungsbaum in der Seitenleiste und Kapitelverweise (`glide://list/<id>#<Anker>`); `sidebar_policy.py` verwaltet `nav_parent_id` (Navigationsort mit Rückfall auf Heimatordner).
 - **KI-Arbeitsbereich & Dokumentenbibliothek (Teil 06):** `ai_workspace.py` (Tk-frei) und `ai_workspace_ui.py` erweitern Seiten (`list_kind == "page"`) über die Begleitdatei `ai_workspace.json` (`glide-ai-workspace` 1) ohne Änderung an Format 27; Dokumentversionen werden journalbasiert (`ai_workspace.journal.json`) nach `attachments/` geschrieben (atomare Einzeldateioperationen + Wiederanlauf, keine gemeinsame Transaktion).
 - **Persistente Begleitdateien & Sicherheit (Teil 05/05B/E01):** `local_json_store.py` kapselt atomares Lesen/Schreiben mit `quarantine=False` (unlesbare oder neuere Begleitdateien wie `ai_workspace.json` und `symbol_library.json` bleiben unverändert und schreibgeschützt). `input_drafts.py` (`input_drafts.json`), `view_positions.py` (`view_positions.json`) und `data_safety.py` (`data_status.json`) halten lokale Komfort- bzw. Diagnosedaten getrennt vom Aufgabenbestand.

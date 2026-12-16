@@ -11,7 +11,7 @@ plattformneutral korrigiert.
 Systemregister V1.135. Keine neue Produktfunktion,
 kein App-, Shell-, Bento- oder Datenformatwechsel.
 Vollqualifizierung und Freigabe offen.
-Siehe [QA-Bericht](docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
+Lokale Dokumentations-, Skill- und Integritätskonsolidierung (ohne Produktcode-, Framework-Byte-, Versions- oder Datenformatänderung): aktive Standzeilen, Manifest-Provenienz (`GLIDE_INTEGRATION_MANIFEST.json`), Werkzeug- und Architekturregister sowie DE/EN-Übersichtsbezüge mit der Codebasis abgeglichen; siehe [QA-Bericht](docs/07_QA_BERICHT.md#lokale-konsolidierungs--und-integritätsprüfung-16122026) und [D104 Runtime-Integration](docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
 
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 

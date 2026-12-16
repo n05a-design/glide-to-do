@@ -8,9 +8,8 @@ Systemregister V1.135, Produktversionen unveraendert.
 Aktueller Nachweis im
 [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
 
-Registerpruefung, Lieferabgleich, lokale CI-Grundstufe und native Checkpoint-Nachpruefung bestanden.
-Naechste Reihenfolge: Entwicklungscommit und Sicherung, commitgebundener Checkpoint, native Vollpruefung und Remote-CI-Vollmatrix,
-Inhaberfreigabe und danach getrennte Host-Uebernahmen.
+Registerpruefung, Lieferabgleich, lokale CI-Grundstufe, native Checkpoint-Nachpruefung, Entwicklungscommit `74e5bad1`, commitgebundener Entwicklungscheckpoint `fca4b1ef8272e460`, lokale/OneDrive-Sicherung sowie die lokale Dokumentations- und Integritätskonsolidierung sind abgeschlossen.
+Naechste Reihenfolge: Commit des Konsolidierungsstands, vollständige native macOS-3.14.11-/Aqua-Qualifizierung, (nach Push-Freigabe) Remote-CI-Vollmatrix, Sichtabnahme, Inhaberfreigabe und danach getrennte Host-Uebernahmen.
 
 Die Migration des offiziellen macOS-Paketinstallers
 von 3.14.5 auf 3.14.11 bleibt ein separater
@@ -78,7 +77,7 @@ Keine Aenderung der Meilensteinfolge oder Release-Freigaben.
 
 ### M1 – Framework-Matrix und Übernahme
 
-**E07B-Recovery.** Der [Aqua-Abstandsfehler der SettingsView](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) muss vor der erneuten Host-Qualifikation im Bento-Quellstand geschlossen werden. Der neue M2-Pin folgt erst nach Glide-Merge, Main-Nachqualifikation und separater Freigabe. UI01 startet nach integriertem und nachqualifiziertem Chess-E07B.
+**E07B-Recovery (historisch, in Glide via PR #254 abgeschlossen).** Der [Aqua-Abstandsfehler der SettingsView](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) wurde auf Glide-Seite bereits behoben (weitergeführt im D104-Kandidaten Shell 0.19.1 / Bento 0.10.2 / System V1.135). Ein neuer Consumer-Pin für STEPS und Chess & Chains folgt erst nach voller Qualifizierung, Sichtabnahme und Inhaberfreigabe; UI01 startet nach integriertem und nachqualifiziertem Chess-E07B.
 
 **Aktueller Nachweis.** Main `448515ff` und der kanonisch erzeugte Format-2-D115-Nachfolger `d10a92005e2e2c50…` sind technisch qualifiziert. [Checkpoint und Freigabeweg](../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02). Der Inhaber hat den M2-Pin am 13.12.2026 freigegeben. Beide Host-Aufträge brauchen weiterhin ihre eigene Freigabe. Die folgende Matrix dokumentiert den historischen Ausgangsvergleich.
 
@@ -111,7 +110,7 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 
 **Phase III.** P01–P04 und P06 bleiben in M4, P09–P10 in M3/M4, P11–P13 in M5, P14–P15 und P23 in M1/M6, P19/P21/P22/P24 in den jeweiligen Qualitäts- und Liefergates bis M7. P05/M15, neue PDF-Funktionen aus P07, P08, P16–P18 und P20 bleiben als Bestand oder Backlog im [Phase-III-Register](Glide_Phase3_Register.md#pakete). Bestehende visuelle, KI- und Exportfunktionen bleiben Gegenstand der Regressionstests. Neue Produktfunktionen, Kanban-/Mindmap-Erweiterungen, neue Vorlagen- und PDF-Systeme, Marketing und neue Cloud-Dienste liegen hinter M7.
 
-**Nächster Arbeitsschritt.** Die Pin-Freigabe über PR #253 dokumentieren. Danach sind die M2-Nachläufe E07A für STEPS und E07B für Chess & Chains einzeln freizugeben. D116 führt die Standardsymbole als eigenen Folgeauftrag.
+**Nächster Arbeitsschritt (historischer M2-Hinweis: PR #253 gemergt; maßgeblich ist jetzt Abschnitt [D104 Runtime-Integration](#d104-runtime-integration-16122026)).** Danach sind die M2-Nachläufe E07A für STEPS und E07B für Chess & Chains einzeln auf Basis eines qualifizierten und freigegebenen Checkpoints freizugeben. D116 führt die Standardsymbole als eigenen Folgeauftrag.
 
 ### M2 – Readiness und getrennte Freigaben
 

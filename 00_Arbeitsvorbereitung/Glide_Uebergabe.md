@@ -3,21 +3,24 @@
 ## Aktueller D104-Integrationsstand (16.12.2026)
 
 Branch `codex/d104-runtime-31411-integration`,
-Basis `d34e193b`. Native CPython-3.14.11-Qualifizierung,
-Signalregression und neue Runtime-Vertragstests bestanden.
+Commit `74e5bad16023462d87bf039781932b0890265ca3` (Tree `a2140123913dd558ed44c381c3b3ad86be4b687b`), Basis `main` `d34e193b`.
+Native CPython-3.14.11-Qualifizierung, Signalregression, Runtime-Vertragstests,
+Register-/Lieferabgleich, CI-Grundstufe und native Checkpoint-Nachprüfung bestanden.
 
 System V1.135, Glide 1.3.1, Glide Shell 0.19.1,
-Glide Bento 0.10.2. Formate 27/2/2/2 unveraendert.
+Glide Bento 0.10.2. Formate 27/2/2/2 unverändert.
+Commitgebundener lokaler Entwicklungscheckpoint `fca4b1ef8272e4600a3313c2050a4c318d7e9181c963d8464e291ed6b5c0d2b6` (nicht freigegebener Consumer-Pin) sowie lokale und OneDrive-Sicherung (`D104-Integration-74e5bad16023462d87bf039781932b0890265ca3`, lokal SHA-256 9/9 verifiziert, Cloud-Synchronisation technisch unbestätigt) liegen vor; lokale Dokumentations-, Skill- und Integritätskonsolidierung abgeschlossen.
 
-Register- und Lieferabgleich, CI-Grundstufe und native Checkpoint-Nachpruefung bestanden.
-Aktueller naechster Schritt: Entwicklungscommit, commitgebundener Checkpoint und Sicherung.
-Der folgende Entwicklungscommit benoetigt eine Sicherung
-und anschliessende Remote-Qualifizierung.
+Nächste Schritte:
+1. Prüfung und Commit dieses lokalen Konsolidierungsstands auf `codex/d104-runtime-31411-integration`.
+2. Vollständige native macOS-3.14.11-/Aqua-Qualifizierung und (nach Push-Freigabe) Remote-CI-Vollmatrix.
+3. Sichtabnahme und Inhaberfreigabe vor jeder Consumer-Übernahme (STEPS / Chess & Chains).
+4. Separater Paketierungs- und Lizenzauftrag für den offiziellen macOS-CI-Installer (CPython `3.14.5` → `3.14.11`).
 
-Fuehrende Nachweise und Grenzen:
-[QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
-Weitere Reihenfolge: Entwicklungsplan M1-M7.
-Aeltere Eintraege dokumentieren historische Zwischenstaende.
+Führende Nachweise und Grenzen:
+[QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-konsolidierungs--und-integritätsprüfung-16122026) und [D104 Runtime-Integration](../01_Repository/Glide/docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
+Weitere Reihenfolge: Entwicklungsplan M1–M7.
+Ältere Einträge dokumentieren historische Zwischenstände.
 
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
@@ -100,7 +103,7 @@ ein separater Folgeauftrag.
 
 ## 3. Nächste Arbeit und Handlungsanweisungen
 
-Für E07B ist die [Bento-Aqua-Korrektur](../01_Repository/Glide/docs/07_QA_BERICHT.md#e07b-aqua-korrektur) in Prüfung. Der bisherige M2-Pin bleibt der freigegebene Stand. Erst nach Glide-Merge und Main-Nachqualifikation den korrigierten Checkpoint erzeugen und dem Inhaber gesondert vorlegen.
+Historisch: Die E07B-Aqua-Korrektur wurde über PR #254 bereits auf `main` integriert; maßgeblich ist inzwischen der aktuelle D104-Kandidat (Shell 0.19.1, Bento 0.10.2, System V1.135). Der bisherige M2-Pin (`d10a92005e2e2c50…`) bleibt bis zur neuen Vollqualifizierung und Inhaberfreigabe des D104-Checkpoints `fca4b1ef8272e460` unverändert.
 
 Der [Entwicklungsplan](Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die Reihenfolge. Die [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#7-implementierungsplan-g61-bis-g66) führt den Restumfang. Der Dokumentationsrest aus `b733f501` ist in diesem Schnitt selektiv auf die qualifizierte Main-Basis übertragen. Der nächste M2-Pin braucht eine separate Freigabe. [D115](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#d115--typografie-textachsen-und-semantische-abstände) führt den Vertrag. D116 bleibt ein [separater Folgeauftrag](Glide_Entwicklungsplan.md#sym-01--standardsymbole-nach-d116). Die M3-Messvorbereitung aus Auftrag 04 liegt im OneDrive-Archiv unter `m3-vorbereitung-2026-12-13`. Die produktive Umsetzung folgt nach M2-Gate und den jeweiligen Freigaben. P08 bleibt blockiert, PDF-Fail-close aktiv und M15 deaktiviert.
 

@@ -1,3 +1,15 @@
+## Lokale Konsolidierungs- und Integritätsprüfung (16.12.2026)
+
+Ausgangsbasis: `codex/d104-runtime-31411-integration` @ `74e5bad16023462d87bf039781932b0890265ca3` (Git-Tree `a2140123913dd558ed44c381c3b3ad86be4b687b`, Basis `main` `d34e193ba085f930e0595b67912f51dea9d86dae`). Commitgebundener lokaler Entwicklungscheckpoint: `fca4b1ef8272e4600a3313c2050a4c318d7e9181c963d8464e291ed6b5c0d2b6` (Format 2, Framework-Bytes gegenüber `74e5bad1` unverändert, kein freigegebener Consumer-Pin).
+
+- **Sicherungsintegrität:** Lokale Entwicklungssicherung und OneDrive-Kopie (`D104-Integration-74e5bad16023462d87bf039781932b0890265ca3`) lokal SHA-256-verifiziert (9/9 Dateien ohne Abweichung) und per `git bundle verify` gegen das führende Repository bestätigt; Cloud-Synchronisation auf entfernte Geräte technisch nicht nachgewiesen. Getrennter Befund: Die OneDrive-Arbeitskopie `Github/glide-to-do` steht auf älterem Stand `49f05a1a` und weist dort fünf lokal auf 0 Byte gekürzte Dateien auf (Synchronisations-/Ablageartefakt, unverändert gelassen).
+- **Verifikation nach Dokumentations-/Skill-Konsolidierung (16.12.2026):**
+  - Lokale `ci_grundstufe.py` (Python 3.14.11, `darwin`, isoliertes `GLIDE_DATA_DIR`): 19/19 Prüfschritte bestanden (`Exitcode 0`), 585 Python-Quelldateien, 1212 lokale Markdown-Dateilinks, 167 aktive Dokumente in `standpruefung.py`, 440 Werkzeugtests (`OK`, 4 skipped), 1736 Fachlogik-Unit-Tests (`OK`, 4 skipped, mit und ohne Systemzeitzonen), `07_Python-Versionen` bytegleich zu `src/glide`, 116 `tkinterdnd2`-Dateien bytegleich, 1976 versionierte Dateien (197 MB), keine Benutzerpfade in versionierten Textdateien.
+  - `glide_shell.conformance src/glide`: `conform`; Skill-Parität `.agents/skills` vs. `.claude/skills`: bytegleich.
+  - Commitgebundener `framework_checkpoint.py --commit 74e5bad16023462d87bf039781932b0890265ca3`: Snapshot-ID `fca4b1ef8272e4600a3313c2050a4c318d7e9181c963d8464e291ed6b5c0d2b6` (73 Dateien, `--pruefen` unverändert, Framework-Dateien im Arbeitsbaum unberührt).
+  - Isolierte native Aqua-QA-Runtime (`qa_runtime_macos.py`, interne Guard-Kennung `OFFICIAL_CPYTHON_314` (lokaler Homebrew-Kandidat, keine offizielle Paketfreigabe), CPython `3.14.11`, Tcl/Tk `9.1.0` Aqua aus verifiziertem Runtime-Bau): 7/7 Start-/Negativkontrollen (`normal`/`shadow`/`isolated`/`optimized` Exitcode 0; `double-optimize`/`implicit-optimize`/`tamper` Exitcode 78), 24/24 Vertragstests (`test_d104_qa_runtime.py`, `test_runtime_contract.py`, `test_macos_paket_workflow.py`) und 11/11 `test_app_host_sigterm.py` bestanden.
+- **Offene Gates:** Vollständige native macOS-3.14.11-/Aqua-Vollprüfung, Remote-CI-Vollmatrix (nach Push-Freigabe), Sichtabnahme, Inhaberfreigabe vor Consumer-Übernahme (STEPS / Chess & Chains) sowie separater Paketierungs- und Lizenzauftrag für den macOS-CI-Installer (CPython `3.14.5` → `3.14.11`).
+
 ## D104 Runtime-Integration (16.12.2026)
 
 Ausgangscommit `d34e193ba085f930e0595b67912f51dea9d86dae`.
