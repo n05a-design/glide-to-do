@@ -37,6 +37,20 @@ class RuntimeContract(unittest.TestCase):
             with self.subTest(version=version, options=options), self.assertRaises(ValueError):
                 python_pin(version, header, **options)
 
+
+    def test_cpython_31411_exact_source_pin(self):
+        header = '#define PY_VERSION "3.14.11"'
+        self.assertEqual(
+            python_pin("3.14.11", header),
+            "28de0e370c679378fe11ef1de8aecc6df1329e99"
+        )
+        with self.assertRaises(ValueError):
+            python_pin("3.14.11", '#define PY_VERSION "3.14.5"')
+        with self.assertRaises(ValueError):
+            python_pin("3.14.11", header, debug=True)
+        with self.assertRaises(ValueError):
+            python_pin("3.14.11", header, free_threaded=True)
+
     def test_build_cannot_overlay_source_or_enter_sync_folder(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

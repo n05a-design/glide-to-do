@@ -1,5 +1,24 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## Aktueller D104-Integrationsstand (16.12.2026)
+
+Branch `codex/d104-runtime-31411-integration`,
+Basis `d34e193b`. Native CPython-3.14.11-Qualifizierung,
+Signalregression und neue Runtime-Vertragstests bestanden.
+
+System V1.135, Glide 1.3.1, Glide Shell 0.19.1,
+Glide Bento 0.10.2. Formate 27/2/2/2 unveraendert.
+
+Register- und Lieferabgleich, CI-Grundstufe und native Checkpoint-Nachpruefung bestanden.
+Aktueller naechster Schritt: Entwicklungscommit, commitgebundener Checkpoint und Sicherung.
+Der folgende Entwicklungscommit benoetigt eine Sicherung
+und anschliessende Remote-Qualifizierung.
+
+Fuehrende Nachweise und Grenzen:
+[QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
+Weitere Reihenfolge: Entwicklungsplan M1-M7.
+Aeltere Eintraege dokumentieren historische Zwischenstaende.
+
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
 D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.
@@ -40,7 +59,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.2 · Glide Shell 0.19.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 16.12.2026 · Glide 1.3.1 · Glide-System V1.135 · Glide Shell 0.19.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

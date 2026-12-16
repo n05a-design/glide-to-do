@@ -1,5 +1,18 @@
 ﻿# Änderungsverlauf
 
+## D104 Runtime-Integration (16.12.2026)
+
+Entwicklungsstand: isolierte Aqua-QA-Runtime,
+CPython-3.14.11-Quellpin und Runtime-Regressionsschutz.
+Regulaerer und gepinnter SIGTERM-Vertrag getrennt.
+CI- und Runtime-Tests erweitert; Checkpoint-Protokoll
+plattformneutral korrigiert.
+
+Systemregister V1.135. Keine neue Produktfunktion,
+kein App-, Shell-, Bento- oder Datenformatwechsel.
+Vollqualifizierung und Freigabe offen.
+Siehe [QA-Bericht](docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
+
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
 D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.

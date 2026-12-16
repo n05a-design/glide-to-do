@@ -1,3 +1,40 @@
+## D104 Runtime-Integration (16.12.2026)
+
+Ausgangscommit `d34e193ba085f930e0595b67912f51dea9d86dae`.
+Lokaler Integrationsbranch `codex/d104-runtime-31411-integration`.
+
+Nativer CPython-3.14.11-Bau fuer macOS ARM64/Aqua
+mit eigener Tcl/Tk-9.1-Runtime erfolgreich.
+CPython-Quellpin `28de0e370c679378fe11ef1de8aecc6df1329e99`.
+Ergebnisarchiv SHA-256
+`e19404e6940f844717e0f15c542c9df755de2dde628d58233c74f58fbcb4ff9c`.
+
+Neun gezielte native Suiten bestanden. Im anschliessenden
+Integrationslauf fehlte der Guard beim regulaeren
+Aqua-Signaltest. Nach Trennung der Signalvertraege:
+regulaere Runtime zehn Tests bestanden, ein begruendeter
+Skip; gepinnte Runtime elf Tests bestanden; explizite
+Guard-Negativkontrolle erwartungsgemaess rot.
+
+Repositoryinterne Runtime-Selbsttests 9/9,
+Workflow-Tests 8/8 und Runtime-Vertragstests 7/7 bestanden.
+Background-Shutdown zuvor 7/7 bestanden.
+Code-/Teststand vor Registerpflege:
+Git-Tree `b449d9a6b287e7d04af2802801225db2e4745a87`.
+
+Lokale CI-Grundstufe: 19/19 Pruefschritte bestanden, 585 Python-Quelldateien, 1212 Dokumentationslinks, 168 Lieferdateien und 116 Fremdcodedateien geprueft.
+Native Checkpoint-Pruefung bestanden: `af32cf4e1268a376`, 73 Dateien, Aqua/Tk 9.1.0, Import-Isolation, Selbsttests und Referenzhosts A/B/C.
+Plattformangabe korrekt: darwin.
+Gepruefter Git-Tree `ea28e91ee46ffea8fcbe5f1c2678ea10763e2926`.
+Systemregister V1.135; App 1.3.1, Shell 0.19.1,
+Bento 0.10.2 und persistente Formate unveraendert.
+
+Offen: offizielle native Vollmatrix, commitgebundener Checkpoint,
+Sichtabnahme und Inhaberfreigabe. Lokale OneDrive-Kopie
+des Runtime-Nachweises bestaetigt, Cloud-Synchronisation
+und Sicherung des neuen Integrationsstands offen.
+Kein Push, Merge, Tag oder Release in diesem Lauf.
+
 ## D104 – AMD-Restlauf und nächste Korrekturkandidaten (15.12.2026)
 
 Unabhängiger AMD-Nachlauf mit Python 3.14.7/Tk 9.0.4: 123/123 zuvor übersprungene Integrationsprüfungen, Showcase, Beispiel-/Release-Reproduktion und Screenshot-Erzeugung bestanden; 131/132 protokollierte Aufrufe grün. Archiv SHA-256 `c0776d018a7549a4c03c036056da131f160663ebda96f37d530437496fa260ca`. Die offizielle Vollprüfung bleibt fehlgeschlagen/offen; keine Übertragung auf neue Kandidatenbytes. Bilddateien sind im Archiv nicht enthalten, nur zwei Hashwerte; Sichtabnahme offen.

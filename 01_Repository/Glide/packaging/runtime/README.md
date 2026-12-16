@@ -1,5 +1,19 @@
 # Eigene Tcl/Tk-9.1-Runtime
 
+## Isolierte Aqua-QA-Runtime (16.12.2026)
+
+Die Werkzeuge `tests/tools/qa_runtime_macos.py` und
+`tests/tools/d104_qa_runtime_guard.py` binden die native
+QA an den verifizierten Runtime-Bau. Der Guard prueft
+Interpreter, ABI, Bibliotheksidentitaet, Manifest und
+Optimierungsvertrag. Reguläre Anwendungstests bleiben
+auch ohne diesen Guard ausfuehrbar.
+
+Die lokale Zielqualifizierung nutzt CPython 3.14.11.
+Der offizielle macOS-Paketinstaller bleibt bis zum
+separaten Lizenz- und Paketierungsabgleich auf 3.14.5.
+Die lokalen QA-Belege sind keine Paketfreigabe.
+
 Stand 08.12.2026 · Glide 1.3.1 · eigene Tcl/Tk 9.1 · Reader bis Bedarf zurückgestellt
 
 `baue_runtime.py` exportiert saubere Git-Originale aus den Pins in `runtime_contract.py` und baut Tcl, Tk und die dazu passende CPython-3.14-Erweiterung `_tkinter` in einem neuen Ziel außerhalb von OneDrive. Installierte Python-Header und Quellheader müssen bis auf die Zeilenenden bytegleich sein (der python.org-Installer für Windows liefert CRLF, der Git-Export LF). Native Ziele: macOS arm64, Windows x64 mit MSVC, Linux x64 mit verpflichtendem ATK/AT-SPI. Es gibt keine Systeminstallation.
@@ -36,7 +50,7 @@ Letzter hier dokumentierter nativer Nachlauf vom 14.10.2026: [Native10](https://
 
 Die technischen Prüfungen verwenden den nativen Mac und die nativen Linux-/Windows-Runner; der Inhaber übernimmt anschließend die menschliche Prüfung auf seinen Geräten (Auftrag 02.11.2026). Readerabläufe sind bis Bedarf zurückgestellt. [Aktuelle Matrix und Pakete](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/oeffentliche_beta_2026-11-02/README.md).
 
-Benötigt werden reguläres CPython 3.14.5, 3.14.7 oder 3.14.8 einschließlich unveränderter Header, Git und die native Bauumgebung. Windows x64: MSVC-x64-Entwicklungsumgebung/SDK bereits in dieser Konsole aktiv. Linux x64: C-Bauwerkzeuge/pkg-config, X11/Xft/Xss, HarfBuzz sowie ATK/AT-SPI-Bridge; für die Matrix zusätzlich DBus/Xvfb. `baue_runtime.py` installiert nichts systemweit und lehnt unpassende ABI, Quellpins, Header, Plattform und Zielpfade ab.
+Benötigt werden reguläres CPython 3.14.5, 3.14.7, 3.14.8 oder 3.14.11 einschließlich unveränderter Header, Git und die native Bauumgebung. Windows x64: MSVC-x64-Entwicklungsumgebung/SDK bereits in dieser Konsole aktiv. Linux x64: C-Bauwerkzeuge/pkg-config, X11/Xft/Xss, HarfBuzz sowie ATK/AT-SPI-Bridge; für die Matrix zusätzlich DBus/Xvfb. `baue_runtime.py` installiert nichts systemweit und lehnt unpassende ABI, Quellpins, Header, Plattform und Zielpfade ab.
 
 Die drei sauberen lokalen Git-Quellen müssen exakt zu `runtime_contract.py` passen. Pins aus der gewählten Python-Laufzeit anzeigen (unter Windows `python`):
 

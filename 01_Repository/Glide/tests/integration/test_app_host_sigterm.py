@@ -208,8 +208,68 @@ assert calls == 2 and signal.getsignal(signal.SIGTERM) is sentinel
             finally:
                 _close_proc(proc)
 
-    @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
-    def test_app_host_external_sigterm_runs_cleanup_on_main_thread(self):
+    def _pinned_aqua_qa_active(self):
+        import importlib.util
+        guard = sys.modules.get("d104_qa_runtime_guard")
+        if guard is None:
+            if (os.environ.get("D104_REQUIRE_PINNED_SIGNAL_CONTRACT") == "1"
+                    or importlib.util.find_spec("d104_qa_runtime_guard") is not None):
+                self.fail("D104 pinned Aqua QA guard required but not active")
+            return False
+        self.assertTrue(guard._INSTALLED, "D104 Aqua QA guard not installed")
+        self.assertEqual(guard.pinned_signal_contract(), "preserve-preinstalled-handler")
+        return True
+
+    @unittest.skipUnless(sys.platform == "darwin", "Aqua Tk signal contract")
+    def test_aqua_default_sigterm_leaves_recovery_marker(self):
+        pinned = self._pinned_aqua_qa_active()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            if sys.platform == "darwin":
+                # Unbedingte Negativkontrolle fuer alle Aqua-Tk-Versionen (8.6/9.0/9.1+):
+                # Ohne AppHost und ohne eigenen Handler beendet TkMacOSXSignalHandler
+                # bei SIGTERM hart ohne Recovery-Marker-Bereinigung (rc != 0).
+                dfl_marker = tmp_path / "dfl_tk_marker.txt"
+                dfl_code = """
+import signal, sys, tkinter as tk
+from pathlib import Path
+signal.signal(signal.SIGTERM, signal.SIG_DFL)
+marker = Path(sys.argv[1])
+marker.write_text("running", encoding="utf-8")
+root = tk.Tk()
+root.withdraw()
+if sys.argv[2] == "pinned":
+    from d104_qa_runtime_guard import pinned_signal_contract
+    assert pinned_signal_contract() == "preserve-preinstalled-handler"
+    assert root.tk.call("package", "provide", "Tk") == "9.1.0"
+assert root.tk.call("tk", "windowingsystem") == "aqua"
+root.after(20, lambda: print("READY", flush=True))
+root.mainloop()
+"""
+                dfl_proc = subprocess.Popen(
+                    [sys.executable, "-B", "-c", dfl_code, str(dfl_marker),
+                     "pinned" if pinned else "regular"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    env=_child_env(tmp),
+                )
+                try:
+                    _wait_for_line(dfl_proc, "READY")
+                    dfl_proc.send_signal(signal.SIGTERM)
+                    dfl_rc = dfl_proc.wait(timeout=10)
+                finally:
+                    _close_proc(dfl_proc)
+                if pinned:
+                    self.assertEqual(dfl_rc, 1, "Pinned Aqua Tk must exit through Tcl_Exit(1) with SIG_DFL")
+                else:
+                    self.assertNotEqual(dfl_rc, 0, "Bare Aqua Tk must terminate on SIGTERM")
+                self.assertTrue(dfl_marker.exists(), "Bare Aqua Tk must not clean synthetic recovery marker")
+
+    @unittest.skipUnless(sys.platform == "darwin", "Pinned Aqua Tk signal contract")
+    def test_aqua_pre_tk_signal_contract(self):
+        if not self._pinned_aqua_qa_active():
+            self.skipTest("Pinned Aqua signal contract is not applicable to regular Tk")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             if sys.platform == "darwin":
@@ -225,7 +285,13 @@ def pre_handler(_signum, _frame):
 signal.signal(signal.SIGTERM, pre_handler)
 root = tk.Tk()
 root.withdraw()
-root.after(20, lambda: print("READY", flush=True))
+tk_ver = str(root.tk.call("package", "present", "Tk"))
+# A version string alone does not establish native source provenance.
+from d104_qa_runtime_guard import pinned_signal_contract
+contract = pinned_signal_contract()
+assert root.tk.call("tk", "windowingsystem") == "aqua"
+assert tk_ver == "9.1.0"
+root.after(20, lambda: print(f"READY {contract}", flush=True))
 root.mainloop()
 """
                 pre_proc = subprocess.Popen(
@@ -236,14 +302,19 @@ root.mainloop()
                     env=_child_env(tmp),
                 )
                 try:
-                    _wait_for_line(pre_proc, "READY")
+                    ready_line = _wait_for_line(pre_proc, "READY")
+                    self.assertEqual(ready_line, "READY preserve-preinstalled-handler")
                     pre_proc.send_signal(signal.SIGTERM)
                     pre_rc = pre_proc.wait(timeout=10)
                 finally:
                     _close_proc(pre_proc)
-                self.assertNotEqual(pre_rc, 0, "Expected pre-Tk SIGTERM handler to be overwritten on Aqua Tk")
-                self.assertTrue(pre_marker.exists(), "Pre-Tk handler did not clean synthetic recovery marker")
+                self.assertEqual(pre_rc, 0, "Pinned Aqua Tk must preserve the preinstalled handler")
+                self.assertFalse(pre_marker.exists(), "Preserved handler must clean synthetic marker")
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX SIGTERM subprocess test")
+    def test_app_host_external_sigterm_runs_cleanup_on_main_thread(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
             marker = tmp_path / "post_tk_marker.txt"
             report = tmp_path / "cleanup_report.json"
             post_code = """

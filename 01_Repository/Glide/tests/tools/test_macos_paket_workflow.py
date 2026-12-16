@@ -80,7 +80,7 @@ class MacWorkflowTests(unittest.TestCase):
         if executable is None:
             self.skipTest("Keine lokale Bash für Shell-Syntaxprüfung verfügbar")
         blocks = list(run_blocks(self.source))
-        self.assertEqual(len(blocks), 12)
+        self.assertEqual(len(blocks), 14)
         with tempfile.TemporaryDirectory() as directory:
             for index, block in enumerate(blocks):
                 path = Path(directory) / f"step-{index}.sh"
@@ -100,7 +100,7 @@ class MacWorkflowTests(unittest.TestCase):
         self.assertRegex(self.source, r"vollpruefung:\n\s+description:.*\n\s+type: boolean\n\s+default: false")
         step = self.source.split("- name: Vollständige native macOS-Prüfung", 1)[1].split("      - name:", 1)[0]
         self.assertIn("github.event_name == 'workflow_dispatch' && inputs.vollpruefung", step)
-        self.assertIn('"$MAC_PYTHON" -B tests/tools/pruefen.py --zugang-nativ --modus voll --vordergrund', step)
+        self.assertIn('"$QA_PYTHON" -B tests/tools/pruefen.py --zugang-nativ --modus voll --vordergrund', step)
         self.assertIn('tests/tools/macos_desktop.py --breite 1920 --hoehe 1080', step)
         self.assertIn('${{ runner.temp }}/glide-macos-desktop.json', self.source)
         self.assertIn('--protokoll "$RUNNER_TEMP/glide-macos-voll" --timeout 900', step)
@@ -137,6 +137,47 @@ class MacWorkflowTests(unittest.TestCase):
         self.assertIn('cwd=outer, check=True',freeze)
         self.assertIn("${{ runner.temp }}/glide-macos-voll", self.source)
         self.assertLess(self.source.index("PYTHONPATH=%s"), self.source.index("- name: Vollständige native macOS-Prüfung"))
+
+
+    def test_isolated_qa_runtime_contract(self):
+        prepare = self.source.split(
+            "- name: Isolierten Aqua-QA-Interpreter vorbereiten", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn("tests/tools/qa_runtime_macos.py", prepare)
+        self.assertIn("--runtime-bau", prepare)
+        self.assertIn("QA_PYTHON=%s", prepare)
+        shutdown = self.source.split(
+            "- name: Nativer TaskQueue- und SIGTERM-Shutdown", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn("D104_REQUIRE_PINNED_SIGNAL_CONTRACT", shutdown)
+        self.assertIn(
+            '"$QA_PYTHON" -B tests/integration/test_app_host_sigterm.py',
+            shutdown
+        )
+        self.assertIn(
+            '"$QA_PYTHON" -B tests/integration/test_background_shutdown.py',
+            shutdown
+        )
+        start = self.source.split(
+            "- name: Isolierte native Startwege und Runtime-Identität", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn(
+            '"$QA_PYTHON" -B tests/integration/test_startwege.py',
+            start
+        )
+        full = self.source.split(
+            "- name: Vollständige native macOS-Prüfung", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn("D104_REQUIRE_PINNED_SIGNAL_CONTRACT", full)
+        self.assertIn(
+            '${{ runner.temp }}/glide-qa-runtime/evidence',
+            self.source
+        )
+        package = self.source.split(
+            "- name: Nativen Paketbau und Prozesssandbox-Startprüfung ausführen", 1
+        )[1].split("      - name:", 1)[0]
+        self.assertIn('--python "$MAC_PYTHON"', package)
+        self.assertNotIn('--python "$QA_PYTHON"', package)
 
     def test_dmg_is_built_from_checked_archive_and_compared_after_mount(self):
         step = self.source.split("- name: Geprüftes Archiv als DMG verpacken und Inhalt gegenprüfen", 1)[1].split("      - name:", 1)[0]

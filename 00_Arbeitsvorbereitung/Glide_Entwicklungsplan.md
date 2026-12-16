@@ -1,5 +1,22 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
+## D104 Runtime-Integration (16.12.2026)
+
+M1: Lokaler CPython-3.14.11-/Aqua-Runtime-Nachweis,
+Signalregression und CI-Vertragstests bestanden.
+Systemregister V1.135, Produktversionen unveraendert.
+Aktueller Nachweis im
+[QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d104-runtime-integration-16122026).
+
+Registerpruefung, Lieferabgleich, lokale CI-Grundstufe und native Checkpoint-Nachpruefung bestanden.
+Naechste Reihenfolge: Entwicklungscommit und Sicherung, commitgebundener Checkpoint, native Vollpruefung und Remote-CI-Vollmatrix,
+Inhaberfreigabe und danach getrennte Host-Uebernahmen.
+
+Die Migration des offiziellen macOS-Paketinstallers
+von 3.14.5 auf 3.14.11 bleibt ein separater
+Paketierungs- und Lizenzabgleich.
+M1 bleibt offen; Meilensteinfolge unveraendert.
+
 ## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
 
 D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synthetische Pinnwand-Tastaturereignisse setzen ein aktives Testfenster voraus. Produktivlogik der Pinnwand unverändert. Neue native Gegenproben und offizielle Vollqualifizierung offen.
@@ -170,7 +187,7 @@ Abnahme des späteren Schnitts je Typ und Ansicht umfasst Standard, individuelle
 
 Stand 12.12.2026 · Glide 1.3.1 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
 
-Stand 15.12.2026 · Glide 1.3.1 (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.134.2 · Shell 0.19.1 · Bento 0.10.2.
+Stand 16.12.2026 · Glide 1.3.1 (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.135 · Shell 0.19.1 · Bento 0.10.2.
 
 **Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) ist vom Inhaber gemergt (Main `287a3a14`). Windows-Vollprüfung bleibt rot, jetzt in `test_ki_arbeitsablauf` (Kontextpaket); die Prüfung meldet die Ursache künftig ausdrücklich. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026).
 
