@@ -142,6 +142,133 @@ class SettingsViewTest(unittest.TestCase):
         self.view.save()
         self.assertEqual(self.saved["shell.font_scale"], 1.0)
 
+    def test_search_input_axis(self):
+        for lang, theme in (("de", BentoContext()), ("en", BentoContext(theme=DARK))):
+            self.view.set_language(lang)
+            self.view.update_theme(theme)
+            self.view.select("appearance")
+            for geometry in ("980x640", "1400x820", "560x500", "980x640"):
+                self.win.geometry(geometry)
+                self.pump()
+                controls = [w for w in self.view.controls.values() if w.winfo_ismapped()]
+                self.assertTrue(controls)
+                entry = self.view.search_entry.field_frame
+                axis = min(getattr(w, "field_frame", w).winfo_rootx() for w in controls)
+                print("SETTINGS_AXIS", lang, geometry, entry.winfo_rootx(), axis, flush=True)
+                self.assertLessEqual(abs(entry.winfo_rootx() - axis), 1,
+                                     "SETTINGS_SEARCH_AXIS_MISMATCH")
+                self.assertGreater(entry.winfo_width(), 1)
+                self.assertLessEqual(entry.winfo_rootx() + entry.winfo_width(),
+                                     self.view.winfo_rootx() + self.view.winfo_width())
+
+    def test_owner_bento_surfaces_padding_and_host_colors(self):
+        from glide_bento.card import BentoCard
+        for lang, theme in (("de", dict(BentoContext().theme)), ("en", dict(DARK))):
+            theme.update(accent="#8B49B5", ui_accent="#187A69", selection="#185A50",
+                         selection_text="#FFFFFF", input_border="#676767")
+            self.view.set_language(lang)
+            self.view.update_theme(BentoContext(theme=theme))
+            self.view.select("appearance")
+            for geometry in ("980x640", "1400x820", "560x500", "980x640"):
+                self.win.geometry(geometry)
+                self.pump()
+                view = self.view
+                self.assertIsInstance(getattr(view, "header_card", None), BentoCard,
+                                      "OWNER_BENTO_HEADER_REQUIRED")
+                self.assertIsInstance(view.actions_card, BentoCard)
+                self.assertIsInstance(view.category_card, BentoCard)
+                self.assertFalse(any(isinstance(w, tk.Label) for w in view.content.winfo_children()))
+                self.assertEqual(view._search_placeholder.cget("anchor"), "w")
+                self.assertEqual(view._search_placeholder.cget("justify"), "left")
+                self.assertLessEqual(abs(view._search_placeholder.winfo_rootx() -
+                                         view.title_label.winfo_rootx()), 1)
+                self.assertEqual(view.nav_items["appearance"].cget("bg"), theme["selection"])
+                self.assertEqual(view.nav_items["appearance"].cget("fg"), theme["selection_text"])
+                self.assertEqual(view.search_entry.cget("highlightbackground"), theme["input_border"])
+                self.assertEqual(view.search_entry.cget("bg"), theme["input"])
+                for card in (view.header_card, view.category_card, view.actions_card):
+                    self.assertEqual(card.fill_color, theme["card_bg"])
+                    self.assertEqual(card.body.cget("bg"), card.fill_color)
+                    self.assertGreater(card.winfo_height(), 1)
+                for _spec, card in view.grid._cards:
+                    self.assertEqual(card.fill_color, theme["card_bg"])
+                    bottom = card.winfo_rooty() + card.winfo_height() - (card.body.winfo_rooty() + card.body.winfo_height())
+                    minimum = view.context.tokens.card_padding_y + view.context.tokens.gap_compact
+                    print("OWNER_PADDING", lang, geometry, card.spec.key, bottom, minimum, flush=True)
+                    self.assertGreaterEqual(bottom, minimum - 1)
+                self.assertLessEqual(view.save_button.winfo_rootx() + view.save_button.winfo_width(),
+                                     view.winfo_rootx() + view.winfo_width() + 1)
+                self.assertGreater(view.canvas.winfo_height(), 1)
+            view.search("bewegung" if lang == "de" else "motion")
+            self.pump()
+            self.assertIsInstance(view.results_card, BentoCard)
+            self.assertTrue(view.result_items)
+            self.assertTrue(all(w.master is view.results_card.body for w in view.result_items))
+            view.search("not-a-real-setting-xyz")
+            self.pump()
+            self.assertIsInstance(view.results_card, BentoCard)
+            self.assertFalse(view.result_items)
+            view.search("")
+            self.pump()
+
+    def test_owner_scroll_only_with_overflow(self):
+        from glide_shell.workspaces import ScrollRouter
+        self.win.geometry("980x820")
+        view = self.view
+        view.search("not-a-real-setting-xyz")
+        self.pump()
+        router = ScrollRouter.for_widget(view)
+        for canvas, child in ((view.nav_canvas, view.nav_main), (view.canvas, view.content)):
+            self.assertEqual(canvas.yview(), (0.0, 1.0), "OWNER_SCROLL_REGION_REQUIRED: short content must fit")
+            region = tuple(map(float, canvas.tk.splitlist(canvas.cget("scrollregion"))))
+            self.assertGreaterEqual(region[3] - region[1], canvas.winfo_height(),
+                                    "OWNER_SCROLL_REGION_REQUIRED")
+            for direction in (6, -6):
+                router.route(child, direction)
+                self.pump()
+                self.assertEqual(canvas.yview(), (0.0, 1.0), "phantom wheel movement")
+            tall = tk.Frame(child, height=1500, width=1)
+            tall.pack(fill="x")
+            self.pump()
+            self.assertLess(canvas.yview()[1], 1.0, "real overflow must scroll")
+            router.route(tall, 12)
+            self.pump()
+            self.assertGreater(canvas.yview()[0], 0.0, "wheel must move tall content")
+            tall.destroy()
+            self.pump()
+            self.assertEqual(canvas.yview(), (0.0, 1.0), "shrink resets the scroll offset")
+            self.assertEqual(canvas.canvasy(0), 0.0)
+            print("SCROLL_OVERFLOW_ONLY", str(canvas), flush=True)
+        view.search("")
+        self.pump()
+
+    def test_owner_standard_fields_and_action_insets(self):
+        for lang, theme in (("de", BentoContext()), ("en", BentoContext(theme=DARK))):
+            self.view.set_language(lang)
+            self.view.update_theme(theme)
+            self.view.select("appearance")
+            for geometry in ("980x640", "1400x820", "560x500"):
+                self.win.geometry(geometry)
+                self.pump()
+                view = self.view
+                search = getattr(view.search_entry, "field_frame", None)
+                self.assertIsNotNone(search, "OWNER_FIELD_SURFACE_REQUIRED")
+                from glide_shell.controls import FIELD_TEXT_INSET, single_line_height
+                fields = [view.search_entry] + [w for w in view.controls.values()
+                                               if hasattr(w, "field_frame")]
+                self.assertGreater(len(fields), 1)
+                for field in fields:
+                    frame = field.field_frame
+                    self.assertEqual(frame.winfo_height(), single_line_height(field, field.cget("font")))
+                    self.assertGreaterEqual(field.winfo_rootx() - frame.winfo_rootx(), FIELD_TEXT_INSET)
+                    self.assertEqual(frame.winfo_height(), search.winfo_height())
+                card = view.actions_card
+                top = view.action_buttons.winfo_rooty() - card.winfo_rooty()
+                bottom = card.winfo_rooty() + card.winfo_height() - view.action_buttons.winfo_rooty() - view.action_buttons.winfo_height()
+                self.assertGreaterEqual(top, theme.tokens.card_padding_y - 1)
+                self.assertGreaterEqual(bottom, theme.tokens.card_padding_y - 1)
+                print("STANDARD_GEOMETRY", lang, geometry, search.winfo_height(), top, bottom, flush=True)
+
     def test_suche_springt_zur_einstellung(self):
         self.win.focus_force()
         treffer = self.view.search("bewegung")

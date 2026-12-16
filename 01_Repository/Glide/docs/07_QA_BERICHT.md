@@ -1,3 +1,25 @@
+## D104 – AMD-Restlauf und nächste Korrekturkandidaten (15.12.2026)
+
+Unabhängiger AMD-Nachlauf mit Python 3.14.7/Tk 9.0.4: 123/123 zuvor übersprungene Integrationsprüfungen, Showcase, Beispiel-/Release-Reproduktion und Screenshot-Erzeugung bestanden; 131/132 protokollierte Aufrufe grün. Archiv SHA-256 `c0776d018a7549a4c03c036056da131f160663ebda96f37d530437496fa260ca`. Die offizielle Vollprüfung bleibt fehlgeschlagen/offen; keine Übertragung auf neue Kandidatenbytes. Bilddateien sind im Archiv nicht enthalten, nur zwei Hashwerte; Sichtabnahme offen.
+
+T220: Die instrumentierte Gegenprobe ohne Displayfokus zeigte keine Zustellung von Alt+Rechts (x=16 unverändert); drei fokussierte Gegenproben zeigten einen Aufruf und x=48 auf dem 24er-Raster. Historische Klassifikation korrigiert (CRLF und Zeilenzuordnung zur tatsächlich ausgeführten Probe). Kandidat aktiviert ausschließlich das Test-Hauptfenster und verlangt den produktiv gesetzten Canvas-Fokus; kein erzwungener Produktfokus und keine gelockerte Raster-Assertion. T163: dynamische Kennzahlen und Kurzbeschreibung erhalten die Kartenfarbe wie der Elternrahmen. Gezielte Rot-/Grün-Prüfungen unter 9.0.4 und eigener 9.1.0, Lieferabgleich und offizielle Vollprüfung noch offen. Keine Freigabe; Cloud-Synchronisation nicht nachgewiesen.
+
+## D104 – Bento-Lifecycle-Korrektur und lokale Qualifizierung (15.12.2026)
+
+Ausgangscommit `bc7ff89bde9f6f257fc4463ee47c18ffb9173a4e` (PR #261). Die native Windows-Vollprüfung des vorherigen Kandidaten stoppte in T402 trotz Exitcode 0 wegen vier unbehandelter Tcl-Destroy-Rückruffehler. Ursache: vorzeitiges Löschen der toplevel-Bindung während derselben Tk-Ereignisverarbeitung. Der gemeinsame Bento-Scrollbereich bereinigt seine eigene Bindung jetzt in deren Rückruf. Ausstehende Idle-Aktualisierung, fremde Bindungen und Überlaufscrollen werden weiterhin geprüft; keine Fehlerunterdrückung. T158 unterscheidet die direkte Anlage von Seite, Galerie und Zeichnung im Ordner vom Dialogweg und prüft Zieltyp, Ordner und aktive ID.
+
+Vor Versionspflege: Windows/Python 3.14.7, direkter Interpreter; isolierte native Tk-Gegenprobe sechs Tcl-Fehler im Original, null im Kandidaten. T402 4/4, Bento-Komponenten 22/22, Einstellungsarchitektur 18/18, Host 7/7, Kompatibilität 4/4 (55/55). Korrektur-Patch SHA-256 `6da279f008d4e8c796ab7b32a028bdc15e9ff46b63a16c73a6888f4ec6ef9158`. Belegarchiv SHA-256 `ee3480cc37ff7eaa866047b70e2429a3ede6090e48b352968fefb957fc900d97`. Diese Belege gelten für die damaligen Kandidatenbytes, nicht automatisch für den neu versionierten Gesamtstand.
+
+Bento 0.10.2, Shell 0.19.1, System V1.134.2; App 1.3.1, Softwarekatalog 2026.12.15 und persistente Formate unverändert. Kompatible Fehlerkorrektur bestehender Module und Präzisierung bestehender Testdefinitionen; keine neue API oder Bedienfunktion. Neuer Lieferstand, Grundstufe, vollständige native Vollprüfung, plattformübergreifende CI, Sichtabnahme, neuer Git-Blob-Checkpoint, Inhaberfreigabe und getrennte Consumer-Übernahmen sind Gates. Sporadische Auswahlwarnung aus `test_oberflaeche33321.py` und Venv-Launcher-Kompatibilität bleiben offen. STEPS und Chess besitzen getrennte frühere lokale Testnachweise; keine Übertragung auf neue Framework-Bytes. Keine Freigabe, kein Merge/Release, Cloud-Synchronisation nicht nachgewiesen.
+
+## D104 CI-Nachlauf: Inline-Umbenennen T163 (15.12.2026)
+
+D104 CI-Nachlauf (15.12.2026), PR #261: Vollprüfung auf `5318c4df` ([Lauf 49530390926](https://github.com/n05a-design/glide-to-do/actions/runs/49530390926)) scheiterte auf Linux und Windows in T163 bei `Umbenennen not in folder_menu_labels`. Bereits vor D104 waren Inline-Umbenennen und der gemeinsame Bearbeiten-Dialog getrennte Wege; die frühere Negativprüfung auf „Umbenennen …“ durfte durch die Textbereinigung nicht zur Negativprüfung auf den existierenden Inline-Befehl werden. Der neue Test prüft Anzahl, Aktivierbarkeit und Dispatch für Ordner und Listen getrennt vom Bearbeiten-Dialog. Bestehende native Inline-Editor- und Dialogprüfungen bleiben erhalten. Nur Test und Dokumentation geändert; keine neue lokale native Prüfung, erneute GitHub-Vollmatrix, Checkpoint und Freigabe offen.
+
+## D104 CI-Nachlauf: Leerzustandsvertrag T352 (15.12.2026)
+
+D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.
+
 ## Dependabot-Buildpflege (14.12.2026)
 
 Ausgangsbasis: Main `49f05a1a`. Dependabot PR #256 aktualisiert
@@ -3083,3 +3105,39 @@ Nachweis 14.12.2026: Die vollständige lokale CI-Grundstufe unter Windows/Python
 ## FW09 – Bytegleicher SVG-Lieferstand (14.12.2026)
 
 Der Korrekturcommit `81e9971` stimmt mit dem gesicherten Git-Dateibaum und dem qualifizierten Quellcode überein. Drei SVG-Dateien des Lieferordners wurden im alten Worktree als geändert gemeldet. Die Originalarbeitskopie bleibt erhalten. Der Lieferordner erhält dieselbe explizite LF-Regel wie das Quellpaket. Git-Blob- und Checkout-Filter-Gegenprobe (autocrlf=true/false) für alle drei SVGs bestanden; SVG-Blobs und Framework-Pakete unverändert. Remote-Vollmatrix, neuer Checkpoint und Owner-Freigabe bleiben offen.
+
+## UI-Nachtrag – Suchachse und Galerie-Filterhöhe (14.12.2026)
+
+Separater lokaler Kandidat auf `44888ef0b7a874e362b4c39d5bb05298f0bfbd4a`. Die Einstellungssuche folgt der linken Eingabeachse der ersten Bento-Karte über Navigationsbreite, Inhaltsabstand und Karteninnenabstand. Die kompakte Kategorieauswahl der Galerie verwendet dieselbe Schriftgröße wie das Suchfeld und teilt dessen Zeilenhöhe. Reguläre Auswahllisten bleiben unverändert. Rot-/Grün-Geometrieproben, Einstellungen, native Galerie, Lieferabgleich, Systemregister und WA-50 lokal bestanden. Der bisherige publizierte Commit und Checkpoint bleiben erhalten. Neue Framework-Bytes: Versionsentscheidung, erneuter Commit-Export, CI und Sichtabnahme vor Übernahme. Keine Änderung am App-/Datenformat, keine Freigabe und kein Consumer-Pin-Wechsel.
+
+## Visueller FW09-Nachtrag – Einstellungen (14.12.2026)
+
+Owner-Sichtprüfung: Galerie-Filterhöhe und Zentrierung abgenommen; Einstellungen mit linker Suchbeschriftung, Kopf-/Kategorie-/Suchergebnis-/Aktionskarten, mehr Luft am Formularende und Host-Farbrollen nachgearbeitet. Kartenabstandstokens bleiben unverändert; die letzte Formularzeile erhält den vorhandenen kompakten Abstand. Auswahl nutzt die Host-Rollen selection/selection_text, Eingabefokus und Feldkontur nutzen Host-Rollen mit neutralem Fallback. Native Dialog-Chrome, Seitenleisten- und Host-Seitenvertrag bleiben erhalten. Die neue Geometrie, Theme-/Sprachwechsel, Einstellungs-Host und unveränderte Galerie wurden lokal geprüft; erneute Sichtabnahme, D104-Versionspflege, Vollmatrix, neuer Checkpoint und Übernahme bleiben offen.
+
+## FW09 – Feld- und Flächennorm, erster gemeinsamer Schnitt (14.12.2026)
+
+Owner-Nachtrag: Standard-Einzeilenfelder verwenden eine gemeinsame Mindesthöhe 42 px (mit Schriftwachstum), 12 px Textinnenrand und Host-Feldkontur/Fokus. Kompakte Galerie (34 px) und bestehende Hauptwerkzeuge (38 px) bleiben gesonderte Dichtestufen. Formular-Entries/Spinboxes und reguläre Glide-Auswahlfelder nutzen den gemeinsamen Höhenvertrag; Suchfeld in Settings und Host-Editoren erhalten eine gepolsterte Rahmenfläche. Windows-Menüleiste nutzt die Kartenfarbe ihrer Kopfzeile statt der Fensterfarbe. Feste Settings-Aktionskarte nutzt den regulären Karteninnenrand; Scrollbereiche bleiben bei passendem Inhalt am Ursprung und scrollen nur bei echtem Überlauf. Bisherige Karten- und Galerieprüfungen bleiben wirksam. Statische appweite Aufrufstelleninventur liegt im lokalen Nachweis UI_CONTROL_INVENTORY.json/.csv. Nicht migrierte Sonder-/Altaufrufe und native Mehrzeilenfelder sind keine freigegebene Vollabnahme. Gezielte Regression, danach Sichtprüfung, Restmigration, D104-Versionspflege und Vollmatrix; keine Freigabe/Verbraucherpinnung.
+
+
+### Visueller Ecosystem-Nachtrag 15.12.2026 (lokaler Kandidat)
+
+FW09-Einstellungsflächen bleiben erhalten. Chess-Kataloglogo V.03-03 aus
+Chess-Commit `2c2c48c0bc05f63bec9eb61b23d18848dd8919af`; Original-SVG SHA-256 `cf0603b2df50a71e58288496ff041bd4ce7728911b0debb89dba22e30eed325b`.
+Das Katalog-SVG entfernt nur die externe DTD, PNG aus dem versionierten 256-px-Export.
+Logo-Sicherheitsprüfung separat protokolliert. Aktionssuffixe in UI-Sprachkatalogen
+und eindeutig erkannten UI-Literalen korrigiert; übrige Treffer im externen Audit.
+Vollständige native Qualifizierung und formale Framework-Versionierung offen.
+Die fehlgeschlagenen Intel-Vollprüfungen bleiben unverändert dokumentiert.
+
+
+### Textaudit-Nachtrag 15.12.2026
+
+429 verbliebene Glide-Literale anhand des überprüften Audits korrigiert,
+inklusive Fallbacks und Aktionsgruppierung. Alte Aktionsnamen bleiben als
+Abfrageeingabe kompatibel. Zwei semantische Treffer bleiben bewusst erhalten:
+Traceback-Auslassung und die dynamische Kürzungsassertion. Visuelle Abnahme
+der gemeinsamen Vorschau durch den Owner; native Vollprüfung offen.
+
+### D104 / FW09-Ecosystem: lokaler Konsolidierungsschnitt (15.12.2026)
+
+Vorheriger Stand: TEST_REFERENCE_STATIC_PASS, 85 ausgewählte Tests bestanden auf dessen Bytes. Neuer Kandidat: Shell 0.19.1, Bento 0.10.1, System V1.134.1. Katalog 2026.12.15 aktualisiert nur die Logo-Provenienz und Ressource, keine neue GitHub-Metadatenprüfung zum Katalogdatum. Von 34 Suffix-Prädikaten bleiben 31 funktionale und eine semantische Negativprüfung erhalten; zwei Teststellen werden nachgezogen. Fensterwegtest behält mindestens 40 Fenster, Fehler- und Esc-Prüfungen; zusätzliche Abdeckung je Menüquelle. Die native Suite ist nicht ausgeführt. Prüfprotokolle des neuen Schnitts separat in RESULTS.json; keine Übertragung früherer Laufresultate auf neue Bytes. App-/Datenformate, historische Nachweise und Host-Pins unverändert. Kein qualifizierter Git-Blob-Checkpoint oder Release.

@@ -324,7 +324,7 @@ with tempfile.TemporaryDirectory(prefix="glide-komfort-") as ordner:
         assert geoeffnet, "Umschalt+Enter öffnet die erweiterte Eingabe nicht"
         # Ohne Dauerknopf bleibt ein Menü- und Palettenweg zur vollständigen Maske.
         erweitert = next(eintrag for eintrag in app.app_action_entries() if eintrag["id"] == "add_item_advanced")
-        assert erweitert["label"] == "Neuer Punkt mit allen Angaben …" and erweitert["group"] == "Neu anlegen", erweitert
+        assert erweitert["label"] == "Neuer Punkt mit allen Angaben" and erweitert["group"] == "Neu anlegen", erweitert
         vorher = len(app.items)
         app.clear_entry_placeholder()
         app.entry.insert(0, "Über den Plusknopf")

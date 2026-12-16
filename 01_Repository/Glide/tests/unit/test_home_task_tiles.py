@@ -65,7 +65,7 @@ class HomeTaskTilesTests(unittest.TestCase):
                             plan=record.open_list, proposal=record.today))
         renderer.render_focus(None, FocusContent(TaskLink('Aufgabe', 'l', 'x', 'accent')))
         next(command for title, command, color in record.actions if title == 'Fokus starten')()
-        next(command for title, command, color in record.actions if title == 'Einplanen …')()
+        next(command for title, command, color in record.actions if title == 'Einplanen')()
         self.assertEqual(record.calls, [('complete', 'x'), ('list', 'x')])
         record.actions.clear()
         renderer.render_today(None, self.content())

@@ -490,3 +490,17 @@ Grundlage sind die [Entscheidungen aus der Phase-III-Abnahme](ARBEITSRICHTUNG.md
 ### Einstellungen nach D114/G6.3
 
 Glide verwendet die gemeinsame Kategorienavigation und Bento-Karten. Eingaben, Auswahl und Fehler verwenden dieselben Token- und Fokusrollen wie die anderen Dialoge. Hinweise und Beschriftungen brechen im Inhaltsbereich um. Kopf und Abschlussaktionen bleiben erreichbar, während die Karten scrollen. Design-, Hintergrund-, Monogramm- und Schriftmuster wirken im Dialog.
+
+### FW09 – gemeinsame Feld- und Aktionsflächen (Entwicklungskandidat 14.12.2026)
+
+Einzeilige Standard-Formularfelder nutzen 42 px Mindesthöhe bzw. Schriftzeilenhöhe plus 18 px, 12 px horizontalen Textinnenrand und semantische Host-Feld-/Fokusrollen. Kompakte Filter 34 px und Hauptwerkzeugleisten 38 px sind getrennte Dichtestufen; keine feste Höhe für mehrzeilige Inhalte. Native Editorfunktion, Auswahl, Validierung und Tastaturfokus bleiben erhalten. Aktionsflächen verwenden den regulären Karteninnenrand, Menütitel im Ruhezustand die tatsächliche Kartenfarbe. Scrollbereiche mindestens so groß wie ihr Viewport; Mausrad nur bei Überlauf in der jeweiligen Richtung. Appweite Übernahme wird pro Aufrufstelle und mit nativer Regression nachgewiesen; keine Vollabnahme allein aus dem Inventar.
+
+
+### Owner-Nachtrag 15.12.2026 – sichtbare Aktionstexte
+
+Statische sichtbare Button-, Menü- und Dialogbeschriftungen enden nicht mit `...` oder `…`.
+Aktionen klar benennen, auch wenn sie ein weiteres Fenster öffnen. Das gilt für Deutsch
+und Englisch in Glide, Chess & Chains und STEPS. Ein eigenständiges Mehr-Symbol,
+semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige dynamische
+Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
+mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.

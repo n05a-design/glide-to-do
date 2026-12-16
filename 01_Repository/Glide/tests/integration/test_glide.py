@@ -29,6 +29,46 @@ def load_module():
     return module
 
 
+def assert_sidebar_inline_rename_route(app, root, menu, row):
+    """Check the existing inline command independently of its visible label suffix.
+
+    This checks dispatch; the real editor, commit and rejection are tested below.
+    """
+    from unittest.mock import patch
+
+    indices = [i for i in range(menu.index("end") + 1)
+               if menu.type(i) == "command" and menu.entrycget(i, "label") == "Umbenennen"]
+    assert len(indices) == 1, (row, indices)
+    assert menu.entrycget(indices[0], "state") == "normal", row
+    expected_iid = app.find_sidebar_iid(row)
+    with patch.object(app, "find_sidebar_iid", wraps=app.find_sidebar_iid) as lookup, \
+            patch.object(app, "begin_sidebar_rename") as inline, \
+            patch.object(app, "edit_folder_details") as folder_dialog, \
+            patch.object(app, "edit_list_details") as list_dialog:
+        menu.invoke(indices[0])
+        root.update()
+        lookup.assert_any_call(row)
+        inline.assert_called_once_with(expected_iid)
+        folder_dialog.assert_not_called()
+        list_dialog.assert_not_called()
+
+
+def assert_windows_menu_surface(app):
+    """FW09: the four menu controls belong to the header card, not the window."""
+    bar = app.custom_menubar
+    title = app.title_row
+    card = app.theme["card"]
+    assert bar.master is title, "FW09_MENU_PARENT"
+    assert [key for widget, key, _ in app.theme_widgets if widget is bar] == ["card"], "FW09_MENU_ROLE"
+    assert title.cget("bg") == card, "FW09_MENU_TITLE_COLOR"
+    assert bar.cget("bg") == card, "FW09_MENU_BAR_COLOR"
+    assert len(app.custom_menu_buttons) == 4
+    for button in app.custom_menu_buttons:
+        assert button.master is bar, "FW09_MENU_BUTTON_PARENT"
+        assert button.bg_key == "card", "FW09_MENU_BUTTON_ROLE"
+        assert button.cget("bg") == card and button.bg_color == card, "FW09_MENU_BUTTON_COLOR"
+
+
 def read_windows_dark_caption_value(root):
     """Liest den realen DWM-Dark-Mode-Wert des gemappten Hauptfensters."""
     if os.name != "nt":
@@ -410,8 +450,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         finally:
             app._post_custom_menu = real_post_menu
         assert app.theme_name == "dark"
-        assert app.custom_menubar.cget("bg") == app.theme["bg"]
-        assert app.custom_menu_buttons[0].cget("bg") == app.theme["bg"]
+        assert_windows_menu_surface(app)
 
         # Der gespeicherte Dark Mode muss bereits beim ersten Mapping die
         # native Windows-Titelleiste erreichen, nicht erst nach einem Toggle.
@@ -471,6 +510,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         app.toggle_theme()
         pump_tk(root, max(app.WINDOWS_CHROME_RETRY_DELAYS_MS) + 200)
         assert app.theme_name == "light"
+        assert_windows_menu_surface(app)
         light_caption = read_windows_dark_caption_value(root)
         assert light_caption is not None
         assert light_caption == 0
@@ -478,8 +518,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         app.toggle_theme()
         pump_tk(root, max(app.WINDOWS_CHROME_RETRY_DELAYS_MS) + 200)
         assert app.theme_name == "dark"
-        assert app.custom_menubar.cget("bg") == app.theme["bg"]
-        assert app.custom_menu_buttons[0].cget("bg") == app.theme["bg"]
+        assert_windows_menu_surface(app)
         root.withdraw()
 
     normal_list = next(entry for entry in app.lists if not app.is_inbox_list(entry))
@@ -780,16 +819,16 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         for index in range(folder_menu.index("end") + 1)
         if folder_menu.type(index) != "separator"
     ]
-    assert "Bearbeiten (Titel, Beschreibungstext) …" in folder_menu_labels
-    assert "Umbenennen …" not in folder_menu_labels
-    assert "Beschreibungstext bearbeiten …" not in folder_menu_labels
+    assert "Bearbeiten (Titel, Beschreibungstext)" in folder_menu_labels
+    assert_sidebar_inline_rename_route(app, root, folder_menu, ("folder", second_folder["id"]))
+    assert "Beschreibungstext bearbeiten" not in folder_menu_labels
     assert "Ordner mit Listen in den Papierkorb" in folder_menu_labels
     original_page_dialog = app.themed_page_details_dialog
     app.themed_page_details_dialog = lambda *_args, **_kwargs: {
         "title": "Ordner B",
         "note": "Beschreibung von Ordner B",
     }
-    description_index = folder_menu_labels.index("Bearbeiten (Titel, Beschreibungstext) …")
+    description_index = folder_menu_labels.index("Bearbeiten (Titel, Beschreibungstext)")
     command_indices = [
         index
         for index in range(folder_menu.index("end") + 1)
@@ -797,7 +836,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     ]
     folder_menu.invoke(command_indices[description_index])
     folder_menu.destroy()
-    root.update()  # Einträge mit „…“ laufen seit 29.09.2026 im nächsten Leerlauf
+    root.update()  # Auch verzögert ausgeführte Menübefehle müssen abgeschlossen sein.
     assert second_folder["note"] == "Beschreibung von Ordner B"
     assert second_folder["title"] == "Ordner B"
 
@@ -808,8 +847,8 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         for index in range(list_menu.index("end") + 1)
         if list_menu.type(index) != "separator"
     ]
-    assert "Bearbeiten (Titel, Beschreibungstext) …" in list_menu_labels
-    assert "Umbenennen …" not in list_menu_labels
+    assert "Bearbeiten (Titel, Beschreibungstext)" in list_menu_labels
+    assert_sidebar_inline_rename_route(app, root, list_menu, ("list", new_project_list["id"]))
     assert "In den Papierkorb" in list_menu_labels
     list_menu.destroy()
     app.themed_page_details_dialog = lambda *_args, **_kwargs: {
@@ -1290,7 +1329,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     app.tree.focus(menu_group["id"])
     assert menu_labels(app.build_item_context_menu())[0] == "Gruppenaktionen"
     background_labels = menu_labels(app.build_tree_background_menu())
-    for expected in ("Neuer Punkt …", "Neue Gruppe …", "Sortieren", "Liste exportieren"):
+    for expected in ("Neuer Punkt", "Neue Gruppe", "Sortieren", "Liste exportieren"):
         assert expected in background_labels, (expected, background_labels)
 
     menu_folder = app.new_folder_object("Menueordner")
@@ -1301,7 +1340,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     list_labels = menu_labels(app.build_sidebar_context_menu(("list", menu_list["id"])))
     for expected in (
         "Öffnen",
-        "Bearbeiten (Titel, Beschreibungstext) …",
+        "Bearbeiten (Titel, Beschreibungstext)",
         "Listenfarbe",
         "Verschieben",
         "Duplizieren",
@@ -1312,7 +1351,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     folder_labels = menu_labels(app.build_sidebar_context_menu(("folder", menu_folder["id"])))
     for expected in (
         "Öffnen",
-        "Bearbeiten (Titel, Beschreibungstext) …",
+        "Bearbeiten (Titel, Beschreibungstext)",
         "Ordnerfarbe",
         "Neu anlegen",
         "Ordner auflösen (Listen bleiben)",
@@ -1323,7 +1362,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     creation_index = next(i for i in range(folder_menu.index("end") + 1)
                           if folder_menu.type(i) == "cascade" and folder_menu.entrycget(i, "label") == "Neu anlegen")
     creation_menu = root.nametowidget(folder_menu.entrycget(creation_index, "menu"))
-    assert "Neue Liste …" in menu_labels(creation_menu)
+    assert "Neue Liste" in menu_labels(creation_menu)
     # Der geschuetzte Eingang bleibt loeschgeschuetzt.
     protected_inbox = next(entry for entry in app.lists if app.is_inbox_list(entry))
     inbox_menu = app.build_sidebar_context_menu(("list", protected_inbox["id"]))
@@ -1486,7 +1525,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
         app.show_header_overflow_menu()
         settings_index = next(index for index in range(overflow_menu.index("end") + 1)
                               if overflow_menu.type(index) == "command"
-                              and overflow_menu.entrycget(index, "label") == "Einstellungen …")
+                              and overflow_menu.entrycget(index, "label") == "Einstellungen")
         overflow_menu.invoke(settings_index)
         root.update()  # Menübefehle laufen seit 3.32.0 im nächsten Leerlauf.
         assert settings_opened == [True]
@@ -1627,7 +1666,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     app.tree.selection_set(trash_rows[0])
     assert app.get_selected_trash_ids() == [trashed_entry["id"]]
     trash_menu_labels = menu_labels(app.build_trash_context_menu(trash_rows[0]))
-    for expected in ("Wiederherstellen", "In Ordner wiederherstellen …", "Endgültig entfernen", "Papierkorb leeren"):
+    for expected in ("Wiederherstellen", "In Ordner wiederherstellen", "Endgültig entfernen", "Papierkorb leeren"):
         assert expected in trash_menu_labels, (expected, trash_menu_labels)
     # Im Papierkorb entstehen keine neuen Punkte.
     before_trash_add = len(app.trash)
@@ -2903,7 +2942,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     nested_menu = app.build_sidebar_context_menu(("folder", nest_top["id"]))
     nested_index = next(i for i in range(nested_menu.index("end") + 1)
                         if nested_menu.type(i) == "cascade" and nested_menu.entrycget(i, "label") == "Neu anlegen")
-    assert "Neuer Unterordner …" in menu_labels(root.nametowidget(nested_menu.entrycget(nested_index, "menu")))
+    assert "Neuer Unterordner" in menu_labels(root.nametowidget(nested_menu.entrycget(nested_index, "menu")))
     app.set_active_folder(nest_top["id"])
     overview_rows = app.tree.get_children("")
     assert any(str(iid).startswith("folder-folder:") for iid in overview_rows), overview_rows
@@ -3167,6 +3206,9 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert app.title_label.winfo_ismapped() and visible_subtitle
     for widget in visible_subtitle:
         assert widget.winfo_rooty() >= app.title_label.winfo_rooty() + app.title_label.winfo_height() - 1
+        # D104: Kennzahlen und Kurzbeschreibung teilen die Kartenfläche.
+        assert widget.winfo_rgb(widget.cget("bg")) == widget.winfo_rgb(widget.master.cget("bg")), (
+            "D104_HEADER_SUBTITLE_SURFACE", widget.cget("text"), widget.cget("bg"), widget.master.cget("bg"))
     header_list["labels"] = saved_header_labels
     app.update_page_labels()
 

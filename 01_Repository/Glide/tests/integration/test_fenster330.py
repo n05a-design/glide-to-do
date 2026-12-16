@@ -2,8 +2,8 @@
 """Jedes Fenster über den Weg, den der Nutzer nimmt (Befunde R10 und R11, 29.09.2026).
 
 Die Suite öffnet alle Fenster über Menüleiste, Kontextmenüs, „+“-Menüs und die
-Knöpfe mit Fensterfolge – nicht über den direkten Funktionsaufruf. Einträge
-mit „…“ laufen dabei wie in der App erst nach dem Schließen des Menüs.
+Knöpfe mit Fensterfolge – nicht über den direkten Funktionsaufruf. Die
+Fensterwege werden explizit nach Menüquelle erfasst, unabhängig von Satzzeichen.
 
 Für jedes Fenster wird geprüft:
 
@@ -198,8 +198,184 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
     def nicht_modale():
         return [w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and w.winfo_exists()]
 
-    def menue_durchlaufen(menu, weg):
-        """Ruft jeden Eintrag mit „…“ auf; Untermenüs rekursiv."""
+    # Explizite Testinventur der früheren Fensterwege, nach Menüquelle getrennt.
+    # Keine Auswahl nach Satzzeichen; direkte Mutationen ohne Fenster bleiben außen vor.
+    FENSTER_AKTIONEN = {'menubar': (('menu.file.quick_capture', 'Schnellerfassung'),
+                 ('menu.file.new_task_advanced', 'Neuer Punkt mit allen Angaben'),
+                 ('menu.file.import.txt', 'TXT importieren'),
+                 ('menu.file.import.txt_as_lists', 'TXT als neue Liste(n)'),
+                 ('menu.file.import.csv', 'CSV importieren'),
+                 ('menu.file.import.ics', 'Kalenderdatei (ICS) importieren'),
+                 ('menu.file.import.drawing', 'Zeichnung (SVG/JSON) importieren'),
+                 ('menu.file.import.page', 'Seite aus Datei'),
+                 ('ui.show_library_import_menu.take_over_notion_export', 'Notion-Export übernehmen'),
+                 ('menu.file.import.glide_pages', 'Glide-Seiten importieren'),
+                 ('menu.file.export.txt', 'Als TXT'),
+                 ('menu.file.export.markdown', 'Als Markdown'),
+                 ('ui.menubar_structure.everything_as_a_markdown', 'Alles als Markdown-Ordner'),
+                 ('menu.file.export.csv', 'Als CSV'),
+                 ('menu.file.export.glide_page', 'Als Glide-Seite'),
+                 ('menu.file.export.board_canvas', 'Pinnwand als JSON Canvas (.canvas)'),
+                 ('ui.build_list_menu.calendar_file_ics', 'Kalenderdatei (ICS)'),
+                 ('board.action.print_pdf', 'Drucken und PDF'),
+                 ('ui.menubar_structure.provide_for_ai', 'Für KI bereitstellen'),
+                 ('ui.menubar_structure.import_ai_result', 'KI-Ergebnis importieren'),
+                 ('ui.menubar_structure.export_ai_skill', 'KI-Skill exportieren'),
+                 ('ui.menubar_structure.show_exchange_format', 'Austauschformat anzeigen'),
+                 ('ai.menu.library', 'Prompt-Bibliothek'),
+                 ('ai.menu.template', 'Prompt aus Vorlage'),
+                 ('ai.menu.page', 'Aktuelle Seite als Prompt'),
+                 ('ai.menu.context', 'Projekte, Agenten und Kontext'),
+                 ('ai.menu.documents', 'Dokumentenbibliothek'),
+                 ('ai.menu.restore', 'Prompts und Dokumente aus Sicherung'),
+                 ('ui.data_safety.menu', 'Daten und Sicherheit'),
+                 ('ui.menubar_structure.storage_status', 'Speicherstatus'),
+                 ('ui.menubar_structure.backup_overview', 'Sicherungsübersicht'),
+                 ('ui.menubar_structure.save_task_backup', 'Aufgabensicherung speichern'),
+                 ('ui.menubar_structure.load_task_backup', 'Aufgabensicherung laden'),
+                 ('ui.menubar_structure.save_full_app_backup', 'Vollständiges App-Sicherung speichern'),
+                 ('ui.menubar_structure.restore_app_backup', 'App-Sicherung wiederherstellen'),
+                 ('ui.refresh_template_actions.add_lists_folders', 'Listen/Ordner hinzufügen'),
+                 ('ui.menubar_structure.compare_backups', 'Sicherungen vergleichen'),
+                 ('ui.menubar_structure.restore_single_page', 'Einzelne Seite wiederherstellen'),
+                 ('ui.refresh_template_actions.export_templates', 'Vorlagen exportieren'),
+                 ('ui.refresh_template_actions.add_templates', 'Vorlagen hinzufügen'),
+                 ('ui.menubar_structure.task_details', 'Aufgabendetails'),
+                 ('ui.menubar_structure.title_and_description', 'Titel und Beschreibungstext'),
+                 ('ui.menubar_structure.due_date', 'Fälligkeitsdatum'),
+                 ('ui.build_item_context_menu.work_day_and_effort', 'Bearbeitungstag und Aufwand'),
+                 ('ui.add_page_label_menu.manage_labels', 'Labels verwalten'),
+                 ('ui.build_item_context_menu.group_selection', 'Auswahl gruppieren'),
+                 ('ui.build_item_context_menu.move_to_list', 'In Liste verschieben'),
+                 ('menu.file.settings', 'Einstellungen'),
+                 ('ui.menubar_structure.search_page_item_or', 'Seite, Punkt oder Aktion suchen'),
+                 ('ui.project_dashboard.menu', 'Projektübersicht'),
+                 ('ui.show_plan_day_mode_menu.day_start', 'Tagesbeginn'),
+                 ('ui.menubar_structure.switch_focus_to', 'Fokus wechseln zu'),
+                 ('ui.show_plan_day_mode_menu.day_close', 'Tagesabschluss'),
+                 ('ui.render_day_proposal.lighten_the_day', 'Tag entlasten'),
+                 ('ui.show_plan_day_mode_menu.daily_hints', 'Tageshinweise'),
+                 ('ui.open_reminders.set_up_daily_hints', 'Tageshinweise einstellen'),
+                 ('ui.calendar_footer_actions.calendar_as_busy_times', 'Kalender als Belegzeiten'),
+                 ('ui.menubar_structure.calendar', 'Kalender'),
+                 ('ui.menubar_structure.set_time_block', 'Zeitblock festlegen'),
+                 ('ui.menubar_structure.table_columns', 'Tabellenspalten'),
+                 ('ui.menubar_structure.open_tabs', 'Offene Reiter'),
+                 ('ui.menubar_structure.open_side_view', 'Nebenansicht öffnen'),
+                 ('ui.home_more_actions.set_up_home', 'Startseite einrichten'),
+                 ('menu.view.saved_filters', 'Gespeicherte Filter'),
+                 ('menu.view.save_as_view', 'Als Ansicht speichern'),
+                 ('menu.view.explain_filter', 'Filter erklären'),
+                 ('ui.menubar_structure.notifications', 'Benachrichtigungen'),
+                 ('ui.build_object_reference_menu.show_locations', 'Fundorte anzeigen'),
+                 ('menu.help.manual', 'Handbuch'),
+                 ('menu.help.component_gallery', 'Komponenten-Galerie'),
+                 ('menu.help.more_programs', 'Weitere Programme')),
+     'sidebar_list': (('ui.folder_quick_add_menu.from_template', 'Aus Vorlage'),
+                      ('ui.folder_quick_add_menu.new_list', 'Neue Liste'),
+                      ('ui.folder_quick_add_menu.new_note', 'Neue Notiz'),
+                      ('ui.folder_quick_add_menu.new_board', 'Neue Pinnwand'),
+                      ('ui.folder_quick_add_menu.new_subfolder', 'Neuer Unterordner'),
+                      ('ui.folder_quick_add_menu.new_folder', 'Neuer Ordner'),
+                      ('ui.folder_quick_add_menu.new_book', 'Neues Buch'),
+                      ('ui.folder_quick_add_menu.new_notebook', 'Neues Notizbuch'),
+                      ('ui.folder_quick_add_menu.import_lists', 'Listen importieren')),
+     'sidebar_pages': (('ui.folder_quick_add_menu.new_folder', 'Neuer Ordner'),
+                       ('ui.folder_quick_add_menu.new_book', 'Neues Buch'),
+                       ('menu.file.import.page', 'Seite aus Datei'),
+                       ('menu.file.import.glide_pages', 'Glide-Seiten importieren')),
+     'sidebar_notes': (('ui.folder_quick_add_menu.new_folder', 'Neuer Ordner'),
+                       ('ui.folder_quick_add_menu.new_notebook', 'Neues Notizbuch')),
+     'context_list': (('ui.folder_quick_add_menu.from_template', 'Aus Vorlage'),
+                      ('ui.folder_quick_add_menu.new_list', 'Neue Liste'),
+                      ('ui.folder_quick_add_menu.new_note', 'Neue Notiz'),
+                      ('ui.folder_quick_add_menu.new_board', 'Neue Pinnwand'),
+                      ('ui.folder_quick_add_menu.new_subfolder', 'Neuer Unterordner'),
+                      ('ui.folder_quick_add_menu.new_folder', 'Neuer Ordner'),
+                      ('ui.folder_quick_add_menu.new_book', 'Neues Buch'),
+                      ('ui.folder_quick_add_menu.new_notebook', 'Neues Notizbuch'),
+                      ('ui.folder_quick_add_menu.import_lists', 'Listen importieren'),
+                      ('ui.build_list_menu.edit_title_description', 'Bearbeiten (Titel, Beschreibungstext)'),
+                      ('ui.add_page_label_menu.manage_labels', 'Labels verwalten'),
+                      ('ui.build_object_reference_menu.show_locations', 'Fundorte anzeigen'),
+                      ('inspector.relation.add.links', 'Verknüpfen'),
+                      ('ui.build_page_menu.embed_live_list', 'Live-Liste einbetten'),
+                      ('ui.page_cover_menu.choose_image_file', 'Bilddatei auswählen'),
+                      ('ui.page_cover_menu.take_over_pixel_drawing', 'Pixelzeichnung übernehmen'),
+                      ('ui.build_list_menu.move_to_folder', 'In Ordner verschieben'),
+                      ('ui.build_list_menu.show_under_folder', 'In der Seitenleiste anzeigen unter'),
+                      ('menu.file.export.txt', 'Als TXT'),
+                      ('menu.file.export.markdown', 'Als Markdown'),
+                      ('menu.file.export.csv', 'Als CSV'),
+                      ('ui.build_list_menu.as_glide_partial_backup', 'Als Glide-Teilbackup'),
+                      ('menu.file.export.glide_page', 'Als Glide-Seite'),
+                      ('board.action.print_pdf', 'Drucken und PDF'),
+                      ('menu.file.import.csv', 'CSV importieren'),
+                      ('ui.build_list_menu.calendar_file_ics', 'Kalenderdatei (ICS)'),
+                      ('menu.file.import.ics', 'Kalenderdatei (ICS) importieren'),
+                      ('ui.build_page_menu.pixel_icon', 'Pixelsymbol'),
+                      ('ui.build_list_menu.moment_date', 'Momentdatum')),
+     'context_folder': (('ui.folder_quick_add_menu.from_template', 'Aus Vorlage'),
+                        ('ui.folder_quick_add_menu.new_list', 'Neue Liste'),
+                        ('ui.folder_quick_add_menu.new_note', 'Neue Notiz'),
+                        ('ui.folder_quick_add_menu.new_board', 'Neue Pinnwand'),
+                        ('ui.folder_quick_add_menu.new_subfolder', 'Neuer Unterordner'),
+                        ('ui.folder_quick_add_menu.new_folder', 'Neuer Ordner'),
+                        ('ui.folder_quick_add_menu.new_book', 'Neues Buch'),
+                        ('ui.folder_quick_add_menu.new_notebook', 'Neues Notizbuch'),
+                        ('ui.folder_quick_add_menu.import_lists', 'Listen importieren'),
+                        ('ui.build_folder_menu.edit_title_description',
+                         'Bearbeiten (Titel, Beschreibungstext)'),
+                        ('ui.add_page_label_menu.manage_labels', 'Labels verwalten'),
+                        ('menu.file.export.txt', 'Als TXT'),
+                        ('menu.file.export.markdown', 'Als Markdown'),
+                        ('ui.build_folder_menu.as_glide_partial_backup', 'Als Glide-Teilbackup'),
+                        ('ui.build_folder_menu.as_glide_pages', 'Als Glide-Seiten'),
+                        ('ui.build_page_menu.pixel_icon', 'Pixelsymbol')),
+     'drawing': (('drawing.menu.reference.load', 'Referenzbild laden'),
+                 ('drawing.menu.reference.reframe', 'Referenz neu rahmen'),
+                 ('drawing.menu.reference.trace', 'Referenz nachzeichnen'),
+                 ('drawing.menu.snapshot.save', 'Zwischenstand merken'),
+                 ('drawing.menu.color.replace', 'Vordergrundfarbe in der Zeichnung ersetzen'),
+                 ('drawing.animation.frames', 'Bilder'),
+                 ('drawing.animation.play_dialog', 'Abspielen'),
+                 ('drawing.menu.animation.export_sheet', 'PNG-Spritesheet'),
+                 ('drawing.menu.animation.export_sequence', 'PNG-Einzelbildfolge'),
+                 ('drawing.menu.export.ico_transparent', 'Grund durchsichtig'),
+                 ('drawing.menu.export.ico_white', 'Grund weiß'),
+                 ('drawing.menu.export.svg', 'Als SVG exportieren'),
+                 ('drawing.menu.export.json', 'Als JSON exportieren'),
+                 ('drawing.menu.import.replace', 'SVG/JSON importieren'),
+                 ('drawing.menu.import.clipboard', 'Aus der Zwischenablage einfügen'))}
+    aufgerufene_wege = {bereich: set() for bereich in FENSTER_AKTIONEN}
+    # The folder-backed list context menu creates these objects directly.
+    # Its root-level counterpart still opens the creation dialog.
+    DIREKT_ANLEGEN = {
+        mod.glide_i18n.t("menu.file.new_page", "Neue Seite"): "page",
+        mod.glide_i18n.t("menu.file.new_gallery", "Neue Galerie"): "gallery",
+        mod.glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"): "drawing",
+    }
+    direkt_geprueft = set()
+
+    def direkt_art(bereich, weg, label):
+        if (bereich == "context_list" and liste.get("folder_id") and weg
+                and weg[-1] == mod.glide_i18n.t("ui.build_list_menu.create_new", "Neu anlegen")):
+            return DIREKT_ANLEGEN.get(label)
+        return None
+
+    def fenster_labels(bereich, weg):
+        labels = {mod.glide_i18n.t(key, fallback)
+                  for key, fallback in FENSTER_AKTIONEN[bereich]}
+        if (bereich == "context_list" and weg
+                and weg[-1] == mod.glide_i18n.t("ui.build_list_menu.create_new", 'Neu anlegen')):
+            labels.update(mod.glide_i18n.t("ui.build_list_menu.new", 'Neue {label}', label=info["label"])
+                          for info in mod.tr_table(app.LIST_KINDS).values())
+            if liste.get("folder_id"):
+                labels.update(DIREKT_ANLEGEN)
+        return labels
+
+    def menue_durchlaufen(menu, weg, bereich):
+        """Ruft die geprüften Fensteraktionen auf; Untermenüs rekursiv."""
         try:
             ende = menu.index("end")
         except mod.tk.TclError:
@@ -214,18 +390,21 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
             if art == "cascade":
                 try:
                     menue_durchlaufen(root.nametowidget(menu.entrycget(index, "menu")),
-                                      weg + [menu.entrycget(index, "label")])
+                                      weg + [menu.entrycget(index, "label")], bereich)
                 except (KeyError, mod.tk.TclError):
                     pass
                 continue
             if art != "command":
                 continue
             label = str(menu.entrycget(index, "label"))
-            if not label.rstrip().endswith(("…", "...")) or any(wort in label for wort in AUSGENOMMEN):
+            if label not in fenster_labels(bereich, weg) or any(wort in label for wort in AUSGENOMMEN):
                 continue
             if str(menu.entrycget(index, "state")) == "disabled":
                 continue
+            aufgerufene_wege[bereich].add(label)
             vorher = zustand()
+            direkt = direkt_art(bereich, weg, label)
+            ids_vorher = {e["id"] for e in app.lists} if direkt else set()
             offen_vorher = set(nicht_modale())
             try:
                 menu.invoke(index)
@@ -244,7 +423,19 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
                 except mod.tk.TclError:
                     pass
                 ruhe()
-            if zustand() == vorher:
+            if direkt:
+                neue = [e for e in app.lists if e["id"] not in ids_vorher]
+                ids_nachher = {e["id"] for e in app.lists}
+                if (len(neue) != 1 or not ids_vorher <= ids_nachher
+                        or neue[0].get("list_kind") != direkt
+                        or neue[0].get("folder_id") != liste["folder_id"]
+                        or app.active_list_id != neue[0]["id"]
+                        or zustand()[:3] != vorher[:3]):
+                    befunde.append(("Direkte Anlage fehlgeschlagen", " › ".join(weg + [label]),
+                                    (direkt, len(neue))))
+                else:
+                    direkt_geprueft.add(direkt)
+            elif zustand() == vorher:
                 offene_wege.append(" › ".join(weg + [label]))
             if getattr(app, "_quick_open", None) is not None:
                 app.close_quick_open()
@@ -261,24 +452,25 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
         # Windows nutzt die eigene Menüleiste; root.cget("menu") ist leer.
         # Beide Darstellungen verwenden dieselbe echte Tk-Menüstruktur.
         leiste = app.menubar
-        menue_durchlaufen(leiste, [])
+        menue_durchlaufen(leiste, [], "menubar")
         anzahl_leiste = len(fenster)
         # 2. „+“-Menüs der Seitenleiste
-        for knopf, befehl in ((app.add_list_button, app.show_sidebar_add_menu),
-                              (app.add_pages_button, app.show_pages_add_menu),
-                              (app.add_notes_button, app.show_notes_add_menu)):
+        for knopf, befehl, bereich in ((app.add_list_button, app.show_sidebar_add_menu, "sidebar_list"),
+                                       (app.add_pages_button, app.show_pages_add_menu, "sidebar_pages"),
+                                       (app.add_notes_button, app.show_notes_add_menu, "sidebar_notes")):
             popups.clear()
             app._popup_at_widget = lambda menu, widget: popups.append(menu)
             befehl()
             for menu in list(popups):
-                menue_durchlaufen(menu, [knopf.text if hasattr(knopf, "text") else "+"])
+                menue_durchlaufen(menu, [knopf.text if hasattr(knopf, "text") else "+"], bereich)
         del app._popup_at_widget
         # 3. Kontextmenüs von Liste und Ordner
         ordner_id = next(f["id"] for f in app.folders)
         for menu, name in ((app.build_list_menu(liste["id"]), "Liste"),
                            (app.build_folder_menu(ordner_id), "Ordner")):
             if menu is not None:
-                menue_durchlaufen(menu, [f"Kontextmenü {name}"])
+                menue_durchlaufen(menu, [f"Kontextmenü {name}"],
+                                  "context_list" if name == "Liste" else "context_folder")
         # 4. Zeichnung: Knopf „Referenz“ und „Mehr“
         app.create_new_drawing()
         ruhe()
@@ -291,7 +483,7 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
         popups.clear()
         app.show_drawing_menu(zeichnung, zeichnung.more_button)
         for menu in list(popups):
-            menue_durchlaufen(menu, ["Zeichnung › Mehr"])
+            menue_durchlaufen(menu, ["Zeichnung › Mehr"], "drawing")
 
         print(f"{len(fenster)} Fenster geöffnet und geprüft ({anzahl_leiste} über die Menüleiste).")
         if offene_wege:
@@ -299,7 +491,18 @@ with tempfile.TemporaryDirectory(prefix="glide-fenster-") as ordner:
         if befunde:
             print("Befunde:", json.dumps(befunde[:20], ensure_ascii=False, default=str))
         assert len(fenster) >= 40, len(fenster)
-        # Ein Menüeintrag mit „…“ öffnet ein Fenster oder sagt, warum nicht.
+        # Die frühere Mindestzahl und alle Fehlerassertions bleiben bestehen.
+        assert all(aufgerufene_wege.values()), {k: len(v) for k, v in aufgerufene_wege.items()}
+        for key in ("menu.file.settings", "menu.help.manual",
+                    "menu.help.component_gallery", "menu.help.more_programs"):
+            fallback = dict(FENSTER_AKTIONEN["menubar"])[key]
+            assert mod.glide_i18n.t(key, fallback) in aufgerufene_wege["menubar"], key
+        # Direkte Anlage ist ein eigener, tatsächlich geprüfter Bedienvertrag.
+        if (liste.get("folder_id")
+                and app.sidebar_section_for("folder", liste["folder_id"]) == "lists"):
+            assert direkt_geprueft == set(DIREKT_ANLEGEN.values()), direkt_geprueft
+        print("Direkte Kontextmenü-Anlagen geprüft:", sorted(direkt_geprueft))
+        # Eine explizit erfasste Fensteraktion öffnet ein Fenster oder sagt, warum nicht.
         assert not offene_wege, offene_wege
         assert not [b for b in befunde if b[0] != "Foto"], befunde[:10]
         assert not fehler, fehler[:1]

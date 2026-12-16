@@ -190,9 +190,9 @@ class HomeTaskTiles:
             row = ui.flow(tile, pady=(self.spacing[0], self.spacing[4]))
             turn = self.commands.day_shift
             ui.action(row, glide_i18n.t("mod.home_task_tiles.render_today.previous_day", 'Voriger Tag'), lambda: turn(-1), 'muted', side='left')
-            ui.action(row, glide_i18n.t("ui.home_batch.date", "Datum …"), self.commands.day_choose, 'muted', side='left')
+            ui.action(row, glide_i18n.t("ui.home_batch.date", "Datum"), self.commands.day_choose, 'muted', side='left')
             if self.commands.day_week is not None:
-                ui.action(row, glide_i18n.t("mod.home_task_tiles.render_today.week", 'Woche …'), self.commands.day_week, 'muted', side='left')
+                ui.action(row, glide_i18n.t("mod.home_task_tiles.render_today.week", 'Woche'), self.commands.day_week, 'muted', side='left')
             ui.action(row, glide_i18n.t("mod.home_task_tiles.render_today.next_day", 'Nächster Tag'), lambda: turn(1), 'muted', side='left')
             if not content.is_today:
                 ui.action(row, glide_i18n.t("menu.view.today", 'Heute'), self.commands.day_today, 'muted', side='left')
@@ -241,8 +241,8 @@ class HomeTaskTiles:
                 controls = ui.flow(tile, pady=(self.spacing[0], self.spacing[4]))
                 for title, command in ((glide_i18n.t("ui.choose_cards.select_all", 'Alle auswählen'), self.commands.selection_all),
                                        (glide_i18n.t("drawing.action.clear_selection", 'Auswahl leeren'), self.commands.selection_clear),
-                                       (glide_i18n.t("mod.home_task_tiles.render_planned.plan_selection", 'Auswahl planen …'), self.commands.selection_plan if content.selected_total else None),
-                                       (glide_i18n.t("mod.home_task_tiles.render_planned.edit_selection", 'Auswahl bearbeiten …'), self.commands.selection_edit if content.selected_total else None),
+                                       (glide_i18n.t("mod.home_task_tiles.render_planned.plan_selection", 'Auswahl planen'), self.commands.selection_plan if content.selected_total else None),
+                                       (glide_i18n.t("mod.home_task_tiles.render_planned.edit_selection", 'Auswahl bearbeiten'), self.commands.selection_edit if content.selected_total else None),
                                        (glide_i18n.t("mod.home_task_tiles.render_planned.end_selection", 'Auswahl beenden'), self.commands.selection_end)):
                     if command is not None:
                         ui.action(controls, title, command, 'muted', side='left')
@@ -260,7 +260,7 @@ class HomeTaskTiles:
                     if turn is not None:
                         ui.action(controls, title, lambda value=step: turn(value), 'muted', side='left')
             if content.writable and content.open_total and not content.selecting and self.commands.selection_start:
-                ui.action(tile, glide_i18n.t("mod.home_task_tiles.render_planned.select_several", 'Mehrere auswählen …'), self.commands.selection_start, 'muted')
+                ui.action(tile, glide_i18n.t("mod.home_task_tiles.render_planned.select_several", 'Mehrere auswählen'), self.commands.selection_start, 'muted')
         else:
             ui.label(tile, glide_i18n.t("mod.home_task_tiles.render_planned.nothing_is_planned_for", 'Für heute ist noch nichts eingeplant.') if content.is_today else
                      glide_i18n.t("mod.home_task_tiles.render_planned.nothing_is_planned_for_2", 'Für diesen Tag ist noch nichts eingeplant.'), color='muted')
@@ -301,6 +301,6 @@ class HomeTaskTiles:
                 ui.action(row, glide_i18n.t("mod.home_task_tiles.render_focus.show_focus", 'Fokus anzeigen') if content.focused else glide_i18n.t("ui.build_home_task_menu.start_focus", 'Fokus starten'),
                           lambda iid=task.item_id: focus(iid), 'due_action', side='left')
             if plan is not None:
-                ui.action(row, glide_i18n.t("mod.home_task_tiles.render_focus.schedule", 'Einplanen …'), lambda iid=task.item_id: plan(iid), 'muted', side='left')
+                ui.action(row, glide_i18n.t("mod.home_task_tiles.render_focus.schedule", 'Einplanen'), lambda iid=task.item_id: plan(iid), 'muted', side='left')
         ui.action(row, glide_i18n.t("mod.home_task_tiles.render_focus.show_in_section", '{next}  Im Abschnitt zeigen', next=self.icons['next']), self.commands.next_task, 'due_action', side='left')
         return tile

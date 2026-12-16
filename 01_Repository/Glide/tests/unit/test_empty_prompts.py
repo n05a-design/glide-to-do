@@ -51,13 +51,21 @@ class EmptyStateTests(unittest.TestCase):
                          "Zeitraum gilt nur im Notizbuch")
         self.assertIsNone(es.folder_state("journal", read_only=True).action)
 
-    def test_texts_are_prompts_and_ellipsis_only_for_dialogs(self):
+    def test_texts_are_prompts_without_static_ellipsis(self):
         for zustand in alle_zustaende():
             if zustand.action is None or zustand.action in (es.RESET_FILTER, es.SHOW_ALL_DAYS):
                 continue  # Grund statt Aufforderung
             self.assertIn(zustand.action, es.PROMPT_ACTIONS)
             self.assertFalse(zustand.fallback.startswith(("Noch keine", "Keine")), zustand.fallback)
-            self.assertEqual("…" in zustand.fallback, zustand.action in es.DIALOG_ACTIONS, zustand.fallback)
+            self.assertNotIn("…", zustand.fallback, zustand.key)
+            self.assertNotIn("...", zustand.fallback, zustand.key)
+
+    def test_dialog_actions_are_explicit(self):
+        self.assertEqual(es.DIALOG_ACTIONS, frozenset({
+            es.CREATE_NOTEBOOK, es.CREATE_LIST, es.CREATE_AREA,
+            es.MANAGE_LABELS, es.IMPORT_TEMPLATES, es.ADD_IMAGES,
+        }))
+        self.assertLessEqual(es.DIALOG_ACTIONS, es.PROMPT_ACTIONS)
 
     def test_every_key_is_translated(self):
         sprachen = {s: json.loads((GLIDE / "resources/locales" / f"{s}.json").read_text(encoding="utf-8"))
@@ -67,6 +75,10 @@ class EmptyStateTests(unittest.TestCase):
                 self.assertIn(zustand.key, daten, (sprache, zustand.key))
             self.assertEqual(sprachen["de"][zustand.key], zustand.fallback, zustand.key)
             self.assertEqual("…" in sprachen["de"][zustand.key], "…" in sprachen["en"][zustand.key], zustand.key)
+            if zustand.action in es.PROMPT_ACTIONS:
+                for sprache, daten in sprachen.items():
+                    self.assertNotIn("…", daten[zustand.key], (sprache, zustand.key))
+                    self.assertNotIn("...", daten[zustand.key], (sprache, zustand.key))
 
 
 if __name__ == "__main__":

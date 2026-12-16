@@ -33,7 +33,7 @@ class WeekChoicesTests(unittest.TestCase):
                             day_shift=lambda step: None, day_week=record.today))
         content = tiles.TodayContent(0, 0, '', (), None, False, 0, (), True)
         renderer.render_today(None, content)
-        next(command for title, command, color in record.actions if title == 'Woche …')()
+        next(command for title, command, color in record.actions if title == 'Woche')()
         self.assertEqual(record.calls, [('today',)])
 
 

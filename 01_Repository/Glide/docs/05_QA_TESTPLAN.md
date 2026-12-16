@@ -1,6 +1,8 @@
 # Prüfplan – Glide
 
-**D114/G6.3.** T394/T395 prüfen den gemeinsamen Entwurf und die Bento-Sicht. T400 prüft das Inventar. T401 prüft den Tk-freien Hostadapter mit Format-2-Rundlauf, Validierungsabbruch, Speicherfehler und Konfliktabgleich. T402 prüft produktive Glide-Kategorien, Bedienwege, Fehlerfokus und Fenstergeometrie mit künstlichen Daten. Native Bedien-, DPI- und Screenreader-Abnahmen bleiben eigenständige Nachweise.
+**D104 (Kopfkarte und Pinnwand).** T163 prüft die Farbgleichheit dynamischer Unterzeilentexte mit ihrer Kartenfläche; T220 verlangt vor synthetischen Tastaturereignissen ein aktives Hauptfenster und den durch `focus_card` gesetzten Canvas-Fokus. Raster-, Ereignis- und Datenprüfungen bleiben unverändert.
+
+**D114/G6.3.** T394/T395 prüfen den gemeinsamen Entwurf und die Bento-Sicht. T400 prüft das Inventar. T401 prüft den Tk-freien Hostadapter mit Format-2-Rundlauf, Validierungsabbruch, Speicherfehler und Konfliktabgleich. T402 prüft produktive Glide-Kategorien, Bedienwege, Fehlerfokus und Fenstergeometrie mit künstlichen Daten sowie die Tcl-Destroy-Rückrufe zweier Scrollbereiche mit fremden Bindungen und ausstehendem Idle-Zeitgeber. Native Bedien-, DPI- und Screenreader-Abnahmen bleiben eigenständige Nachweise.
 
 **Pflegebezug:** Geänderte Prüfverfahren und Pflichtfälle werden nach der [Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) mit ausführbaren Tests, System-Testkatalog und Funktionsverträgen abgeglichen. Ergebnisse gehören in den [QA-Bericht](07_QA_BERICHT.md); vorhandene Testdateien allein sind kein Ausführungsnachweis.
 

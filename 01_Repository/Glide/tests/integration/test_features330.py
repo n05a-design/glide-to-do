@@ -706,7 +706,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         app.open_quick_result(punkt_treffer)
         root.update()
         assert app.active_list_id == tief["id"] and app.tree.selection() == (tief["items"][0]["id"],)
-        assert "Seite, Punkt oder Aktion suchen …" in {entry["label"] for entry in app.app_action_entries()}
+        assert "Seite, Punkt oder Aktion suchen" in {entry["label"] for entry in app.app_action_entries()}
         assert not [entry for entry in app.app_action_entries() if entry["group"] == "Weitere Aktionen"]
 
         # ================================================================
@@ -1007,7 +1007,21 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         assert ungruppiert == {k_a["id"]: "1", k_b["id"]: "1", k_c["id"]: "2"}
         for k in (k_a, k_b, k_c):
             row_text = app.tree.item(k["id"], "text")
-            assert row_text.startswith(app.ICONS["block_handle"] + "  ")
+            # FW09: the row text begins with the checkbox; the external
+            # action control is the single move/menu grip, including nested rows.
+            assert not row_text.startswith(app.ICONS["block_handle"]), "FW09_INNER_GRIP_PRESENT"
+            assert row_text.startswith("□ " + ungruppiert[k["id"]] + ". "), row_text
+            app.tree.see(k["id"])
+            root.update()
+            app.show_quick_plan_row()
+            root.update_idletasks()
+            griffe = [b for b in app._row_action_buttons
+                      if b.winfo_ismapped() and b._row_owner == k["id"]]
+            assert len(griffe) == 1, ("FW09_OUTER_GRIP_COUNT", k["id"], len(griffe))
+            griff = griffe[0]
+            assert griff.text == app.ICONS["block_handle"], "FW09_OUTER_GRIP_SYMBOL"
+            assert griff.winfo_rootx() + griff.winfo_width() <= app.tree.winfo_rootx(), "FW09_OUTER_GRIP_AXIS"
+            assert all(griff.bind(sequence) for sequence in ("<ButtonPress-1>", "<B1-Motion>", "<ButtonRelease-1>"))
             nummer_position = row_text.find(ungruppiert[k["id"]] + ".")
             checkbox_position = row_text.find("□ ")
             assert checkbox_position >= 0 and checkbox_position < nummer_position
@@ -1527,7 +1541,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         app.duplicate_list(packliste["id"])
         kopie = next(entry for entry in app.lists if entry["id"] not in vorher_ids)
         assert kopie["journal"]["moment_date"] == "2026-09-22"
-        assert "Momentdatum …" in [app.build_list_menu(packliste["id"]).entrycget(index, "label")
+        assert "Momentdatum" in [app.build_list_menu(packliste["id"]).entrycget(index, "label")
                                    for index in range(app.build_list_menu(packliste["id"]).index("end") + 1)
                                    if app.build_list_menu(packliste["id"]).type(index) == "command"]
 
@@ -1576,9 +1590,9 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         assert {iid: app.sidebar_listbox.bbox(iid) for iid in app.sidebar_listbox.get_children("")} == vorher
         schnell = app.folder_quick_add_menu(eltern["id"])
         eintraege = [schnell.entrycget(index, "label") for index in range(schnell.index("end") + 1)]
-        assert eintraege == ["Aus Vorlage …", "Neue Liste …", "Neue Seite", "Seite aus Vorlage", "Neue Notiz …",
-                             "Neue Pinnwand …", "Neue Galerie", "Neue Zeichnung",
-                             "Neuer Unterordner …", "Neues Buch …", "Neues Notizbuch …"], eintraege
+        assert eintraege == ["Aus Vorlage", "Neue Liste", "Neue Seite", "Seite aus Vorlage", "Neue Notiz",
+                             "Neue Pinnwand", "Neue Galerie", "Neue Zeichnung",
+                             "Neuer Unterordner", "Neues Buch", "Neues Notizbuch"], eintraege
         # Jede Schnellaktion steht auch im Kontextmenü des Ordners (Tastatur).
         ordnermenue = app.build_folder_menu(eltern["id"])
         neu_index = next(index for index in range(ordnermenue.index("end") + 1)
@@ -1881,14 +1895,14 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         app.remove_detail_pane_step(d1["id"], 0)
         assert punkt(d1)["checklist"] == []
         app.choose_items_dialog = lambda *args, **kwargs: [d2["id"]]
-        app.add_detail_pane_relation("links", False, "Verknüpfen …", "Verknüpft mit")
+        app.add_detail_pane_relation("links", False, "Verknüpfen", "Verknüpft mit")
         assert punkt(d1)["links"] == [d2["id"]]
-        app.add_detail_pane_relation("blocked_by", True, "Voraussetzung …", "Wartet auf")
+        app.add_detail_pane_relation("blocked_by", True, "Voraussetzung", "Wartet auf")
         assert punkt(d1)["blocked_by"] == [d2["id"]]
         # Kreise lehnt der Bereich ab wie die Maske.
         felder_von(d2)
         app.choose_items_dialog = lambda *args, **kwargs: [d1["id"]]
-        app.add_detail_pane_relation("blocked_by", True, "Voraussetzung …", "Wartet auf")
+        app.add_detail_pane_relation("blocked_by", True, "Voraussetzung", "Wartet auf")
         assert errors and errors.pop()[0] == "Abhängigkeit abgelehnt" and not punkt(d2).get("blocked_by")
         del app.choose_items_dialog
         felder_von(d1)

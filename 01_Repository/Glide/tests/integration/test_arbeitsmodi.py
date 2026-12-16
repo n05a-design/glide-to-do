@@ -234,7 +234,7 @@ def fall_blockaktionen(lauf):
     copy_label = mod.glide_i18n.t("editor.menu.copy", "Kopieren")
     convert_label = mod.glide_i18n.t("editor.block_actions.order.convert", "Umwandeln in")
     line_label = mod.glide_i18n.t("editor.block_actions.order.line", "Zeile")
-    search_label = mod.glide_i18n.t("editor.block_actions.search", "Blockaktionen suchen …")
+    search_label = mod.glide_i18n.t("editor.block_actions.search", "Blockaktionen suchen")
     _seite, editor = seite_anlegen(lauf)
     text = editor.text
     zeile = zeile_mit(text, "• Grundriss Haus B prüfen")
@@ -639,13 +639,13 @@ def fall_drawing_more_locale(lauf):
             "frame": ("Bild 1 von 1 · ", "Bild 1 · "),
             "eyedropper": "Linksklick: Vordergrund · Rechtsklick: Hintergrund",
             "dialog": ("Bildfolge abspielen", {"Abspielen", "Von vorn", "Schließen", "Wiederholen"}, "Bild 1 von 1 · "),
-            "menu": {"Referenzbild laden …", "Zwischenstand merken …", "Zwischenstände … (0)",
-                     "Vordergrundfarbe in der Zeichnung ersetzen …", "Ansicht", "Raster", "Graustufen",
-                     "Kachelvorschau 3 × 3", "Bildfolge", "Bildfolge exportieren", "PNG-Spritesheet …",
-                     "PNG-Einzelbildfolge …", "Als PNG exportieren", "1× · 16 × 16 Pixel",
-                     "Als Symbol exportieren (ICO)", "Grund durchsichtig …", "Grund weiß …",
-                     "Als SVG exportieren …", "Als JSON exportieren …", "SVG/JSON importieren …",
-                     "Aus der Zwischenablage einfügen …", "Jetzt speichern", "Zeichnung leeren …"},
+            "menu": {"Referenzbild laden", "Zwischenstand merken", "Zwischenstände (0)",
+                     "Vordergrundfarbe in der Zeichnung ersetzen", "Ansicht", "Raster", "Graustufen",
+                     "Kachelvorschau 3 × 3", "Bildfolge", "Bildfolge exportieren", "PNG-Spritesheet",
+                     "PNG-Einzelbildfolge", "Als PNG exportieren", "1× · 16 × 16 Pixel",
+                     "Als Symbol exportieren (ICO)", "Grund durchsichtig", "Grund weiß",
+                     "Als SVG exportieren", "Als JSON exportieren", "SVG/JSON importieren",
+                     "Aus der Zwischenablage einfügen", "Jetzt speichern", "Zeichnung leeren"},
             "save_now": "Jetzt speichern",
         },
         "en": {
@@ -653,13 +653,13 @@ def fall_drawing_more_locale(lauf):
             "frame": ("Frame 1 of 1 · ", "Frame 1 · "),
             "eyedropper": "Left click: foreground · Right click: background",
             "dialog": ("Play animation", {"Play", "Restart", "Close", "Loop"}, "Frame 1 of 1 · "),
-            "menu": {"Load reference image …", "Save snapshot …", "Snapshots … (0)",
-                     "Replace foreground color in drawing …", "View", "Grid", "Grayscale",
-                     "Tiled preview 3 × 3", "Animation", "Export animation", "PNG sprite sheet …",
-                     "PNG frame sequence …", "Export as PNG", "1× · 16 × 16 pixels",
-                     "Export as icon (ICO)", "Transparent background …", "White background …",
-                     "Export as SVG …", "Export as JSON …", "Import SVG/JSON …",
-                     "Paste from clipboard …", "Save now", "Clear drawing …"},
+            "menu": {"Load reference image", "Save snapshot", "Snapshots (0)",
+                     "Replace foreground color in drawing", "View", "Grid", "Grayscale",
+                     "Tiled preview 3 × 3", "Animation", "Export animation", "PNG sprite sheet",
+                     "PNG frame sequence", "Export as PNG", "1× · 16 × 16 pixels",
+                     "Export as icon (ICO)", "Transparent background", "White background",
+                     "Export as SVG", "Export as JSON", "Import SVG/JSON",
+                     "Paste from clipboard", "Save now", "Clear drawing"},
             "save_now": "Save now",
         },
     }
@@ -757,8 +757,8 @@ def fall_drawing_export_locale(lauf):
     target = Path(tempfile.mkdtemp(prefix="glide-zeichenexport-"))
     expected = {
         "de": {
-            "menu": {"Farben dieser Zeichnung", "Farben dieser Zeichnung als Palette speichern …",
-                     "Palette importieren (.gpl, .hex, .ase) …", "Gewählte Palette exportieren …"},
+            "menu": {"Farben dieser Zeichnung", "Farben dieser Zeichnung als Palette speichern",
+                     "Palette importieren (.gpl, .hex, .ase)", "Gewählte Palette exportieren"},
             "glide": " · Glide-Inhaltspalette",
             "saved": "Palette gespeichert: {count} Farben", "png_title": "Als PNG exportieren (16 Pixel)",
             "png": "PNG exportiert: zeichnung_de.png · 16 × 16 Pixel",
@@ -767,8 +767,8 @@ def fall_drawing_export_locale(lauf):
             "delete": ("Palette löschen", "wird gelöscht"), "cancelled": "Symbolexport abgebrochen",
         },
         "en": {
-            "menu": {"Colors in this drawing", "Save this drawing's colors as a palette …",
-                     "Import palette (.gpl, .hex, .ase) …", "Export selected palette …"},
+            "menu": {"Colors in this drawing", "Save this drawing's colors as a palette",
+                     "Import palette (.gpl, .hex, .ase)", "Export selected palette"},
             "glide": " · Glide content palette",
             "saved": "Palette saved: {count} colors", "png_title": "Export as PNG (16 pixels)",
             "png": "PNG exported: zeichnung_en.png · 16 × 16 pixels",
@@ -1130,13 +1130,13 @@ def fall_schreibschutz(lauf):
     editor.show_block_actions()
     idle(lauf)
     werte = {wert.label: wert for wert in app._action_chooser["entries"]}
-    assert not werte["Aufgabe verknüpfen …"].enabled
-    assert werte["Aufgabe verknüpfen …"].reason == mod.glide_action_menu.READ_ONLY_REASON
+    assert not werte["Aufgabe verknüpfen"].enabled
+    assert werte["Aufgabe verknüpfen"].reason == mod.glide_action_menu.READ_ONLY_REASON
     app.close_action_chooser()
     editor.show_page_actions()
     idle(lauf)
     werte = {wert.label: wert for wert in app._action_chooser["entries"]}
-    assert not werte["Pixelsymbol …"].enabled
+    assert not werte["Pixelsymbol"].enabled
     app.close_action_chooser()
     app._data_read_only = False
     return "Lesbare Aktionen bleiben, Änderungen gesperrt mit Grund, keine Kopfverweise"
@@ -1162,7 +1162,7 @@ def fall_kopfverweise(lauf):
     nativ = editor.build_page_menu()
     eintraege = native_blaetter(lauf, nativ) | {((), l) for _k, l, p, a, _g, art in app.menu_rows(nativ) if not p}
     nativ.destroy()
-    assert ((), "Pixelsymbol …") in eintraege, sorted(eintraege)[:8]
+    assert ((), "Pixelsymbol") in eintraege, sorted(eintraege)[:8]
     assert any(pfad[:1] == ("Titelbild",) for pfad, _l in eintraege), "Titelbild über Mehr"
     anzahl, befunde = befunde_b15(lauf, "Seite ohne Inhaltstitel 860x700")
     assert not befunde, befunde[:4]
@@ -2261,7 +2261,7 @@ def fall_nebenansicht_navigation(lauf):
     assert app._side_search_entry is not field
     section = mod.glide_side_view.sections(other)[-1]
     outline = next(w for w in knoepfe(app.side_pane, mod.RoundedButton)
-                   if w.text == mod.RoundedButton.action_text('Abschnitte …'))
+                   if w.text == mod.RoundedButton.action_text('Abschnitte'))
 
     def choose_section(menu, x, y):
         try:
@@ -2458,7 +2458,7 @@ def fall_side_history(lauf):
     def inspect(menu,*args,**kwargs):
         labels.extend(menu.entrycget(n,'label') for n in range(menu.index('end')+1) if menu.type(n)=='command')
     with patch.object(mod.tk.Menu,'tk_popup',inspect): app.show_side_history()
-    assert labels[0] == 'Inhalt wechseln …' and any('Aktueller Titel' in label for label in labels)
+    assert labels[0] == 'Inhalt wechseln' and any('Aktueller Titel' in label for label in labels)
     old_choose = app.choose_side_view
     called = []
     app.choose_side_view = lambda: called.append(True)
@@ -2576,7 +2576,7 @@ def phase348_bestand(lauf):
 
 def phase348_button(lauf, title):
     return next(w for w in knoepfe(lauf.app.home_content, lauf.mod.RoundedButton)
-                if w.text.rstrip(' .…').endswith(title.rstrip(' .…')))
+                if w.text.endswith(title))
 
 
 def fall_home_tagesnavigation(lauf):
@@ -2948,7 +2948,7 @@ def fall_side_trefferuebersicht(lauf):
 
     def treffer_knopf():
         return next(w for w in knoepfe(app.side_pane, mod.RoundedButton)
-                    if w.text == mod.RoundedButton.action_text('Treffer …'))
+                    if w.text == mod.RoundedButton.action_text('Treffer'))
     menues = []
 
     def abfangen(menu, x, y):
@@ -2980,7 +2980,7 @@ def fall_side_trefferuebersicht(lauf):
         menu.unpost()
     with patch.object(mod.tk.Menu, 'tk_popup', new=abschnitte_lesen):
         klick(next(w for w in knoepfe(app.side_pane, mod.RoundedButton)
-                   if w.text == mod.RoundedButton.action_text('Abschnitte …')), lauf)
+                   if w.text == mod.RoundedButton.action_text('Abschnitte')), lauf)
     assert abschnitte == ['Abschluss · 2 Treffer'], abschnitte
     # Veralteter Eintrag: Suchtext geändert, Index bleibt, Zustand wird benannt.
     app._side_search_entry.delete(0, 'end'); app._side_search_entry.insert(0, 'Absatz 3'); app.update_side_search()
@@ -3273,7 +3273,7 @@ def fall_fokus_wechseln(lauf):
     assert app.start_focus(aktuell['id'], now=datetime.now().astimezone() - timedelta(minutes=3)); idle(lauf)
     app.sync_focus_panel(); idle(lauf)
     knopf = next(w for w in knoepfe(app.focus_panel, mod.RoundedButton)
-                 if w.text in ('Wechseln zu …', mod.RoundedButton.action_text('Wechseln zu …')))
+                 if w.text in ('Wechseln zu', mod.RoundedButton.action_text('Wechseln zu')))
     assert app.focus_switch_button is knopf
     assert knopf._accessible_name == 'Fokus zu einer anderen Tagesaufgabe wechseln'
     # Der Knopf öffnet das Menü (Popup als Attrappe, damit der Lauf nicht modal hängt).
@@ -3370,7 +3370,7 @@ def fall_side_suchverlauf(lauf):
                        for i in range(menu.index('end') + 1)])
         menu.unpost()
     with patch.object(mod.tk.Menu, 'tk_popup', new=lesen):
-        klick(knopf('Letzte Suchen …'), lauf)
+        klick(knopf('Letzte Suchen'), lauf)
     assert menues[-1] == [('Noch keine Suche in dieser Sitzung', 'disabled')], menues
     # Tippen allein merkt nichts; „Weiter“ merkt die genutzte Suche mit Treffer.
     for teil in ('A', 'An', 'Angebot'):
@@ -3387,7 +3387,7 @@ def fall_side_suchverlauf(lauf):
     app.search_side_view('Abschluss'); idle(lauf)
     assert app.side_recent_searches() == ['Abschluss', 'Termin', 'Angebot']
     with patch.object(mod.tk.Menu, 'tk_popup', new=lesen):
-        klick(knopf('Letzte Suchen …'), lauf)
+        klick(knopf('Letzte Suchen'), lauf)
     assert [label for label, _s in menues[-1]] == ['✓ Abschluss', '    Termin', '    Angebot', '—', '    Liste leeren'], menues[-1]
     # Häkchenspalte: „✓ “ und die Leerstelle sind in der Menüschrift fast gleich breit (Design Richtlinien, 01.11.2026).
     import tkinter.font as tkfont
@@ -3404,7 +3404,7 @@ def fall_side_suchverlauf(lauf):
         finally:
             menu.unpost()
     with patch.object(mod.tk.Menu, 'tk_popup', new=waehlen):
-        klick(knopf('Letzte Suchen …'), lauf)
+        klick(knopf('Letzte Suchen'), lauf)
     idle(lauf)
     assert app._side_search_entry.get() == 'Angebot' and app._side_search_query == 'Angebot'
     assert app._side_search_counter.cget('text') == '1 / 2 Treffer', app._side_search_counter.cget('text')
@@ -3433,12 +3433,12 @@ def fall_side_suchverlauf(lauf):
         finally:
             menu.unpost()
     with patch.object(mod.tk.Menu, 'tk_popup', new=leeren):
-        klick(knopf('Letzte Suchen …'), lauf)
+        klick(knopf('Letzte Suchen'), lauf)
     idle(lauf)
     assert app.side_recent_searches() == []
     assert app._side_search_entry.get() == feld_vorher and len(app._side_search_matches) == treffer_vorher
     with patch.object(mod.tk.Menu, 'tk_popup', new=lesen):
-        klick(knopf('Letzte Suchen …'), lauf)
+        klick(knopf('Letzte Suchen'), lauf)
     assert menues[-1] == [('Noch keine Suche in dieser Sitzung', 'disabled')], menues[-1]
     app.search_side_view('Termi')
     # Anderer Datenordner: keine Begriffe aus einem anderen Bestand.
@@ -3513,7 +3513,7 @@ def fall_fokus_menue(lauf):
     app.settings['release_notes_seen'] = mod.APP_VERSION
     app.clear_render_cache(); assert app.save_items(); app.set_home_view(); idle(lauf)
     namen = {'focus_pause': 'Fokus pausieren oder fortsetzen', 'focus_extend': 'Fokus um 5 Minuten verlängern',
-             'focus_switch': 'Fokus wechseln zu …', 'focus_finish': 'Fokus beenden und Zeit buchen'}
+             'focus_switch': 'Fokus wechseln zu', 'focus_finish': 'Fokus beenden und Zeit buchen'}
     eintraege = {e['id']: e for e in app.app_action_entries()}
     for kennung, label in namen.items():
         e = eintraege[kennung]
@@ -3636,7 +3636,7 @@ def fall_side_abschnitte(lauf):
         menu.unpost()
     with patch.object(mod.tk.Menu, 'tk_popup', new=lesen):
         klick(next(w for w in knoepfe(app.side_pane, mod.RoundedButton)
-                   if w.text == mod.RoundedButton.action_text('Abschnitte …')), lauf)
+                   if w.text == mod.RoundedButton.action_text('Abschnitte')), lauf)
     markiert = [label for label in menues[-1] if label.startswith('✓ ')]
     assert len(markiert) == 1 and markiert[0].strip().endswith('Abschluss'), menues[-1]
     for titel in reversed(list(abschnitte)[:-1]):
@@ -3658,7 +3658,7 @@ def fall_side_abschnitte(lauf):
     assert status() == 'Kein weiterer Abschnitt.' and seitenbaum(app).focus() == erwartet[-1]
     with patch.object(mod.tk.Menu, 'tk_popup', new=lesen):
         klick(next(w for w in knoepfe(app.side_pane, mod.RoundedButton)
-                   if w.text == mod.RoundedButton.action_text('Abschnitte …')), lauf)
+                   if w.text == mod.RoundedButton.action_text('Abschnitte')), lauf)
     assert [label for label in menues[-1] if label.startswith('✓ ')] == ['✓ Bau'], menues[-1]
     taste(seitenbaum(app), '<Alt-Up>', lauf)
     assert seitenbaum(app).focus() == erwartet[0] and status() == 'Abschnitt: Planung'

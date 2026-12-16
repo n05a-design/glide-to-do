@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
         # ================================================================
         rahmen = mod.tk.Frame(root, bg=app.theme["bg"])
         for text in ("OK", "Als HTML speichern", "Öffnen und drucken",
-                     "Arbeitsdateien verschieben …"):
+                     "Arbeitsdateien verschieben"):
             knopf = app._make_dialog_button(rahmen, text, lambda: None, "muted")
             assert int(knopf.cget("width")) >= knopf.text_width() + 8, text
         # Eine längere Beschriftung lässt die Fläche mitwachsen.
@@ -240,12 +240,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
                          if menu.type(index) in ("command", "cascade"))
             assert anzahl <= 12, (titel, anzahl)
         pfade = dict((label, pfad) for pfad, label in menu_labels(app.menubar))
-        for label, erwartet in (("Handbuch …", "Hilfe"),
+        for label, erwartet in (("Handbuch", "Hilfe"),
                                 ("Fehlerprotokoll öffnen", "Hilfe"),
                                 ("Nächste Aufgabe", "Ansicht › Ansichten"),
                                 ("Verspätet", "Ansicht › Ansichten"),
-                                ("Drucken und PDF …", "Datei › Exportieren"),
-                                ("Datenordner wechseln …", "Datei › Datenablage"),
+                                ("Drucken und PDF", "Datei › Exportieren"),
+                                ("Datenordner wechseln", "Datei › Datenablage"),
                                 ("Globale Pinnwand öffnen", "Ansicht › Pinnwand")):
             assert pfade.get(label) == erwartet, (label, pfade.get(label))
         # Jedes Menü ist dem Theme gemeldet – sonst bliebe es ungefärbt.
@@ -487,7 +487,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
         # Punkt 1.8: „Über Glide" führt zur Datenablage
         # ================================================================
         aktionen = [text for text, _befehl, _farbe in app.about_actions()]
-        assert "Arbeitsdateien verschieben …" in aktionen
+        assert "Arbeitsdateien verschieben" in aktionen
         assert mod.BASE_DIR in app.about_text()
         assert f"Version {mod.APP_VERSION}" in app.about_text()
 

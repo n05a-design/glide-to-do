@@ -23,6 +23,12 @@ class ActionCatalogTests(unittest.TestCase):
         for label in ("Gespeicherte Filter …", "Als Ansicht speichern …"):
             self.assertEqual(actions.legacy_group(label), "Ansichten", label)
 
+    def test_plain_and_legacy_action_labels_keep_their_group(self):
+        for label, group in actions.LEGACY_GROUPS.items():
+            self.assertEqual(actions.legacy_group(label), group, label)
+            self.assertEqual(actions.legacy_group(label + " …"), group, label)
+            self.assertEqual(actions.legacy_group(label + "..."), group, label)
+
     def test_work_mode_actions_are_grouped(self):
         # D55 (E-U1 A/E-U2 A): Kompaktmodus und Nebenansicht haben eigene Gruppen.
         self.assertEqual(actions.group_for("toggle_compact_mode"), "Ansichtseinstellungen")

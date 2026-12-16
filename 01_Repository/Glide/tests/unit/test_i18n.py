@@ -141,14 +141,14 @@ class I18nTests(unittest.TestCase):
 
     def test_saved_view_menu_translations(self):
         i18n.set_language("de")
-        self.assertEqual(i18n.t("menu.view.saved_filters"), "Gespeicherte Filter …")
-        self.assertEqual(i18n.t("menu.view.save_as_view"), "Als Ansicht speichern …")
-        self.assertEqual(i18n.t("menu.view.explain_filter"), "Filter erklären …")
+        self.assertEqual(i18n.t("menu.view.saved_filters"), "Gespeicherte Filter")
+        self.assertEqual(i18n.t("menu.view.save_as_view"), "Als Ansicht speichern")
+        self.assertEqual(i18n.t("menu.view.explain_filter"), "Filter erklären")
 
         i18n.set_language("en")
-        self.assertEqual(i18n.t("menu.view.saved_filters"), "Saved filters …")
-        self.assertEqual(i18n.t("menu.view.save_as_view"), "Save as view …")
-        self.assertEqual(i18n.t("menu.view.explain_filter"), "Explain filter …")
+        self.assertEqual(i18n.t("menu.view.saved_filters"), "Saved filters")
+        self.assertEqual(i18n.t("menu.view.save_as_view"), "Save as view")
+        self.assertEqual(i18n.t("menu.view.explain_filter"), "Explain filter")
 
     def test_saved_view_and_board_translations(self):
         i18n.set_language("de")

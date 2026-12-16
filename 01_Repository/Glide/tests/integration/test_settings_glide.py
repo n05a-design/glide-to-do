@@ -60,7 +60,7 @@ class ProductSettingsTests(unittest.TestCase):
             view = dialog.settings_view
             view.select("app")
             fields = view.controls["daily_capacity_by_weekday"]
-            day = fields.winfo_children()[2].nametowidget("weekday_capacity_2")
+            day = next(w for w in self.app.iter_descendants(fields) if w.winfo_name() == "weekday_capacity_2")
             day.variable.set("not minutes")
             view.select("general")
             view.controls["profile_name"].variable.set("Synthetic")
@@ -81,6 +81,64 @@ class ProductSettingsTests(unittest.TestCase):
         previous = self.app.settings["profile_name"]
         self.open(inspect)
         self.assertEqual(self.app.settings["profile_name"], previous)
+
+    def test_standard_geometry_and_menu_surface(self):
+        app = self.app
+        from glide_shell.controls import FIELD_TEXT_INSET, single_line_height
+
+        def menu_check():
+            if self.module.IS_WINDOWS:
+                self.assertEqual(app.custom_menubar.cget("bg"), app.title_row.cget("bg"))
+                self.assertTrue(all(b.bg_key == "card" for b in app.custom_menu_buttons))
+                self.assertTrue(all(b.cget("bg") == app.title_row.cget("bg") for b in app.custom_menu_buttons))
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            for geometry in ("640x510", "1000x740"):
+                dialog.geometry(geometry)
+                view.select("general")
+                dialog.update()
+                expected = view.search_entry.field_frame.winfo_height()
+                found_entries = found_choices = 0
+                for widget in app.iter_descendants(view.content):
+                    if hasattr(widget, "field_frame"):
+                        frame = widget.field_frame
+                        self.assertEqual(frame.winfo_height(), expected)
+                        self.assertGreaterEqual(widget.winfo_rootx() - frame.winfo_rootx(), FIELD_TEXT_INSET)
+                        found_entries += 1
+                    elif isinstance(widget, self.module.AppOptionMenu):
+                        self.assertEqual(widget.master.master.winfo_height(), expected)
+                        found_choices += 1
+                self.assertGreater(found_entries, 0)
+                self.assertGreater(found_choices, 0)
+                self.assertEqual(expected, single_line_height(view.search_entry, view.search_entry.cget("font")))
+                print("HOST_STANDARD_GEOMETRY", geometry, expected, found_entries, found_choices, flush=True)
+                view.select("data")
+                dialog.update()
+                from glide_shell.workspaces import ScrollRouter
+                router = ScrollRouter.for_widget(view)
+                canvas = view.canvas
+                bounds = canvas.bbox(view._content_window)
+                viewport = canvas.winfo_height()
+                canvas.yview_moveto(0)
+                dialog.update()
+                router.route(view.content, 6)
+                dialog.update()
+                if bounds[3] <= viewport:
+                    self.assertEqual(canvas.yview(), (0.0, 1.0), "Daten und Speicher: no overflow")
+                    self.assertEqual(canvas.canvasy(0), 0.0)
+                else:
+                    self.assertLess(canvas.yview()[1] - canvas.yview()[0], 1.0)
+                    self.assertGreater(canvas.yview()[0], 0.0, "real data overflow remains scrollable")
+                print("HOST_DATA_SCROLL", geometry, bounds[3], viewport, canvas.yview(), flush=True)
+
+        original = app.design_name()
+        for design in ("light", "dark"):
+            app.set_design(design)
+            self.root.update()
+            menu_check()
+            self.open(inspect)
+        app.set_design(original)
 
     def test_geometry_and_confirmed_action_in_the_glide_window(self):
         from settings_inventory import HOST_ACTIONS
@@ -125,6 +183,103 @@ class ProductSettingsTests(unittest.TestCase):
             self.open(inspect)
         self.assertFalse(app.settings["show_home_stats"])
         self.assertNotEqual(app.settings["profile_name"], "Synthetic")
+
+
+def _exercise_scroll_region_lifetime(root, bind_region):
+    """Inspect real Tcl bgerror, sibling bindings, scrolling and destruction."""
+    import tkinter as tk
+
+    errors = []
+    old_bgerror = root.tk.call("interp", "bgerror", "")
+    old_report = root.report_callback_exception
+    callback = root.register(lambda message, options: errors.append(str(message)))
+    root.tk.call("interp", "bgerror", "", callback)
+    root.report_callback_exception = lambda *exc: errors.append(repr(exc[1]))
+    top = tk.Toplevel(root)
+    top.geometry("420x300")
+    seen = []
+    top.bind("<Destroy>", lambda event: seen.append(str(event.widget)), add="+")
+
+    def bindings():
+        return top.bind("<Destroy>").split()
+
+    def commands():
+        return set(root.tk.splitlist(root.tk.call("info", "commands", "*removed")))
+
+    def make_region():
+        canvas = tk.Canvas(top, height=100, width=160, bd=0, highlightthickness=0)
+        canvas.pack(side="left")
+        content = tk.Frame(canvas)
+        # Preserve a short child so the frame's requested size really shrinks.
+        tk.Frame(content, height=20, width=100).pack()
+        tall = tk.Frame(content, height=400, width=100)
+        tall.pack()
+        window = canvas.create_window(0, 0, window=content, anchor="nw")
+        return canvas, tall, bind_region(canvas, content, window)
+
+    try:
+        baseline = bindings()
+        initial_commands = commands()
+        keep, tall, scroll = make_region()
+        root.update()
+        survivor = bindings()
+        survivor_commands = commands()
+        assert len(survivor_commands - initial_commands) == 1, survivor_commands
+        assert keep.yview()[1] < 1.0, keep.yview()
+        scroll(6)
+        root.update()
+        assert keep.yview()[0] > 0.0, keep.yview()
+        tall.destroy()
+        root.update()
+        assert keep.yview() == (0.0, 1.0), keep.yview()
+        # The surviving binding must remain installed and callable after each removal.
+        for mapped in (True, True, False):
+            canvas, _child, _scroll = make_region()
+            if mapped:
+                root.update()
+            # In the unmapped case a pending idle refresh must be cancelled.
+            path = str(canvas)
+            canvas.destroy()
+            root.update()
+            assert bindings() == survivor, "Unrelated Destroy binding removed"
+            assert commands() == survivor_commands, "Destroyed canvas Tcl command leaked"
+            assert path in seen, "Unrelated Destroy listener was not dispatched"
+        keep.destroy()
+        root.update()
+        assert bindings() == baseline, "Destroy binding leaked"
+        assert commands() == initial_commands, "Tcl command leaked"
+        # Also close a dialog containing both live regions, as in SettingsView.
+        make_region()
+        make_region()
+        root.update()
+        top.destroy()
+        root.update()
+        assert commands() == initial_commands, "Toplevel teardown leaked commands"
+        assert str(top) in seen, "Toplevel listener was not dispatched"
+        return errors
+    finally:
+        if top.winfo_exists():
+            top.destroy()
+        root.update()
+        root.report_callback_exception = old_report
+        root.tk.call("interp", "bgerror", "", old_bgerror)
+        root.deletecommand(callback)
+
+
+class ScrollRegionLifetimeTests(unittest.TestCase):
+    def test_destroy_dispatch_preserves_other_bindings_and_cleans_scroll_regions(self):
+        import tkinter as tk
+        from glide_bento.settings_view import _bind_scroll_region
+
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            if os.environ.get("GLIDE_REQUIRE_TK") == "1":
+                raise
+            self.skipTest(str(exc))
+        self.addCleanup(root.destroy)
+        root.withdraw()
+        self.assertEqual(_exercise_scroll_region_lifetime(root, _bind_scroll_region), [])
 
 
 if __name__ == "__main__":

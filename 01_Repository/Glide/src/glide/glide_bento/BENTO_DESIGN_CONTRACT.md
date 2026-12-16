@@ -1,8 +1,8 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Bento 0.10.0 benötigt Glide Shell `0.19.0`.
+Bento 0.10.2 benötigt Glide Shell `0.19.1`.
 
-Stand 14.12.2026 · Glide 1.3.1 · Bento Version 0.10.0 · Glide Shell ≥ 0.19.0 · Glide-System V1.134 · Entscheidungen D100, D106, D110, D112
+Stand 15.12.2026 · Glide 1.3.1 · Bento Version 0.10.2 · Glide Shell ≥ 0.19.1 · Glide-System V1.134.2 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
@@ -170,3 +170,11 @@ Diese Regeln beschreiben den lokalen Kandidaten. Die erforderliche Shell-Mindest
 ### Einstellungen seit Bento 0.9.0
 
 Suchfeld und Titel haben eigene Zeilen. Der Kartenbereich scrollt im Fenster des Hosts. Host-Aktionen erscheinen in ihrer jeweiligen Karte. Modale Hosts können die gemeinsame Leiste für Standard, Abbrechen und Speichern verwenden. Vor einem Schreibversuch führt der Validierungsrückruf zu Kategorie und Feld. Die Mindestversion der Shell ist 0.18.0.
+
+### FW09 – visuelle Nacharbeit der Einstellungen (14.12.2026)
+
+Kopf mit Titel und Suche, Kategorienüberschrift, Suchergebnis/Leerzustand und feste Aktionsfläche verwenden BentoCard; die Seitenleiste bleibt SidebarSurface. Die Suchbeschriftung beginnt links an der Kopfkarten-Innenkante; das Feld fluchtet mit der ersten Formular-Eingabeachse. Formularkarten behalten den gemeinsamen Innenrand und erhalten am Inhaltsende den kompakten Abstand. Host-Seiten behalten ihren bestehenden Kompositionsvertrag. Karten und Textträger verwenden dieselbe semantische Kartenfarbe; die Auswahl folgt den Host-Rollen selection und selection_text mit neutralem Fallback. Die Galerie-Abnahme bleibt unverändert. Keine Freigabe, keine neue Verbraucherpinnung und keine Änderung der Datenformate.
+
+### FW09 – gemeinsame Feld- und Aktionsflächen (Entwicklungskandidat 14.12.2026)
+
+Einzeilige Standard-Formularfelder nutzen 42 px Mindesthöhe bzw. Schriftzeilenhöhe plus 18 px, 12 px horizontalen Textinnenrand und semantische Host-Feld-/Fokusrollen. Kompakte Filter 34 px und Hauptwerkzeugleisten 38 px sind getrennte Dichtestufen; keine feste Höhe für mehrzeilige Inhalte. Native Editorfunktion, Auswahl, Validierung und Tastaturfokus bleiben erhalten. Aktionsflächen verwenden den regulären Karteninnenrand, Menütitel im Ruhezustand die tatsächliche Kartenfarbe. Scrollbereiche mindestens so groß wie ihr Viewport; Mausrad nur bei Überlauf in der jeweiligen Richtung. Appweite Übernahme wird pro Aufrufstelle und mit nativer Regression nachgewiesen; keine Vollabnahme allein aus dem Inventar.

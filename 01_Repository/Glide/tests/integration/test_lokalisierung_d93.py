@@ -211,9 +211,9 @@ def fall_l4_menues_und_anlegen(lauf):
         texte += menue_texte(app.build_smart_view_menu("in_progress"))
         texte += modal_texte(lauf, lambda: app.create_container_dialog("list"))
         erwartet = {"en": {"Rename", "Duplicate", "Export", "Move to trash", "Archive", "New list", "Create",
-                           "Cancel", "Open calendar …"},
+                           "Cancel", "Open calendar"},
                     "de": {"Umbenennen", "Duplizieren", "Exportieren", "In den Papierkorb", "Archivieren",
-                           "Neue Liste", "Anlegen", "Abbrechen", "Kalender öffnen …"}}
+                           "Neue Liste", "Anlegen", "Abbrechen", "Kalender öffnen"}}
         fehlt = erwartet[sprache] - set(texte)
         assert not fehlt, f"{sprache}: fehlt {sorted(fehlt)}"
         return [text for text in texte if "Gamma" not in text]

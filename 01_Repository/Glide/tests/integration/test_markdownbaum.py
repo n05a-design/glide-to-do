@@ -132,7 +132,7 @@ def fall_flush_dialog(run,directory):
     assert not list(directory.glob('ausgabe*'))
     # Sichtbares Menü und Palette verwenden dieselbe klassifizierte Aktion.
     entries=[entry for entry in app.app_action_entries() if entry['id']=='export_all_markdown']
-    assert len(entries)==1 and entries[0]['label']=='Alles als Markdown-Ordner …'
+    assert len(entries)==1 and entries[0]['label']=='Alles als Markdown-Ordner'
     assert entries[0]['group']=='Export'
     assert app.app_action_group(entries[0]['label'])=='Export'
 

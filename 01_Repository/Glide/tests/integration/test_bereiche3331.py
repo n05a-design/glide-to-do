@@ -64,10 +64,10 @@ with tempfile.TemporaryDirectory(prefix='glide-bereiche-') as d:
    assert folder['folder_kind']=='standard' and a.sidebar_section_for('folder',folder['id'])==section
   a.run_modal=original_modal
   # All accepted kinds in Lists; typed sections expose only their own kinds and allowed folders.
-  for section,expected,forbidden in [('pages',['Neue Seite','Neuer Unterordner …'],['Neue Zeichnung','Neue Liste …','Neue Notiz …']),
-                                    ('notes',['Neue Notiz …','Neuer Unterordner …'],['Neue Seite','Neue Zeichnung','Neue Liste …']),
-                                    ('drawings',['Neue Zeichnung','Neuer Unterordner …'],['Neue Seite','Neue Liste …','Neue Notiz …']),
-                                    ('lists',['Neue Seite','Neue Zeichnung','Neue Galerie','Neue Liste …','Neue Notiz …'],[])]:
+  for section,expected,forbidden in [('pages',['Neue Seite','Neuer Unterordner'],['Neue Zeichnung','Neue Liste','Neue Notiz']),
+                                    ('notes',['Neue Notiz','Neuer Unterordner'],['Neue Seite','Neue Zeichnung','Neue Liste']),
+                                    ('drawings',['Neue Zeichnung','Neuer Unterordner'],['Neue Seite','Neue Liste','Neue Notiz']),
+                                    ('lists',['Neue Seite','Neue Zeichnung','Neue Galerie','Neue Liste','Neue Notiz'],[])]:
    menu=a.folder_quick_add_menu(folders[section]['id']);names=labels(menu);assert all(x in names for x in expected),(section,names)
    assert not any(x in names for x in forbidden),(section,names);menu.destroy()
   with a.sidebar_change() as change:
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='glide-bereiche-') as d:
   # A notebook in Notes keeps dated drawings (owner decision 01.10.2026); task lists stay a case for Lists.
   journal=a.new_folder_object('Notizbuch',folder_kind='journal');a.folders.append(journal);a.update_sidebar_list();idle()
   menu=a.folder_quick_add_menu(journal['id']);names=labels(menu);menu.destroy()
-  assert names[0]=='Neue Tagesnotiz' and 'Neue Zeichnung' in names and 'Neue Liste …' not in names,names
+  assert names[0]=='Neue Tagesnotiz' and 'Neue Zeichnung' in names and 'Neue Liste' not in names,names
   a.create_in_sidebar_section('drawing',journal['id'],'notes');idle();sketch=a.current_list()
   assert sketch['folder_id']==journal['id'] and sketch['journal']['moment_date'] and sketch['title'].startswith('Zeichnung · ')
   assert a.sidebar_section_for('folder',journal['id'])=='notes' and a.get_sidebar_tree_for_iid('list:'+sketch['id']) is a.notes_listbox

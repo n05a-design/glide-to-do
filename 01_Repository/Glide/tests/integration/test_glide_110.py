@@ -125,7 +125,7 @@ with tempfile.TemporaryDirectory(prefix="glide-110-") as directory:
         idle()
         aktion = app.empty_state_action()
         check("2e Heute: Hauptaktion vorhanden", aktion is not None and aktion[0] in (
-            empty_states.empty_state("today")[0] if False else "Arbeitstag planen …", "Erste Aufgabe anlegen"), aktion)
+            empty_states.empty_state("today")[0] if False else "Arbeitstag planen", "Erste Aufgabe anlegen"), aktion)
 
         app._activate_system_view(app.PAGES_VIEW)
         idle()

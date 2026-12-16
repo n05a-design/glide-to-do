@@ -254,6 +254,41 @@ class ShellButton(tk.Canvas):
             pass
 
 
+FIELD_TEXT_INSET = 12
+FORM_FIELD_MIN_HEIGHT = 42
+
+
+def single_line_height(master, font):
+    """Standard form-field height, with room for enlarged native fonts."""
+    linespace = custom_controls._font_obj(master, font).metrics("linespace")
+    return max(FORM_FIELD_MIN_HEIGHT, linespace + 18)
+
+
+def padded_entry(master, *, widget_type=tk.Entry, font, **options):
+    """Return a real editable Tk widget with a separate padded field surface.
+
+    Pack/grid ``entry.field_frame`` in the host, not the inner editor. The
+    inner widget keeps native selection, validation, focus, IME and bindings.
+    """
+    background = options["bg"]
+    border = options.get("highlightbackground", background)
+    focus = options.get("highlightcolor", border)
+    frame = tk.Frame(master, bg=background, bd=0, highlightthickness=1,
+                     highlightbackground=border, highlightcolor=border, takefocus=0)
+    options.update(bd=0, relief="flat", highlightthickness=0, font=font)
+    options.setdefault("takefocus", True)
+    entry = widget_type(frame, **options)
+    frame.configure(width=entry.winfo_reqwidth() + 2 * (FIELD_TEXT_INSET + 1),
+                    height=single_line_height(entry, font))
+    frame.pack_propagate(False)
+    entry.pack(fill="x", expand=True, padx=FIELD_TEXT_INSET)
+    entry.field_frame = frame
+    entry.bind("<FocusIn>", lambda _e: frame.configure(highlightbackground=focus), add="+")
+    entry.bind("<FocusOut>", lambda _e: frame.configure(highlightbackground=border), add="+")
+    frame.bind("<Button-1>", lambda _e: entry.focus_set(), add="+")
+    return entry
+
+
 class SearchField(tk.Frame):
     """Entry with placeholder, clear button and debounced change callback."""
 
@@ -268,7 +303,7 @@ class SearchField(tk.Frame):
         schrift = _font(self, font, 10)
         self.entry = tk.Entry(self, textvariable=self.variable, relief="flat", bd=0, font=schrift,
                               bg=self.roles["input"], fg=self.roles["text"], insertbackground=self.roles["text"])
-        self.entry.pack(side="left", fill="x", expand=True, padx=(8, 2), pady=5)
+        self.entry.pack(side="left", fill="x", expand=True, padx=(FIELD_TEXT_INSET, 2), pady=5)
         self.hint = tk.Label(self, text=placeholder, font=schrift, bg=self.roles["input"], fg=self.roles["placeholder"])
         self.hint.bind("<Button-1>", lambda _e: self.focus_entry())
         self.clear_button = ShellButton(self, "×", self.clear, self.roles, variant="quiet", size="small", icon=True)

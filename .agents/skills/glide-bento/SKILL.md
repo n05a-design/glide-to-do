@@ -42,3 +42,7 @@ Für eine produktive Startseite zusätzlich den [verbindlichen Startseitenvertra
 Bento 0.9.1 benötigt Shell 0.18.0. Glide setzt SettingsView produktiv ein. Host-Aktionen je Karte, Validierung mit Rücksprung und fensterbezogenes Scrollen folgen dem Bento-Konzept (T395/T402).
 
 D115 gilt für Karten, Kennzahlen, Aktionen und SettingsView. Hosts verwenden gemeinsame Referenzwerte für dieselbe Abstandsrolle. D112 führt 18 × 15 auch für die kompakte Kopfkarte; 12 × 10 gilt für ausdrücklich kompakte Inhaltskarten.
+
+## FW09/Ecosystem – aktueller Entwicklungskandidat (15.12.2026)
+
+Glide Shell 0.19.1 (kompatibel seit 0.6.2), Glide Bento 0.10.2 (Mindest-Shell 0.19.1). Statische sichtbare Aktionsbeschriftungen DE/EN ohne Auslassungspunkte; funktionale Kürzung, Benutzerdaten und Mehr-Symbole bleiben unverändert. Dialogöffnung und Bestätigung nach expliziter semantischer Rolle, nicht aus Textsuffixen ableiten. Fensterwegtests über explizite Menüinventur und unveränderte Mindestabdeckung. Folgeprojekte übernehmen ausschließlich aus qualifiziertem, freigegebenem Git-Blob-Checkpoint; dieser lokale Kandidat ist noch nicht freigegeben.

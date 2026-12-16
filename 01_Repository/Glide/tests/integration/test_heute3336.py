@@ -133,14 +133,14 @@ with tempfile.TemporaryDirectory(prefix='glide-heute-') as directory:
         idle()
         panel = getattr(app, '_active_dropdown', None)
         assert isinstance(panel, mod.DropdownPopup)
-        beginn = next(w for w in descendants(panel) if 'text' in w.keys() and w.cget('text') == 'Tagesbeginn …')
+        beginn = next(w for w in descendants(panel) if 'text' in w.keys() and w.cget('text') == 'Tagesbeginn')
         beginn.event_generate('<ButtonRelease-1>')
         idle()
         assert app.view_mode == app.HOME_VIEW and getattr(app, '_day_review', None) is not None
         app.set_today_view()
         idle()
         smart = menu_labels(app.build_smart_view_menu(app.PLAN_DAY_VIEW))
-        assert 'Tagesbeginn …' in smart and 'Tagesabschluss …' in smart, smart
+        assert 'Tagesbeginn' in smart and 'Tagesabschluss' in smart, smart
         assert smart[0].startswith('Heute · ') and smart[0].endswith('(6)'), smart[0]
 
         # --- Ein anderer Tag ------------------------------------------------------

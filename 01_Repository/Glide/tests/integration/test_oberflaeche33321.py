@@ -265,7 +265,7 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         menu = editor.build_page_menu()
         with patch.object(app, "show_info") as info:
             action = next(i for i in range(menu.index("end") + 1)
-                          if menu.type(i) == "command" and menu.entrycget(i, "label") == "Bearbeitungszeit anzeigen …")
+                          if menu.type(i) == "command" and menu.entrycget(i, "label") == "Bearbeitungszeit anzeigen")
             menu.invoke(action)
             # Menübefehle laufen nach dem Schließen des Menüs (verzögerter Aufruf).
             ruhe(0.1)

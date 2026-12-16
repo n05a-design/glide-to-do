@@ -37,3 +37,7 @@ Für Startseiten gilt ergänzend der [verbindliche Bento-Startseitenvertrag](../
 Seit Shell 0.18.0 trägt der Einstellungsentwurf validierte Objekte und Listen, ungültige Rohtexte und feldweisen Abgleich nach eigenständig bestätigten Host-Aktionen. Siehe T394/T401 und Shell-Handbuch.
 
 Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vertrag. Host-Adapter übernehmen die gemeinsamen Referenzwerte. M3 klärt die neutrale Quelle; Shell bleibt unabhängig von Bento.
+
+## FW09/Ecosystem – aktueller Entwicklungskandidat (15.12.2026)
+
+Glide Shell 0.19.1 (kompatibel seit 0.6.2), Glide Bento 0.10.2 (Mindest-Shell 0.19.1). Statische sichtbare Aktionsbeschriftungen DE/EN ohne Auslassungspunkte; funktionale Kürzung, Benutzerdaten und Mehr-Symbole bleiben unverändert. Dialogöffnung und Bestätigung nach expliziter semantischer Rolle, nicht aus Textsuffixen ableiten. Fensterwegtests über explizite Menüinventur und unveränderte Mindestabdeckung. Folgeprojekte übernehmen ausschließlich aus qualifiziertem, freigegebenem Git-Blob-Checkpoint; dieser lokale Kandidat ist noch nicht freigegeben.

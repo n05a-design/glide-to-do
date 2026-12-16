@@ -160,7 +160,7 @@ from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 from glide_shell.color_roles import card_action_colors  # noqa: E402
-from glide_shell.controls import card_action_surface  # noqa: E402
+from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, single_line_height  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -4612,7 +4612,7 @@ class SavedFilters:
                 appearance.pack(fill='x', before=preview)
             else:
                 appearance.pack_forget()
-        app._make_dialog_button(body, glide_i18n.t("saved_view.field.appearance", "Darstellung und Sortierung …"), toggle_appearance,
+        app._make_dialog_button(body, glide_i18n.t("saved_view.field.appearance", "Darstellung und Sortierung"), toggle_appearance,
                                 'muted', width=300).pack(anchor='w', pady=(12, 0))
         appearance_maps = {
             'display': {glide_i18n.t("saved_view.choice.display_list", "Liste"): 'list',
@@ -5509,7 +5509,7 @@ class ItemWorkspace:
                 (glide_i18n.t("board.action.toggle_done", "Erledigt umschalten") + zusatz, self.toggle),
                 (glide_i18n.t("board.action.connect", "Verbinden") + zusatz, self.start_connect_mode),
                 (glide_i18n.t("board.action.card_scale", "Kartengröße") + zusatz, self.show_card_scale_menu),
-                (glide_i18n.t("board.action.show_card", "Auf dieser Karte zeigen …"), self.show_card_show_menu),
+                (glide_i18n.t("board.action.show_card", "Auf dieser Karte zeigen"), self.show_card_show_menu),
                 (glide_i18n.t("board.action.tidy", "Aufräumen") + zusatz, self.tidy_selection),
                 (glide_i18n.t("board.action.new_card", "Neue Karte daneben"), self.quick_next_card),
                 (glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), self.open_tab),
@@ -5524,18 +5524,18 @@ class ItemWorkspace:
                 ((glide_i18n.t("board.action.auto_off", "Automatisch anheften aus") if board["auto"] else glide_i18n.t("board.action.auto_on", "Automatisch anheften ein")),
                  lambda: self.configure_board("auto", not self.board()["auto"])),
                 (glide_i18n.t("board.action.find_cards", "Alle Karten finden"), self.find_cards),
-                (glide_i18n.t("board.action.card_content", "Karteninhalt …"), self.show_card_content_menu),
-                (glide_i18n.t("board.action.card_color", "Kartenfarbe …"), self.show_card_color_menu),
-                (glide_i18n.t("board.action.background", "Hintergrund …"), self.show_background_menu),
-                (glide_i18n.t("board.action.area_jump", "Zu Bereich springen …"), self.show_area_jump_menu),
+                (glide_i18n.t("board.action.card_content", "Karteninhalt"), self.show_card_content_menu),
+                (glide_i18n.t("board.action.card_color", "Kartenfarbe"), self.show_card_color_menu),
+                (glide_i18n.t("board.action.background", "Hintergrund"), self.show_background_menu),
+                (glide_i18n.t("board.action.area_jump", "Zu Bereich springen"), self.show_area_jump_menu),
                 (glide_i18n.t("board.action.present", "Präsentieren (Bereiche als Folien)"), self.start_presentation),
-                (glide_i18n.t("board.action.present_pdf", "Präsentation als PDF …"), self.print_presentation),
+                (glide_i18n.t("board.action.present_pdf", "Präsentation als PDF"), self.print_presentation),
                 ((glide_i18n.t("board.action.auto_connect_off", "Neue Karten verbinden aus") if board.get("auto_connect") else glide_i18n.t("board.action.auto_connect_on", "Neue Karten verbinden ein")),
                  lambda: self.configure_board("auto_connect", not self.board().get("auto_connect"))),
                 ((glide_i18n.t("board.action.fullscreen_exit", "Vollbild beenden") if self.board_focus_active() else glide_i18n.t("board.action.fullscreen", "Vollbild")),
                  self.toggle_board_focus),
-                (glide_i18n.t("board.action.export_canvas", "Als JSON Canvas (.canvas) …"), self.export_board_json_canvas),
-                (glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), self.print_board),
+                (glide_i18n.t("board.action.export_canvas", "Als JSON Canvas (.canvas)"), self.export_board_json_canvas),
+                (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.print_board),
             ],
         }
 
@@ -7459,7 +7459,7 @@ class ItemWorkspace:
         self.selected_area = area["id"]
         menu = app._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("ui.show_area_menu.area", 'BEREICH „{wert}“', wert=area['name'][:30]), state="disabled")
-        menu.add_command(label=glide_i18n.t("ui.show_area_menu.rename", "   Umbenennen …"), command=lambda: self.rename_area(area["id"]))
+        menu.add_command(label=glide_i18n.t("ui.show_area_menu.rename", "   Umbenennen"), command=lambda: self.rename_area(area["id"]))
         farben = app._new_themed_popup_menu(menu)
         for name, key in tr_table(self.AREA_COLORS):
             farben.add_command(label=glide_action_menu.check_label(name, area["color"] == key), command=lambda value=key: self.set_area_color(area["id"], value))
@@ -7860,7 +7860,7 @@ class ItemWorkspace:
             return "break"
         menu = app._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("ui.show_connection_menu.heading", "VERBINDUNG"), state="disabled")
-        menu.add_command(label=glide_i18n.t("ui.show_connection_menu.label", "   Beschriften …"), command=lambda: self.label_connection(pair))
+        menu.add_command(label=glide_i18n.t("ui.show_connection_menu.label", "   Beschriften"), command=lambda: self.label_connection(pair))
         menu.add_command(label="   " + (glide_i18n.t("ui.show_connection_menu.solid", "Durchgezogen") if entry.get("dash") else glide_i18n.t("ui.show_connection_menu.dashed", "Gestrichelt")),
                          command=lambda: self.update_connection(pair, dash=not entry.get("dash")))
         farben = app._new_themed_popup_menu(menu)
@@ -9857,7 +9857,7 @@ class SavedViewWorkspace(ItemWorkspace):
             if key == selected:
                 button.set_active(self.app.theme['active'], self.app.theme['active_text'])
             flow.add(button)
-        flow.add(self.app._make_dialog_button(flow, glide_i18n.t("ui.render_tabs.edit_view", 'Ansicht bearbeiten …'), self.edit_view, 'muted', width=210))
+        flow.add(self.app._make_dialog_button(flow, glide_i18n.t("ui.render_tabs.edit_view", 'Ansicht bearbeiten'), self.edit_view, 'muted', width=210))
 
     def render_column_options(self):
         if not self.is_saved_view():
@@ -9919,7 +9919,7 @@ class SavedViewWorkspace(ItemWorkspace):
             return 'break'
         self.selected_id = identity
         menu = self.app._new_themed_popup_menu(self.canvas)
-        menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.edit", 'Bearbeiten …'), command=lambda: self.edit(identity))
+        menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.edit", 'Bearbeiten'), command=lambda: self.edit(identity))
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.open_in_source_list", 'In Quellliste öffnen'), command=lambda: self.open_source(identity))
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.done_open", 'Erledigt / offen'), command=lambda: self.app.toggle_item_done_anywhere(identity))
         if event:
@@ -10118,7 +10118,7 @@ class RichNoteEditor(tk.Frame):
         menu.add_command(label=glide_i18n.t(
             "editor.menu.present", "Präsentieren (Überschriften als Folien)"),
             command=self.app.start_note_presentation)
-        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", "Folien als PDF …"),
+        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", "Folien als PDF"),
                          command=self.app.print_note_presentation)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.edit.undo", "Rückgängig"), command=self.undo)
@@ -10380,7 +10380,7 @@ class RichNoteEditor(tk.Frame):
     def add_object_reference_menu(self, menu):
         if self.add_object_reference_preview(menu):
             menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.add_object_reference_menu.page_list_or_task", '@ Seite, Liste oder Aufgabe …'), command=self.insert_object_reference)
+        menu.add_command(label=glide_i18n.t("ui.add_object_reference_menu.page_list_or_task", '@ Seite, Liste oder Aufgabe'), command=self.insert_object_reference)
         identity = getattr(self, 'entry_id', self.app.active_list_id)
         menu.add_cascade(label=glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", 'Verweise und Rückverweise'),
                          menu=self.app.build_object_reference_menu(('list', identity), menu))
@@ -10572,7 +10572,7 @@ class PageEditor(RichNoteEditor):
         self._mentions_host.pack(side='top', fill='x', padx=28)
         self._mentions_open = False
         self._mentions_button = app._make_dialog_button(
-            self._foot_row, glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis …'), self.toggle_mentions, 'muted', width=1, height=28)
+            self._foot_row, glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis'), self.toggle_mentions, 'muted', width=1, height=28)
         # Seit UX-03 nicht mehr in der Fußzeile; das Objekt bleibt für bestehende Verweise.
         self.status.pack(side='left', fill='x', expand=True, padx=(12, 0))
         # Abnahme 23.11.2026: In der kleinsten Kopfstufe (Logo ausgeblendet) verschwindet
@@ -10871,7 +10871,7 @@ class PageEditor(RichNoteEditor):
         if menu is None:
             return self.show_block_actions(anchor_widget=self._block_handle)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.chapter_handle.block_actions", "Blockaktionen …"),
+        menu.add_command(label=glide_i18n.t("ui.chapter_handle.block_actions", "Blockaktionen"),
                          command=lambda: self.show_block_actions(anchor_widget=self._block_handle))
         self._chapter_handle_menu = menu
         griff = self._block_handle
@@ -11554,8 +11554,8 @@ class PageEditor(RichNoteEditor):
 
     def live_list_menu(self):
         menu = self.app._new_themed_popup_menu(self)
-        menu.add_command(label=glide_i18n.t("ui.live_list_menu.choose_list", 'Liste wählen …'), command=self.choose_live_target)
-        menu.add_command(label=glide_i18n.t("ui.live_list_menu.embed_another_live_list", 'Weitere Live-Liste einbetten …'), command=lambda: self.app.choose_live_list(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.live_list_menu.choose_list", 'Liste wählen'), command=self.choose_live_target)
+        menu.add_command(label=glide_i18n.t("ui.live_list_menu.embed_another_live_list", 'Weitere Live-Liste einbetten'), command=lambda: self.app.choose_live_list(self.entry_id))
         menu.add_command(label=glide_i18n.t("ui.live_list_menu.remove_link", 'Verknüpfung lösen'), command=lambda: self.app.remove_live_list(self.entry_id, self._live_target))
         self.popup(menu)
 
@@ -12151,13 +12151,13 @@ class PageEditor(RichNoteEditor):
 
     def add_task_menu(self, menu):
         writable = not getattr(self.app, '_data_read_only', False)
-        menu.add_command(label=glide_i18n.t("ui.add_task_menu.link_task", 'Aufgabe verknüpfen …'), command=self.insert_task_reference,
+        menu.add_command(label=glide_i18n.t("ui.add_task_menu.link_task", 'Aufgabe verknüpfen'), command=self.insert_task_reference,
                          state='normal' if writable else 'disabled')
         identity = next((glide_task_refs.task_id(str(tag)) for tag in self.text.tag_names('insert')
                          if glide_task_refs.task_id(str(tag))), None)
         found = self.app.find_item_in_lists(identity) if identity else None
         own = bool(found and found[3]['id'] == self.entry_id)
-        menu.add_command(label=glide_i18n.t("ui.add_task_menu.move_to_list", 'In Liste übernehmen …'), command=self.move_task_to_list,
+        menu.add_command(label=glide_i18n.t("ui.add_task_menu.move_to_list", 'In Liste übernehmen'), command=self.move_task_to_list,
                          state='normal' if writable and own else 'disabled')
 
     def move_task_to_list(self):
@@ -12424,23 +12424,23 @@ class PageEditor(RichNoteEditor):
         self.add_outline_menu(menu)
         self.add_object_reference_menu(menu)
         if self.app.is_page_list(entry := self.app.page_entry(self.entry_id)) and glide_pages.edit_time_text(entry.get("updated_at")):
-            menu.add_command(label=glide_i18n.t("page.edit_time.action", "Bearbeitungszeit anzeigen …"),
+            menu.add_command(label=glide_i18n.t("page.edit_time.action", "Bearbeitungszeit anzeigen"),
                              command=self.show_page_edit_time)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten …'), command=lambda: self.app.choose_live_list(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten'), command=lambda: self.app.choose_live_list(self.entry_id))
         menu.add_cascade(label=glide_i18n.t("ui.build_page_menu.cover_image", 'Titelbild'), menu=self.app.page_cover_menu(self.entry_id, menu))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", 'Pixelsymbol …'), command=self.choose_page_icon,
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", 'Pixelsymbol'), command=self.choose_page_icon,
                          state='disabled' if getattr(self.app, '_data_read_only', False) else 'normal')
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen …'), command=self.choose_images)
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen'), command=self.choose_images)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", 'Trennlinie'), command=self.insert_divider)
-        menu.add_command(label='Link …', command=self.insert_link)
+        menu.add_command(label="Link", command=self.insert_link)
         self.add_task_menu(menu)
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.paste_page_from_clipboard", 'Seite aus Zwischenablage einfügen'), command=self.paste_markdown)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("board.action.print_pdf", 'Drucken und PDF …'), command=lambda: self.app.print_page(self.entry_id))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.save_as_markdown", 'Als Markdown speichern …'), command=lambda: self.app.export_page_markdown(self.entry_id))
+        menu.add_command(label=glide_i18n.t("board.action.print_pdf", 'Drucken und PDF'), command=lambda: self.app.print_page(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.save_as_markdown", 'Als Markdown speichern'), command=lambda: self.app.export_page_markdown(self.entry_id))
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.copy_page", 'Seite kopieren'), command=lambda: self.app.copy_page_markdown(self.entry_id))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.export_as_glide_page", 'Als Glide-Seite exportieren …'),
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.export_as_glide_page", 'Als Glide-Seite exportieren'),
                          command=lambda: self.app.export_glide_pages([self.entry_id], []))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.edit.undo", 'Rückgängig'), command=self.undo)
@@ -12817,7 +12817,7 @@ class PageEditor(RichNoteEditor):
                          command=lambda t=tag: self.open_link_tag(t))
         menu.add_command(label=glide_i18n.t("editor.menu.link_copy", "Link kopieren"),
                          command=lambda t=tag: self.copy_link(t))
-        menu.add_command(label=glide_i18n.t("editor.menu.link_edit", "Link bearbeiten …"),
+        menu.add_command(label=glide_i18n.t("editor.menu.link_edit", "Link bearbeiten"),
                          command=lambda t=tag: self.edit_link(t))
         menu.add_command(label=glide_i18n.t("editor.menu.link_remove", "Link entfernen"),
                          command=lambda t=tag: self.remove_link(t))
@@ -12927,7 +12927,7 @@ class PageEditor(RichNoteEditor):
         return 'break'
 
     # E-U3 A (D55): Blockaktionen durchsuchbar – Griff, Strg/Cmd+/ und Kontextmenü.
-    BLOCK_ACTION_SEARCH_LABEL = 'Blockaktionen suchen …'
+    BLOCK_ACTION_SEARCH_LABEL = 'Blockaktionen suchen'
     BLOCK_ACTION_SECTIONS = ('Bearbeiten', 'Aufgabe', 'Formatieren', 'Zeile')
     BLOCK_ACTION_ORDER = ('Umwandeln in', 'Zeile', 'Formatieren', 'Bearbeiten', 'Aufgabe')
 
@@ -13002,7 +13002,7 @@ class PageEditor(RichNoteEditor):
         formate = self.app._new_themed_popup_menu(menu)
         for label, tag in self.inline_formats():
             formate.add_command(label=label, command=lambda t=tag: self.format(t), state=zustand)
-        formate.add_command(label=glide_i18n.t("editor.menu.link", "Link …"),
+        formate.add_command(label=glide_i18n.t("editor.menu.link", "Link"),
                             command=self.insert_link, state=zustand)
         formate.add_separator()
         formate.add_command(label=glide_i18n.t("editor.menu.remove_format", "Formatierung entfernen"),
@@ -13191,7 +13191,7 @@ class PageEditor(RichNoteEditor):
             menu.add_command(label=label, command=lambda t=tag: self.set_block(t) if t != 'text' else None)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", "Trennlinie"),
                          command=self.insert_divider)
-        menu.add_command(label=glide_i18n.t("editor.menu.insert_image", "Bild …"),
+        menu.add_command(label=glide_i18n.t("editor.menu.insert_image", "Bild"),
                          command=self.choose_images)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("editor.menu.paste_page", "Seite aus Zwischenablage einfügen"),
@@ -13509,7 +13509,7 @@ class PageEditor(RichNoteEditor):
             view.create_rectangle(0, 0, breite - 1, hoehe - 1, fill=theme['input'], outline=theme['line'])
             name = (self.app.page_attachment(self.entry_id, (self.images.get(key) or {}).get('attachment')) or {}).get('name')
             view.create_text(breite // 2, hoehe // 2, width=breite - 16, fill=theme['muted'], font=app_font(10),
-                             text=(f'{name}\n' + (glide_i18n.t("ui.render_image.loading", 'Wird geladen …') if view._conversion_pending else glide_i18n.t("ui.render_image.no_preview", 'Keine Vorschau')) if name else glide_i18n.t("ui.render_image.image_missing", 'Bild fehlt')), justify='center')
+                             text=(f'{name}\n' + (glide_i18n.t("ui.render_image.loading", 'Wird geladen') if view._conversion_pending else glide_i18n.t("ui.render_image.no_preview", 'Keine Vorschau')) if name else glide_i18n.t("ui.render_image.image_missing", 'Bild fehlt')), justify='center')
         if key == self.selected_image:
             view.create_rectangle(1, 1, breite - 2, hoehe - 2, outline=theme['ui_accent'], width=2)
             griff_x = 0 if self.images[key]['mode'] == 'right' else breite - 12
@@ -14027,14 +14027,14 @@ class NoteEditor(PageEditor):
         self.add_outline_menu(menu)
         self.add_object_reference_menu(menu)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen …'), command=self.choose_images)
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen'), command=self.choose_images)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", 'Trennlinie'), command=self.insert_divider)
-        menu.add_command(label='Link …', command=self.insert_link)
+        menu.add_command(label="Link", command=self.insert_link)
         self.add_task_menu(menu)
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.paste_page_from_clipboard", 'Seite aus Zwischenablage einfügen'), command=self.paste_markdown)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("editor.menu.present", 'Präsentieren (Überschriften als Folien)'), command=self.app.start_note_presentation)
-        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", 'Folien als PDF …'), command=self.app.print_note_presentation)
+        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", 'Folien als PDF'), command=self.app.print_note_presentation)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.full_width", 'Volle Breite') if not self.app.settings.get('page_full_width') else glide_i18n.t("ui.build_page_menu.reading_width", 'Lesebreite'),
                          command=self.toggle_width)
@@ -14079,7 +14079,7 @@ class GalleryView(tk.Frame):
         leiste.pack(fill="x", pady=(0, 10))
         self.bind("<Destroy>", lambda e, w=leiste: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
-        self.add_button = app._make_dialog_button(leiste, glide_i18n.t("ui.init.add_images", "Bilder hinzufügen …"), self.add_images, "confirm",
+        self.add_button = app._make_dialog_button(leiste, glide_i18n.t("ui.init.add_images", "Bilder hinzufügen"), self.add_images, "confirm",
                                                   width=176, height=34)
         self.add_button.pack(side="left", padx=(0, 12))
         self.size_buttons = {}
@@ -14362,7 +14362,7 @@ class GalleryView(tk.Frame):
             menu.add_command(label=glide_i18n.t("ui.on_context.remove_from_gallery", "Aus der Galerie entfernen"), command=lambda: self.remove_image(index),
                              foreground=self.app.theme["delete"])
             menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.on_context.add_images", "Bilder hinzufügen …"), command=self.add_images)
+        menu.add_command(label=glide_i18n.t("ui.on_context.add_images", "Bilder hinzufügen"), command=self.add_images)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -14442,7 +14442,7 @@ class DrawingEditor(tk.Frame):
     SAVE_STATES = {
         "saved": "Gespeichert",
         "unsaved": "Ungespeichert",
-        "saving": "Speichert …",
+        "saving": "Speichert",
         "error": "Speichern fehlgeschlagen – Änderungen bleiben erhalten",
     }
 
@@ -14995,8 +14995,8 @@ class DrawingEditor(tk.Frame):
             self.gray_button, self._drawing_text("tooltip.grayscale", "Tonwerte ohne Farbe prüfen"))
         if self.animated:
             self.animation_label.configure(text=self._drawing_text("animation.frame_label", "Bild"))
-            self.frames_button.set_text(self._drawing_text("animation.frames", "Bilder …"))
-            self.play_animation_button.set_text(self._drawing_text("animation.play_dialog", "Abspielen …"))
+            self.frames_button.set_text(self._drawing_text("animation.frames", "Bilder"))
+            self.play_animation_button.set_text(self._drawing_text("animation.play_dialog", "Abspielen"))
             self._sync_frame_choices()
         self.apply_display_profile()
         self.build_context_row()
@@ -16497,10 +16497,10 @@ class DrawingEditor(tk.Frame):
         self.frame_choice = self._button(row, glide_i18n.t("ui.build_animation_controls.frame_1", "Bild 1"), self.frame_menu, width=150)
         row.add(label)
         row.add(self.frame_choice, key="frame")
-        self.frames_button = self._button(row, self._drawing_text("animation.frames", "Bilder …"),
+        self.frames_button = self._button(row, self._drawing_text("animation.frames", "Bilder"),
             lambda: self.app.drawing_animation_dialog(self), width=112)
         self.play_animation_button = self._button(
-            row, self._drawing_text("animation.play_dialog", "Abspielen …"), self.show_animation_preview, width=112)
+            row, self._drawing_text("animation.play_dialog", "Abspielen"), self.show_animation_preview, width=112)
         row.add(self.frames_button, key="frames")
         row.add(self.play_animation_button, key="play")
         self._sync_frame_choices()
@@ -17147,11 +17147,11 @@ class ListApp:
              "„Umwandeln in“ (Überschrift, Liste, Aufgabe, Zitat, Code …), darunter Zeile, Formatieren und "
              "Verknüpfen. Der Griff erscheint unter dem Mauszeiger und an der Schreibmarke und verschwindet "
              "beim Tippen. Eine Umwandlung ist ein Rückgängig-Schritt.",
-             "Seite oder Notiz › Strg/Cmd+/ · ⠿ links der Zeile · Rechtsklick › Blockaktionen suchen …"),
+             "Seite oder Notiz › Strg/Cmd+/ · ⠿ links der Zeile · Rechtsklick › Blockaktionen suchen"),
             ("Symbol und Titelbild", "Pixelsymbol und Titelbild einer Seite setzt und ändert „Mehr“. Ein "
              "gesetztes Symbol steht fest oben im linken Rand vor dem Griff ⋮⋮ und bleibt beim Scrollen stehen; "
              "ein Klick darauf, Return oder Leertaste ändert es. Der Seitentitel steht oben im Kopf; Doppelklick dort oder F3 benennt um.",
-             "Seite › Mehr › Titelbild / Pixelsymbol …"),
+             "Seite › Mehr › Titelbild / Pixelsymbol"),
             ("Bilder in Seiten", "„Bild“ in der Werkzeugleiste, „/“ › Bild oder ein Bild aus Finder/Explorer auf die "
              "Seite ziehen. Kleine Bilder stehen links und der Text fließt rechts vorbei, große füllen die Spalte. "
              "Ziehen verschiebt: links, mittig oder rechts in der Spalte ablegen. Die Ecke ziehen ändert die Größe. "
@@ -17171,11 +17171,11 @@ class ListApp:
             ("Glide-Seiten austauschen", "Eine Seite oder ein Buch als .glidepage speichern: Text, Aufgaben, Labels "
              "und Anhänge reisen mit. Beim Import kommen die Seiten hinzu, Labels werden zusammengeführt. "
              "Eine Datei mit gewöhnlichen Listen weist der Seitenimport ab.",
-             "Seite › Mehr › Als Glide-Seite exportieren · Seiten + › Glide-Seiten importieren …"),
+             "Seite › Mehr › Als Glide-Seite exportieren · Seiten + › Glide-Seiten importieren"),
             ("KI-Bericht übernehmen", "Text aus der Zwischenablage oder einer Datei (.md, .txt) wird zur Seite: "
              "Überschriften, Listen, Tabellen, Zitate, Code und Links bleiben erhalten; „- [ ]“ wird eine "
              "echte Aufgabe. In einer Seite übernimmt Einfügen die Formatierung ebenso.",
-             "Seiten › Aus Zwischenablage · Datei › Importieren › Seite aus Datei …"),
+             "Seiten › Aus Zwischenablage · Datei › Importieren › Seite aus Datei"),
             ("Schreiben", "Wie in Notion: „# “, „## “, „### “ für Überschriften, „- “ und „1. “ für Listen, "
              "„[] “ für eine Aufgabe, „> “ für ein Zitat, „```“ + Enter für Code, „---“ + Enter für eine "
              "Trennlinie. „/“ am Zeilenanfang öffnet die Blockauswahl; Enter setzt Listen und Aufgaben "
@@ -17207,7 +17207,7 @@ class ListApp:
              "als Anhänge der Galerie, gesichert und exportiert wie jeder Anhang. Vorschauen: PNG, GIF und SVG "
              "überall; unter macOS auch JPEG, HEIC, WebP und TIFF, unter Windows JPEG, TIFF und BMP (HEIC und "
              "WebP mit den Bild-Erweiterungen von Microsoft). Sonst öffnet „Im System öffnen“ das Bild.",
-             "Galerie › Bilder hinzufügen …"),
+             "Galerie › Bilder hinzufügen"),
             ("Ansehen und beschriften", "Doppelklick oder Enter zeigt ein Bild groß, mit Titel und Notiz; ◂ ▸ und die "
              "Pfeiltasten blättern, Escape führt zurück. Klein, Mittel, Groß stellt die Kachelgröße ein.",
              "Galerie"),
@@ -17495,7 +17495,7 @@ class ListApp:
              "Datei › Importieren bzw. Exportieren"),
             ("Kalenderdatei (ICS)", "Fälligkeiten als Termine ausgeben oder Termine einlesen.",
              "Datei › Importieren bzw. Exportieren"),
-            ("Drucken und PDF …", "Druckansicht erzeugen und im Standardprogramm öffnen.",
+            ("Drucken und PDF", "Druckansicht erzeugen und im Standardprogramm öffnen.",
              "Datei › Exportieren › Drucken und PDF … · Strg+P"),
             ("Austausch mit einer KI", "Bestand in ein beschriebenes Format ausgeben und "
                                        "das Ergebnis kontrolliert zurücklesen.",
@@ -17549,7 +17549,7 @@ class ListApp:
              "Öffnet man den Aufgabeninspektor, tritt sie zurück und kehrt danach wieder. Zeichnungen, "
              "Galerien und Pinnwände öffnet man im Hauptbereich.",
              "Rechtsklick auf Liste/Seite › In Nebenansicht öffnen · Suche › Umschalt+Enter · "
-             "Ansicht › Oberfläche › Nebenansicht öffnen …"),
+             "Ansicht › Oberfläche › Nebenansicht öffnen"),
             ("Bedienhinweise", "Ergänzende Hinweise in den Ansichten, etwa „Doppelklick öffnet“ oder die "
                                "Erklärung im Papierkorb. Standardmäßig aus; notwendige Meldungen erscheinen immer.",
              "Einstellungen › Darstellung und Bedienung"),
@@ -18514,7 +18514,7 @@ class ListApp:
     DIALOG_SCROLLBAR_PAD = glide_design.SPACING[6]
     DIALOG_PAD_Y = glide_design.SPACING[22]
     FIELD_BORDER_WIDTH = 1
-    FIELD_PAD_X = glide_design.SPACING[12]
+    FIELD_PAD_X = FIELD_TEXT_INSET
     FIELD_PAD_Y = glide_design.SPACING[9]
     FIELD_LABEL_GAP = glide_design.SPACING[5]
     # Schriftfamilie der Hauptüberschrift. None bedeutet: Systemschrift der
@@ -21839,8 +21839,8 @@ class ListApp:
                        free=hb(snap["free"]) or t("ui.data_safety.unknown", "unbekannt")))
             zeile(a, t("ui.data_safety.network", "Datenübertragung: keine automatische. Weblinks öffnen nur auf Klick im Browser."))
             glide_bento.BentoActions(a, ctx, align="fill", actions=[
-                (t("ui.data_safety.open_folder", "Datenordner …"), self.show_data_folder_dialog, "muted"),
-                (t("ui.menubar_structure.storage_status", "Speicherstatus …"), self.show_storage_status, "muted"),
+                (t("ui.data_safety.open_folder", "Datenordner"), self.show_data_folder_dialog, "muted"),
+                (t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status, "muted"),
             ]).pack(fill="x", pady=(8, 0))
             # Karte 2: Sicherungen
             b = karte(1, t("ui.data_safety.card_backups", "Sicherungen"))
@@ -21866,10 +21866,10 @@ class ListApp:
                 if self.verify_backup_file() is not None:
                     aufbauen()
             glide_bento.BentoActions(b, ctx, align="fill", actions=[
-                (t("ui.data_safety.create", "Sicherung erstellen …"), lambda: (self.export_app_backup(), aufbauen()), "accent"),
-                (t("ui.data_safety.verify", "Sicherung prüfen …"), pruefen, "muted"),
-                (t("ui.data_safety.manage", "Sicherungen …"), self.show_backup_catalog, "muted"),
-                (t("ui.data_safety.restore", "Wiederherstellen …"), self.restore_app_backup, "muted"),
+                (t("ui.data_safety.create", "Sicherung erstellen"), lambda: (self.export_app_backup(), aufbauen()), "dialog_open"),
+                (t("ui.data_safety.verify", "Sicherung prüfen"), pruefen, "muted"),
+                (t("ui.data_safety.manage", "Sicherungen"), self.show_backup_catalog, "muted"),
+                (t("ui.data_safety.restore", "Wiederherstellen"), self.restore_app_backup, "dialog_open"),
             ]).pack(fill="x", pady=(8, 0))
             # Karte 3: Integrität
             c = karte(2, t("ui.data_safety.card_integrity", "Integrität"))
@@ -21894,7 +21894,7 @@ class ListApp:
             hinweis.pack(fill="x")
 
             def integritaet():
-                hinweis.configure(text=t("ui.data_safety.checking", "Prüfung läuft …"))
+                hinweis.configure(text=t("ui.data_safety.checking", "Prüfung läuft"))
                 self.run_data_integrity_check(on_done=lambda _wert: dialog.winfo_exists() and aufbauen())
             glide_bento.BentoActions(c, ctx, align="fill", actions=[
                 (t("ui.data_safety.check", "Integrität prüfen"), integritaet, "accent"),
@@ -21951,7 +21951,7 @@ class ListApp:
                     refresh()
             footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.release_data", 'Bestand freigeben'), resume, 'muted'))
         if getattr(self, '_read_only_reason', None) == 'recovery':
-            footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.backups", 'Sicherungen …'), self.show_backup_catalog, 'muted'))
+            footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.backups", 'Sicherungen'), self.show_backup_catalog, 'muted'))
         else:
             footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.save_again", "Erneut speichern"), retry, "export"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted"))
@@ -22673,7 +22673,7 @@ class ListApp:
             return View("error", message=self._daily_zone_error)
         service = getattr(self, "_calendar_service", None)
         if service is None:
-            return View("loading", message=glide_i18n.t("ui.busy_view.preparing_calendar", "Kalender wird vorbereitet …"))
+            return View("loading", message=glide_i18n.t("ui.busy_view.preparing_calendar", "Kalender wird vorbereitet"))
         try:
             parsed = date.fromisoformat(day)
         except (ValueError, TypeError):
@@ -23190,7 +23190,7 @@ class ListApp:
             self.update_stats_label()
         flow = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
         flow.pack(fill="x")
-        for text, command, color in ((glide_i18n.t("ui.show_busy_calendar_dialog.choose_file", "Datei wählen …"), choose, "accent"), (glide_i18n.t("ui.show_busy_calendar_dialog.reload", "Neu laden"), load, "muted"),
+        for text, command, color in ((glide_i18n.t("ui.show_busy_calendar_dialog.choose_file", "Datei wählen"), choose, "accent"), (glide_i18n.t("ui.show_busy_calendar_dialog.reload", "Neu laden"), load, "muted"),
                                      (glide_i18n.t("saved_view.manager.remove", "Entfernen"), remove, "muted"), (glide_i18n.t("button.save", "Speichern"), save, "confirm"),
                                      (glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted")):
             flow.add(self._make_dialog_button(flow, text, command, color, width=130, height=36))
@@ -24499,7 +24499,7 @@ class ListApp:
                 item_id = self.owner_row_id(row)
             found = self.find_item_in_lists(item_id)
             bbox = self.tree.bbox(row)
-            if not bbox or not found or (schritt is None and not self.is_schedulable_item(found[0])):
+            if not bbox or not found or (schritt is None and not (self.is_schedulable_item(found[0]) or (self.view_mode == "list" and self.is_group_item(found[0])))):
                 continue
             size = min(self.ROW_ACTION_SIZE, max(1, bbox[3] - self.ROW_ACTION_PADDING))
             if bbox[1] < 0 or bbox[1] + bbox[3] > self.tree.winfo_height():
@@ -25696,7 +25696,7 @@ class ListApp:
         history = self.remember_side_history()
         self._destroy_item_context_menu()
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("ui.show_side_history.switch_content", "Inhalt wechseln …"), command=self.choose_side_view)
+        menu.add_command(label=glide_i18n.t("ui.show_side_history.switch_content", "Inhalt wechseln"), command=self.choose_side_view)
         available = set(self.side_history_available())
         if history.entries:
             menu.add_separator()
@@ -25969,11 +25969,11 @@ class ListApp:
         commands = [(glide_i18n.t("ui.build_side_navigation.search", "Suchen"), self.open_side_search)]
         if getattr(self, "_side_search_open", False):
             # Trefferübersicht nur bei offener Suche; in der umbrechenden Zeile, nicht im engen Suchfeld (B15).
-            commands.append((glide_i18n.t("ui.build_side_navigation.matches", "Treffer …"), self.show_side_matches))
-            commands.append((glide_i18n.t("ui.build_side_navigation.recent_searches", "Letzte Suchen …"), self.show_side_recent_searches))
+            commands.append((glide_i18n.t("ui.build_side_navigation.matches", "Treffer"), self.show_side_matches))
+            commands.append((glide_i18n.t("ui.build_side_navigation.recent_searches", "Letzte Suchen"), self.show_side_recent_searches))
         if glide_side_view.sections(entry):
-            commands.append((glide_i18n.t("ui.build_side_navigation.sections", "Abschnitte …"), self.show_side_sections))
-        commands.append((glide_i18n.t("ui.build_side_navigation.references", "Verweise …"), self.show_side_references))
+            commands.append((glide_i18n.t("ui.build_side_navigation.sections", "Abschnitte"), self.show_side_sections))
+        commands.append((glide_i18n.t("ui.build_side_navigation.references", "Verweise"), self.show_side_references))
         for title, command in commands:
             button = self._make_dialog_button(row, title, command, "muted",
                 width=max(84, ui_font_object(font=app_font(10, "bold")).measure(title) + 24), height=32)
@@ -26725,12 +26725,12 @@ class ListApp:
                 actions.add_cascade(label=title + ' · ' + row['title'], menu=target)
             menu.add_cascade(label=glide_i18n.t("ui.build_side_references_menu.reference_actions", 'Verweisaktionen'), menu=actions)
         if not getattr(self, '_data_read_only', False) and index.get(('list', entry['id']), ('missing',))[0] == 'active':
-            menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_content", 'Inhalt verknüpfen …'),
+            menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_content", 'Inhalt verknüpfen'),
                              command=lambda source=('list', entry['id']): self.link_side_reference(source))
             selected = getattr(self, '_side_view_selected', None)
             holder = index.get(('item', selected))
             if holder and holder[0] == 'active' and holder[2] and holder[2].get('id') == entry['id']:
-                menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_selected_task", 'Ausgewählte Aufgabe verknüpfen …'),
+                menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_selected_task", 'Ausgewählte Aufgabe verknüpfen'),
                                  command=lambda source=('item', selected): self.link_side_reference(source))
         return menu
 
@@ -27345,7 +27345,7 @@ class ListApp:
             glide_core_accessibility.refresh(entfernen)
             entfernen.pack(side="right")
         self._make_dialog_button(
-            inhalt, glide_i18n.t("inspector.attachments.add", "+ Datei …"),
+            inhalt, glide_i18n.t("inspector.attachments.add", "+ Datei"),
             self.add_detail_pane_attachments, "muted",
                                  width=170, height=30).pack(anchor="w", pady=(4, 0))
 
@@ -27354,9 +27354,9 @@ class ListApp:
         state["fields"]["links"] = list(item.get("links") or [])
         state["fields"]["blocked_by"] = list(item.get("blocked_by") or [])
         for feld, kopf, knopf, nur_aufgaben, rueck_titel, rueck in (
-                ("links", "VERKNÜPFT MIT", "Verknüpfen …", False, "Verweist hierher",
+                ("links", "VERKNÜPFT MIT", "Verknüpfen", False, "Verweist hierher",
                  self.item_backlinks(eigene_id, index_aller)),
-                ("blocked_by", "WARTET AUF", "Voraussetzung …", True, "Darauf warten",
+                ("blocked_by", "WARTET AUF", "Voraussetzung", True, "Darauf warten",
                  self.item_dependents(eigene_id, index_aller))):
             kopf = glide_i18n.t(f"inspector.relation.{feld}", kopf)
             knopf = glide_i18n.t(f"inspector.relation.add.{feld}", knopf)
@@ -27388,7 +27388,7 @@ class ListApp:
             if rueck:
                 hinweis(rueck_titel + ": " + "; ".join(self.relation_label(punkt, index_aller)
                                                        for _eintrag, punkt in rueck[:6]))
-        self._make_dialog_button(inhalt, glide_i18n.t("inspector.locations", "Fundorte …"),
+        self._make_dialog_button(inhalt, glide_i18n.t("inspector.locations", "Fundorte"),
                                  lambda iid=item["id"]: self.show_usage_locations_dialog(("item", iid)),
                                  "muted", width=170, height=30).pack(anchor="w", pady=(6, 0))
 
@@ -28719,31 +28719,31 @@ class ListApp:
         section = self.sidebar_section_for("folder", folder_id) if folder_id else "lists"
         ordnerart = (self.get_folder(folder_id) or {}).get("folder_kind")
         if section == "lists":
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage …"), command=lambda: self.choose_creation_template(folder_id, section))
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_list", "Neue Liste …"), command=lambda: self.create_container_dialog("list", parent_id=folder_id))
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage"), command=lambda: self.choose_creation_template(folder_id, section))
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_list", "Neue Liste"), command=lambda: self.create_container_dialog("list", parent_id=folder_id))
         if section in ("pages", "lists"):
             menu.add_command(label=glide_i18n.t("menu.file.new_page", "Neue Seite"), command=lambda: self.create_in_sidebar_section("page", folder_id, section))
             menu.add_cascade(label=glide_i18n.t("ui.folder_quick_add_menu.page_from_template", "Seite aus Vorlage"), menu=self.page_template_menu(menu, folder_id, section))
         if section in ("notes", "lists"):
             if ordnerart == "journal":
                 menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_daily_note", "Neue Tagesnotiz"), command=lambda: self.create_journal_entry(folder_id))
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_note", "Neue Notiz …"), command=lambda: self.create_container_dialog(
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_note", "Neue Notiz"), command=lambda: self.create_container_dialog(
                 "list", parent_id=folder_id, list_kind=self.LIST_KIND_NOTE, sidebar_section=section))
         if section == "lists":
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_board", "Neue Pinnwand …"), command=lambda: self.create_container_dialog(
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_board", "Neue Pinnwand"), command=lambda: self.create_container_dialog(
                 "list", parent_id=folder_id, list_kind="board"))
             menu.add_command(label=glide_i18n.t("menu.file.new_gallery", "Neue Galerie"), command=lambda: self.create_new_gallery(folder_id))
         if glide_sidebar.accepts(section, "list", "drawing", ordnerart):
             menu.add_command(label=glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), command=lambda: self.create_in_sidebar_section("drawing", folder_id, section))
         for key, info in tr_table(self.FOLDER_KINDS).items():
             if glide_sidebar.accepts(section, "folder", key):
-                menu.add_command(label=(glide_i18n.t("ui.folder_quick_add_menu.new_subfolder", "Neuer Unterordner …") if folder_id else glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …")) if key == "standard"
-                                 else glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch …") if key == "library" else glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"),
+                menu.add_command(label=(glide_i18n.t("ui.folder_quick_add_menu.new_subfolder", "Neuer Unterordner") if folder_id else glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner")) if key == "standard"
+                                 else glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch") if key == "library" else glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"),
                                  command=lambda k=key: self.create_container_dialog(
                                      "folder", parent_id=folder_id, folder_kind=k, sidebar_section=section))
         if folder_id is None:
             menu.add_separator()
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.import_lists", "Listen importieren …"), command=self.import_txt_as_new_lists)
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.import_lists", "Listen importieren"), command=self.import_txt_as_new_lists)
         return menu
 
     def show_sidebar_add_menu(self, event=None):
@@ -28897,7 +28897,7 @@ class ListApp:
         angeheftet = list(self.settings.get("home_filter_tiles", []))
         filter_liste = self.settings.get("saved_filters", [])
         if not filter_liste:
-            menu.add_command(label=glide_i18n.t("ui.show_filter_pin_menu.no_saved_filters_yet", "Noch keine gespeicherten Filter – Filter anlegen …"),
+            menu.add_command(label=glide_i18n.t("ui.show_filter_pin_menu.no_saved_filters_yet", "Noch keine gespeicherten Filter – Filter anlegen"),
                              command=self.saved_filters.show_manager)
         for saved in filter_liste:
             dran = saved["id"] in angeheftet
@@ -29149,7 +29149,7 @@ class ListApp:
                     anchor="w").pack(side="left")
         self._make_dialog_button(kopf, glide_i18n.t("ui.open_popup.done", "Fertig"), self.toggle_home_editing, "confirm", width=110,
                                  height=34).pack(side="right")
-        self._make_dialog_button(kopf, glide_i18n.t("ui.render_home_editor.more_settings", "Weitere Einstellungen …"), self.show_home_tiles_dialog, "muted", width=200,
+        self._make_dialog_button(kopf, glide_i18n.t("ui.render_home_editor.more_settings", "Weitere Einstellungen"), self.show_home_tiles_dialog, "muted", width=200,
                                  height=34).pack(side="right", padx=(0, 8))
         if self.hints_room():
             CanvasLabel(self.home_content, text=glide_i18n.t("ui.render_home_editor.drag_the_handle_or", "Am Griff ziehen oder mit Alt+Pfeiltasten verschieben. „Ganze Breite“ "
@@ -29636,7 +29636,7 @@ class ListApp:
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.recalculate", "Neu berechnen"), self.start_day_proposal,
                                              "muted", width=160, height=36))
         if budget is None:
-            buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.set_capacity", "Kapazität festlegen …"), self.show_settings_dialog,
+            buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.set_capacity", "Kapazität festlegen"), self.show_settings_dialog,
                                                  "muted", width=210, height=36))
         if pages > 1:
             text(glide_i18n.t("ui.render_day_proposal.page_of_candidates", 'Seite {wert} von {pages} · {len} Kandidaten', wert=state['page'] + 1, pages=pages, len=len(rows)), color="muted")
@@ -29645,7 +29645,7 @@ class ListApp:
                     state["page"] = (state["page"] + step) % pages
                     self.refresh_home()
                 buttons.add(self._make_dialog_button(buttons, title, turn, "muted", width=100, height=36))
-        self.refresh_page_actions(((glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), self.show_day_relief, "muted", 170),
+        self.refresh_page_actions(((glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), self.show_day_relief, "muted", 170),
                                    (glide_i18n.t("ui.render_day_proposal.back_to_review", "Zurück zum Rückblick"), self.start_day_review, "muted", 210),
                                    (glide_i18n.t("ui.render_day_proposal.cancel_open_today", "Abbrechen · Heute öffnen"), self.set_today_view, "muted", 230),
                                    (glide_i18n.t("ui.render_day_proposal.apply_grid", "Übernehmen & Raster"), self.apply_day_proposal, "confirm", 220)))
@@ -29765,7 +29765,7 @@ class ListApp:
             (glide_i18n.t("ui.render_week_review.this_week", "Diese Woche"), lambda: self.show_week_review(offset=0), "accent", 130),
             (glide_i18n.t("ui.render_week_review.next_week", "Folgewoche"), lambda: self.show_week_review(offset=offset + 1), "muted", 130),
             (glide_i18n.t("ui.render_week_review.plan_the_week", "Woche planen"), self.calendar_from_week_review, "accent", 150),
-            (glide_i18n.t("ui.render_week_review.lighten_the_week", "Woche entlasten …"), self.show_day_relief, "muted", 180),
+            (glide_i18n.t("ui.render_week_review.lighten_the_week", "Woche entlasten"), self.show_day_relief, "muted", 180),
             (glide_i18n.t("ui.render_week_review.to_home", "Zur Startseite"), self.set_home_view, "muted", 150),
         ))
         return surface
@@ -29962,7 +29962,7 @@ class ListApp:
     def build_content_search_field(self, parent, variable):
         border = self.make_rounded_container(
             parent, fill_key="input", outline_key="input_border", radius=16,
-            padding=glide_design.SPACING[1], height=38, inner_pad_x=glide_design.SPACING[10], inner_pad_y=3)
+            padding=glide_design.SPACING[1], height=38, inner_pad_x=FIELD_TEXT_INSET, inner_pad_y=3)
         border.pack(side="left", fill="x", expand=True, anchor="n")
         border.pack_propagate(False)
         entry = self.register_theme_widget(tk.Entry(
@@ -30366,8 +30366,8 @@ class ListApp:
                 (glide_i18n.t("menu.file.new_folder", "Neuer Ordner"), self.create_new_folder),
             )),
             (glide_i18n.t("ui.home_more_actions.set_up", "Einrichten"), (
-                (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten …"), self.show_home_tiles_dialog),
-                (glide_i18n.t("menu.file.settings", "Einstellungen …"), self.show_settings_dialog),
+                (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
             )),
         )
 
@@ -30966,7 +30966,7 @@ class ListApp:
                              (glide_i18n.t("calendar.none_due", 'Keine Fälligkeit'), None)):
             due.add_command(label=title, command=lambda chosen=value:
                 self.apply_home_batch(identities, day, 'due', chosen))
-        due.add_command(label=glide_i18n.t("ui.home_batch.date", "Datum …"), command=lambda: self.choose_home_batch_value(identities, day, 'due'))
+        due.add_command(label=glide_i18n.t("ui.home_batch.date", "Datum"), command=lambda: self.choose_home_batch_value(identities, day, 'due'))
         series = any(item.get('repeat') for item in items)
         menu.add_cascade(label=glide_i18n.t("ui.build_home_batch_menu.due_date", 'Fälligkeit{wert}', wert=glide_i18n.t("ui.build_home_batch_menu.edit_series_individually", ' (Serien einzeln bearbeiten)') if series else ''),
                          menu=due, state='disabled' if series else 'normal')
@@ -30974,7 +30974,7 @@ class ListApp:
         for minutes in (15, 30, 45, 60, 90, 120):
             effort.add_command(label=self.format_estimated_minutes(minutes), command=lambda chosen=minutes:
                 self.apply_home_batch(identities, day, 'estimated_minutes', chosen))
-        effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.custom_effort", 'Eigener Aufwand …'), command=lambda:
+        effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.custom_effort", 'Eigener Aufwand'), command=lambda:
             self.choose_home_batch_value(identities, day, 'estimated_minutes'))
         effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.remove_estimate", 'Schätzung entfernen'), command=lambda:
             self.apply_home_batch(identities, day, 'estimated_minutes', None))
@@ -31528,7 +31528,7 @@ class ListApp:
             for key, text, befehl, farbe in self.home_primary_actions():
                 button = action(schnell, text, befehl, farbe)
                 schnell.entries[-1] = (button, key)
-            weiter = action(schnell, glide_i18n.t("ui.kachel_welcome.more", "Weitere …"), self.show_home_more_menu, "muted")
+            weiter = action(schnell, glide_i18n.t("ui.kachel_welcome.more", "Weitere"), self.show_home_more_menu, "muted")
             schnell.entries[-1] = (weiter, "more")
             schnell.reflow()
 
@@ -32105,7 +32105,7 @@ class ListApp:
                           if any(saved["id"] == value for saved in self.settings.get("saved_filters", []))]
             if not angeheftet:
                 label(tile, glide_i18n.t("ui.kachel_filters.pin_a_saved_filter", "Heftet einen gespeicherten Filter an, um seine Treffer hier zu sehen."), color="muted")
-                action(tile, glide_i18n.t("ui.kachel_filters.pin_filter", "Filter anheften …"), lambda: self.show_filter_pin_menu(tile), "accent")
+                action(tile, glide_i18n.t("ui.kachel_filters.pin_filter", "Filter anheften"), lambda: self.show_filter_pin_menu(tile), "accent")
                 return
             grenze = 3 if self.home_density() == "compact" else 5
             for identity in angeheftet:
@@ -32491,7 +32491,7 @@ class ListApp:
 
         footer = tk.Frame(body, bg=self.theme["bg"])
         footer.pack(fill="x", pady=(12, 0))
-        adopt_button = self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.take_over_from_drawing", "Aus Zeichnung übernehmen …"), from_drawing, "muted", width=230)
+        adopt_button = self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.take_over_from_drawing", "Aus Zeichnung übernehmen"), from_drawing, "muted", width=230)
         adopt_button.pack(side="left")
 
         def from_library():
@@ -32503,7 +32503,7 @@ class ListApp:
             editor.render_full()
             editor.mark_unsaved()
             editor.update_status(glide_i18n.t("ui.page_icon_dialog.from_library_status", "Aus der Symbolbibliothek übernommen"))
-        self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.from_library", "Symbolbibliothek …"), from_library, "muted",
+        self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.from_library", "Symbolbibliothek"), from_library, "muted",
                                  width=190).pack(side="left", padx=(10, 0))
         self._make_dialog_button(footer, glide_i18n.t("button.apply", "Übernehmen"), lambda: finish("set"), "confirm").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted").pack(side="right", padx=(0, 10))
@@ -32931,15 +32931,15 @@ class ListApp:
         menu = self.build_menu(self.root, ((glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list),
             (glide_i18n.t("menu.file.new_folder", "Neuer Ordner"), self.create_new_folder), (glide_i18n.t("board.action.new_note", "Neue Notiz"), self.create_new_note),
             (glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page), (glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), self.create_new_drawing),
-            (glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage …"), self.choose_creation_template)))
+            (glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage"), self.choose_creation_template)))
         self._popup_at_widget(menu, self.template_actions)
         return "break"
 
     def show_library_import_menu(self, event=None):
-        menu = self.build_menu(self.root, ((glide_i18n.t("ui.show_library_import_menu.txt_as_list", "TXT als Liste …"), self.import_txt_as_new_lists),
-            (glide_i18n.t("ui.show_library_import_menu.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup),
-            (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen …"), self.import_notion_archive),
-            (glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), self.import_markdown_page), (glide_i18n.t("ui.show_library_import_menu.glide_pages", "Glide-Seiten …"), self.import_glide_pages)))
+        menu = self.build_menu(self.root, ((glide_i18n.t("ui.show_library_import_menu.txt_as_list", "TXT als Liste"), self.import_txt_as_new_lists),
+            (glide_i18n.t("ui.show_library_import_menu.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup),
+            (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
+            (glide_i18n.t("menu.file.import.page", "Seite aus Datei"), self.import_markdown_page), (glide_i18n.t("ui.show_library_import_menu.glide_pages", "Glide-Seiten"), self.import_glide_pages)))
         self._popup_at_widget(menu, self.template_actions)
         return "break"
 
@@ -32947,9 +32947,9 @@ class ListApp:
         editing = bool(getattr(self, "_templates_editing", False))
         specs = (
             (glide_i18n.t("ui.refresh_template_actions.save_templates", "Vorlagen speichern") if editing else glide_i18n.t("button.edit", "Bearbeiten"), self.toggle_template_editing, "accent", 186 if editing else 128),
-            (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren …"), self.export_templates_file, "export", 222),
-            (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen …"), self.import_templates_file, "import", 222),
-            (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup, "clear", 252),
+            (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren"), self.export_templates_file, "export", 222),
+            (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen"), self.import_templates_file, "import", 222),
+            (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup, "clear", 252),
         )
         self.refresh_page_actions(specs)
 
@@ -34219,6 +34219,8 @@ class ListApp:
         ohne passende Regel gilt die Rolle des Aufrufers (etwa „Umbenennen“
         als Bestätigen oder „Ja“ in einer Löschabfrage als Löschen).
         """
+        if color_key == "dialog_open":  # Fenster öffnen, nicht bestätigen
+            return "muted"
         rolle = self.button_role(text) if text is not None else None
         if rolle is not None:
             return rolle
@@ -35370,7 +35372,7 @@ class ListApp:
             self.show_error(glide_i18n.t("ui.open_external_path.open_file", "Datei öffnen"), glide_i18n.t("ui.open_external_path.the_file_could_not", 'Die Datei konnte nicht geöffnet werden:\n{exc}', exc=exc))
             return False
 
-    def _make_option_menu(self, master, variable, options, option_colors=None):
+    def _make_option_menu(self, master, variable, options, option_colors=None, *, compact=False):
         """Auswahlliste mit optionaler Textfarbe je Wert, auch nach der Auswahl."""
         border, field = self._make_field(master)
         menu_button = AppOptionMenu(field, self, variable, options)
@@ -35383,7 +35385,7 @@ class ListApp:
             relief="flat",
             bd=0,
             anchor="w",
-            font=app_font(11),
+            font=app_font(10 if compact else 11),
         )
         try:
             popup = menu_button["menu"]
@@ -35425,18 +35427,18 @@ class ListApp:
                     pass
         menu_button.bind("<Destroy>", forget_trace, add="+")
         update_color()
-        # Rechts Platz für den Pfeil neben dem Text (D69) – breit genug für das
-        # offene und das geschlossene Zeichen (Prüfbefund H9).
+        # D69: Platz für beide Pfeilzeichen neben dem Text.
         pfeil = menu_button.arrow
         breiten = []
         for zeichen in (self.ICONS["dropdown_open"], self.ICONS["dropdown_closed"]):
             pfeil.configure(text=zeichen)
             breiten.append(pfeil.winfo_reqwidth())
-        menu_button.pack(fill="x", padx=(self.FIELD_PAD_X, self.FIELD_PAD_X + max(breiten)),
-                         pady=self.FIELD_PAD_Y - 1)
-        field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
+        menu_button.pack(fill="both", expand=True, padx=(self.FIELD_PAD_X, self.FIELD_PAD_X + max(breiten)), pady=0)
+        field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
+        if not compact:
+            border.configure(width=menu_button.winfo_reqwidth() + 2 * (self.FIELD_PAD_X + self.FIELD_BORDER_WIDTH) + max(breiten), height=single_line_height(menu_button, app_font(12)))
+            border.pack_propagate(False)
         return border, menu_button
-
     def importance_choice_text(self, value):
         return f"{self.IMPORTANCE_MARKERS.get(value, '')}{tr_table(self.IMPORTANCE_NAMES).get(value, glide_i18n.t("inspector.importance.0", 'keine'))}"
 
@@ -36347,9 +36349,9 @@ class ListApp:
                          justify="left", anchor="w").pack(fill="x", pady=(4, 0))
             render()
 
-        relation_block(0, glide_i18n.t("ui.item_form_dialog.linked_items", "Verknüpfte Punkte"), "links", glide_i18n.t("ui.item_form_dialog.link_item", "Punkt verknüpfen …"), False, glide_i18n.t("ui.item_form_dialog.refers_here", "Verweist hierher"),
+        relation_block(0, glide_i18n.t("ui.item_form_dialog.linked_items", "Verknüpfte Punkte"), "links", glide_i18n.t("ui.item_form_dialog.link_item", "Punkt verknüpfen"), False, glide_i18n.t("ui.item_form_dialog.refers_here", "Verweist hierher"),
                        self.item_backlinks(own_id, relation_index) if own_id else [])
-        relation_block(1, glide_i18n.t("ui.item_form_dialog.waits_for", "Wartet auf"), "blocked_by", glide_i18n.t("ui.item_form_dialog.choose_prerequisite", "Voraussetzung wählen …"), True, glide_i18n.t("ui.item_form_dialog.wait_for_it", "Darauf warten"),
+        relation_block(1, glide_i18n.t("ui.item_form_dialog.waits_for", "Wartet auf"), "blocked_by", glide_i18n.t("ui.item_form_dialog.choose_prerequisite", "Voraussetzung wählen"), True, glide_i18n.t("ui.item_form_dialog.wait_for_it", "Darauf warten"),
                        self.item_dependents(own_id, relation_index) if own_id else [])
         form_state["relations_grid"] = relations_grid
         activate_tab("content")
@@ -36950,9 +36952,9 @@ class ListApp:
         if source not in index:
             menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.no_object_selected", 'Kein Objekt ausgewählt'), state='disabled')
             return menu
-        menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.show_locations", 'Fundorte anzeigen …'), command=lambda: self.show_usage_locations_dialog(source))
+        menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.show_locations", 'Fundorte anzeigen'), command=lambda: self.show_usage_locations_dialog(source))
         if index[source][0] == 'active':
-            menu.add_command(label=glide_i18n.t("inspector.relation.add.links", 'Verknüpfen …'), command=lambda: self.change_object_reference(source))
+            menu.add_command(label=glide_i18n.t("inspector.relation.add.links", 'Verknüpfen'), command=lambda: self.change_object_reference(source))
         for label, keys in [(glide_i18n.t("ui.build_object_reference_menu.references", 'Verweise'), outgoing.get(source, set())), (glide_i18n.t("ui.build_object_reference_menu.backlinks", 'Rückverweise'), incoming.get(source, set()))]:
             sub = self._new_themed_popup_menu(menu)
             for key in sorted(keys, key=lambda key: glide_objects.caption(key, index)[1].casefold()):
@@ -36983,7 +36985,7 @@ class ListApp:
         if source[0] == 'list':
             mentions = self._new_themed_popup_menu(menu)
             mentions.configure(postcommand=lambda: self.fill_mentions_menu(mentions, source))
-            menu.add_cascade(label=glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis …'), menu=mentions)
+            menu.add_cascade(label=glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis'), menu=mentions)
         return menu
 
     def fill_mentions_menu(self, menu, target):
@@ -37357,9 +37359,9 @@ class ListApp:
     def calendar_footer_actions(self):
         day = self.format_due_display(self._calendar_selected_day)
         return ((glide_i18n.t("ui.calendar_footer_actions.schedule", 'Einplanen · {day}', day=day), self.calendar_plan_selection, 'accent', 190),
-                (glide_i18n.t("ui.render_day_proposal.lighten_the_day", 'Tag entlasten …'), self.show_day_relief, 'muted', 170),
-                (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", 'Kalender als Belegzeiten …'), self.show_busy_calendar_dialog, 'muted', 240),
-                (glide_i18n.t("ui.calendar_footer_actions.free_time_slot", 'Freies Zeitfenster …'), self.calendar_free_slot, 'muted', 190),
+                (glide_i18n.t("ui.render_day_proposal.lighten_the_day", 'Tag entlasten'), self.show_day_relief, 'muted', 170),
+                (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", 'Kalender als Belegzeiten'), self.show_busy_calendar_dialog, 'muted', 240),
+                (glide_i18n.t("ui.calendar_footer_actions.free_time_slot", 'Freies Zeitfenster'), self.calendar_free_slot, 'muted', 190),
                 (glide_i18n.t("ui.render_week_review.to_home", 'Zur Startseite'), self.set_home_view, 'muted', 150))
 
     def calendar_plan_selection(self, item_ids=None, day=None):
@@ -37605,7 +37607,7 @@ class ListApp:
                     widget.bind('<B1-Motion>', self.calendar_drag_motion)
                     widget.bind('<ButtonRelease-1>', self.calendar_drag_end)
                 if len(day_items) > 5:
-                    more = self._make_dialog_button(card, glide_i18n.t("ui.render_calendar.all_tasks", 'Alle {len} Aufgaben …', len=len(day_items)), lambda day=iso: self.calendar_show_day(day), 'muted', width=180, height=30)
+                    more = self._make_dialog_button(card, glide_i18n.t("ui.render_calendar.all_tasks", 'Alle {len} Aufgaben', len=len(day_items)), lambda day=iso: self.calendar_show_day(day), 'muted', width=180, height=30)
                     more.pack(anchor='w', padx=8, pady=4)
         label(panel, glide_i18n.t("ui.render_calendar.planning_selection_mark_choose", 'Planungsauswahl · markieren, Tag wählen und einplanen; oder auf einen Tag ziehen.'), 10, True)
         pool_frame = tk.Frame(panel, bg=theme['bg']); pool_frame.pack(fill='x', pady=(0, 8))
@@ -37671,9 +37673,9 @@ class ListApp:
     def calendar_day_menu(self, day, event):
         self.calendar_choose_day(day)
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.tasks_of_this_day", 'Aufgaben dieses Tages …'), command=lambda: self.calendar_show_day(day))
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_for_this_work", 'Aufgabe für diesen Bearbeitungstag …'), command=lambda: self.calendar_add_task(day))
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_with_this_due", 'Aufgabe mit dieser Fälligkeit …'), command=lambda: self.calendar_add_task(day, due=True))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.tasks_of_this_day", 'Aufgaben dieses Tages'), command=lambda: self.calendar_show_day(day))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_for_this_work", 'Aufgabe für diesen Bearbeitungstag'), command=lambda: self.calendar_add_task(day))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_with_this_due", 'Aufgabe mit dieser Fälligkeit'), command=lambda: self.calendar_add_task(day, due=True))
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -39680,12 +39682,12 @@ class ListApp:
                 "proposal": self.start_day_proposal, "focus": self.start_focus_selected}
         return self.show_option_panel(
             knopf,
-            (("review", glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), glide_i18n.t("ui.show_plan_day_mode_menu.decide_overdue_items_leftovers", "Überfälliges, Liegengebliebenes und den Eingang Punkt für Punkt entscheiden")),
+            (("review", glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), glide_i18n.t("ui.show_plan_day_mode_menu.decide_overdue_items_leftovers", "Überfälliges, Liegengebliebenes und den Eingang Punkt für Punkt entscheiden")),
              ("proposal", glide_i18n.t("ui.render_day_proposal.what_fits_today", "Was passt heute?"), glide_i18n.t("ui.show_plan_day_mode_menu.choose_a_reasoned_suggestion", "Begründeten Vorschlag für die freie Tageskapazität auswählen")),
              ("focus", glide_i18n.t("ui.build_home_task_menu.start_focus", "Fokus starten"), glide_i18n.t("ui.show_plan_day_mode_menu.selection_or_next_task", "Auswahl oder nächste Aufgabe mit pausierbarer Zeiterfassung")),
-             ("close", glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), glide_i18n.t("ui.show_plan_day_mode_menu.pass_on_what_stayed", "Offen Gebliebenes weitergeben und den Tag in die Tagesnotiz übernehmen")),
-             ("relief", glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), glide_i18n.t("ui.show_plan_day_mode_menu.reschedule_selected_tasks_with", "Ausgewählte Aufgaben mit Vorher-/Nachher-Bilanz umplanen")),
-             ("hints", glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), glide_i18n.t("ui.show_plan_day_mode_menu.open_missed_or_postponed", "Verpasste oder verschobene Hinweise ausdrücklich öffnen")),
+             ("close", glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), glide_i18n.t("ui.show_plan_day_mode_menu.pass_on_what_stayed", "Offen Gebliebenes weitergeben und den Tag in die Tagesnotiz übernehmen")),
+             ("relief", glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), glide_i18n.t("ui.show_plan_day_mode_menu.reschedule_selected_tasks_with", "Ausgewählte Aufgaben mit Vorher-/Nachher-Bilanz umplanen")),
+             ("hints", glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), glide_i18n.t("ui.show_plan_day_mode_menu.open_missed_or_postponed", "Verpasste oder verschobene Hinweise ausdrücklich öffnen")),
              ("grid", glide_i18n.t("ui.show_plan_day_mode_menu.toggle_grid", "Raster umschalten"), glide_i18n.t("ui.show_plan_day_mode_menu.show_or_hide_the", "Tagesraster ein- oder ausblenden")),
              ("display", glide_i18n.t("ui.show_plan_day_mode_menu.display", "Anzeige"), glide_i18n.t("ui.show_plan_day_mode_menu.choose_how_much_information", "Informationsumfang der Aufgabenzeilen wählen"))),
             None, lambda schluessel: modi[schluessel]())
@@ -40801,7 +40803,7 @@ class ListApp:
                 for destination in destinations:
                     move.add_command(label=self.sidebar_section_title(destination),
                                      command=lambda target=destination: self.move_sidebar_roots(key, target))
-                menu.add_cascade(label=t("sidebar.menu.move_all", "Alle Elemente verschieben …"), menu=move)
+                menu.add_cascade(label=t("sidebar.menu.move_all", "Alle Elemente verschieben"), menu=move)
         menu.add_separator()
         targets = glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))
         for target, label in (("main", t("sidebar.menu.main", "In der Hauptansicht öffnen")),
@@ -40809,10 +40811,10 @@ class ListApp:
             prefix = self.ICONS["check"] + "  " if targets[key] == target else "    "
             menu.add_command(label=prefix + label, command=lambda target=target: self.change_sidebar_preference(
                 "sidebar_open_targets", dict(targets, **{key: target})))
-        menu.add_command(label=t("sidebar.menu.inventory", "Inhaltsumfang ansehen …"),
+        menu.add_command(label=t("sidebar.menu.inventory", "Inhaltsumfang ansehen"),
                          command=lambda: self.show_sidebar_section_inventory(key))
         leer = not self.sidebar_section_roots(key)
-        menu.add_command(label=t("sidebar.menu.clear", "Bereich leeren …"),
+        menu.add_command(label=t("sidebar.menu.clear", "Bereich leeren"),
                          command=lambda: self.clear_sidebar_section(key),
                          state="disabled" if leer or getattr(self, "_data_read_only", False) else "normal")
         menu.add_separator()
@@ -41000,7 +41002,7 @@ class ListApp:
         titles = "\n".join(str(obj.get("title", "")) for obj in objects[:12])
         if len(objects) > 12:
             titles += "\n…"
-        label = glide_i18n.t("sidebar.menu.move_all", "Alle Elemente verschieben …")
+        label = glide_i18n.t("sidebar.menu.move_all", "Alle Elemente verschieben")
         question = glide_i18n.t("sidebar.menu.move_question",
             "{count} Elemente aus „{source}“ nach „{destination}“ verschieben? Untergeordnete Inhalte bleiben in ihren Ordnern.\n\n{titles}",
             count=len(objects), source=self.sidebar_section_title(section),
@@ -41072,7 +41074,7 @@ class ListApp:
     def show_drawings_add_menu(self, event=None):
         menu = self._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), command=lambda: self.create_in_sidebar_section("drawing", None, "drawings"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog(
             "folder", sidebar_section="drawings"))
         self._popup_at_widget(menu, self.add_drawings_button)
         return "break"
@@ -41423,13 +41425,13 @@ class ListApp:
         menu = self._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("menu.file.new_page", "Neue Seite"), command=lambda: self.create_in_sidebar_section("page", ordner, "pages"))
         menu.add_cascade(label=glide_i18n.t("ui.show_pages_add_menu.from_template", "Aus Vorlage"), menu=self.page_template_menu(menu, ordner))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog("folder", sidebar_section="pages"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog("folder", sidebar_section="pages"))
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch"), command=lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="library", sidebar_section="pages"))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), command=self.new_page_from_clipboard)
-        menu.add_command(label=glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), command=self.import_markdown_page)
-        menu.add_command(label=glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren …"), command=self.import_glide_pages)
+        menu.add_command(label=glide_i18n.t("menu.file.import.page", "Seite aus Datei"), command=self.import_markdown_page)
+        menu.add_command(label=glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), command=self.import_glide_pages)
         self._popup_at_widget(menu, self.add_pages_button)
         return "break"
 
@@ -41487,8 +41489,8 @@ class ListApp:
             vorlagen.add_command(label=str(jahresordner.get("title") or glide_i18n.t("ui.show_notes_add_menu.notebook_year_folder", "Notizbuch – Jahresordner")),
                                  command=lambda: self.create_list_from_template("journal-folder"))
         menu.add_cascade(label=glide_i18n.t("ui.show_notes_add_menu.from_template", "Aus Vorlage"), menu=vorlagen)
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog("folder", sidebar_section="notes"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog("folder", sidebar_section="notes"))
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"), command=lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="journal", sidebar_section="notes"))
         self._popup_at_widget(menu, self.add_notes_button)
         return "break"
@@ -41550,7 +41552,7 @@ class ListApp:
         leiste = ButtonFlow(innen, bg=theme["card"], gap=8)
         leiste.pack(fill="x", pady=(0, 12))
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("board.action.new_note", "Neue Notiz"), self.create_new_note, "confirm", width=128))
-        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"), lambda: self.create_container_dialog(
+        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"), lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="journal"), "muted", width=176))
         notizen = self.note_entries()
         zuletzt = sorted(notizen, key=lambda entry: str(entry.get("updated_at") or ""),
@@ -42008,7 +42010,7 @@ class ListApp:
         zustand = lambda bedingung: "normal" if schreibbar and bedingung else "disabled"
         menu.add_command(label=glide_i18n.t("chapter.open", "Zum Kapitel springen"),
                          command=lambda: self.open_chapter(page_id, key))
-        menu.add_command(label=glide_i18n.t("chapter.rename", "Umbenennen …"), state=zustand(True),
+        menu.add_command(label=glide_i18n.t("chapter.rename", "Umbenennen"), state=zustand(True),
                          command=lambda: self.ask_chapter_title(page_id, key))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("chapter.move_up", "Mit Inhalt nach oben"),
@@ -42486,7 +42488,7 @@ class ListApp:
                 command=lambda: self.clear_page_labels(kind, holder_id),
             )
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return label_menu
 
@@ -42563,7 +42565,7 @@ class ListApp:
             for destination in destinations:
                 move.add_command(label=self.sidebar_section_title(destination),
                                  command=lambda target=destination: self.move_sidebar_roots(section, target, rows))
-            menu.add_cascade(label=glide_i18n.t("sidebar.menu.move_selection", "In Bereich verschieben …"), menu=move)
+            menu.add_cascade(label=glide_i18n.t("sidebar.menu.move_selection", "In Bereich verschieben"), menu=move)
 
     def build_sidebar_multi_menu(self, rows):
         """Kontextmenü für eine Mehrfachauswahl aus Listen und Ordnern."""
@@ -42666,14 +42668,14 @@ class ListApp:
             state="disabled" if is_inbox else "normal",
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_list_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_list_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_list_details(list_id),
         )
         self._add_color_menu(menu, glide_i18n.t("ui.build_list_menu.list_color", "Listenfarbe"), entry.get("color"), self.set_list_color, list_id)
         self._add_page_label_menu(menu, entry, "list")
         menu.add_cascade(label=glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", "Verweise und Rückverweise"), menu=self.build_object_reference_menu(("list", list_id), menu))
         if self.is_page_list(entry):
-            menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten …'), command=lambda: self.choose_live_list(list_id))
+            menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten'), command=lambda: self.choose_live_list(list_id))
             menu.add_cascade(label=glide_i18n.t("ui.build_page_menu.cover_image", 'Titelbild'), menu=self.page_cover_menu(list_id, menu))
         if entry.get("list_kind", self.LIST_KIND_TASKS) == self.LIST_KIND_TASKS and not is_inbox:
             wiederkehrend = entry.get("recurring_checklist") is True
@@ -42692,15 +42694,15 @@ class ListApp:
             section = self.sidebar_section_for("list", list_id)
             for key, info in tr_table(self.LIST_KINDS).items():
                 if glide_sidebar.accepts(section, "list", key):
-                    create_menu.add_command(label=glide_i18n.t("ui.build_list_menu.new", 'Neue {label} …', label=info['label']), command=lambda k=key: self.create_container_dialog(
+                    create_menu.add_command(label=glide_i18n.t("ui.build_list_menu.new", 'Neue {label}', label=info['label']), command=lambda k=key: self.create_container_dialog(
                         "list", list_kind=k, sidebar_section=section))
-            create_menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog(
+            create_menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog(
                 "folder", sidebar_section=section))
         menu.add_cascade(label=glide_i18n.t("ui.build_list_menu.create_new", "Neu anlegen"), menu=create_menu)
 
         move_menu = self._new_themed_popup_menu(menu)
         move_menu.add_command(
-            label=glide_i18n.t("ui.build_list_menu.move_to_folder", "In Ordner verschieben …"),
+            label=glide_i18n.t("ui.build_list_menu.move_to_folder", "In Ordner verschieben"),
             command=lambda: self.move_list_to_folder_dialog(list_id),
             state="disabled" if is_inbox or not self.folders else "normal",
         )
@@ -42711,7 +42713,7 @@ class ListApp:
         )
         move_menu.add_separator()
         move_menu.add_command(
-            label=glide_i18n.t("ui.build_list_menu.show_under_folder", "In der Seitenleiste anzeigen unter …"),
+            label=glide_i18n.t("ui.build_list_menu.show_under_folder", "In der Seitenleiste anzeigen unter"),
             command=lambda: self.show_list_under_folder_dialog(list_id),
             state="disabled" if is_inbox or not self.folders or getattr(self, "_data_read_only", False) else "normal",
         )
@@ -42729,20 +42731,20 @@ class ListApp:
         )
 
         export_menu = self._new_themed_popup_menu(menu)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_list_as(list_id, "txt"))
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_list_as(list_id, "md"))
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV …"), command=lambda: self.export_list_as(list_id, "csv"))
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([list_id], []))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_list_as(list_id, "txt"))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_list_as(list_id, "md"))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV"), command=lambda: self.export_list_as(list_id, "csv"))
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([list_id], []))
         if self.is_page_list(entry):
-            export_menu.add_command(label=glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite …"), command=lambda: self.export_glide_pages([list_id], []))
-        export_menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), command=lambda: self.show_print_dialog(fmt="list"))
+            export_menu.add_command(label=glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite"), command=lambda: self.export_glide_pages([list_id], []))
+        export_menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), command=lambda: self.show_print_dialog(fmt="list"))
         # Import aus dem Listenmenü meint immer diese Liste: sie wird zuerst
         # geöffnet, damit das Ziel im Dialog dasselbe ist, das man angeklickt hat.
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren …"),
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren"),
                                 command=lambda: self.import_csv_into_list(list_id))
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"),
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"),
                                 command=lambda: self.calendar_export_for_list(list_id))
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"),
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"),
                                 command=lambda: self.ics_import_into_list(list_id))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=export_menu)
 
@@ -42756,11 +42758,11 @@ class ListApp:
                                          command=lambda value=key: self.set_list_group(value, list_id))
             menu.add_cascade(label=glide_i18n.t("saved_view.field.group", "Gruppieren nach"), menu=gruppen_menu)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol …"), command=lambda: self.page_icon_dialog("list", list_id),
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol"), command=lambda: self.page_icon_dialog("list", list_id),
                          state="disabled" if is_inbox else "normal")
         ordner = self.get_folder(entry.get("folder_id")) if entry.get("folder_id") else None
         if ordner is not None and ordner.get("folder_kind") == "journal":
-            menu.add_command(label=glide_i18n.t("ui.build_list_menu.moment_date", "Momentdatum …"), command=lambda: self.edit_moment_date(list_id))
+            menu.add_command(label=glide_i18n.t("ui.build_list_menu.moment_date", "Momentdatum"), command=lambda: self.edit_moment_date(list_id))
         pinned = self.is_pinned("list", list_id)
         menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.unpin", "Lösen") if pinned else glide_i18n.t("board.action.pin", "Anheften"),
                          command=lambda: self.set_pinned("list", list_id, not pinned),
@@ -42805,7 +42807,7 @@ class ListApp:
             command=lambda: self.begin_sidebar_rename(self.find_sidebar_iid(("folder", folder_id))),
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_folder_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_folder_details(folder_id),
         )
         self._add_color_menu(menu, glide_i18n.t("ui.build_folder_menu.folder_color", "Ordnerfarbe"), folder.get("color"), self.set_folder_color, folder_id)
@@ -42820,16 +42822,16 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.expand_all_lists", "Alle Listen aufklappen"), command=lambda: self.set_folder_open(folder_id, True))
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.collapse_folder", "Ordner zuklappen"), command=lambda: self.set_folder_open(folder_id, False))
         folder_export_menu = self._new_themed_popup_menu(menu)
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_folder_as(folder_id, "txt"))
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_folder_as(folder_id, "md"))
-        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([], [folder_id]))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_folder_as(folder_id, "txt"))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_folder_as(folder_id, "md"))
+        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([], [folder_id]))
         if (self.get_folder(folder_id) or {}).get("folder_kind") == "library":
-            folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_pages", "Als Glide-Seiten …"),
+            folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_pages", "Als Glide-Seiten"),
                                            command=lambda: self.export_glide_pages([], [folder_id]))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=folder_export_menu)
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.save_as_template", "Als Vorlage speichern"), command=lambda: self.save_folder_as_template(folder_id))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol …"), command=lambda: self.page_icon_dialog("folder", folder_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol"), command=lambda: self.page_icon_dialog("folder", folder_id))
         folder_pinned = self.is_pinned("folder", folder_id)
         menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.unpin", "Lösen") if folder_pinned else glide_i18n.t("board.action.pin", "Anheften"),
                          command=lambda: self.set_pinned("folder", folder_id, not folder_pinned))
@@ -42888,10 +42890,10 @@ class ListApp:
             menu.add_command(label=f"{self.plan_day_title()} ({self.count_today_view()})", state="disabled")
             menu.add_separator()
             menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_today_view)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), command=self.start_day_review)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), command=self.start_day_close)
-            menu.add_command(label=glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), command=self.show_day_relief)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), command=self.show_daily_hints)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), command=self.start_day_review)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), command=self.start_day_close)
+            menu.add_command(label=glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), command=self.show_day_relief)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), command=self.show_daily_hints)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.previous_day", "Tag zurück"), command=self.plan_day_backward)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.next_day", "Tag vor"), command=self.plan_day_forward)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.hour_grid", "Stundenraster"), command=self.toggle_plan_day_grid)
@@ -42906,7 +42908,7 @@ class ListApp:
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.late", 'Verspätet ({overdue_count})', overdue_count=overdue_count), state="disabled")
             menu.add_separator()
             menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_overdue_view)
-            menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen …"), command=self.open_calendar_view)
+            menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen"), command=self.open_calendar_view)
             menu.add_separator()
             menu.add_command(
                 label=glide_i18n.t("ui.build_smart_view_menu.overdue_and_not_yet", "Überfällig und noch nicht erledigt"),
@@ -42928,7 +42930,7 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), state="disabled")
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_in_progress_view)
-        menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen …"), command=self.open_calendar_view)
+        menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen"), command=self.open_calendar_view)
         menu.add_separator()
         menu.add_command(
             label=glide_i18n.t("ui.build_smart_view_menu.generated_automatically_from_all", "Automatisch aus allen Listen erzeugt"),
@@ -42944,7 +42946,7 @@ class ListApp:
         menu.add_command(label=self.ellipsize_sidebar_title(title), state="disabled")
         menu.add_separator()
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_overview_menu.new_list_in_this", "Neue Liste in diesem Ordner …"),
+            label=glide_i18n.t("ui.build_folder_overview_menu.new_list_in_this", "Neue Liste in diesem Ordner"),
             command=lambda: self.create_list_in_folder(self.active_folder_id),
         )
         menu.add_command(
@@ -42952,7 +42954,7 @@ class ListApp:
             command=lambda: self.create_new_drawing(self.active_folder_id),
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_overview_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_folder_overview_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_folder_details(self.active_folder_id),
         )
         if folder:
@@ -42962,9 +42964,9 @@ class ListApp:
             self._add_page_label_menu(menu, folder, "folder")
         menu.add_separator()
         folder_export_menu = self._new_themed_popup_menu(menu)
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_folder_as(self.active_folder_id, "txt"))
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_folder_as(self.active_folder_id, "md"))
-        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([], [self.active_folder_id]))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_folder_as(self.active_folder_id, "txt"))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_folder_as(self.active_folder_id, "md"))
+        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([], [self.active_folder_id]))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=folder_export_menu, state="normal" if folder else "disabled")
         menu.add_separator()
         menu.add_command(
@@ -46349,7 +46351,7 @@ class ListApp:
             self.add_tooltip(knopf, text + " – " + hinweis)
             setattr(self, name, knopf)
         self.table_columns_button = self.make_button(
-            self.search_frame, glide_i18n.t("ui.create_ui.columns", "Spalten …"), self.show_table_columns_dialog,
+            self.search_frame, glide_i18n.t("ui.create_ui.columns", "Spalten"), self.show_table_columns_dialog,
             "muted", width=90, height=38, font=app_font(9, "bold"),
         )
         # „Anzeige“ steuert, wie viel eine Zeile zeigt.
@@ -46391,7 +46393,7 @@ class ListApp:
         )
         # Tagesbeginn und Tagesabschluss sind seit 3.33.6 (D14) Modi von „Heute“.
         self.plan_day_mode_button = self.make_button(
-            self.search_frame, glide_i18n.t("ui.create_ui.day", "Tag …"), self.show_plan_day_mode_menu,
+            self.search_frame, glide_i18n.t("ui.create_ui.day", "Tag"), self.show_plan_day_mode_menu,
             "muted", width=72, height=38, font=app_font(9, "bold"),
         )
         self.add_tooltip(self.plan_day_mode_button, glide_i18n.t("ui.create_ui.day_start_or_day", "Tagesbeginn oder Tagesabschluss"))
@@ -47020,11 +47022,11 @@ class ListApp:
     def show_header_overflow_menu(self, event=None):
         """Die bei schmalem Fenster ausgeblendeten Aktionen als Menü."""
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen …"), command=self.show_settings_dialog)
+        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen"), command=self.show_settings_dialog)
         menu.add_separator()
         if not self.capture_button.winfo_manager():
-            menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung …"), command=self.show_quick_capture)
-        menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), command=self.show_print_dialog)
+            menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), command=self.show_quick_capture)
+        menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), command=self.show_print_dialog)
         menu.add_command(label=glide_i18n.t("ui.get_display_title.change_history", "Änderungsverlauf"), command=self.open_history_view)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.delete_completed_items", "Erledigte Punkte löschen"), command=lambda: self.remove_done_items())
@@ -47034,7 +47036,7 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("menu.edit.undo", "Rückgängig"), command=self.undo_last_change)
         menu.add_command(label=glide_i18n.t("menu.edit.redo", "Wiederholen"), command=self.redo_last_change)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.search_all_actions", "Alle Aktionen durchsuchen …"), command=self.show_actions_dialog)
+        menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.search_all_actions", "Alle Aktionen durchsuchen"), command=self.show_actions_dialog)
         knopf = getattr(self, "header_overflow_button", None)
         try:
             if knopf is not None and knopf.winfo_ismapped():
@@ -47243,7 +47245,7 @@ class ListApp:
         entry = self.current_list() if self.view_mode == "list" else None
         edit = (glide_pages.edit_time_text(entry.get("updated_at"))
                 if chips and self.is_page_list(entry) else None)
-        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("bg"), self.theme.get("muted"))
+        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("card"), self.theme.get("muted"))
         sichtbar = bool(chips or notiz)
         if signatur == getattr(self, "_chip_signature", None) and sichtbar == bool(zeile.winfo_manager()):
             return
@@ -47257,7 +47259,7 @@ class ListApp:
         # Kennzahlen als Text mit Trennpunkt, ohne Kasten: Auf dem Verlauf stand
         # jede als eigenes Feld in der Eingabefarbe (Rückmeldung 26.09.2026).
         for index, text in enumerate(([edit[0]] if edit else []) + chips):
-            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["bg"], fg=self.theme["muted"],
+            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["card"], fg=self.theme["muted"],
                                font=app_font(glide_design.FONT_SIZES["caption"], "bold"), inset_y=0, padx=0, pady=0, fit_ink=True)
             chip.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[6]))
             if text == getattr(self, "_link_chip_text", None) and not (edit and index == 0):
@@ -47267,7 +47269,7 @@ class ListApp:
                 glide_window_lifetime.scope_for(chip).after(60000, self.tick_page_edit_time, chip)
         if notiz:
             vorsatz = "·  " if chips or kennzahlen else ""
-            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["bg"], fg=self.theme["muted"],
+            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["card"], fg=self.theme["muted"],
                                   font=app_font(glide_design.FONT_SIZES["caption"], "italic"), inset_y=0, padx=0, pady=0, fit_ink=True,
                                   cursor="hand2" if bearbeitbar else "")
             etikett._header_note = (vorsatz, notiz)
@@ -49852,7 +49854,7 @@ class ListApp:
                 self.overdue_banner_text.bind("<Configure>", lambda event: event.widget.configure(
                     wraplength=event.width) if abs(int(event.widget.cget("wraplength") or 0) - event.width) > 8 else None)
                 self.overdue_shift_button = self._make_dialog_button(
-                    banner, glide_i18n.t("ui.overdue_banner.shift_due", "Fristen neu setzen …"),
+                    banner, glide_i18n.t("ui.overdue_banner.shift_due", "Fristen neu setzen"),
                     self.shift_overdue_dues, "muted", width=176, height=34)
                 self.overdue_shift_button.pack(side="right", padx=(glide_design.SPACING[6], glide_design.SPACING[14]),
                                                pady=glide_design.SPACING[8])
@@ -52458,7 +52460,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.show_daily_hints, "accent", width=190, height=32)
         daily_actions.add(daily_button)
         daily_actions.add(self._make_dialog_button(
-            daily_actions, glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen …"), self.show_daily_hint_settings, "muted", width=240, height=32))
+            daily_actions, glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen"), self.show_daily_hint_settings, "muted", width=240, height=32))
         daily_actions.add(self._make_dialog_button(
             daily_actions, glide_i18n.t("ui.open_reminders.all_until_tomorrow", "Alle bis morgen"), lambda: (self.snooze_all_reminders(), refresh()),
             "muted", width=148, height=32))
@@ -52552,7 +52554,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         actions = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
         actions.pack(fill="x")
         for text, command, color in ((glide_i18n.t("ui.open_reminders.open_task", "Aufgabe öffnen"), open_task, "accent"),
-                (glide_i18n.t("ui.open_reminders.postpone", "Verschieben …"), snooze, "due_action"), (glide_i18n.t("ui.open_reminders.complete_task", "Aufgabe erledigen"), lambda: change("complete"), "confirm"),
+                (glide_i18n.t("ui.open_reminders.postpone", "Verschieben"), snooze, "due_action"), (glide_i18n.t("ui.open_reminders.complete_task", "Aufgabe erledigen"), lambda: change("complete"), "confirm"),
                 (glide_i18n.t("ui.open_reminders.confirm_hint", "Hinweis bestätigen"), lambda: change("acknowledge"), "muted"),
                 (glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted")):
             width = max(124, ui_font_object(font=app_font(10, "bold")).measure(text) + 32)
@@ -53601,8 +53603,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     def page_cover_menu(self, page_id, parent):
         menu = self._new_themed_popup_menu(parent)
-        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.choose_image_file", 'Bilddatei auswählen …'), command=lambda: self.choose_page_cover(page_id))
-        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.take_over_pixel_drawing", 'Pixelzeichnung übernehmen …'), command=lambda: self.choose_page_cover(page_id, drawing=True))
+        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.choose_image_file", 'Bilddatei auswählen'), command=lambda: self.choose_page_cover(page_id))
+        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.take_over_pixel_drawing", 'Pixelzeichnung übernehmen'), command=lambda: self.choose_page_cover(page_id, drawing=True))
         entry = self.page_entry(page_id) or {}
         cover = entry.get('cover') or {}
         attachment = next((a for a in entry.get('attachments', []) if a.get('id') == cover.get('attachment')), None)
@@ -54364,7 +54366,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page, "confirm", width=128))
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_clipboard", "Aus Zwischenablage"), self.new_page_from_clipboard,
                                             "muted", width=168))
-        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_file", "Aus Datei …"), self.import_markdown_page, "muted",
+        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_file", "Aus Datei"), self.import_markdown_page, "muted",
                                             width=152))
         alle = sorted(self.page_entries(), key=lambda entry: str(entry.get("updated_at") or ""), reverse=True)
         nach_id = {entry["id"]: entry for entry in alle}
@@ -54894,14 +54896,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             menu.add_radiobutton(label=label, value=value, variable=choice, command=choose)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("drawing.palette.save_menu",
-                                            "Farben dieser Zeichnung als Palette speichern …"),
+                                            "Farben dieser Zeichnung als Palette speichern"),
                          command=lambda: self.drawing_save_palette(editor))
-        menu.add_command(label=glide_i18n.t("drawing.palette.import_menu", "Palette importieren (.gpl, .hex, .ase) …"),
+        menu.add_command(label=glide_i18n.t("drawing.palette.import_menu", "Palette importieren (.gpl, .hex, .ase)"),
                          command=lambda: self.drawing_import_palette(editor))
-        menu.add_command(label=glide_i18n.t("drawing.palette.export_menu", "Gewählte Palette exportieren …"),
+        menu.add_command(label=glide_i18n.t("drawing.palette.export_menu", "Gewählte Palette exportieren"),
                          command=lambda: self.drawing_export_palette(editor))
         if tools["palette"].startswith("user-"):
-            menu.add_command(label=glide_i18n.t("drawing.palette.delete_menu", "Gewählte Palette löschen …"),
+            menu.add_command(label=glide_i18n.t("drawing.palette.delete_menu", "Gewählte Palette löschen"),
                              command=lambda: self.drawing_delete_palette(editor))
         try:
             menu.tk_popup(anchor.winfo_rootx(), anchor.winfo_rooty() + anchor.winfo_height())
@@ -55030,7 +55032,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return
         replacement = self.drawing_color_dialog(color, editor.model.palette,
                                                 title=glide_i18n.t("drawing.replace.dialog_title",
-                                                                   "{color} ersetzen durch …", color=color))
+                                                                   "{color} ersetzen durch", color=color))
         if not replacement or replacement == color:
             return
         model = editor.model
@@ -55357,7 +55359,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         footer = tk.Frame(body, bg=theme["bg"])
         footer.pack(fill="x", pady=(14, 0))
-        self._make_dialog_button(footer, glide_i18n.t("drawing.icon.export", "Exportieren …"), exportieren,
+        self._make_dialog_button(footer, glide_i18n.t("drawing.icon.export", "Exportieren"), exportieren,
                                  "muted").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy,
                                  "muted").pack(side="right", padx=(0, 8))
@@ -56237,10 +56239,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                             activeforeground=self.theme["selection_text"], bd=0)
         menu = tk.Menu(self.root, **menu_options)
         self.add_journal_menu(menu)
-        menu.add_command(label=glide_i18n.t("drawing.menu.reference.load", "Referenzbild laden …"), command=lambda: self.drawing_load_reference(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.reference.load", "Referenzbild laden"), command=lambda: self.drawing_load_reference(editor))
         if has_reference:
-            menu.add_command(label=glide_i18n.t("drawing.menu.reference.reframe", "Referenz neu rahmen …"), command=lambda: self.drawing_reframe_reference(editor))
-            menu.add_command(label=glide_i18n.t("drawing.menu.reference.trace", "Referenz nachzeichnen …"), command=lambda: self.drawing_reframe_reference(editor, trace=True))
+            menu.add_command(label=glide_i18n.t("drawing.menu.reference.reframe", "Referenz neu rahmen"), command=lambda: self.drawing_reframe_reference(editor))
+            menu.add_command(label=glide_i18n.t("drawing.menu.reference.trace", "Referenz nachzeichnen"), command=lambda: self.drawing_reframe_reference(editor, trace=True))
             menu.add_command(label=glide_i18n.t("drawing.menu.reference.remove", "Referenz entfernen"), command=lambda: self.drawing_remove_reference(editor))
             opacity = tk.Menu(menu, **menu_options)
             editor._opacity_choice = tk.IntVar(value=editor.reference_opacity)
@@ -56251,14 +56253,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if editor.trace_backup is not None:
             menu.add_command(label=glide_i18n.t("drawing.menu.reference.reset_trace", "Nachzeichnung zurücksetzen"), command=lambda: self.drawing_reset_trace(editor))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.save", "Zwischenstand merken …"), command=lambda: self.drawing_snapshot_save(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.save", "Zwischenstand merken"), command=lambda: self.drawing_snapshot_save(editor))
         count = len(self.drawing_snapshots(entry))
-        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.list", "Zwischenstände … ({count})", count=count), command=lambda: self.drawing_snapshot_dialog(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.list", "Zwischenstände ({count})", count=count), command=lambda: self.drawing_snapshot_dialog(editor))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("drawing.menu.color.replace", "Vordergrundfarbe in der Zeichnung ersetzen …"),
+        menu.add_command(label=glide_i18n.t("drawing.menu.color.replace", "Vordergrundfarbe in der Zeichnung ersetzen"),
                          command=lambda: self.drawing_replace_color(editor))
         if editor.model.unused_palette_count():
-            menu.add_command(label=glide_i18n.t("drawing.menu.color.compact", "Unbenutzte Farben entfernen …"), command=lambda: self.drawing_compact_palette(editor))
+            menu.add_command(label=glide_i18n.t("drawing.menu.color.compact", "Unbenutzte Farben entfernen"), command=lambda: self.drawing_compact_palette(editor))
         drehen = tk.Menu(menu, **menu_options)
         for text, befehl in editor.transform_choices():
             drehen.add_command(label=text, command=befehl)
@@ -56289,14 +56291,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if editor.animated:
             animation = tk.Menu(menu, **menu_options)
             if not editor.animation_toolbar.winfo_manager() or "frames" in editor.animation_toolbar.hidden_keys:
-                animation.add_command(label=glide_i18n.t("drawing.animation.frames", "Bilder …"), command=lambda: self.drawing_animation_dialog(editor))
+                animation.add_command(label=glide_i18n.t("drawing.animation.frames", "Bilder"), command=lambda: self.drawing_animation_dialog(editor))
             if not editor.animation_toolbar.winfo_manager() or "play" in editor.animation_toolbar.hidden_keys:
-                animation.add_command(label=glide_i18n.t("drawing.animation.play_dialog", "Abspielen …"), command=editor.show_animation_preview)
+                animation.add_command(label=glide_i18n.t("drawing.animation.play_dialog", "Abspielen"), command=editor.show_animation_preview)
             # Ein Untermenü statt eines zweiten Popups aus dem Menüeintrag:
-            # Einträge mit „…“ öffnen in Glide immer ein Fenster.
+            # Diese Exportaktionen öffnen ein Fenster; Beschriftungen bleiben ohne statisches Suffix.
             export = tk.Menu(animation, **menu_options)
-            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sheet", "PNG-Spritesheet …"), command=lambda: self.drawing_animation_export(editor))
-            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sequence", "PNG-Einzelbildfolge …"),
+            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sheet", "PNG-Spritesheet"), command=lambda: self.drawing_animation_export(editor))
+            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sequence", "PNG-Einzelbildfolge"),
                                command=lambda: self.drawing_animation_export(editor, sequence=True))
             animation.add_cascade(label=glide_i18n.t("drawing.menu.animation.export", "Bildfolge exportieren"), menu=export)
             menu.add_cascade(label=glide_i18n.t("drawing.menu.animation", "Bildfolge"), menu=animation)
@@ -56310,16 +56312,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                 command=lambda value=scale: self.drawing_export_png(editor, value))
         menu.add_cascade(label=glide_i18n.t("drawing.menu.export.png", "Als PNG exportieren"), menu=png)
         symbol = tk.Menu(menu, **menu_options)
-        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_transparent", "Grund durchsichtig …"), command=lambda: self.drawing_export_ico(editor, True))
-        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_white", "Grund weiß …"), command=lambda: self.drawing_export_ico(editor, False))
+        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_transparent", "Grund durchsichtig"), command=lambda: self.drawing_export_ico(editor, True))
+        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_white", "Grund weiß"), command=lambda: self.drawing_export_ico(editor, False))
         menu.add_cascade(label=glide_i18n.t("drawing.menu.export.ico", "Als Symbol exportieren (ICO)"), menu=symbol)
-        menu.add_command(label=glide_i18n.t("drawing.menu.export.svg", "Als SVG exportieren …"), command=lambda: self.drawing_export(editor, "svg"))
-        menu.add_command(label=glide_i18n.t("drawing.menu.export.json", "Als JSON exportieren …"), command=lambda: self.drawing_export(editor, "json"))
-        menu.add_command(label=glide_i18n.t("drawing.menu.import.replace", "SVG/JSON importieren …"), command=lambda: self.drawing_import_replace(editor))
-        menu.add_command(label=glide_i18n.t("drawing.menu.import.clipboard", "Aus der Zwischenablage einfügen …"), command=lambda: self.drawing_paste_text(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.export.svg", "Als SVG exportieren"), command=lambda: self.drawing_export(editor, "svg"))
+        menu.add_command(label=glide_i18n.t("drawing.menu.export.json", "Als JSON exportieren"), command=lambda: self.drawing_export(editor, "json"))
+        menu.add_command(label=glide_i18n.t("drawing.menu.import.replace", "SVG/JSON importieren"), command=lambda: self.drawing_import_replace(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.import.clipboard", "Aus der Zwischenablage einfügen"), command=lambda: self.drawing_paste_text(editor))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("drawing.menu.save_now", "Jetzt speichern"), command=editor.flush)
-        menu.add_command(label=glide_i18n.t("drawing.menu.clear", "Zeichnung leeren …"), command=lambda: self.drawing_clear(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.clear", "Zeichnung leeren"), command=lambda: self.drawing_clear(editor))
         try:
             menu.tk_popup(anchor.winfo_rootx(), anchor.winfo_rooty() + anchor.winfo_height())
         finally:
@@ -56354,7 +56356,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                         "drawing.reference.convert_failed",
                         "Das Bild konnte nicht umgewandelt werden. Bitte erneut wählen oder als PNG speichern."))
         if glide_image_preview.extension(path) in glide_image_preview.CONVERTIBLE:
-            editor.update_status(glide_i18n.t("drawing.reference.loading", "Referenzbild wird geladen …"))
+            editor.update_status(glide_i18n.t("drawing.reference.loading", "Referenzbild wird geladen"))
             self.previews.request_conversion(editor, path, ready, retry=True)
             return
         self._drawing_load_reference_ready(editor, entry, path)
@@ -56762,7 +56764,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.reset", "Zurücksetzen"), reset, "muted",
                                  width=120).pack(side="left")
-        self._make_dialog_button(footer, glide_i18n.t("drawing.frame.trace", "Nachzeichnen …"), trace, "confirm",
+        self._make_dialog_button(footer, glide_i18n.t("drawing.frame.trace", "Nachzeichnen"), trace, "confirm",
                                  width=140).pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.reference_only", "Nur als Referenz"),
                                  as_reference, "accent", width=150).pack(side="right", padx=(0, 8))
@@ -58455,7 +58457,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             state="normal" if trash_ids else "disabled",
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_trash_context_menu.restore_to_folder", "In Ordner wiederherstellen …"),
+            label=glide_i18n.t("ui.build_trash_context_menu.restore_to_folder", "In Ordner wiederherstellen"),
             command=lambda: self.restore_selected_trash_entries(True),
             state="normal" if trash_ids and self.folders else "disabled",
         )
@@ -59135,7 +59137,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             item["importance"] = importance
             flag_prefix = self.IMPORTANCE_MARKERS.get(importance, "")
             done_prefix = "" if is_group else ("✓ " if item.get("done") else "□ ")
-            grip_prefix = f"{self.ICONS['block_handle']}  "
+            grip_prefix = "" if self.row_actions_enabled() else f"{self.ICONS['block_handle']}  "
             due_state = "" if is_group else self.due_status(item)
             due_text = "" if is_group else self.format_due_column(item.get("due"), item.get("due_time"))
             due_value = "" if is_group else self.item_date_text(item)
@@ -61043,7 +61045,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         style = str(self.tree.cget("style")) or "Treeview"
         bg = self.style.lookup(style, "background") or self.theme["card"]
         font = self.style.lookup(style, "font") or app_font(11)
-        label = glide_i18n.t("ui.inline_task.placeholder", "Neue Aufgabe schreiben …")
+        label = glide_i18n.t("ui.inline_task.placeholder", "Neue Aufgabe schreiben")
         self.inline_task_row.configure(bg=bg)
         for widget in self.inline_task_row.winfo_children():
             widget.configure(bg=bg)
@@ -62123,7 +62125,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         current_due = next(iter(due_values)) if len(due_values) == 1 else None
         today_iso = date.today().isoformat()
         tomorrow_iso = (date.today() + timedelta(days=1)).isoformat()
-        due_menu.add_command(label=glide_i18n.t("ui.add_due_cascade.choose_date", "Datum auswählen …"), command=self.set_due_date_selected)
+        due_menu.add_command(label=glide_i18n.t("ui.add_due_cascade.choose_date", "Datum auswählen"), command=self.set_due_date_selected)
         due_menu.add_separator()
         due_menu.add_command(
             label=glide_i18n.t("ui.add_due_cascade.today", '{wert}Heute', wert='✓ ' if current_due == today_iso else '    '),
@@ -62191,7 +62193,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             label_menu.add_separator()
             label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.remove_all_labels", "Alle Labels entfernen"), command=self.clear_labels_on_selected_items)
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return label_menu
 
@@ -62222,7 +62224,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         menu.add_command(
             label=(
-                glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge) …")
+                glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge)")
                 if single
                 else glide_i18n.t("ui.build_item_context_menu.edit_single_only", "Bearbeiten … (nur einzeln)")
             ),
@@ -62235,7 +62237,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             state="normal" if has_tasks else "disabled",
         )
         if single and self.task_text_sources(item_ids[0]):
-            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen …'), command=lambda: self.open_task_text_source(item_ids[0]))
+            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen'), command=lambda: self.open_task_text_source(item_ids[0]))
         if single and self.side_view_open():
             # Nachschlagen (3.50.0): nur mit offener Nebenansicht, lesend.
             titel = glide_side_view.lookup_query(self.normalize_item_text(selected_items[0].get("text", ""),
@@ -62259,15 +62261,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # --- Neu anlegen ---
         create_menu = self._new_themed_popup_menu(menu)
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.item_below", "Punkt darunter …"),
+            label=glide_i18n.t("ui.build_item_context_menu.item_below", "Punkt darunter"),
             command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK),
         )
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.group_below", "Gruppe darunter …"),
+            label=glide_i18n.t("ui.build_item_context_menu.group_below", "Gruppe darunter"),
             command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP),
         )
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.subitem", "Unterpunkt …"),
+            label=glide_i18n.t("ui.build_item_context_menu.subitem", "Unterpunkt"),
             command=self.add_child_item,
             state="normal" if single else "disabled",
         )
@@ -62307,7 +62309,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Gruppieren steht auf der obersten Ebene: Es ist der Weg, den man
         # sucht, wenn mehrere Punkte zusammengehören.
         menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren …"),
+            label=glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren"),
             accelerator=self.accel("G"),
             command=self.group_selected_items,
         )
@@ -62321,12 +62323,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Gruppen tragen bewusst keinen Status, keine Fälligkeit und keine Wichtigkeit.
         self._add_importance_cascade(menu, tasks or selected_items, enabled=has_tasks)
         self._add_due_cascade(menu, tasks or selected_items, enabled=has_tasks)
-        menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand …"), command=self.set_planning_selected,
+        menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand"), command=self.set_planning_selected,
                          state="normal" if has_tasks else "disabled")
         relations_menu = self._new_themed_popup_menu(menu)
-        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.link_with_items", "Mit Punkten verknüpfen …"), command=self.link_selected_items,
+        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.link_with_items", "Mit Punkten verknüpfen"), command=self.link_selected_items,
                                    state="normal" if single else "disabled")
-        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.waits_for", "Wartet auf …"), command=self.add_blockers_selected,
+        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.waits_for", "Wartet auf"), command=self.add_blockers_selected,
                                    state="normal" if single and has_tasks else "disabled")
         running = self.running_timer()
         tracking_this = bool(single and running and running.get("item_id") == selected_items[0].get("id"))
@@ -62361,7 +62363,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         structure_menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.move_up", "Nach oben"), command=lambda: self.move_selected_items(-1))
         structure_menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.move_down", "Nach unten"), command=lambda: self.move_selected_items(1))
         structure_menu.add_separator()
-        structure_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben …"), command=self.move_selected_to_list_dialog)
+        structure_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben"), command=self.move_selected_to_list_dialog)
         menu.add_cascade(label=glide_i18n.t("ui.build_item_context_menu.structure", "Struktur"), menu=structure_menu)
 
         # --- Zwischenablage ---
@@ -62381,8 +62383,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_command(label=glide_i18n.t("editor.toolbar.list", "Liste"), state="disabled")
         menu.add_command(label=glide_i18n.t("board.menu.open", "Pinnwand öffnen"), command=self.open_board_view)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_item", "Neuer Punkt …"), command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK, None))
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_group", "Neue Gruppe …"), command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP, None))
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_item", "Neuer Punkt"), command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK, None))
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_group", "Neue Gruppe"), command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP, None))
         menu.add_command(label=glide_i18n.t("menu.edit.paste", "Einfügen"), command=self.paste_items_from_clipboard)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.choose_cards.select_all", "Alle auswählen"), command=self.select_all_items)
@@ -62397,18 +62399,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_cascade(label=glide_i18n.t("ui.build_tree_background_menu.sort", "Sortieren"), menu=sort_menu)
 
         export_menu = self._new_themed_popup_menu(menu)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=self.export_as_txt)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=self.export_as_markdown)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV …"), command=self.export_as_csv)
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren …"), command=self.show_csv_import_dialog)
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"), command=self.show_calendar_export_dialog)
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"), command=self.show_ics_import_dialog)
-        export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=self.export_partial_backup)
-        export_menu.add_command(label=glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), command=self.import_partial_backup)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=self.export_as_txt)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=self.export_as_markdown)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV"), command=self.export_as_csv)
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren"), command=self.show_csv_import_dialog)
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), command=self.show_calendar_export_dialog)
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"), command=self.show_ics_import_dialog)
+        export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=self.export_partial_backup)
+        export_menu.add_command(label=glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), command=self.import_partial_backup)
         menu.add_cascade(label=glide_i18n.t("ui.build_tree_background_menu.export_list", "Liste exportieren"), menu=export_menu)
 
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.description", "Beschreibungstext …"), command=self.edit_page_note)
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.description", "Beschreibungstext"), command=self.edit_page_note)
         menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.delete_completed_items", "Erledigte Punkte löschen"), command=lambda: self.remove_done_items())
         menu.add_command(label=glide_i18n.t("ui.show_side_recent_searches.clear_list", "Liste leeren"), command=self.clear_list, foreground=self.theme["delete"])
         return menu
@@ -62431,13 +62433,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.open_in_source_list", "In Quellliste öffnen"), command=self.open_in_progress_source_item)
         if self.view_mode == "saved_filter":
-            menu.add_command(label=glide_i18n.t("ui.build_in_progress_context_menu.why_is_this_here", "Warum steht das hier? …"),
+            menu.add_command(label=glide_i18n.t("ui.build_in_progress_context_menu.why_is_this_here", "Warum steht das hier?"),
                              command=lambda: self.explain_saved_filter_item(list_id, item_id))
         if self.task_text_sources(item_id):
-            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen …'), command=lambda: self.open_task_text_source(item_id))
+            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen'), command=lambda: self.open_task_text_source(item_id))
         menu.add_command(label=glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), command=lambda: self.workspace.open_tab(item_id))
         menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge) …"),
+            label=glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge)"),
             command=lambda: self.edit_in_progress_item(item_id),
         )
         menu.add_command(
@@ -62512,7 +62514,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     command=lambda selected=label_id: self.toggle_in_progress_label(item_id, selected),
                 )
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return menu
 
@@ -63190,7 +63192,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                    (glide_i18n.t("ui.sync_focus_panel.end_book", "Beenden & buchen"), self.stop_time_tracking_from_header),
                                    (glide_i18n.t("ui.sync_focus_panel.done_next", "Erledigt & weiter"), lambda: self.finish_focus(complete=True, next_task=True)),
                                    (glide_i18n.t("ui.refresh_task_overview.next_task", "Nächste Aufgabe"), lambda: self.finish_focus(next_task=True)),
-                                   (glide_i18n.t("ui.sync_focus_panel.switch_to", "Wechseln zu …"), self.show_focus_switch_menu)):
+                                   (glide_i18n.t("ui.sync_focus_panel.switch_to", "Wechseln zu"), self.show_focus_switch_menu)):
                 knopf = self._make_dialog_button(buttons, text, callback, "muted", height=32, width=150)
                 buttons.add(knopf)
                 if callback == self.show_focus_switch_menu:
@@ -63742,34 +63744,31 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if self.view_mode == "list" and row_id and row_id != self.EMPTY_ROW_ID:
             found = self.find_item(row_id)
             item = found[0] if found else None
-            # Linke Checkbox: unmittelbar Erledigt/Unerledigt umschalten.
-            if item is not None and not self.is_group_item(item) and 28 <= event.x <= 58:
-                self.tree.selection_set(row_id)
-                self.tree.focus(row_id)
-                self.drag_start_id = None
-                self.drag_item_ids = []
+            # Nur der äußere Griff zieht; Checkbox folgt der tatsächlichen Textachse.
+            aussen = self.row_actions_enabled() and item is not None and (self.is_schedulable_item(item) or self.is_group_item(item))
+            element = str(self.tree.identify_element(event.x, event.y)).lower()
+            checkbox = not aussen and 28 <= event.x <= 58
+            if aussen and self.is_schedulable_item(item) and element == "text" and self.tree.identify_column(event.x) == "#0":
+                box = self.tree.bbox(row_id, "#0")
+                start = next((x for x in range(box[0], event.x + 1) if self.tree.identify_element(x, event.y) == "text"), None) if box else None
+                glyph = self.tree.item(row_id, "text")[:1]
+                checkbox = start is not None and glyph in ("□", "✓") and event.x < start + self.tree_cell_font(row_id, "#0").measure(glyph)
+            if item is not None and not self.is_group_item(item) and checkbox:
+                self.tree.selection_set(row_id); self.tree.focus(row_id)
+                self.drag_start_id, self.drag_item_ids = None, []
                 self.toggle_item_done_anywhere(row_id)
                 return "break"
-            # Nur der sichtbare Verschiebegriff startet einen Reorder-Drag.
-            # Klicks auf Titel, Nummer oder Metadaten bleiben normale Auswahl-
-            # und Bearbeitungsklicks und lösen kein unbeabsichtigtes Verschieben aus.
-            if event.x > 28:
-                self.drag_start_id = None
-                self.drag_item_ids = []
-                self.drag_has_moved = False
-                if row_id and row_id != self.EMPTY_ROW_ID:
-                    if event.state & 0x0001:
-                        self.select_range_from_click(event)
-                    else:
-                        if self.selection_modifier_pressed(event):
-                            if row_id in self.tree.selection():
-                                self.tree.selection_remove(row_id)
-                            else:
-                                self.tree.selection_add(row_id)
-                        elif row_id not in self.tree.selection():
-                            self.tree.selection_set(row_id)
-                        self.tree.focus(row_id)
-                        self.selection_anchor_id = row_id
+            if (aussen and "indicator" not in element) or (not aussen and event.x > 28):
+                self.drag_start_id, self.drag_item_ids, self.drag_has_moved = None, [], False
+                if event.state & 0x0001:
+                    self.select_range_from_click(event)
+                else:
+                    if self.selection_modifier_pressed(event):
+                        self.tree.selection_toggle(row_id)
+                    elif row_id not in self.tree.selection():
+                        self.tree.selection_set(row_id)
+                    self.tree.focus(row_id)
+                    self.selection_anchor_id = row_id
                 return "break"
         # Die eigene Drag-Auswahl beantwortet den Klick mit "break" und
         # unterdrückt damit die native Class-Bindung – einschließlich der Zeile,
@@ -64566,13 +64565,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                   "trash": self.trash, "pinboards": self.settings.get("pinboards", {})})
         dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.export_all_markdown.everything_as_a_markdown", "Alles als Markdown-Ordner"), background=self.theme["bg"],
                                                  transient=False)
-        status = tk.Label(dialog, text=glide_i18n.t("ui.export_all_markdown.creating_full_export", "Gesamtausgabe wird erstellt …"), bg=self.theme["bg"], fg=self.theme["text"], font=app_font(11))
+        status = tk.Label(dialog, text=glide_i18n.t("ui.export_all_markdown.creating_full_export", "Gesamtausgabe wird erstellt"), bg=self.theme["bg"], fg=self.theme["text"], font=app_font(11))
         status.pack(padx=28, pady=24)
         cancel = threading.Event()
         result = {}
         def abort():
             cancel.set()
-            status.configure(text=glide_i18n.t("ui.abort.cancelling_export", "Ausgabe wird abgebrochen …"))
+            status.configure(text=glide_i18n.t("ui.abort.cancelling_export", "Ausgabe wird abgebrochen"))
         button = self._make_dialog_button(dialog, glide_i18n.t("button.cancel", "Abbrechen"), abort, "muted")
         button.pack(pady=(0, 20))
         dialog.protocol("WM_DELETE_WINDOW", abort)
@@ -66649,7 +66648,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 mode='create' if zweck.get() == zwecke[0][1] else 'patch')
             if recipe is not None:
                 refresh_recipes(recipe.get('id'))
-        self._make_dialog_button(aussen, glide_i18n.t("ui.show_exchange_export_dialog.edit_custom_task", 'Eigenen Auftrag bearbeiten …'), own_recipe, 'muted',
+        self._make_dialog_button(aussen, glide_i18n.t("ui.show_exchange_export_dialog.edit_custom_task", 'Eigenen Auftrag bearbeiten'), own_recipe, 'muted',
                                  width=265, height=28).pack(anchor='w', pady=(0, 6))
         self.dialog_label(aussen, glide_i18n.t("ui.show_exchange_export_dialog.glide_connects_to_no", 'Glide verbindet sich mit keiner KI. Datei oder Text nur bewusst an das gewählte Werkzeug weitergeben.'),
                           color='muted', pady=(0, 6))
@@ -66796,11 +66795,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=120))
-        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.preview", 'Vorschau …'), lambda: schreiben(preview=True),
+        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.preview", 'Vorschau'), lambda: schreiben(preview=True),
                                            'muted', width=120))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.copy_to_clipboard", 'In Zwischenablage kopieren'), lambda: schreiben(True),
                                            'muted', width=260))
-        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.save", "Speichern …"), schreiben, "confirm", width=140))
+        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.save", "Speichern"), schreiben, "dialog_open", width=140))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         self._center_dialog(dialog, min_width=620, min_height=420)
         self._schedule_windows_chrome_theme(dialog)
@@ -67694,11 +67693,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self._make_dialog_button(search, glide_i18n.t("ui.show_backup_catalog.refresh", "Aktualisieren"), refresh, "muted", width=126).pack(
             side="left", padx=(8, 0))
         selection_buttons = []
-        footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_backup_catalog.file", "Datei …"), choose_file, "import", width=100))
+        footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_backup_catalog.file", "Datei"), choose_file, "import", width=100))
         for text, command, role, width in (
                 (glide_i18n.t("ui.show_backup_catalog.read", "Lesen"), read_selected, "muted", 90),
                 (glide_i18n.t("ui.show_backup_catalog.compare", "Vergleichen"), lambda: open_action("compare"), "export", 126),
-                (glide_i18n.t("ui.show_backup_catalog.restore", "Wiederherstellen …"), lambda: open_action("restore"), "muted", 170)):
+                (glide_i18n.t("ui.show_backup_catalog.restore", "Wiederherstellen"), lambda: open_action("restore"), "dialog_open", 170)):
             button = self._make_dialog_button(footer, text, command, role, width=width)
             selection_buttons.append(button)
             footer.add(button)
@@ -67841,7 +67840,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 variable.set(name)
                 return "break"
 
-            self._make_dialog_button(zeile, glide_i18n.t("ui.show_backup_compare_dialog.file", "Datei …"), datei, "muted", width=100).pack(side="left", padx=(8, 0))
+            self._make_dialog_button(zeile, glide_i18n.t("ui.show_backup_compare_dialog.file", "Datei"), datei, "muted", width=100).pack(side="left", padx=(8, 0))
         zusammenfassung = self.dialog_label(aussen, "", bold=True, pady=(12, 6))
         rahmen, feld = self._make_field(aussen)
         rahmen.pack(fill="both", expand=True)
@@ -71561,7 +71560,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             else:
                 dialog.destroy()
                 self._register_after(self.root.after_idle(self.show_backup_compare_dialog))
-        flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.show_history_dialog.compare_backups", "Sicherungen vergleichen …"), sicherungen, "muted", width=222))
+        flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.show_history_dialog.compare_backups", "Sicherungen vergleichen"), sicherungen, "muted", width=222))
         dialog.bind("<Escape>", lambda _event: self.set_home_view() if embedded else dialog.destroy())
         aktualisiere()
         if not embedded:
@@ -72305,10 +72304,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return (
             (glide_i18n.t("menu.file", "Datei"), (
                 (glide_i18n.t("menu.file.new", "Neu anlegen"), (
-                    (glide_i18n.t("menu.file.quick_capture", "Schnellerfassung …"), self.show_quick_capture, self.accel("Alt", "N")),
+                    (glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), self.show_quick_capture, self.accel("Alt", "N")),
                     # Seit 3.33.20 (U04) ohne Dauerknopf neben der Eingabezeile;
                     # in der Zeile selbst führt Umschalt+Enter hierher.
-                    (glide_i18n.t("menu.file.new_task_advanced", "Neuer Punkt mit allen Angaben …"), self.add_item_advanced),
+                    (glide_i18n.t("menu.file.new_task_advanced", "Neuer Punkt mit allen Angaben"), self.add_item_advanced),
                     (glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, self.accel("Shift", "N")),
                     (glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), self.create_new_drawing),
                     (glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page),
@@ -72317,73 +72316,73 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )),
                 None,
                 (glide_i18n.t("menu.file.import", "Importieren"), (
-                    (glide_i18n.t("menu.file.import.txt", "TXT importieren …"), self.import_from_txt, self.accel("I")),
-                    (glide_i18n.t("menu.file.import.txt_as_lists", "TXT als neue Liste(n) …"), self.import_txt_as_new_lists),
-                    (glide_i18n.t("menu.file.import.csv", "CSV importieren …"), self.show_csv_import_dialog),
-                    (glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"), self.show_ics_import_dialog),
-                    (glide_i18n.t("menu.file.import.drawing", "Zeichnung (SVG/JSON) importieren …"), self.import_drawing_as_new),
-                    (glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), self.import_markdown_page),
-                    (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen …"), self.import_notion_archive),
+                    (glide_i18n.t("menu.file.import.txt", "TXT importieren"), self.import_from_txt, self.accel("I")),
+                    (glide_i18n.t("menu.file.import.txt_as_lists", "TXT als neue Liste(n)"), self.import_txt_as_new_lists),
+                    (glide_i18n.t("menu.file.import.csv", "CSV importieren"), self.show_csv_import_dialog),
+                    (glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"), self.show_ics_import_dialog),
+                    (glide_i18n.t("menu.file.import.drawing", "Zeichnung (SVG/JSON) importieren"), self.import_drawing_as_new),
+                    (glide_i18n.t("menu.file.import.page", "Seite aus Datei"), self.import_markdown_page),
+                    (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
                     (glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), self.new_page_from_clipboard),
-                    (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren …"), self.import_glide_pages),
+                    (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), self.import_glide_pages),
                 )),
                 (glide_i18n.t("menu.file.export", "Exportieren"), (
-                    (glide_i18n.t("menu.file.export.txt", "Als TXT …"), self.export_as_txt, self.accel("E")),
-                    (glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), self.export_as_markdown),
-                    (glide_i18n.t("ui.menubar_structure.everything_as_a_markdown", "Alles als Markdown-Ordner …"), self.export_all_markdown),
-                    (glide_i18n.t("menu.file.export.csv", "Als CSV …"), self.export_as_csv),
-                    (glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite …"), self.export_glide_pages),
-                    (glide_i18n.t("menu.file.export.board_canvas", "Pinnwand als JSON Canvas (.canvas) …"), self.export_board_json_canvas),
+                    (glide_i18n.t("menu.file.export.txt", "Als TXT"), self.export_as_txt, self.accel("E")),
+                    (glide_i18n.t("menu.file.export.markdown", "Als Markdown"), self.export_as_markdown),
+                    (glide_i18n.t("ui.menubar_structure.everything_as_a_markdown", "Alles als Markdown-Ordner"), self.export_all_markdown),
+                    (glide_i18n.t("menu.file.export.csv", "Als CSV"), self.export_as_csv),
+                    (glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite"), self.export_glide_pages),
+                    (glide_i18n.t("menu.file.export.board_canvas", "Pinnwand als JSON Canvas (.canvas)"), self.export_board_json_canvas),
                     None,
-                    (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"), self.show_calendar_export_dialog),
-                    (glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), self.show_print_dialog, self.accel("P")),
+                    (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), self.show_calendar_export_dialog),
+                    (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.show_print_dialog, self.accel("P")),
                 )),
                 # Der Austausch mit einem anderen
                 # System – einer KI, einem Umwandler, einer zweiten Ablage –
                 # ist dasselbe wie Import und Export und steht deshalb hier.
                 (glide_i18n.t("ui.menubar_structure.data_exchange", "Datenaustausch"), (
-                    (glide_i18n.t("ui.menubar_structure.provide_for_ai", "Für KI bereitstellen …"), self.show_exchange_export_dialog),
-                    (glide_i18n.t("ui.menubar_structure.import_ai_result", "KI-Ergebnis importieren …"), self.show_exchange_import_dialog),
-                    (glide_i18n.t("ui.menubar_structure.export_ai_skill", "KI-Skill exportieren …"), self.export_agent_skill),
-                    (glide_i18n.t("ui.menubar_structure.show_exchange_format", "Austauschformat anzeigen …"), self.show_exchange_spec_dialog),
+                    (glide_i18n.t("ui.menubar_structure.provide_for_ai", "Für KI bereitstellen"), self.show_exchange_export_dialog),
+                    (glide_i18n.t("ui.menubar_structure.import_ai_result", "KI-Ergebnis importieren"), self.show_exchange_import_dialog),
+                    (glide_i18n.t("ui.menubar_structure.export_ai_skill", "KI-Skill exportieren"), self.export_agent_skill),
+                    (glide_i18n.t("ui.menubar_structure.show_exchange_format", "Austauschformat anzeigen"), self.show_exchange_spec_dialog),
                 )),
                 # Teil 06: KI-Arbeitsbereich – lokal, ohne Anbieterverbindung.
                 (glide_i18n.t("ai.menu.title", "KI-Arbeitsbereich"), (
-                    (glide_i18n.t("ai.menu.library", "Prompt-Bibliothek …"), self.show_prompt_library),
+                    (glide_i18n.t("ai.menu.library", "Prompt-Bibliothek"), self.show_prompt_library),
                     (glide_i18n.t("ai.menu.new", "Neuer Prompt"), self.ai_new_prompt),
-                    (glide_i18n.t("ai.menu.template", "Prompt aus Vorlage …"), self.ai_create_from_template),
-                    (glide_i18n.t("ai.menu.page", "Aktuelle Seite als Prompt …"), self.edit_active_page_as_prompt),
+                    (glide_i18n.t("ai.menu.template", "Prompt aus Vorlage"), self.ai_create_from_template),
+                    (glide_i18n.t("ai.menu.page", "Aktuelle Seite als Prompt"), self.edit_active_page_as_prompt),
                     None,
-                    (glide_i18n.t("ai.menu.context", "Projekte, Agenten und Kontext …"), self.show_context_library),
-                    (glide_i18n.t("ai.menu.documents", "Dokumentenbibliothek …"), self.show_document_library),
-                    (glide_i18n.t("ai.menu.restore", "Prompts und Dokumente aus Sicherung …"), self.ai_restore_from_backup),
+                    (glide_i18n.t("ai.menu.context", "Projekte, Agenten und Kontext"), self.show_context_library),
+                    (glide_i18n.t("ai.menu.documents", "Dokumentenbibliothek"), self.show_document_library),
+                    (glide_i18n.t("ai.menu.restore", "Prompts und Dokumente aus Sicherung"), self.ai_restore_from_backup),
                 )),
                 None,
                 (glide_i18n.t("menu.file.backup", "Sicherung"), (
-                    (glide_i18n.t("ui.data_safety.menu", "Daten und Sicherheit …"), self.show_data_safety_overview),
-                    (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus …"), self.show_storage_status),
-                    (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht …"), self.show_backup_catalog),
+                    (glide_i18n.t("ui.data_safety.menu", "Daten und Sicherheit"), self.show_data_safety_overview),
+                    (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status),
+                    (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht"), self.show_backup_catalog),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Aufgabensicherung speichern …"), self.export_full_backup),
-                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Aufgabensicherung laden …"), self.import_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Aufgabensicherung speichern"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Aufgabensicherung laden"), self.import_full_backup),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständiges App-Sicherung speichern …"), self.export_app_backup),
-                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "App-Sicherung wiederherstellen …"), self.restore_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständiges App-Sicherung speichern"), self.export_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "App-Sicherung wiederherstellen"), self.restore_app_backup),
                     None,
-                    (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup),
-                    (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen …"), self.show_backup_compare_dialog),
-                    (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen …"), self.restore_page_from_backup),
+                    (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup),
+                    (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen"), self.show_backup_compare_dialog),
+                    (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen"), self.restore_page_from_backup),
                     (glide_i18n.t("ui.menubar_structure.open_backup_folder", "Sicherungsordner öffnen"), self.open_backup_folder),
                 )),
                 (glide_i18n.t("menu.view.templates", "Vorlagen"), (
                     (glide_i18n.t("ui.menubar_structure.open_templates", "Vorlagen öffnen"), self.set_template_view),
-                    (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren …"), self.export_templates_file),
-                    (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen …"), self.import_templates_file),
+                    (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren"), self.export_templates_file),
+                    (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen"), self.import_templates_file),
                 )),
                 (glide_i18n.t("ui.menubar_structure.data_storage", "Datenablage"), (
                     (glide_i18n.t("ui.menubar_structure.where_is_my_data", "Wo liegen meine Daten?"),
                      lambda: self.show_info(glide_i18n.t("ui.use_default_data_folder.data_folder", "Datenordner"), glide_i18n.t("ui.menubar_structure.glide_stores_the_data", 'Glide speichert den Bestand hier:\n{base_dir}', base_dir=BASE_DIR)), "", 'data_directory.show'),
-                    (glide_i18n.t("settings.change_data_folder", "Datenordner wechseln …"), self.show_data_folder_dialog),
+                    (glide_i18n.t("settings.change_data_folder", "Datenordner wechseln"), self.show_data_folder_dialog),
                     (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder),
                 )),
                 None,
@@ -72399,37 +72398,37 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("menu.edit.select_all", "Alle auswählen"), self.select_all_items, self.accel("A")),
                 )),
                 None,
-                (glide_i18n.t("ui.menubar_structure.task_details", "Aufgabendetails …"), self.edit_item, "F2"),
+                (glide_i18n.t("ui.menubar_structure.task_details", "Aufgabendetails"), self.edit_item, "F2"),
                 (glide_i18n.t("ui.menubar_structure.change_task", "Aufgabe ändern"), (
-                    (glide_i18n.t("ui.menubar_structure.title_and_description", "Titel und Beschreibungstext …"), self.edit_page_note, self.accel("M")),
+                    (glide_i18n.t("ui.menubar_structure.title_and_description", "Titel und Beschreibungstext"), self.edit_page_note, self.accel("M")),
                     (glide_i18n.t("ui.menubar_structure.change_importance", "Wichtigkeit ändern"), self.cycle_importance_selected),
-                    (glide_i18n.t("ui.menubar_structure.due_date", "Fälligkeitsdatum …"), self.set_due_date_selected, self.accel("T")),
+                    (glide_i18n.t("ui.menubar_structure.due_date", "Fälligkeitsdatum"), self.set_due_date_selected, self.accel("T")),
                     (glide_i18n.t("ui.build_home_task_menu.schedule", "Einplanen"), self.show_quick_plan_menu, self.accel("Shift", "P")),
                     (glide_i18n.t("inspector.repeat.skip", "Diesen Termin überspringen"), self.skip_repeat_selected),
                     (glide_i18n.t("ui.add_repeat_skip_entries.skip_missed_occurrences", "Verpasste Termine überspringen"), self.skip_missed_repeats_selected),
-                    (glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand …"), self.set_planning_selected),
-                    (glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), self.open_label_manager, self.accel("L")),
+                    (glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand"), self.set_planning_selected),
+                    (glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), self.open_label_manager, self.accel("L")),
                 )),
                 (glide_i18n.t("ui.build_item_context_menu.structure", "Struktur"), (
-                    (glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren …"), self.group_selected_items, self.accel("G")),
+                    (glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren"), self.group_selected_items, self.accel("G")),
                     (glide_i18n.t("ui.menubar_structure.turn_into_group", "In Gruppe umwandeln"), lambda: self.convert_selected_kind(self.ITEM_KIND_GROUP), "", 'convert_selected_kind.group'),
                     (glide_i18n.t("ui.build_item_context_menu.turn_back_into_task", "In Aufgabe zurückwandeln"), lambda: self.convert_selected_kind(self.ITEM_KIND_TASK), "", 'convert_selected_kind.task'),
                     (glide_i18n.t("ui.menubar_structure.dissolve_group", "Gruppe auflösen"), self.dissolve_selected_group),
                     None,
                     (glide_i18n.t("menu.edit.duplicate", "Duplizieren"), self.duplicate_selected_items),
-                    (glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben …"), self.move_selected_to_list_dialog),
+                    (glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben"), self.move_selected_to_list_dialog),
                 )),
                 (glide_i18n.t("menu.edit.delete", "Löschen"), self.delete_item, loeschen),
                 (glide_i18n.t("ui.menubar_structure.delete_completed_tasks", "Erledigte Aufgaben löschen"), lambda: self.remove_done_items(), "", 'remove_done_items'),
                 (glide_i18n.t("ui.empty_trash.empty_trash", "Papierkorb leeren"), self.empty_trash),
                 None,
-                (glide_i18n.t("menu.file.settings", "Einstellungen …"), self.show_settings_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
             )),
             (glide_i18n.t("menu.view", "Ansicht"), (
                 (glide_i18n.t("menu.view.compact_mode", "Kompaktmodus"), self.toggle_compact_mode, self.accel("Shift", "K")),
                 None,
                 (glide_i18n.t("ui.home_more_actions.views", "Ansichten"), (
-                    (glide_i18n.t("ui.menubar_structure.search_page_item_or", "Seite, Punkt oder Aktion suchen …"), self.show_quick_open, self.accel("O")),
+                    (glide_i18n.t("ui.menubar_structure.search_page_item_or", "Seite, Punkt oder Aktion suchen"), self.show_quick_open, self.accel("O")),
                     (glide_i18n.t("action.nav.back", "Zurück navigieren"), lambda: self.navigate_main_history(-1), "Cmd+[" if IS_MACOS else "Ctrl+Alt+Left", "nav.back"),
                     (glide_i18n.t("action.nav.forward", "Vorwärts navigieren"), lambda: self.navigate_main_history(1), "Cmd+]" if IS_MACOS else "Ctrl+Alt+Right", "nav.forward"),
                     None,
@@ -72437,8 +72436,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("sidebar.today", "Heute"), self.set_today_view),
                     (glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), self.set_in_progress_view),
                     (glide_i18n.t("ui.refresh_task_overview.next_task", "Nächste Aufgabe"), self.open_next_task),
-                    (glide_i18n.t("ui.project_dashboard.menu", "Projektübersicht …"), self.show_project_dashboard),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), self.start_day_review),
+                    (glide_i18n.t("ui.project_dashboard.menu", "Projektübersicht"), self.show_project_dashboard),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), self.start_day_review),
                     (glide_i18n.t("ui.render_day_proposal.what_fits_today", "Was passt heute?"), self.start_day_proposal),
                     (glide_i18n.t("ui.build_home_task_menu.start_focus", "Fokus starten"), self.start_focus_selected, self.accel("Shift+F")),
                     # Dieselben Befehle wie im Fokusfeld, damit sie auch über Menü und
@@ -72447,16 +72446,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                      "", "focus_pause"),
                     (glide_i18n.t("ui.menubar_structure.extend_focus_by_5", "Fokus um 5 Minuten verlängern"), lambda: self.run_focus_command(self.extend_focus),
                      "", "focus_extend"),
-                    (glide_i18n.t("ui.menubar_structure.switch_focus_to", "Fokus wechseln zu …"), lambda: self.run_focus_command(self.show_focus_switch_menu),
+                    (glide_i18n.t("ui.menubar_structure.switch_focus_to", "Fokus wechseln zu"), lambda: self.run_focus_command(self.show_focus_switch_menu),
                      "", "focus_switch"),
                     (glide_i18n.t("ui.menubar_structure.end_focus_and_book", "Fokus beenden und Zeit buchen"), lambda: self.run_focus_command(self.stop_time_tracking_from_header),
                      "", "focus_finish"),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), self.start_day_close),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), self.start_day_close),
                     (glide_i18n.t("ui.render_calendar.week_review", "Wochenrückblick"), self.show_week_review),
-                    (glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), self.show_day_relief),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), self.show_daily_hints),
-                    (glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen …"), self.show_daily_hint_settings),
-                    (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", "Kalender als Belegzeiten …"), self.show_busy_calendar_dialog),
+                    (glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), self.show_day_relief),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), self.show_daily_hints),
+                    (glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen"), self.show_daily_hint_settings),
+                    (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", "Kalender als Belegzeiten"), self.show_busy_calendar_dialog),
                     # „Verspätet“ und der Eingang
                     # haben keine eigene Seitenleistenzeile mehr. Eine Ansicht
                     # ohne Weg dorthin gibt es nicht.
@@ -72464,14 +72463,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.menubar_structure.open_inbox", "Eingang öffnen"), self.open_inbox_list),
                     None,
                     (glide_i18n.t("sidebar.templates", "Vorlagen"), self.set_template_view),
-                    (glide_i18n.t("ui.menubar_structure.calendar", "Kalender …"), self.open_calendar_view, self.accel("K")),
+                    (glide_i18n.t("ui.menubar_structure.calendar", "Kalender"), self.open_calendar_view, self.accel("K")),
                     (glide_i18n.t("sidebar.trash", "Papierkorb"), self.set_trash_view),
                 )),
                 (glide_i18n.t("menu.view.today", "Heute"), (
                     (glide_i18n.t("ui.menubar_structure.today_previous_day", "Heute: Tag zurück"), self.plan_day_backward),
                     (glide_i18n.t("ui.menubar_structure.today_next_day", "Heute: Tag vor"), self.plan_day_forward),
                     (glide_i18n.t("ui.menubar_structure.today_hour_grid", "Heute: Stundenraster"), self.toggle_plan_day_grid),
-                    (glide_i18n.t("ui.menubar_structure.set_time_block", "Zeitblock festlegen …"), self.choose_time_block, self.accel("Shift+T")),
+                    (glide_i18n.t("ui.menubar_structure.set_time_block", "Zeitblock festlegen"), self.choose_time_block, self.accel("Shift+T")),
                 )),
                 None,
                 (glide_i18n.t("editor.toolbar.list", "Liste"), (
@@ -72480,7 +72479,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     # Liste geöffnet.
                     (glide_i18n.t("ui.menubar_structure.to_list_view", "Zur Listenansicht"), self.open_list_view),
                     (glide_i18n.t("ui.set_table_view.table_view", "Tabellenansicht"), self.set_table_view),
-                    (glide_i18n.t("ui.menubar_structure.table_columns", "Tabellenspalten …"), self.show_table_columns_dialog),
+                    (glide_i18n.t("ui.menubar_structure.table_columns", "Tabellenspalten"), self.show_table_columns_dialog),
                     (glide_i18n.t("saved_view.field.group", "Gruppieren nach"), self.group_menu_entries()),
                     (glide_i18n.t("ui.menubar_structure.detail_area", "Detailbereich"), self.toggle_detail_pane),
                     (glide_i18n.t("ui.menubar_structure.table_subitems_nested", "Tabelle: Unterpunkte verschachtelt"), lambda: self.set_table_nested(True), "", 'set_table_nested.true'),
@@ -72498,7 +72497,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.tab_overview.tabs", "Reiter"), (
                     (glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), lambda: self.workspace.open_tab(), self.accel("Shift", "O"), 'workspace.open_tab'),
                     (glide_i18n.t("ui.render_detail.close_tab", "Reiter schließen"), lambda: self.workspace.close_tab(), self.accel("Shift", "W"), 'workspace.close_tab'),
-                    (glide_i18n.t("ui.menubar_structure.open_tabs", "Offene Reiter …"), lambda: self.workspace.tab_overview(), "", 'workspace.tab_overview'),
+                    (glide_i18n.t("ui.menubar_structure.open_tabs", "Offene Reiter"), lambda: self.workspace.tab_overview(), "", 'workspace.tab_overview'),
                     None,
                     (glide_i18n.t("ui.menubar_structure.tab_to_the_left", "Reiter nach links"), lambda: self.workspace.reorder_tab(-1), "", 'workspace.reorder_tab.-1'),
                     (glide_i18n.t("ui.menubar_structure.tab_to_the_right", "Reiter nach rechts"), lambda: self.workspace.reorder_tab(1), "", 'workspace.reorder_tab.1'),
@@ -72514,28 +72513,28 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.menubar_structure.interface", "Oberfläche"), (
                     (glide_i18n.t("ui.followups.sidebar", "Seitenleiste"), self.toggle_sidebar),
                     (glide_i18n.t("ui.menubar_structure.narrow_sidebar", "Seitenleiste schmal"), self.toggle_sidebar_narrow),
-                    (glide_i18n.t("ui.menubar_structure.open_side_view", "Nebenansicht öffnen …"), self.choose_side_view),
+                    (glide_i18n.t("ui.menubar_structure.open_side_view", "Nebenansicht öffnen"), self.choose_side_view),
                     (glide_i18n.t("ui.render_side_view.close_side_view", "Nebenansicht schließen"), self.close_side_view),
                     (glide_i18n.t("ui.menubar_structure.switch_design_light_dark", "Design wechseln (Hell/Dunkel)"), self.toggle_theme, self.accel("D")),
                     (glide_i18n.t("ui.menubar_structure.background", "Hintergrund"), "backdrop_menu"),
                     None,
-                    (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten …"), self.show_home_tiles_dialog),
+                    (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
                     (glide_i18n.t("saved_view.choice.source_pages", "Aus Seiten"), self.show_tasks_from_pages),
-                    (glide_i18n.t("menu.view.saved_filters", "Gespeicherte Filter …"), self.saved_filters.show_manager),
-                    (glide_i18n.t("menu.view.save_as_view", "Als Ansicht speichern …"), self.saved_filters.capture_current),
-                    (glide_i18n.t("menu.view.explain_filter", "Filter erklären …"), self.explain_saved_filter),
+                    (glide_i18n.t("menu.view.saved_filters", "Gespeicherte Filter"), self.saved_filters.show_manager),
+                    (glide_i18n.t("menu.view.save_as_view", "Als Ansicht speichern"), self.saved_filters.capture_current),
+                    (glide_i18n.t("menu.view.explain_filter", "Filter erklären"), self.explain_saved_filter),
                 )),
                 None,
-                (glide_i18n.t("ui.menubar_structure.notifications", "Benachrichtigungen …"), self.open_reminders),
+                (glide_i18n.t("ui.menubar_structure.notifications", "Benachrichtigungen"), self.open_reminders),
                 (glide_i18n.t("ui.get_display_title.change_history", "Änderungsverlauf"), self.open_history_view, self.accel("H")),
                 (glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", "Verweise und Rückverweise"), self.show_object_references, None),
-                (glide_i18n.t("ui.build_object_reference_menu.show_locations", "Fundorte anzeigen …"), self.show_usage_locations_dialog),
+                (glide_i18n.t("ui.build_object_reference_menu.show_locations", "Fundorte anzeigen"), self.show_usage_locations_dialog),
             )),
             (glide_i18n.t("menu.help", "Hilfe"), (
-                (glide_i18n.t("menu.help.manual", "Handbuch …"), self.show_manual_dialog, "F1"),
+                (glide_i18n.t("menu.help.manual", "Handbuch"), self.show_manual_dialog, "F1"),
                 (glide_i18n.t("menu.help.shortcuts", "Tastenkürzel anzeigen"), self.show_shortcuts_dialog),
-                (glide_i18n.t("menu.help.component_gallery", "Komponenten-Galerie …"), self.show_component_gallery),
-                (glide_i18n.t("menu.help.more_programs", "Weitere Programme …"), self.show_more_programs),
+                (glide_i18n.t("menu.help.component_gallery", "Komponenten-Galerie"), self.show_component_gallery),
+                (glide_i18n.t("menu.help.more_programs", "Weitere Programme"), self.show_more_programs),
                 None,
                 (glide_i18n.t("menu.help.error_log", "Fehlerprotokoll öffnen"), self.open_error_log),
                 (glide_i18n.t("menu.help.about", f"Über {APP_NAME}", app_name=APP_NAME), self.show_about_dialog),
@@ -72561,7 +72560,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             # Die Menüs teilen nur die Titelzeile. Die Statuszeile darunter
             # behält die volle Breite für Tagesbilanz und Ziehrückmeldung.
             self.custom_menubar = self.register_theme_widget(
-                tk.Frame(self.title_row, bg=self.theme["bg"]), "bg"
+                tk.Frame(self.title_row, bg=self.theme["card"]), "card"
             )
             self.custom_menubar.pack(side="right", padx=(8, 0))
             self.title_label.pack_forget()
@@ -72578,7 +72577,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 width = ui_font_object(font=app_font(9)).measure(label) + 16
                 button = self.make_button(self.custom_menubar, label, None, "muted", width=width,
                                           height=self.HEADER_MENU_HEIGHT, radius=10, font=app_font(9),
-                                          outline=False)
+                                          outline=False, bg_key="card")
                 # Seit 3.50 teilt die Kopfzeile ihre Breite mit der durchgehenden
                 # Seitenleiste. Mit dem allgemeinen Textrand von 30 px wurde
                 # „Hilfe“ bei 860 × 700 und großer Schrift gestaucht
@@ -72771,9 +72770,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         mehreren Geräten – ist genau das der Einstieg.
         """
         return (
-            (glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen …"), self.show_release_notes_dialog, "muted"),
-            (glide_i18n.t("menu.help.more_programs", "Weitere Programme …"), self.show_more_programs, "muted"),
-            (glide_i18n.t("ui.about_actions.move_working_files", "Arbeitsdateien verschieben …"), self.show_data_folder_dialog, "ui_accent"),
+            (glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen"), self.show_release_notes_dialog, "muted"),
+            (glide_i18n.t("menu.help.more_programs", "Weitere Programme"), self.show_more_programs, "muted"),
+            (glide_i18n.t("ui.about_actions.move_working_files", "Arbeitsdateien verschieben"), self.show_data_folder_dialog, "ui_accent"),
             (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder, "muted"),
             (glide_i18n.t("ui.about_actions.open_folder", "Ordner öffnen"), lambda: self.open_external_path(BASE_DIR), "muted"),
         )
@@ -73348,7 +73347,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             parent or self.root, registry, self.theme, self.render_symbol, state=zustand,
             title=glide_i18n.t("ui.symbols.title", "Symbolbibliothek"), texts=texte, size=32,
             cache=getattr(self, "_symbol_picker_cache", None) or glide_resources.BoundedCache("symbol-picker", 600),
-            extra_actions=((glide_i18n.t("ui.symbols.import", "PNG/SVG importieren …"),
+            extra_actions=((glide_i18n.t("ui.symbols.import", "PNG/SVG importieren"),
                             lambda: self.import_symbol_files(parent=auswahl.dialog) > 0),))
         self._symbol_picker_cache = auswahl.cache
         self._last_symbol_picker = auswahl
@@ -73414,7 +73413,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         filter_zeile.pack(fill="x", pady=(0, 10))
         suche = SearchField(filter_zeile, self.theme, placeholder=glide_i18n.t("ui.component_gallery.search", "Komponenten suchen"),
                             on_change=lambda _text: self.render_component_gallery(), delay_ms=200, font=app_font(10))
-        suche.pack(side="left", fill="x", expand=True)
+        suche.pack(side="left", fill="both", expand=True)
         zustand["search"] = suche
         alle = glide_i18n.t("ui.component_gallery.all_categories", "Alle Kategorien")
         kategorien = [alle] + registry.categories()
@@ -73426,8 +73425,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             zustand["category"].set("" if wert == alle else wert)
             self.render_component_gallery()
         kategorie_anzeige.trace_add("write", kategorie_gewaehlt)
-        feld, _knopf = self._make_option_menu(filter_zeile, kategorie_anzeige, kategorien)
-        feld.pack(side="left", padx=(10, 0))
+        feld, _knopf = self._make_option_menu(filter_zeile, kategorie_anzeige, kategorien, compact=True)
+        feld.pack(side="left", fill="y", padx=(10, 0))
         zustand["count_label"] = tk.Label(filter_zeile, text="", bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9))
         zustand["count_label"].pack(side="left", padx=(10, 0))
         flaeche = tk.Frame(outer, bg=self.theme["bg"])
@@ -73635,7 +73634,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         footer = tk.Frame(outer, bg=self.theme["bg"])
         footer.pack(side="bottom", fill="x", pady=(16, 0))
         self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted").pack(side="right")
-        self._make_dialog_button(footer, glide_i18n.t("ui.show_manual_dialog.keyboard_shortcuts", "Tastenkürzel …"),
+        self._make_dialog_button(footer, glide_i18n.t("ui.show_manual_dialog.keyboard_shortcuts", "Tastenkürzel"),
                                  lambda: (dialog.destroy(), self.show_shortcuts_dialog()),
                                  "muted").pack(side="right", padx=(0, 10))
 

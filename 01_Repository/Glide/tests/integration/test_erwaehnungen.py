@@ -104,7 +104,7 @@ def fall_beschreibung_menu(run):
     app = run.app
     menu = app.build_object_reference_menu(target)
     labels = [menu.entrycget(i, 'label') for i in range(menu.index('end') + 1) if menu.type(i) == 'cascade']
-    assert 'Erwähnt ohne Verweis …' in labels
+    assert 'Erwähnt ohne Verweis' in labels
     sub = app._new_themed_popup_menu(menu)
     app.fill_mentions_menu(sub, target)
     hits = run.mod.glide_objects.unlinked_mentions(target, app.object_graph()[0])

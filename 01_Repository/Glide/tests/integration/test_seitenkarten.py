@@ -332,7 +332,7 @@ def fall_json_canvas_export(run):
     assert app.export_board_json_canvas(path=templates) == 'break'
     assert (templates.read_bytes() if templates.exists() else None) == previous_templates
 
-    action = dict(view.board_action_groups()['Fläche'])['Als JSON Canvas (.canvas) …']
+    action = dict(view.board_action_groups()['Fläche'])['Als JSON Canvas (.canvas)']
     original = target.read_bytes()
     with patch.object(run.mod.filedialog, 'asksaveasfilename', return_value=''):
         assert action() == 'break'

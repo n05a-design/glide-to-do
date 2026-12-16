@@ -157,7 +157,7 @@ class CalendarService:
         if self.error:
             return View("error", message=self.error)
         if self.loading:
-            return View("loading", message=glide_i18n.t("mod.calendar_service.view.reading_calendar", "Kalender wird gelesen …"))
+            return View("loading", message=glide_i18n.t("mod.calendar_service.view.reading_calendar", "Kalender wird gelesen"))
         if self.source is None:
             return View("disabled")
         year = day.year
@@ -179,7 +179,7 @@ class CalendarService:
         if year not in self.pending:
             self.pending.add(year)
             self._submit((self.generation, "expand", self.source, year))
-        return View("loading", message=glide_i18n.t("mod.calendar_service.view.calculating_calendar_period", "Kalenderzeitraum wird berechnet …"), sha256=self.source.sha256)
+        return View("loading", message=glide_i18n.t("mod.calendar_service.view.calculating_calendar_period", "Kalenderzeitraum wird berechnet"), sha256=self.source.sha256)
 
     def close(self):
         with self._lock:

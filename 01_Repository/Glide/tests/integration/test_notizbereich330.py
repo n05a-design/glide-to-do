@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
         app._popup_at_widget = lambda menu, widget: gerufen.append(("menu", eintraege(menu), widget))
         app.show_notes_add_menu()
         _art, labels, knopf = gerufen.pop()
-        assert labels == ["Neue Notiz", "Aus Vorlage", "Neuer Ordner …", "Neues Notizbuch …"], labels
+        assert labels == ["Neue Notiz", "Aus Vorlage", "Neuer Ordner", "Neues Notizbuch"], labels
         assert knopf is app.add_notes_button
         app.set_active_folder(quartal["id"])
         ruhe()
@@ -244,7 +244,7 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
         # --- „+“ und „…“ in Seiten- und Notizbaum ---------------------------------
         seiten.item(bib_iid, open=True)
         for bereich, iid, erwartet in (
-                (seiten, bib_iid, ["Neue Seite", "Seite aus Vorlage", "Neuer Unterordner …", "Neues Buch …"]),
+                (seiten, bib_iid, ["Neue Seite", "Seite aus Vorlage", "Neuer Unterordner", "Neues Buch"]),
                 (notizen, f"folder:{buch_ordner['id']}", None)):
             bereich.see(iid)
             ruhe()
@@ -262,7 +262,7 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
             if erwartet:
                 assert labels == erwartet, labels
             else:
-                assert labels[0] == "Neue Tagesnotiz" and "Neuer Unterordner …" in labels, labels
+                assert labels[0] == "Neue Tagesnotiz" and "Neuer Unterordner" in labels, labels
             app.sidebar_quick_more()
             _art, labels, knopf = gerufen.pop()
             assert knopf is mehr and labels
@@ -283,7 +283,7 @@ with tempfile.TemporaryDirectory(prefix="glide-notizbereich-") as ordner:
         ruhe(2)
         assert gerufen.pop() == (("folder",), {"parent_id": ordner_mit_liste["id"], "folder_kind": "journal", "sidebar_section": "lists"})
         menu = app.folder_quick_add_menu(None)
-        assert "Neuer Ordner …" in eintraege(menu) and eintraege(menu)[-1] == "Listen importieren …"
+        assert "Neuer Ordner" in eintraege(menu) and eintraege(menu)[-1] == "Listen importieren"
         del app.create_container_dialog
         del app._popup_at_widget
 
