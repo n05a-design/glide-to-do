@@ -169,4 +169,4 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert rc == 0 and "Referenzhosts OK" in out, out[-2500:]
     print(f"test_framework_checkpoint: OK – Checkpoint {daten['snapshot_id'][:16]} (Shell {daten['shell_version']}, "
           f"Bento {daten['bento_version']}, {len(daten['files'])} Dateien); Manifest, Übernahmeprüfung, Selbsttests, "
-          "Import-Isolation, HeaderCard-API, Konformität, Bento-Referenzhost und Referenzhosts A/B/C aus der Kopie bestanden (Windows-Tk)")
+          f"Import-Isolation, HeaderCard-API, Konformität, Bento-Referenzhost und Referenzhosts A/B/C aus der Kopie bestanden (Plattform: {sys.platform})")

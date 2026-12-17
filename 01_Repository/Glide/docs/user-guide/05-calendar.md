@@ -28,6 +28,7 @@ Ctrl/Cmd+K or **View › Views › Calendar …** opens the calendar inside the 
 
 - Single and all-day events are evaluated within limited bounds. So are daily, weekly, monthly and yearly series, RDATE/EXDATE, single exceptions and time zones including daylight saving time.
 - Transparent and cancelled events block no time. Overlapping events count once.
+- Optionally, a meeting buffer of up to 120 minutes can be set after calendar events in Settings (default: 0 minutes); Glide merges overlapping calendar intervals first.
 - Unsupported rules are reported. Glide then counts only the single event and does not invent a series.
 - Glide never creates tasks from this file and never changes it. Use **Reload** after the file changes.
 

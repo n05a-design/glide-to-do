@@ -1,7 +1,7 @@
-# Glide-System V1.134.2
+# Glide-System V1.135
 
-Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.2 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.134.2` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 16.12.2026 · Glide 1.3.1 · Glide-System V1.135 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.135` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.2 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.135** | 16.12.2026 | D104: isolierte Aqua-QA-Runtime, CPython-3.14.11-Pin, Runtime-Identitaet und getrennte Signalvertraege; Pruefwerkzeuge T403-T405 und bestehende CI-Tests erweitert. | App 1.3.1, Shell 0.19.1, Bento 0.10.2 und Formate unveraendert. Gezielte lokale Qualifizierung bestanden; Vollmatrix offen. |
 | **V1.134.2** | 15.12.2026 | D104 Lifecycle: kompatible Korrektur des bestehenden Bento-Scrollbereichs (M155); T402 prüft Tcl-Destroy, Zeitgeber und fremde Bindungen, T158 präzisiert direkte Anlagen. | Shell 0.19.1, Bento 0.10.2, App 1.3.1 und Formate unverändert. Neuer Entwicklungskandidat; Vollqualifizierung und Freigabe offen.; D104-Kandidat enthält zusätzlich die Host-Kopfoberflächenkorrektur und präzisierte Fokusvorbedingung; Qualifikation offen. |
 | **V1.134.1** | 15.12.2026 | FW09/Ecosystem: Einstellungen, Aktionsbeschriftungen ohne statische Auslassungspunkte, semantische Dialogrollen, aktualisiertes Chess-Logo und Testverträge. | Shell 0.19.1, Bento 0.10.1, Katalog 2026.12.15; App 1.3.1 und Formate 27/2/2/2 unverändert. Lokaler Kandidat; Qualifikation und Freigabe offen. |
 | **V1.134** | 14.12.2026 | FW01–FW07: gemeinsame begrenzte Karten-/Fokusgeometrie, SidebarSurface, Navigationsachsen, Kategorieauswahl und additive Shell-API. | Shell 0.19.0, Bento 0.10.0; App 1.3.1 und Formate unverändert. Entwicklungskandidat; native Galerie und Checkpoint-Integrationstest lokal bestanden, Vollmatrix und Freigabe offen. WA-50-Nachlauf: lokale Rot-/Grün-Gegenprobe, reine Galeriemetadaten aus ListApp ausgelagert; lokale CI-Grundstufe nach Versionsassert-Korrektur bestanden, Remote-Vollmatrix offen. |
@@ -178,7 +179,7 @@ Stand 15.12.2026 · Glide 1.3.1 · Glide-System V1.134.2 · Aufgabenformat 27 ·
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 401 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393) und Einstellungsarchitektur (T394/T395); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 404 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393) und Einstellungsarchitektur (T394/T395); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1178,6 +1179,10 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T401 | [`test_settings_host.py`](../../tests/unit/test_settings_host.py) | Tk-freier G6.3-Adapter, Datentypen, Abgleich, Validierung, Rücknahme und Format-2-Rundlauf. |
 | T402 | [`test_settings_glide.py`](../../tests/integration/test_settings_glide.py) | Produktive G6.3-Ansicht im echten Tk-Fenster, Auswahlwege, Geometrie, Fokus, Aktionen und Entwurf; Tcl-Destroy-Gegenprobe mit Scrollbereich, Zeitgebern und unabhängigen Bindungen. |
 
+| T403 | [`d104_qa_runtime_guard.py`](../../tests/tools/d104_qa_runtime_guard.py) | D104: Runtime-Identitaet, ABI, Bibliothekspfade, Manifest und erlaubte Optimierungsmodi |
+| T404 | [`qa_runtime_macos.py`](../../tests/tools/qa_runtime_macos.py) | D104: isolierte native Aqua-QA-Umgebung aus verifiziertem Runtime-Bau |
+| T405 | [`test_d104_qa_runtime.py`](../../tests/tools/test_d104_qa_runtime.py) | D104: portable Runtime-Vertragspruefungen einschliesslich Manipulations- und Herkunftsgegenproben |
+
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
@@ -1270,11 +1275,11 @@ Das statische AST-Inventar vom 08.11.2026 zählt 94 Quelldateien, davon 88 ohne 
 
 ### Framework-Kompatibilität (Glide, Shell, Bento)
 
-Stand 27.11.2026, Quellstand `main` @ `e8eee591`. Gilt für die Paketversionen in `glide_shell/__init__.py` (`SHELL_VERSION`) und `glide_bento/__init__.py` (`BENTO_VERSION`); die Regeln zum Fortschreiben stehen in den [Arbeitsregeln, Versionierung je Komponente](../../AGENTS.md#versionierung-je-komponente-d104). Eine Zeile je tatsächlich gebauter oder entwickelter Kombination; Prüfstände stehen im [QA-Bericht](../../docs/07_QA_BERICHT.md).
+Stand 16.12.2026, lokaler Integrationsbranch `codex/d104-runtime-31411-integration` @ `74e5bad1` (Basis `main` @ `d34e193b`). Gilt für die Paketversionen in `glide_shell/__init__.py` (`SHELL_VERSION`) und `glide_bento/__init__.py` (`BENTO_VERSION`); die Regeln zum Fortschreiben stehen in den [Arbeitsregeln, Versionierung je Komponente](../../AGENTS.md#versionierung-je-komponente-d104). Eine Zeile je tatsächlich gebauter oder entwickelter Kombination; Prüfstände stehen im [QA-Bericht](../../docs/07_QA_BERICHT.md).
 
 | Glide | Stand | Shell | Bento | Bento setzt voraus | Geänderte öffentliche Schnittstellen | Folgen für Folgeprojekte |
 |---|---|---|---|---|---|---|
-| 1.3.1 | FW09/Ecosystem lokaler Entwicklungskandidat | 0.19.1 | 0.10.2 | Shell ≥ 0.19.1 | Korrektur von Darstellung, Beschriftungen und Ressourcen; keine beabsichtigte öffentliche API-Änderung | Übernahme erst nach qualifiziertem und freigegebenem Git-Blob-Checkpoint. |
+| 1.3.1 | D104 Runtime-Integration & FW09/Ecosystem lokaler Entwicklungskandidat (Checkpoint `fca4b1ef8272e460`, unfreigegeben) | 0.19.1 | 0.10.2 | Shell ≥ 0.19.1 | Korrektur von Darstellung, Beschriftungen und Ressourcen; keine beabsichtigte öffentliche API-Änderung | Übernahme erst nach voller nativer/Remote-Qualifizierung, Sichtabnahme und Inhaberfreigabe des Git-Blob-Checkpoints. |
 | 1.3.1 | FW01–FW07 Entwicklungsbranch, noch nicht freigegeben | 0.19.0 | 0.10.0 | Shell ≥ 0.19.0 | Additive Flächen-/Textparameter, SidebarSurface und `set_sidebar_radius` | Übernahme erst nach qualifiziertem und freigegebenem Checkpoint. |
 | 1.3.1 | E07B-Korrekturkandidat in PR #254 | 0.18.0 | 0.9.1 | Shell ≥ 0.18.0 | Interne Tk-Abstandsumrechnung, öffentliche Schnittstellen unverändert | Nach qualifiziertem Main Checkpoint erzeugen und separat freigeben. |
 | 1.0.2 | Prerelease `v1.0.2` mit Paketen | 0.6.2 | – (Bento noch nicht enthalten) | – | – | Shell-Übernahme über `shell_uebernehmen.py` (T337) |

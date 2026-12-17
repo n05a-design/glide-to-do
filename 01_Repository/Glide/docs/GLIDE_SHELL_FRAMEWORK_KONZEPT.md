@@ -1,10 +1,10 @@
 # Glide Shell Framework – Architektur- und Entkopplungskonzept
 
-## FW09/Ecosystem – lokaler D104-Kandidat (15.12.2026)
+## D104 Runtime-Integration & FW09/Ecosystem (16.12.2026)
 
-Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.135, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur und isolierte Aqua-QA-Runtime lokal qualifiziert. Commitgebundener Entwicklungscheckpoint `fca4b1ef8272e460`; volle native Qualifizierung, Remote-CI-Matrix, Sichtabnahme, Inhaberfreigabe und getrennte Host-Übernahmen bleiben erforderlich.
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
+Stand 16.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.135 · Glide Shell 0.19.1 · Glide Bento 0.10.2
 
 Dieses Konzeptdokument beschreibt das Zielbild für die Entkopplung des wiederverwendbaren Desktop-Fundaments (**Glide Shell Framework**) von Glides Fachmodulen. **Abgeschlossen (D99, 22.11.2026):** Alle fünf Phasen aus §4 sind umgesetzt; das Paket `glide_shell` 0.6.0 enthält zuletzt Befehlsverlauf (Phase 4) und App-Host (Phase 5), dazu Demohost, Selbsttest, Anleitung, [KI-Handbuch](GLIDE_SHELL_KI_HANDBUCH.md) und die [Anleitung für neue Projekte](../src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md) (§7). S12 bleibt außerhalb; weitere Bausteine nur aus konkretem Bedarf eines Folgeprojekts.
 

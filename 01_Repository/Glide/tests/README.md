@@ -1,6 +1,6 @@
 # Prüfungen für Glide
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · 110 Integrationsdateien, 114 serielle Aufrufe und fünf Analysen
+Stand 16.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · 148 Integrationsdateien, 135 serielle Aufrufe und fünf Analysen
 
 Die aktuelle vollständige Prüf- und Lieferbilanz steht im [QA-Bericht](../docs/07_QA_BERICHT.md). Der historische Stand 3.50.0 ist im [Betanachweis](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/oeffentliche_beta_2026-11-02/README.md). Historische Ergebnisse werden dort ihren tatsächlichen Quellständen zugeordnet, statt hier eine zweite Statusliste zu pflegen. Am 02.11.2026 gekürzt und zusammengeführt.
 
@@ -21,6 +21,7 @@ D58: Commit/Push und verfügbare Hosted-Plattformprüfungen sind für den Abschl
 | Fachlogik ohne Tk | `python3 -B -m unittest discover -s tests/unit -v` |
 | Werkzeugtests | `python3 -B -m unittest discover -s tests/tools -p "test_*.py"` |
 | Nur Stand und Links | `python3 -B tests/tools/standpruefung.py` |
+| Isolierte macOS-Aqua-Runtime (D104) | `python3 -B tests/tools/qa_runtime_macos.py --runtime-bau <runtime-bau.json> --ziel <Ordner>` (mit Guard `d104_qa_runtime_guard.py`, Selbsttest `test_d104_qa_runtime.py`) |
 
 Unter Windows die geprüfte Python-3.14-/Tk-9-Laufzeit oder `windows_vollpruefung.ps1 -PythonExecutable <Pfad>` verwenden; `--timeout 900` ist dort mit Virenschutz und synchronisiertem Ordner realistischer als die Vorgabe von 300 Sekunden je Suite. Kein `pytest`: Die Suiten sind ausführbare Skripte, die beim Import ein Tk-Fenster öffnen.
 
@@ -30,10 +31,10 @@ Für native UI-Fehlersuche in GitHub Actions „Glide-Prüfung“ manuell mit `b
 
 | Ordner | Inhalt |
 |---|---|
-| `integration/` | 114 registrierte Integrationssuiten; Liste in `SUITEN` von `tools/pruefen.py` |
+| `integration/` | 135 registrierte Integrationssuiten; Liste in `SUITEN` von `tools/pruefen.py` |
 | `unit/` | Unit-Tests der Tk-freien Fachmodule (D17) |
 | `tools/` | Prüfstand, Analysen, Erzeuger für Beispiel-, Release-, Rundgang- und Showcase-Daten, CI-Grundstufe, Ablagegröße ([Übersicht](tools/README.md)) |
-| `fixtures/` | Referenzformate 2 und 4–26, Beispiel- und Releasedaten, Rundgang, Showcase ([Übersicht](fixtures/README.md)) |
+| `fixtures/` | Referenzformate 2 und 4–27, Beispiel- und Releasedaten, Rundgang, Showcase ([Übersicht](fixtures/README.md)) |
 | `qa-<Version>/` | Nachweise der sieben neuesten Versionen: README, `ergebnis.json`, Quellstand, Lieferabgleich, Messwerte; Fensterbilder nur der drei neuesten; Rohprotokolle bleiben lokal und werden nicht versioniert |
 
 Regeln für die Prüfumgebung (Zeitzone, Termine in Suiten, Hintergrundmodus, Last): [Prüfplan](../docs/05_QA_TESTPLAN.md#regeln).

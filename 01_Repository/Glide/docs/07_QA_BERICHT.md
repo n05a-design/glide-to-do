@@ -1,3 +1,52 @@
+## Lokale Konsolidierungs- und Integritätsprüfung (16.12.2026)
+
+Ausgangsbasis: `codex/d104-runtime-31411-integration` @ `74e5bad16023462d87bf039781932b0890265ca3` (Git-Tree `a2140123913dd558ed44c381c3b3ad86be4b687b`, Basis `main` `d34e193ba085f930e0595b67912f51dea9d86dae`). Commitgebundener lokaler Entwicklungscheckpoint: `fca4b1ef8272e4600a3313c2050a4c318d7e9181c963d8464e291ed6b5c0d2b6` (Format 2, Framework-Bytes gegenüber `74e5bad1` unverändert, kein freigegebener Consumer-Pin).
+
+- **Sicherungsintegrität:** Lokale Entwicklungssicherung und OneDrive-Kopie (`D104-Integration-74e5bad16023462d87bf039781932b0890265ca3`) lokal SHA-256-verifiziert (9/9 Dateien ohne Abweichung) und per `git bundle verify` gegen das führende Repository bestätigt; Cloud-Synchronisation auf entfernte Geräte technisch nicht nachgewiesen. Getrennter Befund: Die OneDrive-Arbeitskopie `Github/glide-to-do` steht auf älterem Stand `49f05a1a` und weist dort fünf lokal auf 0 Byte gekürzte Dateien auf (Synchronisations-/Ablageartefakt, unverändert gelassen).
+- **Verifikation nach Dokumentations-/Skill-Konsolidierung (16.12.2026):**
+  - Lokale `ci_grundstufe.py` (Python 3.14.11, `darwin`, isoliertes `GLIDE_DATA_DIR`): 19/19 Prüfschritte bestanden (`Exitcode 0`), 585 Python-Quelldateien, 1212 lokale Markdown-Dateilinks, 167 aktive Dokumente in `standpruefung.py`, 440 Werkzeugtests (`OK`, 4 skipped), 1736 Fachlogik-Unit-Tests (`OK`, 4 skipped, mit und ohne Systemzeitzonen), `07_Python-Versionen` bytegleich zu `src/glide`, 116 `tkinterdnd2`-Dateien bytegleich, 1976 versionierte Dateien (197 MB), keine Benutzerpfade in versionierten Textdateien.
+  - `glide_shell.conformance src/glide`: `conform`; Skill-Parität `.agents/skills` vs. `.claude/skills`: bytegleich.
+  - Commitgebundener `framework_checkpoint.py --commit 74e5bad16023462d87bf039781932b0890265ca3`: Snapshot-ID `fca4b1ef8272e4600a3313c2050a4c318d7e9181c963d8464e291ed6b5c0d2b6` (73 Dateien, `--pruefen` unverändert, Framework-Dateien im Arbeitsbaum unberührt).
+  - Isolierte native Aqua-QA-Runtime (`qa_runtime_macos.py`, interne Guard-Kennung `OFFICIAL_CPYTHON_314` (lokaler Homebrew-Kandidat, keine offizielle Paketfreigabe), CPython `3.14.11`, Tcl/Tk `9.1.0` Aqua aus verifiziertem Runtime-Bau): 7/7 Start-/Negativkontrollen (`normal`/`shadow`/`isolated`/`optimized` Exitcode 0; `double-optimize`/`implicit-optimize`/`tamper` Exitcode 78), 24/24 Vertragstests (`test_d104_qa_runtime.py`, `test_runtime_contract.py`, `test_macos_paket_workflow.py`) und 11/11 `test_app_host_sigterm.py` bestanden.
+- **Offene Gates:** Vollständige native macOS-3.14.11-/Aqua-Vollprüfung, Remote-CI-Vollmatrix (nach Push-Freigabe), Sichtabnahme, Inhaberfreigabe vor Consumer-Übernahme (STEPS / Chess & Chains) sowie separater Paketierungs- und Lizenzauftrag für den macOS-CI-Installer (CPython `3.14.5` → `3.14.11`).
+
+## D104 Runtime-Integration (16.12.2026)
+
+Ausgangscommit `d34e193ba085f930e0595b67912f51dea9d86dae`.
+Lokaler Integrationsbranch `codex/d104-runtime-31411-integration`.
+
+Nativer CPython-3.14.11-Bau fuer macOS ARM64/Aqua
+mit eigener Tcl/Tk-9.1-Runtime erfolgreich.
+CPython-Quellpin `28de0e370c679378fe11ef1de8aecc6df1329e99`.
+Ergebnisarchiv SHA-256
+`e19404e6940f844717e0f15c542c9df755de2dde628d58233c74f58fbcb4ff9c`.
+
+Neun gezielte native Suiten bestanden. Im anschliessenden
+Integrationslauf fehlte der Guard beim regulaeren
+Aqua-Signaltest. Nach Trennung der Signalvertraege:
+regulaere Runtime zehn Tests bestanden, ein begruendeter
+Skip; gepinnte Runtime elf Tests bestanden; explizite
+Guard-Negativkontrolle erwartungsgemaess rot.
+
+Repositoryinterne Runtime-Selbsttests 9/9,
+Workflow-Tests 8/8 und Runtime-Vertragstests 7/7 bestanden.
+Background-Shutdown zuvor 7/7 bestanden.
+Code-/Teststand vor Registerpflege:
+Git-Tree `b449d9a6b287e7d04af2802801225db2e4745a87`.
+
+Lokale CI-Grundstufe: 19/19 Pruefschritte bestanden, 585 Python-Quelldateien, 1212 Dokumentationslinks, 168 Lieferdateien und 116 Fremdcodedateien geprueft.
+Native Checkpoint-Pruefung bestanden: `af32cf4e1268a376`, 73 Dateien, Aqua/Tk 9.1.0, Import-Isolation, Selbsttests und Referenzhosts A/B/C.
+Plattformangabe korrekt: darwin.
+Gepruefter Git-Tree `ea28e91ee46ffea8fcbe5f1c2678ea10763e2926`.
+Systemregister V1.135; App 1.3.1, Shell 0.19.1,
+Bento 0.10.2 und persistente Formate unveraendert.
+
+Offen: offizielle native Vollmatrix, commitgebundener Checkpoint,
+Sichtabnahme und Inhaberfreigabe. Lokale OneDrive-Kopie
+des Runtime-Nachweises bestaetigt, Cloud-Synchronisation
+und Sicherung des neuen Integrationsstands offen.
+Kein Push, Merge, Tag oder Release in diesem Lauf.
+
 ## D104 – AMD-Restlauf und nächste Korrekturkandidaten (15.12.2026)
 
 Unabhängiger AMD-Nachlauf mit Python 3.14.7/Tk 9.0.4: 123/123 zuvor übersprungene Integrationsprüfungen, Showcase, Beispiel-/Release-Reproduktion und Screenshot-Erzeugung bestanden; 131/132 protokollierte Aufrufe grün. Archiv SHA-256 `c0776d018a7549a4c03c036056da131f160663ebda96f37d530437496fa260ca`. Die offizielle Vollprüfung bleibt fehlgeschlagen/offen; keine Übertragung auf neue Kandidatenbytes. Bilddateien sind im Archiv nicht enthalten, nur zwei Hashwerte; Sichtabnahme offen.
