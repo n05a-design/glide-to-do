@@ -757,14 +757,40 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     _pump(app_root, 4)
                     self.assertIsNone(app.get_folder(f1["id"]).get("parent_id"))
 
+                    # Echte produktive WorkspaceHost-Einbindung (kein stiller Rückfall)
+                    self.assertIsInstance(app.workspace_host, WorkspaceHost)
+                    self.assertIs(app.shell, app.workspace_host)
+                    self.assertIs(app.sidebar_shell, app.workspace_host.sidebar)
+                    self.assertIs(app.sidebar_frame.master, app.workspace_host.navigation.expanded_container)
+                    self.assertIs(app.sidebar_rail, app.workspace_host.navigation.compact_container)
+                    self.assertIs(app.header_card.master, app._workspace_pane)
+                    self.assertIs(app._workspace_pane.master, app.workspace_host.area)
+                    self.assertEqual(app.sidebar_controller._build_counts, {"expanded": 1, "compact": 1})
+                    exp_frame_id = app.sidebar_frame.winfo_id()
+                    sb_tree_id = app.sidebar_listbox.winfo_id()
+                    sys_tree_id = app.system_listbox.winfo_id()
+
                     # Schmale und ausgeblendete Seitenleiste + Einstellungen erreichbar
+                    self.assertTrue(app.workspace_host.settings_button.winfo_ismapped())
                     app.toggle_sidebar_narrow()
                     _pump(app_root, 4)
                     self.assertTrue(app.sidebar_narrow())
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app.sidebar_rail.winfo_ismapped())
+                    self.assertFalse(app.sidebar_frame.winfo_ismapped())
+                    self.assertTrue(app.workspace_host.settings_button.winfo_ismapped())
                     app.toggle_sidebar()
                     _pump(app_root, 4)
                     self.assertFalse(app.settings.get("sidebar_visible", True))
+                    self.assertTrue(app.settings.get("sidebar_narrow", False))
                     self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    app.toggle_sidebar()
+                    _pump(app_root, 4)
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertEqual(app.sidebar_frame.winfo_id(), exp_frame_id)
+                    self.assertEqual(app.sidebar_listbox.winfo_id(), sb_tree_id)
+                    self.assertEqual(app.system_listbox.winfo_id(), sys_tree_id)
+                    self.assertEqual(app.sidebar_controller._build_counts, {"expanded": 1, "compact": 1})
                     self.assertTrue(callable(app.show_settings_dialog))
                     self.assertEqual(app_errs, [])
                 finally:
@@ -872,6 +898,152 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             timeout=120,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+
+    def test_15_produktive_listapp_alle_bedienwege_r01_r07_und_neustart(self):
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-prod-") as td:
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_prod_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                def _launch(cfg_override=None):
+                    if cfg_override is not None:
+                        Path(td, "settings.json").write_text(json.dumps(cfg_override), encoding="utf-8")
+                    r = tk.Tk()
+                    r.geometry("1280x840+20+20")
+                    errs = []
+                    r.report_callback_exception = lambda *_exc: errs.append(repr(_exc[1]))
+                    inst = mod.ListApp(r)
+                    inst.show_info = lambda *a, **k: None
+                    inst.ask_yes_no = lambda *a, **k: True
+                    inst.show_error = lambda *a, **k: errs.append(repr(a))
+                    inst.show_warning = lambda *a, **k: errs.append(repr(a))
+                    _pump(r, 6)
+                    return r, inst, errs
+
+                # Neustart mit (sidebar_visible=False, sidebar_narrow=True) (R04)
+                prev_lang = mod.glide_i18n.get_language()
+                r1, app1, errs1 = _launch({"sidebar_visible": False, "sidebar_narrow": True, "language": "de"})
+                router = ScrollRouter.for_widget(app1.root)
+                try:
+                    self.assertEqual(app1.workspace_host.sidebar_state, "hidden")
+                    self.assertFalse(app1.sidebar_shell.winfo_ismapped())
+                    # Produktiver Menüweg: Ansicht -> Seitenleiste stellt compact wieder her
+                    sidebar_menu_item = None
+                    for menu in app1.menus:
+                        end = menu.index("end")
+                        if end is None:
+                            continue
+                        for i in range(end + 1):
+                            if menu.type(i) == "command" and menu.entrycget(i, "label") in ("Seitenleiste", "Sidebar"):
+                                sidebar_menu_item = (menu, i)
+                                break
+                        if sidebar_menu_item is not None:
+                            break
+                    self.assertIsNotNone(sidebar_menu_item)
+                    sidebar_menu_item[0].invoke(sidebar_menu_item[1])
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app1.sidebar_rail.winfo_ismapped())
+
+                    # Gemeinsamer Dreifach-Umschalter durchläuft alle Zustände & speichert
+                    self.assertEqual(app1.sidebar_controller.toggle(), "hidden")
+                    _pump(r1, 4)
+                    self.assertFalse(app1.sidebar_shell.winfo_ismapped())
+                    self.assertEqual(app1.sidebar_controller.toggle(), "expanded")
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "expanded")
+                    self.assertTrue(app1.sidebar_frame.winfo_ismapped())
+
+                    # R02: Speicherfehler belässt sichtbaren Zustand & Datei konsistent; Neuzuweisung von app.settings
+                    orig_save = app1.save_settings
+                    app1.save_settings = lambda *a, **k: False
+                    app1.toggle_sidebar()
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "expanded")
+                    self.assertTrue(app1.settings.get("sidebar_visible", True))
+                    app1.save_settings = orig_save
+                    app1.settings = dict(app1.settings)
+                    app1.toggle_sidebar_narrow()
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "compact")
+
+                    # R06: Kompaktmodus über mehrere Ansichtswechsel + Theme-/Sprachwechsel + Rückkehr
+                    app1.enter_compact_mode()
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "hidden")
+                    self.assertFalse(app1.sidebar_shell.winfo_ismapped())
+                    app1.set_home_view()
+                    app1.set_plan_day_view()
+                    app1.set_design("dark")
+                    _pump(r1, 4)
+                    self.assertFalse(app1.sidebar_shell.winfo_ismapped())
+                    app1.leave_compact_mode()
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app1.sidebar_rail.winfo_ismapped())
+
+                    # Zurück auf expanded; Sprachwechsel aktualisiert Footer; Settings-Footer öffnet Dialog; ScrollRouter nur 1x am Root
+                    app1.toggle_sidebar_narrow()
+                    mod.glide_i18n.set_language("en")
+                    app1.refresh_sidebar_locale()
+                    _pump(r1, 4)
+                    self.assertEqual(app1.workspace_host.settings_button.text, "⚙  Settings")
+                    opened_settings = []
+                    from unittest import mock
+                    with mock.patch.object(
+                        app1,
+                        "run_modal",
+                        lambda dlg: (opened_settings.append(hasattr(dlg, "settings_view")), dlg.destroy() if dlg.winfo_exists() else None),
+                    ):
+                        app1.workspace_host.settings_button.invoke()
+                    self.assertEqual(opened_settings, [True])
+                    self.assertIs(router, ScrollRouter.for_widget(app1.workspace_host))
+                    self.assertGreaterEqual(len(router.areas()), 1)
+
+                    # R03/R07 auf produktiver ListApp: native Textgrenze im Inhaltsbereich schluckt kein äußeres Canvas
+                    outer = tk.Canvas(app1.workspace_host.area, yscrollincrement=10, scrollregion=(0, 0, 300, 2000))
+                    outer.pack(fill="both", expand=True)
+                    router.register(outer)
+                    txt = tk.Text(outer, height=4, width=25)
+                    for i in range(40):
+                        txt.insert("end", f"P{i}\n")
+                    outer.create_window(0, 0, window=txt, anchor="nw")
+                    _pump(r1, 4)
+                    txt.yview_moveto(1.0)
+                    txt.yview_scroll(-1, "units")
+                    outer.yview_moveto(0.0)
+                    _pump(r1, 2)
+                    _wheel_down(txt)
+                    _pump(r1, 2)
+                    self.assertEqual(txt.yview()[1], 1.0)
+                    self.assertEqual(outer.yview()[0], 0.0)
+                    outer.destroy()
+
+                    self.assertEqual(errs1, [])
+                finally:
+                    mod.glide_i18n.set_language(prev_lang)
+                    app1.on_close()
+                    self.assertTrue(app1.workspace_host._closed)
+                    self.assertTrue(router.closed)
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
 
 
 if __name__ == "__main__":

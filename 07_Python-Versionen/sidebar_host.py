@@ -17,6 +17,8 @@ import tkinter as tk
 
 from glide_shell.workspaces import (
     SIDEBAR_STATES,
+    ScrollRouter,
+    Workspace,
     WorkspaceHost,
     WorkspaceRegistry,
     effective_sidebar_state,
@@ -129,7 +131,7 @@ class GlideNavigationAdapter:
     """Langlebiger Tk-Adapter für erweiterte und kompakte Glide-Navigation."""
 
     def __init__(self, parent, host=None, *, expanded_factory, compact_factory,
-                 on_theme=None, on_labels=None, on_show=None, on_close=None):
+                 on_theme=None, on_labels=None, on_show=None, on_close=None, on_state=None):
         self.host = host
         bg = host.roles["card"] if host is not None else parent.cget("bg")
         self.widget = tk.Frame(parent, bg=bg)
@@ -141,6 +143,7 @@ class GlideNavigationAdapter:
         self._on_labels = on_labels
         self._on_show = on_show
         self._on_close = on_close
+        self._on_state = on_state
         self.labels = dict(host.labels) if host is not None else dict(_DEFAULT_LABELS)
         self.current_state = None
         self.closed = False
@@ -161,14 +164,15 @@ class GlideNavigationAdapter:
             self.compact_container.pack_forget()
             if not self.expanded_container.winfo_manager():
                 self.expanded_container.pack(fill="both", expand=True)
-            return
-        if state == "compact":
+        elif state == "compact":
             self.expanded_container.pack_forget()
             if not self.compact_container.winfo_manager():
                 self.compact_container.pack(fill="both", expand=True)
-            return
-        self.expanded_container.pack_forget()
-        self.compact_container.pack_forget()
+        else:
+            self.expanded_container.pack_forget()
+            self.compact_container.pack_forget()
+        if callable(self._on_state):
+            self._on_state(state)
 
     def set_theme(self, roles):
         if self.closed:
@@ -305,3 +309,225 @@ def build_g62_workspace_prototype(
         navigation_factory=nav_factory, show_actionbar=False, show_status=False,
     )
     return G62WorkspacePrototype(host, settings, save_settings)
+
+
+class ListAppWorkspaceController:
+    """Produktiver G6.2-Adapter zwischen ListApp und gemeinsamem WorkspaceHost."""
+
+    def __init__(self, app, host, adapter, build_counts=None):
+        self.app = app
+        self.host = host
+        self.adapter = adapter
+        self._build_counts = build_counts if build_counts is not None else {"expanded": 0, "compact": 0}
+        self._closed = False
+        self._in_sync_nav = False
+
+    def _persist_state(self, target_state):
+        return SidebarStateBridge.apply_user_state(
+            self.app.settings,
+            target_state,
+            lambda: self.app.save_settings(show_error=True),
+        )
+
+    def _on_adapter_state(self, state):
+        if self._closed:
+            return
+        self._apply_outer_margins(state)
+        self._sync_insets()
+        if state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+
+    def _apply_outer_margins(self, state):
+        if state not in ("expanded", "compact") or not self.host.sidebar.winfo_manager():
+            return
+        gap = (0, 18) if state == "expanded" else (0, 12)
+        self.host.sidebar.pack_configure(padx=gap, pady=(0, self.app.PAGE_BOTTOM_GAP))
+
+    def _sync_insets(self):
+        try:
+            pad_y = int(self.host.sidebar.cget("pady"))
+            pad_x = int(self.host.sidebar.cget("padx"))
+        except (tk.TclError, ValueError, TypeError):
+            return
+        pad_lr = max(0, pad_y - pad_x)
+        try:
+            if self.adapter.expanded_container.winfo_manager() == "pack":
+                self.adapter.expanded_container.pack_configure(padx=pad_lr)
+            if self.adapter.compact_container.winfo_manager() == "pack":
+                self.adapter.compact_container.pack_configure(padx=4)
+        except tk.TclError:
+            pass
+
+    def _sync_toggle_button(self):
+        button = getattr(self.app, "sidebar_toggle_button", None)
+        if button is None or not button.winfo_exists():
+            return
+        if self.host.sidebar_user_state == "hidden":
+            button.set_active(self.app.theme["active"], self.app.theme["active_text"])
+        else:
+            button.set_active(None)
+
+    def sync_nav_height(self, _event=None):
+        if self._closed or self._in_sync_nav:
+            return
+        canvas = self.host.sidebar_canvas
+        state = self.host.sidebar_state
+        if state not in ("expanded", "compact") or not canvas.winfo_exists():
+            return
+        self._in_sync_nav = True
+        try:
+            canvas_h = canvas.winfo_height()
+            if canvas_h <= 1:
+                return
+            container = self.adapter.expanded_container if state == "expanded" else self.adapter.compact_container
+            req_h = max(1, container.winfo_reqheight())
+            target_h = max(canvas_h, req_h)
+            current_h = int(float(canvas.itemcget(self.host._nav_window, "height") or 0))
+            if current_h != target_h:
+                canvas.itemconfigure(self.host._nav_window, height=target_h)
+            bbox = canvas.bbox(self.host._nav_window)
+            if bbox:
+                canvas.configure(scrollregion=bbox)
+        except (tk.TclError, ValueError, TypeError):
+            pass
+        finally:
+            self._in_sync_nav = False
+
+    def sync_from_app(self):
+        if self._closed:
+            return self.host.sidebar_state
+        desired = SidebarStateBridge.state_from_settings(self.app.settings)
+        self.host.sidebar_user_state = desired
+        suppressed = bool(self.app.compact_mode_active())
+        self.host.set_sidebar_suppressed(suppressed)
+        self._apply_outer_margins(self.host.sidebar_state)
+        self._sync_insets()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+        return self.host.sidebar_state
+
+    def _focus_tree_when_hidden(self):
+        tree = getattr(self.app, "tree", None)
+        if self.host.sidebar_state == "hidden" and tree is not None:
+            try:
+                tree.focus_set()
+            except tk.TclError:
+                pass
+
+    def toggle(self):
+        result = self.host.toggle_sidebar()
+        self._focus_tree_when_hidden()
+        self._sync_toggle_button()
+        return result
+
+    def toggle_visibility(self):
+        target = SidebarStateBridge.toggle_visibility_target(self.app.settings)
+        result = self.host.set_sidebar_state(target, persist=True)
+        self._focus_tree_when_hidden()
+        self._sync_toggle_button()
+        return result
+
+    def toggle_narrow(self):
+        target = SidebarStateBridge.toggle_narrow_target(self.app.settings)
+        result = self.host.set_sidebar_state(target, persist=True)
+        self._sync_toggle_button()
+        return result
+
+    def set_theme(self, roles):
+        if self._closed:
+            return
+        self.host.set_theme(roles)
+        self._apply_outer_margins(self.host.sidebar_state)
+        self._sync_insets()
+        if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+
+    def set_language(self, translate=None):
+        if self._closed:
+            return
+        self.host.set_labels(sidebar_labels(translate))
+        if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            ScrollRouter.for_widget(self.app.root).close()
+        except tk.TclError:
+            pass
+        try:
+            self.host.close()
+        except tk.TclError:
+            pass
+
+
+def _build_listapp_nav_factory(app, counts, holder):
+    def build_expanded(container):
+        counts["expanded"] += 1
+        app.sidebar_frame = app.register_theme_widget(tk.Frame(container, bg=app.theme["card"]), "card")
+        return app.sidebar_frame
+
+    def build_compact(container):
+        counts["compact"] += 1
+        app.sidebar_rail_frame = app.register_theme_widget(tk.Frame(container, bg=app.theme["card"]), "card")
+        return app.sidebar_rail_frame
+
+    def nav_factory(parent, host):
+        return GlideNavigationAdapter(
+            parent,
+            host,
+            expanded_factory=build_expanded,
+            compact_factory=build_compact,
+            on_state=lambda s: holder["ctrl"]._on_adapter_state(s) if "ctrl" in holder else None,
+        )
+
+    return nav_factory
+
+
+def mount_listapp_workspace_host(app, *, translate=None):
+    """Hängt ListApp-Navigation und Inhaltsfläche in den gemeinsamen WorkspaceHost."""
+    holder = {}
+    counts = {"expanded": 0, "compact": 0}
+
+    def build_main_pane(area, _host):
+        pane = app.register_theme_widget(tk.Frame(area, bg=app.theme["bg"]), "bg")
+        app._workspace_pane = pane
+        return pane
+
+    host = WorkspaceHost(
+        app.root,
+        WorkspaceRegistry([Workspace("glide_main", "Glide", build_main_pane)]),
+        app.theme,
+        sidebar_state=SidebarStateBridge.state_from_settings(app.settings),
+        on_settings=app.show_settings_dialog,
+        labels=sidebar_labels(translate),
+        sidebar_width=250,
+        compact_width=app.SIDEBAR_RAIL_WIDTH,
+        sidebar_radius=10,
+        toggle_in_actionbar=False,
+        navigation_factory=_build_listapp_nav_factory(app, counts, holder),
+        show_actionbar=False,
+        show_status=False,
+    )
+    host.pack(fill="both", expand=True, padx=app.WINDOW_PAD_X, pady=app.WINDOW_PAD_Y)
+    app.register_theme_widget(host, "bg")
+    adapter = host.navigation
+    controller = ListAppWorkspaceController(app, host, adapter, counts)
+    holder["ctrl"] = controller
+    host.on_sidebar_state = controller._persist_state
+    app.workspace_host = host
+    app.shell = host
+    app.sidebar_shell = host.sidebar
+    app.sidebar_rail = adapter.compact_container
+    host.show("glide_main")
+    host.sidebar_canvas.bind("<Configure>", controller.sync_nav_height, add="+")
+    adapter.compact_container.bind("<Configure>", controller.sync_nav_height, add="+")
+    controller._on_adapter_state(host.sidebar_state)
+    return controller

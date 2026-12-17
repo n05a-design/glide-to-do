@@ -5,14 +5,13 @@
 Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt).
 Umsetzung gemäß Inhaberfreigabe Variante A (ohne eigenen universellen Navigationsbaum) inklusive Review-Nachlauf R01–R07:
 - **Glide Shell 0.21.0** (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`): `WorkspaceHost` um `navigation_factory=None`, `show_actionbar=True`, `show_status=True`, `set_labels()` sowie zentrale temporäre Seitenleistenunterdrückung `set_sidebar_suppressed(suppressed)` (R06) erweitert; Wiederherstellung externer Navigationswidgets über `_nav_state`; transaktionales `set_sidebar_state()` vor Zustandsmutation; bindtag-konformes `ScrollRouter`-Routing mit Pre-Class-Zuständigkeitsprüfung gegen Doppel-Scrollen am Rand nativer `Text`/`Listbox`/`Treeview`-Widgets (R07) und Erhalt horizontaler `<TouchpadScroll>`-Gesten.
-- **Glide Adapter (`src/glide/sidebar_host.py`, M163):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei ab, erhält `sidebar_narrow` beim Ausblenden (`settings_for_state("hidden", current_settings=...)`, `toggle_visibility_target`, `toggle_narrow_target`) und rollt bei Speicherfehler atomar zurück; `G62WorkspacePrototype` koppelt `host.on_sidebar_state`, `bind_shortcuts` und delegiert `set_compact_window()` zentral an `host.set_sidebar_suppressed()`.
-- **M1-Status & Gating:** Die fünf Main-Workflows (`50009168167`, `50009168200`, `50009168247`, `50009623408`, `50009167003`) sind abgeschlossen (`success` – macOS 157, Linux 158, Windows 158); `test_g62_workspace_integration.py` (T407) ist in `tests/tools/pruefen.py` (`SUITEN`, 136 Suiten) registriert. Persönliche Sichtabnahme und Inhaberfreigabe stehen weiterhin aus; `src/glide/app.pyw` bleibt unberührt.
+- **Glide Adapter (`src/glide/sidebar_host.py`, M163) & produktive Integration (`src/glide/app.pyw`):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei ab, erhält `sidebar_narrow` beim Ausblenden (`settings_for_state("hidden", current_settings=...)`, `toggle_visibility_target`, `toggle_narrow_target`) und rollt bei Speicherfehler atomar zurück; `ListAppWorkspaceController` und `mount_listapp_workspace_host()` binden `ListApp.create_ui()` (`app.pyw`, `-42` Nettozeilen) direkt über `WorkspaceHost` (`show_actionbar=False`, `show_status=False`) mit gemeinsamer `SidebarSurface`, Kopplung aller Bedienwege, Kompaktmodus (`set_sidebar_suppressed`), Theme-/Sprachwechsel und geordnetem Abbau ein (`GLIDE_INTEGRATION_MANIFEST.json`: `workspace.status = "integrated"`).
+- **M1-Status & Gating:** Die fünf Main-Workflows (`50009168167`, `50009168200`, `50009168247`, `50009623408`, `50009167003`) auf `e7705836` sind abgeschlossen (`success` – macOS 157, Linux 158, Windows 158); `test_g62_workspace_integration.py` (T407) ist in `tests/tools/pruefen.py` (`SUITEN`, 136 Suiten) registriert und prüft nun auch die tatsächlich integrierte `ListApp`. Am 17.12.2026 liegt die **Inhaberbestätigung** der macOS-Abnahme (alle 6 Bereiche) und Windows-A10-Abnahme von `main` (`e7705836`) sowie die ausdrückliche Inhaberfreigabe für diese produktive G6.2-Integration auf `735bf214` vor (ersetzt keine erneute Kandidaten-Abnahme und keine Remote-CI).
 
-System V1.137, Glide 1.3.1, Glide Shell 0.21.0, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
+System V1.138, Glide 1.3.1, Glide Shell 0.21.0 (unverändert gegenüber `735bf214`), Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
 Nächste Schritte:
-1. Persönliche Sichtabnahme und Inhaberfreigabe für M1 sowie G6.2-Produktfreigabe.
-2. Nach erteilter Freigabe: kontrollierte Einhängung des bestehenden `ListApp`-Fachbaums über `sidebar_host.py` in `app.pyw`.
-3. Plattformübergreifende CI (Linux, Windows, macOS) nach Push-Freigabe.
+1. Remote-Plattformmatrix (Linux, Windows, macOS) auf GitHub nach Push-Freigabe sowie erneute Sichtabnahme des produktiven G6.2-Kandidaten.
+2. Danach G6.4 Produktidentität & G6.5 Lizenzdarstellung gemäß Entwicklungsplan (ohne eigenmächtige Änderung von App-Version oder Consumer-Pins).
 
 Führende Nachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#g62-workspace--und-seitenleistenintegration--variante-a-17122026) und [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#g62-seitenleisten--und-workspace-integration-d113).
 
@@ -78,7 +77,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.137 · Glide Shell 0.21.0 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.138 · Glide Shell 0.21.0 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

@@ -98,17 +98,17 @@
   },
   "workspace": {
     "contract": "D113/G6.2",
-    "status": "gated-prototype",
+    "status": "integrated",
     "component": "glide_shell.workspaces.WorkspaceHost",
     "adapter": "src/glide/sidebar_host.py",
     "policy": "src/glide/sidebar_policy.py",
+    "entry": "src/glide/app.pyw::ListApp.create_ui",
+    "host": "src/glide/app.pyw::ListApp.workspace_host",
     "checks": [
       "tests/unit/test_sidebar_host.py",
       "tests/unit/test_shell_seitenleiste.py",
       "tests/integration/test_g62_workspace_integration.py"
     ],
-    "exceptions": [
-      "productive-activation-in-app-pyw: gated-on-M1-visual-acceptance-and-owner-approval"
-    ]
+    "exceptions": []
   }
 }

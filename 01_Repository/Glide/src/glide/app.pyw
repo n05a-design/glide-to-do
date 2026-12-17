@@ -266,6 +266,7 @@ import backup_diff as glide_backup_diff  # noqa: E402
 import action_menu as glide_action_menu  # noqa: E402
 import side_view as glide_side_view  # noqa: E402
 import compact_mode as glide_compact  # noqa: E402
+import sidebar_host as glide_sidebar_host  # noqa: E402
 from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
 from glide_shell import app_host as glide_app_host  # noqa: E402
@@ -41389,6 +41390,9 @@ class ListApp:
             plus = getattr(self, plus_name, None) if plus_name else None
             if plus is not None and plus_hinweis:
                 self.add_tooltip(plus, plus_hinweis)
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_language(t)
 
     def update_section_heading(self, key, hover=False):
         if key == "drawings":
@@ -45951,15 +45955,20 @@ class ListApp:
     # UI
     # -----------------------------
     def create_ui(self):
-        self.shell = self.register_theme_widget(tk.Frame(self.root, bg=self.theme["bg"]), "bg")
-        self.shell.pack(fill="both", expand=True, padx=self.WINDOW_PAD_X, pady=self.WINDOW_PAD_Y)
+        self.sidebar_controller = glide_sidebar_host.mount_listapp_workspace_host(self, translate=glide_i18n.t)
+        self.shell = self.workspace_host = self.sidebar_controller.host
+        self._workspace_pane = self._workspace_pane
+        self.sidebar_shell = self.shell.sidebar
+        self.sidebar_frame = self.sidebar_frame
+        self.sidebar_rail = self.sidebar_controller.adapter.compact_container
+        pane = self._workspace_pane
         self.storage_notice = self.make_button(self.shell, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), self.show_storage_status,
                                               "muted", height=32, font=app_font(9), bg_key="bg")
         self.refresh_storage_sizes()
 
         # Kopfidentität und vorhandene Werkzeugzeile teilen dieselbe Kartenfläche.
         self.header_card = GlideHeaderCard(
-            self.shell, self.theme, radius=self.HOME_CARD_RADIUS,
+            pane, self.theme, radius=self.HOME_CARD_RADIUS,
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
         self.header_card.pack(fill="x")
         top_frame = self.register_theme_widget(
@@ -46041,7 +46050,7 @@ class ListApp:
         # Die Unterzeile behält die volle Breite.
         # Gemeinsamer Vorfahr erlaubt dieselben Knöpfe wahlweise in der
         # Titel- oder Eingabezeile, ohne eine zweite Instanz zu erzeugen.
-        self.header_controls = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["card"]), "card")
+        self.header_controls = self.register_theme_widget(tk.Frame(pane, bg=self.theme["card"]), "card")
         self.header_controls_slot = self.register_theme_widget(
             tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
@@ -46146,38 +46155,14 @@ class ListApp:
         # Liste. Eingabe- und Suchzeile liegen seit 3.0 beide im rechten
         # Bereich – dadurch beginnt die Übersicht der Listen und Ordner ganz
         # oben, auf Höhe der Eingabe.
-        self.reminder_status = self.register_theme_widget(CanvasLabel(self.shell,
+        self.reminder_status = self.register_theme_widget(CanvasLabel(pane,
             text="", bg=self.theme["bg"], fg=self.theme["muted"],
             font=app_font(10), anchor="w", justify="left", wraplength=600), "bg", "muted")
 
-        self.main_area = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        self.main_area = self.register_theme_widget(tk.Frame(pane, bg=self.theme["bg"]), "bg")
         self.main_area.pack(fill="both", expand=True)
 
-        self.sidebar_shell = self.make_rounded_container(
-            self.shell,
-            fill_key="card",
-            outline_key="line",
-            radius=18,
-            padding=glide_design.SPACING[10],
-            width=250,
-        )
-        # Oben bündig mit der Suchzeile des rechten Bereichs.
-        self.sidebar_shell.pack(side="left", fill="y", before=self.header_card,
-                                padx=(glide_design.SPACING[0], glide_design.SPACING[18]),
-                                pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
-        self.sidebar_shell.pack_propagate(False)
-        self.sidebar_frame = self.register_theme_widget(tk.Frame(self.sidebar_shell.inner, bg=self.theme["card"]), "card")
-        self.sidebar_frame.pack(fill="both", expand=True)
         self.create_list_sidebar()
-        # OB05 (3.33.21): schmale Seitenleiste als dritter Zustand. Gepackt
-        # wird sie nur in `_apply_sidebar_visibility`.
-        self.sidebar_rail = self.make_rounded_container(
-            self.shell, fill_key="card", outline_key="line", radius=18,
-            padding=glide_design.SPACING[6], width=self.SIDEBAR_RAIL_WIDTH)
-        self.sidebar_rail.pack_propagate(False)
-        self.sidebar_rail_frame = self.register_theme_widget(
-            tk.Frame(self.sidebar_rail.inner, bg=self.theme["card"]), "card")
-        self.sidebar_rail_frame.pack(fill="both", expand=True)
 
         self.content_frame = self.register_theme_widget(tk.Frame(self.main_area, bg=self.theme["bg"]), "bg")
         self.content_frame.pack(side="left", fill="both", expand=True, pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
@@ -47479,6 +47464,9 @@ class ListApp:
         if header_card is not None:
             header_card.set_theme(self.theme)
             header_card.schedule_layout()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_theme(self.theme)
         # Der Restzähler der Eingabe trägt bei Überschreitung die Warnfarbe (D67).
         self.update_entry_limit()
 
@@ -48434,6 +48422,9 @@ class ListApp:
                 return False
         self.save_window_geometry()
         self.cancel_pending_callbacks()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.close()
         self.finish_recovery_session()
         glide_diagnostics.record_phase('closed')
         self.release_data_lock()
@@ -71049,43 +71040,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return bool(self.settings.get("sidebar_visible", True) and self.settings.get("sidebar_narrow", False))
 
     def _apply_sidebar_visibility(self):
-        visible = self.settings.get("sidebar_visible", True)
-        schmal = self.sidebar_narrow()
-        rail = getattr(self, "sidebar_rail", None)
-        if getattr(self, "_compact", None):
-            # Kompaktmodus (E-U1 A): nur der Inhalt; die Einstellung bleibt unberührt.
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                rail.pack_forget()
-            return
-        if visible and not schmal:
-            if rail is not None:
-                rail.pack_forget()
-            self.sidebar_shell.pack(side="left", fill="y", padx=(0, 18), pady=(0, self.PAGE_BOTTOM_GAP),
-                                    before=self.header_card)
-        else:
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                if schmal:
-                    rail.pack(side="left", fill="y", padx=(0, 12), pady=(0, self.PAGE_BOTTOM_GAP),
-                              before=self.header_card)
-                    self.refresh_sidebar_rail()
-                else:
-                    rail.pack_forget()
-        if visible:
-            self.sidebar_toggle_button.set_active(None)
-        else:
-            self.sidebar_toggle_button.set_active(self.theme["active"], self.theme["active_text"])
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.sync_from_app()
 
     def toggle_sidebar_narrow(self, event=None):
         """Schmale Seitenleiste ein- oder ausschalten (OB05); blendet sie dabei ein."""
-        vorher = (self.settings.get("sidebar_visible", True), bool(self.settings.get("sidebar_narrow", False)))
-        self.settings["sidebar_narrow"] = not self.sidebar_narrow()
-        self.settings["sidebar_visible"] = True
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"], self.settings["sidebar_narrow"] = vorher
-            return "break"
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_narrow()
         return "break"
 
     def refresh_sidebar_rail(self):
@@ -71150,14 +71113,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sidebar_rail_buttons = knoepfe
 
     def toggle_sidebar(self):
-        old = self.settings.get("sidebar_visible", True)
-        self.settings["sidebar_visible"] = not old
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"] = old
-            return "break"
-        if old:
-            self.tree.focus_set()
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_visibility()
         return "break"
 
     # -----------------------------

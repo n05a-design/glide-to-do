@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Produktive `ListApp`-Workspace-Integration – lokaler Entwicklungsschnitt (17.12.2026)
+
+Nach Inhaberbestätigung der macOS-Abnahme (alle 6 Bereiche) und Windows-A10-Abnahme von `main` (`e7705836`) sowie ausdrücklicher Inhaberfreigabe auf Basis von `735bf214` (Variante A, `codex/glide-14-g62-workspace-integration`, System **V1.138**, Glide Shell **0.21.0** und Glide Bento **0.10.2** unverändert, App **1.3.1** und Formate **27/2/2/2** unverändert):
+- **Produktiver Host-Adapter (`src/glide/sidebar_host.py`, M163):** Ergänzt um `ListAppWorkspaceController` und `mount_listapp_workspace_host(app, translate=...)` (dynamischer Zugriff auf `app.settings`, zentrale Kopplung aller Bedienwege an `WorkspaceHost`, `SidebarStateBridge` und `set_sidebar_suppressed()`, `_sync_insets` mit `winfo_manager() == "pack"`-Schutz, `ScrollRouter`-Nutzung am Hauptfenster ohne parallele Widget-Bäume).
+- **Produktive Einbindung (`src/glide/app.pyw`):** `ListApp.create_ui()` montiert die bestehende erweiterte Navigation (`sidebar_frame`) und kompakte Symbolleiste (`sidebar_rail`) über `mount_listapp_workspace_host`, verankert `header_card`/`header_controls`/`reminder_status`/`main_area` in `workspace_pane` (ohne doppelte `HeaderCard`/`ActionBar`/`StatusBar`), delegiert `_apply_sidebar_visibility()`, `toggle_sidebar()`, `toggle_sidebar_narrow()`, `refresh_sidebar_locale()`, `apply_theme()` sowie `_close_after_confirmation()` und entfernt die früheren doppelten `RoundedContainer`-Hüllen der Seitenleiste (`-42` Nettozeilen).
+- **Prüfungen & Manifest:** `test_oberflaeche33321.py` und `test_arbeitsmodi.py` an die gemeinsame `SidebarSurface`-Struktur (`sidebar_rail` im Kompaktzustand; abgerechnete sichtbare `sidebar_scrollbar`-Breite im `860×700`-Showcase) angepasst; `test_g62_workspace_integration.py` (T407) um direkte Prüfungen auf die tatsächlich integrierte `ListApp` (Menü, Dreifach-Umschalter, R01–R07, Speicherfehler-Rollback, `settings`-Neuzuweisung, Sprachwechsel, Kompaktmodus, `SettingsView`-Footer, Neustart und sauberes Beenden) erweitert; `GLIDE_INTEGRATION_MANIFEST.json` setzt `workspace.status = "integrated"`.
+
 ## G6.2 Abschluss-Regression R06–R07 – lokaler Entwicklungsschnitt (17.12.2026)
 
 Variante A (`codex/glide-14-g62-workspace-integration`, System V1.137, Glide Shell **0.21.0**):
