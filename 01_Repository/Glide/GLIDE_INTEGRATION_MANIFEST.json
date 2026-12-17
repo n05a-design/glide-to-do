@@ -6,7 +6,7 @@
     "framework_checkpoint": "fca4b1ef8272e460",
     "framework_checkpoint_status": "local-candidate-unapproved",
     "framework_checkpoint_bento": "0.10.2",
-    "shell": "0.20.1",
+    "shell": "0.21.0",
     "bento": "0.10.2"
   },
   "about": {
@@ -108,7 +108,7 @@
       "tests/integration/test_g62_workspace_integration.py"
     ],
     "exceptions": [
-      "productive-activation-in-app-pyw: gated-on-M1"
+      "productive-activation-in-app-pyw: gated-on-M1-visual-acceptance-and-owner-approval"
     ]
   }
 }

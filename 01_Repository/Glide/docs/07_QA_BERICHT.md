@@ -1,3 +1,19 @@
+## G6.2 Abschluss-Regression R06–R07 (17.12.2026)
+
+Ausgangsbasis: `codex/glide-14-g62-workspace-integration` @ `fbf12976701a0be57746a623ff1b6428fdba572b` (Git-Tree `bf42596cca551a87049fc218f1b3caf0acb3e5e6`).
+
+- **Reproduzierte Ausgangsbefunde auf `fbf12976` (CPython 3.14.11, Tcl/Tk 9.1.0 Aqua):**
+  - **R06:** `set_compact_window(True)` → `proto.host.show("w2")` ergab `proto.state == "hidden"`, jedoch `host.sidebar_state == "expanded"` und `host.sidebar.winfo_ismapped() == 1`.
+  - **R07:** `tk.Text` eine Scroll-Einheit vor dem Ende innerhalb eines registrierten äußeren `tk.Canvas` ergab bei einem `<MouseWheel>`-Ereignis (`delta=-120`): inneres Textfeld `(0.8824, 0.9804) → (0.9020, 1.0)` und gleichzeitig äußeres Canvas `0.0 → 0.003333`.
+- **Umgesetzte Korrekturen (`glide_shell` 0.21.0, `sidebar_host.py` M163, System `V1.137`, `SHELL_COMPAT_SINCE = "0.6.2"`):**
+  - **R06:** `WorkspaceHost.set_sidebar_suppressed(suppressed)` integriert die vorübergehende Seitenleistenunterdrückung zentral in `sidebar_applies()`/`_apply_sidebar()` einschließlich `_on_resize()`, `set_theme()`, `set_labels()` und `show()`; `G62WorkspacePrototype` delegiert `set_compact_window()` direkt an `host.set_sidebar_suppressed()` und entfernt `_apply_compact_hide()` sowie die nachgelagerten Einzelwächter (`sidebar_host.py` 308 Zeilen, WA-50-Budget eingehalten).
+  - **R07:** `ScrollRouter` installiert ein eigenes Pre-Class-Bindtag (`_probe_tag`) vor nativen Klassenbindungen (`Text`, `Listbox`, `Treeview`) ohne `bind_all` und ohne Unterdrückung nativer Bindungen; ein Ereignis vor der Grenze verbleibt im inneren Widget (`outer.yview()[0] == 0.0`), erst das Folgeereignis an der bereits erreichten Grenze wird an den äußeren Bereich weitergereicht; `close()` bereinigt Bindungen, `_probe_tag` und Kommandoregistraturen auf `toplevel._root()`.
+- **Native Aqua-9.1.0- / CPython-3.14.11-Verifikation (`TOTAL_FAILURES: 0`, isoliertes `GLIDE_DATA_DIR`):**
+  - `test_shell_seitenleiste.py` (`T393`): `17/17` OK; `test_sidebar_policy.py`: `10/10` OK; `test_sidebar_host.py` (`T406`): `7/7` OK; `test_g62_workspace_integration.py` (`T407`, `unittest` und Skript mit `GLIDE_QA_HINTERGRUND=1`): je `18/18` OK; `test_settings_glide.py`: `4/4` OK; `test_background_shutdown.py`: `7/7` OK; `test_app_host_sigterm.py`: `11/11` OK; `test_d104_qa_runtime.py`: `9/9` OK.
+  - Integrations- und Prüfläufe (Exitcode `0`): `test_sidebar_teil04.py`, `test_workspace310.py`, `test_tempo33319.py`, `test_framework_checkpoint.py` (`2f088688112a1866`, Shell `0.21.0`, Bento `0.10.2`, `73` Dateien), `test_shell_demohost.py`, `test_shell_selbsttest.py`, `shell_referenzhosts/hosts.py`.
+- **Synthetische Nachher-Messung (Aqua 9.1.0 / CPython 3.14.11):** `ListApp` ohne Regression (`update_sidebar_list` Median `42,051 ms`, `view_switch_4_views` Median `611,064 ms`, `folder_expand_collapse_5` `602,775 ms`, `multiselect_10` `135,422 ms`, `8` offene Timer, `tracemalloc_peak` `34989,26 KB`); `G62WorkspacePrototype` `nav_builds_after_30_toggles_and_10_themes = {"expanded": 1, "compact": 1}`, `state_30_toggles = 418,209 ms`, `theme_10_switches = 80,705 ms`, `tracemalloc_diff = 66,20 KB`.
+- **Offene Gates:** Persönliche M1-Sichtabnahme und Inhaberfreigabe bleiben offen; dementsprechend bleibt §4 (produktive Aktivierung in `src/glide/app.pyw`) zurückgestellt (`app.pyw` 0 Diff) sowie die anschließende plattformübergreifende Remote-CI-Matrix für Shell `0.21.0` nach Push-Freigabe.
+
 ## G6.2 Review-Nachlauf R01–R05 (17.12.2026)
 
 Ausgangsbasis: `codex/glide-14-g62-workspace-integration` @ `02a8154cb7061471757659cdc3463ffc0fd62540` (Git-Tree `13a9e13940fc1803b003f40e9e7399cbfc72539c`).

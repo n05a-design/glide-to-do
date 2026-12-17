@@ -11,6 +11,7 @@ Aufruf: python3 -B -m unittest tests/unit/test_shell_seitenleiste.py
 import pathlib
 import sys
 import tkinter as tk
+from tkinter import ttk
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src" / "glide"))
@@ -41,6 +42,15 @@ def wheel_down(widget):
     else:
         # Windows und Tk 9 (auch X11) liefern <MouseWheel>; Aqua mit Tk 8.6 zählt Zeilen.
         widget.event_generate("<MouseWheel>", delta=-1 if system == "aqua" and tk.TkVersion < 9 else -120)
+
+
+def wheel_up(widget):
+    """Ein Raddreh nach oben in der Form, die die Plattform wirklich liefert."""
+    system = widget.tk.call("tk", "windowingsystem")
+    if system == "x11" and tk.TkVersion < 9:
+        widget.event_generate("<Button-4>")
+    else:
+        widget.event_generate("<MouseWheel>", delta=1 if system == "aqua" and tk.TkVersion < 9 else 120)
 
 
 class ZustandsRegeln(unittest.TestCase):
@@ -212,6 +222,36 @@ class SeitenleisteMitTk(unittest.TestCase):
         for knopf in (self.host.sidebar_toggle, self.host.settings_button, self.host.nav_buttons["w1"]):
             self.assertEqual(str(knopf.cget("bg")), parent_surface(knopf.master), knopf)
 
+    def test_suppressed_verdeckt_leiste_ueber_alle_wege_ohne_praeferenzverlust(self):
+        self.host.set_sidebar_state("compact")
+        self.root.update()
+        self.gespeichert.clear()
+        self.host.set_sidebar_suppressed(True)
+        self.root.update()
+        self.assertEqual(self.host.sidebar_state, "hidden")
+        self.assertFalse(self.host.sidebar.winfo_ismapped())
+        self.assertFalse(self.host.sidebar_toggle.enabled)
+
+        # Weder Show noch Resize, Theme, Labels oder Toggle blenden eine unterdrückte Leiste wieder ein.
+        self.host.show("w4")
+        self.host.set_available_width(1200)
+        self.host.set_theme(color_roles.neutral_theme("dark"))
+        self.host.set_labels({"settings": "Preferences"})
+        self.host.toggle_sidebar()
+        self.root.update()
+        self.assertEqual(self.host.sidebar_state, "hidden")
+        self.assertFalse(self.host.sidebar.winfo_ismapped())
+        self.assertEqual(self.host.sidebar_user_state, "compact")
+        self.assertEqual(self.gespeichert, [])
+
+        self.host.set_sidebar_suppressed(False)
+        self.root.update()
+        self.assertEqual(self.host.sidebar_state, "compact")
+        self.assertTrue(self.host.sidebar.winfo_ismapped())
+        self.assertTrue(self.host.sidebar_toggle.enabled)
+        self.assertEqual(self.host.settings_button.text, "⚙")
+        self.assertEqual(str(self.host.nav_buttons["w4"].cget("bg")), parent_surface(self.host.sidebar_nav))
+
 
 class KnopfTraeger(unittest.TestCase):
     def test_shellbutton_uebernimmt_die_elternflaeche(self):
@@ -325,6 +365,122 @@ class ScrollRouterMitTk(unittest.TestCase):
             root.update_idletasks()
             self.assertEqual(outer.yview()[0], 0.0)
         router.close()
+
+    def test_r07_grenzuebergang_nativer_scrollbereich_ohne_doppelscrollen(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        root.geometry("420x320")
+        root.deiconify()
+        outer = tk.Canvas(root, yscrollincrement=10, scrollregion=(0, 0, 420, 3000))
+        outer.pack(fill="both", expand=True)
+        holder = tk.Frame(outer, width=380, height=280)
+        outer.create_window(0, 0, window=holder, anchor="nw")
+        txt = tk.Text(holder, height=5, width=28)
+        tree = ttk.Treeview(holder, height=4)
+        lb = tk.Listbox(holder, height=4)
+        for i in range(60):
+            txt.insert("end", f"Zeile {i}\n")
+            tree.insert("", "end", text=f"Knoten {i}")
+            lb.insert("end", f"Eintrag {i}")
+        txt.pack(pady=4)
+        tree.pack(pady=4)
+        lb.pack(pady=4)
+        router = ScrollRouter.for_widget(outer)
+        router.register(outer)
+        root.update()
+
+        # 1) Text 1 Einheit vor Ende: erst Text bis 1.0 (outer bleibt 0.0), danach Weitergabe an outer
+        txt.yview_moveto(1.0)
+        txt.yview_scroll(-1, "units")
+        outer.yview_moveto(0)
+        root.update()
+        self.assertLess(txt.yview()[1], 1.0)
+        wheel_down(txt)
+        root.update_idletasks()
+        self.assertEqual(txt.yview()[1], 1.0)
+        self.assertEqual(outer.yview()[0], 0.0, "R07: ein Radereignis bis zur Grenze bewegt outer nicht mit")
+        wheel_down(txt)
+        root.update_idletasks()
+        self.assertGreater(outer.yview()[0], 0.0, "Folgeereignis an der erreichten Grenze wird an outer weitergereicht")
+
+        # 2) Gegenrichtung oben: Text 1 Einheit unter 0.0 -> erst Text bis 0.0, Folgeereignis scrollt outer hoch
+        outer.yview_moveto(0.4)
+        outer_mid = outer.yview()[0]
+        txt.yview_moveto(0.0)
+        txt.yview_scroll(1, "units")
+        root.update()
+        self.assertGreater(txt.yview()[0], 0.0)
+        wheel_up(txt)
+        root.update_idletasks()
+        self.assertEqual(txt.yview()[0], 0.0)
+        self.assertEqual(outer.yview()[0], outer_mid)
+        wheel_up(txt)
+        root.update_idletasks()
+        self.assertLess(outer.yview()[0], outer_mid)
+
+        # 3) Treeview und Listbox an der unteren Grenze (ohne Doppelscrollen beim letzten Schritt)
+        for native in (tree, lb):
+            native.yview_moveto(1.0)
+            native.yview_scroll(-1, "units")
+            outer.yview_moveto(0)
+            root.update()
+            if native.yview()[1] < 1.0:
+                wheel_down(native)
+                root.update_idletasks()
+                self.assertEqual(native.yview()[1], 1.0)
+                self.assertEqual(outer.yview()[0], 0.0, native.winfo_class())
+                wheel_down(native)
+                root.update_idletasks()
+                self.assertGreater(outer.yview()[0], 0.0, native.winfo_class())
+
+        # 4) Eigene Bindung mit und ohne "break" auf Text bleiben intakt; ohne Klassenbindung direkte Weitergabe
+        custom_txt = tk.Text(holder, height=4, width=24)
+        for i in range(40):
+            custom_txt.insert("end", f"Custom {i}\n")
+        custom_txt.pack(pady=4)
+        custom_hits = []
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            custom_txt.bind(seq, lambda _e: custom_hits.append(1))
+        outer.yview_moveto(0)
+        root.update()
+        wheel_down(custom_txt)
+        root.update_idletasks()
+        self.assertEqual(len(custom_hits), 1)
+        self.assertEqual(outer.yview()[0], 0.0)
+
+        naked_txt = tk.Text(holder, height=3, width=24)
+        for i in range(40):
+            naked_txt.insert("end", f"Naked {i}\n")
+        naked_txt.bindtags((str(naked_txt), str(root), "all"))
+        naked_txt.pack(pady=4)
+        outer.yview_moveto(0)
+        root.update()
+        wheel_down(naked_txt)
+        root.update_idletasks()
+        self.assertGreater(outer.yview()[0], 0.0)
+
+        # 5) Tk 9 TouchpadScroll an der Grenze + horizontal bleibt richtungsgetreu
+        if tk.TkVersion >= 9:
+            txt.yview_moveto(1.0)
+            txt.yview_scroll(-1, "units")
+            outer.yview_moveto(0)
+            root.update()
+            txt.event_generate("<TouchpadScroll>", delta=(-20 & 0xFFFF))
+            root.update_idletasks()
+            self.assertEqual(txt.yview()[1], 1.0)
+            self.assertEqual(outer.yview()[0], 0.0)
+            txt.event_generate("<TouchpadScroll>", delta=(-40 & 0xFFFF))
+            root.update_idletasks()
+            self.assertGreater(outer.yview()[0], 0.0)
+            outer_pos = outer.yview()[0]
+            txt.event_generate("<TouchpadScroll>", delta=(48 << 16) | 0)
+            root.update_idletasks()
+            self.assertEqual(outer.yview()[0], outer_pos)
+
+        probe_tag = router._probe_tag
+        router.close()
+        self.assertNotIn(probe_tag, txt.bindtags())
+        self.assertEqual(root.bind("<MouseWheel>").strip(), "")
 
 
 class ExterneNavigation(unittest.TestCase):

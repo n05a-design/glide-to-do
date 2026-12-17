@@ -51,7 +51,8 @@ Sidebar contract (Shell 0.15.0, D113; binding for every Glide host):
   `Workspace.sidebar=False` hides the sidebar for a workspace that brings its own
   side panel (the toggle and the stored choice stay unchanged; `sidebar_applies()`);
   `sidebar_state` (effective), `sidebar_user_state`, `set_sidebar_state(state)`,
-  `toggle_sidebar()`, `set_available_width(width)`, `make_sidebar_toggle(master)`.
+  `toggle_sidebar()`, `set_available_width(width)`,
+  `set_sidebar_suppressed(suppressed)`, `make_sidebar_toggle(master)`.
   `labels` supplies visible texts (`collapse`, `hide`, `show`, `settings`).
   `Workspace.icon` is the glyph shown in `compact`.
 
@@ -59,9 +60,10 @@ Scrolling (Shell 0.15.0): `ScrollRouter.for_widget(widget).register(area)`
 binds wheel, Button-4/5 and Tk 9 `<TouchpadScroll>` once on the toplevel tag
 (every descendant carries it, also ones created later; no `bind_all`). The
 nearest registered area scrolls; Text/Listbox/Treeview children and widgets
-with their own wheel binding keep the event, so one turn never moves two
-containers. Lifecycle: the toplevel; `close()` removes the bindings, areas
-unregister on `<Destroy>`. Tk-free rules: `wheel_units`, `touchpad_vertical`,
+with their own wheel binding keep the event until they are already at their
+scroll boundary before the event, so one turn never moves two containers.
+Lifecycle: the toplevel; `close()` removes the bindings, areas unregister on
+`<Destroy>`. Tk-free rules: `wheel_units`, `touchpad_vertical`,
 `WheelAccumulator`.
 
 Errors: unknown ids raise `KeyError`; an exception in a view factory is
@@ -188,6 +190,20 @@ class ScrollRouter:
         except (tk.TclError, ValueError):
             self.tk_major = 8
         self._bindings = []
+        self._probe_tag = f"_shell_scroll_pre_{id(self)}"
+        self._probe_bindings = []
+        self._probed = {}
+        self._pre_scroll = None
+        for sequence in WHEEL_SEQUENCES:
+            try:
+                funcid = toplevel.bind_class(
+                    self._probe_tag, sequence, lambda e, s=sequence: self._on_pre_scroll(e, s)
+                )
+                self._probe_bindings.append((sequence, funcid))
+            except tk.TclError:  # <TouchpadScroll> exists from Tk 9 on
+                continue
+        for sequence in ("<Map>", "<Enter>", "<FocusIn>"):
+            self._bindings.append((sequence, toplevel.bind(sequence, self._on_discover, add="+")))
         for sequence in WHEEL_SEQUENCES:
             handler = self._on_touchpad if sequence == "<TouchpadScroll>" else self._on_wheel
             try:
@@ -196,6 +212,7 @@ class ScrollRouter:
                 continue
         self._destroy_id = toplevel.bind("<Destroy>", self._on_destroy, add="+")
         self.closed = False
+        self._scan_native(toplevel)
 
     @classmethod
     def for_widget(cls, widget):
@@ -215,6 +232,7 @@ class ScrollRouter:
         self._areas[key] = scroll or _yview_scroller(target if target is not None else area)
         self._rests[key] = WheelAccumulator()
         area.bind("<Destroy>", lambda event, k=key: self._forget(event, k), add="+")
+        self._scan_native(area)
 
     def unregister(self, area):
         self._areas.pop(str(area), None)
@@ -228,6 +246,64 @@ class ScrollRouter:
             self._areas.pop(key, None)
             self._rests.pop(key, None)
 
+    def _scan_native(self, root_widget):
+        stack = [root_widget]
+        while stack:
+            current = stack.pop()
+            self._attach_probe(current)
+            try:
+                stack.extend(current.winfo_children())
+            except tk.TclError:
+                continue
+
+    def _on_discover(self, event):
+        if not self.closed and getattr(event, "widget", None) is not None:
+            self._attach_probe(event.widget)
+
+    def _attach_probe(self, widget):
+        if self.closed or widget is None:
+            return
+        if isinstance(widget, str):
+            try:
+                widget = self.toplevel.nametowidget(widget)
+            except (KeyError, tk.TclError):
+                return
+        try:
+            wclass = widget.winfo_class()
+        except tk.TclError:
+            return
+        if wclass not in NATIVE_SCROLL_CLASSES:
+            return
+        tags = list(_bindtags(widget))
+        if not tags or wclass not in tags:
+            return
+        if self._probe_tag in tags:
+            self._probed[str(widget)] = widget
+            return
+        top = str(self.toplevel)
+        class_idx = tags.index(wclass)
+        top_idx = tags.index(top) if top in tags else len(tags)
+        if class_idx >= top_idx:
+            return
+        tags.insert(class_idx, self._probe_tag)
+        try:
+            widget.bindtags(tuple(tags))
+        except tk.TclError:
+            return
+        self._probed[str(widget)] = widget
+
+    def _on_pre_scroll(self, event, sequence):
+        if self.closed or getattr(event, "widget", None) is None:
+            return None
+        widget = event.widget
+        if isinstance(widget, str):
+            try:
+                widget = self.toplevel.nametowidget(widget)
+            except (KeyError, tk.TclError):
+                return None
+        self._pre_scroll = (str(widget), sequence, _yview_of(widget))
+        return None
+
     def close(self):
         if self.closed:
             return
@@ -237,28 +313,50 @@ class ScrollRouter:
                 self.toplevel.unbind(sequence, funcid)
             except tk.TclError:
                 pass
+        for sequence, funcid in self._probe_bindings:
+            try:
+                self.toplevel.unbind_class(self._probe_tag, sequence)
+            except tk.TclError:
+                pass
+            try:
+                self.toplevel._root().deletecommand(funcid)
+            except (tk.TclError, AttributeError):
+                pass
+        for widget in list(self._probed.values()):
+            try:
+                if widget.winfo_exists():
+                    tags = tuple(tag for tag in _bindtags(widget) if tag != self._probe_tag)
+                    widget.bindtags(tags)
+            except tk.TclError:
+                pass
         try:
             self.toplevel.unbind("<Destroy>", self._destroy_id)
         except tk.TclError:
             pass
-        self._bindings, self._areas, self._rests = [], {}, {}
+        self._bindings, self._probe_bindings, self._probed, self._pre_scroll, self._areas, self._rests = (
+            [], [], {}, None, {}, {}
+        )
         if getattr(self.toplevel, "_shell_scroll_router", None) is self:
             self.toplevel._shell_scroll_router = None
 
     def _on_destroy(self, event):
         if event.widget is self.toplevel:
             self.close()
+        else:
+            self._probed.pop(str(event.widget), None)
 
     def _on_touchpad(self, event):
         raw = _number(getattr(event, "delta", 0))
         vertical = touchpad_vertical(raw)
         horizontal = _touchpad_horizontal(raw)
         if not vertical or (horizontal and abs(horizontal) >= abs(vertical)):
+            self._pre_scroll = None
             return None
         return self._route(event.widget, -vertical / TOUCHPAD_PIXELS_PER_UNIT, "<TouchpadScroll>")
 
     def _on_wheel(self, event):
         if _number(getattr(event, "state", 0)) & _SHIFT:
+            self._pre_scroll = None
             return None
         num = getattr(event, "num", None)
         num = num if num in (4, 5) else None
@@ -271,6 +369,8 @@ class ScrollRouter:
         return self._route(widget, units, None)
 
     def _route(self, widget, units, sequence):
+        pre = self._pre_scroll
+        self._pre_scroll = None
         if isinstance(widget, str):
             try:
                 widget = self.toplevel.nametowidget(widget)
@@ -279,10 +379,15 @@ class ScrollRouter:
         if not units:
             return None
         direction = 1 if units > 0 else -1
-        if _delivered_own_binding(widget, self.toplevel, sequence):
+        if _delivered_own_binding(widget, self.toplevel, sequence, ignore_tags=(self._probe_tag,)):
             return None
         if sequence is not None and _native_class_bound(widget, self.toplevel, sequence):
-            if _can_scroll(widget, direction):
+            before = pre[2] if (pre is not None and pre[0] == str(widget) and pre[1] == sequence) else None
+            if before is not None:
+                after = _yview_of(widget)
+                if _yview_can_scroll(before, direction) or (after is not None and after != before):
+                    return "break"
+            elif _can_scroll(widget, direction):
                 return "break"
             current = widget.master
         else:
@@ -310,12 +415,22 @@ def _yview_scroller(widget):
     return scroll
 
 
-def _can_scroll(widget, direction):
+def _yview_of(widget):
     try:
         first, last = widget.yview()
-    except (tk.TclError, AttributeError, ValueError):
+        return (float(first), float(last))
+    except (tk.TclError, AttributeError, ValueError, TypeError):
+        return None
+
+
+def _yview_can_scroll(view, direction):
+    if view is None:
         return False
-    return first > 0.0 if direction < 0 else last < 1.0
+    return view[0] > 0.0 if direction < 0 else view[1] < 1.0
+
+
+def _can_scroll(widget, direction):
+    return _yview_can_scroll(_yview_of(widget), direction)
 
 
 def _bindtags(widget):
@@ -332,14 +447,14 @@ def _tag_has_binding(widget, tag, sequence):
         return False
 
 
-def _delivered_own_binding(widget, toplevel, sequence=None):
+def _delivered_own_binding(widget, toplevel, sequence=None, ignore_tags=()):
     top = str(toplevel)
     wclass = widget.winfo_class()
     sequences = (sequence,) if sequence is not None else WHEEL_SEQUENCES
     for tag in _bindtags(widget):
         if tag == top or tag == "all":
             break
-        if tag == wclass:
+        if tag == wclass or tag in ignore_tags:
             continue
         if any(_tag_has_binding(widget, tag, seq) for seq in sequences):
             return True
@@ -442,6 +557,7 @@ class WorkspaceHost(tk.Frame):
         self.sidebar_width, self.compact_width = int(sidebar_width), int(compact_width)
         self.sidebar_user_state = migrate_sidebar_state(stored=sidebar_state)
         self._available_width = None
+        self._sidebar_suppressed = False
         self.sidebar_state = self.sidebar_user_state
         self._toggles = []
         self._tooltips = []
@@ -546,16 +662,28 @@ class WorkspaceHost(tk.Frame):
         self._apply_sidebar()
         return self.sidebar_state
 
+    def set_sidebar_suppressed(self, suppressed):
+        """Temporarily force the sidebar hidden without changing the stored user state."""
+        self._sidebar_suppressed = bool(suppressed)
+        self._apply_sidebar()
+        return self.sidebar_state
+
     def _on_resize(self, event):
         if event.widget is self and (self.compact_below or self.hide_below):
-            neu = effective_sidebar_state(self.sidebar_user_state, event.width, self.compact_below, self.hide_below)
+            neu = (
+                "hidden"
+                if not self.sidebar_applies()
+                else effective_sidebar_state(self.sidebar_user_state, event.width, self.compact_below, self.hide_below)
+            )
             if neu != self.sidebar_state:
                 self.set_available_width(event.width)
             else:
                 self._available_width = event.width
 
     def sidebar_applies(self):
-        """False while the current workspace brings its own side panel (`Workspace.sidebar`)."""
+        """False while suppressed or the current workspace brings its own side panel (`Workspace.sidebar`)."""
+        if self._sidebar_suppressed:
+            return False
         try:
             return self.current is None or bool(self.registry.get(self.current).sidebar)
         except KeyError:
@@ -657,7 +785,10 @@ class WorkspaceHost(tk.Frame):
     def set_labels(self, labels):
         """Update visible sidebar toggle/footer labels and forward to external navigation."""
         self.labels = dict(SIDEBAR_LABELS, **(labels or {}))
-        self._build_footer()
+        if self.sidebar_state != "hidden":
+            self._build_footer()
+        else:
+            self._built_state = None
         if self.navigation is not None:
             _call(self.navigation, "set_labels", dict(self.labels))
 
@@ -781,8 +912,12 @@ class WorkspaceHost(tk.Frame):
             knopf.set_theme(t)
         for tip in self._tooltips:
             tip.roles = t
-        self._build_nav()
-        self._build_footer()
+        if self.sidebar_state != "hidden":
+            self._build_nav()
+            self._build_footer()
+            self._built_state = self.sidebar_state
+        else:
+            self._built_state = None
         if self.navigation is not None:
             _call(self.navigation, "set_theme", t)
         if self.current:

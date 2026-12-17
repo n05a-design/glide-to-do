@@ -3,12 +3,12 @@
 ## G6.2 Workspace- und Seitenleistenintegration – Variante A (17.12.2026)
 
 Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt).
-Umsetzung gemäß Inhaberfreigabe Variante A (ohne eigenen universellen Navigationsbaum) inklusive unabhängigem Review-Nachlauf R01–R05:
-- **Glide Shell 0.20.1** (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`): `WorkspaceHost` um optionale Schlüsselwortargumente `navigation_factory=None`, `show_actionbar=True`, `show_status=True` und `set_labels()` erweitert; Wiederherstellung externer Navigationswidgets über `_nav_state` nach `sidebar=False`/Kompaktmodus; transaktionales `set_sidebar_state()` vor Zustandsmutation (`on_sidebar_state(...) is False` belässt Zustand unverändert); bindtag-konformes `ScrollRouter`-Routing für Kinder/Nachfahren und Erhalt horizontaler `<TouchpadScroll>`-Gesten.
-- **Glide Adapter (`src/glide/sidebar_host.py`, M163):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei ab, erhält `sidebar_narrow` beim Ausblenden (`settings_for_state("hidden", current_settings=...)`, `toggle_visibility_target`, `toggle_narrow_target`) und rollt bei Speicherfehler atomar zurück; `G62WorkspacePrototype` verdrahtet `host.on_sidebar_state` und `bind_shortcuts`.
+Umsetzung gemäß Inhaberfreigabe Variante A (ohne eigenen universellen Navigationsbaum) inklusive Review-Nachlauf R01–R07:
+- **Glide Shell 0.21.0** (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`): `WorkspaceHost` um `navigation_factory=None`, `show_actionbar=True`, `show_status=True`, `set_labels()` sowie zentrale temporäre Seitenleistenunterdrückung `set_sidebar_suppressed(suppressed)` (R06) erweitert; Wiederherstellung externer Navigationswidgets über `_nav_state`; transaktionales `set_sidebar_state()` vor Zustandsmutation; bindtag-konformes `ScrollRouter`-Routing mit Pre-Class-Zuständigkeitsprüfung gegen Doppel-Scrollen am Rand nativer `Text`/`Listbox`/`Treeview`-Widgets (R07) und Erhalt horizontaler `<TouchpadScroll>`-Gesten.
+- **Glide Adapter (`src/glide/sidebar_host.py`, M163):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei ab, erhält `sidebar_narrow` beim Ausblenden (`settings_for_state("hidden", current_settings=...)`, `toggle_visibility_target`, `toggle_narrow_target`) und rollt bei Speicherfehler atomar zurück; `G62WorkspacePrototype` koppelt `host.on_sidebar_state`, `bind_shortcuts` und delegiert `set_compact_window()` zentral an `host.set_sidebar_suppressed()`.
 - **M1-Status & Gating:** Die fünf Main-Workflows (`50009168167`, `50009168200`, `50009168247`, `50009623408`, `50009167003`) sind abgeschlossen (`success` – macOS 157, Linux 158, Windows 158); `test_g62_workspace_integration.py` (T407) ist in `tests/tools/pruefen.py` (`SUITEN`, 136 Suiten) registriert. Persönliche Sichtabnahme und Inhaberfreigabe stehen weiterhin aus; `src/glide/app.pyw` bleibt unberührt.
 
-System V1.136.1, Glide 1.3.1, Glide Shell 0.20.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
+System V1.137, Glide 1.3.1, Glide Shell 0.21.0, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
 Nächste Schritte:
 1. Persönliche Sichtabnahme und Inhaberfreigabe für M1 sowie G6.2-Produktfreigabe.
 2. Nach erteilter Freigabe: kontrollierte Einhängung des bestehenden `ListApp`-Fachbaums über `sidebar_host.py` in `app.pyw`.
@@ -78,7 +78,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.136.1 · Glide Shell 0.20.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.137 · Glide Shell 0.21.0 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

@@ -216,30 +216,15 @@ class G62WorkspacePrototype:
 
     @property
     def state(self):
-        return SidebarStateBridge.effective_state(
-            self.host.sidebar_user_state,
-            width=self.host._available_width,
-            compact_below=self.host.compact_below,
-            hide_below=self.host.hide_below,
-            compact_window=self.compact_window,
-            workspace_sidebar=self.host.sidebar_applies(),
-        )
+        return self.host.sidebar_state
 
     def set_state(self, target_state, persist=True):
         if target_state not in SIDEBAR_STATES:
             raise ValueError(f"unknown sidebar state {target_state!r}")
-        if not self.host.sidebar_applies():
-            return self.state
-        self.host.set_sidebar_state(target_state, persist=persist)
-        if self.compact_window:
-            self._apply_compact_hide()
-        return self.state
+        return self.host.set_sidebar_state(target_state, persist=persist)
 
     def toggle(self):
-        self.host.toggle_sidebar()
-        if self.compact_window:
-            self._apply_compact_hide()
-        return self.state
+        return self.host.toggle_sidebar()
 
     def toggle_visibility(self):
         target = SidebarStateBridge.toggle_visibility_target(self.settings)
@@ -263,38 +248,17 @@ class G62WorkspacePrototype:
         return bindings
 
     def set_available_width(self, width):
-        self.host.set_available_width(width)
-        if self.compact_window:
-            self._apply_compact_hide()
-        return self.state
+        return self.host.set_available_width(width)
 
     def set_compact_window(self, active):
         self.compact_window = bool(active)
-        if self.compact_window:
-            self._apply_compact_hide()
-        else:
-            self.host._apply_sidebar()
-        return self.state
-
-    def _apply_compact_hide(self):
-        fokus = self.host.focus_get() if self.host.winfo_exists() else None
-        self.host.sidebar.pack_forget()
-        if self.host.navigation is not None:
-            self.host.navigation.on_sidebar_state("hidden")
-            self.host._nav_state = "hidden"
-        if fokus is not None and (str(fokus) == str(self.host.sidebar) or str(fokus).startswith(str(self.host.sidebar) + ".")):
-            ziel = next((k for k in self.host._toggles if k.winfo_ismapped() and self.host.sidebar_applies()), self.host.area)
-            ziel.focus_set()
+        return self.host.set_sidebar_suppressed(self.compact_window)
 
     def set_theme(self, roles):
         self.host.set_theme(roles)
-        if self.compact_window:
-            self._apply_compact_hide()
 
     def set_language(self, translate=None):
         self.host.set_labels(sidebar_labels(translate))
-        if self.compact_window:
-            self._apply_compact_hide()
 
     def close(self):
         if self._closed:

@@ -40,6 +40,14 @@ def _wheel_down(widget):
         widget.event_generate("<MouseWheel>", delta=-1 if system == "aqua" and tk.TkVersion < 9 else -120)
 
 
+def _wheel_up(widget):
+    system = widget.tk.call("tk", "windowingsystem")
+    if system == "x11" and tk.TkVersion < 9:
+        widget.event_generate("<Button-4>")
+    else:
+        widget.event_generate("<MouseWheel>", delta=1 if system == "aqua" and tk.TkVersion < 9 else 120)
+
+
 def _make_workspaces(*, include_panel=False):
     items = [
         Workspace("w1", "Start", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
@@ -236,6 +244,81 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.close()
             win.destroy()
 
+    def test_03c_r06_kompaktmodus_zentral_ueber_alle_aufrufwege(self):
+        saves = []
+        cfg = {"sidebar_visible": True, "sidebar_narrow": False}
+        prev_lang = i18n.get_language()
+        win, proto, _cfg, state = self._build_proto(
+            settings=cfg,
+            save_settings=lambda: (saves.append(dict(cfg)), True)[1],
+            on_settings=lambda: None,
+            compact_below=760,
+            on_theme=lambda r: state["exp"]["frame"].configure(bg=r["card"]),
+        )
+        try:
+            toggle_btn = proto.host.make_sidebar_toggle(win)
+            toggle_btn.pack(side="top", anchor="w")
+            _pump(self.root)
+            exp_id = state["exp"]["frame"].winfo_id()
+            cmp_id = state["cmp"]["frame"].winfo_id()
+
+            # R06: Kompaktmodus aktiv -> Wechsel über proto.host.show() darf sidebar nicht einblenden
+            proto.set_compact_window(True)
+            _pump(self.root)
+            self.assertEqual(proto.state, "hidden")
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+
+            proto.host.show("w2")
+            _pump(self.root)
+            self.assertEqual(proto.state, "hidden")
+            self.assertEqual(proto.host.sidebar_state, "hidden")
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.navigation.current_state, "hidden")
+
+            # Resize, Theme-, Sprachwechsel und Umschalter bleiben unterdrückt und ändern keine Präferenz
+            proto.host.set_available_width(700)
+            proto.host.set_available_width(1100)
+            proto.host.set_theme(self.roles_dark)
+            i18n.set_language("en")
+            proto.set_language(i18n.t)
+            toggle_btn.invoke()
+            proto.host.toggle_sidebar()
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.user_state, "expanded")
+            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+            self.assertEqual(saves, [])
+
+            # Rückkehr aus Kompaktmodus stellt erweiterten Zustand samt aktualisiertem Theme & Labels wieder her
+            proto.set_compact_window(False)
+            _pump(self.root)
+            self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.sidebar_state, "expanded")
+            self.assertEqual(proto.host.navigation.current_state, "expanded")
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+            self.assertEqual(state["exp"]["frame"].cget("bg"), self.roles_dark["card"])
+            self.assertEqual(proto.host.settings_button.text, "⚙  Settings")
+            self.assertEqual(state["exp"]["frame"].winfo_id(), exp_id)
+            self.assertEqual(state["cmp"]["frame"].winfo_id(), cmp_id)
+
+            # Auch gespeichertes `compact` wird nach Kompaktmodus + show() sauber wiederhergestellt
+            proto.set_state("compact", persist=True)
+            _pump(self.root)
+            self.assertEqual(proto.state, "compact")
+            proto.set_compact_window(True)
+            proto.host.show("w3")
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            proto.set_compact_window(False)
+            _pump(self.root)
+            self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.sidebar_state, "compact")
+            self.assertTrue(state["cmp"]["frame"].winfo_ismapped())
+        finally:
+            i18n.set_language(prev_lang)
+            proto.close()
+            win.destroy()
+
     def test_04_theme_und_sprachwechsel_ohne_veraltete_widgets(self):
         events = {"themes": [], "labels": []}
 
@@ -403,6 +486,97 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             _pump(self.root)
             self.assertGreater(txt.yview()[0], 0.0)
             self.assertGreater(canvas.yview()[0], 0.0)
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_07b_r07_nativer_text_und_treeview_grenzuebergang_ohne_doppelscrollen(self):
+        win, proto, _cfg, _state = self._build_proto()
+        try:
+            router = ScrollRouter.for_widget(proto.host)
+            outer = tk.Canvas(proto.host.area, yscrollincrement=10, scrollregion=(0, 0, 500, 3000))
+            outer.pack(fill="both", expand=True)
+            router.register(outer)
+            holder = tk.Frame(outer, width=420, height=340)
+            outer.create_window(0, 0, window=holder, anchor="nw")
+            txt = tk.Text(holder, height=5, width=30)
+            tree = ttk.Treeview(holder, height=4)
+            for i in range(60):
+                txt.insert("end", f"Zeile {i}\n")
+                tree.insert("", "end", text=f"Eintrag {i}")
+            txt.pack(pady=4)
+            tree.pack(pady=4)
+            _pump(self.root)
+
+            # Exakter R07-Ablauf: Text 1 Einheit vor Ende -> 1. Rad nur Text bis 1.0, 2. Rad an outer
+            txt.yview_moveto(1.0)
+            txt.yview_scroll(-1, "units")
+            outer.yview_moveto(0)
+            _pump(self.root)
+            self.assertLess(txt.yview()[1], 1.0)
+            _wheel_down(txt)
+            _pump(self.root, 2)
+            self.assertEqual(txt.yview()[1], 1.0)
+            self.assertEqual(outer.yview()[0], 0.0)
+            _wheel_down(txt)
+            _pump(self.root, 2)
+            self.assertGreater(outer.yview()[0], 0.0)
+
+            # Rückrichtung oben am Text
+            outer.yview_moveto(0.4)
+            outer_mid = outer.yview()[0]
+            txt.yview_moveto(0.0)
+            txt.yview_scroll(1, "units")
+            _pump(self.root)
+            _wheel_up(txt)
+            _pump(self.root, 2)
+            self.assertEqual(txt.yview()[0], 0.0)
+            self.assertEqual(outer.yview()[0], outer_mid)
+            _wheel_up(txt)
+            _pump(self.root, 2)
+            self.assertLess(outer.yview()[0], outer_mid)
+
+            # Treeview an der Grenze
+            tree.yview_moveto(1.0)
+            tree.yview_scroll(-1, "units")
+            outer.yview_moveto(0)
+            _pump(self.root)
+            if tree.yview()[1] < 1.0:
+                _wheel_down(tree)
+                _pump(self.root, 2)
+                self.assertEqual(tree.yview()[1], 1.0)
+                self.assertEqual(outer.yview()[0], 0.0)
+                _wheel_down(tree)
+                _pump(self.root, 2)
+                self.assertGreater(outer.yview()[0], 0.0)
+
+            # Benutzerdefinierte Bindtags mit/ohne break auf Text + Tk-9-Touchpad
+            custom = tk.Text(holder, height=4, width=28)
+            for i in range(40):
+                custom.insert("end", f"Tag {i}\n")
+            custom.pack(pady=4)
+            hits = []
+            for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                custom.bind(seq, lambda _e: (hits.append("break"), "break")[1])
+            outer.yview_moveto(0)
+            _pump(self.root)
+            _wheel_down(custom)
+            _pump(self.root, 2)
+            self.assertEqual(hits, ["break"])
+            self.assertEqual(outer.yview()[0], 0.0)
+
+            if tk.TkVersion >= 9:
+                txt.yview_moveto(1.0)
+                txt.yview_scroll(-1, "units")
+                outer.yview_moveto(0)
+                _pump(self.root)
+                txt.event_generate("<TouchpadScroll>", delta=(-20 & 0xFFFF))
+                _pump(self.root, 2)
+                self.assertEqual(txt.yview()[1], 1.0)
+                self.assertEqual(outer.yview()[0], 0.0)
+                txt.event_generate("<TouchpadScroll>", delta=(-40 & 0xFFFF))
+                _pump(self.root, 2)
+                self.assertGreater(outer.yview()[0], 0.0)
         finally:
             proto.close()
             win.destroy()

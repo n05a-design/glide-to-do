@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Abschluss-Regression R06–R07 – lokaler Entwicklungsschnitt (17.12.2026)
+
+Variante A (`codex/glide-14-g62-workspace-integration`, System V1.137, Glide Shell **0.21.0**):
+- **R06:** `WorkspaceHost` erhält das additive API `set_sidebar_suppressed(suppressed)` und integriert die vorübergehende Seitenleistenunterdrückung zentral in `sidebar_applies()`/`_apply_sidebar()`, `_on_resize()`, `set_theme()` und `set_labels()`. `G62WorkspacePrototype` delegiert `set_compact_window()` direkt an `host.set_sidebar_suppressed()` statt nachgelagerte Schutzmethoden zu pflegen; `host.show(...)` im Kompaktmodus belässt die Seitenleiste ausgeblendet und erhält Nutzerpräferenz und Persistenz unverändert.
+- **R07:** `ScrollRouter` installiert ein eigenes Pre-Class-Bindtag vor nativen Klassenbindungen (`Text`, `Listbox`, `Treeview`), prüft `yview()` bereits unmittelbar vor der nativen Klassenbindung und reicht erst ein Folgeereignis an der bereits erreichten Grenze an den äußeren Scrollbereich weiter; ein einzelnes Radereignis vor der Grenze bewegt ausschließlich das innere Widget. Saubere Bereinigung in `close()`.
+- **Prüfung & Gate:** Neue Rot-/Grün-Gegenproben in `T393` (`test_shell_seitenleiste.py`) und `T407` (`test_g62_workspace_integration.py`). Persönliche M1-Sichtabnahme und Inhaberfreigabe bleiben offen; `src/glide/app.pyw` bleibt unberührt.
+
 ## G6.2 Review-Nachlauf R01–R05 – lokaler Entwicklungsschnitt (17.12.2026)
 
 Variante A (`codex/glide-14-g62-workspace-integration`, System V1.136.1, Glide Shell **0.20.1**):
