@@ -1,6 +1,22 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller D104-Integrationsstand (16.12.2026)
+## G6.2 Workspace- und Seitenleistenintegration – Variante A (17.12.2026)
+
+Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt).
+Umsetzung gemäß Inhaberfreigabe Variante A (ohne eigenen universellen Navigationsbaum):
+- **Glide Shell 0.20.0** (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`): `WorkspaceHost` um optionale Schlüsselwortargumente `navigation_factory=None`, `show_actionbar=True`, `show_status=True` und `set_labels()` erweitert; langlebige externe Navigationswidgets ohne Zerstörung bei Zustands-, Theme- und Resize-Wechseln; `ScrollRouter` schützt nicht-toplevel Vorfahren mit eigener Radbindung über alle vier `WHEEL_SEQUENCES` vor doppeltem Scrollen.
+- **Glide Adapter (`src/glide/sidebar_host.py`, M163):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei ab und rollt bei Speicherfehler atomar zurück; `GlideNavigationAdapter` hält erweiterte und kompakte Navigation ohne Widget-Zerstörung; `G62WorkspacePrototype` kapselt den D113-Zustandsvertrag.
+- **Gating (M1 offen):** Da die Main-Vollmatrix (`50009168200`), der manuelle macOS-Paketlauf (`50009623408`) und die Inhaberabnahme für M1 weiterhin offen sind, bleibt `src/glide/app.pyw` unverändert unberührt (keine produktive Aktivierung vor M1-Abschluss).
+
+System V1.136, Glide 1.3.1, Glide Shell 0.20.0, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
+Nächste Schritte:
+1. Abschluss der offenen M1-Gates (`50009168200`, `50009623408`, Sichtabnahme und Consumer-Pin-Freigabe).
+2. Nach M1-Abschluss und erteilter Produktfreigabe: schrittweise Einhängung des bestehenden `ListApp`-Fachbaums über `sidebar_host.py` in `app.pyw`.
+3. Plattformübergreifende CI (Linux, Windows, macOS) nach Push-Freigabe.
+
+Führende Nachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#g62-workspace--und-seitenleistenintegration--variante-a-17122026) und [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#g62-seitenleisten--und-workspace-integration-d113).
+
+## Aktueller D104-Integrationsstand (16.12.2026, historisch auf `main` integriert)
 
 Branch `codex/d104-runtime-31411-integration`,
 Commit `74e5bad16023462d87bf039781932b0890265ca3` (Tree `a2140123913dd558ed44c381c3b3ad86be4b687b`), Basis `main` `d34e193b`.
@@ -62,7 +78,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 16.12.2026 · Glide 1.3.1 · Glide-System V1.135 · Glide Shell 0.19.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.136 · Glide Shell 0.20.0 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

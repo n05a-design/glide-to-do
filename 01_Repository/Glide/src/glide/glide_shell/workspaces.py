@@ -40,7 +40,14 @@ Sidebar contract (Shell 0.15.0, D113; binding for every Glide host):
   stay reachable through the host's menu and Cmd/Ctrl+,.
 - `WorkspaceHost(..., sidebar_state="expanded", on_sidebar_state=None,
   on_settings=None, labels=None, compact_below=0, hide_below=0,
-  sidebar_width=200, compact_width=56, toggle_in_actionbar=True)`;
+  sidebar_width=200, compact_width=56, toggle_in_actionbar=True,
+  navigation_factory=None, show_actionbar=True, show_status=True)`;
+  `navigation_factory(parent, host)` mounts an external domain navigation
+  widget or adapter into `sidebar_nav` once and keeps it alive across state,
+  theme and label changes (`on_sidebar_state`, `set_theme`, `set_labels`,
+  `on_show_workspace`, `on_close`); `show_actionbar=False` and
+  `show_status=False` let hosts keep their own header/status widgets.
+  `set_labels(labels)` updates toggle/footer labels and forwards to the adapter.
   `Workspace.sidebar=False` hides the sidebar for a workspace that brings its own
   side panel (the toggle and the stored choice stay unchanged; `sidebar_applies()`);
   `sidebar_state` (effective), `sidebar_user_state`, `set_sidebar_state(state)`,
@@ -257,7 +264,7 @@ class ScrollRouter:
         if not units:
             return None
         direction = 1 if units > 0 else -1
-        current, first = widget, True
+        current = widget
         while current is not None:
             key = str(current)
             scroll = self._areas.get(key)
@@ -266,13 +273,13 @@ class ScrollRouter:
                 if steps:
                     scroll(steps)
                 return "break"
-            if first and _own_wheel_binding(current):
+            if current is self.toplevel:
+                break
+            if _own_wheel_binding(current):
                 return None
             if current.winfo_class() in NATIVE_SCROLL_CLASSES and _can_scroll(current, direction):
                 return "break"
-            if current is self.toplevel:
-                break
-            current, first = current.master, False
+            current = current.master
         return None
 
 
@@ -291,11 +298,15 @@ def _can_scroll(widget, direction):
     return first > 0.0 if direction < 0 else last < 1.0
 
 
-def _own_wheel_binding(widget):
+def _has_binding(widget, sequence):
     try:
-        return any(widget.bind(sequence) for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"))
+        return bool(widget.bind(sequence))
     except tk.TclError:
         return False
+
+
+def _own_wheel_binding(widget):
+    return any(_has_binding(widget, sequence) for sequence in WHEEL_SEQUENCES)
 
 
 @dataclass(frozen=True)
@@ -366,7 +377,8 @@ class WorkspaceHost(tk.Frame):
     def __init__(self, master, registry, roles, on_change=None, on_error=None, font=None, *,
                  sidebar_state="expanded", on_sidebar_state=None, on_settings=None, labels=None,
                  compact_below=0, hide_below=0, sidebar_width=200, compact_width=56,
-                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2):
+                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2,
+                 navigation_factory=None, show_actionbar=True, show_status=True):
         self.roles = color_roles.complete(roles)
         super().__init__(master, bg=self.roles["bg"])
         self.registry, self.on_change, self.on_error = registry, on_change, on_error
@@ -383,6 +395,9 @@ class WorkspaceHost(tk.Frame):
         self.sidebar_state = self.sidebar_user_state
         self._toggles = []
         self._tooltips = []
+        self.navigation = None
+        self.show_actionbar = bool(show_actionbar)
+        self.show_status = bool(show_status)
 
         self.sidebar = SidebarSurface(self, background=self.roles["bg"], fill=self.roles["card"],
                                       outline=self.roles["line"], radius=sidebar_radius, width=self.sidebar_width,
@@ -412,21 +427,36 @@ class WorkspaceHost(tk.Frame):
         rechts = tk.Frame(self, bg=self.roles["bg"])
         rechts.pack(side="left", fill="both", expand=True)
         self.actionbar = tk.Frame(rechts, bg=self.roles["bg"])
-        self.actionbar.pack(side="top", fill="x")
+        if self.show_actionbar:
+            self.actionbar.pack(side="top", fill="x")
         self.area = tk.Frame(rechts, bg=self.roles["bg"])
         self.area.pack(side="top", fill="both", expand=True)
         self.status = tk.Label(rechts, text="", anchor="w", bg=self.roles["card"], fg=self.roles["muted"],
                                font=self.font, padx=8, pady=3)
-        self.status.pack(side="bottom", fill="x")
+        if self.show_status:
+            self.status.pack(side="bottom", fill="x")
         self.nav_buttons = {}
-        self.sidebar_toggle = self.make_sidebar_toggle(self.actionbar) if toggle_in_actionbar else None
+        self.sidebar_toggle = (self.make_sidebar_toggle(self.actionbar)
+                               if toggle_in_actionbar and self.show_actionbar else None)
         if self.sidebar_toggle is not None:
             self.sidebar_toggle.pack(side="left", padx=(8, 0), pady=4)
         ScrollRouter.for_widget(self).register(self.sidebar_canvas)
+        self._mount_navigation(navigation_factory)
         self._build_nav()
         self._apply_sidebar()
         self.bind("<Configure>", self._on_resize, add="+")
         self.bind("<Destroy>", self._on_destroy, add="+")
+
+    def _mount_navigation(self, navigation_factory):
+        if navigation_factory is None:
+            return
+        if not callable(navigation_factory):
+            raise TypeError("navigation_factory must be callable")
+        nav = navigation_factory(self.sidebar_nav, self)
+        self.navigation = nav
+        widget = getattr(nav, "widget", nav)
+        if isinstance(widget, tk.Misc) and not widget.winfo_manager():
+            widget.pack(fill="both", expand=True)
 
     # --- Seitenleiste ----------------------------------------------------------
     def make_sidebar_toggle(self, master):
@@ -486,8 +516,10 @@ class WorkspaceHost(tk.Frame):
         if state == "hidden" or not self.sidebar_applies():
             fokus = self.focus_get() if self.winfo_exists() else None
             self.sidebar.pack_forget()
+            if self.navigation is not None:
+                _call(self.navigation, "on_sidebar_state", "hidden")
             if fokus is not None and (str(fokus) == str(self.sidebar) or str(fokus).startswith(str(self.sidebar) + ".")):
-                ziel = self._toggles[0] if self._toggles and self.sidebar_applies() else self.area
+                ziel = next((k for k in self._toggles if k.winfo_ismapped() and self.sidebar_applies()), self.area)
                 ziel.focus_set()
         else:
             self.sidebar.configure(width=self.sidebar_width if state == "expanded" else self.compact_width)
@@ -565,7 +597,17 @@ class WorkspaceHost(tk.Frame):
             tip.hide()
         self._tooltips = lebend
 
+    def set_labels(self, labels):
+        """Update visible sidebar toggle/footer labels and forward to external navigation."""
+        self.labels = dict(SIDEBAR_LABELS, **(labels or {}))
+        self._build_footer()
+        if self.navigation is not None:
+            _call(self.navigation, "set_labels", dict(self.labels))
+
     def _build_nav(self):
+        if self.navigation is not None:
+            _call(self.navigation, "on_sidebar_state", self.sidebar_state)
+            return
         for kind in self.sidebar_nav.winfo_children():
             kind.destroy()
         self._prune_tooltips()
@@ -642,6 +684,8 @@ class WorkspaceHost(tk.Frame):
         self._build_actions(workspace)
         _call(ansicht, "on_show")
         self._mark_current()
+        if self.navigation is not None:
+            _call(self.navigation, "on_show_workspace", workspace_id)
         if callable(self.on_change):
             self.on_change(workspace_id)
         return ansicht
@@ -681,6 +725,8 @@ class WorkspaceHost(tk.Frame):
             tip.roles = t
         self._build_nav()
         self._build_footer()
+        if self.navigation is not None:
+            _call(self.navigation, "set_theme", t)
         if self.current:
             self._build_actions(self.registry.get(self.current))
         for ansicht in self._views.values():
@@ -701,6 +747,9 @@ class WorkspaceHost(tk.Frame):
         if self._closed:
             return
         self._closed = True
+        if self.navigation is not None:
+            _call(self.navigation, "on_close")
+            self.navigation = None
         for ansicht in list(self._views.values()):
             _call(ansicht, "on_close")
             try:
@@ -718,7 +767,7 @@ class WorkspaceHost(tk.Frame):
             self.close()
 
 
-def _call(widget, name):
+def _call(widget, name, *args):
     methode = getattr(widget, name, None)
     if callable(methode):
-        methode()
+        methode(*args)

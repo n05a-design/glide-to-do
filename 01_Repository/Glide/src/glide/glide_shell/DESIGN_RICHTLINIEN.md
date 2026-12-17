@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 15.12.2026 · Glide 1.3.1 · Glide Shell 0.19.1 · Lizenz MPL-2.0
+Stand 17.12.2026 · Glide 1.3.1 · Glide Shell 0.20.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -98,7 +98,7 @@ Die Glide Shell stellt neutrale Mechanismen bereit, die der Host mit seinen spez
 | `SettingsRegistry` / `shell_settings` | `settings_registry` | Einstellungen beschreiben, prüfen, gruppieren; Speicherformat bleibt beim Host (seit 0.10.0). Kategorien, Karten, Entwurf, Navigation und Suche seit 0.16.0 (D114); Oberfläche `glide_bento.settings_view.SettingsView`. |
 | `ShellButton` / `SearchField` / `Tooltip` / `Toolbar` | `controls` | Allgemeine Knöpfe (feste Größen 28/34/42 px, sichtbarer Fokus), Suchfeld, Tooltip, gruppierte Werkzeugleiste mit Umbruch (seit 0.10.0). |
 | `HeaderCard` | `controls` | Gemeinsame, neutrale Kartenfläche mit Slots für Identität, vorhandene Kompaktidentität und optionale Werkzeuge; dynamische Höhe, semantische Karten-/Konturrollen, Host-Geometrie und Inhalte (seit 0.13.0). |
-| `WorkspaceHost` / `Workspace` | `workspaces` | Arbeitsbereiche des Hosts mit Navigation, Statuszeile, Kürzeln und Abbau; kein Datenmodell (seit 0.10.0). |
+| `WorkspaceHost` / `Workspace` | `workspaces` | Arbeitsbereiche des Hosts mit Navigation, Statuszeile, Kürzeln, langlebiger optionaler `navigation_factory` (seit 0.20.0) und Abbau; kein Datenmodell (seit 0.10.0). |
 | `add_shutdown` / `shutdown` | `app_host` | Geordnetes Beenden: Aufräumschritte rückwärts, danach Zeitgeber und Fenster (seit 0.10.0). |
 | `load_ecosystem` / `AppInfo` / `system_info` | `software_catalog` | Produktkatalog des Ökosystems und Laufzeitangaben für „Über“ und „Weitere Programme“; nur bekannte Angaben, keine Netzabfrage, Links nur über den Host-Öffner (seit 0.11.0). |
 | `SymbolRegistry` / `SymbolPicker` | `symbols`, `symbol_picker` | Gemeinsame Symbolauswahl; fachliche Sammlungen (Notation, Figuren, Pixelzeichnungen) kommen als Anbieter des Hosts; SVG/PNG sind nicht vertrauenswürdige Eingaben (seit 0.11.0). |

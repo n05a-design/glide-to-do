@@ -1,5 +1,13 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Workspace- & Seitenleistenintegration – lokaler Entwicklungsschnitt (17.12.2026)
+
+Variante A (D113, `codex/glide-14-g62-workspace-integration`):
+- **Glide Shell 0.20.0** (`SHELL_COMPAT_SINCE = "0.6.2"` unverändert): `WorkspaceHost` (`glide_shell/workspaces.py`) erhält rückwärtskompatible optionale Schlüsselwortargumente `navigation_factory=None`, `show_actionbar=True`, `show_status=True` sowie `set_labels()`. Externe Navigationswidgets bleiben über Zustands-, Theme-, Sprach- und Resize-Wechsel erhalten; `ScrollRouter` schützt nicht-toplevel Vorfahren mit eigener Radbindung vor doppeltem Scrollen.
+- **Glide Adapter (`sidebar_host.py`, M163):** `SidebarStateBridge` bildet `sidebar_visible`/`sidebar_narrow` verlustfrei mit atomarem Rollback bei Speicherfehler ab (ohne neues persistentes Feld), `GlideNavigationAdapter` hält erweiterte und kompakte Fachinhalte ohne Widget-Zerstörung, `G62WorkspacePrototype` kapselt den D113-Zustandsvertrag.
+- **Gating:** Da das M1-Tor (`50009168200`, `50009623408` und Inhaberabnahme) offen ist, bleibt `src/glide/app.pyw` unberührt; die produktive Umschaltung erfolgt erst nach M1-Abschluss.
+- **System & Tests:** `GLIDE_SYSTEM_VERSION` `1.136`; neue Tests `T406` (`test_sidebar_host.py`) und `T407` (`test_g62_workspace_integration.py`, 14 Gegenproben unter nativem Aqua-Tk); `Bento 0.10.2`, `App 1.3.1` und Formate `27/2/2/2` unverändert.
+
 ## D104 Runtime-Integration (16.12.2026)
 
 Entwicklungsstand: isolierte Aqua-QA-Runtime,

@@ -260,6 +260,101 @@ class ScrollRouterMitTk(unittest.TestCase):
         router.close()
         self.assertEqual(root.bind("<MouseWheel>").strip(), "")
 
+    def test_eigene_radbindung_am_vorfahren_verhindert_doppeltes_scrollen(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        root.geometry("300x200")
+        root.deiconify()
+        outer = tk.Canvas(root, yscrollincrement=10, scrollregion=(0, 0, 300, 2000))
+        outer.pack(fill="both", expand=True)
+        inner = tk.Frame(outer, height=200, width=280)
+        outer.create_window(0, 0, window=inner, anchor="nw")
+        child = tk.Label(inner, text="inside")
+        child.pack(padx=10, pady=10)
+        inner_events = []
+        inner.bind("<MouseWheel>", lambda _e: (inner_events.append(1), "break")[1])
+        # Child ohne eigene Bindung unter einem Vorfahren mit eigener Wheel-Bindung:
+        # ScrollRouter darf `outer` nicht zusätzlich scrollen.
+        router = ScrollRouter.for_widget(outer)
+        router.register(outer)
+        root.update()
+        wheel_down(child)
+        root.update_idletasks()
+        self.assertEqual(outer.yview()[0], 0.0, "Vorfahr mit eigener Bindung blockiert äußeren ScrollRouter")
+        router.close()
+
+
+class ExterneNavigation(unittest.TestCase):
+    def test_navigation_factory_erhaelt_widgets_und_empfaengt_lebenszyklus(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        root.geometry("900x420")
+        root.deiconify()
+        calls = {"builds": 0, "states": [], "themes": 0, "labels": [], "shows": [], "closed": 0}
+        created_widget = {}
+
+        class NavAdapter:
+            def __init__(self, parent, _host):
+                calls["builds"] += 1
+                self.widget = tk.Frame(parent, bg=color_roles.neutral_theme("light")["card"])
+                self.label = tk.Label(self.widget, text="Tree")
+                self.label.pack(fill="x")
+                created_widget["frame"] = self.widget
+                created_widget["label"] = self.label
+
+            def on_sidebar_state(self, state):
+                calls["states"].append(state)
+
+            def set_theme(self, _roles):
+                calls["themes"] += 1
+
+            def set_labels(self, labels):
+                calls["labels"].append(dict(labels))
+
+            def on_show_workspace(self, workspace_id):
+                calls["shows"].append(workspace_id)
+
+            def on_close(self):
+                calls["closed"] += 1
+
+        registry = WorkspaceRegistry([
+            Workspace("a", "Area A", lambda m, _h: tk.Label(m, text="A")),
+            Workspace("b", "Area B", lambda m, _h: tk.Label(m, text="B")),
+        ])
+        host = WorkspaceHost(
+            root, registry, color_roles.neutral_theme("light"),
+            navigation_factory=NavAdapter, show_actionbar=False, show_status=False,
+            on_settings=lambda: None,
+        )
+        host.pack(fill="both", expand=True)
+        root.update()
+        self.assertFalse(host.actionbar.winfo_ismapped())
+        self.assertFalse(host.status.winfo_ismapped())
+        self.assertEqual(calls["builds"], 1)
+        frame_id = created_widget["frame"].winfo_id()
+        label_id = created_widget["label"].winfo_id()
+
+        host.set_sidebar_state("compact")
+        host.set_sidebar_state("hidden")
+        host.set_sidebar_state("expanded")
+        host.set_theme(color_roles.neutral_theme("dark"))
+        host.set_labels({"settings": "Einstellungen", "collapse": "Einklappen"})
+        host.show("b")
+        root.update()
+
+        self.assertEqual(calls["builds"], 1, "externe Navigation wird beim Zustands-/Themewechsel nicht neu gebaut")
+        self.assertEqual(created_widget["frame"].winfo_id(), frame_id)
+        self.assertEqual(created_widget["label"].winfo_id(), label_id)
+        self.assertTrue(created_widget["frame"].winfo_exists())
+        self.assertEqual(calls["themes"], 1)
+        self.assertEqual(calls["labels"][-1]["settings"], "Einstellungen")
+        self.assertEqual(calls["shows"], ["b"])
+        self.assertIn("compact", calls["states"])
+        self.assertIn("hidden", calls["states"])
+        self.assertEqual(host.settings_button.text.strip().endswith("Einstellungen"), True)
+        host.close()
+        self.assertEqual(calls["closed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

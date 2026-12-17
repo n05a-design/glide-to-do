@@ -1,10 +1,10 @@
 # Aktualisierung einer vorhandenen Shell-Kopie
 
+Shell 0.20.0 / Bento 0.10.2: lokale G6.2-Erweiterung von `WorkspaceHost` (optional `navigation_factory`, `show_actionbar`, `show_status`, `set_labels()` sowie `ScrollRouter`-Vorfahren-Schutz), voll rückwärtskompatibel seit `0.6.2`. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
+
 Shell 0.19.1 / Bento 0.10.2: lokaler FW09/Ecosystem-Korrekturkandidat; Bento benötigt Shell 0.19.1. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
 
-Shell 0.19.0 / Bento 0.10.0: additive optionale Flächenparameter; neue Bento-Fassung benötigt Shell 0.19.0. Nur aus einem qualifizierten, freigegebenen Git-Blob-Checkpoint übernehmen. Historische Checkpoints unverändert.
-
-Stand 15.12.2026 · Glide 1.3.1 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Glide Shell 0.19.1 (Weg von 0.6.2) · Glide Bento 0.10.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
+Stand 17.12.2026 · Glide 1.3.1 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Glide Shell 0.20.0 (Weg von 0.6.2) · Glide Bento 0.10.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
 
 Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie mit `SHELL_MANIFEST.json` führen (STEPS und Chess & Chains führen laut ihrem `SHELL_MANIFEST.json` Shell 0.6.2 aus Glide-Commit `7dcd8dc0`, geprüft am 28.11.2026). Er beschreibt, was sich ändert, wie aktualisiert wird und wie der vorherige Stand zurückkommt.
 
@@ -19,6 +19,7 @@ Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie m
 
 | Fassung | Neu | Für Folgeprojekte |
 |---|---|---|
+| 0.20.0 | `WorkspaceHost(..., navigation_factory=None, show_actionbar=True, show_status=True)`, `WorkspaceHost.set_labels()`, `ScrollRouter`-Vorfahren-Schutz | Optionaler langlebiger Navigationsadapter ohne Zerstörung beim Zustands- oder Themewechsel; Standardaufrufe und Bento 0.10.2 unverändert |
 | 0.7.0 | `compat`, `conformance`, `showcase` | Versionsprüfung, Architekturprüfung, Galerie-Register |
 | 0.8.0 | `spellcheck` | Rechtschreibvertrag ohne Engine |
 | 0.9.0 | `ActionHandle`, `DropIndicator`, `symbol_ink_offset` | Griffe, Ablageanzeige, optische Glyphenmitte |

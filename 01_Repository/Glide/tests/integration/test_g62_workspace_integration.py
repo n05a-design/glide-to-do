@@ -1,0 +1,493 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Integrationstest T407: G6.2 Workspace- und Seitenleistenintegration (Variante A, alle 14 Gegenproben)."""
+
+import ast
+import importlib.machinery
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import tkinter as tk
+from tkinter import ttk
+from types import SimpleNamespace
+import unittest
+
+REPO = Path(__file__).resolve().parents[2]
+SRC = REPO / "src" / "glide"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from glide_shell import color_roles
+from glide_shell.workspaces import ScrollRouter, Workspace, WorkspaceHost, WorkspaceRegistry
+import i18n
+import sidebar_host
+
+
+def _pump(root, rounds=4):
+    for _ in range(rounds):
+        root.update()
+
+
+def _make_workspaces():
+    return [
+        Workspace("w1", "Start", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
+        Workspace("w2", "Listen", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
+        Workspace("w3", "Seiten", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
+    ]
+
+
+class G62WorkspaceIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = tk.Tk()
+        self.root.geometry("980x640+30+30")
+        self.errors = []
+        self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+        self.roles_light = color_roles.neutral_theme("light")
+        self.roles_dark = color_roles.neutral_theme("dark")
+
+    def tearDown(self):
+        try:
+            self.assertEqual(self.errors, [], f"Tk-Callback-Fehler: {self.errors}")
+        finally:
+            if self.root.winfo_exists():
+                self.root.destroy()
+
+    def _build_proto(self, *, compact_below=0, hide_below=0, settings=None, save_settings=None,
+                     on_settings=None, on_theme=None, on_labels=None, on_show=None, on_close=None):
+        win = tk.Toplevel(self.root)
+        win.geometry("980x640+40+40")
+        cfg = dict(settings) if settings is not None else {"sidebar_visible": True, "sidebar_narrow": False}
+        saves = save_settings if save_settings is not None else (lambda: True)
+        state = {"builds": {"expanded": 0, "compact": 0}, "exp": {}, "cmp": {}}
+
+        def exp_factory(parent):
+            state["builds"]["expanded"] += 1
+            frame = tk.Frame(parent, bg=self.roles_light["card"])
+            lbl = tk.Label(frame, text="Fachbaum Erweitert", takefocus=1)
+            lbl.pack(fill="x", padx=6, pady=6)
+            state["exp"] = {"frame": frame, "label": lbl}
+            return frame
+
+        def cmp_factory(parent):
+            state["builds"]["compact"] += 1
+            frame = tk.Frame(parent, bg=self.roles_light["card"])
+            btn = tk.Button(frame, text="☰")
+            btn.pack(fill="x", padx=4, pady=4)
+            state["cmp"] = {"frame": frame, "button": btn}
+            return frame
+
+        proto = sidebar_host.build_g62_workspace_prototype(
+            win,
+            workspaces=_make_workspaces(),
+            roles=self.roles_light,
+            settings=cfg,
+            save_settings=saves,
+            expanded_factory=exp_factory,
+            compact_factory=cmp_factory,
+            on_settings=on_settings,
+            compact_below=compact_below,
+            hide_below=hide_below,
+            on_theme=on_theme,
+            on_labels=on_labels,
+            on_show=on_show,
+            on_close=on_close,
+        )
+        proto.host.pack(fill="both", expand=True)
+        proto.host.show("w1")
+        _pump(self.root)
+        return win, proto, cfg, state
+
+    def test_01_externe_navigation_ohne_shell_abhaengigkeit(self):
+        forbidden = {"glide", "app", "sidebar_host", "sidebar_policy", "i18n", "ui_design"}
+        for path in (SRC / "glide_shell").glob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = {a.name.split(".")[0] for a in node.names}
+                    self.assertFalse(names & forbidden, f"{path.name}: {names & forbidden}")
+                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                    self.assertNotIn(node.module.split(".")[0], forbidden, path.name)
+
+        win, proto, _cfg, state = self._build_proto()
+        try:
+            self.assertEqual(state["builds"], {"expanded": 1, "compact": 1})
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+            self.assertFalse(state["cmp"]["frame"].winfo_ismapped())
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_02_standard_workspace_host_ohne_adapter_kompatibel(self):
+        reg = WorkspaceRegistry(_make_workspaces())
+        hits = []
+        host = WorkspaceHost(self.root, reg, self.roles_light, on_settings=lambda: hits.append("settings"))
+        host.pack(fill="both", expand=True)
+        host.show("w1")
+        _pump(self.root)
+        self.assertIsNotNone(host.actionbar)
+        self.assertIsNotNone(host.status)
+        self.assertEqual(set(host.nav_buttons), {"w1", "w2", "w3"})
+        host.set_sidebar_state("compact")
+        _pump(self.root)
+        self.assertEqual(host.sidebar_state, "compact")
+        host.settings_button.invoke()
+        self.assertEqual(hits, ["settings"])
+        host.close()
+
+    def test_03_zustandswechsel_erhalten_fachwidget_identitaet(self):
+        win, proto, _cfg, state = self._build_proto()
+        try:
+            exp_id = state["exp"]["frame"].winfo_id()
+            lbl_id = state["exp"]["label"].winfo_id()
+            cmp_id = state["cmp"]["frame"].winfo_id()
+            btn_id = state["cmp"]["button"].winfo_id()
+
+            for target in ("compact", "hidden", "expanded", "compact", "hidden", "expanded"):
+                proto.set_state(target, persist=False)
+                _pump(self.root)
+                self.assertEqual(state["exp"]["frame"].winfo_exists(), 1)
+                self.assertEqual(state["cmp"]["frame"].winfo_exists(), 1)
+                self.assertEqual(state["exp"]["frame"].winfo_id(), exp_id)
+                self.assertEqual(state["exp"]["label"].winfo_id(), lbl_id)
+                self.assertEqual(state["cmp"]["frame"].winfo_id(), cmp_id)
+                self.assertEqual(state["cmp"]["button"].winfo_id(), btn_id)
+
+            self.assertEqual(state["builds"], {"expanded": 1, "compact": 1})
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_04_theme_und_sprachwechsel_ohne_veraltete_widgets(self):
+        events = {"themes": [], "labels": []}
+
+        def handle_theme(roles):
+            events["themes"].append(roles["card"])
+            state["exp"]["frame"].configure(bg=roles["card"])
+
+        win, proto, _cfg, state = self._build_proto(
+            on_settings=lambda: None,
+            on_theme=handle_theme,
+            on_labels=lambda l: events["labels"].append(dict(l)),
+        )
+        prev_lang = i18n.get_language()
+        try:
+            children_before = len(proto.host.sidebar_nav.winfo_children())
+            proto.set_theme(self.roles_dark)
+            _pump(self.root)
+            self.assertEqual(proto.host.navigation.expanded_container.cget("bg"), self.roles_dark["card"])
+            self.assertEqual(proto.host.navigation.compact_container.cget("bg"), self.roles_dark["card"])
+            self.assertEqual(state["exp"]["frame"].cget("bg"), self.roles_dark["card"])
+            self.assertEqual(events["themes"], [self.roles_dark["card"]])
+            self.assertEqual(len(proto.host.sidebar_nav.winfo_children()), children_before)
+
+            self.assertEqual(proto.host.settings_button.text, "⚙  Einstellungen")
+
+            i18n.set_language("en")
+            proto.set_language(i18n.t)
+            _pump(self.root)
+            self.assertEqual(proto.host.settings_button.text, "⚙  Settings")
+            self.assertEqual(events["labels"][-1]["collapse"], "Narrow sidebar")
+            self.assertEqual(len(proto.host.sidebar_nav.winfo_children()), children_before)
+        finally:
+            i18n.set_language(prev_lang)
+            proto.close()
+            win.destroy()
+
+    def test_05_aktive_navigation_und_fokus_bei_zustandswechseln(self):
+        seen_show = []
+        win, proto, _cfg, state = self._build_proto(on_show=seen_show.append)
+        try:
+            proto.host.show("w2")
+            _pump(self.root)
+            self.assertEqual(proto.host.current, "w2")
+            self.assertIn("w2", seen_show)
+
+            state["exp"]["label"].focus_force()
+            _pump(self.root)
+            proto.set_state("hidden", persist=False)
+            _pump(self.root)
+            focus = win.focus_get()
+            self.assertIsNotNone(focus)
+            self.assertEqual(focus, proto.host.area)
+
+            proto.set_state("expanded", persist=False)
+            _pump(self.root)
+            self.assertEqual(proto.host.current, "w2")
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_06_einzel_scroll_garantie_mit_eigenem_vorfahren(self):
+        win, proto, _cfg, _state = self._build_proto()
+        outer_calls = []
+        inner_calls = []
+        try:
+            router = ScrollRouter.for_widget(proto.host)
+            outer = tk.Text(proto.host.area)
+            outer.pack(fill="both", expand=True)
+            router.register(outer)
+            orig_yview = outer.yview_scroll
+            outer.yview_scroll = lambda *a: (outer_calls.append(a), orig_yview(*a))
+
+            inner_box = tk.Frame(outer)
+            inner_child = tk.Label(inner_box, text="Eigene Bindung")
+            inner_child.pack()
+            inner_box.bind("<MouseWheel>", lambda e: (inner_calls.append(e.delta), "break")[1])
+            outer.window_create("1.0", window=inner_box)
+            _pump(self.root)
+
+            inner_calls.clear()
+            outer_calls.clear()
+            inner_child.focus_set()
+            result = router.route(inner_child, 3)
+            self.assertIsNone(result)
+            self.assertEqual(outer_calls, [])
+
+            # Eigenes Auslösen am Vorfahren trifft genau einmal
+            inner_box.event_generate("<MouseWheel>", delta=-120)
+            _pump(self.root)
+            self.assertEqual(len(inner_calls), 1)
+            self.assertEqual(outer_calls, [])
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_07_verschachtelte_native_scrollbereiche_tk_text_tree_canvas(self):
+        win, proto, _cfg, _state = self._build_proto()
+        try:
+            router = ScrollRouter.for_widget(proto.host)
+            txt = tk.Text(proto.host.area, height=4)
+            tree = ttk.Treeview(proto.host.area, height=3)
+            canvas = tk.Canvas(proto.host.area, width=200, height=100, scrollregion=(0, 0, 200, 600))
+            for i in range(40):
+                txt.insert("end", f"Zeile {i}\n")
+                tree.insert("", "end", text=f"Knoten {i}")
+                canvas.create_text(20, i * 14, text=f"Eintrag {i}")
+            for w in (txt, tree, canvas):
+                w.pack(fill="x", expand=True)
+                router.register(w)
+            _pump(self.root)
+
+            for w in (txt, tree, canvas):
+                router.route(w, 3)
+            _pump(self.root)
+            self.assertGreater(txt.yview()[0], 0.0)
+            self.assertGreater(canvas.yview()[0], 0.0)
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_08_responsive_und_kompaktmodus_schonen_nutzerpraeferenz(self):
+        win, proto, cfg, _state = self._build_proto(compact_below=900, hide_below=600)
+        try:
+            self.assertEqual(proto.user_state, "expanded")
+            proto.set_available_width(720)
+            _pump(self.root)
+            self.assertEqual(proto.state, "compact")
+            self.assertEqual(proto.user_state, "expanded")
+            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+
+            proto.set_available_width(500)
+            _pump(self.root)
+            self.assertEqual(proto.state, "hidden")
+            self.assertEqual(proto.user_state, "expanded")
+            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+
+            proto.set_available_width(1100)
+            proto.set_compact_window(True)
+            _pump(self.root)
+            self.assertEqual(proto.state, "hidden")
+            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+
+            proto.set_compact_window(False)
+            _pump(self.root)
+            self.assertEqual(proto.state, "expanded")
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_09_fehlgeschlagene_speicherung_stellt_zustand_wieder_her(self):
+        win, proto, cfg, _state = self._build_proto(save_settings=lambda: False)
+        try:
+            proto.set_state("compact", persist=True)
+            _pump(self.root)
+            self.assertEqual(proto.user_state, "expanded")
+            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+        finally:
+            proto.close()
+            win.destroy()
+
+        def _boom():
+            raise OSError("disk readonly")
+
+        win2, proto2, cfg2, _state2 = self._build_proto(save_settings=_boom)
+        try:
+            with self.assertRaises(OSError):
+                proto2.set_state("hidden", persist=True)
+            self.assertEqual(proto2.user_state, "expanded")
+            self.assertEqual(cfg2, {"sidebar_visible": True, "sidebar_narrow": False})
+        finally:
+            proto2.close()
+            win2.destroy()
+
+    def test_10_produktive_listapp_auf_synthetischem_bestand_erhaelt_funktionen(self):
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-listapp-") as td:
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                app_root = tk.Tk()
+                app_root.geometry("1280x840+20+20")
+                app_errs = []
+                app_root.report_callback_exception = lambda *_exc: app_errs.append(repr(_exc[1]))
+                app = mod.ListApp(app_root)
+                app.show_info = lambda *a, **k: None
+                app.ask_yes_no = lambda *a, **k: True
+                app.show_error = lambda *a, **k: app_errs.append(repr(a))
+                app.show_warning = lambda *a, **k: app_errs.append(repr(a))
+                try:
+                    f1 = app.new_folder_object("G62 Ordner 1")
+                    f2 = app.new_folder_object("G62 Ordner 2")
+                    app.folders.extend((f1, f2))
+                    l1 = app.new_list_object("G62 Aufgaben", [app.new_item(f"A{i}") for i in range(6)], folder_id=f1["id"])
+                    l2 = app.new_list_object("G62 Seite", [], list_kind="page", rich_note={"text": "# Kap 1\nText\n", "spans": []})
+                    l3 = app.new_list_object("G62 Notiz", [], list_kind="note")
+                    l4 = app.new_list_object("G62 Zeichnung", [], list_kind="drawing")
+                    app.lists.extend((l1, l2, l3, l4))
+                    app.settings["pinned_pages"] = [l2["id"], f1["id"]]
+                    self.assertTrue(app.save_items())
+                    self.assertTrue(app.save_settings())
+                    app.set_active_list(l1["id"])
+                    _pump(app_root, 6)
+
+                    # Mehrfachauswahl im Hauptbaum bleibt erhalten
+                    all_iids = app.tree.get_children("")
+                    self.assertGreaterEqual(len(all_iids), 4)
+                    app.tree.selection_set(all_iids[:3])
+                    self.assertEqual(len(app.tree.selection()), 3)
+
+                    # Drag-and-drop & Undo im Fachbaum bleiben erhalten
+                    tree = app.sidebar_listbox
+                    f1_iid, f2_iid = f"folder:{f1['id']}", f"folder:{f2['id']}"
+                    bx, by, _bw, bh = tree.bbox(f1_iid)
+                    tx, ty, _tw, th = tree.bbox(f2_iid)
+                    p_start = SimpleNamespace(widget=tree, x=bx + 20, y=by + bh // 2, state=0,
+                                              x_root=tree.winfo_rootx() + bx + 20, y_root=tree.winfo_rooty() + by + bh // 2)
+                    p_end = SimpleNamespace(widget=tree, x=tx + 20, y=ty + th // 2, state=0,
+                                            x_root=tree.winfo_rootx() + tx + 20, y_root=tree.winfo_rooty() + ty + th // 2)
+                    app.on_sidebar_drag_start(p_start)
+                    app.on_sidebar_drag_motion(p_end)
+                    app.on_sidebar_drag_end(p_end)
+                    _pump(app_root, 4)
+                    self.assertEqual(app.get_folder(f1["id"])["parent_id"], f2["id"])
+                    app.undo_last_change()
+                    _pump(app_root, 4)
+                    self.assertIsNone(app.get_folder(f1["id"]).get("parent_id"))
+
+                    # Schmale und ausgeblendete Seitenleiste + Einstellungen erreichbar
+                    app.toggle_sidebar_narrow()
+                    _pump(app_root, 4)
+                    self.assertTrue(app.sidebar_narrow())
+                    app.toggle_sidebar()
+                    _pump(app_root, 4)
+                    self.assertFalse(app.settings.get("sidebar_visible", True))
+                    self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    self.assertTrue(callable(app.show_settings_dialog))
+                    self.assertEqual(app_errs, [])
+                finally:
+                    app.on_close()
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+
+    def test_11_alte_boolean_einstellungen_und_neustart_roundtrip(self):
+        with tempfile.TemporaryDirectory(prefix="glide-g62-cfg-") as td:
+            cfg_file = Path(td) / "settings.json"
+            for expected in ("compact", "hidden", "expanded"):
+                cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {}
+                def _save(data=cfg):
+                    cfg_file.write_text(json.dumps(data), encoding="utf-8")
+                    return True
+                win, proto, live_cfg, _s = self._build_proto(settings=cfg, save_settings=_save)
+                proto.set_state(expected, persist=True)
+                _save(live_cfg)
+                proto.close()
+                win.destroy()
+
+                reloaded = json.loads(cfg_file.read_text(encoding="utf-8"))
+                self.assertEqual(set(reloaded) & {"sidebar_visible", "sidebar_narrow"}, {"sidebar_visible", "sidebar_narrow"})
+                self.assertEqual(sidebar_host.SidebarStateBridge.state_from_settings(reloaded), expected)
+
+    def test_12_wiederholter_aufbau_und_abbau_ohne_lecks(self):
+        closed_calls = []
+        base_timers = len(self.root.tk.splitlist(self.root.tk.call("after", "info")))
+        for _ in range(10):
+            win, proto, _cfg, _state = self._build_proto(on_close=lambda: closed_calls.append(1))
+            router = ScrollRouter.for_widget(proto.host)
+            self.assertEqual(len(router._areas), 1)
+            proto.set_state("compact", persist=False)
+            _pump(self.root)
+            proto.close()
+            proto.set_state("expanded", persist=False)
+            win.destroy()
+            _pump(self.root)
+            self.assertEqual(len(router._areas), 0)
+            self.assertEqual(len(router._bindings), 0)
+        self.assertEqual(len(closed_calls), 10)
+        after_timers = len(self.root.tk.splitlist(self.root.tk.call("after", "info")))
+        self.assertLessEqual(after_timers, base_timers + 1)
+
+    def test_13_zustandswechsel_performance_stabil(self):
+        win, proto, _cfg, state = self._build_proto()
+        try:
+            t0 = time.perf_counter()
+            for _ in range(10):
+                proto.set_state("compact", persist=False)
+                self.root.update()
+                proto.set_state("hidden", persist=False)
+                self.root.update()
+                proto.set_state("expanded", persist=False)
+                self.root.update()
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            self.assertLess(elapsed_ms, 3000.0)
+            self.assertEqual(state["builds"], {"expanded": 1, "compact": 1})
+        finally:
+            proto.close()
+            win.destroy()
+
+    def test_14_bestehende_referenzhosts_lauffaehig(self):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(SRC)
+        proc = subprocess.run(
+            [sys.executable, "-B", str(REPO / "tests" / "fixtures" / "shell_referenzhosts" / "hosts.py")],
+            cwd=str(REPO),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
