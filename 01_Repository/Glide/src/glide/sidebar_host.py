@@ -58,14 +58,38 @@ class SidebarStateBridge:
         return migrate_sidebar_state(visible=visible, narrow=narrow)
 
     @staticmethod
-    def settings_for_state(state):
+    def preferred_visible_state(settings):
+        """Bevorzugter sichtbarer Zustand aus `sidebar_narrow`."""
+        narrow = settings.get("sidebar_narrow") if isinstance(settings, dict) else False
+        return "compact" if narrow is True else "expanded"
+
+    @staticmethod
+    def settings_for_state(state, *, current_settings=None):
         if state == "expanded":
             return {"sidebar_visible": True, "sidebar_narrow": False}
         if state == "compact":
             return {"sidebar_visible": True, "sidebar_narrow": True}
         if state == "hidden":
-            return {"sidebar_visible": False, "sidebar_narrow": False}
+            raw_narrow = current_settings.get("sidebar_narrow") if isinstance(current_settings, dict) else False
+            narrow = raw_narrow if isinstance(raw_narrow, bool) else False
+            return {"sidebar_visible": False, "sidebar_narrow": narrow}
         raise ValueError(f"unknown sidebar state {state!r}")
+
+    @classmethod
+    def toggle_visibility_target(cls, settings):
+        """Zielzustand der separaten Sichtbarkeitsaktion (erhält `sidebar_narrow`)."""
+        raw_vis = settings.get("sidebar_visible", True) if isinstance(settings, dict) else True
+        visible = raw_vis if isinstance(raw_vis, bool) else True
+        return "hidden" if visible else cls.preferred_visible_state(settings)
+
+    @staticmethod
+    def toggle_narrow_target(settings):
+        """Zielzustand der separaten Schmal-Aktion (blendet die Leiste ein)."""
+        raw_vis = settings.get("sidebar_visible", True) if isinstance(settings, dict) else True
+        raw_nar = settings.get("sidebar_narrow", False) if isinstance(settings, dict) else False
+        visible = raw_vis if isinstance(raw_vis, bool) else True
+        narrow = raw_nar if isinstance(raw_nar, bool) else False
+        return "expanded" if (visible and narrow) else "compact"
 
     @staticmethod
     def effective_state(user_state, *, width=None, compact_below=0, hide_below=0,
@@ -77,7 +101,7 @@ class SidebarStateBridge:
     @classmethod
     def apply_user_state(cls, settings, target_state, save_settings):
         """Schreibt den Nutzerzustand in `settings` und rollt bei Fehler atomar zurück."""
-        target = cls.settings_for_state(target_state)
+        target = cls.settings_for_state(target_state, current_settings=settings)
         prev_vis = settings.get("sidebar_visible", _MISSING)
         prev_nar = settings.get("sidebar_narrow", _MISSING)
         settings["sidebar_visible"] = target["sidebar_visible"]
@@ -181,6 +205,10 @@ class G62WorkspacePrototype:
         self.save_settings = save_settings
         self.compact_window = False
         self._closed = False
+        self.host.on_sidebar_state = self._persist_state
+
+    def _persist_state(self, target_state):
+        return SidebarStateBridge.apply_user_state(self.settings, target_state, self.save_settings)
 
     @property
     def user_state(self):
@@ -202,19 +230,37 @@ class G62WorkspacePrototype:
             raise ValueError(f"unknown sidebar state {target_state!r}")
         if not self.host.sidebar_applies():
             return self.state
-        if persist and not SidebarStateBridge.apply_user_state(self.settings, target_state, self.save_settings):
-            return self.state
-        self.host.set_sidebar_state(target_state, persist=False)
+        self.host.set_sidebar_state(target_state, persist=persist)
         if self.compact_window:
             self._apply_compact_hide()
         return self.state
 
     def toggle(self):
-        return self.set_state(self._next_from_visible(), persist=True)
+        self.host.toggle_sidebar()
+        if self.compact_window:
+            self._apply_compact_hide()
+        return self.state
 
-    def _next_from_visible(self):
-        idx = SIDEBAR_STATES.index(self.host.sidebar_state)
-        return SIDEBAR_STATES[(idx + 1) % len(SIDEBAR_STATES)]
+    def toggle_visibility(self):
+        target = SidebarStateBridge.toggle_visibility_target(self.settings)
+        return self.set_state(target, persist=True)
+
+    def toggle_narrow(self):
+        target = SidebarStateBridge.toggle_narrow_target(self.settings)
+        return self.set_state(target, persist=True)
+
+    def bind_shortcuts(self, widget, *, toggle_sequence=None, visibility_sequence=None, narrow_sequence=None):
+        """Verknüpft Tastaturkürzel mit demselben transaktionalen Umschaltweg."""
+        bindings = []
+        for sequence, action in (
+            (toggle_sequence, self.toggle),
+            (visibility_sequence, self.toggle_visibility),
+            (narrow_sequence, self.toggle_narrow),
+        ):
+            if sequence:
+                funcid = widget.bind(sequence, lambda _e, fn=action: (fn(), "break")[1], add="+")
+                bindings.append((sequence, funcid))
+        return bindings
 
     def set_available_width(self, width):
         self.host.set_available_width(width)
@@ -235,14 +281,20 @@ class G62WorkspacePrototype:
         self.host.sidebar.pack_forget()
         if self.host.navigation is not None:
             self.host.navigation.on_sidebar_state("hidden")
-        if fokus is not None and str(fokus).startswith(str(self.host.sidebar) + "."):
-            self.host.area.focus_set()
+            self.host._nav_state = "hidden"
+        if fokus is not None and (str(fokus) == str(self.host.sidebar) or str(fokus).startswith(str(self.host.sidebar) + ".")):
+            ziel = next((k for k in self.host._toggles if k.winfo_ismapped() and self.host.sidebar_applies()), self.host.area)
+            ziel.focus_set()
 
     def set_theme(self, roles):
         self.host.set_theme(roles)
+        if self.compact_window:
+            self._apply_compact_hide()
 
     def set_language(self, translate=None):
         self.host.set_labels(sidebar_labels(translate))
+        if self.compact_window:
+            self._apply_compact_hide()
 
     def close(self):
         if self._closed:

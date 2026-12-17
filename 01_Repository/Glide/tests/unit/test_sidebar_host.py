@@ -42,8 +42,29 @@ class SidebarStateBridgeTests(unittest.TestCase):
             self.assertEqual(set(mapped), {"sidebar_visible", "sidebar_narrow"})
             self.assertEqual(SidebarStateBridge.state_from_settings(mapped), state)
 
+        # R04: Beim Ausblenden aus `compact` bleibt `sidebar_narrow=True` erhalten
+        hidden_from_compact = SidebarStateBridge.settings_for_state(
+            "hidden", current_settings={"sidebar_visible": True, "sidebar_narrow": True}
+        )
+        self.assertEqual(hidden_from_compact, {"sidebar_visible": False, "sidebar_narrow": True})
+        self.assertEqual(SidebarStateBridge.preferred_visible_state(hidden_from_compact), "compact")
+
         with self.assertRaises(ValueError):
             SidebarStateBridge.settings_for_state("floating")
+
+    def test_r04_sichtbarkeitsaktion_bewahrt_narrow_praeferenz_trotz_dreifach_umschalter(self):
+        cfg = {"sidebar_visible": True, "sidebar_narrow": True}
+        self.assertEqual(SidebarStateBridge.toggle_visibility_target(cfg), "hidden")
+        self.assertTrue(SidebarStateBridge.apply_user_state(cfg, "hidden", lambda: True))
+        self.assertEqual(cfg, {"sidebar_visible": False, "sidebar_narrow": True})
+        self.assertEqual(SidebarStateBridge.toggle_visibility_target(cfg), "compact")
+        self.assertTrue(SidebarStateBridge.apply_user_state(cfg, "compact", lambda: True))
+        self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": True})
+        self.assertEqual(SidebarStateBridge.toggle_narrow_target(cfg), "expanded")
+        self.assertEqual(
+            SidebarStateBridge.toggle_narrow_target({"sidebar_visible": False, "sidebar_narrow": False}),
+            "compact",
+        )
 
     def test_responsiver_und_kompakter_zustand_veraendert_nutzerpraeferenz_nicht(self):
         user_state = "expanded"

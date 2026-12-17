@@ -147,6 +147,12 @@ def touchpad_vertical(delta):
     return vertical - 0x10000 if vertical >= 0x8000 else vertical
 
 
+def _touchpad_horizontal(delta):
+    """Horizontal pixels of a Tk 9 `<TouchpadScroll>` delta (signed high 16 bits)."""
+    horizontal = (int(delta) >> 16) & 0xFFFF
+    return horizontal - 0x10000 if horizontal >= 0x8000 else horizontal
+
+
 class WheelAccumulator:
     """Keeps fractional units so slow trackpad motion still scrolls."""
 
@@ -244,7 +250,12 @@ class ScrollRouter:
             self.close()
 
     def _on_touchpad(self, event):
-        return self.route(event.widget, -touchpad_vertical(_number(getattr(event, "delta", 0))) / TOUCHPAD_PIXELS_PER_UNIT)
+        raw = _number(getattr(event, "delta", 0))
+        vertical = touchpad_vertical(raw)
+        horizontal = _touchpad_horizontal(raw)
+        if not vertical or (horizontal and abs(horizontal) >= abs(vertical)):
+            return None
+        return self._route(event.widget, -vertical / TOUCHPAD_PIXELS_PER_UNIT, "<TouchpadScroll>")
 
     def _on_wheel(self, event):
         if _number(getattr(event, "state", 0)) & _SHIFT:
@@ -252,10 +263,14 @@ class ScrollRouter:
         num = getattr(event, "num", None)
         num = num if num in (4, 5) else None
         delta = 0 if num else _number(getattr(event, "delta", 0))
-        return self.route(event.widget, wheel_units(num, delta, self.windowing, self.tk_major))
+        sequence = "<Button-4>" if num == 4 else "<Button-5>" if num == 5 else "<MouseWheel>"
+        return self._route(event.widget, wheel_units(num, delta, self.windowing, self.tk_major), sequence)
 
     def route(self, widget, units):
         """Scroll the nearest area above `widget`; returns "break" when handled."""
+        return self._route(widget, units, None)
+
+    def _route(self, widget, units, sequence):
         if isinstance(widget, str):
             try:
                 widget = self.toplevel.nametowidget(widget)
@@ -264,7 +279,14 @@ class ScrollRouter:
         if not units:
             return None
         direction = 1 if units > 0 else -1
-        current = widget
+        if _delivered_own_binding(widget, self.toplevel, sequence):
+            return None
+        if sequence is not None and _native_class_bound(widget, self.toplevel, sequence):
+            if _can_scroll(widget, direction):
+                return "break"
+            current = widget.master
+        else:
+            current = widget
         while current is not None:
             key = str(current)
             scroll = self._areas.get(key)
@@ -275,9 +297,7 @@ class ScrollRouter:
                 return "break"
             if current is self.toplevel:
                 break
-            if _own_wheel_binding(current):
-                return None
-            if current.winfo_class() in NATIVE_SCROLL_CLASSES and _can_scroll(current, direction):
+            if sequence is None and current is widget and current.winfo_class() in NATIVE_SCROLL_CLASSES and _can_scroll(current, direction):
                 return "break"
             current = current.master
         return None
@@ -298,15 +318,45 @@ def _can_scroll(widget, direction):
     return first > 0.0 if direction < 0 else last < 1.0
 
 
-def _has_binding(widget, sequence):
+def _bindtags(widget):
     try:
-        return bool(widget.bind(sequence))
+        return widget.tk.splitlist(widget.tk.call("bindtags", str(widget)))
+    except tk.TclError:
+        return ()
+
+
+def _tag_has_binding(widget, tag, sequence):
+    try:
+        return bool(str(widget.tk.call("bind", tag, sequence)).strip())
     except tk.TclError:
         return False
 
 
-def _own_wheel_binding(widget):
-    return any(_has_binding(widget, sequence) for sequence in WHEEL_SEQUENCES)
+def _delivered_own_binding(widget, toplevel, sequence=None):
+    top = str(toplevel)
+    wclass = widget.winfo_class()
+    sequences = (sequence,) if sequence is not None else WHEEL_SEQUENCES
+    for tag in _bindtags(widget):
+        if tag == top or tag == "all":
+            break
+        if tag == wclass:
+            continue
+        if any(_tag_has_binding(widget, tag, seq) for seq in sequences):
+            return True
+    return False
+
+
+def _native_class_bound(widget, toplevel, sequence):
+    wclass = widget.winfo_class()
+    if wclass not in NATIVE_SCROLL_CLASSES:
+        return False
+    top = str(toplevel)
+    for tag in _bindtags(widget):
+        if tag == top or tag == "all":
+            return False
+        if tag == wclass:
+            return _tag_has_binding(widget, wclass, sequence)
+    return False
 
 
 @dataclass(frozen=True)
@@ -396,6 +446,7 @@ class WorkspaceHost(tk.Frame):
         self._toggles = []
         self._tooltips = []
         self.navigation = None
+        self._nav_state = None
         self.show_actionbar = bool(show_actionbar)
         self.show_status = bool(show_status)
 
@@ -478,10 +529,11 @@ class WorkspaceHost(tk.Frame):
         if not self.sidebar_applies():
             # Panel workspace: the choice stays as it is and nothing is persisted.
             return self.sidebar_state
+        if persist and callable(self.on_sidebar_state):
+            if self.on_sidebar_state(state) is False:
+                return self.sidebar_state
         self.sidebar_user_state = state
         self._apply_sidebar()
-        if persist and callable(self.on_sidebar_state):
-            self.on_sidebar_state(state)
         return self.sidebar_state
 
     def set_sidebar_radius(self, radius):
@@ -510,14 +562,16 @@ class WorkspaceHost(tk.Frame):
             return True
 
     def _apply_sidebar(self):
-        state = effective_sidebar_state(self.sidebar_user_state, self._available_width,
-                                        self.compact_below, self.hide_below)
+        gewuenscht = effective_sidebar_state(self.sidebar_user_state, self._available_width,
+                                             self.compact_below, self.hide_below)
+        state = "hidden" if (gewuenscht == "hidden" or not self.sidebar_applies()) else gewuenscht
         self.sidebar_state = state
-        if state == "hidden" or not self.sidebar_applies():
+        if state == "hidden":
             fokus = self.focus_get() if self.winfo_exists() else None
             self.sidebar.pack_forget()
             if self.navigation is not None:
                 _call(self.navigation, "on_sidebar_state", "hidden")
+                self._nav_state = "hidden"
             if fokus is not None and (str(fokus) == str(self.sidebar) or str(fokus).startswith(str(self.sidebar) + ".")):
                 ziel = next((k for k in self._toggles if k.winfo_ismapped() and self.sidebar_applies()), self.area)
                 ziel.focus_set()
@@ -529,6 +583,9 @@ class WorkspaceHost(tk.Frame):
                 self._build_nav()
                 self._build_footer()
                 self._built_state = state
+            elif self.navigation is not None and getattr(self, "_nav_state", None) != state:
+                _call(self.navigation, "on_sidebar_state", state)
+                self._nav_state = state
         wirksam = self.sidebar_applies()
         for knopf in self._toggles:
             knopf.set_enabled(wirksam)
@@ -607,6 +664,7 @@ class WorkspaceHost(tk.Frame):
     def _build_nav(self):
         if self.navigation is not None:
             _call(self.navigation, "on_sidebar_state", self.sidebar_state)
+            self._nav_state = self.sidebar_state
             return
         for kind in self.sidebar_nav.winfo_children():
             kind.destroy()

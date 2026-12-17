@@ -1,10 +1,10 @@
 # Aktualisierung einer vorhandenen Shell-Kopie
 
-Shell 0.20.0 / Bento 0.10.2: lokale G6.2-Erweiterung von `WorkspaceHost` (optional `navigation_factory`, `show_actionbar`, `show_status`, `set_labels()` sowie `ScrollRouter`-Vorfahren-Schutz), voll rückwärtskompatibel seit `0.6.2`. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
+Shell 0.20.1 / Bento 0.10.2: lokale G6.2-Erweiterung und Review-Härtung (R01–R03) von `WorkspaceHost` (optional `navigation_factory`, `show_actionbar`, `show_status`, `set_labels()`, Wiederherstellung externer Navigation über `_nav_state`, transaktionales `on_sidebar_state` vor Zustandsmutation) und bindtag-konformem `ScrollRouter`-Routing inkl. horizontalem `<TouchpadScroll>`, voll rückwärtskompatibel seit `0.6.2`. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
 
 Shell 0.19.1 / Bento 0.10.2: lokaler FW09/Ecosystem-Korrekturkandidat; Bento benötigt Shell 0.19.1. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
 
-Stand 17.12.2026 · Glide 1.3.1 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Glide Shell 0.20.0 (Weg von 0.6.2) · Glide Bento 0.10.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
+Stand 17.12.2026 · Glide 1.3.1 (lokaler Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Glide Shell 0.20.1 (Weg von 0.6.2) · Glide Bento 0.10.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
 
 Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie mit `SHELL_MANIFEST.json` führen (STEPS und Chess & Chains führen laut ihrem `SHELL_MANIFEST.json` Shell 0.6.2 aus Glide-Commit `7dcd8dc0`, geprüft am 28.11.2026). Er beschreibt, was sich ändert, wie aktualisiert wird und wie der vorherige Stand zurückkommt.
 
@@ -19,6 +19,7 @@ Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie m
 
 | Fassung | Neu | Für Folgeprojekte |
 |---|---|---|
+| 0.20.1 | `WorkspaceHost`: `_nav_state`-Wiederherstellung nach `sidebar=False`/Kompaktmodus, transaktionales `on_sidebar_state` vor Zustandsmutation; `ScrollRouter`: tatsächliche `bindtags()`-Auswertung & horizontales `<TouchpadScroll>` | Bestehende Aufrufer (auch mit `None`-Rückgabe) bleiben voll rückwärtskompatibel |
 | 0.20.0 | `WorkspaceHost(..., navigation_factory=None, show_actionbar=True, show_status=True)`, `WorkspaceHost.set_labels()`, `ScrollRouter`-Vorfahren-Schutz | Optionaler langlebiger Navigationsadapter ohne Zerstörung beim Zustands- oder Themewechsel; Standardaufrufe und Bento 0.10.2 unverändert |
 | 0.7.0 | `compat`, `conformance`, `showcase` | Versionsprüfung, Architekturprüfung, Galerie-Register |
 | 0.8.0 | `spellcheck` | Rechtschreibvertrag ohne Engine |

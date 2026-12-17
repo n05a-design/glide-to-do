@@ -38,7 +38,8 @@ SUITEN = ("test_glide.py", "test_datenintegritaet.py", "test_drawing.py", "test_
           "test_input_drafts_restart.py", "test_format27_migration.py", "test_sperre_mehrprozess.py", "test_wiederherstellung_vollstaendig.py", "test_bereich_leeren.py", "test_teil05b_bedienung.py", "test_altfassung_format27.py", "test_fehlerpruefstand.py",
           "test_ki_arbeitsablauf.py", "test_framework_checkpoint.py",
           "test_ecosystem_bausteine.py", "test_background_shutdown.py", "test_ecosystem_glide.py",
-          "test_knowledge_experience.py", "test_app_host_sigterm.py", "test_settings_glide.py")
+          "test_knowledge_experience.py", "test_app_host_sigterm.py", "test_settings_glide.py",
+          "test_g62_workspace_integration.py")
 # standpruefung.py ist seit 3.21.3 dabei: Sieben Dokumente standen zwei
 # Versionssprünge lang auf 3.21.0, weil nichts die Standzeilen gegen VERSION
 # geprüft hat. Index- und Linkprüfung finden das nicht – ein Dokument kann

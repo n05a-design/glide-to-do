@@ -260,27 +260,70 @@ class ScrollRouterMitTk(unittest.TestCase):
         router.close()
         self.assertEqual(root.bind("<MouseWheel>").strip(), "")
 
-    def test_eigene_radbindung_am_vorfahren_verhindert_doppeltes_scrollen(self):
+    def test_bindtags_eigene_bindung_und_verschachtelte_kinder(self):
         root = _tk()
         self.addCleanup(root.destroy)
-        root.geometry("300x200")
+        root.geometry("320x220")
         root.deiconify()
-        outer = tk.Canvas(root, yscrollincrement=10, scrollregion=(0, 0, 300, 2000))
+        outer = tk.Canvas(root, yscrollincrement=10, scrollregion=(0, 0, 320, 2000))
         outer.pack(fill="both", expand=True)
         inner = tk.Frame(outer, height=200, width=280)
         outer.create_window(0, 0, window=inner, anchor="nw")
         child = tk.Label(inner, text="inside")
         child.pack(padx=10, pady=10)
+        deep = tk.Frame(inner)
+        deep.pack()
+        grandchild = tk.Label(deep, text="deep")
+        grandchild.pack()
         inner_events = []
         inner.bind("<MouseWheel>", lambda _e: (inner_events.append(1), "break")[1])
-        # Child ohne eigene Bindung unter einem Vorfahren mit eigener Wheel-Bindung:
-        # ScrollRouter darf `outer` nicht zusätzlich scrollen.
+        inner.bind("<Button-4>", lambda _e: (inner_events.append(1), "break")[1])
+        inner.bind("<Button-5>", lambda _e: (inner_events.append(1), "break")[1])
         router = ScrollRouter.for_widget(outer)
         router.register(outer)
         root.update()
+
+        # 1) Kind und tieferer Nachfahre ohne Eltern-Bindtag: outer scrollt, kein Verschlucken (R03)
         wheel_down(child)
         root.update_idletasks()
-        self.assertEqual(outer.yview()[0], 0.0, "Vorfahr mit eigener Bindung blockiert äußeren ScrollRouter")
+        self.assertGreater(outer.yview()[0], 0.0, "Kind ohne eigene Bindung scrollt äußeren Bereich")
+        self.assertEqual(inner_events, [])
+
+        outer.yview_moveto(0)
+        wheel_down(grandchild)
+        root.update_idletasks()
+        self.assertGreater(outer.yview()[0], 0.0, "tieferer Nachfahre scrollt äußeren Bereich")
+
+        # 2) Direktes Ereignis auf inner mit eigener Bindung: Handler genau 1x, outer bleibt bei 0.0
+        outer.yview_moveto(0)
+        wheel_down(inner)
+        root.update_idletasks()
+        self.assertEqual(len(inner_events), 1)
+        self.assertEqual(outer.yview()[0], 0.0)
+
+        # 3) Explizites Eltern-Bindtag ohne "break": Handler genau 1x, outer bleibt ebenfalls bei 0.0
+        no_break = tk.Frame(outer, height=60, width=260)
+        outer.create_window(0, 120, window=no_break, anchor="nw")
+        nb_child = tk.Label(no_break, text="tag-child")
+        nb_child.pack()
+        nb_hits = []
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            no_break.bind(seq, lambda _e: nb_hits.append(1))
+        tags = list(nb_child.bindtags())
+        nb_child.bindtags((tags[0], str(no_break), *tags[1:]))
+        outer.yview_moveto(0)
+        root.update()
+        wheel_down(nb_child)
+        root.update_idletasks()
+        self.assertEqual(len(nb_hits), 1)
+        self.assertEqual(outer.yview()[0], 0.0)
+
+        # 4) Horizontale Touchpad-Geste scrollt unter Tk 9 nicht vertikal
+        if tk.TkVersion >= 9:
+            outer.yview_moveto(0)
+            outer.event_generate("<TouchpadScroll>", delta=(40 << 16) | 0)
+            root.update_idletasks()
+            self.assertEqual(outer.yview()[0], 0.0)
         router.close()
 
 
@@ -320,6 +363,7 @@ class ExterneNavigation(unittest.TestCase):
         registry = WorkspaceRegistry([
             Workspace("a", "Area A", lambda m, _h: tk.Label(m, text="A")),
             Workspace("b", "Area B", lambda m, _h: tk.Label(m, text="B")),
+            Workspace("panel", "Panel", lambda m, _h: tk.Label(m, text="P"), sidebar=False),
         ])
         host = WorkspaceHost(
             root, registry, color_roles.neutral_theme("light"),
@@ -327,14 +371,47 @@ class ExterneNavigation(unittest.TestCase):
             on_settings=lambda: None,
         )
         host.pack(fill="both", expand=True)
+        host.show("a")
         root.update()
         self.assertFalse(host.actionbar.winfo_ismapped())
         self.assertFalse(host.status.winfo_ismapped())
+        self.assertTrue(created_widget["frame"].winfo_ismapped())
         self.assertEqual(calls["builds"], 1)
         frame_id = created_widget["frame"].winfo_id()
         label_id = created_widget["label"].winfo_id()
 
+        # R01: expanded -> Workspace(sidebar=False) -> expanded stellt externe Navigation wieder dar
+        host.show("panel")
+        root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertEqual(calls["states"][-1], "hidden")
+        host.show("a")
+        root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertEqual(calls["states"][-1], "expanded")
+        self.assertTrue(created_widget["frame"].winfo_ismapped())
+        self.assertTrue(created_widget["label"].winfo_ismapped())
+
+        # R01: compact -> Workspace(sidebar=False) -> compact stellt kompakte Navigation wieder her
         host.set_sidebar_state("compact")
+        root.update()
+        self.assertEqual(calls["states"][-1], "compact")
+        host.show("panel")
+        root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        host.show("a")
+        root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertEqual(calls["states"][-1], "compact")
+        self.assertTrue(created_widget["frame"].winfo_ismapped())
+
+        # R02: Fehlgeschlagener on_sidebar_state-Callback bricht Zustandswechsel ab
+        host.on_sidebar_state = lambda _s: False
+        host.set_sidebar_state("expanded")
+        root.update()
+        self.assertEqual((host.sidebar_user_state, host.sidebar_state), ("compact", "compact"))
+        host.on_sidebar_state = None
+
         host.set_sidebar_state("hidden")
         host.set_sidebar_state("expanded")
         host.set_theme(color_roles.neutral_theme("dark"))
@@ -348,7 +425,7 @@ class ExterneNavigation(unittest.TestCase):
         self.assertTrue(created_widget["frame"].winfo_exists())
         self.assertEqual(calls["themes"], 1)
         self.assertEqual(calls["labels"][-1]["settings"], "Einstellungen")
-        self.assertEqual(calls["shows"], ["b"])
+        self.assertEqual(calls["shows"][-1], "b")
         self.assertIn("compact", calls["states"])
         self.assertIn("hidden", calls["states"])
         self.assertEqual(host.settings_button.text.strip().endswith("Einstellungen"), True)

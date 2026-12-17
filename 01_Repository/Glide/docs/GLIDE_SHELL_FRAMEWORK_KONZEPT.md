@@ -1,10 +1,10 @@
 # Glide Shell Framework – Architektur- und Entkopplungskonzept
 
-## G6.2 WorkspaceHost-Erweiterung & D104-Stand (17.12.2026)
+## G6.2 WorkspaceHost-Erweiterung & Review-Nachlauf (17.12.2026)
 
-Glide Shell 0.20.0 (kompatibel seit 0.6.2; `workspaces` erweitert um optionale `navigation_factory`, `show_actionbar`, `show_status`, `set_labels()` sowie langlebigen Adapter-Lebenszyklus und `ScrollRouter`-Vorfahrenschutz), Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.136, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. G6.2 ist über `sidebar_host.py` (M163) lokal qualifiziert; die produktive Aktivierung in `app.pyw` wartet auf den Abschluss des offenen M1-Tors.
+Glide Shell 0.20.1 (kompatibel seit 0.6.2; `workspaces` mit optionalem `navigation_factory`, `show_actionbar`, `show_status`, `set_labels()`, `_nav_state`-Wiederherstellung, transaktionalem `set_sidebar_state` und bindtag-konformem `ScrollRouter`-Routing inkl. horizontalem `<TouchpadScroll>`), Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.136.1, Softwarekatalog 2026.12.15. App 1.3.1 und persistente Formate 27/2/2/2 bleiben unverändert. G6.2 ist über `sidebar_host.py` (M163) lokal qualifiziert; die produktive Aktivierung in `app.pyw` wartet auf Sichtabnahme und Inhaberfreigabe.
 
-Stand 17.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.136 · Glide Shell 0.20.0 · Glide Bento 0.10.2
+Stand 17.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.136.1 · Glide Shell 0.20.1 · Glide Bento 0.10.2
 
 Dieses Konzeptdokument beschreibt das Zielbild für die Entkopplung des wiederverwendbaren Desktop-Fundaments (**Glide Shell Framework**) von Glides Fachmodulen. **Abgeschlossen (D99, 22.11.2026):** Alle fünf Phasen aus §4 sind umgesetzt; das Paket `glide_shell` 0.6.0 enthält zuletzt Befehlsverlauf (Phase 4) und App-Host (Phase 5), dazu Demohost, Selbsttest, Anleitung, [KI-Handbuch](GLIDE_SHELL_KI_HANDBUCH.md) und die [Anleitung für neue Projekte](../src/glide/glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md) (§7). S12 bleibt außerhalb; weitere Bausteine nur aus konkretem Bedarf eines Folgeprojekts.
 

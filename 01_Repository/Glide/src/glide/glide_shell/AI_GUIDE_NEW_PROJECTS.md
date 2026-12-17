@@ -1,6 +1,6 @@
 # Glide Shell – Guide for AI agents in new projects
 
-Status as of 17.12.2026 · Glide 1.3.1 · Glide-System V1.136 · Glide Shell 0.20.0 (compatible since 0.6.2) · Glide Bento 0.10.2 · [Deutsche Fassung](KI_ANLEITUNG_NEUE_PROJEKTE.md)
+Status as of 17.12.2026 · Glide 1.3.1 · Glide-System V1.136.1 · Glide Shell 0.20.1 (compatible since 0.6.2) · Glide Bento 0.10.2 · [Deutsche Fassung](KI_ANLEITUNG_NEUE_PROJEKTE.md)
 
 This guide is for AI agents (Claude Code, Codex, Cursor, Gemini and others) that build a **new** Tk desktop application on the Glide Shell. It explains how Glide, the Glide-System and the Glide Shell fit together, how to start a project, the architecture rules, the design rules, the working processes and the checks. It lives in the `glide_shell` package and is copied with every adoption. A ready prompt for the first session, with an overview of what lives where, is in [`STARTPROMPT_KI.md`](STARTPROMPT_KI.md). The German version is authoritative; this is its controlled English translation.
 
@@ -60,7 +60,7 @@ Since Shell 0.13.0, `controls.HeaderCard` provides optional neutral slots for id
 | `settings_registry` | Declarative settings registry (0.10.0); categories, cards, `SettingsDraft` and search for `glide_bento.settings_view` (0.16.0) | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` | existing storage adapter |
 | `licensing` | Offline licences and entitlements (0.17.0); `Entitlements` is the only decision point, protected actions call `require`; the host injects the verifier, never a private key in the app |
 | `controls` | General UI controls; `HeaderCard` since 0.13.0 | `ShellButton`, `SearchField`, `Tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard` | theme roles, callbacks and host-provided content/card dimensions |
-| `workspaces` | Workspaces, navigation and view host (0.10.0, host-neutral 0.20.0) | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` (`navigation_factory`, `set_labels`) | domain view factories or persistent navigation adapter |
+| `workspaces` | Workspaces, navigation and view host (0.10.0, host-neutral 0.20.0/0.20.1) | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` (`navigation_factory`, `set_labels`) | domain view factories or persistent navigation adapter |
 | `software_catalog` | Offline software catalog & system info (0.11.0) | `load_ecosystem`, `Catalog`, `Product`, `system_info`, `open_link` | `ECOSYSTEM_CATALOG.json` / product manifest |
 | `symbols` | Symbol contract, providers & safe PNG/SVG inspection (0.11.0) | `Symbol`, `SymbolRegistry`, `SymbolState`, `inspect_svg`, `inspect_png` | symbol providers with licence metadata |
 | `symbol_picker` | Symbol picker dialog with favourites/search (0.11.0) | `SymbolPicker` | `SymbolRegistry`, `SymbolState`, selection callback |

@@ -1,5 +1,14 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Review-Nachlauf R01–R05 – lokaler Entwicklungsschnitt (17.12.2026)
+
+Variante A (`codex/glide-14-g62-workspace-integration`, System V1.136.1, Glide Shell **0.20.1**):
+- **R01:** `WorkspaceHost` verfolgt den dargestellten Navigationszustand (`_nav_state`), sodass externe Navigation beim Rückwechsel aus `Workspace(sidebar=False)`, `compact_window` oder Theme-/Sprachwechseln zuverlässig wieder sichtbar wird (`expanded` und `compact`).
+- **R02:** `WorkspaceHost.set_sidebar_state()` führt `on_sidebar_state` transaktional vor der Zustandsänderung aus (`False`/Ausnahme belässt Zustand unverändert); `G62WorkspacePrototype` verdrahtet `host.on_sidebar_state` und optionale `bind_shortcuts`, sodass `ShellButton`, `host.toggle_sidebar()`, `proto.toggle()`, `toggle_visibility()`, `toggle_narrow()` und Tastaturkürzel denselben Speichervertrag nutzen.
+- **R03:** `ScrollRouter` wertet tatsächliche Widget-`bindtags()` in Tk-Reihenfolge aus (kein Verschlucken an Kindern/Nachfahren ohne geerbtes Eltern-Tag, kein Doppel-Scroll bei expliziten Bindtags mit/ohne `"break"`), schützt vertikales vs. horizontales `<TouchpadScroll>` und reicht an Rändern nativer Widgets korrekt weiter.
+- **R04:** `SidebarStateBridge` bewahrt `sidebar_narrow` beim Ausblenden (`settings_for_state("hidden", current_settings=...)`) und trennt die Sichtbarkeitsaktion (`toggle_visibility_target`) sauber vom Dreifach-Umschalter.
+- **R05 & M1:** `test_g62_workspace_integration.py` (T407) in `tests/tools/pruefen.py` (`SUITEN`, 136 Suiten) registriert; alle 5 Main-CI-Workflows grün bestätigt (`50009168167`, `50009168200`, `50009168247`, `50009623408`, `50009167003`). Sichtabnahme & Inhaberfreigabe offen; `src/glide/app.pyw` bleibt unberührt.
+
 ## G6.2 Workspace- & Seitenleistenintegration – lokaler Entwicklungsschnitt (17.12.2026)
 
 Variante A (D113, `codex/glide-14-g62-workspace-integration`):

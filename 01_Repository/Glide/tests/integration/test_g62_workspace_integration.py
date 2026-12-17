@@ -32,12 +32,23 @@ def _pump(root, rounds=4):
         root.update()
 
 
-def _make_workspaces():
-    return [
+def _wheel_down(widget):
+    system = widget.tk.call("tk", "windowingsystem")
+    if system == "x11" and tk.TkVersion < 9:
+        widget.event_generate("<Button-5>")
+    else:
+        widget.event_generate("<MouseWheel>", delta=-1 if system == "aqua" and tk.TkVersion < 9 else -120)
+
+
+def _make_workspaces(*, include_panel=False):
+    items = [
         Workspace("w1", "Start", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
         Workspace("w2", "Listen", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
         Workspace("w3", "Seiten", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), icon="☰"),
     ]
+    if include_panel:
+        items.append(Workspace("panel", "Panel", lambda m, _h: tk.Frame(m, bg=_h.roles["bg"]), sidebar=False))
+    return items
 
 
 class G62WorkspaceIntegrationTests(unittest.TestCase):
@@ -57,32 +68,35 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                 self.root.destroy()
 
     def _build_proto(self, *, compact_below=0, hide_below=0, settings=None, save_settings=None,
-                     on_settings=None, on_theme=None, on_labels=None, on_show=None, on_close=None):
+                     on_settings=None, on_theme=None, on_labels=None, on_show=None, on_close=None,
+                     workspaces=None):
         win = tk.Toplevel(self.root)
         win.geometry("980x640+40+40")
-        cfg = dict(settings) if settings is not None else {"sidebar_visible": True, "sidebar_narrow": False}
+        cfg = settings if settings is not None else {"sidebar_visible": True, "sidebar_narrow": False}
         saves = save_settings if save_settings is not None else (lambda: True)
-        state = {"builds": {"expanded": 0, "compact": 0}, "exp": {}, "cmp": {}}
+        state = {"builds": {"expanded": 0, "compact": 0}, "clicks": {"expanded": 0, "compact": 0}, "exp": {}, "cmp": {}}
 
         def exp_factory(parent):
             state["builds"]["expanded"] += 1
             frame = tk.Frame(parent, bg=self.roles_light["card"])
             lbl = tk.Label(frame, text="Fachbaum Erweitert", takefocus=1)
             lbl.pack(fill="x", padx=6, pady=6)
-            state["exp"] = {"frame": frame, "label": lbl}
+            btn = tk.Button(frame, text="Aktion", command=lambda: state["clicks"].__setitem__("expanded", state["clicks"]["expanded"] + 1))
+            btn.pack(fill="x", padx=6, pady=4)
+            state["exp"] = {"frame": frame, "label": lbl, "button": btn}
             return frame
 
         def cmp_factory(parent):
             state["builds"]["compact"] += 1
             frame = tk.Frame(parent, bg=self.roles_light["card"])
-            btn = tk.Button(frame, text="☰")
+            btn = tk.Button(frame, text="☰", command=lambda: state["clicks"].__setitem__("compact", state["clicks"]["compact"] + 1))
             btn.pack(fill="x", padx=4, pady=4)
             state["cmp"] = {"frame": frame, "button": btn}
             return frame
 
         proto = sidebar_host.build_g62_workspace_prototype(
             win,
-            workspaces=_make_workspaces(),
+            workspaces=workspaces if workspaces is not None else _make_workspaces(),
             roles=self.roles_light,
             settings=cfg,
             save_settings=saves,
@@ -161,6 +175,67 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.close()
             win.destroy()
 
+    def test_03b_r01_workspace_ohne_sidebar_kompaktmodus_und_bedienbarkeit(self):
+        win, proto, _cfg, state = self._build_proto(
+            workspaces=_make_workspaces(include_panel=True),
+            on_settings=lambda: None,
+        )
+        try:
+            exp_id = state["exp"]["frame"].winfo_id()
+            cmp_id = state["cmp"]["frame"].winfo_id()
+
+            # 1) expanded -> sidebar=False -> expanded
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+            proto.host.show("panel")
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.navigation.current_state, "hidden")
+            proto.host.show("w1")
+            _pump(self.root)
+            self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.navigation.current_state, "expanded")
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+            self.assertTrue(state["exp"]["label"].winfo_ismapped())
+            state["exp"]["button"].invoke()
+            self.assertEqual(state["clicks"]["expanded"], 1)
+
+            # 2) compact -> sidebar=False -> compact
+            proto.set_state("compact", persist=False)
+            _pump(self.root)
+            self.assertTrue(state["cmp"]["frame"].winfo_ismapped())
+            proto.host.show("panel")
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            proto.host.show("w1")
+            _pump(self.root)
+            self.assertEqual(proto.host.navigation.current_state, "compact")
+            self.assertTrue(state["cmp"]["frame"].winfo_ismapped())
+            state["cmp"]["button"].invoke()
+            self.assertEqual(state["clicks"]["compact"], 1)
+
+            # 3) compact_window + Theme-/Sprachwechsel + Rückkehr
+            proto.set_state("expanded", persist=False)
+            proto.set_compact_window(True)
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.navigation.current_state, "hidden")
+            proto.set_theme(self.roles_dark)
+            proto.set_language(i18n.t)
+            _pump(self.root)
+            self.assertFalse(proto.host.sidebar.winfo_ismapped())
+            proto.set_compact_window(False)
+            _pump(self.root)
+            self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertEqual(proto.host.navigation.current_state, "expanded")
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+            state["exp"]["button"].invoke()
+            self.assertEqual(state["clicks"]["expanded"], 2)
+            self.assertEqual(state["exp"]["frame"].winfo_id(), exp_id)
+            self.assertEqual(state["cmp"]["frame"].winfo_id(), cmp_id)
+        finally:
+            proto.close()
+            win.destroy()
+
     def test_04_theme_und_sprachwechsel_ohne_veraltete_widgets(self):
         events = {"themes": [], "labels": []}
 
@@ -221,37 +296,88 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.close()
             win.destroy()
 
-    def test_06_einzel_scroll_garantie_mit_eigenem_vorfahren(self):
+    def test_06_r03_echte_wheel_bindtags_und_verschachtelte_bereiche(self):
         win, proto, _cfg, _state = self._build_proto()
-        outer_calls = []
-        inner_calls = []
         try:
             router = ScrollRouter.for_widget(proto.host)
-            outer = tk.Text(proto.host.area)
+            outer = tk.Canvas(proto.host.area, yscrollincrement=10, scrollregion=(0, 0, 400, 2400))
             outer.pack(fill="both", expand=True)
             router.register(outer)
-            orig_yview = outer.yview_scroll
-            outer.yview_scroll = lambda *a: (outer_calls.append(a), orig_yview(*a))
 
-            inner_box = tk.Frame(outer)
-            inner_child = tk.Label(inner_box, text="Eigene Bindung")
-            inner_child.pack()
-            inner_box.bind("<MouseWheel>", lambda e: (inner_calls.append(e.delta), "break")[1])
-            outer.window_create("1.0", window=inner_box)
+            # A) Frame mit eigener <MouseWheel>-Bindung; Kind & Enkel haben Standard-Bindtags (R03)
+            box = tk.Frame(outer, width=260, height=120)
+            outer.create_window(0, 0, window=box, anchor="nw")
+            child = tk.Label(box, text="Kind")
+            child.pack()
+            sub = tk.Frame(box)
+            sub.pack()
+            grandchild = tk.Label(sub, text="Enkel")
+            grandchild.pack()
+            box_hits = []
+            for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                box.bind(seq, lambda _e: (box_hits.append("break"), "break")[1])
+
+            # B) Frame mit eigener Bindung OHNE "break" und explizitem Eltern-Bindtag am Kind
+            nobreak = tk.Frame(outer, width=260, height=80)
+            outer.create_window(0, 140, window=nobreak, anchor="nw")
+            nb_child = tk.Label(nobreak, text="Tag-Kind")
+            nb_child.pack()
+            nb_hits = []
+            for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                nobreak.bind(seq, lambda _e: nb_hits.append("nobreak"))
+            tags = list(nb_child.bindtags())
+            nb_child.bindtags((tags[0], str(nobreak), *tags[1:]))
+
+            # C) Zweiter verschachtelter Scrollbereich im äußeren Canvas
+            inner_canvas = tk.Canvas(outer, width=240, height=80, yscrollincrement=10, scrollregion=(0, 0, 240, 800))
+            outer.create_window(0, 240, window=inner_canvas, anchor="nw")
+            inner_child = tk.Label(inner_canvas, text="Inneres Canvas")
+            inner_canvas.create_window(10, 10, window=inner_child, anchor="nw")
+            router.register(inner_canvas)
             _pump(self.root)
 
-            inner_calls.clear()
-            outer_calls.clear()
-            inner_child.focus_set()
-            result = router.route(inner_child, 3)
-            self.assertIsNone(result)
-            self.assertEqual(outer_calls, [])
+            # Kind & Enkel unter Frame mit eigener Bindung (ohne Eltern-Tag): äußeres Canvas scrollt!
+            outer.yview_moveto(0)
+            _wheel_down(child)
+            _pump(self.root, 2)
+            self.assertGreater(outer.yview()[0], 0.0)
+            self.assertEqual(box_hits, [])
 
-            # Eigenes Auslösen am Vorfahren trifft genau einmal
-            inner_box.event_generate("<MouseWheel>", delta=-120)
-            _pump(self.root)
-            self.assertEqual(len(inner_calls), 1)
-            self.assertEqual(outer_calls, [])
+            outer.yview_moveto(0)
+            _wheel_down(grandchild)
+            _pump(self.root, 2)
+            self.assertGreater(outer.yview()[0], 0.0)
+
+            # Direkt am Widget mit eigener Bindung ("break"): genau 1x Handler, outer 0.0
+            outer.yview_moveto(0)
+            _wheel_down(box)
+            _pump(self.root, 2)
+            self.assertEqual(len(box_hits), 1)
+            self.assertEqual(outer.yview()[0], 0.0)
+
+            # Kind mit Eltern-Bindtag ohne "break": genau 1x Handler, kein Doppelscrollen auf outer
+            outer.yview_moveto(0)
+            _wheel_down(nb_child)
+            _pump(self.root, 2)
+            self.assertEqual(len(nb_hits), 1)
+            self.assertEqual(outer.yview()[0], 0.0)
+
+            # Verschachteltes inneres Canvas scrollt allein, äußeres bleibt bei 0.0
+            outer.yview_moveto(0)
+            _wheel_down(inner_child)
+            _pump(self.root, 2)
+            self.assertGreater(inner_canvas.yview()[0], 0.0)
+            self.assertEqual(outer.yview()[0], 0.0)
+
+            # Horizontale Touchpad-Geste (Tk 9) & Shift+Rad verändern vertikale Position nicht
+            outer.yview_moveto(0)
+            if tk.TkVersion >= 9:
+                outer.event_generate("<TouchpadScroll>", delta=(48 << 16) | 0)
+                _pump(self.root, 2)
+                self.assertEqual(outer.yview()[0], 0.0)
+                outer.event_generate("<TouchpadScroll>", delta=-60 & 0xFFFF)
+                _pump(self.root, 2)
+                self.assertGreater(outer.yview()[0], 0.0)
         finally:
             proto.close()
             win.destroy()
@@ -262,7 +388,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             router = ScrollRouter.for_widget(proto.host)
             txt = tk.Text(proto.host.area, height=4)
             tree = ttk.Treeview(proto.host.area, height=3)
-            canvas = tk.Canvas(proto.host.area, width=200, height=100, scrollregion=(0, 0, 200, 600))
+            canvas = tk.Canvas(proto.host.area, width=200, height=100, yscrollincrement=10, scrollregion=(0, 0, 200, 600))
             for i in range(40):
                 txt.insert("end", f"Zeile {i}\n")
                 tree.insert("", "end", text=f"Knoten {i}")
@@ -273,7 +399,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             _pump(self.root)
 
             for w in (txt, tree, canvas):
-                router.route(w, 3)
+                _wheel_down(w)
             _pump(self.root)
             self.assertGreater(txt.yview()[0], 0.0)
             self.assertGreater(canvas.yview()[0], 0.0)
@@ -313,10 +439,22 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
     def test_09_fehlgeschlagene_speicherung_stellt_zustand_wieder_her(self):
         win, proto, cfg, _state = self._build_proto(save_settings=lambda: False)
         try:
-            proto.set_state("compact", persist=True)
+            toggle_btn = proto.host.make_sidebar_toggle(win)
+            toggle_btn.pack()
             _pump(self.root)
-            self.assertEqual(proto.user_state, "expanded")
-            self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
+            for action in (
+                lambda: proto.set_state("compact", persist=True),
+                toggle_btn.invoke,
+                proto.host.toggle_sidebar,
+                proto.toggle_visibility,
+            ):
+                action()
+                _pump(self.root)
+                self.assertEqual(proto.user_state, "expanded")
+                self.assertEqual(proto.state, "expanded")
+                self.assertEqual(proto.host.sidebar_state, "expanded")
+                self.assertTrue(proto.host.sidebar.winfo_ismapped())
+                self.assertEqual(cfg, {"sidebar_visible": True, "sidebar_narrow": False})
         finally:
             proto.close()
             win.destroy()
@@ -327,12 +465,62 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
         win2, proto2, cfg2, _state2 = self._build_proto(save_settings=_boom)
         try:
             with self.assertRaises(OSError):
-                proto2.set_state("hidden", persist=True)
+                proto2.host.toggle_sidebar()
             self.assertEqual(proto2.user_state, "expanded")
+            self.assertEqual(proto2.host.sidebar_state, "expanded")
             self.assertEqual(cfg2, {"sidebar_visible": True, "sidebar_narrow": False})
         finally:
             proto2.close()
             win2.destroy()
+
+    def test_09b_r02_alle_bedienwege_persistieren_transaktional(self):
+        saves = []
+        cfg = {"sidebar_visible": True, "sidebar_narrow": False}
+        win, proto, _cfg, _state = self._build_proto(
+            settings=cfg,
+            save_settings=lambda: (saves.append(dict(cfg)), True)[1],
+        )
+        try:
+            toggle_btn = proto.host.make_sidebar_toggle(win)
+            toggle_btn.pack(side="top", anchor="w")
+            proto.bind_shortcuts(
+                win,
+                toggle_sequence="<KeyPress-F9>",
+                visibility_sequence="<KeyPress-F10>",
+                narrow_sequence="<KeyPress-F11>",
+            )
+            _pump(self.root)
+
+            # 1) ShellButton des gemeinsamen Umschalters -> compact
+            toggle_btn.invoke()
+            _pump(self.root)
+            self.assertEqual((proto.host.sidebar_state, cfg["sidebar_visible"], cfg["sidebar_narrow"]), ("compact", True, True))
+
+            # 2) host.toggle_sidebar() -> hidden (bewahrt sidebar_narrow=True)
+            proto.host.toggle_sidebar()
+            _pump(self.root)
+            self.assertEqual((proto.host.sidebar_state, cfg["sidebar_visible"], cfg["sidebar_narrow"]), ("hidden", False, True))
+
+            # 3) Tastaturaktion visibility -> stellt compact wegen sidebar_narrow=True wieder her
+            win.focus_force()
+            _pump(self.root)
+            win.event_generate("<KeyPress-F10>")
+            _pump(self.root)
+            self.assertEqual((proto.host.sidebar_state, cfg["sidebar_visible"], cfg["sidebar_narrow"]), ("compact", True, True))
+
+            # 4) Tastaturaktion narrow -> expanded
+            win.event_generate("<KeyPress-F11>")
+            _pump(self.root)
+            self.assertEqual((proto.host.sidebar_state, cfg["sidebar_visible"], cfg["sidebar_narrow"]), ("expanded", True, False))
+
+            # 5) Tastaturaktion dreifach-toggle -> compact
+            win.event_generate("<KeyPress-F9>")
+            _pump(self.root)
+            self.assertEqual((proto.host.sidebar_state, cfg["sidebar_visible"], cfg["sidebar_narrow"]), ("compact", True, True))
+            self.assertEqual(len(saves), 5)
+        finally:
+            proto.close()
+            win.destroy()
 
     def test_10_produktive_listapp_auf_synthetischem_bestand_erhaelt_funktionen(self):
         self.root.destroy()
@@ -428,15 +616,37 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                 def _save(data=cfg):
                     cfg_file.write_text(json.dumps(data), encoding="utf-8")
                     return True
-                win, proto, live_cfg, _s = self._build_proto(settings=cfg, save_settings=_save)
+                win, proto, _live_cfg, _s = self._build_proto(settings=cfg, save_settings=_save)
                 proto.set_state(expected, persist=True)
-                _save(live_cfg)
                 proto.close()
                 win.destroy()
 
                 reloaded = json.loads(cfg_file.read_text(encoding="utf-8"))
                 self.assertEqual(set(reloaded) & {"sidebar_visible", "sidebar_narrow"}, {"sidebar_visible", "sidebar_narrow"})
                 self.assertEqual(sidebar_host.SidebarStateBridge.state_from_settings(reloaded), expected)
+
+            # R04: Separate Sichtbarkeitsaktion erhält sidebar_narrow=True über Neustart hinweg
+            cfg_file.write_text(json.dumps({"sidebar_visible": True, "sidebar_narrow": True}), encoding="utf-8")
+            cfg_a = json.loads(cfg_file.read_text(encoding="utf-8"))
+            win_a, proto_a, _c, _s = self._build_proto(
+                settings=cfg_a, save_settings=lambda: (cfg_file.write_text(json.dumps(cfg_a), encoding="utf-8"), True)[1]
+            )
+            proto_a.toggle_visibility()
+            proto_a.close()
+            win_a.destroy()
+
+            reloaded_hidden = json.loads(cfg_file.read_text(encoding="utf-8"))
+            self.assertEqual(reloaded_hidden, {"sidebar_visible": False, "sidebar_narrow": True})
+            win_b, proto_b, _c2, _s2 = self._build_proto(
+                settings=reloaded_hidden,
+                save_settings=lambda: (cfg_file.write_text(json.dumps(reloaded_hidden), encoding="utf-8"), True)[1],
+            )
+            self.assertEqual(proto_b.state, "hidden")
+            proto_b.toggle_visibility()
+            self.assertEqual(proto_b.state, "compact")
+            self.assertEqual(reloaded_hidden, {"sidebar_visible": True, "sidebar_narrow": True})
+            proto_b.close()
+            win_b.destroy()
 
     def test_12_wiederholter_aufbau_und_abbau_ohne_lecks(self):
         closed_calls = []
@@ -477,7 +687,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
 
     def test_14_bestehende_referenzhosts_lauffaehig(self):
         env = dict(os.environ)
-        env["PYTHONPATH"] = str(SRC)
+        old_pp = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = f"{SRC}{os.pathsep}{old_pp}" if old_pp else str(SRC)
         proc = subprocess.run(
             [sys.executable, "-B", str(REPO / "tests" / "fixtures" / "shell_referenzhosts" / "hosts.py")],
             cwd=str(REPO),

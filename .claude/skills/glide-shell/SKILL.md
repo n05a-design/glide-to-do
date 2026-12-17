@@ -38,6 +38,6 @@ Seit Shell 0.18.0 trägt der Einstellungsentwurf validierte Objekte und Listen, 
 
 Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vertrag. Host-Adapter übernehmen die gemeinsamen Referenzwerte. M3 klärt die neutrale Quelle; Shell bleibt unabhängig von Bento.
 
-## G6.2 WorkspaceHost-Erweiterung & D104-Stand (17.12.2026)
+## G6.2 WorkspaceHost-Erweiterung & Review-Nachlauf (17.12.2026)
 
-Glide Shell 0.20.0 (kompatibel seit 0.6.2), Glide Bento 0.10.2 (Mindest-Shell 0.19.1). `WorkspaceHost` unterstützt optional `navigation_factory`, `show_actionbar`, `show_status` und `set_labels()` für langlebige externe Navigationsadapter ohne Widget-Zerstörung; `ScrollRouter` schützt nicht-toplevel Vorfahren mit eigener Radbindung vor doppeltem Scrollen. Statische sichtbare Aktionsbeschriftungen DE/EN bleiben ohne Auslassungspunkte; Folgeprojekte übernehmen ausschließlich aus qualifiziertem, freigegebenem Git-Blob-Checkpoint; dieser lokale Kandidat ist noch nicht freigegeben.
+Glide Shell 0.20.1 (kompatibel seit 0.6.2), Glide Bento 0.10.2 (Mindest-Shell 0.19.1). `WorkspaceHost` unterstützt optional `navigation_factory`, `show_actionbar`, `show_status` und `set_labels()` für langlebige externe Navigationsadapter ohne Widget-Zerstörung inklusive Wiederherstellung nach `sidebar=False`/Kompaktmodus (`_nav_state`) und transaktionalem `on_sidebar_state`-Abbruch vor Zustandswechsel; `ScrollRouter` prüft tatsächliche Widget-`bindtags()` in Tk-Reihenfolge und bewahrt vertikale/horizontale `<TouchpadScroll>`-Gesten. Statische sichtbare Aktionsbeschriftungen DE/EN bleiben ohne Auslassungspunkte; Folgeprojekte übernehmen ausschließlich aus qualifiziertem, freigegebenem Git-Blob-Checkpoint; dieser lokale Kandidat ist noch nicht freigegeben.
