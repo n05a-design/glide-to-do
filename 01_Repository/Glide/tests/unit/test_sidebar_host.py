@@ -111,14 +111,16 @@ class SidebarStateBridgeTests(unittest.TestCase):
 
             i18n.set_language("de")
             de_labels = sidebar_labels(i18n.t)
-            self.assertEqual(de_labels["collapse"], "Seitenleiste schmal")
-            self.assertEqual(de_labels["hide"], "Seitenleiste ein-/ausblenden")
+            self.assertEqual(de_labels["collapse"], "Leiste verschmälern")
+            self.assertEqual(de_labels["hide"], "Leiste ausblenden")
+            self.assertEqual(de_labels["show"], "Leiste einblenden")
             self.assertEqual(de_labels["settings"], "Einstellungen")
 
             i18n.set_language("en")
             en_labels = sidebar_labels(i18n.t)
             self.assertEqual(en_labels["collapse"], "Narrow sidebar")
-            self.assertEqual(en_labels["hide"], "Toggle sidebar")
+            self.assertEqual(en_labels["hide"], "Hide sidebar")
+            self.assertEqual(en_labels["show"], "Show sidebar")
             self.assertEqual(en_labels["settings"], "Settings")
         finally:
             i18n.set_language(prev_lang)

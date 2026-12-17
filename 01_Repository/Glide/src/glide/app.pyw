@@ -46095,9 +46095,9 @@ class ListApp:
         # schaltet jetzt Einstellungen › Darstellung und Bedienung für alle
         # Ansichten gemeinsam.
         self.sidebar_toggle_button = self.make_button(self.header_controls, self.ICONS["sidebar"],
-                                                      self.toggle_sidebar, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
+                                                      self.sidebar_controller.toggle, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
         self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        self.add_tooltip(self.sidebar_toggle_button, glide_i18n.t("ui.create_ui.lists_and_folders_bar", "Listen- und Ordnerleiste"))
+        self.sidebar_controller._sync_toggle_button()
 
         # Die Druckausgabe gibt es seit 3.17, aber sie lag
         # ausschließlich im Menü „Datei" und hinter Strg+P. Wer beides nicht

@@ -8,8 +8,7 @@ Trennt die fachliche Seitenleistensteuerung von der neutralen Shell-Mechanik:
 - `GlideNavigationAdapter`: langlebiger Navigationsadapter für
   `WorkspaceHost(..., navigation_factory=...)`, der erweiterte und kompakte
   Inhalte beim Zustands-, Theme- und Sprachwechsel ohne Widget-Zerstörung hält.
-- `build_g62_workspace_prototype`: abgegrenzter, noch nicht produktiv in
-  `ListApp` aktivierter Integrationsprototyp (wartet auf M1-Abschluss).
+- `ListAppWorkspaceController` & `mount_listapp_workspace_host`: produktive Einhängung in `ListApp`.
 """
 from __future__ import annotations
 
@@ -23,13 +22,14 @@ from glide_shell.workspaces import (
     WorkspaceRegistry,
     effective_sidebar_state,
     migrate_sidebar_state,
+    sidebar_toggle_action,
 )
 
 _MISSING = object()
 _DEFAULT_LABELS = {
-    "collapse": "Seitenleiste schmal",
-    "hide": "Seitenleiste ausblenden",
-    "show": "Seitenleiste einblenden",
+    "collapse": "Leiste verschmälern",
+    "hide": "Leiste ausblenden",
+    "show": "Leiste einblenden",
     "settings": "Einstellungen",
 }
 
@@ -39,9 +39,9 @@ def sidebar_labels(translate=None):
     if translate is None:
         return dict(_DEFAULT_LABELS)
     return {
-        "collapse": translate("ui.menubar_structure.narrow_sidebar", _DEFAULT_LABELS["collapse"]),
-        "hide": translate("menu.view.sidebar", _DEFAULT_LABELS["hide"]),
-        "show": translate("menu.view.sidebar", _DEFAULT_LABELS["show"]),
+        "collapse": translate("sidebar.toggle.collapse", _DEFAULT_LABELS["collapse"]),
+        "hide": translate("sidebar.toggle.hide", _DEFAULT_LABELS["hide"]),
+        "show": translate("sidebar.toggle.show", _DEFAULT_LABELS["show"]),
         "settings": translate("settings.title", _DEFAULT_LABELS["settings"]),
     }
 
@@ -321,6 +321,7 @@ class ListAppWorkspaceController:
         self._build_counts = build_counts if build_counts is not None else {"expanded": 0, "compact": 0}
         self._closed = False
         self._in_sync_nav = False
+        self._cached_toggle_sig = None
 
     def _persist_state(self, target_state):
         return SidebarStateBridge.apply_user_state(
@@ -360,14 +361,29 @@ class ListAppWorkspaceController:
         except tk.TclError:
             pass
 
+    def toggle_tooltip(self):
+        action = sidebar_toggle_action(self.host.sidebar_state)
+        return self.host.labels.get(action, _DEFAULT_LABELS[action])
+
     def _sync_toggle_button(self):
         button = getattr(self.app, "sidebar_toggle_button", None)
         if button is None or not button.winfo_exists():
             return
-        if self.host.sidebar_user_state == "hidden":
-            button.set_active(self.app.theme["active"], self.app.theme["active_text"])
+        tip = self.toggle_tooltip()
+        active = (
+            (self.app.theme["active"], self.app.theme["active_text"])
+            if self.host.sidebar_user_state == "hidden"
+            else None
+        )
+        sig = (active, self.host.sidebar_state, tip)
+        if sig == self._cached_toggle_sig:
+            return
+        self._cached_toggle_sig = sig
+        if active is not None:
+            button.set_active(active[0], active[1])
         else:
             button.set_active(None)
+        self.app.add_tooltip(button, self.toggle_tooltip)
 
     def sync_nav_height(self, _event=None):
         if self._closed or self._in_sync_nav:
@@ -438,6 +454,7 @@ class ListAppWorkspaceController:
     def set_theme(self, roles):
         if self._closed:
             return
+        self._cached_toggle_sig = None
         self.host.set_theme(roles)
         self._apply_outer_margins(self.host.sidebar_state)
         self._sync_insets()
@@ -449,10 +466,12 @@ class ListAppWorkspaceController:
     def set_language(self, translate=None):
         if self._closed:
             return
+        self._cached_toggle_sig = None
         self.host.set_labels(sidebar_labels(translate))
         if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
             self.app.refresh_sidebar_rail()
         self.sync_nav_height()
+        self._sync_toggle_button()
 
     def close(self):
         if self._closed:
@@ -497,9 +516,8 @@ def mount_listapp_workspace_host(app, *, translate=None):
     counts = {"expanded": 0, "compact": 0}
 
     def build_main_pane(area, _host):
-        pane = app.register_theme_widget(tk.Frame(area, bg=app.theme["bg"]), "bg")
-        app._workspace_pane = pane
-        return pane
+        app._workspace_pane = app.register_theme_widget(area, "bg")
+        return area
 
     host = WorkspaceHost(
         app.root,

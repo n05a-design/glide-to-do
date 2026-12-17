@@ -531,6 +531,7 @@ class ExterneNavigation(unittest.TestCase):
         root.update()
         self.assertFalse(host.actionbar.winfo_ismapped())
         self.assertFalse(host.status.winfo_ismapped())
+        self.assertIs(host.area.master, host)
         self.assertTrue(created_widget["frame"].winfo_ismapped())
         self.assertEqual(calls["builds"], 1)
         frame_id = created_widget["frame"].winfo_id()
@@ -587,6 +588,38 @@ class ExterneNavigation(unittest.TestCase):
         self.assertEqual(host.settings_button.text.strip().endswith("Einstellungen"), True)
         host.close()
         self.assertEqual(calls["closed"], 1)
+
+    def test_direkter_inhaltsbereich_ohne_actionbar_und_status(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        lifecycle = {"show": 0, "hide": 0, "close": 0}
+        reg = WorkspaceRegistry([
+            Workspace("main", "Main", lambda m, _h: m),
+            Workspace("other", "Other", lambda m, _h: tk.Label(m, text="O")),
+        ])
+        host = WorkspaceHost(
+            root, reg, color_roles.neutral_theme("light"),
+            show_actionbar=False, show_status=False,
+        )
+        host.pack(fill="both", expand=True)
+        main_pane = host.show("main")
+        self.assertIs(main_pane, host.area)
+        self.assertIs(host.area.master, host)
+        host.area.on_show = lambda: lifecycle.__setitem__("show", lifecycle["show"] + 1)
+        host.area.on_hide = lambda: lifecycle.__setitem__("hide", lifecycle["hide"] + 1)
+        host.area.on_close = lambda: lifecycle.__setitem__("close", lifecycle["close"] + 1)
+        host.set_status("Bereit")
+        host.toggle_sidebar()
+        host.toggle_sidebar()
+        host.toggle_sidebar()
+        host.set_theme(color_roles.neutral_theme("dark"))
+        host.show("other")
+        root.update()
+        self.assertTrue(host.area.winfo_exists())
+        self.assertEqual(lifecycle["hide"], 1)
+        host.close()
+        self.assertEqual(lifecycle["close"], 1)
+        self.assertTrue(host.area.winfo_exists())
 
 
 if __name__ == "__main__":

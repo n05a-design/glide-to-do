@@ -591,17 +591,7 @@ class WorkspaceHost(tk.Frame):
         self.sidebar_nav.bind("<Configure>", self._nav_resized, add="+")
         self.settings_button = None
 
-        rechts = tk.Frame(self, bg=self.roles["bg"])
-        rechts.pack(side="left", fill="both", expand=True)
-        self.actionbar = tk.Frame(rechts, bg=self.roles["bg"])
-        if self.show_actionbar:
-            self.actionbar.pack(side="top", fill="x")
-        self.area = tk.Frame(rechts, bg=self.roles["bg"])
-        self.area.pack(side="top", fill="both", expand=True)
-        self.status = tk.Label(rechts, text="", anchor="w", bg=self.roles["card"], fg=self.roles["muted"],
-                               font=self.font, padx=8, pady=3)
-        if self.show_status:
-            self.status.pack(side="bottom", fill="x")
+        self._right_container = self._build_right_area()
         self.nav_buttons = {}
         self.sidebar_toggle = (self.make_sidebar_toggle(self.actionbar)
                                if toggle_in_actionbar and self.show_actionbar else None)
@@ -613,6 +603,27 @@ class WorkspaceHost(tk.Frame):
         self._apply_sidebar()
         self.bind("<Configure>", self._on_resize, add="+")
         self.bind("<Destroy>", self._on_destroy, add="+")
+
+    def _build_right_area(self):
+        if self.show_actionbar or self.show_status:
+            rechts = tk.Frame(self, bg=self.roles["bg"])
+            rechts.pack(side="left", fill="both", expand=True)
+            self.actionbar = tk.Frame(rechts, bg=self.roles["bg"])
+            if self.show_actionbar:
+                self.actionbar.pack(side="top", fill="x")
+            self.area = tk.Frame(rechts, bg=self.roles["bg"])
+            self.area.pack(side="top", fill="both", expand=True)
+            self.status = tk.Label(rechts, text="", anchor="w", bg=self.roles["card"], fg=self.roles["muted"],
+                                   font=self.font, padx=8, pady=3)
+            if self.show_status:
+                self.status.pack(side="bottom", fill="x")
+            return rechts
+        self.area = tk.Frame(self, bg=self.roles["bg"])
+        self.area.pack(side="left", fill="both", expand=True)
+        self.actionbar = tk.Frame(self, bg=self.roles["bg"])
+        self.status = tk.Label(self, text="", anchor="w", bg=self.roles["card"], fg=self.roles["muted"],
+                               font=self.font, padx=8, pady=3)
+        return self.area
 
     def _mount_navigation(self, navigation_factory):
         if navigation_factory is None:
@@ -706,7 +717,7 @@ class WorkspaceHost(tk.Frame):
         else:
             self.sidebar.configure(width=self.sidebar_width if state == "expanded" else self.compact_width)
             if not self.sidebar.winfo_manager():
-                self.sidebar.pack(side="left", fill="y", before=self.area.master)
+                self.sidebar.pack(side="left", fill="y", before=self._right_container)
             if getattr(self, "_built_state", None) != state:
                 self._build_nav()
                 self._build_footer()
@@ -862,12 +873,14 @@ class WorkspaceHost(tk.Frame):
             alt = self._views.get(vorher)
             if alt is not None:
                 _call(alt, "on_hide")
-                alt.pack_forget()
-                if not self.registry.get(vorher).keep_alive:
-                    _call(alt, "on_close")
-                    alt.destroy()
-                    del self._views[vorher]
-        ansicht.pack(fill="both", expand=True)
+                if alt is not self.area:
+                    alt.pack_forget()
+                    if not self.registry.get(vorher).keep_alive:
+                        _call(alt, "on_close")
+                        alt.destroy()
+                        del self._views[vorher]
+        if ansicht is not self.area:
+            ansicht.pack(fill="both", expand=True)
         self.current = workspace_id
         self._apply_sidebar()
         self._build_actions(workspace)
@@ -900,7 +913,7 @@ class WorkspaceHost(tk.Frame):
     def set_theme(self, roles):
         self.roles = color_roles.complete(roles)
         t = self.roles
-        for widget in (self, self.area, self.actionbar, self.area.master):
+        for widget in (self, self.area, self.actionbar, self._right_container):
             widget.configure(bg=t["bg"])
         self.sidebar.set_surface(t["bg"], t["card"], t["line"], t.get("card_shadow"))
         for widget in (self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
@@ -945,10 +958,11 @@ class WorkspaceHost(tk.Frame):
             self.navigation = None
         for ansicht in list(self._views.values()):
             _call(ansicht, "on_close")
-            try:
-                ansicht.destroy()
-            except tk.TclError:
-                pass
+            if ansicht is not self.area:
+                try:
+                    ansicht.destroy()
+                except tk.TclError:
+                    pass
         self._views.clear()
         self.current = None
         for tip in self._tooltips:

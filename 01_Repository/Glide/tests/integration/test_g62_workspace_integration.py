@@ -764,7 +764,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertIs(app.sidebar_frame.master, app.workspace_host.navigation.expanded_container)
                     self.assertIs(app.sidebar_rail, app.workspace_host.navigation.compact_container)
                     self.assertIs(app.header_card.master, app._workspace_pane)
-                    self.assertIs(app._workspace_pane.master, app.workspace_host.area)
+                    self.assertIs(app._workspace_pane, app.workspace_host.area)
+                    self.assertIs(app.workspace_host.area.master, app.workspace_host)
                     self.assertEqual(app.sidebar_controller._build_counts, {"expanded": 1, "compact": 1})
                     exp_frame_id = app.sidebar_frame.winfo_id()
                     sb_tree_id = app.sidebar_listbox.winfo_id()
@@ -1032,6 +1033,147 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     app1.on_close()
                     self.assertTrue(app1.workspace_host._closed)
                     self.assertTrue(router.closed)
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+
+    def test_16_r08_produktiver_kopfschalter_dreifachzyklus_und_tooltips(self):
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-r08-") as td:
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_r08_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                Path(td, "settings.json").write_text(
+                    json.dumps({"sidebar_visible": True, "sidebar_narrow": False, "language": "de"}),
+                    encoding="utf-8",
+                )
+                r = tk.Tk()
+                r.geometry("1280x860+20+20")
+                errs = []
+                r.report_callback_exception = lambda *_exc: errs.append(repr(_exc[1]))
+                app = mod.ListApp(r)
+                app.show_info = lambda *a, **k: None
+                app.ask_yes_no = lambda *a, **k: True
+                prev_lang = mod.glide_i18n.get_language()
+                mod.glide_i18n.set_language("de")
+                app.refresh_sidebar_locale()
+                _pump(r, 6)
+
+                def _click_header_toggle():
+                    btn = app.sidebar_toggle_button
+                    btn.event_generate("<ButtonPress-1>", x=5, y=5)
+                    btn.event_generate("<ButtonRelease-1>", x=5, y=5)
+                    _pump(r, 4)
+
+                def _tip_text():
+                    src = getattr(app.sidebar_toggle_button, "_glide_tooltip", {}).get("source")
+                    return src() if callable(src) else src
+
+                try:
+                    btn = app.sidebar_toggle_button
+                    self.assertTrue(btn.winfo_ismapped())
+                    self.assertEqual(app.workspace_host.sidebar_state, "expanded")
+                    self.assertEqual(_tip_text(), "Leiste verschmälern")
+
+                    # 1) Realer Klick: expanded -> compact
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app.sidebar_rail.winfo_ismapped())
+                    self.assertFalse(app.sidebar_frame.winfo_ismapped())
+                    self.assertTrue(btn.winfo_ismapped())
+                    self.assertEqual(_tip_text(), "Leiste ausblenden")
+                    self.assertEqual(
+                        (app.settings.get("sidebar_visible"), app.settings.get("sidebar_narrow")),
+                        (True, True),
+                    )
+
+                    # 2) Realer Klick: compact -> hidden (Fokus landet im Baum)
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "hidden")
+                    self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    self.assertTrue(btn.winfo_ismapped())
+                    self.assertEqual(_tip_text(), "Leiste einblenden")
+                    self.assertIs(r.focus_get(), app.tree)
+                    self.assertFalse(app.settings.get("sidebar_visible"))
+
+                    # 3) Realer Klick: hidden -> expanded
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "expanded")
+                    self.assertTrue(app.sidebar_frame.winfo_ismapped())
+                    self.assertTrue(btn.winfo_ismapped())
+                    self.assertEqual(_tip_text(), "Leiste verschmälern")
+                    self.assertEqual(
+                        (app.settings.get("sidebar_visible"), app.settings.get("sidebar_narrow")),
+                        (True, False),
+                    )
+
+                    # Sprachwechsel DE -> EN aktualisiert Kopftooltip in allen 3 Zuständen
+                    mod.glide_i18n.set_language("en")
+                    app.refresh_sidebar_locale()
+                    _pump(r, 3)
+                    self.assertEqual(_tip_text(), "Narrow sidebar")
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertEqual(_tip_text(), "Hide sidebar")
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "hidden")
+                    self.assertEqual(_tip_text(), "Show sidebar")
+
+                    # R04 bleibt über separate Sichtbarkeitsaktion (`toggle_sidebar` / Menü) erhalten
+                    _click_header_toggle()
+                    _click_header_toggle()  # -> compact (narrow=True)
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    app.toggle_sidebar()
+                    _pump(r, 3)
+                    self.assertEqual(app.workspace_host.sidebar_state, "hidden")
+                    self.assertEqual(
+                        (app.settings.get("sidebar_visible"), app.settings.get("sidebar_narrow")),
+                        (False, True),
+                    )
+                    app.toggle_sidebar()
+                    _pump(r, 3)
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+
+                    # R02: Speicherfehler über den realen Kopfschalter lässt Zustand & Datei konsistent
+                    orig_save = app.save_settings
+                    app.save_settings = lambda *a, **k: False
+                    _click_header_toggle()
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app.sidebar_rail.winfo_ismapped())
+                    self.assertTrue(app.settings.get("sidebar_visible"))
+                    self.assertTrue(app.settings.get("sidebar_narrow"))
+                    app.save_settings = orig_save
+
+                    # R06: Kompaktmodus blendet Leiste vorübergehend aus und stellt compact wieder her
+                    app.enter_compact_mode()
+                    _pump(r, 4)
+                    app.set_home_view()
+                    _pump(r, 3)
+                    self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    app.leave_compact_mode()
+                    _pump(r, 4)
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app.sidebar_rail.winfo_ismapped())
+                    self.assertEqual(errs, [])
+                finally:
+                    mod.glide_i18n.set_language(prev_lang)
+                    app.on_close()
         finally:
             if old_data is None:
                 os.environ.pop("GLIDE_DATA_DIR", None)

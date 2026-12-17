@@ -1,6 +1,6 @@
 # Glide Shell – Anleitung für KI-Agenten in neuen Projekten
 
-Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.138 · Glide Shell 0.21.0 (kompatibel seit 0.6.2) · Glide Bento 0.10.2 · [English version](AI_GUIDE_NEW_PROJECTS.md)
+Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.138.1 · Glide Shell 0.21.1 (kompatibel seit 0.6.2) · Glide Bento 0.10.2 · [English version](AI_GUIDE_NEW_PROJECTS.md)
 
 Diese Anleitung richtet sich an KI-Agenten (Claude Code, Codex, Cursor, Gemini und andere), die mit der Glide Shell eine **neue** Tk-Desktopanwendung bauen. Sie erklärt den Aufbau von Glide, Glide-System und Glide Shell, den Start eines Projekts, die Architekturregeln, die Design-Richtlinien, die Arbeitsprozesse und die Prüfungen. Sie liegt im Paket `glide_shell` und wird bei jeder Übernahme mitkopiert. Einen fertigen Prompt für die erste Sitzung samt Übersicht, was wo liegt, enthält [`STARTPROMPT_KI.md`](STARTPROMPT_KI.md).
 
@@ -60,7 +60,7 @@ Seit Shell 0.13.0 stellt `controls.HeaderCard` optionale neutrale Slots für Ide
 | `settings_registry` | Deklaratives Einstellungsregister (0.10.0); Kategorien, Karten, `SettingsDraft` und Suche für `glide_bento.settings_view` (0.16.0) | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info` | bestehender Speicheradapter |
 | `licensing` | Offline-Lizenzen und Berechtigungen (0.17.0); `Entitlements` als einzige Entscheidungsstelle, geschützte Aktionen rufen `require`; Prüfer injiziert der Host, nie ein privater Schlüssel in der App |
 | `controls` | Allgemeine Bedienelemente; `HeaderCard` seit 0.13.0 | `ShellButton`, `SearchField`, `Tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard` | Theme-Rollen und Rückrufe; Host-Inhalte und Kartenmaße |
-| `workspaces` | Arbeitsbereiche, Navigation und Ansichts-Host (0.10.0, host-neutral 0.20.0–0.21.0) | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` (`navigation_factory`, `set_labels`, `set_sidebar_suppressed`) | Fachbereichs-Fabriken oder langlebiger Navigationsadapter |
+| `workspaces` | Arbeitsbereiche, Navigation und Ansichts-Host (0.10.0, host-neutral 0.20.0–0.21.1) | `Workspace`, `WorkspaceRegistry`, `WorkspaceHost` (`navigation_factory`, `set_labels`, `set_sidebar_suppressed`) | Fachbereichs-Fabriken oder langlebiger Navigationsadapter |
 | `software_catalog` | Offline-Softwarekatalog & Systeminfos (0.11.0) | `load_ecosystem`, `Catalog`, `Product`, `system_info`, `open_link` | `ECOSYSTEM_CATALOG.json` / eigenes Produktmanifest |
 | `symbols` | Symbolvertrag, Anbieter & sichere PNG-/SVG-Prüfung (0.11.0) | `Symbol`, `SymbolRegistry`, `SymbolState`, `inspect_svg`, `inspect_png` | eigene Symbolanbieter mit Lizenzangabe |
 | `symbol_picker` | Symbolauswahl-Dialog mit Favoriten/Suche (0.11.0) | `SymbolPicker` | `SymbolRegistry`, `SymbolState`, Auswahl-Rückruf |

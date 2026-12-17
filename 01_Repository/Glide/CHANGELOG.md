@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Abschluss-Nachlauf R08 & Performance – lokaler Entwicklungsschnitt (17.12.2026)
+
+Variante A (`codex/glide-14-g62-workspace-integration`, System **V1.138.1**, Glide Shell **0.21.1** [`SHELL_COMPAT_SINCE = "0.6.2"`], Glide Bento **0.10.2** und App **1.3.1** unverändert):
+- **R08 – Produktiver D113-Dreifach-Umschalter:** `ListApp.sidebar_toggle_button` (`src/glide/app.pyw`) ist jetzt direkt an `ListAppWorkspaceController.toggle` / `toggle_tooltip` angebunden (`expanded → compact → hidden → expanded`), bleibt in allen drei Zuständen sichtbar und aktualisiert den dynamischen Tooltip sowie den Barrierefreiheits-Namen je nach nächstem Schritt in DE (`Leiste verschmälern` / `Leiste ausblenden` / `Leiste einblenden`) und EN (`Narrow sidebar` / `Hide sidebar` / `Show sidebar`, neue Keys in `de.json`/`en.json`). Die separate Sichtbarkeitsaktion `ListApp.toggle_sidebar()` (`Ansicht › Seitenleiste`, `sidebar_narrow=True`-Erhalt) und `toggle_sidebar_narrow()` bleiben vollständig erhalten.
+- **Performance & Frame-Flattening (`glide_shell/workspaces.py` 0.21.1 & `sidebar_host.py` M163):** `WorkspaceHost` verzichtet bei `show_actionbar=False` und `show_status=False` auf den leeren `rechts`-Zwischencontainer (`_build_right_area()`), und `mount_listapp_workspace_host()` nutzt `host.area` direkt als `_workspace_pane`; `_sync_toggle_button()` cacht den Button-/Tooltip-Zustand bis zum nächsten Zustands- oder Theme-/Sprachwechsel. Damit sinken die 30 Seitenleistenwechsel von `6814,554 ms` (kalt `cc46e010`) auf `5660,266 ms` (`measure_g62_baseline.py` kalt) bzw. `4711,494 ms` Median im 3-Runden-Warmvergleich (`+12,86 %` bzw. `+17,89 ms/Toggle` gegenüber `4174,808 ms` vor Integration).
+- **Prüfungen & D113-Kopfprüfung:** `T393`, `T406` und `T407` (`test_16_r08_produktiver_kopfschalter_dreifachzyklus_und_tooltips`) auf realen Klicks und Live-DE/EN-Wechsel erweitert; bestehender Kopf-Einstellungs-/Theme-Umschaltbefund nach D113 explizit im QA-Bericht dokumentiert (ohne unautorisierte Funktionsentfernung).
+
 ## G6.2 Produktive `ListApp`-Workspace-Integration – lokaler Entwicklungsschnitt (17.12.2026)
 
 Nach Inhaberbestätigung der macOS-Abnahme (alle 6 Bereiche) und Windows-A10-Abnahme von `main` (`e7705836`) sowie ausdrücklicher Inhaberfreigabe auf Basis von `735bf214` (Variante A, `codex/glide-14-g62-workspace-integration`, System **V1.138**, Glide Shell **0.21.0** und Glide Bento **0.10.2** unverändert, App **1.3.1** und Formate **27/2/2/2** unverändert):
