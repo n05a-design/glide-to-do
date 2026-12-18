@@ -588,6 +588,7 @@ class WorkspaceHost(tk.Frame):
         self.sidebar_nav = tk.Frame(self.sidebar_canvas, bg=self.roles["card"])
         self._nav_window = self.sidebar_canvas.create_window(0, 0, window=self.sidebar_nav, anchor="nw")
         self.sidebar_canvas.bind("<Configure>", self._fit_nav, add="+")
+        self.sidebar_canvas.bind("<Map>", self._restore_nav_map, add="+")
         self.sidebar_nav.bind("<Configure>", self._nav_resized, add="+")
         self.settings_button = None
 
@@ -740,6 +741,22 @@ class WorkspaceHost(tk.Frame):
 
     def _fit_nav(self, event):
         self.sidebar_canvas.itemconfigure(self._nav_window, width=event.width)
+
+    def _restore_nav_map(self, _event=None):
+        """Force Tk canvas window item remapping when the canvas maps at unchanged size."""
+        if self._closed or self.sidebar_state == "hidden":
+            return
+        try:
+            if not self.sidebar_canvas.winfo_exists():
+                return
+            breite = self.sidebar_canvas.winfo_width()
+            if breite > 1:
+                self.sidebar_canvas.itemconfigure(self._nav_window, width=breite)
+            else:
+                self.sidebar_canvas.itemconfigure(self._nav_window, state="normal")
+            self._nav_resized()
+        except tk.TclError:
+            pass
 
     def _nav_resized(self, _event=None):
         self.sidebar_canvas.configure(scrollregion=self.sidebar_canvas.bbox(self._nav_window))

@@ -40063,7 +40063,7 @@ class ListApp:
         return [baum for baum in (getattr(self, "pages_listbox", None), getattr(self, "sidebar_listbox", None),
                                   getattr(self, "notes_listbox", None), getattr(self, "drawings_listbox", None)) if baum is not None]
 
-    def reveal_sidebar_row(self, baum, iid):
+    def reveal_sidebar_row(self, baum, iid, *, preserve_offscreen=False):
         """Scrollt die geöffnete Zeile in Sicht – aufgeklappt wird nur beim Wechsel.
 
         `Treeview.see` öffnet alle Vorfahren. Der Neuaufbau nach jeder Änderung
@@ -40077,6 +40077,8 @@ class ListApp:
             if getattr(self, "_revealed_sidebar_row", None) != schluessel:
                 self._revealed_sidebar_row = schluessel
                 baum.see(iid)
+                return
+            if preserve_offscreen:
                 return
             eltern = baum.parent(iid)
             while eltern:
@@ -40420,6 +40422,13 @@ class ListApp:
             for folder_id in current_folder_ids
         }
         self._updating_sidebar = True
+        vorher_gezeigt = getattr(self, "_revealed_sidebar_row", None)
+        war_sichtbar = True
+        if vorher_gezeigt:
+            vorher_baum = next((b for b in self.sidebar_trees() if str(b) == vorher_gezeigt[0]), None)
+            if vorher_baum is not None and vorher_baum.winfo_height() > 1 and vorher_baum.exists(vorher_gezeigt[1]):
+                war_sichtbar = bool(vorher_baum.bbox(vorher_gezeigt[1]))
+        vorher_ansicht = {b: b.yview()[0] for b in self.sidebar_trees()}
         try:
             self.sidebar_rows = []
             self.sidebar_iid_to_row = {}
@@ -40614,13 +40623,19 @@ class ListApp:
             active_iid = self.get_sidebar_iid_for_row(active_row)
             zielbaum = next((baum for baum in self.sidebar_trees() if active_iid and baum.exists(active_iid)),
                             None)
+            for baum, pos in vorher_ansicht.items():
+                baum.yview_moveto(pos)
             if active_iid and self.system_listbox.exists(active_iid):
                 self.system_listbox.selection_set(active_iid)
                 self.system_listbox.focus(active_iid)
             elif zielbaum is not None:
                 zielbaum.selection_set(active_iid)
                 zielbaum.focus(active_iid)
-                self.reveal_sidebar_row(zielbaum, active_iid)
+                self.reveal_sidebar_row(
+                    zielbaum,
+                    active_iid,
+                    preserve_offscreen=(not war_sichtbar and (str(zielbaum), active_iid) == vorher_gezeigt),
+                )
             elif active_row is None and self.system_listbox.get_children(""):
                 # Eine Ersatzmarkierung ist nur dann richtig, wenn wirklich
                 # nichts geöffnet ist. Steht eine Ansicht fest, hat aber keine
@@ -41237,6 +41252,9 @@ class ListApp:
             return None
         try:
             hoehe = rahmen.winfo_height()
+            host = getattr(self, "workspace_host", None)
+            if host is not None and host.sidebar_canvas.winfo_height() > 1:
+                hoehe = min(hoehe, host.sidebar_canvas.winfo_height())
             if hoehe <= 1:
                 return None
             baeume = self.sidebar_trees()

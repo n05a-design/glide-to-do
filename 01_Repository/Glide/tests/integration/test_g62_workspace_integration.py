@@ -201,6 +201,11 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.host.show("w1")
             _pump(self.root)
             self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_body.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_canvas.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.widget.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.expanded_container.winfo_ismapped())
             self.assertEqual(proto.host.navigation.current_state, "expanded")
             self.assertTrue(state["exp"]["frame"].winfo_ismapped())
             self.assertTrue(state["exp"]["label"].winfo_ismapped())
@@ -217,6 +222,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.host.show("w1")
             _pump(self.root)
             self.assertEqual(proto.host.navigation.current_state, "compact")
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.compact_container.winfo_ismapped())
             self.assertTrue(state["cmp"]["frame"].winfo_ismapped())
             state["cmp"]["button"].invoke()
             self.assertEqual(state["clicks"]["compact"], 1)
@@ -234,6 +241,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.set_compact_window(False)
             _pump(self.root)
             self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.expanded_container.winfo_ismapped())
             self.assertEqual(proto.host.navigation.current_state, "expanded")
             self.assertTrue(state["exp"]["frame"].winfo_ismapped())
             state["exp"]["button"].invoke()
@@ -293,6 +302,11 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.set_compact_window(False)
             _pump(self.root)
             self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_body.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_canvas.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.widget.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.expanded_container.winfo_ismapped())
             self.assertEqual(proto.host.sidebar_state, "expanded")
             self.assertEqual(proto.host.navigation.current_state, "expanded")
             self.assertTrue(state["exp"]["frame"].winfo_ismapped())
@@ -312,6 +326,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             proto.set_compact_window(False)
             _pump(self.root)
             self.assertTrue(proto.host.sidebar.winfo_ismapped())
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(proto.host.navigation.compact_container.winfo_ismapped())
             self.assertEqual(proto.host.sidebar_state, "compact")
             self.assertTrue(state["cmp"]["frame"].winfo_ismapped())
         finally:
@@ -1074,6 +1090,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                 mod.glide_i18n.set_language("de")
                 app.refresh_sidebar_locale()
                 _pump(r, 6)
+                r.focus_force()
+                _pump(r, 2)
 
                 def _click_header_toggle():
                     btn = app.sidebar_toggle_button
@@ -1386,7 +1404,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                         _pump(r, 5)
 
                     with mock.patch.object(app, "run_modal", _record_modal("ctrl_comma")):
-                        app.tree.focus_set()
+                        app.tree.focus_force()
                         _pump(r, 2)
                         r.event_generate("<Control-comma>")
                         _pump(r, 5)
@@ -1415,12 +1433,17 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                         chooser_frame = app._action_chooser["stage"]
                         entry_w = _find_entry_by_class(chooser_frame, "Entry")
                         self.assertIsNotNone(entry_w)
-                        entry_w.focus_set()
+                        entry_w.focus_force()
+                        _pump(r, 2)
+                        self.assertIs(r.focus_get(), entry_w)
                         entry_w.insert("end", "Einstellungen")
                         _pump(r, 3)
                         entry_w.event_generate("<Return>")
                         _pump(r, 6)
+                        self.assertFalse(app.action_chooser_open())
                     with mock.patch.object(app, "run_modal", _record_modal("compact_window_ctrl_comma")):
+                        r.focus_force()
+                        _pump(r, 2)
                         r.event_generate("<Control-comma>")
                         _pump(r, 5)
                     app.leave_compact_mode()
@@ -1667,6 +1690,107 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertEqual(errs, [])
                 finally:
                     mod.glide_i18n.set_language(prev_lang)
+                    app.on_close()
+                    try:
+                        if r.winfo_exists():
+                            r.destroy()
+                    except tk.TclError:
+                        pass
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+
+    def test_19_r10_sidebar_map_fokus_und_scrollvertrag(self):
+        # R10.1/R10.2: <Map>-Bindung auf sidebar_canvas stellt sidebar_nav bei gleicher Breite wieder her.
+        win, proto, _cfg, state = self._build_proto(workspaces=_make_workspaces(include_panel=True))
+        try:
+            self.assertTrue(bool(proto.host.sidebar_canvas.bind("<Map>")))
+            proto.host.sidebar_canvas.itemconfigure(proto.host._nav_window, width=10)
+            proto.host._restore_nav_map()
+            _pump(self.root, 3)
+            self.assertEqual(
+                int(float(proto.host.sidebar_canvas.itemcget(proto.host._nav_window, "width"))),
+                proto.host.sidebar_canvas.winfo_width(),
+            )
+            self.assertTrue(proto.host.sidebar_nav.winfo_ismapped())
+            self.assertTrue(state["exp"]["frame"].winfo_ismapped())
+        finally:
+            proto.close()
+            win.destroy()
+
+        # R10.4: Hintergrund-Erinnerungslauf nach sidebar_listbox.see(listen_iid) darf
+        # eine gescrollte Nicht-aktiv-Zeile bei kompakter Fensterhöhe nicht aus dem Sichtbereich reißen.
+        import zipfile
+        _pump(self.root, 2)
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-r104-") as td:
+                with zipfile.ZipFile(REPO / "tests/fixtures/beispiele/glide_beispieldaten.glidebackup") as archiv:
+                    Path(td, "liste_speicher.json").write_bytes(archiv.read("data.json"))
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_r104_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                r = tk.Tk()
+                r.geometry("1300x860+0+30")
+                errs = []
+                r.report_callback_exception = lambda *_exc: errs.append(repr(_exc[1]))
+                app = mod.ListApp(r)
+                app.show_info = app.show_warning = lambda *a, **k: None
+                app.show_error = lambda *a, **k: errs.append(repr(a))
+                try:
+                    _pump(r, 6)
+                    r.geometry("1024x700+0+30")
+                    _pump(r, 6)
+                    normal = next(e for e in app.lists if e.get("list_kind") in (None, "", "list", "tasks") and len(e.get("items", [])) > 5)
+                    zeichnung = next(e for e in app.lists if e.get("list_kind") == "drawing")
+                    listen_iid = f"list:{normal['id']}"
+                    zeichnungs_iid = f"list:{zeichnung['id']}"
+
+                    app.set_active_list(normal["id"])
+                    _pump(r, 6)
+                    app.set_active_list(zeichnung["id"])
+                    _pump(r, 6)
+                    app.sidebar_listbox.see(listen_iid)
+                    _pump(r, 4)
+                    app.reminder_tick()
+                    _pump(r, 6)
+
+                    box = app.sidebar_listbox.bbox(listen_iid)
+                    self.assertTrue(bool(box) and len(box) == 4, f"bbox nach reminder_tick leer: {box!r}")
+                    app.on_sidebar_quick_motion(SimpleNamespace(x=20, y=box[1] + box[3] // 2))
+                    self.assertEqual(app.sidebar_quick_kind, "list")
+                    self.assertEqual(app.sidebar_quick_more_button.winfo_manager(), "place")
+                    app.hide_sidebar_quick_actions()
+
+                    # Echter Listenwechsel zu normal und zurück zu zeichnung scrollt weiterhin sichtbar hin.
+                    app.set_active_list(normal["id"])
+                    _pump(r, 6)
+                    self.assertTrue(bool(app.sidebar_listbox.bbox(listen_iid)))
+                    app.set_active_list(zeichnung["id"])
+                    _pump(r, 6)
+                    self.assertTrue(bool(app.sidebar_listbox.bbox(zeichnungs_iid)))
+
+                    # Viewport-Begrenzung im sidebar_tree_row_budget():
+                    canvas_h = app.workspace_host.sidebar_canvas.winfo_height()
+                    self.assertGreater(canvas_h, 1)
+                    self.assertLessEqual(app.sidebar_tree_row_budget(), canvas_h // 20)
+                    self.assertEqual(errs, [])
+                finally:
                     app.on_close()
                     try:
                         if r.winfo_exists():

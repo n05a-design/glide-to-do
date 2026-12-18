@@ -157,6 +157,9 @@ class SeitenleisteMitTk(unittest.TestCase):
         host.show("a")
         self.root.update()
         self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertTrue(host.sidebar_canvas.winfo_ismapped())
+        self.assertTrue(host.sidebar_nav.winfo_ismapped())
+        self.assertTrue(host.nav_buttons["a"].winfo_ismapped())
         self.assertEqual(host.sidebar_state, "expanded", "Rückwechsel stellt die bisherige Konfiguration wieder her")
         self.assertTrue(umschalter.enabled)
         host.show("b")
@@ -620,6 +623,56 @@ class ExterneNavigation(unittest.TestCase):
         host.close()
         self.assertEqual(lifecycle["close"], 1)
         self.assertTrue(host.area.winfo_exists())
+
+    def test_unterdrueckung_und_canvas_map_stellen_navigation_wieder_her(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        root.geometry("900x420")
+        root.deiconify()
+        reg = WorkspaceRegistry([
+            Workspace("main", "Main", lambda m, _h: tk.Frame(m)),
+            Workspace("other", "Other", lambda m, _h: tk.Frame(m)),
+        ])
+        inner = {}
+
+        def nav_factory(parent, _host):
+            frame = tk.Frame(parent)
+            lbl = tk.Label(frame, text="Nav")
+            lbl.pack(fill="x")
+            inner["frame"] = frame
+            inner["label"] = lbl
+            return frame
+
+        host = WorkspaceHost(root, reg, color_roles.neutral_theme("light"), navigation_factory=nav_factory)
+        host.pack(fill="both", expand=True)
+        host.show("main")
+        root.update()
+        self.assertTrue(bool(host.sidebar_canvas.bind("<Map>")))
+        self.assertTrue(host.sidebar_nav.winfo_ismapped())
+        self.assertTrue(inner["frame"].winfo_ismapped())
+
+        host.set_sidebar_suppressed(True)
+        root.update()
+        self.assertFalse(host.sidebar.winfo_ismapped())
+        self.assertFalse(host.sidebar_nav.winfo_ismapped())
+
+        host.set_sidebar_suppressed(False)
+        root.update()
+        self.assertTrue(host.sidebar.winfo_ismapped())
+        self.assertTrue(host.sidebar_canvas.winfo_ismapped())
+        self.assertTrue(host.sidebar_nav.winfo_ismapped())
+        self.assertTrue(inner["frame"].winfo_ismapped())
+        self.assertTrue(inner["label"].winfo_ismapped())
+
+        # Auch ein manuell unterdrücktes Canvas-Fenster wird über _restore_nav_map wieder gemappt.
+        host.sidebar_canvas.itemconfigure(host._nav_window, state="hidden")
+        root.update()
+        host._restore_nav_map()
+        host.sidebar_canvas.itemconfigure(host._nav_window, state="normal")
+        root.update()
+        self.assertTrue(host.sidebar_nav.winfo_ismapped())
+        self.assertTrue(inner["frame"].winfo_ismapped())
+        host.close()
 
 
 if __name__ == "__main__":

@@ -1,21 +1,20 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## G6.2 Workspace- und Seitenleistenintegration – Variante B + R09 (18.12.2026)
+## G6.2 Workspace- und Seitenleistenintegration – Variante B + R09 + R10 (18.12.2026)
 
-Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt), Zwischenstand Variante B `a18e9c230b0f1bf25000d15cb305f237c547f52c`.
-Finaler Abschluss gemäß Inhaberfreigabe für Variante B (D113-Kopf-Bereinigung auf Basis von `a2a08302`) einschließlich R09-Menüvertragskorrektur:
-- **Glide Shell 0.21.1 & Glide Bento 0.10.2 (`0` Python-Diff):** Unverändert gegenüber `a2a08302`. `WorkspaceHost` (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`) liefert die gemeinsame Seitenleiste mit `navigation_factory`, `show_actionbar=False`, `show_status=False`, flacherem `host.area`-Aufbau, `set_labels()`, `set_sidebar_suppressed()`, `_nav_state`-Wiederherstellung, transaktionalem `set_sidebar_state()` und bindtag-konformem `ScrollRouter`.
+Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt), PR #263 offen, R10-Ausgangsstand `5d131b5108bd59b3d8a3b2be77b492c7851845a4` (Tree `a74cc6ee7de1411017837890837450d03217f335`).
+Korrekturabschluss der plattformübergreifenden Remote-CI-Befunde R10.1–R10.5 auf dem Variante-B-Stand:
+- **Glide Shell 0.21.2 & Glide Bento 0.10.2 (`0` Python-Diff in Bento):** `WorkspaceHost` (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`) bindet nun `<Map>` auf `sidebar_canvas` (`_restore_nav_map`), da Tk's `CanvasEventProc` (`tkCanvas.c`) eingebettete Fenster bei `UnmapNotify` unmapped, jedoch keinen `MapNotify`-Handler besitzt. Ohne `<Map>`-Nachführung blieb `sidebar_nav` unter X11/Xvfb nach Aus- und Wiedereinblenden bei gleicher Breite unmapped (R10.1 `test_03b_r01:205`, R10.2 `test_03c_r06:298`).
 - **Glide Adapter (`src/glide/sidebar_host.py`, M163) & produktive Integration (`src/glide/app.pyw`):**
-  - `ListApp.settings_button` und `ui.create_ui.settings_design_profile_and` (`de.json`/`en.json`) wurden gemäß D113 und Inhaberfreigabe (Variante B) entfernt; `pack_header_controls()` richtet den jeweils ersten sichtbaren Kopfknopf bündig an der rechten Flucht aus. Der R08-Dreifachumschalter (`sidebar_toggle_button`) bleibt unverändert.
-  - Verbleibende Einstellungszugänge vollständig erhalten und erweitert: feste Seitenleisten-Fußzeile (erweitert mit Beschriftung, kompakt als Zahnrad mit Hinweis) samt `core_accessibility`-Bindung über `_sync_settings_button_accessibility()` in `sidebar_host.py`, Anwendungsmenü (`Bearbeiten › Einstellungen`), macOS-App-Menü (`::tk::mac::ShowPreferences`), globales Kürzel `Cmd/Strg+,` (`<Command-comma>`/`<Control-comma>` inkl. Anzeige im Menü und Tastenkürzeldialog), Überlaufmenü bei schmalem Kopf sowie Aktionsauswahl im Hauptfenster-Kompaktmodus.
-  - **R09-Korrektur (`home_more_actions()`):** In `a18e9c23` war beim Startseiten-„Weitere“-Menüeintrag `Einstellungen` ein drittes Element `self.accel(",")` verblieben, was in `show_home_more_menu()` zum `ValueError: too many values to unpack (expected 2, got 3)` führte. Ausschließlich dieses Element wurde entfernt; `home_more_actions()` liefert wieder strikt Zweier-Tupel (`menubar_structure()`, `Cmd/Strg+,` und `::tk::mac::ShowPreferences` unverändert).
-- **D113-Kopfprüfung (Ausnahme geschlossen):** In `header_controls` befindet sich weder ein separater Theme-Schalter noch ein redundanter Kopf-Einstellungsknopf; die bisher dokumentierte D113-Ausnahme ist geschlossen.
-- **Qualifizierung & M1-Status:** Die fünf Main-Workflows auf `e7705836` sind abgeschlossen (`success`); `test_g62_workspace_integration.py` (`T407`, `22/22` inkl. `test_17` und `test_18` für R09 auf dem realen Startseitenmenü in DE/EN), `test_features325.py` (explizite Zweier-Tupel-Verbraucherprüfung), UI-Suiten, vollständige native Aqua-Prüfung und strenge CI-Grundstufe dokumentiert im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+  - **R10.4 (`test_aufraeumen330.py:197` auf Windows Push `154965810053`):** `ListApp._update_sidebar_list()` sichert vor dem Neuaufbau die Scrollposition (`yview()[0]`) der Seitenleistenbäume und den Sichtbarkeitszustand der zuletzt angezeigten Zeile (`_revealed_sidebar_row`) und reicht `preserve_offscreen` an `reveal_sidebar_row()` weiter, sodass ein zwischenzeitlicher Hintergrund-`reminder_tick()` (1000 ms nach Start) eine per `see()` angesteuerte andere Zeile nicht zurück in den Hintergrund scrollt; `sidebar_tree_row_budget()` begrenzt auf die sichtbare `sidebar_canvas`-Viewporthöhe.
+  - Variante B (Entfernung von `ListApp.settings_button`, geschlossene D113-Ausnahme, R08-Dreifachumschalter, alle verbleibenden Einstellungszugänge, R09-Zweier-Tupel-Vertrag in `home_more_actions()`) bleibt vollständig erhalten.
+- **Test-Fokussteuerung (R10.3 Linux `test_17:1469`, R10.5 Windows PR `test_16:1112`):** `test_16` setzt nach dem Start und `test_17` nach Kompaktmodus-Repositionierung (gegen Xvfb-`LeaveNotify`-Rückfall auf `PointerRoot` ohne Window Manager) explizit `focus_force()`, ohne produktives `focus_set()` oder Assertions abzuschwächen. Neuer Test `test_19_r10_sidebar_map_fokus_und_scrollvertrag` in `T407` (`23/23`) sowie neuer Shell-Test in `T393` (`test_shell_seitenleiste.py`).
+- **Qualifizierung & Grenzen:** Lokale Aqua-9.1.0-/CPython-3.14.11-Vollprüfung (`pruefen.py --zugang-nativ --modus voll --vordergrund --timeout 900`: `158/158` OK, `0` Fehler, WA-42 `GlidePruefung/lauf-p5j0vdvc`, `T407` `23/23` in `19,022 s`, `app_sha256 = d2a744108aa80f9a8e56efdc04b0f0c455408b95e0ed72a72c90c4143c3b3aaa`; vorheriger Erstlauf `lauf-k7s3b7wp` extern durch macOS-Sperrzustand bei `test_bereiche3331.py:122` abgebrochen) und strenge CI-Grundstufe (`ci_grundstufe.py --lieferstand-streng`: `19/19` OK, WA-42 `GlidePruefung/lauf-n9xu02j9`) dokumentiert im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md); erneute Remote-CI-Qualifizierung auf Linux x64 (Xvfb) und Windows x64 steht bis zur ausdrücklichen Push-Freigabe aus.
 
-System V1.138.3, Glide 1.3.1, Glide Shell 0.21.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
+System V1.138.4, Glide 1.3.1, Glide Shell 0.21.2, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
 Nächste Schritte:
-1. Remote-Plattformmatrix (Linux, Windows, macOS) auf GitHub nach Push-Freigabe sowie erneute Sichtabnahme des finalen G6.2-Kandidaten (Variante B).
-2. Danach G6.4 Produktidentität & G6.5 Lizenzdarstellung gemäß Entwicklungsplan (ohne eigenmächtige Änderung von App-Version oder Consumer-Pins).
+1. Nach ausdrücklicher Inhaberfreigabe Push des R10-Korrekturcommits auf `codex/glide-14-g62-workspace-integration` (PR #263 bleibt bis dahin offen; kein Merge vor grüner Remote-Vollmatrix) und Verifizierung der Linux-x64-/Windows-x64-/macOS-CI-Matrix.
+2. Erneute persönliche Sichtabnahme des finalen G6.2-Kandidaten; danach G6.4 Produktidentität & G6.5 Lizenzdarstellung gemäß Entwicklungsplan (ohne eigenmächtige Änderung von App-Version oder Consumer-Pins).
 
 Führende Nachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und [G6-Matrix](Glide_G6_Integrationsmatrix_und_Plan.md#g62-seitenleisten--und-workspace-integration-d113).
 
@@ -83,7 +82,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.138.3 · Glide Shell 0.21.1 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.138.4 · Glide Shell 0.21.2 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

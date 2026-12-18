@@ -175,7 +175,7 @@ D104: System V1.133.0, Shell 0.18.0 (strukturierte Entwurfswerte, Rohtext, Abgle
 ## 8. Erforderliche Owner-Entscheidungen
 
 1. **Freigabe der produktiven G6-Host-Umstellung** je offenem Paket (G6.2, G6.4, G6.5). G6.3 ist über #250 qualifiziert integriert.
-2. **Seitenleiste (Variante A durch Inhaber am 17.12.2026 entschieden und produktiv freigegeben):** Glides Listenbaum wird über einen neutralen `WorkspaceHost`-Vertrag (`navigation_factory`) und `sidebar_host.py` (M163) produktiv in `ListApp.create_ui()` eingehängt, kein neuer universeller Navigationsbaum in der Shell. Remote-CI und erneute Kandidaten-Sichtabnahme des integrierten Stands bleiben offen.
+2. **Seitenleiste (Variante A durch Inhaber am 17.12.2026 entschieden und produktiv freigegeben; Variante B + R09/R10 am 18.12.2026 nachgeführt, System V1.138.4, Shell 0.21.2):** Glides Listenbaum wird über einen neutralen `WorkspaceHost`-Vertrag (`navigation_factory`) und `sidebar_host.py` (M163) produktiv in `ListApp.create_ui()` eingehängt, kein neuer universeller Navigationsbaum in der Shell. Erneute Remote-CI (Linux x64 / Windows x64 nach Push-Freigabe) und erneute Kandidaten-Sichtabnahme des integrierten Stands bleiben offen.
 3. **Reihenfolge umgesetzt:** G6.3 ging über #250 der separat freizugebenden Seitenleistenintegration G6.2 voraus.
 4. **Lizenzseite sichtbar machen?** Ja/Nein, und welche Wortwahl. Dazu die Auswahl einer Signaturbibliothek und das kommerzielle Modell (ausdrücklich nicht Teil dieses Plans).
 5. **G6.1 abgeschlossen.** [PR #249](https://github.com/n05a-design/glide-to-do/pull/249), Main-Qualifikation und Checkpoint sind dokumentiert. Die Freigabe des neueren M2-Übernahmepins bleibt getrennt.
