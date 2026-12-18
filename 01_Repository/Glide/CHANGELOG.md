@@ -1,5 +1,15 @@
 ﻿# Änderungsverlauf
 
+## G6.4 Produktidentität im Einstellungsrahmen – lokaler Entwicklungsstand (18.12.2026, nicht gepusht, nicht integriert)
+
+System **V1.139.0**, App **1.3.1**, Glide Shell **0.21.2**, Glide Bento **0.10.2** (jeweils `0` Python-Diff) und Formate **27/2/2/2** unverändert; kein Release-Cut, keine Versionsanhebung der App:
+- **„Über Glide“ und „Weitere Programme“ sind Kategorien der Einstellungen:** Hilfemenü, Kopflogo und macOS-Menü behalten ihre Wege, öffnen aber die unteren Kategorien „Über diese App“ und „Weitere Projekte“ der `SettingsView` (`ProductAboutView`/`PortfolioView` über `product_pages`). Die beiden Einzeldialoge samt `about_text`, `about_actions` und `about_system_text` entfallen; Fokusrückgabe, Einzelinstanz und Escape gehören dem Einstellungsrahmen. „Neuerungen“ bleibt als Schaltfläche auf der Seite „Über diese App“.
+- **Tatsächliche App-Version:** Neues Tk- und netzfreies Modul `product_identity.py` legt `APP_VERSION` als abgeleitete Katalogansicht über den gemeinsamen Katalog; `ECOSYSTEM_CATALOG.json` (Glide 1.2.1 als letzter veröffentlichter Prerelease), STEPS und Chess & Chains bleiben unverändert, es gibt keine zweite Pflegestelle und keine Glide-Sonderlogik im gemeinsamen Katalog.
+- **Datenordner:** „Standardordner benutzen“ und „Datenordner öffnen“ stehen als Host-Aktionen neben „Datenordner wechseln“ in „Daten und Speicher“; Bestätigung, Sperre, Migration und Fehlerverträge sind unverändert, es wird nichts automatisch verschoben.
+- **Entfernt:** fünf verwaiste Übersetzungsschlüssel (`ui.about_actions.open_folder`, `ui.about_actions.move_working_files`, `menu.help.more_programs_title`, `ui.about_text.version_thank_you_for`, `ui.about_system.text`).
+- **Tests:** `T408` (`test_produktidentitaet.py`, 7) neu; `T402` auf 12 Prüfungen erweitert; `T379`, `test_arbeitsmodi` (drei Fälle), `test_logo330`, `test_features325`, `test_uiux_paket`, `test_dialog_theme`, `test_tempo33319` und `test_ui_polish36` an die neue Darstellung angepasst, nichts abgeschwächt, kein neuer Skip.
+- **G6.5 (Lizenz und Premium)** ist durch Inhaberentscheidung bewusst zurückgestellt; `glide_shell.licensing`, `glide_bento.license_view`, `LicenseView`, `RejectingVerifier` und ihre Tests bleiben unverändert, es gibt keine Premium-Kategorie.
+
 ## G6.2 R10 Plattformübergreifende CI-Korrekturen – in Main integriert über PR #263 (Merge `4e56d56c`, 18.12.2026)
 
 Korrekturabschluss (`codex/glide-14-g62-workspace-integration`, System **V1.138.4**, Glide Shell **0.21.2** [`SHELL_COMPAT_SINCE = "0.6.2"`], App **1.3.1**, Glide Bento **0.10.2** [`0` Python-Diff] und Formate **27/2/2/2** unverändert):

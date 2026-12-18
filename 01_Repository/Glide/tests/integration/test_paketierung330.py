@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="glide-paketierung-") as ordner:
     vorstufe = runpy.run_path(str(REPO / "packaging/macos/baue_app.py"))
     quelle = vorstufe["QUELLE"]
     dateien = set(vorstufe["DATEIEN"])
-    pflichtdateien = {"settings_inventory.py", "settings_host.py", "settings_dialog.py"}
+    pflichtdateien = {"settings_inventory.py", "settings_host.py", "settings_dialog.py", "product_identity.py"}
     for paket in ("glide_shell", "glide_bento"):
         pflichtdateien.update(
             datei.relative_to(quelle).as_posix()

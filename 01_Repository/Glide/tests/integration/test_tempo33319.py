@@ -314,8 +314,8 @@ with tempfile.TemporaryDirectory(prefix="glide-tempo-") as ordner:
         def run_modal(dialog, *a, **k):
             dialog.deiconify()
             view = dialog.settings_view
-            assert tuple(view.nav_items) == ("general", "appearance", "interaction", "app", "data")
-            for key in view.nav_items:
+            assert tuple(view.nav_items) == ("general", "appearance", "interaction", "app", "data", "about", "ecosystem")
+            for key in tuple(view.nav_items)[:5]:  # die Produktseiten (G6.4) tragen keine Einstellungsfelder
                 view.select(key)
                 widths = []
                 for width in (740, 920):

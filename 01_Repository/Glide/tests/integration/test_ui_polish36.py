@@ -152,7 +152,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
                 dialog.deiconify()
                 view = dialog.settings_view
                 navigation = view.nav
-                assert len(view.nav_items) == 5
+                assert len(view.nav_items) == 7  # G6.4: plus „Über diese App“ und „Weitere Projekte“
                 for width, height in ((720, 580), (920, 660)):
                     dialog.geometry(f'{width}x{height}')
                     for category in ('general', 'app'):

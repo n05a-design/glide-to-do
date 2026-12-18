@@ -162,7 +162,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 18.12.2026 · Glide 1.3.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.138.4 · Glide Shell 0.21.2 · Glide Bento 0.10.2
+Status as of 18.12.2026 · Glide 1.3.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.139.0 · Glide Shell 0.21.2 · Glide Bento 0.10.2
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

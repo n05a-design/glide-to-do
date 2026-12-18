@@ -27,6 +27,8 @@ Unter Windows die geprüfte Python-3.14-/Tk-9-Laufzeit oder `windows_vollpruefun
 
 Für native UI-Fehlersuche in GitHub Actions „Glide-Prüfung“ manuell mit `bereich: ui-nachlauf` auf dem Reparaturzweig starten. Dieser Lauf prüft zuerst alle 17 UI-/UX-Verträge (einschließlich Bildscrollen B16), danach alle 63 Arbeitsmodifälle mit eigener Tk 9.1 unter Linux/Xvfb und Windows und sichert die JSON-Berichte. Seine getrennte Laufgruppe unterbricht die normale Push-Vollmatrix nicht. Er ersetzt weder Vollprüfung und positive Kalibrierungsbasis noch Paketnachweis oder menschliche Abnahme; diese Tore bleiben im normalen Pushlauf erhalten.
 
+**Prüfstrategie (18.12.2026):** Vor einem größeren Lauf werden Quellbestand, Abstand zum qualifizierten Stand, vorhandene Nachweise, deren Gültigkeit und der erwartete Erkenntnisgewinn geprüft; identische Git-Trees werden über vorhandene Nachweise qualifiziert, Dokumentationsänderungen brauchen keine native Produktvollprüfung, gezielte Entwicklungsprüfungen sind von Integrations- und Releaseprüfungen getrennt, alle Projekt- und CI-Tore bleiben. Maßgeblich ist der [Prüfplan](../docs/05_QA_TESTPLAN.md#prüfstrategie-gezielt-statt-redundant-inhaberregel-vom-18122026).
+
 ## Aufbau
 
 | Ordner | Inhalt |

@@ -90,41 +90,9 @@ with tempfile.TemporaryDirectory(prefix="glide-dialog-test-") as temp_root:
                 assert method("Rückfrage", "Fortfahren?") is expected
                 assert not errors, errors
 
-            def check_about(dialog):
-                labels = [widget for widget in descendants(dialog)
-                          if isinstance(widget, mod.tk.Label)]
-                knoepfe_all = [widget for widget in descendants(dialog)
-                               if isinstance(widget, mod.RoundedButton)]
-                label_text = "\n".join(str(widget.cget("text")) for widget in labels)
-                ui_text = label_text + "\n" + "\n".join(str(b.text) for b in knoepfe_all)
-                assert f"Version {mod.APP_VERSION}" in label_text
-                assert "Warum mir Glide wichtig ist" in label_text
-                assert "Mit Herz programmiert" in label_text
-                assert "Mit Herz gestaltet" in label_text
-                assert "GitHub" in ui_text and "Webseite" in ui_text
-                assert "Instagram" in ui_text
-                assert mod.BASE_DIR in label_text
-                # Die minimale Dialoggeometrie hält alle Aktionen erreichbar.
-                dialog.geometry("760x620")
-                dialog.update()
-                dialog.update_idletasks()
-                knoepfe = [widget for widget in descendants(dialog)
-                           if isinstance(widget, mod.RoundedButton)]
-                for button in knoepfe:
-                    assert button.winfo_y() + button.winfo_height() <= button.master.winfo_height()
-                # Punkt 8 (3.25.0): „Über Glide“ führt zur Datenablage – die
-                # Folgeaktionen stehen als eigene Flächen neben „OK“.
-                beschriftungen = [button.text for button in knoepfe]
-                assert "Arbeitsdateien verschieben" in beschriftungen, beschriftungen
-                assert "Standardordner benutzen" in beschriftungen, beschriftungen
-                assert "Ordner öffnen" in beschriftungen, beschriftungen
-                # Jede Fläche zeigt ihre Beschriftung vollständig.
-                for button in knoepfe:
-                    assert int(button.cget("width")) >= button.text_width() + 8, button.text
-
-            errors = inspect_next_dialog(check_about, choice="Schließen")
-            assert app.show_about_dialog() == "break"
-            assert not errors, errors
+            # „Über Glide“ ist seit G6.4 eine Kategorie des gemeinsamen Einstellungsrahmens und braucht eine vollständige
+            # Anwendung; Inhalt, Geometrie und Datenordner-Aktionen prüft T402 (test_settings_glide.py).
+            assert "show_about_dialog" in dir(mod.ListApp)
 
             def check_shortcuts(dialog):
                 labels = [widget for widget in descendants(dialog) if isinstance(widget, mod.tk.Label)]

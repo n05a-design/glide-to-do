@@ -152,7 +152,7 @@ class ProductSettingsTests(unittest.TestCase):
 
         def inspect(dialog):
             view = dialog.settings_view
-            self.assertEqual(tuple(view.nav_items), ("general", "appearance", "interaction", "app", "data"))
+            self.assertEqual(tuple(view.nav_items), ("general", "appearance", "interaction", "app", "data", "about", "ecosystem"))
             for width in (640, 1000):
                 dialog.geometry(f"{width}x510")
                 for category in view.nav_items:
@@ -183,6 +183,255 @@ class ProductSettingsTests(unittest.TestCase):
             self.open(inspect)
         self.assertFalse(app.settings["show_home_stats"])
         self.assertNotEqual(app.settings["profile_name"], "Synthetic")
+
+    # --- G6.4: Produktidentität im gemeinsamen Einstellungsrahmen -------------------------------
+    def labels_of(self, widget):
+        return [str(w.cget("text")) for w in self.app.iter_descendants(widget) if isinstance(w, self.module.tk.Label)]
+
+    def open_page(self, opener, inspect):
+        """Öffnet über den Bedienweg `opener`; verbietet Netz und jede zweite Fensterfläche."""
+        import socket
+        seen = []
+
+        def inspect_and_close(dialog):
+            seen.append(dialog)
+            toplevels = [w for w in self.root.winfo_children() if isinstance(w, self.module.tk.Toplevel)]
+            self.assertEqual(toplevels, [dialog], "genau ein Fenster: der gemeinsame Einstellungsrahmen")
+            try:
+                inspect(dialog)
+            finally:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+
+        def kein_netz(*_args, **_kwargs):
+            raise AssertionError("Netzzugriff beim Öffnen der Produktseiten")
+
+        with patch.object(self.app, "run_modal", inspect_and_close), \
+                patch.object(socket, "socket", kein_netz), patch.object(socket, "create_connection", kein_netz):
+            result = opener()
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(self.errors, [])
+        return result
+
+    def test_about_dialog_is_the_about_category_with_the_running_version(self):
+        from glide_bento.marketing import ProductAboutView
+        from glide_bento.settings_view import INFO_CATEGORIES
+        import settings_inventory
+        self.assertEqual(settings_inventory.INFO_CATEGORIES, INFO_CATEGORIES)
+        module, app = self.module, self.app
+        links = []
+        app.open_catalog_link = links.append
+        catalog_glide = app.software_catalog().get("glide").version
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            self.assertEqual(view.active, "about")
+            self.assertEqual(view.nav_items["about"].cget("text").strip(), "Über diese App")
+            about = [w for w in app.iter_descendants(view.content) if isinstance(w, ProductAboutView)]
+            self.assertEqual(len(about), 1, "genau eine produktive Darstellung")
+            about = about[0]
+            self.assertIsNone(about.family_view, "die Familie steht unter „Weitere Projekte“")
+            self.assertEqual(about.hero_name_label.cget("text"), module.APP_NAME)
+            hero = about.hero_version_label.cget("text")
+            self.assertIn(f"Version {module.APP_VERSION}", hero)
+            if catalog_glide != module.APP_VERSION:
+                self.assertNotIn(catalog_glide, hero + "\n".join(self.labels_of(view.content)),
+                                 "der Katalogstand erscheint nicht als laufende Version")
+            texts = "\n".join(self.labels_of(view.content))
+            for expected in ("Warum mir Glide wichtig ist", "Mit Herz programmiert", "Mit Herz gestaltet",
+                             module.glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen.")):
+                self.assertIn(expected, texts)
+            self.assertIn(module.glide_brand.LICENSE_ID, texts + "\n".join(str(r) for r in about.technical_rows))
+            link_texts = [getattr(w, "text", "") for w in app.iter_descendants(view.content)]
+            for label in ("GitHub", "Webseite", "Instagram"):
+                self.assertIn(label, link_texts)
+            rows = {row["component"]: row["value"] for row in about.technical_rows}
+            self.assertEqual(rows[module.APP_NAME], module.APP_VERSION)
+            self.assertEqual(rows["Aufgabenformat"], str(app.DATA_SCHEMA_VERSION))
+            self.assertEqual(rows["Datenordner"], str(module.BASE_DIR))
+            import glide_bento, glide_shell
+            self.assertEqual(rows["Glide Shell"], glide_shell.SHELL_VERSION)
+            self.assertEqual(rows["Glide Bento"], glide_bento.BENTO_VERSION)
+            self.assertIn("Python", rows)
+            self.assertIn("Tk", rows)
+            self.assertEqual(links, [], "kein Link ohne Klick")
+            # Neuerungen bleiben erreichbar und zeigen den bisherigen Text.
+            button = about.master.release_notes_button
+            shown = []
+            with patch.object(app, "themed_message_dialog", lambda title, text, **kw: shown.append((title, text))):
+                button.command()
+            self.assertEqual(shown, [("Neuerungen", module.glide_release.history_text(module.APP_VERSION))])
+            # Der Rahmen bleibt auch bei Mindestgröße bedienbar.
+            dialog.geometry("640x510")
+            dialog.update()
+            self.assertTrue(view.save_button.winfo_ismapped() and view.close_button.winfo_ismapped())
+
+        result = self.open_page(app.show_about_dialog, inspect)
+        self.assertEqual(result, "break")
+
+    def test_more_projects_is_the_portfolio_with_offline_notice_and_click_only_links(self):
+        from glide_bento.marketing import PortfolioView
+        module, app = self.module, self.app
+        links = []
+        app.open_catalog_link = links.append
+        catalog = app.software_catalog()
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            self.assertEqual(view.active, "ecosystem")
+            self.assertEqual(view.nav_items["ecosystem"].cget("text").strip(), "Weitere Projekte")
+            portfolios = [w for w in app.iter_descendants(view.content) if isinstance(w, PortfolioView)]
+            self.assertEqual(len(portfolios), 1)
+            cards = portfolios[0].cards
+            self.assertEqual(list(cards), ["glide", "steps", "chess-and-chains"])
+            self.assertTrue(all(card.has_logo for card in cards.values()))
+            self.assertTrue(cards["glide"].current and not cards["steps"].current)
+            self.assertEqual(cards["glide"].current_badge.cget("text"), "Diese Anwendung")
+            self.assertIn(f"Version {module.APP_VERSION}", cards["glide"].meta_label.cget("text"))
+            for product_id in ("steps", "chess-and-chains"):
+                self.assertIn(f"Version {catalog.get(product_id).version}", cards[product_id].meta_label.cget("text"),
+                              "fremde Produkte behalten ihren belegten Katalogstand")
+                self.assertGreaterEqual(len(cards[product_id].description_label.cget("text")), 60)
+            self.assertIn("vollständig offline", "\n".join(self.labels_of(view.content)))
+            self.assertEqual(links, [])
+            cards["steps"].actions.buttons[0].command()
+            self.assertEqual(len(links), 1)
+            self.assertTrue(links[0].startswith("https://github.com/n05a-design/steps"))
+            self.assertEqual(catalog.get("glide").version, module.glide_software_catalog.load_ecosystem().get("glide").version,
+                             "die gemeinsame Katalogansicht bleibt unverändert")
+
+        self.open_page(app.show_more_programs, inspect)
+
+    def test_menu_paths_lead_into_the_categories_and_keep_their_structure(self):
+        app = self.app
+        opened = []
+        with patch.object(app, "show_settings_dialog", lambda page=None: opened.append(page)):
+            self.assertEqual(app.show_about_dialog(), "break")
+            self.assertEqual(app.show_more_programs(), "break")
+            app.show_more_programs(event=object())
+        self.assertEqual(opened, ["about", "ecosystem", "ecosystem"])
+        help_menu = dict((title, entries) for title, entries in app.menubar_structure())[
+            self.module.glide_i18n.t("menu.help", "Hilfe")]
+        commands = {entry[1] for entry in help_menu if entry}
+        self.assertIn(app.show_about_dialog, commands)
+        self.assertIn(app.show_more_programs, commands)
+        for entry in help_menu:
+            if entry is not None:
+                self.assertIsInstance(entry[0], str)
+                self.assertTrue(callable(entry[1]))
+        self.assertIn("show_about_dialog", [n for n in dir(app) if n.startswith("show_about")])
+        for removed in ("about_actions", "about_text", "about_system_text"):
+            self.assertFalse(hasattr(app, removed), f"{removed}: keine zweite Darstellung der Produktinformationen")
+
+    def test_regular_settings_entry_is_unchanged_and_reopening_selects_the_requested_category(self):
+        app = self.app
+        order = []
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            order.append(view.active)
+
+        self.open(inspect)
+        self.assertEqual(order, ["general"], "der reguläre Einstieg beginnt wie bisher bei „Allgemein“")
+        second = []
+
+        def inspect_about(dialog):
+            second.append(dialog.settings_view.active)
+
+        with patch.object(app, "run_modal", lambda dialog, parent=None: (inspect_about(dialog), dialog.destroy())):
+            app.show_about_dialog()
+        self.assertEqual(second, ["about"])
+        third = []
+        with patch.object(app, "run_modal", lambda dialog, parent=None: (third.append(dialog.settings_view.active), dialog.destroy())):
+            app.show_settings_dialog()
+        self.assertEqual(third, ["general"], "nach „Über“ öffnet der reguläre Einstieg wieder „Allgemein“")
+
+    def test_language_switch_translates_both_categories(self):
+        module, app = self.module, self.app
+        previous = module.glide_i18n.get_language()
+        self.addCleanup(module.glide_i18n.set_language, previous)
+        module.glide_i18n.set_language("en")
+        self.assertEqual(module.glide_i18n.get_language(), "en")
+        names = {}
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            names["about"] = view.nav_items["about"].cget("text").strip()
+            names["ecosystem"] = view.nav_items["ecosystem"].cget("text").strip()
+            names["text"] = "\n".join(self.labels_of(view.content))
+            view.select("ecosystem")
+            dialog.update()
+            names["eco"] = "\n".join(self.labels_of(view.content))
+
+        with patch.object(app, "run_modal", lambda dialog, parent=None: (inspect(dialog), dialog.destroy())):
+            app.show_about_dialog()
+        self.assertEqual((names["about"], names["ecosystem"]), ("About this app", "More projects"))
+        self.assertIn("Version " + module.APP_VERSION, names["text"])
+        self.assertIn("This app", names["eco"])
+        self.assertIn("links open in your browser only after you click them", names["eco"])
+
+    def test_data_folder_actions_live_in_the_data_category_with_their_safeguards(self):
+        module, app = self.module, self.app
+        label = module.glide_i18n.t
+        names = {name: label(spec[2]) for name, spec in __import__("settings_inventory").HOST_ACTIONS.items()
+                 if spec[1] == "data"}
+        self.assertEqual(set(names), {"show_data_folder_dialog", "use_default_data_folder", "open_data_folder"})
+        calls = []
+        base_before = module.BASE_DIR
+        paths_before = app.paths
+
+        def inspect(dialog):
+            view = dialog.settings_view
+            view.select("data")
+            dialog.update()
+            buttons = {w.text: w for w in app.iter_descendants(view.content) if hasattr(w, "command") and hasattr(w, "text")}
+            for name, text in names.items():
+                self.assertIn(module.RoundedButton.action_text(text), buttons, name)
+            # „Ordner öffnen“ führt in den tatsächlich verwendeten Datenordner.
+            with patch.object(app, "open_external_path", lambda path: calls.append(path) or True):
+                buttons[module.RoundedButton.action_text(names["open_data_folder"])].command()
+            # „Standardordner benutzen“: GLIDE_DATA_DIR sperrt die Änderung – nur Hinweis, keine Verschiebung.
+            hints = []
+            with patch.object(app, "show_info", lambda *a, **k: hints.append(a)), \
+                    patch.object(app, "change_data_folder", lambda *a, **k: calls.append("changed")):
+                buttons[module.RoundedButton.action_text(names["use_default_data_folder"])].command()
+            self.assertEqual(len(hints), 1, "Hinweis statt Änderung")
+
+        self.open(inspect)
+        self.assertEqual(calls, [base_before], "nur der Dateimanager-Aufruf, keine Datenpfadänderung")
+        self.assertEqual(module.BASE_DIR, base_before)
+        self.assertEqual(app.paths, paths_before)
+
+    def test_use_default_folder_asks_before_any_change_and_keeps_its_contract(self):
+        module, app = self.module, self.app
+        target = os.path.join(tempfile.mkdtemp(prefix="G64std"), "Glide")
+        changes = []
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GLIDE_DATA_DIR", None)
+            with patch.object(module, "_default_app_data_dir", lambda: target), \
+                    patch.object(app, "ask_yes_no", lambda *a, **k: False), \
+                    patch.object(app, "change_data_folder", lambda *a, **k: changes.append(a)), \
+                    patch.object(app, "show_info", lambda *a, **k: None):
+                app.use_default_data_folder()
+            self.assertEqual(changes, [], "ohne Bestätigung keine Änderung")
+            with patch.object(module, "_default_app_data_dir", lambda: target), \
+                    patch.object(app, "ask_yes_no", lambda *a, **k: True), \
+                    patch.object(app, "change_data_folder", lambda *a, **k: changes.append((a, k))), \
+                    patch.object(app, "show_info", lambda *a, **k: None):
+                app.use_default_data_folder()
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(changes[0][0], (target,))
+        self.assertTrue(changes[0][1]["move_existing"], "leerer Standardordner: Bestand wird kopiert, nicht verschoben")
+
+    def test_focus_returns_to_the_previous_widget(self):
+        app = self.app
+        anchor = app.search_button if hasattr(app, "search_button") else app.root
+        anchor.focus_force()
+        self.root.update()
+        before = app.current_focus_widget()
+        self.open_page(app.show_about_dialog, lambda dialog: dialog.update())
+        self.root.update()
+        self.assertIs(app.current_focus_widget(), before)
 
 
 def _exercise_scroll_region_lifetime(root, bind_region):

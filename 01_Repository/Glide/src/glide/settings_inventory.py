@@ -76,6 +76,8 @@ HOST_ACTIONS = {
     "show_busy_calendar_dialog": ("planning", "app", "settings.busy_calendar", ("busy_calendar",)),
     "test_system_notification": ("notifications", "interaction", "settings.test_system_notification", ()),
     "show_data_folder_dialog": ("data", "data", "settings.change_data_folder", ()),
+    "use_default_data_folder": ("data", "data", "settings.use_default_data_folder", ()),
+    "open_data_folder": ("data", "data", "settings.open_data_folder", ()),
 }
 ACTION_FIELDS = tuple(key for _, _, _, keys in HOST_ACTIONS.values() for key in keys)
 
@@ -106,6 +108,10 @@ MIGRATION_FIELDS = (
 RETIRED_FIELDS = (LEGACY_HINTS_SETTING, "mascot_name", "mascot_playful")
 
 
+# Spiegel von `glide_bento.settings_view.INFO_CATEGORIES`; dieses Modul bleibt frei von Tk (Gleichheit prüft T402).
+INFO_CATEGORIES = ("about", "ecosystem")
+
+
 def build_registry(host, labels, *, composite=False):
     """Build the G6.1 scalar inventory or the complete G6.3 host registry."""
     defaults = host.normalize_personal_settings({})
@@ -131,7 +137,8 @@ def build_registry(host, labels, *, composite=False):
         "startup_list_id": lambda value: len(value) <= 200,
         "ui_font_family": lambda value: len(value) <= 120,
     }
-    categories = sorted({field.category for field in DIALOG_FIELDS})
+    # „Über diese App“ und „Weitere Projekte“ tragen keine Einstellungen; der Host füllt sie mit Produktseiten (G6.4).
+    categories = sorted({field.category for field in DIALOG_FIELDS}) + list(INFO_CATEGORIES)
     registry = SettingsRegistry(categories=standard_categories(*categories))
     visibility = {"startup_list_id": lambda values: values.get("startup_view") == "list"}
     if composite:
