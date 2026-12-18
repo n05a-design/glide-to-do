@@ -1,15 +1,19 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## Nachtrag 18.12.2026: G6.4 lokal umgesetzt (nicht gepusht)
+
+Main ist `0c43a30b` (PR #264, nur Dokumentation, Tree gleich `e306d494`). Auf dem lokalen Branch `claude/glide-g64-product-identity` liegt G6.4 als Entwicklungsstand: „Über diese App“ und „Weitere Projekte“ sind Kategorien der Einstellungen, die laufende App zeigt ihre tatsächliche Version über `product_identity.py`, die Datenordner-Aktionen stehen in „Daten und Speicher“. System V1.139.0; App, Shell, Bento und Formate unverändert. G6.5 ist durch Inhaberentscheidung zurückgestellt. Push, PR und Merge von G6.4, die CodeQL-Umstellung (vorbereitet im QA-Bericht), Consumer-Pins sowie persönliche macOS-/Windows-/DPI-/Screenreader-Abnahmen sind **nicht** freigegeben bzw. offen. Die folgende Beschreibung des Standes bleibt für Main gültig, soweit sie nicht G6.4 betrifft.
+
 ## Aktueller Stand: G6.2 in Main integriert (18.12.2026)
 
 - **Repository und Quelle:** `https://github.com/n05a-design/glide-to-do`, Branch `main`, Commit `4e56d56c181c13b6c02a207716d047c1eaf28db2` (Merge von PR #263 am 18.12.2026, 17:17 MEZ), Git-Tree `ee9f1303dcc24d84addc65bfefd85d2f006b9ea6` (identisch mit dem R10-Entwicklungscommit `6d7c3a122173270c45ea545819d01521ea71da44`). Neuere belegte Repository-Stände haben Vorrang.
-- **Versionen:** App 1.3.1, System V1.138.4, Shell 0.21.2 (Kompatibilitätsbasis 0.6.2), Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2.
+- **Versionen (Main):** App 1.3.1, System V1.138.4 (lokaler G6.4-Stand V1.139.0), Shell 0.21.2 (Kompatibilitätsbasis 0.6.2), Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2.
 - **Runtime (macOS arm64):** CPython 3.14.11 mit Tcl/Tk 9.1.0 Aqua aus dem verifizierten D104-Runtime-Bau, als QA-Venv im lokalen Prüfordner; kein Neubau nötig. Windows hat eine eigene native Runtime; macOS-Runtime-Dateien nie als Windows-Runtime verwenden.
 - **Checkpoints:** neuer, aus Main erzeugter Format-2-Checkpoint `5010aa7083109b5912220cb3ff6f95a08cc4258b642cf52f594379d9ff4c619a` (technisch qualifiziert, **nicht** als Consumer-Pin freigegeben). Historisch: R10-Checkpoint `52b27d1448d08181ce67747b075c17c44081e60db39e4124aa894c5c405c71bc` (gebunden an `6d7c3a12`, nicht umdeklarieren); der freigegebene M2-Pin `d10a92005e2e2c50…` bleibt unverändert.
 - **Bestandene Prüfungen:** Remote auf Main: Dokumentation, Vollmatrix (Linux 159/0/1, Windows 159/0/1), Windows-Paketbau, Merge-Tor, macOS-Paketbau mit isoliertem Start. Native macOS-Vollprüfung auf dem identischen R10-Baum (158 ausgeführt, 0 Fehler, Aqua 3.14.11/Tk 9.1.0). Auf Main wurde sie wegen Tree-Gleichheit nicht wiederholt. Details im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
 - **Offen:** persönliche Sicht- und Bedienabnahme des integrierten Main (macOS und Windows, Windows-DPI 100/125/150/200 %), Screenreader-Abnahme (CI-Jobs im Main-Lauf übersprungen), Inhaberfrage I12 zu CodeQL (eigener Workflow `disabled_manually`; Standardeinrichtung aktiv und grün, `.pyw`-Abdeckung unbestätigt).
 - **Verbindliche Entscheidungen:** D104, D109, D112–D116. D113: Seitenleiste mit Erweitert/Kompakt/Ausgeblendet über einen zyklischen Kopfschalter, **kein** Einstellungsknopf in der Kopfzeile (Einstellungen über Fußzeile, kompaktes Zahnrad, Anwendungsmenü, `Cmd/Strg+,`, natives macOS-Menü, Überlaufmenü, Kompaktmodus). Kein zweiter Einstellungsdialog.
-- **Aktuelle Aufgabe:** Vorbereitung G6.4 (Produktidentität und Weitere Projekte in die Einstellungen; braucht eigene Inhaberfreigabe), Entscheidungsvorlage G6.5 (Lizenzdarstellung, rein informativ), Restmatrix G6.6, danach M3–M7. Branch für G6.4 nach Freigabe: `claude/glide-g64-product-identity` von `origin/main`.
+- **Aktuelle Aufgabe:** Freigabeentscheidung zu G6.4 (lokal umgesetzt, siehe Nachtrag oben), Restmatrix G6.6 ([Matrix §11](Glide_G6_Integrationsmatrix_und_Plan.md#11-restmatrix-g66-stand-18122026)), Entscheidung zur CodeQL-Umstellung (I12), danach M3–M7. G6.5 ist zurückgestellt.
 - **Bekannte Risiken:** Glide-Katalogversion 1.2.1 gegen App 1.3.1 (G6.4, Doppelpflege); CodeQL-Abdeckung der `.pyw`-Hauptdatei; fehlende native Windows- und Screenreader-Abnahme.
 - **Zusammenarbeit:** GitHub Main führt. Windows und macOS haben getrennte Arbeitskopien und Runtimes. OneDrive ist nur Sicherung und Übergabe, keine aktive Git-Arbeitskopie. Kein Push, PR, Merge, Tag, Release, Consumer-Pin-Wechsel oder Löschen ohne ausdrückliche Inhaberfreigabe.
 
@@ -97,7 +101,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.138.4 · Glide Shell 0.21.2 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.139.0 · Glide Shell 0.21.2 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

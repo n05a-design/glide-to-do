@@ -918,8 +918,21 @@ def fall_b17_b19(lauf):
 
 def fall_b18(lauf):
     app, mod = lauf.app, lauf.mod
-    aktionen = [text for text, _befehl, _farbe in app.about_actions()]
-    assert "Neuerungen" in aktionen, aktionen
+    knoepfe = []
+
+    def suche_neuerungen(dialog, parent=None):
+        seite = next(w for w in app.iter_descendants(dialog.settings_view.content)
+                     if type(w).__name__ == "ProductAboutView")
+        knoepfe.append(getattr(seite.master.release_notes_button, "text", None))
+        dialog.destroy()
+
+    echt_modal = app.run_modal
+    app.run_modal = suche_neuerungen
+    try:
+        app.show_about_dialog()
+    finally:
+        app.run_modal = echt_modal
+    assert knoepfe and "Neuerungen" in str(knoepfe[0]), knoepfe  # „Über diese App“ bietet „Neuerungen“ weiter an
     gesehen = {}
 
     def dialog(titel, text, **_optionen):

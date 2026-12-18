@@ -7,6 +7,15 @@ Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 ·
 
 Die zukünftige D115-Bedienabnahme für gemeinsame Textachsen und Abstandsrollen folgt dem [M3-Auftrag](Glide_Entwicklungsplan.md#m3--umsetzung-von-d115). Mit synthetischen Daten je Host DE/EN, helle und dunkle Themes, unterschiedliche Schrift- und Fenstergrößen sowie DPI- und Monitorwechsel prüfen. Geometrie, Fokus, Trackpad und tatsächliche Ansagen getrennt protokollieren.
 
+## G6.4 Produktidentität im Einstellungsrahmen – persönliche Abnahme offen (18.12.2026, lokaler Stand)
+
+Gilt erst für einen integrierten Stand; frühere Abnahmen übertragen sich nicht. macOS und Windows je getrennt, Hell und Dunkel, Deutsch und Englisch:
+1. Hilfe › Über Glide, Klick auf das Kopflogo und (macOS) das Anwendungsmenü öffnen genau ein Einstellungsfenster in „Über diese App“; Version entspricht der laufenden App (nicht 1.2.1), Logo, Beschreibung, Lizenz, Links öffnen nur nach Klick.
+2. Hilfe › Weitere Programme öffnet „Weitere Projekte“ mit drei Karten; „Diese Anwendung“ nur bei Glide; kein Netzzugriff beim Öffnen.
+3. Tastatur: Pfeile/Tab in der Kategorieliste, Escape schließt, Fokus kehrt zur vorherigen Stelle zurück; kompakter Modus und Aktionsauswahl führen in dieselben Kategorien.
+4. „Daten und Speicher“: Datenordner wechseln, Standardordner benutzen (mit Rückfrage), Datenordner öffnen (öffnet den tatsächlich genutzten Ordner im Dateimanager). Nur mit Testdaten und `GLIDE_DATA_DIR` prüfen.
+5. Windows: DPI 100/125/150/200 %, Screenreader (NVDA/Narrator) für Kategorieliste und beide Seiten.
+
 ## Product Excellence (07.12.2026 – M2 + lokale M3-Vorbereitung)
 
 Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DPI, Ergebnis und gegebenenfalls Bild oder Fehlermeldung festhalten. Synthetischer Showcase „Stadtlicht / City Light“ (Bezugsdatum 07.12.2026, ausschließlich mit isoliertem `GLIDE_DATA_DIR` außerhalb OneDrive; Starter liegt im OneDrive-Prüfpaket `tests/qa-1.3.0/product-excellence-m3-prep-2026-12-07/`). **A10 (Windows-DPI-Prüfung am nativen Paket) und P08 (PDF-Freigabe) bleiben ausdrücklich offen.**

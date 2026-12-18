@@ -4,6 +4,8 @@
 
 **D114/G6.3.** T394/T395 prüfen den gemeinsamen Entwurf und die Bento-Sicht. T400 prüft das Inventar. T401 prüft den Tk-freien Hostadapter mit Format-2-Rundlauf, Validierungsabbruch, Speicherfehler und Konfliktabgleich. T402 prüft produktive Glide-Kategorien, Bedienwege, Fehlerfokus und Fenstergeometrie mit künstlichen Daten sowie die Tcl-Destroy-Rückrufe zweier Scrollbereiche mit fremden Bindungen und ausstehendem Idle-Zeitgeber. Native Bedien-, DPI- und Screenreader-Abnahmen bleiben eigenständige Nachweise.
 
+**D114/G6.4.** T408 prüft Tk-frei, dass `product_identity.running_catalog` nur die Version des laufenden Produkts ersetzt (Katalogdatei, Katalogversion und fremde Katalogstände unverändert). T402 prüft im echten Tk-Fenster „Über diese App“ (tatsächliche App-Version, Beschreibung, Urheber, Lizenz, Technikzeilen, Datenordner, „Neuerungen“) und „Weitere Projekte“ (drei Produkte, Offline-Hinweis, Klick-Links), die Menüwege und deren Struktur, die Fokusrückgabe, DE/EN, die drei Datenordner-Aktionen mit ihren Schutzverträgen und dass kein zweites Fenster und kein Netzzugriff entsteht.
+
 **Pflegebezug:** Geänderte Prüfverfahren und Pflichtfälle werden nach der [Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge) mit ausführbaren Tests, System-Testkatalog und Funktionsverträgen abgeglichen. Ergebnisse gehören in den [QA-Bericht](07_QA_BERICHT.md); vorhandene Testdateien allein sind kein Ausführungsnachweis.
 
 ## Pflichtprüfungen für den Funktionsumfang 3.61.0
@@ -220,6 +222,25 @@ Maßgeblich sind `SUITEN` und `ANALYSEN` in `tests/tools/pruefen.py`. Einzelsuit
 - **Lieferung erst nach grüner Vollprüfung:** `scripts/pflege/abgleich_07.py`, `packaging/macos/baue_app.py`, SHA-256 von 07 und Bundle gegen `src/glide`, `codesign --verify --deep --strict`, `scripts/pflege/showcase_abgleich.py`.
 
 **Größere Phasen (D51 vom 17.10.2026):** Mehrere zusammenhängende Pakete pro Phase; gezielte Prüfungen während der Entwicklung, Versionswechsel/eingefrorene Vollprüfung/native Matrix und Lieferung einmal am Phasenende. Die konkrete Phasenfolge ist eine offene Auswahl im Entwicklungsplan. Frühere Paketregel (Auftrag 07.10.2026): Bestand als Baseline → gezielte Paketprüfung einschließlich Fehler/Undo/Neustart → gemeinsamer eingefrorener Volllauf → Lieferung und strenge CI. Kein Volllauf je Teilfeature; D51 bündelt mehrere Pakete am Phasenende. `test_tagpaket33314.py` prüft Tagesvorschlag, Kapazität/Tageswechsel/Archiv, listenübergreifendes Undo, echte Kürzel und Rastertasten, Fokus/Pause/Wechsel, drei Schreibfehlergrenzen, beide Crashfenster und 16 Layoutkombinationen.
+
+## Prüfstrategie: gezielt statt redundant (Inhaberregel vom 18.12.2026)
+
+Vollprüfungen technisch unveränderter Stände kosten Zeit und Speicher, ohne etwas zu belegen. Vor jedem größeren Prüflauf ist deshalb schriftlich zu beantworten (QA-Bericht, nicht nur im Kopf):
+
+1. **Quellbestand:** Welcher Git-Tree (Commit und Tree-ID) wird geprüft?
+2. **Abstand:** Welche Dateien weichen vom zuletzt qualifizierten Stand ab (`git diff --name-status`)? Wirkt davon etwas auf Ausführung, Prüfverträge, Lieferstand oder Pakete?
+3. **Vorhandene Nachweise:** Welche Läufe gibt es bereits (lokal nativ, Linux, Windows, CodeQL), mit welchen Kennungen?
+4. **Gültigkeit:** Sind Quellbestand, Runtime (z. B. CPython 3.14.11 mit Tcl/Tk 9.1.0 Aqua nach D104), Plattform und Prüfumgebung weiterhin dieselben?
+5. **Erkenntnisgewinn:** Welche konkrete neue Aussage soll der zusätzliche Lauf liefern? Lautet die Antwort „keine“, läuft er nicht.
+
+Folgerungen:
+
+- **Identische Git-Trees** bei vergleichbarer Runtime, Plattform und Prüfumgebung werden über die vorhandenen Nachweise qualifiziert. Der Nachweis ist die Baumgleichheit (`git rev-parse <commit>^{tree}`) zusammen mit den Kennungen der Läufe; er wird im QA-Bericht benannt, nicht stillschweigend übernommen. Ein Merge-Commit mit gleichem Tree ist kein neuer Quellbestand.
+- **Dokumentationsänderungen** erfordern keine erneute native Produktvollprüfung, solange der ausführbare Bestand (`src/`, `tests/`, `scripts/`, `packaging/`, `07_Python-Versionen`, Ressourcen) und die relevanten Prüfverträge unverändert bleiben. Es genügen die CI-Grundstufe (Stand, Links, Versionen, Lieferstand) und die Gates des Pull Requests.
+- **Gezielte Entwicklungsprüfungen** (betroffene Unit-Tests und Suiten, im Hintergrundmodus, einzeln nach einer konkreten Änderung) sind von **abschließenden Integrations- und Releaseprüfungen** zu trennen: Letztere laufen einmal am Ende eines zusammenhängenden Schnitts auf dem eingefrorenen Stand, nicht nach jeder Zwischenänderung.
+- **Unverändert bleiben** alle verbindlichen Projekt- und CI-Tore, die Defektgegenproben und das Verbot, Tests abzuschwächen, zusätzliche Skips einzuführen oder vorgeschriebene Prüfungen zu umgehen. Sobald sich ein ausführbarer Pfad oder eine Suite ändert, gilt die Regel „Einfrieren“ oben.
+- **Abgebrochene oder unvollständige Läufe** sind keine Ergebnisse. Sie werden als unvollständig dokumentiert und nicht als bestanden oder gescheitert gezählt.
+- **Persönliche Abnahmen** (macOS, Windows, DPI, Screenreader) werden nicht aus Nachweisen anderer Stände abgeleitet; sie werden am zusammenhängenden nächsten Integrationsstand durchgeführt.
 
 ## Schritte der Prüfung
 

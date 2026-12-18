@@ -4972,7 +4972,7 @@ def fall_schriftstile(lauf):
             dialog.update()
             view = dialog.settings_view
             categories = ("general", "appearance", "interaction", "app", "data")
-            assert tuple(view.nav_items) == categories
+            assert tuple(view.nav_items) == (*categories, "about", "ecosystem")  # G6.4: Produktseiten ohne Einstellungen
             assert view.active == "general"
             optionen = set()
             for category in (*categories, "appearance"):

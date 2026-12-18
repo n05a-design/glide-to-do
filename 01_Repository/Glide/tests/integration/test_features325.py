@@ -489,10 +489,25 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
         # ================================================================
         # Punkt 1.8: „Über Glide" führt zur Datenablage
         # ================================================================
-        aktionen = [text for text, _befehl, _farbe in app.about_actions()]
-        assert "Arbeitsdateien verschieben" in aktionen
-        assert mod.BASE_DIR in app.about_text()
-        assert f"Version {mod.APP_VERSION}" in app.about_text()
+        # Seit G6.4: Die Datenordner-Aktionen stehen in „Daten und Speicher“, „Über diese App“ nennt Ordner und Version.
+        from settings_inventory import HOST_ACTIONS
+        assert HOST_ACTIONS["show_data_folder_dialog"][:2] == ("data", "data")
+        gesehen_about = {}
+
+        def pruefe_about(dialog, parent=None):
+            seite = next(w for w in app.iter_descendants(dialog.settings_view.content)
+                         if type(w).__name__ == "ProductAboutView")
+            gesehen_about.update({r["component"]: r["value"] for r in seite.technical_rows})
+            dialog.destroy()
+
+        echt_modal = app.run_modal
+        app.run_modal = pruefe_about
+        try:
+            app.show_about_dialog()
+        finally:
+            app.run_modal = echt_modal
+        assert gesehen_about["Datenordner"] == str(mod.BASE_DIR), gesehen_about
+        assert gesehen_about[mod.APP_NAME] == mod.APP_VERSION, gesehen_about
 
         assert not fehler, fehler
         print("OK 3.25: Feldraster, erweiterte Eingabe in Übersichten, aufklappbare Abschnitte, "

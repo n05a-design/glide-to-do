@@ -40,15 +40,17 @@ def settings_context(app):
     ))
 
 
-def open_settings_dialog(app, monogram_factory):
+def open_settings_dialog(app, monogram_factory, initial=None):
     current = getattr(app, "_settings_controller", None)
     if current is not None and getattr(current.dialog, "_glide_modal_active", False):
         app.bring_dialog_to_front(current.dialog)
+        if initial:
+            current.view.select(initial)
         return
     context = settings_context(app)
     if current is not None:
         if current.context == context:
-            current.run(reopening=True)
+            current.run(reopening=True, initial=initial)
             return
         current.dialog.destroy()
     dialog = app._new_dialog(i18n.t("settings.title"), withdrawn=True,
@@ -59,7 +61,7 @@ def open_settings_dialog(app, monogram_factory):
         app._settings_controller = current
         app._settings_dialog = dialog
         app._center_dialog(dialog, min_width=850, min_height=650)
-        current.run()
+        current.run(initial=initial)
     except Exception:
         if dialog.winfo_exists():
             dialog.destroy()
@@ -75,6 +77,7 @@ class SettingsDialog:
         self.monogram_factory = monogram_factory
         self.previous_language = app.settings.get("language", "system")
         self.waiting_for_focus = False
+        self.initial = "general"
         dialog._glide_modal_finished = tk.BooleanVar(master=dialog, value=False)
         dialog.glide_close = self.cancel
         dialog.bind("<Destroy>", self.closed, add="+")
@@ -95,7 +98,7 @@ class SettingsDialog:
             language=i18n.get_language(), title=i18n.t("settings.title"),
             renderers=renderers, card_actions=actions, on_validate=self.host.validate,
             on_save=self.host.persist, on_saved=self.saved, on_close=self.cancel, modal=True,
-            texts={"close": i18n.t("button.cancel")}, nav_width=168,
+            texts={"close": i18n.t("button.cancel")}, nav_width=168, pages=app.settings_product_pages(),
         )
         self.view.pack(fill="both", expand=True)
         dialog.settings_view = self.view
@@ -103,7 +106,7 @@ class SettingsDialog:
         dialog.bind("<Escape>", self.cancel)
         dialog.bind("<Return>", self.submit)
 
-    def run(self, *, reopening=False):
+    def run(self, *, reopening=False, initial=None):
         dialog = self.dialog
         if reopening:
             if self.view.draft.is_dirty():
@@ -111,8 +114,10 @@ class SettingsDialog:
             self.host.reconcile_design_pair()
         if self.view.search_var.get():
             self.view.search_var.set("")
-        if self.view.active != "general":
-            self.view.select("general")
+        target = initial if initial in self.view.nav_items else "general"
+        self.initial = target
+        if self.view.active != target:
+            self.view.select(target)
         self.view.canvas.yview_moveto(0)
         self.view.nav_canvas.yview_moveto(0)
         dialog._glide_modal_finished.set(False)
@@ -123,7 +128,7 @@ class SettingsDialog:
     def focus_on_open(self, event):
         if event.widget is self.dialog and self.waiting_for_focus:
             self.waiting_for_focus = False
-            self.view.nav_items["general"].focus_set()
+            self.view.nav_items.get(self.initial, self.view.nav_items["general"]).focus_set()
 
     def cancel_chrome_retries(self):
         dialog = self.dialog

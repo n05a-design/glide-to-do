@@ -151,6 +151,7 @@ from glide_shell import showcase as glide_shell_showcase  # noqa: E402
 import image_preview as glide_image_preview  # noqa: E402
 import logo as glide_logo  # noqa: E402
 import brand as glide_brand  # noqa: E402
+import product_identity as glide_product_identity  # noqa: E402
 import sidebar_policy as glide_sidebar  # noqa: E402
 import home_tiles as glide_home  # noqa: E402
 import home_dashboard as glide_home_dashboard  # noqa: E402
@@ -21059,6 +21060,10 @@ class ListApp:
         except (OSError, ValueError) as exc:
             self.show_error(glide_i18n.t("ui.show_data_folder_dialog.change_data_folder", "Datenordner wechseln"), str(exc))
 
+    def open_data_folder(self):
+        """Öffnet den tatsächlich verwendeten Datenordner im Dateimanager des Systems."""
+        return self.open_external_path(BASE_DIR)
+
     def use_default_data_folder(self):
         if os.environ.get("GLIDE_DATA_DIR"):
             self.show_info(glide_i18n.t("ui.use_default_data_folder.data_folder", "Datenordner"), glide_i18n.t("ui.use_default_data_folder.glide_data_dir_is", "GLIDE_DATA_DIR ist für diesen Start gesetzt und hat Vorrang."))
@@ -33607,10 +33612,10 @@ class ListApp:
         self.save_settings()
         return entry if change.saved else None
 
-    def show_settings_dialog(self):
+    def show_settings_dialog(self, page=None):
         from settings_dialog import open_settings_dialog
 
-        open_settings_dialog(self, MonogramTile)
+        open_settings_dialog(self, MonogramTile, initial=page)
 
     def save_theme_setting(self):
         self.save_settings()
@@ -72734,29 +72739,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         except tk.TclError:
             pass
 
-    def about_text(self):
-        """Der Text von „Über Glide“ – eine Stelle für Fenster und Prüfung."""
-        return (
-            glide_i18n.t("ui.about_text.version_thank_you_for", '{app_name} – {description}\nVersion {app_version} · {app_release_name}\n\nDanke, dass du meine App benutzt.\nMit Glide kannst du Aufgaben planen und Ideen weiterentwickeln. Schön, dass es einen Platz in deinem Alltag gefunden hat.\n\nWarum mir Glide wichtig ist\nIch wollte Gedanken festhalten können, bevor sie im Alltag untergehen.\nAufgaben und Projekte sollten ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.\nGlide verbindet deine Tagesplanung mit Seiten, Pinnwänden und eigenen Zeichnungen.\n\n{brand} · {copyright}\nShaye.de – mailme@shaye.de\n\nSoftwarelizenz: Mozilla Public License 2.0 ({license_id}).\nQuellcode und Lizenztext: https://github.com/n05a-design/glide-to-do\nMitgelieferte Drittkomponenten behalten ihre eigenen Lizenzen.\n\nDeine Inhalte und Einstellungen werden in deinem gewählten Datenordner gespeichert. Automatische Sicherungen und Exporte helfen dir, deine Arbeit aufzubewahren.\nSpeicherort der Daten:\n{base_dir}', app_name=APP_NAME, description=glide_i18n.t("brand.description", glide_brand.DESCRIPTION), brand=glide_brand.BRAND_NAME, copyright=glide_brand.COPYRIGHT, app_version=APP_VERSION, app_release_name=APP_RELEASE_NAME, license_id=glide_brand.LICENSE_ID, base_dir=BASE_DIR)
-        )
-
-    def about_actions(self):
-        """Die zusätzlichen Schaltflächen von „Über Glide“.
-
-        Der Wechsel der Arbeitsdateien stand bis 3.24 nur im
-        Menü „Datei“. Gesucht wird er aber dort, wo der Speicherort genannt
-        wird: Wer den Pfad liest und ihn ändern will, steht in diesem Fenster
-        und fand keine Schaltfläche. Für den Cloudbetrieb – dieselbe Ablage auf
-        mehreren Geräten – ist genau das der Einstieg.
-        """
-        return (
-            (glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen"), self.show_release_notes_dialog, "muted"),
-            (glide_i18n.t("menu.help.more_programs", "Weitere Programme"), self.show_more_programs, "muted"),
-            (glide_i18n.t("ui.about_actions.move_working_files", "Arbeitsdateien verschieben"), self.show_data_folder_dialog, "ui_accent"),
-            (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder, "muted"),
-            (glide_i18n.t("ui.about_actions.open_folder", "Ordner öffnen"), lambda: self.open_external_path(BASE_DIR), "muted"),
-        )
-
     ABOUT_LOGO_HEIGHT = 56
 
     def show_release_notes_dialog(self):
@@ -72768,123 +72750,68 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """
         return self.themed_message_dialog(glide_i18n.t("ui.show_release_notes_dialog.what_s_new", "Neuerungen"), glide_release.history_text(APP_VERSION), kind="info")
 
-    def about_system_text(self):
-        """Laufzeit- und Frameworkangaben für „Über Glide“ (Shell-Vertrag `system_info`, E03)."""
-        info = glide_software_catalog.system_info(self.root)
-        return glide_i18n.t(
-            "ui.about_system.text", "Technik: Aufgabenformat {data_format}\n"
-            "Glide Shell {shell} · Glide Bento {bento}\nPython {python} · Tk {tk}\n{os}",
-            data_format=self.DATA_SCHEMA_VERSION, shell=info["glide_shell"],
-            bento=getattr(glide_bento, "BENTO_VERSION", "–"), python=info["python"], tk=info["tk"] or "–", os=info["os"])
+    def settings_product_pages(self):
+        """Seiten „Über diese App“ und „Weitere Projekte“ für den gemeinsamen Einstellungsrahmen (G6.4).
+
+        Es gibt genau eine Darstellung der Produktinformationen: die der
+        Bento-Seiten `ProductAboutView` und `PortfolioView`. Die Seiten werden
+        erst beim Öffnen der Kategorie gebaut und lesen Sprache, Datenordner
+        und Version dann neu. Die laufende Anwendung zeigt ihre tatsächliche
+        App-Version; der Katalogstand anderer Produkte bleibt unverändert.
+        """
+        katalog = self.software_catalog()
+
+        def bauen(kategorie):
+            def seite(parent, context, language):
+                from glide_bento.settings_view import product_pages
+                laufender_katalog = glide_product_identity.running_catalog(katalog, self.PRODUCT_ID, APP_VERSION)
+                info = glide_product_identity.about_info(
+                    self.PRODUCT_ID, APP_NAME, APP_VERSION, data_format=self.DATA_SCHEMA_VERSION, data_folder=BASE_DIR,
+                    labels={"data_format": glide_i18n.t("about.data_format", "Aufgabenformat"),
+                            "data_folder": glide_i18n.t("about.data_folder", "Datenordner")})
+                seiten = product_pages(laufender_katalog, self.PRODUCT_ID, info, on_link=self.open_catalog_link,
+                                       about=glide_product_identity.about_options(glide_i18n.t, glide_brand.LICENSE_ID),
+                                       ecosystem=glide_product_identity.ecosystem_options(glide_i18n.t))
+                return self._product_page_frame(kategorie, seiten[kategorie], parent, context, language)
+            return seite
+
+        seiten = {"about": bauen("about")}
+        if katalog is not None and katalog.products():
+            seiten["ecosystem"] = bauen("ecosystem")
+        return seiten
+
+    def _product_page_frame(self, kategorie, fabrik, parent, context, language):
+        """Hostbeigaben um eine Produktseite: „Neuerungen“ unter „Über“, der Offline-Hinweis über „Weitere Projekte“."""
+        hintergrund = context.resolve_color("canvas_bg")
+        rahmen = tk.Frame(parent, bg=hintergrund, bd=0, highlightthickness=0)
+        abstand = context.tokens.gap_default
+        if kategorie == "ecosystem":
+            hinweis = tk.Label(
+                rahmen,
+                text=glide_i18n.t(
+                    "ui.more_programs.intro",
+                    "Alle freien Programme aus dem Glide Software-Ökosystem im Überblick. Die Übersicht arbeitet "
+                    "vollständig offline; Links öffnen sich erst nach deinem Klick im Browser.",
+                ),
+                bg=hintergrund, fg=context.resolve_color("text_muted"),
+                font=context.resolve_font(context.tokens.font_size_small), anchor="w", justify="left", wraplength=480)
+            hinweis.pack(fill="x", pady=(0, abstand))
+            rahmen.bind("<Configure>", lambda e: hinweis.configure(wraplength=max(260, e.width - 8)), add="+")
+        seite = fabrik(rahmen, context, language)
+        seite.pack(fill="x")
+        if kategorie == "about":
+            neuerungen = context.make_button(
+                rahmen, glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen"), self.show_release_notes_dialog, "button_bg")
+            neuerungen.pack(anchor="w", pady=(abstand, 0))
+            rahmen.release_notes_button = neuerungen
+        rahmen.product_page = seite
+        return rahmen
 
     def show_about_dialog(self):
-        """Gemeinsame Über- und Produktfamilienansicht (Bento `ProductAboutView`) mit technischen Aktionen."""
-        previous_focus = self.current_focus_widget()
-        import glide_bento.marketing as glide_marketing
-        katalog = self.software_catalog()
-        dialog = self._new_dialog(
-            glide_i18n.t("menu.help.about", "Über {app_name}", app_name=APP_NAME),
-            resizable=(True, True),
-            minsize=(760, 620),
-        )
-        dialog.configure(bg=self.theme["bg"])
-
-        flaeche = tk.Frame(dialog, bg=self.theme["bg"])
-        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 8))
-        canvas = tk.Canvas(
-            flaeche,
-            bg=self.theme["bg"],
-            highlightthickness=0,
-            bd=0,
-            yscrollincrement=24,
-            takefocus=True,
-        )
-        balken = ThemedAutoScrollbar(
-            flaeche,
-            bg_color=self.theme["bg"],
-            track_color=self.theme["bg"],
-            thumb_color=self.theme["input_border"],
-            active_thumb_color=self.theme["muted"],
-            width=10,
-            radius=5,
-        )
-        canvas.configure(yscrollcommand=balken.set)
-        balken.set_command(canvas.yview)
-        balken.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-
-        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
-        fenster_id = canvas.create_window(0, 0, window=inhalt, anchor="nw")
-        inhalt.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(fenster_id, width=e.width))
-        self.bind_mousewheel(canvas)
-        self.bind_mousewheel(dialog, target=canvas)
-
-        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
-        sprache = "en" if glide_i18n.get_language() == "en" else "de"
-        app_info = glide_software_catalog.AppInfo(
-            product_id=self.PRODUCT_ID,
-            name=APP_NAME,
-            version=APP_VERSION,
-            status="prerelease",
-            extra={
-                glide_i18n.t("about.data_format", "Aufgabenformat"): str(self.DATA_SCHEMA_VERSION),
-                glide_i18n.t("about.data_folder", "Datenordner"): str(BASE_DIR),
-            },
-        )
-        about_view = glide_marketing.ProductAboutView(
-            inhalt,
-            kontext,
-            katalog,
-            current_id=self.PRODUCT_ID,
-            app_info=app_info,
-            language=sprache,
-            tagline=glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen."),
-            description_title=glide_i18n.t("about.story.title", "Warum mir Glide wichtig ist"),
-            description=glide_i18n.t(
-                "about.story.text",
-                "Gedanken sollten festgehalten werden können, bevor sie im Alltag untergehen. "
-                "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.",
-            ),
-            credits=(
-                (
-                    "♥ " + glide_i18n.t("about.credit.code", "Mit Herz programmiert"),
-                    glide_i18n.t("about.credit.code_detail", "KI-verstärkt"),
-                ),
-                (
-                    "♥ " + glide_i18n.t("about.credit.design", "Mit Herz gestaltet"),
-                    glide_i18n.t("about.credit.design_detail", "Ohne KI"),
-                ),
-            ),
-            extra_links=(
-                ("GitHub", "https://github.com/n05a-design"),
-                (glide_i18n.t("about.link.website", "Webseite"), "https://shaye.de"),
-                ("Instagram", "https://www.instagram.com/off.shaye/"),
-            ),
-            license_text=glide_brand.LICENSE_ID,
-            on_link=self.open_catalog_link,
-            hero_logo_size=96,
-            include_current_in_family=False,
-        )
-        about_view.pack(fill="both", expand=True)
-        dialog._about_view = about_view
-        self._last_about_view = about_view
-
-        footer = tk.Frame(dialog, bg=self.theme["bg"])
-        footer.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(4, self.DIALOG_PAD_Y))
-        for title, command, color in self.about_actions():
-            self._make_dialog_button(footer, title, command, color).pack(
-                side="left", padx=(0, 8))
-        close = self._make_dialog_button(
-            footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "confirm")
-        close.pack(side="right")
-        dialog.bind("<Escape>", lambda _event: dialog.destroy())
-        dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-        self._center_dialog(dialog, min_width=980, min_height=740)
-        self._schedule_windows_chrome_theme(dialog)
-        close.focus_set()
-        self.run_modal(dialog)
-        self.restore_focus(previous_focus)
+        """„Über Glide“ ist die Kategorie „Über diese App“ im gemeinsamen Einstellungsrahmen (G6.4)."""
+        vorher = self.current_focus_widget()
+        self.show_settings_dialog("about")
+        self.restore_focus(vorher)
         return "break"
 
     # --- Weitere Programme (Ecosystem E03) ------------------------------------
@@ -72903,104 +72830,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             webbrowser.open(url)
 
     def show_more_programs(self, event=None):
-        """Eigenes Fenster mit allen Programmen des Ökosystems (inkl. Glide); höchstens einmal offen."""
-        vorhanden = getattr(self, "_more_programs_window", None)
-        try:
-            if vorhanden is not None and vorhanden.winfo_exists():
-                glide_modal_session.bring_to_front(vorhanden)
-                return vorhanden
-        except tk.TclError:
-            pass
-        import glide_bento.marketing as glide_marketing
-        katalog = self.software_catalog()
-        fenster = self._new_dialog(glide_i18n.t("menu.help.more_programs_title", "Weitere Programme"), minsize=(520, 480))
-        self._more_programs_window = fenster
-        intro = tk.Label(
-            fenster,
-            text=glide_i18n.t(
-                "ui.more_programs.intro",
-                "Alle freien Programme aus dem Glide Software-Ökosystem im Überblick. Die Übersicht arbeitet "
-                "vollständig offline; Links öffnen sich erst nach deinem Klick im Browser.",
-            ),
-            bg=self.theme["bg"],
-            fg=self.theme["muted"],
-            font=app_font(10),
-            anchor="w",
-            justify="left",
-            wraplength=920,
-        )
-        intro.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 8))
-
-        flaeche = tk.Frame(fenster, bg=self.theme["bg"])
-        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X)
-        canvas = tk.Canvas(flaeche, bg=self.theme["bg"], highlightthickness=0, bd=0, yscrollincrement=24, takefocus=True)
-        balken = ThemedAutoScrollbar(
-            flaeche,
-            bg_color=self.theme["bg"],
-            track_color=self.theme["bg"],
-            thumb_color=self.theme["input_border"],
-            active_thumb_color=self.theme["muted"],
-            width=10,
-            radius=5,
-        )
-        canvas.configure(yscrollcommand=balken.set)
-        balken.set_command(canvas.yview)
-        balken.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-
-        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
-        fenster_id = canvas.create_window(0, 0, window=inhalt, anchor="nw")
-        inhalt.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
-
-        def _resize_scroll(e):
-            canvas.itemconfigure(fenster_id, width=e.width)
-            intro.configure(wraplength=max(260, e.width - 8))
-
-        canvas.bind("<Configure>", _resize_scroll)
-        self.bind_mousewheel(canvas)
-        self.bind_mousewheel(fenster, target=canvas)
-
-        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
-        sprache = "en" if glide_i18n.get_language() == "en" else "de"
-        texte = {
-            "status": {
-                "concept": glide_i18n.t("ui.more_programs.status.concept", "Konzept"),
-                "development": glide_i18n.t("ui.more_programs.status.development", "In Entwicklung"),
-                "prerelease": glide_i18n.t("ui.more_programs.status.prerelease", "Vorabversion"),
-                "released": glide_i18n.t("ui.more_programs.status.released", "Veröffentlicht"),
-                "maintenance": glide_i18n.t("ui.more_programs.status.maintenance", "Wartung"),
-                "discontinued": glide_i18n.t("ui.more_programs.status.discontinued", "Eingestellt"),
-            },
-            "links": {
-                "website": glide_i18n.t("ui.more_programs.link.website", "Website"),
-                "repository": glide_i18n.t("ui.more_programs.link.repository", "Quellcode"),
-                "documentation": glide_i18n.t("ui.more_programs.link.documentation", "Dokumentation"),
-                "download": glide_i18n.t("ui.more_programs.link.download", "Downloads"),
-            },
-            "license": glide_i18n.t("ui.more_programs.license", "Lizenz"),
-            "version": glide_i18n.t("ui.more_programs.version", "Version"),
-            "this_app": glide_i18n.t("ui.more_programs.this_app", "Diese Anwendung"),
-        }
-        portfolio = glide_marketing.PortfolioView(
-            inhalt,
-            kontext,
-            katalog,
-            current_id=self.PRODUCT_ID,
-            language=sprache,
-            on_link=self.open_catalog_link,
-            texts=texte,
-            include_current=True,
-        )
-        portfolio.pack(fill="both", expand=True)
-
-        fuss = tk.Frame(fenster, bg=self.theme["bg"])
-        fuss.pack(fill="x", padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        self._make_dialog_button(fuss, glide_i18n.t("button.close", "Schließen"), fenster.destroy, "muted").pack(side="right")
-        fenster.bind("<Escape>", lambda _e: fenster.destroy())
-        self._center_dialog(fenster, min_width=1020, min_height=660)
-        self._schedule_windows_chrome_theme(fenster)
-        self._more_programs_portfolio = portfolio
-        return fenster
+        """„Weitere Programme“ ist die Kategorie „Weitere Projekte“ im gemeinsamen Einstellungsrahmen (G6.4)."""
+        vorher = self.current_focus_widget()
+        self.show_settings_dialog("ecosystem")
+        self.restore_focus(vorher)
+        return "break"
 
     # --- Projektübersicht (Ecosystem E04) -------------------------------------
     def project_dashboard_data(self, today=None):

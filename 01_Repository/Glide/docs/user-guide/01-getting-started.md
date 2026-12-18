@@ -61,7 +61,7 @@ The sidebar shows system rows: **Home**, **Today**, **Labels**, **Templates** an
 - **Two columns** (development state 1.1.0, Glide Bento 0.2.0): in **Customize home**, a tile can span two of three columns at its place in the order (**Two columns**, back with **One column**). With two columns it spans the full width at its place, with one column it is normal. **Full width** still puts a tile above the grid.
 - **Empty states** (development state 1.1.0): if all tiles are hidden, a card offers **Set up home …** and **Show default tiles**. Empty lists, Today, the page overview, boards and notebooks name their state and the next step; there is no first-run wizard or tour.
 - **Customize home**, below the tiles, lets you drag, hide and resize tiles. **Settings › Appearance & Controls › Configure Home …** offers **Restore default**. Restoring defaults resets tile widths, order and visibility.
-- After an update, a "New in Glide" card lists what changed in the last three versions with entries. **Help › About Glide › What's new …** keeps the full history.
+- After an update, a "New in Glide" card lists what changed in the last three versions with entries. **Help › About Glide › What's new** (under Settings › About this app) keeps the full history.
 - **Gismo** is Glide's drawn companion. His mood mirrors your task collection, not you. Enable his tile in Customize home to see him on Home and in empty states.
 
 ## Search and the command palette
@@ -72,8 +72,8 @@ Ctrl/Cmd+O or the magnifier in the header opens search. It finds pages, items an
 
 - **View › Project overview …** opens a read-only Bento dashboard built from your real data: overall and per-project completion rates, knowledge-document counts (pages, notes, drawings and galleries), task status, open-task importance, a 56-day activity heatmap, upcoming deadlines and a sortable project table with completion and knowledge counts. Projects without tasks have no completion rate. Use **Refresh** after changes; the refreshed figures reflect the current state after Undo or Redo. Supports light/dark themes and keyboard navigation; press Escape to close.
 - **Help › Component gallery …** shows 78 live UI examples (16 Shell + 62 Bento, including 55 compositions) with search and category filters. It is read-only and never changes your data.
-- **Help › More programs …** lists other free ecosystem applications offline from the bundled catalog. External links open only after you click them.
-- **Help › About Glide** (or clicking the header logo) displays product details, the MPL-2.0 licence and the active Glide Shell, Glide Bento, Python, Tk and OS versions.
+- **Help › More programs …** opens Settings › More projects: other free ecosystem applications, listed offline from the bundled catalog. External links open only after you click them.
+- **Help › About Glide** (or clicking the header logo) opens Settings › About this app with product details, the running app version, the MPL-2.0 licence and the active Glide Shell, Glide Bento, Python, Tk and OS versions. "Change data folder", "Use default folder" and "Open data folder" are in Settings › Data and storage.
 - **Sidebar navigation locations:** Lists, pages, notes and drawings can be placed under a chosen navigation parent (`nav_parent_id`) in the sidebar without changing their content type; if a target folder is missing, they fall back visibly to their home folder.
 
 ## Where to go next

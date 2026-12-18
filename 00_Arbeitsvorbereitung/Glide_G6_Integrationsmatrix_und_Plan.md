@@ -2,7 +2,7 @@
 
 Stand 13.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
-Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 und G6.5 erfordern eine eigene produktive Freigabe.
+Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 18.12.2026 lokal umgesetzt (Branch `claude/glide-g64-product-identity`, nicht gepusht, Integration braucht eine eigene Freigabe); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 
 ## 1. Arbeitsweise und Belegarten
 
@@ -159,11 +159,13 @@ D104: System V1.133.0, Shell 0.18.0 (strukturierte Entwurfswerte, Rohtext, Abgle
 
 ### G6.4 Produktidentität und weitere Projekte
 
+- **Stand 18.12.2026:** lokal umgesetzt, System V1.139.0, `product_identity.py` (M164), `T408`, `T402` (12); nicht gepusht, nicht integriert.
 - **Ziel:** „Über diese App“ und „Weitere Projekte“ als Kategorien im Einstellungsrahmen über `product_pages`; Info-Menüeinträge öffnen die Kategorien; alte Einzeldialoge entfallen, sobald gleichwertig.
 - **Dateien:** `app.pyw` (`show_about_dialog` und `show_more_programs`, Stand Main `4e56d56c` ab Zeile 72780 bzw. 72905; Einstellungsdialog `settings_dialog.py` ohne `pages=`), Menüaufbau. **Vorhanden:** `ProductAboutView`, Katalog, T396. **Abhängigkeiten:** G6.3. **Versionen:** App, System; Katalogversion nur bei Katalogänderung. **Daten:** keine. **Prüfung:** T396, Offline-Test, Link-Verhalten nur nach Klick, Lokalisierung DE/EN. **Abnahme:** keine doppelte Produktpflege, gleiche Inhalte wie heute. **Risiko:** niedrig bis mittel. **Rollback:** Revert; alte Dialoge bleiben bis dahin erreichbar. **Owner:** Entscheidung 1.
 
 ### G6.5 Lizenzdarstellung (nur Darstellung)
 
+- **Stand 18.12.2026: bewusst zurückgestellt durch Inhaberentscheidung; nicht umgesetzt, keine Premium-Kategorie.** Die Bausteine bleiben samt Tests erhalten.
 - **Ziel:** `LicenseView` als Kategorie „Lizenz und Premium“, nur wenn Owner es freigibt; Anzeige „Free“, keine gesperrte Funktion, `RejectingVerifier` als Standard.
 - **Abhängigkeiten:** G6.3, Owner-Entscheidung 4. **Prüfung:** T397/T398 plus Test „keine bisher freie Funktion wird gesperrt“. **Risiko:** rechtlich-kommerziell, nicht technisch. **Rollback:** Kategorie nicht registrieren. **Nicht Teil:** Schlüssel, Server, Preise, Bezahlschranken.
 
@@ -209,3 +211,19 @@ Der aktuelle [D115-Nachfolgecheckpoint](../01_Repository/Glide/docs/07_QA_BERICH
 ## 11. Nicht geprüft und offen
 
 Native Bedienung auf macOS und Windows (Maus, Trackpad, Tastatur, Fokus, DPI), Screenreader, persönliche Abnahme, A10, die OneDrive-Cloud-Verfügbarkeit des Archivs, alle Eigenschaften der Abschnitt-9-Liste „nicht bewertet“. P08 bleibt BLOCKIERT, PDF-Fail-close aktiv, M15 deaktiviert, Aufgabenformat 27, Austauschformat 2, Checkpoint-Format 2 unverändert.
+
+## 11. Restmatrix G6.6 (Stand 18.12.2026)
+
+| Paket / Punkt | Stand | Beleg | Offen |
+|---|---|---|---|
+| G6.1 Hostvertrag | abgeschlossen, in Main | PR #249 | Consumer-Pin-Freigabe getrennt |
+| G6.2 Seitenleiste (Variante B) | in Main integriert | PR #263, Main-Qualifikation, PR #264 (Doku) | persönliche macOS-/Windows-Abnahme, Windows-DPI |
+| G6.3 Einstellungen | abgeschlossen, in Main | PR #250 | – |
+| G6.4 Produktidentität | **lokal umgesetzt, nicht integriert** | Branch `claude/glide-g64-product-identity`, T402/T408, gezielte Suiten grün | Freigabe zu Push/PR/Merge, Remote-Matrix, persönliche Abnahme |
+| G6.5 Lizenzdarstellung | **bewusst zurückgestellt (Inhaberentscheidung)** | Bausteine und Tests erhalten | keine Umsetzung; G6.6 kann ohne G6.5 schließen, die Lizenzseite ist als zurückgestellt auszuweisen |
+| Main-Checkpoint | vorhanden (`5010aa70…`, aus `4e56d56c`) | QA-Bericht | nicht als Consumer-Pin freigegeben; für G6.4 neuer Checkpoint erst nach Integration |
+| Consumer-Pins (STEPS, Chess & Chains) | unverändert (M2-Pin `d10a9200…`) | – | Freigabe getrennt |
+| Persönliche Abnahme macOS/Windows | offen | – | gilt nicht für neue Produktänderungen |
+| Windows-DPI 100/125/150/200 %, Screenreader | offen | – | Inhaber |
+| CodeQL (I12) | Umstellung vorbereitet, **nicht ausgeführt** | QA-Bericht, Abschnitt G6.4 | Inhaberentscheidung, getrennte Nachweise (Lauf erfolgreich / `.pyw`-Abdeckung) |
+
