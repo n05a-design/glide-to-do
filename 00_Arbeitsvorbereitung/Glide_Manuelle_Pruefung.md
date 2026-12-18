@@ -7,9 +7,9 @@ Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 ·
 
 Die zukünftige D115-Bedienabnahme für gemeinsame Textachsen und Abstandsrollen folgt dem [M3-Auftrag](Glide_Entwicklungsplan.md#m3--umsetzung-von-d115). Mit synthetischen Daten je Host DE/EN, helle und dunkle Themes, unterschiedliche Schrift- und Fenstergrößen sowie DPI- und Monitorwechsel prüfen. Geometrie, Fokus, Trackpad und tatsächliche Ansagen getrennt protokollieren.
 
-## G6.4 Produktidentität im Einstellungsrahmen – persönliche Abnahme offen (18.12.2026, lokaler Stand)
+## G6.4 Produktidentität im Einstellungsrahmen – persönliche Abnahme offen (Main `b6143008`, 19.12.2026)
 
-Gilt erst für einen integrierten Stand; frühere Abnahmen übertragen sich nicht. macOS und Windows je getrennt, Hell und Dunkel, Deutsch und Englisch:
+Gilt für den integrierten Stand; frühere Abnahmen übertragen sich nicht. macOS und Windows je getrennt, Hell und Dunkel, Deutsch und Englisch:
 1. Hilfe › Über Glide, Klick auf das Kopflogo und (macOS) das Anwendungsmenü öffnen genau ein Einstellungsfenster in „Über diese App“; Version entspricht der laufenden App (nicht 1.2.1), Logo, Beschreibung, Lizenz, Links öffnen nur nach Klick.
 2. Hilfe › Weitere Programme öffnet „Weitere Projekte“ mit drei Karten; „Diese Anwendung“ nur bei Glide; kein Netzzugriff beim Öffnen.
 3. Tastatur: Pfeile/Tab in der Kategorieliste, Escape schließt, Fokus kehrt zur vorherigen Stelle zurück; kompakter Modus und Aktionsauswahl führen in dieselben Kategorien.
