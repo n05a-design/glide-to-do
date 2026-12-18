@@ -1,8 +1,23 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## Aktueller Stand: G6.2 in Main integriert (18.12.2026)
+
+- **Repository und Quelle:** `https://github.com/n05a-design/glide-to-do`, Branch `main`, Commit `4e56d56c181c13b6c02a207716d047c1eaf28db2` (Merge von PR #263 am 18.12.2026, 17:17 MEZ), Git-Tree `ee9f1303dcc24d84addc65bfefd85d2f006b9ea6` (identisch mit dem R10-Entwicklungscommit `6d7c3a122173270c45ea545819d01521ea71da44`). Neuere belegte Repository-Stände haben Vorrang.
+- **Versionen:** App 1.3.1, System V1.138.4, Shell 0.21.2 (Kompatibilitätsbasis 0.6.2), Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2.
+- **Runtime (macOS arm64):** CPython 3.14.11 mit Tcl/Tk 9.1.0 Aqua aus dem verifizierten D104-Runtime-Bau, als QA-Venv im lokalen Prüfordner; kein Neubau nötig. Windows hat eine eigene native Runtime; macOS-Runtime-Dateien nie als Windows-Runtime verwenden.
+- **Checkpoints:** neuer, aus Main erzeugter Format-2-Checkpoint `5010aa7083109b5912220cb3ff6f95a08cc4258b642cf52f594379d9ff4c619a` (technisch qualifiziert, **nicht** als Consumer-Pin freigegeben). Historisch: R10-Checkpoint `52b27d1448d08181ce67747b075c17c44081e60db39e4124aa894c5c405c71bc` (gebunden an `6d7c3a12`, nicht umdeklarieren); der freigegebene M2-Pin `d10a92005e2e2c50…` bleibt unverändert.
+- **Bestandene Prüfungen:** Remote auf Main: Dokumentation, Vollmatrix (Linux 159/0/1, Windows 159/0/1), Windows-Paketbau, Merge-Tor, macOS-Paketbau mit isoliertem Start. Native macOS-Vollprüfung auf dem identischen R10-Baum (158 ausgeführt, 0 Fehler, Aqua 3.14.11/Tk 9.1.0). Auf Main wurde sie wegen Tree-Gleichheit nicht wiederholt. Details im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+- **Offen:** persönliche Sicht- und Bedienabnahme des integrierten Main (macOS und Windows, Windows-DPI 100/125/150/200 %), Screenreader-Abnahme (CI-Jobs im Main-Lauf übersprungen), Inhaberfrage I12 zu CodeQL (eigener Workflow `disabled_manually`; Standardeinrichtung aktiv und grün, `.pyw`-Abdeckung unbestätigt).
+- **Verbindliche Entscheidungen:** D104, D109, D112–D116. D113: Seitenleiste mit Erweitert/Kompakt/Ausgeblendet über einen zyklischen Kopfschalter, **kein** Einstellungsknopf in der Kopfzeile (Einstellungen über Fußzeile, kompaktes Zahnrad, Anwendungsmenü, `Cmd/Strg+,`, natives macOS-Menü, Überlaufmenü, Kompaktmodus). Kein zweiter Einstellungsdialog.
+- **Aktuelle Aufgabe:** Vorbereitung G6.4 (Produktidentität und Weitere Projekte in die Einstellungen; braucht eigene Inhaberfreigabe), Entscheidungsvorlage G6.5 (Lizenzdarstellung, rein informativ), Restmatrix G6.6, danach M3–M7. Branch für G6.4 nach Freigabe: `claude/glide-g64-product-identity` von `origin/main`.
+- **Bekannte Risiken:** Glide-Katalogversion 1.2.1 gegen App 1.3.1 (G6.4, Doppelpflege); CodeQL-Abdeckung der `.pyw`-Hauptdatei; fehlende native Windows- und Screenreader-Abnahme.
+- **Zusammenarbeit:** GitHub Main führt. Windows und macOS haben getrennte Arbeitskopien und Runtimes. OneDrive ist nur Sicherung und Übergabe, keine aktive Git-Arbeitskopie. Kein Push, PR, Merge, Tag, Release, Consumer-Pin-Wechsel oder Löschen ohne ausdrückliche Inhaberfreigabe.
+
+### Vorheriger Zwischenstand (Variante B + R09 + R10, Stand vor dem Merge von PR #263)
+
 ## G6.2 Workspace- und Seitenleistenintegration – Variante B + R09 + R10 (18.12.2026)
 
-Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt), PR #263 offen, R10-Ausgangsstand `5d131b5108bd59b3d8a3b2be77b492c7851845a4` (Tree `a74cc6ee7de1411017837890837450d03217f335`).
+Branch `codex/glide-14-g62-workspace-integration`, Ausgangsbasis Main `e7705836da4f6c498dc06f62cb2abb14f4f15f75` (Tree `338b12c8f09b9bfb5dffb3fe68cd0fb7e7354380`, PR #262 gemergt), PR #263 (inzwischen gemergt), R10-Ausgangsstand `5d131b5108bd59b3d8a3b2be77b492c7851845a4` (Tree `a74cc6ee7de1411017837890837450d03217f335`).
 Korrekturabschluss der plattformübergreifenden Remote-CI-Befunde R10.1–R10.5 auf dem Variante-B-Stand:
 - **Glide Shell 0.21.2 & Glide Bento 0.10.2 (`0` Python-Diff in Bento):** `WorkspaceHost` (`glide_shell/workspaces.py`, rückwärtskompatibel ab `0.6.2`) bindet nun `<Map>` auf `sidebar_canvas` (`_restore_nav_map`), da Tk's `CanvasEventProc` (`tkCanvas.c`) eingebettete Fenster bei `UnmapNotify` unmapped, jedoch keinen `MapNotify`-Handler besitzt. Ohne `<Map>`-Nachführung blieb `sidebar_nav` unter X11/Xvfb nach Aus- und Wiedereinblenden bei gleicher Breite unmapped (R10.1 `test_03b_r01:205`, R10.2 `test_03c_r06:298`).
 - **Glide Adapter (`src/glide/sidebar_host.py`, M163) & produktive Integration (`src/glide/app.pyw`):**
@@ -12,7 +27,7 @@ Korrekturabschluss der plattformübergreifenden Remote-CI-Befunde R10.1–R10.5 
 - **Qualifizierung & Grenzen:** Lokale Aqua-9.1.0-/CPython-3.14.11-Vollprüfung (`pruefen.py --zugang-nativ --modus voll --vordergrund --timeout 900`: `158/158` OK, `0` Fehler, WA-42 `GlidePruefung/lauf-p5j0vdvc`, `T407` `23/23` in `19,022 s`, `app_sha256 = d2a744108aa80f9a8e56efdc04b0f0c455408b95e0ed72a72c90c4143c3b3aaa`; vorheriger Erstlauf `lauf-k7s3b7wp` extern durch macOS-Sperrzustand bei `test_bereiche3331.py:122` abgebrochen) und strenge CI-Grundstufe (`ci_grundstufe.py --lieferstand-streng`: `19/19` OK, WA-42 `GlidePruefung/lauf-n9xu02j9`) dokumentiert im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md); erneute Remote-CI-Qualifizierung auf Linux x64 (Xvfb) und Windows x64 steht bis zur ausdrücklichen Push-Freigabe aus.
 
 System V1.138.4, Glide 1.3.1, Glide Shell 0.21.2, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2 unverändert.
-Nächste Schritte:
+Nächste Schritte (erledigt, historisch; aktuell siehe oben):
 1. Nach ausdrücklicher Inhaberfreigabe Push des R10-Korrekturcommits auf `codex/glide-14-g62-workspace-integration` (PR #263 bleibt bis dahin offen; kein Merge vor grüner Remote-Vollmatrix) und Verifizierung der Linux-x64-/Windows-x64-/macOS-CI-Matrix.
 2. Erneute persönliche Sichtabnahme des finalen G6.2-Kandidaten; danach G6.4 Produktidentität & G6.5 Lizenzdarstellung gemäß Entwicklungsplan (ohne eigenmächtige Änderung von App-Version oder Consumer-Pins).
 

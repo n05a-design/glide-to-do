@@ -1,6 +1,33 @@
+## G6.2 in Main integriert – Nachqualifizierung und Abschluss (18.12.2026)
+
+PR #263 wurde am 18.12.2026 um 16:17:15 UTC (17:17 MEZ) in `main` gemergt. Merge-Commit `4e56d56c181c13b6c02a207716d047c1eaf28db2` (Eltern `e7705836da4f6c498dc06f62cb2abb14f4f15f75` und `6d7c3a122173270c45ea545819d01521ea71da44`). Der Git-Tree `ee9f1303dcc24d84addc65bfefd85d2f006b9ea6` ist mit dem des R10-Kandidaten `6d7c3a12` identisch; der Quellbestand ist byteidentisch.
+
+Remote belegt (Quelle: GitHub-Actions-Abfrage am 18.12.2026):
+
+| Stand | Lauf/Job | Ergebnis |
+|---|---|---|
+| Main `4e56d56c` | Dokumentation, Lauf 50336161538 | erfolgreich |
+| Main `4e56d56c` | Vollmatrix, Lauf 50336161757 | erfolgreich |
+| Main `4e56d56c` | Vollprüfung Linux/Xvfb, Job 155278561331 | 159 Schritte ausgeführt, 0 Fehler, 1 erwarteter Skip (Sichtprüfung) |
+| Main `4e56d56c` | Vollprüfung Windows x64, Job 155278561442 | 159 Schritte ausgeführt, 0 Fehler, 1 erwarteter Skip |
+| Main `4e56d56c` | Windows-Paketbau, Job 155315434061; Merge-Tor, Job 155318341481 | erfolgreich |
+| Main `4e56d56c` | macOS-Paketbau und isolierter Start, Lauf 50336161954 | erfolgreich; **keine** volle native macOS-Prüfung in diesem Push-Lauf |
+| R10 `6d7c3a12` | Pull-Request-Vollmatrix, Lauf 50324162776 | erfolgreich |
+| R10 `6d7c3a12` | explizite native macOS-Vollprüfung, Lauf 50324204541, Job 155279278443 | 158 Schritte ausgeführt, 0 Fehler, 2 erwartete Skips |
+
+Im Main-Lauf 50336161757 wurden die Jobs „Tk 9.1 und NVDA (Windows x64)“, „UI-Diagnose (Windows x64)“ und „Tk 9.1, AT-SPI und Orca (Linux x64)“ übersprungen. Ein aktueller automatisierter Screenreader-Nachweis für Main besteht daher nicht.
+
+Die native macOS-Vollprüfung des identischen R10-Baums gilt auch für Main; ein erneuter Lauf auf Main wurde nicht ausgeführt (Tree-Gleichheit).
+
+**CodeQL:** Der eigene Workflow `.github/workflows/codeql.yml` ist `disabled_manually`. Die GitHub-Standardeinrichtung (konfiguriert, Python/Actions/Ruby) lief auf `4e56d56c` erfolgreich mit 0 Ergebnissen und 0 offenen Alerts. Ob die Hauptdatei `app.pyw` von ihr erfasst wird, ist unbestätigt (Inhaberfrage I12).
+
+**Framework-Checkpoint aus Main:** `5010aa7083109b5912220cb3ff6f95a08cc4258b642cf52f594379d9ff4c619a` (Format 2, 73 Dateien, `source_commit` `4e56d56c181c13b6c02a207716d047c1eaf28db2`, Shell 0.21.2, Bento 0.10.2, System V1.138.4, App 1.3.1), zweimal aus Git-Blobs erzeugt (Inhalt bis auf `created` gleich) und mit `framework_checkpoint.py --pruefen` bestanden. Gegenüber dem R10-Checkpoint `52b27d14…` unterscheiden sich nur `SHELL_MANIFEST.json` und `BENTO_MANIFEST.json` im Feld `quell_commit`. Der Checkpoint ist technisch qualifiziert, **nicht** als Consumer-Pin freigegeben; der M2-Pin bleibt unverändert.
+
+Nicht erfolgt: persönliche Sicht- und Bedienabnahme des integrierten Main (macOS, Windows, Windows-DPI), Screenreader-Abnahme.
+
 ## G6.2 R10 Plattformübergreifende CI-Regressionen (18.12.2026)
 
-Ausgangsbasis: `codex/glide-14-g62-workspace-integration` @ `5d131b5108bd59b3d8a3b2be77b492c7851845a4` (Git-Tree `a74cc6ee7de1411017837890837450d03217f335`, Main-Basis `e7705836da4f6c498dc06f62cb2abb14f4f15f75`, PR #263 offen).
+Ausgangsbasis: `codex/glide-14-g62-workspace-integration` @ `5d131b5108bd59b3d8a3b2be77b492c7851845a4` (Git-Tree `a74cc6ee7de1411017837890837450d03217f335`, Main-Basis `e7705836da4f6c498dc06f62cb2abb14f4f15f75`; PR #263 war zu diesem Zeitpunkt offen und wurde danach gemergt, siehe Abschnitt „G6.2 in Main integriert“).
 
 - **Ausgewertete Remote-CI-Originalbelege auf `5d131b51`:**
   - Push-Workflow `50244355195`: Linux/Xvfb Tk 9.1 (`154965810088`, Python 3.14.8, `failure` in `T407` `test_03b_r01:205`, `test_03c_r06:298`, `test_17:1469`), Windows x64 Tk 9.1 (`154965810053`, AMD EPYC, Python 3.14.7, `failure` in `test_aufraeumen330.py:197` mit `IndexError: string index out of range`), Merge-Tor (`154982024591`, `failure`), Grundstufe Linux Tk 8.6 (`success`), PowerShell-Bootstrap (`success`).
@@ -20,7 +47,7 @@ Ausgangsbasis: `codex/glide-14-g62-workspace-integration` @ `5d131b5108bd59b3d8a
   - **Abgebrochener Erstlauf (externer macOS-Sperrzustand, keine Produktregression):** WA-42 `GlidePruefung/lauf-k7s3b7wp` (`62` Schritte bis einschließlich `test_fundament333` grün, darunter `test_aufraeumen330` und `test_features330`); Abbruch bei Schritt 63 (`test_bereiche3331.py:122`) ausschließlich wegen zwischenzeitlich gesperrtem macOS-Bildschirm (`CGSSessionScreenIsLocked = 1`, `[NSApp isActive] = False`, `tk.Tk().focus_get() = None`, wodurch `focus_set(); event_generate('<Return>')` verworfen wird; per nackter `tk.Tk()`-Gegenprobe eindeutig von Produktregressionen abgegrenzt).
   - **Vollständiger nativer Aqua-Wiederholungslauf (entsperrter Vordergrund, Preflight `policy=0`, `isActive=True`, `focus_get='.'`):** `pruefen.py --zugang-nativ --modus voll --vordergrund --timeout 900` (`41m26s`): **Exitcode `0`** (`160` Gesamtschritte: `158` ausgeführt mit `0` Fehlern, `2` planmäßig übersprungen: `Screenshots` [nur Linux/X11 / Windows `releasedaten.py`] und `Sichtprüfung` [manuelle Bildprüfung]); `app_sha256 = d2a744108aa80f9a8e56efdc04b0f0c455408b95e0ed72a72c90c4143c3b3aaa`; WA-42-Nachweis `GlidePruefung/lauf-p5j0vdvc`; darin `T407` (`test_g62_workspace_integration.py`) **`23/23 OK` in `19,022 s`**.
   - **Strenge CI-Grundstufe (`ci_grundstufe.py --lieferstand-streng`):** **Exitcode `0`** (`19/19` Schritte bestanden, WA-42 `GlidePruefung/lauf-n9xu02j9`, inkl. Lieferparität `07_Python-Versionen`, `tkinterdnd2 0.6.3` `116` Dateien bytegleich [SHA-256 `50c738630210…`], Datenschutz `0` Benutzerpfade, Ablagegröße `1980` Dateien / `198 MB`, Synchronisationswächter).
-- **Offene Plattformgrenzen & Gates:** Lokale Mac-Qualifizierung ersetzt **nicht** die native Linux-x64-/Xvfb- und Windows-x64-Ausführung; deren erneute Verifizierung über die Remote-CI-Matrix auf PR #263 erfordert zunächst die ausdrückliche Push-Freigabe des Inhabers. Persönliche Sicht-/Screenreader-Abnahme sowie separate Release-/Consumer-Pin-Freigaben bleiben offen.
+- **Offene Plattformgrenzen & Gates:** Lokale Mac-Qualifizierung ersetzt **nicht** die native Linux-x64-/Xvfb- und Windows-x64-Ausführung; deren Remote-Verifizierung ist inzwischen erfolgt (siehe Abschnitt „G6.2 in Main integriert“ oben). Persönliche Sicht-/Screenreader-Abnahme sowie separate Release-/Consumer-Pin-Freigaben bleiben offen.
 
 ## G6.2 R09 Abschließende Menüvertragskorrektur (18.12.2026)
 
