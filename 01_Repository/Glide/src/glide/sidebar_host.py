@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import tkinter as tk
 
+import core_accessibility as glide_core_accessibility
 from glide_shell.workspaces import (
     SIDEBAR_STATES,
     ScrollRouter,
@@ -339,6 +340,7 @@ class ListAppWorkspaceController:
             self.app.refresh_sidebar_rail()
         self.sync_nav_height()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
 
     def _apply_outer_margins(self, state):
         if state not in ("expanded", "compact") or not self.host.sidebar.winfo_manager():
@@ -385,6 +387,24 @@ class ListAppWorkspaceController:
             button.set_active(None)
         self.app.add_tooltip(button, self.toggle_tooltip)
 
+    def _sync_settings_button_accessibility(self):
+        if self._closed:
+            return
+        button = getattr(self.host, "settings_button", None)
+        if button is None:
+            return
+        try:
+            if not button.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        name = self.host.labels.get("settings", _DEFAULT_LABELS["settings"])
+        binding = getattr(button, "_glide_accessibility", None)
+        if getattr(button, "_accessible_name", None) == name and binding is not None and not binding.closed:
+            return
+        button._accessible_name = name
+        glide_core_accessibility.bind_button(button)
+
     def sync_nav_height(self, _event=None):
         if self._closed or self._in_sync_nav:
             return
@@ -422,6 +442,7 @@ class ListAppWorkspaceController:
         self._sync_insets()
         self.sync_nav_height()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
         return self.host.sidebar_state
 
     def _focus_tree_when_hidden(self):
@@ -436,6 +457,7 @@ class ListAppWorkspaceController:
         result = self.host.toggle_sidebar()
         self._focus_tree_when_hidden()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
         return result
 
     def toggle_visibility(self):
@@ -443,12 +465,14 @@ class ListAppWorkspaceController:
         result = self.host.set_sidebar_state(target, persist=True)
         self._focus_tree_when_hidden()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
         return result
 
     def toggle_narrow(self):
         target = SidebarStateBridge.toggle_narrow_target(self.app.settings)
         result = self.host.set_sidebar_state(target, persist=True)
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
         return result
 
     def set_theme(self, roles):
@@ -462,6 +486,7 @@ class ListAppWorkspaceController:
             self.app.refresh_sidebar_rail()
         self.sync_nav_height()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
 
     def set_language(self, translate=None):
         if self._closed:
@@ -472,6 +497,7 @@ class ListAppWorkspaceController:
             self.app.refresh_sidebar_rail()
         self.sync_nav_height()
         self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
 
     def close(self):
         if self._closed:

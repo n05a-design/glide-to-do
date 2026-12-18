@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## G6.2 Finaler Abschluss (Variante B, D113) – lokaler Entwicklungsschnitt (18.12.2026)
+
+Variante B (`codex/glide-14-g62-workspace-integration`, System **V1.138.2**, App **1.3.1**, Glide Shell **0.21.1** [`0` Python-Diff] und Glide Bento **0.10.2** [`0` Python-Diff] unverändert):
+- **Entfernung des redundanten Kopf-Einstellungsknopfs (`ListApp.settings_button`):** Gemäß Inhaberfreigabe für Variante B und D113 entfällt `ListApp.settings_button` inklusive ungenutztem Locale-Schlüssel `ui.create_ui.settings_design_profile_and` (`de.json`/`en.json`); `pack_header_controls()` hält den jeweils äußersten rechten Kopfknopf bündig auf der rechten Flucht, und die D113-Ausnahme ist geschlossen. Der R08-Dreifachumschalter (`sidebar_toggle_button`) bleibt unverändert.
+- **Vollständige Einstellungszugänge, Barrierefreiheit & Kürzel:** Einstellungen bleiben erreichbar über die feste D113-Fußzeile (erweitert mit Beschriftung, kompakt als zentriertes Zahnrad mit Hinweis) samt `core_accessibility`-Bindung in `sidebar_host.py` (`_sync_settings_button_accessibility`), das Anwendungsmenü (`Bearbeiten › Einstellungen` / `Edit › Settings`), das macOS-App-Menü (`::tk::mac::ShowPreferences`), das globale Kürzel `Cmd/Strg+,` (`<Command-comma>`/`<Control-comma>` inklusive Tastenkürzeldialog), das Überlaufmenü im Minimal-Header sowie die Aktionsauswahl im Hauptfenster-Kompaktmodus.
+- **Prüfungen:** Angepasste Integrationstests (`test_features324`, `test_glide`, `test_logo3370`, `test_rueckmeldung330`) sowie der erweiterte `T407` (`test_17` mit echten Bedienereignissen auf allen Einstellungswegen, Kopfgeometrie, Fokus, A11y, DE/EN, Light/Dark und Neustart-Persistenz) unter nativem Aqua-Tk bestanden.
+
 ## G6.2 Abschluss-Nachlauf R08 & Performance – lokaler Entwicklungsschnitt (17.12.2026)
 
 Variante A (`codex/glide-14-g62-workspace-integration`, System **V1.138.1**, Glide Shell **0.21.1** [`SHELL_COMPAT_SINCE = "0.6.2"`], Glide Bento **0.10.2** und App **1.3.1** unverändert):

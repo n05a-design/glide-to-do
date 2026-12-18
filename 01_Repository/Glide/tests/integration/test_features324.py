@@ -118,12 +118,14 @@ with tempfile.TemporaryDirectory(prefix="glide-features324-") as folder:
         app.refresh_tree()
 
         # ================================================================
-        # Punkt 3: Das Zahnrad steht auf der rechten Flucht
+        # Punkt 3: Der äußerste rechte Kopfknopf steht auf der rechten Flucht
         # ================================================================
+        assert not hasattr(app, "settings_button")
         app.sync_header_density(None)
         app._header_density = None
         app.sync_header_density(None)
-        rand = app.settings_button.pack_info().get("padx")
+        assert app.header_controls.pack_slaves()[0] is app.capture_button
+        rand = app.capture_button.pack_info().get("padx")
         assert str(rand) in ("0", "(0, 0)", "0 0"), rand
         # Die Schaltflächen darunter enden auf derselben Flucht: kein rechter
         # Abstand an der jeweils äußersten.

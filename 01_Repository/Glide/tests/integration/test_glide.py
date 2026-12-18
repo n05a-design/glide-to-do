@@ -1500,9 +1500,10 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     app.sync_header_density()
     root.update_idletasks()
     minimal_header = app.header_frame.winfo_width() < app.HEADER_DENSITY_COMPACT
-    assert bool(app.settings_button.winfo_ismapped()) == (not minimal_header)
+    assert not hasattr(app, "settings_button")
     assert bool(app.header_overflow_button.winfo_ismapped()) == minimal_header
-    settings_access = app.header_overflow_button if minimal_header else app.settings_button
+    assert app.workspace_host.settings_button.winfo_ismapped()
+    settings_access = app.header_overflow_button if minimal_header else app.capture_button
     # Seit D66 (07.11.2026) steht der Fortschritt einer Liste als Chips unter dem Titel;
     # Systemansichten nutzen die Kennzahlenzeile. Eine der beiden bleibt sichtbar.
     assert app.stats_label.winfo_ismapped() or any(

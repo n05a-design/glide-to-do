@@ -2418,7 +2418,6 @@
   "ui.create_ui.search_all_actions": "Alle Aktionen durchsuchen",
   "ui.create_ui.search_pages_items_and": "Suchen: Seiten, Punkte und Aktionen · {accel}",
   "ui.create_ui.quick_capture": "Schnellerfassung · {accel}",
-  "ui.create_ui.settings_design_profile_and": "Einstellungen · Design, Profil und Bedienung",
   "ui.report_blocked_folder_move.folder_s_could_not": "{count} Ordner konnte(n) nicht verschoben werden.\n\nEin Ordner lässt sich nicht in sich selbst oder in einen seiner eigenen Unterordner legen, und die Verschachtelung endet bei {max_folder_depth} Ebenen.",
   "ui.report_blocked_folder_move.move_folder": "Ordner verschieben",
   "ui.ensure_journal_moment.moment_date": "Momentdatum",

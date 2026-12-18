@@ -2418,7 +2418,6 @@
   "ui.create_ui.search_all_actions": "Search all actions",
   "ui.create_ui.search_pages_items_and": "Search: pages, items and actions · {accel}",
   "ui.create_ui.quick_capture": "Quick capture · {accel}",
-  "ui.create_ui.settings_design_profile_and": "Settings · design, profile and controls",
   "ui.report_blocked_folder_move.folder_s_could_not": "{count} folder(s) could not be moved.\n\nA folder cannot be placed in itself or in one of its own subfolders, and nesting ends at {max_folder_depth} levels.",
   "ui.report_blocked_folder_move.move_folder": "Move folder",
   "ui.ensure_journal_moment.moment_date": "Moment date",

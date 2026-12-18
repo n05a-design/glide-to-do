@@ -212,7 +212,8 @@ with tempfile.TemporaryDirectory(prefix="glide-logo3370-") as data:
             assert app._quick_open is None
             app.settings["ui_font_size"]="gross";app.apply_ui_font();app.apply_theme();settle()
             assert app.search_button.text==app.ICONS["search"]
-            for name in ("search_button", "settings_button", "print_button", "sidebar_toggle_button"):
+            assert not hasattr(app, "settings_button")
+            for name in ("search_button", "capture_button", "print_button", "sidebar_toggle_button"):
                 button = getattr(app, name)
                 assert button.text_width() + button.TEXT_INSET <= int(button.cget("width")), name
             app.set_design("pixel")

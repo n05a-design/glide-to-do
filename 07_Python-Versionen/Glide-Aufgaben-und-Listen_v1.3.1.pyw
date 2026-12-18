@@ -18887,6 +18887,7 @@ class ListApp:
         import_txt = lambda e: self.import_from_txt()  # noqa: E731
         theme_toggle = lambda e: self.toggle_theme()  # noqa: E731
         group = lambda e: self.group_selected_items()  # noqa: E731
+        settings_open = lambda e: (self.show_settings_dialog(), "break")[1]  # noqa: E731
         return [
             ("<Delete>", self.delete_item, alle),
             ("<F1>", self.show_manual_dialog, alle),
@@ -18967,6 +18968,8 @@ class ListApp:
             ("<Command-Shift-T>", self.choose_time_block, mac),
             ("<Command-Shift-F>", self.start_focus_selected, mac),
             ("<Command-h>", self.open_history_view, mac),
+            ("<Control-comma>", settings_open, alle),
+            ("<Command-comma>", settings_open, mac),
         ]
 
     def guard_x11_emacs_navigation(self, force=False):
@@ -30368,7 +30371,7 @@ class ListApp:
             )),
             (glide_i18n.t("ui.home_more_actions.set_up", "Einrichten"), (
                 (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
-                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog, self.accel(",")),
             )),
         )
 
@@ -33798,7 +33801,7 @@ class ListApp:
         begleiter = glide_symbols.BUNDLED_SYMBOL_FAMILY
         _ICON_FAMILY["family"] = (begleiter if begleiter in self._symbol_fonts.values()
                                   and begleiter.casefold() != family.casefold() else None)
-        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE), ("settings_button", "settings", 16),
+        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE),
                                      ("notifications_button", "notifications", 16), ("print_button", "print", 15),
                                      ("capture_button", "capture", 16), ("history_button", "history", 15),
                                      ("actions_button", "actions", 16), ("sidebar_toggle_button", "sidebar", 16),
@@ -46055,10 +46058,6 @@ class ListApp:
             tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
         self.create_menubar()
-        self.settings_button = self.make_button(self.header_controls, self.ICONS["settings"],
-                                                self.show_settings_dialog, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("settings", 16))
-        self.settings_button.pack(side="right")
-        self.add_tooltip(self.settings_button, glide_i18n.t("ui.create_ui.settings_design_profile_and", "Einstellungen · Design, Profil und Bedienung"))
         # Seit dem 27.09.2026 trägt die Kopfzeile nur Symbole: „Aktionen“ und
         # „Benachrichtigungen“ standen als Wörter zwischen Zeichen gleicher
         # Aufgabe (Aufräumen, Form folgt Funktion). Die Bedeutung steht im
@@ -46068,7 +46067,7 @@ class ListApp:
         self.notifications_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.capture_button = self.make_button(self.header_controls, self.ICONS["capture"], self.show_quick_capture,
                                                "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("capture", 16))
-        self.capture_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
+        self.capture_button.pack(side="right")
         self.add_tooltip(self.capture_button, glide_i18n.t("ui.create_ui.quick_capture", 'Schnellerfassung · {accel}', accel=self.accel("Alt", "N")))
         # Die Lupe öffnet die Suche über Seiten, Punkte und Aktionen – dieselbe
         # wie Strg/Cmd+O. Sie steht neben ⌘, der Suche nur über Aktionen.
@@ -46818,12 +46817,10 @@ class ListApp:
         # Die Zahl offener Hinweise ist die eigentliche Information; das Wort
         # „Benachrichtigungen“ ist nur ihre Überschrift.
         self.apply_reminder_badge()
-        # Das Zahnrad ist die äußerste Schaltfläche der
-        # Kopfzeile und steht damit auf derselben rechten Flucht wie
-        # „Hinzufügen" und „Anzeige" darunter – also ohne rechten Abstand.
-        # Bis 3.23 packte diese Stelle es mit `padx=(0, 8)` neu, sobald die
-        # Dichtestufe einmal wechselte; danach stand es acht Pixel vor der
-        # Flucht, ohne dass am Aufbau etwas zu sehen gewesen wäre.
+        # Die äußerste rechte Schaltfläche der Kopfzeile steht auf derselben
+        # rechten Flucht wie „Hinzufügen" und „Anzeige" darunter – also ohne
+        # rechten Abstand (`pack_header_controls()` setzt ihn für den ersten
+        # sichtbaren Kopfknopf auf `(0, 0)`).
         self.pack_header_controls()
         self.sync_header_action_host()
         self.sync_header_card_tools()
@@ -46937,11 +46934,9 @@ class ListApp:
     def pack_header_controls(self):
         """Packt die Kopfzeilenknöpfe in fester Reihenfolge von rechts nach links.
 
-        Bis 26.09.2026 packte der Dichtewechsel einzelne Knöpfe neu. Tk hängt
-        einen neu gepackten Knopf hinten an – bei `side="right"` also links.
-        Nach dem ersten Wechsel stand das Zahnrad ganz links statt auf der
-        rechten Flucht, und im Minimalzustand der Überlauf links außen. Jetzt
-        gilt eine Reihenfolge; gepackt wird nur, wenn sie sich ändert.
+        Der jeweils äußerste rechte sichtbare Kopfknopf (`soll[0]`) erhält
+        `padx=(0, 0)` und steht bündig auf der rechten Flucht (D113 Variante B
+        ohne redundantes Kopf-Zahnrad); alle weiteren folgen mit 8 px Abstand.
         """
         leiste = getattr(self, "header_controls", None)
         if leiste is None:
@@ -46950,7 +46945,6 @@ class ListApp:
         pending = bool(getattr(self, "_pending_reminder_count", 0))
         reihe = (
             ("header_overflow_button", minimal and not pending, (0, 0)),
-            ("settings_button", not minimal and not pending, (0, 0)),
             ("notifications_button", pending, (0, 0)),
             # Unter HEADER_CAPTURE_MIN_WIDTH weicht die Schnellerfassung ins
             # Überlaufmenü (Kürzel bleiben), damit der Titel lesbar bleibt.
@@ -46961,6 +46955,8 @@ class ListApp:
         )
         soll = [(getattr(self, name, None), rand) for name, sichtbar, rand in reihe
                 if sichtbar and getattr(self, name, None) is not None]
+        if soll:
+            soll[0] = (soll[0][0], (0, 0))
         try:
             bisher = leiste.pack_slaves()
             if [knopf for knopf, _rand in soll] != bisher:
@@ -72380,7 +72376,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.menubar_structure.delete_completed_tasks", "Erledigte Aufgaben löschen"), lambda: self.remove_done_items(), "", 'remove_done_items'),
                 (glide_i18n.t("ui.empty_trash.empty_trash", "Papierkorb leeren"), self.empty_trash),
                 None,
-                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog, self.accel(",")),
             )),
             (glide_i18n.t("menu.view", "Ansicht"), (
                 (glide_i18n.t("menu.view.compact_mode", "Kompaktmodus"), self.toggle_compact_mode, self.accel("Shift", "K")),
@@ -72555,6 +72551,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )
         else:
             glide_app_host.attach_menubar(self.root, menubar)
+            if IS_MACOS and not self.root.winfo_parent():
+                try:
+                    self.root.createcommand(
+                        "::tk::mac::ShowPreferences",
+                        lambda *_a: self.after_scope().after_idle(self.show_settings_dialog),
+                    )
+                except tk.TclError:
+                    pass
         self.menubar = menubar
 
     def _post_custom_menu(self, button, menu):
@@ -73803,6 +73807,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (self.accel("E"), glide_i18n.t("ui.show_shortcuts_dialog.export_active_list_as", "Aktive Liste als TXT exportieren")),
                 (self.accel("I"), glide_i18n.t("ui.show_shortcuts_dialog.import_txt", "TXT importieren")),
                 (self.accel("D"), glide_i18n.t("ui.show_shortcuts_dialog.switch_between_light_and", "Zwischen hellem und dunklem Design wechseln")),
+                (self.accel(","), glide_i18n.t("menu.file.settings", "Einstellungen")),
                 (self.accel("S"), glide_i18n.t("button.save", "Speichern")),
             ]),
             (glide_i18n.t("ui.show_shortcuts_dialog.context_menus", "Kontextmenüs"), [

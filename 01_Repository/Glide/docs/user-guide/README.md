@@ -33,7 +33,7 @@ Glide offers German and English. In the 1.3.1 development candidate, choose **Se
 
 ## Settings in the 1.3.1 development candidate
 
-Settings opens from the existing menu or sidebar. Browse **General**, **Appearance**, **Interaction**, **App Features**, and **Data & Storage**, or use search to reach a field. Switching categories keeps your edits. **Restore defaults** stages defaults for the current category. **Save** applies the draft. **Cancel** or Escape discards your edits in the main window. Changes you confirm in the Home setup, daily hints, or busy calendar dialogs apply immediately.
+Settings opens from the fixed sidebar footer (labeled in expanded mode, centered gear icon in compact mode), the application menu (**Edit › Settings** or the macOS app menu), **Ctrl/Cmd+,**, the header overflow menu on narrow windows, or the compact mode menu. Browse **General**, **Appearance**, **Interaction**, **App Features**, and **Data & Storage**, or use search to reach a field. Switching categories keeps your edits. **Restore defaults** stages defaults for the current category. **Save** applies the draft. **Cancel** or Escape discards your edits in the main window. Changes you confirm in the Home setup, daily hints, or busy calendar dialogs apply immediately.
 
 ## Keeping the guide in sync
 

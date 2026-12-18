@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Integrationstest T407: G6.2 Workspace- und Seitenleistenintegration (Variante A, alle 14 Gegenproben)."""
+"""Integrationstest T407: G6.2 Workspace- und Seitenleistenintegration (Variante B, D113)."""
 
 import ast
 import importlib.machinery
@@ -1174,6 +1174,331 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                 finally:
                     mod.glide_i18n.set_language(prev_lang)
                     app.on_close()
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+
+    def test_17_variante_b_einstellungszugaenge_kopfgeometrie_fokus_a11y_und_persistenz(self):
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-varb-") as td:
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_varb_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                Path(td, "settings.json").write_text(
+                    json.dumps({"sidebar_visible": True, "sidebar_narrow": False, "language": "de"}),
+                    encoding="utf-8",
+                )
+
+                def _launch():
+                    r = tk.Tk()
+                    r.geometry("1280x860+20+20")
+                    errs = []
+                    r.report_callback_exception = lambda *_exc: errs.append(repr(_exc[1]))
+                    inst = mod.ListApp(r)
+                    inst.show_info = lambda *a, **k: None
+                    inst.ask_yes_no = lambda *a, **k: True
+                    inst.show_error = lambda *a, **k: errs.append(repr(a))
+                    inst.show_warning = lambda *a, **k: errs.append(repr(a))
+                    _pump(r, 6)
+                    return r, inst, errs
+
+                def _click_widget(widget, root):
+                    widget.event_generate("<ButtonPress-1>", x=8, y=8)
+                    widget.event_generate("<ButtonRelease-1>", x=8, y=8)
+                    _pump(root, 5)
+
+                def _tip_text(widget):
+                    src = getattr(widget, "_glide_tooltip", {}).get("source")
+                    return src() if callable(src) else src
+
+                def _footer_tip(host, widget):
+                    for tip in host._tooltips:
+                        if tip.widget is widget:
+                            return tip.text() if callable(tip.text) else tip.text
+                    return None
+
+                def _find_entry_by_class(widget, cls_name):
+                    if widget.winfo_class() == cls_name:
+                        return widget
+                    for child in widget.winfo_children():
+                        found = _find_entry_by_class(child, cls_name)
+                        if found is not None:
+                            return found
+                    return None
+
+                def _find_settings_menu(menubar):
+                    labels = ("Einstellungen", "Settings")
+                    stack = [menubar]
+                    while stack:
+                        m = stack.pop(0)
+                        end = m.index("end")
+                        if end is None:
+                            continue
+                        for idx in range(end + 1):
+                            kind = m.type(idx)
+                            if kind == "cascade":
+                                sub = m.entrycget(idx, "menu")
+                                if sub:
+                                    stack.append(m.nametowidget(sub))
+                            elif kind == "command" and m.entrycget(idx, "label") in labels:
+                                return m, idx
+                    return None, None
+
+                from unittest import mock
+
+                r, app, errs = _launch()
+                prev_lang = mod.glide_i18n.get_language()
+                mod.glide_i18n.set_language("de")
+                app.refresh_sidebar_locale()
+                _pump(r, 4)
+
+                opened = []
+
+                def _record_modal(label):
+                    def _handler(dlg):
+                        opened.append((label, bool(getattr(dlg, "settings_view", None) is not None)))
+                        if dlg.winfo_exists():
+                            dlg.destroy()
+                    return _handler
+
+                try:
+                    # 1. Kopfgeometrie & Entfernung von ListApp.settings_button
+                    self.assertFalse(hasattr(app, "settings_button"))
+                    self.assertEqual(
+                        app.header_controls.pack_slaves(),
+                        [app.capture_button, app.search_button, app.sidebar_toggle_button],
+                    )
+                    self.assertIn(str(app.capture_button.pack_info().get("padx")), ("0", "(0, 0)", "0 0"))
+                    self.assertEqual(int(app.header_controls_slot.cget("width")), app.packed_width(app.header_controls))
+                    hdr_right = app.header_frame.winfo_rootx() + app.header_frame.winfo_width()
+                    cap_right = app.capture_button.winfo_rootx() + app.capture_button.winfo_width()
+                    self.assertLessEqual(cap_right, hdr_right)
+                    # Keine Überlappung von links nach rechts
+                    self.assertLess(
+                        app.sidebar_toggle_button.winfo_rootx() + app.sidebar_toggle_button.winfo_width(),
+                        app.search_button.winfo_rootx(),
+                    )
+                    self.assertLess(
+                        app.search_button.winfo_rootx() + app.search_button.winfo_width(),
+                        app.capture_button.winfo_rootx(),
+                    )
+
+                    # Minimal-Header (Überlaufmenü) & Erinnerungs-Badge rechtsbündig
+                    app._header_density = "minimal"
+                    app._header_tight = True
+                    app.pack_header_controls()
+                    _pump(r, 3)
+                    self.assertIs(app.header_controls.pack_slaves()[0], app.header_overflow_button)
+                    self.assertIn(str(app.header_overflow_button.pack_info().get("padx")), ("0", "(0, 0)", "0 0"))
+
+                    overflow_menu = app._new_themed_popup_menu()
+                    saved_menu_factory = app._new_themed_popup_menu
+                    overflow_menu.tk_popup = lambda *a, **k: None
+                    app._new_themed_popup_menu = lambda: overflow_menu
+                    try:
+                        with mock.patch.object(app, "run_modal", _record_modal("overflow_menu")):
+                            app.show_header_overflow_menu()
+                            idx = next(
+                                i for i in range(overflow_menu.index("end") + 1)
+                                if overflow_menu.type(i) == "command"
+                                and overflow_menu.entrycget(i, "label") in ("Einstellungen", "Settings")
+                            )
+                            overflow_menu.invoke(idx)
+                            _pump(r, 4)
+                    finally:
+                        app._new_themed_popup_menu = saved_menu_factory
+                        overflow_menu.destroy()
+
+                    app.apply_reminder_badge(2)
+                    _pump(r, 3)
+                    self.assertIs(app.header_controls.pack_slaves()[0], app.notifications_button)
+                    self.assertIn(str(app.notifications_button.pack_info().get("padx")), ("0", "(0, 0)", "0 0"))
+                    app.apply_reminder_badge(0)
+                    app._header_density = None
+                    app._header_tight = False
+                    app.sync_header_density()
+                    _pump(r, 4)
+                    self.assertIs(app.header_controls.pack_slaves()[0], app.capture_button)
+
+                    # 2. Erweiterter Zustand: Fußzeile per Mausklick & Tastatur + Accessibility
+                    self.assertEqual(app.workspace_host.sidebar_state, "expanded")
+                    btn_exp = app.workspace_host.settings_button
+                    self.assertTrue(btn_exp.winfo_ismapped())
+                    self.assertEqual(btn_exp.text, "⚙  Einstellungen")
+                    self.assertEqual(int(btn_exp.cget("takefocus")), 1)
+                    self.assertIsNotNone(getattr(btn_exp, "_glide_accessibility", None))
+                    self.assertEqual(getattr(btn_exp, "_accessible_name", None), "Einstellungen")
+                    with mock.patch.object(app, "run_modal", _record_modal("expanded_click")):
+                        _click_widget(btn_exp, r)
+                    with mock.patch.object(app, "run_modal", _record_modal("expanded_key")):
+                        btn_exp.focus_force()
+                        _pump(r, 2)
+                        btn_exp.event_generate("<Return>")
+                        _pump(r, 4)
+
+                    # 3. Kompakter Zustand über R08-Kopfschalter: Zahnrad, Tooltip, A11y, Klick & Leertaste
+                    _click_widget(app.sidebar_toggle_button, r)
+                    self.assertEqual(app.workspace_host.sidebar_state, "compact")
+                    btn_cmp = app.workspace_host.settings_button
+                    self.assertTrue(btn_cmp.winfo_ismapped())
+                    self.assertEqual(btn_cmp.text, "⚙")
+                    self.assertTrue(btn_cmp.icon)
+                    self.assertEqual(int(btn_cmp.cget("takefocus")), 1)
+                    self.assertIsNotNone(getattr(btn_cmp, "_glide_accessibility", None))
+                    self.assertEqual(getattr(btn_cmp, "_accessible_name", None), "Einstellungen")
+                    self.assertEqual(_footer_tip(app.workspace_host, btn_cmp), "Einstellungen")
+                    with mock.patch.object(app, "run_modal", _record_modal("compact_click")):
+                        _click_widget(btn_cmp, r)
+                    with mock.patch.object(app, "run_modal", _record_modal("compact_key")):
+                        btn_cmp.focus_force()
+                        _pump(r, 2)
+                        btn_cmp.event_generate("<KeyPress-space>")
+                        _pump(r, 4)
+
+                    # 4. Ausgeblendeter Zustand über R08-Kopfschalter: Menü, macOS App-Menü, Ctrl+, & Cmd+,
+                    _click_widget(app.sidebar_toggle_button, r)
+                    self.assertEqual(app.workspace_host.sidebar_state, "hidden")
+                    self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    self.assertFalse(app.workspace_host.settings_button.winfo_ismapped())
+                    self.assertIs(r.focus_get(), app.tree)
+
+                    menu_obj, menu_idx = _find_settings_menu(app.menubar)
+                    self.assertIsNotNone(menu_obj)
+                    self.assertIn(",", str(menu_obj.entrycget(menu_idx, "accelerator")))
+                    with mock.patch.object(app, "run_modal", _record_modal("menubar")):
+                        menu_obj.invoke(menu_idx)
+                        _pump(r, 5)
+
+                    with mock.patch.object(app, "run_modal", _record_modal("ctrl_comma")):
+                        app.tree.focus_set()
+                        _pump(r, 2)
+                        r.event_generate("<Control-comma>")
+                        _pump(r, 5)
+
+                    if str(r.tk.call("tk", "windowingsystem")) == "aqua":
+                        self.assertTrue(bool(r.tk.call("info", "commands", "::tk::mac::ShowPreferences")))
+                        with mock.patch.object(app, "run_modal", _record_modal("mac_app_menu")):
+                            r.tk.call("::tk::mac::ShowPreferences")
+                            _pump(r, 5)
+                        with mock.patch.object(app, "run_modal", _record_modal("cmd_comma")):
+                            app.tree.focus_set()
+                            _pump(r, 2)
+                            r.event_generate("<Command-comma>")
+                            _pump(r, 5)
+
+                    # 5. Hauptfenster-Kompaktmodus: Menü-Aktionsauswahl + Kürzel, danach Rückkehr
+                    _click_widget(app.sidebar_toggle_button, r)  # hidden -> expanded
+                    self.assertEqual(app.workspace_host.sidebar_state, "expanded")
+                    app.enter_compact_mode()
+                    _pump(r, 6)
+                    self.assertFalse(app.sidebar_shell.winfo_ismapped())
+                    self.assertTrue(app.compact_menu_button.winfo_ismapped())
+                    with mock.patch.object(app, "run_modal", _record_modal("compact_window_menu")):
+                        _click_widget(app.compact_menu_button, r)
+                        self.assertTrue(app.action_chooser_open())
+                        chooser_frame = app._action_chooser["stage"]
+                        entry_w = _find_entry_by_class(chooser_frame, "Entry")
+                        self.assertIsNotNone(entry_w)
+                        entry_w.focus_set()
+                        entry_w.insert("end", "Einstellungen")
+                        _pump(r, 3)
+                        entry_w.event_generate("<Return>")
+                        _pump(r, 6)
+                    with mock.patch.object(app, "run_modal", _record_modal("compact_window_ctrl_comma")):
+                        r.event_generate("<Control-comma>")
+                        _pump(r, 5)
+                    app.leave_compact_mode()
+                    _pump(r, 6)
+                    self.assertEqual(app.workspace_host.sidebar_state, "expanded")
+                    self.assertTrue(app.sidebar_frame.winfo_ismapped())
+
+                    # 6. Light/Dark & DE/EN Live-Wechsel auf Footer, Accessibility & R08-Tooltip
+                    app.set_design("dark")
+                    _pump(r, 4)
+                    self.assertFalse(hasattr(app, "settings_button"))
+                    self.assertTrue(app.workspace_host.settings_button.winfo_ismapped())
+                    self.assertIsNotNone(getattr(app.workspace_host.settings_button, "_glide_accessibility", None))
+                    app.set_design("light")
+                    _pump(r, 4)
+
+                    mod.glide_i18n.set_language("en")
+                    app.refresh_sidebar_locale()
+                    _pump(r, 4)
+                    self.assertEqual(app.workspace_host.settings_button.text, "⚙  Settings")
+                    self.assertEqual(app.workspace_host.settings_button._accessible_name, "Settings")
+                    self.assertEqual(_tip_text(app.sidebar_toggle_button), "Narrow sidebar")
+                    _click_widget(app.sidebar_toggle_button, r)  # -> compact
+                    self.assertEqual(app.workspace_host.settings_button._accessible_name, "Settings")
+                    self.assertEqual(_footer_tip(app.workspace_host, app.workspace_host.settings_button), "Settings")
+                    self.assertEqual(_tip_text(app.sidebar_toggle_button), "Hide sidebar")
+
+                    mod.glide_i18n.set_language("de")
+                    app.refresh_sidebar_locale()
+                    _pump(r, 4)
+                    self.assertEqual(app.workspace_host.settings_button._accessible_name, "Einstellungen")
+                    self.assertEqual(_footer_tip(app.workspace_host, app.workspace_host.settings_button), "Einstellungen")
+
+                    expected_paths = [
+                        "overflow_menu",
+                        "expanded_click",
+                        "expanded_key",
+                        "compact_click",
+                        "compact_key",
+                        "menubar",
+                        "ctrl_comma",
+                    ]
+                    if str(r.tk.call("tk", "windowingsystem")) == "aqua":
+                        expected_paths.extend(["mac_app_menu", "cmd_comma"])
+                    expected_paths.extend(["compact_window_menu", "compact_window_ctrl_comma"])
+                    self.assertEqual([lbl for lbl, _ok in opened], expected_paths)
+                    self.assertTrue(all(ok for _lbl, ok in opened))
+                    self.assertEqual(errs, [])
+                finally:
+                    mod.glide_i18n.set_language(prev_lang)
+                    app.on_close()
+                    try:
+                        if r.winfo_exists():
+                            r.destroy()
+                    except tk.TclError:
+                        pass
+
+                # 7. Persistenz- & Neustart-Roundtrip (compact bleibt erhalten)
+                r2, app2, errs2 = _launch()
+                try:
+                    self.assertFalse(hasattr(app2, "settings_button"))
+                    self.assertEqual(app2.workspace_host.sidebar_state, "compact")
+                    self.assertTrue(app2.sidebar_rail.winfo_ismapped())
+                    self.assertTrue(app2.workspace_host.settings_button.winfo_ismapped())
+                    self.assertEqual(app2.workspace_host.settings_button.text, "⚙")
+                    self.assertEqual(app2.workspace_host.settings_button._accessible_name, "Einstellungen")
+                    opened2 = []
+                    with mock.patch.object(app2, "run_modal", lambda d: (opened2.append(hasattr(d, "settings_view")), d.destroy() if d.winfo_exists() else None)):
+                        _click_widget(app2.workspace_host.settings_button, r2)
+                    self.assertEqual(opened2, [True])
+                    self.assertEqual(errs2, [])
+                finally:
+                    app2.on_close()
+                    try:
+                        if r2.winfo_exists():
+                            r2.destroy()
+                    except tk.TclError:
+                        pass
         finally:
             if old_data is None:
                 os.environ.pop("GLIDE_DATA_DIR", None)

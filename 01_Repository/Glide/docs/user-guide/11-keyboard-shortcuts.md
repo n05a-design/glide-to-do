@@ -1,6 +1,6 @@
 # Keyboard shortcuts – Glide user guide
 
-Status as of 09.12.2026 · Glide 1.3.1 · Task format 27
+Status as of 18.12.2026 · Glide 1.3.1 · Task format 27
 
 **Deutsch:** Shortcuts are described in their sections of [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md), for example [§2 Seitenleiste](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§6 Pinnwand](../20_FUNKTIONEN.md#6-pinnwand), [§9 Pixel-Werkstatt](../20_FUNKTIONEN.md#9-pixel-werkstatt) and [§10 Suche, Aktionen, Erinnerungen](../20_FUNKTIONEN.md#10-suche-aktionen-erinnerungen) · [Guide contents](README.md) · Previous: [Backups](10-backups.md) · Next: [Troubleshooting](12-troubleshooting.md)
 
@@ -22,6 +22,7 @@ Status as of 09.12.2026 · Glide 1.3.1 · Task format 27
 | Ctrl/Cmd+P | Print and PDF |
 | Ctrl/Cmd+E / Ctrl/Cmd+I | Export / import the open list as TXT |
 | Ctrl/Cmd+D | Switch between light and dark within the design |
+| Ctrl/Cmd+, | Open Settings (development candidate 1.3.1) |
 | Ctrl/Cmd+Shift+K | Compact mode on/off |
 | Ctrl/Cmd+H | Change history |
 | Ctrl+Q | Quit (on macOS use the system's Quit command) |
