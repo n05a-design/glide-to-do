@@ -1512,6 +1512,180 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
             self.root.geometry("980x640+30+30")
             self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
 
+    def test_18_r09_startseite_weitere_menue_zwei_tupel_und_einstellungen(self):
+        _pump(self.root, 2)
+        self.root.destroy()
+        old_data = os.environ.get("GLIDE_DATA_DIR")
+        old_mode = os.environ.get("GLIDE_TEST_MODE")
+        try:
+            with tempfile.TemporaryDirectory(prefix="glide-g62-r09-") as td:
+                os.environ["GLIDE_DATA_DIR"] = td
+                os.environ["GLIDE_TEST_MODE"] = "1"
+                loader = importlib.machinery.SourceFileLoader("glide_g62_r09_app", str(SRC / "app.pyw"))
+                mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                sys.modules[loader.name] = mod
+                loader.exec_module(mod)
+
+                Path(td, "settings.json").write_text(
+                    json.dumps({"sidebar_visible": True, "sidebar_narrow": False, "language": "de"}),
+                    encoding="utf-8",
+                )
+
+                from unittest import mock
+
+                r = tk.Tk()
+                r.geometry("1280x860+20+20")
+                errs = []
+                r.report_callback_exception = lambda *_exc: errs.append(repr(_exc[1]))
+                app = mod.ListApp(r)
+                app.show_info = lambda *a, **k: None
+                app.ask_yes_no = lambda *a, **k: True
+                app.show_error = lambda *a, **k: errs.append(repr(a))
+                app.show_warning = lambda *a, **k: errs.append(repr(a))
+                _pump(r, 6)
+                prev_lang = mod.glide_i18n.get_language()
+                opened = []
+
+                def _record_modal(label):
+                    def _handler(dlg):
+                        opened.append((label, bool(getattr(dlg, "settings_view", None) is not None)))
+                        if dlg.winfo_exists():
+                            dlg.destroy()
+                    return _handler
+
+                def _click_widget(widget):
+                    widget.event_generate("<ButtonPress-1>", x=8, y=8)
+                    widget.event_generate("<ButtonRelease-1>", x=8, y=8)
+                    _pump(r, 5)
+
+                def _verify_more_menu(lang_tag, expected_settings_label):
+                    mod.glide_i18n.set_language(lang_tag)
+                    app.refresh_sidebar_locale()
+                    app.settings["home_tile_order"] = list(app.HOME_TILE_KEYS)
+                    app.settings["home_tiles_hidden"] = []
+                    app.set_home_view()
+                    _pump(r, 6)
+
+                    # Vertrag von home_more_actions(): strikt Zweier-Tupel (Beschriftung, Befehl)
+                    gruppen = app.home_more_actions()
+                    expected_entries = []
+                    for g_idx, item in enumerate(gruppen):
+                        self.assertIsInstance(item, tuple)
+                        self.assertEqual(len(item), 2)
+                        gruppe, eintraege = item
+                        self.assertIsInstance(gruppe, str)
+                        self.assertTrue(gruppe.strip())
+                        self.assertIsInstance(eintraege, (tuple, list))
+                        if g_idx:
+                            expected_entries.append(("separator", ""))
+                        expected_entries.append(("command", gruppe.upper()))
+                        for eintrag in eintraege:
+                            self.assertIsInstance(eintrag, tuple, eintrag)
+                            self.assertEqual(len(eintrag), 2, eintrag)
+                            beschriftung, befehl = eintrag
+                            self.assertIsInstance(beschriftung, str)
+                            self.assertTrue(beschriftung.strip())
+                            self.assertTrue(callable(befehl))
+                            expected_entries.append(("command", "   " + beschriftung))
+
+                    more_buttons = [btn for btn, key in app.home_quick_actions.entries if key == "more"]
+                    self.assertEqual(len(more_buttons), 1)
+
+                    popups = []
+
+                    def _capture_popup(menu_self, _x, _y, entry=None):
+                        popups.append(menu_self)
+
+                    with mock.patch.object(tk.Menu, "tk_popup", _capture_popup):
+                        _click_widget(more_buttons[0])
+
+                    self.assertEqual(errs, [])
+                    self.assertEqual(len(popups), 1)
+                    menu = popups[0]
+                    try:
+                        end_idx = menu.index("end")
+                        self.assertIsNotNone(end_idx)
+                        actual_entries = []
+                        settings_idx = None
+                        for idx in range(end_idx + 1):
+                            kind = menu.type(idx)
+                            lbl = "" if kind == "separator" else str(menu.entrycget(idx, "label"))
+                            actual_entries.append((kind, lbl))
+                            if kind == "command" and lbl == "   " + expected_settings_label:
+                                settings_idx = idx
+                        self.assertEqual(actual_entries, expected_entries)
+                        self.assertIsNotNone(settings_idx)
+
+                        with mock.patch.object(app, "run_modal", _record_modal(f"home_more_{lang_tag}")):
+                            menu.invoke(settings_idx)
+                            _pump(r, 5)
+                    finally:
+                        try:
+                            if menu.winfo_exists():
+                                menu.destroy()
+                        except tk.TclError:
+                            pass
+
+                try:
+                    _verify_more_menu("de", "Einstellungen")
+                    _verify_more_menu("en", "Settings")
+
+                    # Menüleisten-Accelerator, globale Kürzel und macOS-App-Menü bleiben unverändert erhalten
+                    mod.glide_i18n.set_language("de")
+                    app.refresh_sidebar_locale()
+                    _pump(r, 4)
+
+                    top_settings = [
+                        entry
+                        for _title, entries in app.menubar_structure()
+                        for entry in entries
+                        if isinstance(entry, tuple) and len(entry) >= 3 and entry[0] == "Einstellungen"
+                    ]
+                    self.assertEqual(len(top_settings), 1)
+                    self.assertEqual(top_settings[0][2], app.accel(","))
+
+                    with mock.patch.object(app, "run_modal", _record_modal("ctrl_comma")):
+                        r.focus_force()
+                        _pump(r, 2)
+                        r.event_generate("<Control-comma>")
+                        _pump(r, 5)
+
+                    expected_opened = [("home_more_de", True), ("home_more_en", True), ("ctrl_comma", True)]
+                    if str(r.tk.call("tk", "windowingsystem")) == "aqua":
+                        self.assertTrue(bool(r.tk.call("info", "commands", "::tk::mac::ShowPreferences")))
+                        with mock.patch.object(app, "run_modal", _record_modal("mac_app_menu")):
+                            r.tk.call("::tk::mac::ShowPreferences")
+                            _pump(r, 5)
+                        with mock.patch.object(app, "run_modal", _record_modal("cmd_comma")):
+                            r.focus_force()
+                            _pump(r, 2)
+                            r.event_generate("<Command-comma>")
+                            _pump(r, 5)
+                        expected_opened.extend([("mac_app_menu", True), ("cmd_comma", True)])
+
+                    self.assertEqual(opened, expected_opened)
+                    self.assertEqual(errs, [])
+                finally:
+                    mod.glide_i18n.set_language(prev_lang)
+                    app.on_close()
+                    try:
+                        if r.winfo_exists():
+                            r.destroy()
+                    except tk.TclError:
+                        pass
+        finally:
+            if old_data is None:
+                os.environ.pop("GLIDE_DATA_DIR", None)
+            else:
+                os.environ["GLIDE_DATA_DIR"] = old_data
+            if old_mode is None:
+                os.environ.pop("GLIDE_TEST_MODE", None)
+            else:
+                os.environ["GLIDE_TEST_MODE"] = old_mode
+            self.root = tk.Tk()
+            self.root.geometry("980x640+30+30")
+            self.root.report_callback_exception = lambda *_exc: self.errors.append(repr(_exc[1]))
+
 
 if __name__ == "__main__":
     unittest.main()

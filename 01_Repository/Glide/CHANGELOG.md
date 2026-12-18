@@ -1,5 +1,11 @@
 ﻿# Änderungsverlauf
 
+## G6.2 R09 Startseitenmenü-Zweier-Tupel-Vertrag – lokaler Entwicklungsschnitt (18.12.2026)
+
+Korrekturabschluss (`codex/glide-14-g62-workspace-integration`, System **V1.138.3**, App **1.3.1**, Glide Shell **0.21.1** [`0` Python-Diff] und Glide Bento **0.10.2** [`0` Python-Diff] unverändert):
+- **R09 – Vertragswiederherstellung in `ListApp.home_more_actions()` (`src/glide/app.pyw`):** In `a18e9c23` war der Eintrag `Einstellungen` im Startseiten-„Weitere“-Menü versehentlich von einem Zweier-Tupel auf ein Dreier-Tupel mit `self.accel(",")` erweitert worden (`show_home_more_menu()` entpackt `for beschriftung, befehl in eintraege:` → `ValueError: too many values to unpack (expected 2, got 3)`). Die versehentliche Accelerator-Ergänzung wurde ausschließlich in `home_more_actions()` entfernt; der Zweier-Tupel-Vertrag `(beschriftung, befehl)` gilt wieder für alle Einträge. `menubar_structure()` (einschließlich `self.accel(",")`), globale Kürzel `<Control-comma>`/`<Command-comma>` und macOS `::tk::mac::ShowPreferences` bleiben unverändert erhalten.
+- **Prüfungen & Verbraucherabsicherung:** Alle Verbraucher von `home_more_actions()` (`show_home_more_menu()` in `app.pyw` und `test_features325.py`) geprüft; `test_features325.py` sichert den Zweier-Tupel-Vertrag nun explizit ab. `T407` (`test_g62_workspace_integration.py`, `test_18_r09_startseite_weitere_menue_zwei_tupel_und_einstellungen`) öffnet das produktive Startseiten-„Weitere“-Menü in DE und EN über den realen Startseitenknopf, prüft Aufbau und Inhalt aller Einträge, führt „Einstellungen“/„Settings“ aus (`SettingsDialog`), prüft `errs == []` und verifiziert den unveränderten Erhalt von Menüleisten-Accelerator, `Cmd/Strg+,` sowie `::tk::mac::ShowPreferences`. Vollständige native Aqua-Prüfung und strenge CI-Grundstufe erneut bestanden.
+
 ## G6.2 Finaler Abschluss (Variante B, D113) – lokaler Entwicklungsschnitt (18.12.2026)
 
 Variante B (`codex/glide-14-g62-workspace-integration`, System **V1.138.2**, App **1.3.1**, Glide Shell **0.21.1** [`0` Python-Diff] und Glide Bento **0.10.2** [`0` Python-Diff] unverändert):

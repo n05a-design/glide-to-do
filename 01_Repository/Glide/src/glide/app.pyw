@@ -30371,7 +30371,7 @@ class ListApp:
             )),
             (glide_i18n.t("ui.home_more_actions.set_up", "Einrichten"), (
                 (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
-                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog, self.accel(",")),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
             )),
         )
 
