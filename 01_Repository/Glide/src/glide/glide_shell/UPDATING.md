@@ -1,10 +1,8 @@
 # Updating an existing shell copy
 
-Shell 0.19.1 / Bento 0.10.2: local FW09/Ecosystem corrective candidate; Bento requires Shell 0.19.1. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
+Shell 0.21.2 / Bento 0.10.2: local G6.2 extension and hardening (R01–R10) of `WorkspaceHost` (`navigation_factory`, `show_actionbar`, `show_status` omitting the unused `rechts` wrapper when both are false plus protecting a factory returning `host.area` directly, `set_labels()`, central temporary suppression via `set_sidebar_suppressed()`, external navigation restore via `_nav_state`, `_restore_nav_map()` on `sidebar_canvas` `<Map>`, transactional `on_sidebar_state`) and bindtag-compliant `ScrollRouter` routing with pre-class boundary ownership for native widgets (including horizontal `<TouchpadScroll>`), fully backward compatible since `0.6.2`. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
 
-Shell 0.19.0 / Bento 0.10.0: additive optional surface parameters; Bento requires Shell 0.19.0. Adopt only from a qualified, approved Git-blob checkpoint. Historical checkpoints remain unchanged.
-
-Status as of 15.12.2026 · Glide 1.3.1 (local development candidate; latest published prerelease v1.2.1) · Glide Shell 0.19.1 (path from 0.6.2) · Glide Bento 0.10.2 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
+Status as of 18.12.2026 · Glide 1.3.1 (local development candidate; latest published prerelease v1.2.1) · Glide Shell 0.21.2 (path from 0.6.2) · Glide Bento 0.10.2 · License MPL-2.0 · [Deutsche Fassung](AKTUALISIERUNG.md)
 
 This contract applies to follow-up projects that keep `glide_shell` as a managed copy with `SHELL_MANIFEST.json` (STEPS and Chess & Chains record shell 0.6.2 from Glide commit `7dcd8dc0` in their `SHELL_MANIFEST.json`, checked on 28.11.2026). It describes what changes, how to update and how to return to the previous state.
 
@@ -19,6 +17,11 @@ This contract applies to follow-up projects that keep `glide_shell` as a managed
 
 | Version | New | For follow-up projects |
 |---|---|---|
+| 0.21.2 | `WorkspaceHost._restore_nav_map()` binds `<Map>` on `sidebar_canvas` and reconfigures `_nav_window` and `scrollregion` when remapped at unchanged size (X11/Xvfb fix for Tk Canvas missing a `MapNotify` handler) | Compatible bugfix, backward compatible since `0.6.2` |
+| 0.21.1 | `WorkspaceHost._build_right_area()` omits the unused `rechts` container when `show_actionbar=False`/`show_status=False`; `show()`, `set_theme()`, `close()` preserve a directly returned `host.area` | Pure layout flattening & lifecycle guard, backward compatible since `0.6.2` |
+| 0.21.0 | `WorkspaceHost.set_sidebar_suppressed(suppressed)` integrated centrally into `sidebar_applies()`/`_apply_sidebar()`; `ScrollRouter`: pre-class boundary probe prevents single-event double-scrolling at native `Text`/`Listbox`/`Treeview` limits | Purely additive, backward compatible since `0.6.2`; existing callers unaffected |
+| 0.20.1 | `WorkspaceHost`: external navigation restore via `_nav_state` after `sidebar=False`/compact window, transactional `on_sidebar_state` before state mutation; `ScrollRouter`: actual `bindtags()` evaluation & horizontal `<TouchpadScroll>` handling | Standard callers (including `None`-returning persistence hooks) stay backward compatible |
+| 0.20.0 | `WorkspaceHost(..., navigation_factory=None, show_actionbar=True, show_status=True)`, `WorkspaceHost.set_labels()`, `ScrollRouter` ancestor guard | Optional persistent domain navigation adapter without destruction on state or theme changes; standard callers and Bento 0.10.2 unaffected |
 | 0.7.0 | `compat`, `conformance`, `showcase` | version check, architecture check, gallery registry |
 | 0.8.0 | `spellcheck` | spell-checking contract without an engine |
 | 0.9.0 | `ActionHandle`, `DropIndicator`, `symbol_ink_offset` | handles, drop feedback, optical glyph centre |

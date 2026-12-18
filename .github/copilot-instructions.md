@@ -1,6 +1,6 @@
 # GitHub Copilot – Glide
 
-Stand 16.12.2026 · Glide 1.3.1 · Glide-System V1.135 · Glide Bento 0.10.2 · Glide Shell 0.19.1
+Stand 17.12.2026 · Glide 1.3.1 · Glide-System V1.136.1 · Glide Bento 0.10.2 · Glide Shell 0.20.1
 
 Dünner Adapter ohne eigene Regeln. Verbindlich ist [`AGENTS.md`](../AGENTS.md) in der Repository-Wurzel und von dort [`01_Repository/Glide/AGENTS.md`](../01_Repository/Glide/AGENTS.md).
 

@@ -2,6 +2,8 @@
 
 Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27 · Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
+> **Inhaberbestätigung M1 (17.12.2026):** Die persönliche macOS-Abnahme (alle sechs vorgesehenen Bereiche) sowie die persönliche Windows-A10-Abnahme des qualifizierten `main`-Commits `e7705836` wurden am 17.12.2026 durch den Inhaber als bestanden bestätigt und als Freigabe für die produktive lokale G6.2-Integration auf `735bf214` (System `V1.138`) hinterlegt. Diese Bestätigung gilt ausschließlich für den `main`-Stand `e7705836`; für den neuen produktiv integrierten G6.2-Kandidaten (einschließlich Screenreader-/Sichtprüfung aller drei Seitenleistenzustände in `ListApp`) bleibt eine erneute Abnahme offen.
+
 
 Die zukünftige D115-Bedienabnahme für gemeinsame Textachsen und Abstandsrollen folgt dem [M3-Auftrag](Glide_Entwicklungsplan.md#m3--umsetzung-von-d115). Mit synthetischen Daten je Host DE/EN, helle und dunkle Themes, unterschiedliche Schrift- und Fenstergrößen sowie DPI- und Monitorwechsel prüfen. Geometrie, Fokus, Trackpad und tatsächliche Ansagen getrennt protokollieren.
 

@@ -315,12 +315,15 @@ SHELL_MODULE = {
         "WorkspaceHost.__init__": ["master", "registry", "roles", "on_change", "on_error", "font",
                                    "sidebar_state", "on_sidebar_state", "on_settings", "labels",
                                    "compact_below", "hide_below", "sidebar_width", "compact_width",
-                                   "toggle_in_actionbar", "sidebar_radius", "sidebar_minimum_pad_y"],
+                                   "toggle_in_actionbar", "sidebar_radius", "sidebar_minimum_pad_y",
+                                   "navigation_factory", "show_actionbar", "show_status"],
         "WorkspaceHost.set_sidebar_radius": ["radius"],
+        "WorkspaceHost.set_labels": ["labels"],
         "WorkspaceHost.make_sidebar_toggle": ["master"],
         "WorkspaceHost.toggle_sidebar": [],
         "WorkspaceHost.set_sidebar_state": ["state", "persist"],
         "WorkspaceHost.set_available_width": ["width"],
+        "WorkspaceHost.set_sidebar_suppressed": ["suppressed"],
         "WorkspaceHost.sidebar_applies": [],
         "next_sidebar_state": ["state"],
         "sidebar_toggle_action": ["state"],
@@ -565,7 +568,8 @@ class Schnittstelle(unittest.TestCase):
              [None, None, None], {"sidebar_state": "expanded", "on_sidebar_state": None,
                                   "on_settings": None, "labels": None, "compact_below": 0, "hide_below": 0,
                                   "sidebar_width": 200, "compact_width": 56, "toggle_in_actionbar": True,
-                                  "sidebar_radius": 12, "sidebar_minimum_pad_y": 2}),
+                                  "sidebar_radius": 12, "sidebar_minimum_pad_y": 2,
+                                  "navigation_factory": None, "show_actionbar": True, "show_status": True}),
         )
         for modul, name, positional, defaults, keywords in vertrag:
             with self.subTest(modul=modul, name=name):

@@ -266,6 +266,7 @@ import backup_diff as glide_backup_diff  # noqa: E402
 import action_menu as glide_action_menu  # noqa: E402
 import side_view as glide_side_view  # noqa: E402
 import compact_mode as glide_compact  # noqa: E402
+import sidebar_host as glide_sidebar_host  # noqa: E402
 from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
 from glide_shell import app_host as glide_app_host  # noqa: E402
@@ -18886,6 +18887,7 @@ class ListApp:
         import_txt = lambda e: self.import_from_txt()  # noqa: E731
         theme_toggle = lambda e: self.toggle_theme()  # noqa: E731
         group = lambda e: self.group_selected_items()  # noqa: E731
+        settings_open = lambda e: (self.show_settings_dialog(), "break")[1]  # noqa: E731
         return [
             ("<Delete>", self.delete_item, alle),
             ("<F1>", self.show_manual_dialog, alle),
@@ -18966,6 +18968,8 @@ class ListApp:
             ("<Command-Shift-T>", self.choose_time_block, mac),
             ("<Command-Shift-F>", self.start_focus_selected, mac),
             ("<Command-h>", self.open_history_view, mac),
+            ("<Control-comma>", settings_open, alle),
+            ("<Command-comma>", settings_open, mac),
         ]
 
     def guard_x11_emacs_navigation(self, force=False):
@@ -33797,7 +33801,7 @@ class ListApp:
         begleiter = glide_symbols.BUNDLED_SYMBOL_FAMILY
         _ICON_FAMILY["family"] = (begleiter if begleiter in self._symbol_fonts.values()
                                   and begleiter.casefold() != family.casefold() else None)
-        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE), ("settings_button", "settings", 16),
+        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE),
                                      ("notifications_button", "notifications", 16), ("print_button", "print", 15),
                                      ("capture_button", "capture", 16), ("history_button", "history", 15),
                                      ("actions_button", "actions", 16), ("sidebar_toggle_button", "sidebar", 16),
@@ -40059,7 +40063,7 @@ class ListApp:
         return [baum for baum in (getattr(self, "pages_listbox", None), getattr(self, "sidebar_listbox", None),
                                   getattr(self, "notes_listbox", None), getattr(self, "drawings_listbox", None)) if baum is not None]
 
-    def reveal_sidebar_row(self, baum, iid):
+    def reveal_sidebar_row(self, baum, iid, *, preserve_offscreen=False):
         """Scrollt die geöffnete Zeile in Sicht – aufgeklappt wird nur beim Wechsel.
 
         `Treeview.see` öffnet alle Vorfahren. Der Neuaufbau nach jeder Änderung
@@ -40073,6 +40077,8 @@ class ListApp:
             if getattr(self, "_revealed_sidebar_row", None) != schluessel:
                 self._revealed_sidebar_row = schluessel
                 baum.see(iid)
+                return
+            if preserve_offscreen:
                 return
             eltern = baum.parent(iid)
             while eltern:
@@ -40416,6 +40422,13 @@ class ListApp:
             for folder_id in current_folder_ids
         }
         self._updating_sidebar = True
+        vorher_gezeigt = getattr(self, "_revealed_sidebar_row", None)
+        war_sichtbar = True
+        if vorher_gezeigt:
+            vorher_baum = next((b for b in self.sidebar_trees() if str(b) == vorher_gezeigt[0]), None)
+            if vorher_baum is not None and vorher_baum.winfo_height() > 1 and vorher_baum.exists(vorher_gezeigt[1]):
+                war_sichtbar = bool(vorher_baum.bbox(vorher_gezeigt[1]))
+        vorher_ansicht = {b: b.yview()[0] for b in self.sidebar_trees()}
         try:
             self.sidebar_rows = []
             self.sidebar_iid_to_row = {}
@@ -40610,13 +40623,19 @@ class ListApp:
             active_iid = self.get_sidebar_iid_for_row(active_row)
             zielbaum = next((baum for baum in self.sidebar_trees() if active_iid and baum.exists(active_iid)),
                             None)
+            for baum, pos in vorher_ansicht.items():
+                baum.yview_moveto(pos)
             if active_iid and self.system_listbox.exists(active_iid):
                 self.system_listbox.selection_set(active_iid)
                 self.system_listbox.focus(active_iid)
             elif zielbaum is not None:
                 zielbaum.selection_set(active_iid)
                 zielbaum.focus(active_iid)
-                self.reveal_sidebar_row(zielbaum, active_iid)
+                self.reveal_sidebar_row(
+                    zielbaum,
+                    active_iid,
+                    preserve_offscreen=(not war_sichtbar and (str(zielbaum), active_iid) == vorher_gezeigt),
+                )
             elif active_row is None and self.system_listbox.get_children(""):
                 # Eine Ersatzmarkierung ist nur dann richtig, wenn wirklich
                 # nichts geöffnet ist. Steht eine Ansicht fest, hat aber keine
@@ -41233,6 +41252,9 @@ class ListApp:
             return None
         try:
             hoehe = rahmen.winfo_height()
+            host = getattr(self, "workspace_host", None)
+            if host is not None and host.sidebar_canvas.winfo_height() > 1:
+                hoehe = min(hoehe, host.sidebar_canvas.winfo_height())
             if hoehe <= 1:
                 return None
             baeume = self.sidebar_trees()
@@ -41389,6 +41411,9 @@ class ListApp:
             plus = getattr(self, plus_name, None) if plus_name else None
             if plus is not None and plus_hinweis:
                 self.add_tooltip(plus, plus_hinweis)
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_language(t)
 
     def update_section_heading(self, key, hover=False):
         if key == "drawings":
@@ -45951,15 +45976,20 @@ class ListApp:
     # UI
     # -----------------------------
     def create_ui(self):
-        self.shell = self.register_theme_widget(tk.Frame(self.root, bg=self.theme["bg"]), "bg")
-        self.shell.pack(fill="both", expand=True, padx=self.WINDOW_PAD_X, pady=self.WINDOW_PAD_Y)
+        self.sidebar_controller = glide_sidebar_host.mount_listapp_workspace_host(self, translate=glide_i18n.t)
+        self.shell = self.workspace_host = self.sidebar_controller.host
+        self._workspace_pane = self._workspace_pane
+        self.sidebar_shell = self.shell.sidebar
+        self.sidebar_frame = self.sidebar_frame
+        self.sidebar_rail = self.sidebar_controller.adapter.compact_container
+        pane = self._workspace_pane
         self.storage_notice = self.make_button(self.shell, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), self.show_storage_status,
                                               "muted", height=32, font=app_font(9), bg_key="bg")
         self.refresh_storage_sizes()
 
         # Kopfidentität und vorhandene Werkzeugzeile teilen dieselbe Kartenfläche.
         self.header_card = GlideHeaderCard(
-            self.shell, self.theme, radius=self.HOME_CARD_RADIUS,
+            pane, self.theme, radius=self.HOME_CARD_RADIUS,
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
         self.header_card.pack(fill="x")
         top_frame = self.register_theme_widget(
@@ -46041,15 +46071,11 @@ class ListApp:
         # Die Unterzeile behält die volle Breite.
         # Gemeinsamer Vorfahr erlaubt dieselben Knöpfe wahlweise in der
         # Titel- oder Eingabezeile, ohne eine zweite Instanz zu erzeugen.
-        self.header_controls = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["card"]), "card")
+        self.header_controls = self.register_theme_widget(tk.Frame(pane, bg=self.theme["card"]), "card")
         self.header_controls_slot = self.register_theme_widget(
             tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
         self.create_menubar()
-        self.settings_button = self.make_button(self.header_controls, self.ICONS["settings"],
-                                                self.show_settings_dialog, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("settings", 16))
-        self.settings_button.pack(side="right")
-        self.add_tooltip(self.settings_button, glide_i18n.t("ui.create_ui.settings_design_profile_and", "Einstellungen · Design, Profil und Bedienung"))
         # Seit dem 27.09.2026 trägt die Kopfzeile nur Symbole: „Aktionen“ und
         # „Benachrichtigungen“ standen als Wörter zwischen Zeichen gleicher
         # Aufgabe (Aufräumen, Form folgt Funktion). Die Bedeutung steht im
@@ -46059,7 +46085,7 @@ class ListApp:
         self.notifications_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.capture_button = self.make_button(self.header_controls, self.ICONS["capture"], self.show_quick_capture,
                                                "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("capture", 16))
-        self.capture_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
+        self.capture_button.pack(side="right")
         self.add_tooltip(self.capture_button, glide_i18n.t("ui.create_ui.quick_capture", 'Schnellerfassung · {accel}', accel=self.accel("Alt", "N")))
         # Die Lupe öffnet die Suche über Seiten, Punkte und Aktionen – dieselbe
         # wie Strg/Cmd+O. Sie steht neben ⌘, der Suche nur über Aktionen.
@@ -46086,9 +46112,9 @@ class ListApp:
         # schaltet jetzt Einstellungen › Darstellung und Bedienung für alle
         # Ansichten gemeinsam.
         self.sidebar_toggle_button = self.make_button(self.header_controls, self.ICONS["sidebar"],
-                                                      self.toggle_sidebar, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
+                                                      self.sidebar_controller.toggle, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
         self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        self.add_tooltip(self.sidebar_toggle_button, glide_i18n.t("ui.create_ui.lists_and_folders_bar", "Listen- und Ordnerleiste"))
+        self.sidebar_controller._sync_toggle_button()
 
         # Die Druckausgabe gibt es seit 3.17, aber sie lag
         # ausschließlich im Menü „Datei" und hinter Strg+P. Wer beides nicht
@@ -46146,38 +46172,14 @@ class ListApp:
         # Liste. Eingabe- und Suchzeile liegen seit 3.0 beide im rechten
         # Bereich – dadurch beginnt die Übersicht der Listen und Ordner ganz
         # oben, auf Höhe der Eingabe.
-        self.reminder_status = self.register_theme_widget(CanvasLabel(self.shell,
+        self.reminder_status = self.register_theme_widget(CanvasLabel(pane,
             text="", bg=self.theme["bg"], fg=self.theme["muted"],
             font=app_font(10), anchor="w", justify="left", wraplength=600), "bg", "muted")
 
-        self.main_area = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        self.main_area = self.register_theme_widget(tk.Frame(pane, bg=self.theme["bg"]), "bg")
         self.main_area.pack(fill="both", expand=True)
 
-        self.sidebar_shell = self.make_rounded_container(
-            self.shell,
-            fill_key="card",
-            outline_key="line",
-            radius=18,
-            padding=glide_design.SPACING[10],
-            width=250,
-        )
-        # Oben bündig mit der Suchzeile des rechten Bereichs.
-        self.sidebar_shell.pack(side="left", fill="y", before=self.header_card,
-                                padx=(glide_design.SPACING[0], glide_design.SPACING[18]),
-                                pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
-        self.sidebar_shell.pack_propagate(False)
-        self.sidebar_frame = self.register_theme_widget(tk.Frame(self.sidebar_shell.inner, bg=self.theme["card"]), "card")
-        self.sidebar_frame.pack(fill="both", expand=True)
         self.create_list_sidebar()
-        # OB05 (3.33.21): schmale Seitenleiste als dritter Zustand. Gepackt
-        # wird sie nur in `_apply_sidebar_visibility`.
-        self.sidebar_rail = self.make_rounded_container(
-            self.shell, fill_key="card", outline_key="line", radius=18,
-            padding=glide_design.SPACING[6], width=self.SIDEBAR_RAIL_WIDTH)
-        self.sidebar_rail.pack_propagate(False)
-        self.sidebar_rail_frame = self.register_theme_widget(
-            tk.Frame(self.sidebar_rail.inner, bg=self.theme["card"]), "card")
-        self.sidebar_rail_frame.pack(fill="both", expand=True)
 
         self.content_frame = self.register_theme_widget(tk.Frame(self.main_area, bg=self.theme["bg"]), "bg")
         self.content_frame.pack(side="left", fill="both", expand=True, pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
@@ -46833,12 +46835,10 @@ class ListApp:
         # Die Zahl offener Hinweise ist die eigentliche Information; das Wort
         # „Benachrichtigungen“ ist nur ihre Überschrift.
         self.apply_reminder_badge()
-        # Das Zahnrad ist die äußerste Schaltfläche der
-        # Kopfzeile und steht damit auf derselben rechten Flucht wie
-        # „Hinzufügen" und „Anzeige" darunter – also ohne rechten Abstand.
-        # Bis 3.23 packte diese Stelle es mit `padx=(0, 8)` neu, sobald die
-        # Dichtestufe einmal wechselte; danach stand es acht Pixel vor der
-        # Flucht, ohne dass am Aufbau etwas zu sehen gewesen wäre.
+        # Die äußerste rechte Schaltfläche der Kopfzeile steht auf derselben
+        # rechten Flucht wie „Hinzufügen" und „Anzeige" darunter – also ohne
+        # rechten Abstand (`pack_header_controls()` setzt ihn für den ersten
+        # sichtbaren Kopfknopf auf `(0, 0)`).
         self.pack_header_controls()
         self.sync_header_action_host()
         self.sync_header_card_tools()
@@ -46952,11 +46952,9 @@ class ListApp:
     def pack_header_controls(self):
         """Packt die Kopfzeilenknöpfe in fester Reihenfolge von rechts nach links.
 
-        Bis 26.09.2026 packte der Dichtewechsel einzelne Knöpfe neu. Tk hängt
-        einen neu gepackten Knopf hinten an – bei `side="right"` also links.
-        Nach dem ersten Wechsel stand das Zahnrad ganz links statt auf der
-        rechten Flucht, und im Minimalzustand der Überlauf links außen. Jetzt
-        gilt eine Reihenfolge; gepackt wird nur, wenn sie sich ändert.
+        Der jeweils äußerste rechte sichtbare Kopfknopf (`soll[0]`) erhält
+        `padx=(0, 0)` und steht bündig auf der rechten Flucht (D113 Variante B
+        ohne redundantes Kopf-Zahnrad); alle weiteren folgen mit 8 px Abstand.
         """
         leiste = getattr(self, "header_controls", None)
         if leiste is None:
@@ -46965,7 +46963,6 @@ class ListApp:
         pending = bool(getattr(self, "_pending_reminder_count", 0))
         reihe = (
             ("header_overflow_button", minimal and not pending, (0, 0)),
-            ("settings_button", not minimal and not pending, (0, 0)),
             ("notifications_button", pending, (0, 0)),
             # Unter HEADER_CAPTURE_MIN_WIDTH weicht die Schnellerfassung ins
             # Überlaufmenü (Kürzel bleiben), damit der Titel lesbar bleibt.
@@ -46976,6 +46973,8 @@ class ListApp:
         )
         soll = [(getattr(self, name, None), rand) for name, sichtbar, rand in reihe
                 if sichtbar and getattr(self, name, None) is not None]
+        if soll:
+            soll[0] = (soll[0][0], (0, 0))
         try:
             bisher = leiste.pack_slaves()
             if [knopf for knopf, _rand in soll] != bisher:
@@ -47479,6 +47478,9 @@ class ListApp:
         if header_card is not None:
             header_card.set_theme(self.theme)
             header_card.schedule_layout()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_theme(self.theme)
         # Der Restzähler der Eingabe trägt bei Überschreitung die Warnfarbe (D67).
         self.update_entry_limit()
 
@@ -48434,6 +48436,9 @@ class ListApp:
                 return False
         self.save_window_geometry()
         self.cancel_pending_callbacks()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.close()
         self.finish_recovery_session()
         glide_diagnostics.record_phase('closed')
         self.release_data_lock()
@@ -71049,43 +71054,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return bool(self.settings.get("sidebar_visible", True) and self.settings.get("sidebar_narrow", False))
 
     def _apply_sidebar_visibility(self):
-        visible = self.settings.get("sidebar_visible", True)
-        schmal = self.sidebar_narrow()
-        rail = getattr(self, "sidebar_rail", None)
-        if getattr(self, "_compact", None):
-            # Kompaktmodus (E-U1 A): nur der Inhalt; die Einstellung bleibt unberührt.
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                rail.pack_forget()
-            return
-        if visible and not schmal:
-            if rail is not None:
-                rail.pack_forget()
-            self.sidebar_shell.pack(side="left", fill="y", padx=(0, 18), pady=(0, self.PAGE_BOTTOM_GAP),
-                                    before=self.header_card)
-        else:
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                if schmal:
-                    rail.pack(side="left", fill="y", padx=(0, 12), pady=(0, self.PAGE_BOTTOM_GAP),
-                              before=self.header_card)
-                    self.refresh_sidebar_rail()
-                else:
-                    rail.pack_forget()
-        if visible:
-            self.sidebar_toggle_button.set_active(None)
-        else:
-            self.sidebar_toggle_button.set_active(self.theme["active"], self.theme["active_text"])
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.sync_from_app()
 
     def toggle_sidebar_narrow(self, event=None):
         """Schmale Seitenleiste ein- oder ausschalten (OB05); blendet sie dabei ein."""
-        vorher = (self.settings.get("sidebar_visible", True), bool(self.settings.get("sidebar_narrow", False)))
-        self.settings["sidebar_narrow"] = not self.sidebar_narrow()
-        self.settings["sidebar_visible"] = True
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"], self.settings["sidebar_narrow"] = vorher
-            return "break"
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_narrow()
         return "break"
 
     def refresh_sidebar_rail(self):
@@ -71150,14 +71127,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sidebar_rail_buttons = knoepfe
 
     def toggle_sidebar(self):
-        old = self.settings.get("sidebar_visible", True)
-        self.settings["sidebar_visible"] = not old
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"] = old
-            return "break"
-        if old:
-            self.tree.focus_set()
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_visibility()
         return "break"
 
     # -----------------------------
@@ -72422,7 +72394,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.menubar_structure.delete_completed_tasks", "Erledigte Aufgaben löschen"), lambda: self.remove_done_items(), "", 'remove_done_items'),
                 (glide_i18n.t("ui.empty_trash.empty_trash", "Papierkorb leeren"), self.empty_trash),
                 None,
-                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog, self.accel(",")),
             )),
             (glide_i18n.t("menu.view", "Ansicht"), (
                 (glide_i18n.t("menu.view.compact_mode", "Kompaktmodus"), self.toggle_compact_mode, self.accel("Shift", "K")),
@@ -72597,6 +72569,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )
         else:
             glide_app_host.attach_menubar(self.root, menubar)
+            if IS_MACOS and not self.root.winfo_parent():
+                try:
+                    self.root.createcommand(
+                        "::tk::mac::ShowPreferences",
+                        lambda *_a: self.after_scope().after_idle(self.show_settings_dialog),
+                    )
+                except tk.TclError:
+                    pass
         self.menubar = menubar
 
     def _post_custom_menu(self, button, menu):
@@ -73845,6 +73825,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (self.accel("E"), glide_i18n.t("ui.show_shortcuts_dialog.export_active_list_as", "Aktive Liste als TXT exportieren")),
                 (self.accel("I"), glide_i18n.t("ui.show_shortcuts_dialog.import_txt", "TXT importieren")),
                 (self.accel("D"), glide_i18n.t("ui.show_shortcuts_dialog.switch_between_light_and", "Zwischen hellem und dunklem Design wechseln")),
+                (self.accel(","), glide_i18n.t("menu.file.settings", "Einstellungen")),
                 (self.accel("S"), glide_i18n.t("button.save", "Speichern")),
             ]),
             (glide_i18n.t("ui.show_shortcuts_dialog.context_menus", "Kontextmenüs"), [

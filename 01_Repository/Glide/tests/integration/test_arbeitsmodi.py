@@ -4623,11 +4623,13 @@ def fall_seitenleistenabstand3504(lauf):
             idle(lauf, 3)
         assert "hover" in tree.item(row, "tags"), ("Hover fehlt", context)
         assert row not in tree.selection(), ("Hoverprobe ist ausgewählt", context)
+        sb = app.workspace_host.sidebar_scrollbar
+        sb_w = sb.winfo_width() if sb.winfo_ismapped() else 0
         gaps = {
             "oben": tree.winfo_rooty() + y - card.winfo_rooty(),
             "links": tree.winfo_rootx() + x - card.winfo_rootx(),
             "rechts": card.winfo_rootx() + card.winfo_width()
-                      - (tree.winfo_rootx() + x + width),
+                      - (tree.winfo_rootx() + x + width) - sb_w,
         }
         assert gaps["oben"] == gaps["links"] == gaps["rechts"], (
             "Erste Hover-Zeile hat ungleiche Kartenabstände", context, gaps)
@@ -5133,9 +5135,10 @@ def fall_kartenflaechen(lauf):
             if hasattr(baum, "icon_canvas"):
                 assert baum.icon_canvas.cget("bg") == card, (kontext, name, "Symbolfläche",
                                                            baum.icon_canvas.cget("bg"), card)
-        for karte in (app.sidebar_shell, app.list_frame_outer):
-            assert karte.fill_color == card, (kontext, str(karte), karte.fill_color, card)
-            assert karte.inner.cget("bg") == card
+        assert app.sidebar_shell._surface_fill == card, (kontext, str(app.sidebar_shell), app.sidebar_shell._surface_fill, card)
+        assert app.workspace_host.sidebar_body.cget("bg") == card
+        assert app.list_frame_outer.fill_color == card, (kontext, str(app.list_frame_outer), app.list_frame_outer.fill_color, card)
+        assert app.list_frame_outer.inner.cget("bg") == card
         assert lauf.root.cget("bg") == app.theme["bg"]
         geprueft += 1
 

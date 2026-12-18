@@ -1,0 +1,577 @@
+# SPDX-License-Identifier: MPL-2.0
+"""G6.2 (D113, Variante A): Glide-Adapter für WorkspaceHost und Seitenleistenzustände.
+
+Trennt die fachliche Seitenleistensteuerung von der neutralen Shell-Mechanik:
+- `SidebarStateBridge` (Tk-frei): verlustfreie Abbildung zwischen
+  `sidebar_visible`/`sidebar_narrow` und den drei Shell-Zuständen
+  (`expanded`, `compact`, `hidden`), inklusive Rollback bei Speicherfehler.
+- `GlideNavigationAdapter`: langlebiger Navigationsadapter für
+  `WorkspaceHost(..., navigation_factory=...)`, der erweiterte und kompakte
+  Inhalte beim Zustands-, Theme- und Sprachwechsel ohne Widget-Zerstörung hält.
+- `ListAppWorkspaceController` & `mount_listapp_workspace_host`: produktive Einhängung in `ListApp`.
+"""
+from __future__ import annotations
+
+import tkinter as tk
+
+import core_accessibility as glide_core_accessibility
+from glide_shell.workspaces import (
+    SIDEBAR_STATES,
+    ScrollRouter,
+    Workspace,
+    WorkspaceHost,
+    WorkspaceRegistry,
+    effective_sidebar_state,
+    migrate_sidebar_state,
+    sidebar_toggle_action,
+)
+
+_MISSING = object()
+_DEFAULT_LABELS = {
+    "collapse": "Leiste verschmälern",
+    "hide": "Leiste ausblenden",
+    "show": "Leiste einblenden",
+    "settings": "Einstellungen",
+}
+
+
+def sidebar_labels(translate=None):
+    """Lokalisierte Beschriftungen für Umschalter und Einstellungsfuß."""
+    if translate is None:
+        return dict(_DEFAULT_LABELS)
+    return {
+        "collapse": translate("sidebar.toggle.collapse", _DEFAULT_LABELS["collapse"]),
+        "hide": translate("sidebar.toggle.hide", _DEFAULT_LABELS["hide"]),
+        "show": translate("sidebar.toggle.show", _DEFAULT_LABELS["show"]),
+        "settings": translate("settings.title", _DEFAULT_LABELS["settings"]),
+    }
+
+
+class SidebarStateBridge:
+    """Tk-freie Brücke zwischen Glides Format-2-Einstellungen und D113-Zuständen."""
+
+    @staticmethod
+    def state_from_settings(settings):
+        if not isinstance(settings, dict):
+            return "expanded"
+        raw_visible = settings.get("sidebar_visible", True)
+        raw_narrow = settings.get("sidebar_narrow", False)
+        visible = raw_visible if isinstance(raw_visible, bool) else True
+        narrow = raw_narrow if isinstance(raw_narrow, bool) else False
+        return migrate_sidebar_state(visible=visible, narrow=narrow)
+
+    @staticmethod
+    def preferred_visible_state(settings):
+        """Bevorzugter sichtbarer Zustand aus `sidebar_narrow`."""
+        narrow = settings.get("sidebar_narrow") if isinstance(settings, dict) else False
+        return "compact" if narrow is True else "expanded"
+
+    @staticmethod
+    def settings_for_state(state, *, current_settings=None):
+        if state == "expanded":
+            return {"sidebar_visible": True, "sidebar_narrow": False}
+        if state == "compact":
+            return {"sidebar_visible": True, "sidebar_narrow": True}
+        if state == "hidden":
+            raw_narrow = current_settings.get("sidebar_narrow") if isinstance(current_settings, dict) else False
+            narrow = raw_narrow if isinstance(raw_narrow, bool) else False
+            return {"sidebar_visible": False, "sidebar_narrow": narrow}
+        raise ValueError(f"unknown sidebar state {state!r}")
+
+    @classmethod
+    def toggle_visibility_target(cls, settings):
+        """Zielzustand der separaten Sichtbarkeitsaktion (erhält `sidebar_narrow`)."""
+        raw_vis = settings.get("sidebar_visible", True) if isinstance(settings, dict) else True
+        visible = raw_vis if isinstance(raw_vis, bool) else True
+        return "hidden" if visible else cls.preferred_visible_state(settings)
+
+    @staticmethod
+    def toggle_narrow_target(settings):
+        """Zielzustand der separaten Schmal-Aktion (blendet die Leiste ein)."""
+        raw_vis = settings.get("sidebar_visible", True) if isinstance(settings, dict) else True
+        raw_nar = settings.get("sidebar_narrow", False) if isinstance(settings, dict) else False
+        visible = raw_vis if isinstance(raw_vis, bool) else True
+        narrow = raw_nar if isinstance(raw_nar, bool) else False
+        return "expanded" if (visible and narrow) else "compact"
+
+    @staticmethod
+    def effective_state(user_state, *, width=None, compact_below=0, hide_below=0,
+                        compact_window=False, workspace_sidebar=True):
+        if compact_window or not workspace_sidebar:
+            return "hidden"
+        return effective_sidebar_state(user_state, width, compact_below, hide_below)
+
+    @classmethod
+    def apply_user_state(cls, settings, target_state, save_settings):
+        """Schreibt den Nutzerzustand in `settings` und rollt bei Fehler atomar zurück."""
+        target = cls.settings_for_state(target_state, current_settings=settings)
+        prev_vis = settings.get("sidebar_visible", _MISSING)
+        prev_nar = settings.get("sidebar_narrow", _MISSING)
+        settings["sidebar_visible"] = target["sidebar_visible"]
+        settings["sidebar_narrow"] = target["sidebar_narrow"]
+        try:
+            saved = bool(save_settings())
+        except BaseException:
+            cls._restore_keys(settings, prev_vis, prev_nar)
+            raise
+        if not saved:
+            cls._restore_keys(settings, prev_vis, prev_nar)
+            return False
+        return True
+
+    @staticmethod
+    def _restore_keys(settings, prev_vis, prev_nar):
+        for key, prev in (("sidebar_visible", prev_vis), ("sidebar_narrow", prev_nar)):
+            if prev is _MISSING:
+                settings.pop(key, None)
+            else:
+                settings[key] = prev
+
+
+class GlideNavigationAdapter:
+    """Langlebiger Tk-Adapter für erweiterte und kompakte Glide-Navigation."""
+
+    def __init__(self, parent, host=None, *, expanded_factory, compact_factory,
+                 on_theme=None, on_labels=None, on_show=None, on_close=None, on_state=None):
+        self.host = host
+        bg = host.roles["card"] if host is not None else parent.cget("bg")
+        self.widget = tk.Frame(parent, bg=bg)
+        self.expanded_container = tk.Frame(self.widget, bg=bg)
+        self.compact_container = tk.Frame(self.widget, bg=bg)
+        self.expanded_content = self._mount(expanded_factory, self.expanded_container)
+        self.compact_content = self._mount(compact_factory, self.compact_container)
+        self._on_theme = on_theme
+        self._on_labels = on_labels
+        self._on_show = on_show
+        self._on_close = on_close
+        self._on_state = on_state
+        self.labels = dict(host.labels) if host is not None else dict(_DEFAULT_LABELS)
+        self.current_state = None
+        self.closed = False
+
+    @staticmethod
+    def _mount(factory, container):
+        content = factory(container)
+        widget = getattr(content, "widget", content)
+        if isinstance(widget, tk.Misc) and not widget.winfo_manager():
+            widget.pack(fill="both", expand=True)
+        return content
+
+    def on_sidebar_state(self, state):
+        if self.closed or state not in SIDEBAR_STATES:
+            return
+        self.current_state = state
+        if state == "expanded":
+            self.compact_container.pack_forget()
+            if not self.expanded_container.winfo_manager():
+                self.expanded_container.pack(fill="both", expand=True)
+        elif state == "compact":
+            self.expanded_container.pack_forget()
+            if not self.compact_container.winfo_manager():
+                self.compact_container.pack(fill="both", expand=True)
+        else:
+            self.expanded_container.pack_forget()
+            self.compact_container.pack_forget()
+        if callable(self._on_state):
+            self._on_state(state)
+
+    def set_theme(self, roles):
+        if self.closed:
+            return
+        card = roles["card"]
+        for frame in (self.widget, self.expanded_container, self.compact_container):
+            frame.configure(bg=card)
+        if callable(self._on_theme):
+            self._on_theme(roles)
+
+    def set_labels(self, labels):
+        self.labels = dict(labels)
+        if not self.closed and callable(self._on_labels):
+            self._on_labels(dict(labels))
+
+    def on_show_workspace(self, workspace_id):
+        if not self.closed and callable(self._on_show):
+            self._on_show(workspace_id)
+
+    def on_close(self):
+        if self.closed:
+            return
+        self.closed = True
+        if callable(self._on_close):
+            self._on_close()
+
+
+class G62WorkspacePrototype:
+    """Abgegrenzte, nicht produktiv aktivierte G6.2-Integrationsfassade."""
+
+    def __init__(self, host, settings, save_settings):
+        self.host = host
+        self.settings = settings
+        self.save_settings = save_settings
+        self.compact_window = False
+        self._closed = False
+        self.host.on_sidebar_state = self._persist_state
+
+    def _persist_state(self, target_state):
+        return SidebarStateBridge.apply_user_state(self.settings, target_state, self.save_settings)
+
+    @property
+    def user_state(self):
+        return self.host.sidebar_user_state
+
+    @property
+    def state(self):
+        return self.host.sidebar_state
+
+    def set_state(self, target_state, persist=True):
+        if target_state not in SIDEBAR_STATES:
+            raise ValueError(f"unknown sidebar state {target_state!r}")
+        return self.host.set_sidebar_state(target_state, persist=persist)
+
+    def toggle(self):
+        return self.host.toggle_sidebar()
+
+    def toggle_visibility(self):
+        target = SidebarStateBridge.toggle_visibility_target(self.settings)
+        return self.set_state(target, persist=True)
+
+    def toggle_narrow(self):
+        target = SidebarStateBridge.toggle_narrow_target(self.settings)
+        return self.set_state(target, persist=True)
+
+    def bind_shortcuts(self, widget, *, toggle_sequence=None, visibility_sequence=None, narrow_sequence=None):
+        """Verknüpft Tastaturkürzel mit demselben transaktionalen Umschaltweg."""
+        bindings = []
+        for sequence, action in (
+            (toggle_sequence, self.toggle),
+            (visibility_sequence, self.toggle_visibility),
+            (narrow_sequence, self.toggle_narrow),
+        ):
+            if sequence:
+                funcid = widget.bind(sequence, lambda _e, fn=action: (fn(), "break")[1], add="+")
+                bindings.append((sequence, funcid))
+        return bindings
+
+    def set_available_width(self, width):
+        return self.host.set_available_width(width)
+
+    def set_compact_window(self, active):
+        self.compact_window = bool(active)
+        return self.host.set_sidebar_suppressed(self.compact_window)
+
+    def set_theme(self, roles):
+        self.host.set_theme(roles)
+
+    def set_language(self, translate=None):
+        self.host.set_labels(sidebar_labels(translate))
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        self.host.close()
+
+
+def _build_adapter_factory(expanded_factory, compact_factory, on_theme, on_labels, on_show, on_close):
+    """Erzeugt die Navigationsfabrik für den G6.2-Prototyp."""
+    def _nav_factory(parent, host):
+        return GlideNavigationAdapter(
+            parent,
+            host,
+            expanded_factory=expanded_factory,
+            compact_factory=compact_factory,
+            on_theme=on_theme,
+            on_labels=on_labels,
+            on_show=on_show,
+            on_close=on_close,
+        )
+    return _nav_factory
+
+
+def build_g62_workspace_prototype(
+    master, *, workspaces, roles, settings, save_settings,
+    expanded_factory, compact_factory, on_settings=None, on_change=None,
+    translate=None, compact_below=0, hide_below=0,
+    sidebar_width=250, compact_width=64,
+    on_theme=None, on_labels=None, on_show=None, on_close=None,
+):
+    """Erstellt einen isolierten G6.2-WorkspaceHost samt langlebigem Glide-Navigationsadapter."""
+    registry = WorkspaceRegistry(workspaces)
+    initial = SidebarStateBridge.state_from_settings(settings)
+    nav_factory = _build_adapter_factory(
+        expanded_factory, compact_factory, on_theme, on_labels, on_show, on_close
+    )
+    host = WorkspaceHost(
+        master, registry, roles,
+        on_change=on_change, sidebar_state=initial, on_settings=on_settings,
+        labels=sidebar_labels(translate), compact_below=compact_below,
+        hide_below=hide_below, sidebar_width=sidebar_width,
+        compact_width=compact_width, toggle_in_actionbar=False,
+        navigation_factory=nav_factory, show_actionbar=False, show_status=False,
+    )
+    return G62WorkspacePrototype(host, settings, save_settings)
+
+
+class ListAppWorkspaceController:
+    """Produktiver G6.2-Adapter zwischen ListApp und gemeinsamem WorkspaceHost."""
+
+    def __init__(self, app, host, adapter, build_counts=None):
+        self.app = app
+        self.host = host
+        self.adapter = adapter
+        self._build_counts = build_counts if build_counts is not None else {"expanded": 0, "compact": 0}
+        self._closed = False
+        self._in_sync_nav = False
+        self._cached_toggle_sig = None
+
+    def _persist_state(self, target_state):
+        return SidebarStateBridge.apply_user_state(
+            self.app.settings,
+            target_state,
+            lambda: self.app.save_settings(show_error=True),
+        )
+
+    def _on_adapter_state(self, state):
+        if self._closed:
+            return
+        self._apply_outer_margins(state)
+        self._sync_insets()
+        if state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+
+    def _apply_outer_margins(self, state):
+        if state not in ("expanded", "compact") or not self.host.sidebar.winfo_manager():
+            return
+        gap = (0, 18) if state == "expanded" else (0, 12)
+        self.host.sidebar.pack_configure(padx=gap, pady=(0, self.app.PAGE_BOTTOM_GAP))
+
+    def _sync_insets(self):
+        try:
+            pad_y = int(self.host.sidebar.cget("pady"))
+            pad_x = int(self.host.sidebar.cget("padx"))
+        except (tk.TclError, ValueError, TypeError):
+            return
+        pad_lr = max(0, pad_y - pad_x)
+        try:
+            if self.adapter.expanded_container.winfo_manager() == "pack":
+                self.adapter.expanded_container.pack_configure(padx=pad_lr)
+            if self.adapter.compact_container.winfo_manager() == "pack":
+                self.adapter.compact_container.pack_configure(padx=4)
+        except tk.TclError:
+            pass
+
+    def toggle_tooltip(self):
+        action = sidebar_toggle_action(self.host.sidebar_state)
+        return self.host.labels.get(action, _DEFAULT_LABELS[action])
+
+    def _sync_toggle_button(self):
+        button = getattr(self.app, "sidebar_toggle_button", None)
+        if button is None or not button.winfo_exists():
+            return
+        tip = self.toggle_tooltip()
+        active = (
+            (self.app.theme["active"], self.app.theme["active_text"])
+            if self.host.sidebar_user_state == "hidden"
+            else None
+        )
+        sig = (active, self.host.sidebar_state, tip)
+        if sig == self._cached_toggle_sig:
+            return
+        self._cached_toggle_sig = sig
+        if active is not None:
+            button.set_active(active[0], active[1])
+        else:
+            button.set_active(None)
+        self.app.add_tooltip(button, self.toggle_tooltip)
+
+    def _sync_settings_button_accessibility(self):
+        if self._closed:
+            return
+        button = getattr(self.host, "settings_button", None)
+        if button is None:
+            return
+        try:
+            if not button.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        name = self.host.labels.get("settings", _DEFAULT_LABELS["settings"])
+        binding = getattr(button, "_glide_accessibility", None)
+        if getattr(button, "_accessible_name", None) == name and binding is not None and not binding.closed:
+            return
+        button._accessible_name = name
+        glide_core_accessibility.bind_button(button)
+
+    def sync_nav_height(self, _event=None):
+        if self._closed or self._in_sync_nav:
+            return
+        canvas = self.host.sidebar_canvas
+        state = self.host.sidebar_state
+        if state not in ("expanded", "compact") or not canvas.winfo_exists():
+            return
+        self._in_sync_nav = True
+        try:
+            canvas_h = canvas.winfo_height()
+            if canvas_h <= 1:
+                return
+            container = self.adapter.expanded_container if state == "expanded" else self.adapter.compact_container
+            req_h = max(1, container.winfo_reqheight())
+            target_h = max(canvas_h, req_h)
+            current_h = int(float(canvas.itemcget(self.host._nav_window, "height") or 0))
+            if current_h != target_h:
+                canvas.itemconfigure(self.host._nav_window, height=target_h)
+            bbox = canvas.bbox(self.host._nav_window)
+            if bbox:
+                canvas.configure(scrollregion=bbox)
+        except (tk.TclError, ValueError, TypeError):
+            pass
+        finally:
+            self._in_sync_nav = False
+
+    def sync_from_app(self):
+        if self._closed:
+            return self.host.sidebar_state
+        desired = SidebarStateBridge.state_from_settings(self.app.settings)
+        self.host.sidebar_user_state = desired
+        suppressed = bool(self.app.compact_mode_active())
+        self.host.set_sidebar_suppressed(suppressed)
+        self._apply_outer_margins(self.host.sidebar_state)
+        self._sync_insets()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+        return self.host.sidebar_state
+
+    def _focus_tree_when_hidden(self):
+        tree = getattr(self.app, "tree", None)
+        if self.host.sidebar_state == "hidden" and tree is not None:
+            try:
+                tree.focus_set()
+            except tk.TclError:
+                pass
+
+    def toggle(self):
+        result = self.host.toggle_sidebar()
+        self._focus_tree_when_hidden()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+        return result
+
+    def toggle_visibility(self):
+        target = SidebarStateBridge.toggle_visibility_target(self.app.settings)
+        result = self.host.set_sidebar_state(target, persist=True)
+        self._focus_tree_when_hidden()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+        return result
+
+    def toggle_narrow(self):
+        target = SidebarStateBridge.toggle_narrow_target(self.app.settings)
+        result = self.host.set_sidebar_state(target, persist=True)
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+        return result
+
+    def set_theme(self, roles):
+        if self._closed:
+            return
+        self._cached_toggle_sig = None
+        self.host.set_theme(roles)
+        self._apply_outer_margins(self.host.sidebar_state)
+        self._sync_insets()
+        if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+
+    def set_language(self, translate=None):
+        if self._closed:
+            return
+        self._cached_toggle_sig = None
+        self.host.set_labels(sidebar_labels(translate))
+        if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
+            self.app.refresh_sidebar_rail()
+        self.sync_nav_height()
+        self._sync_toggle_button()
+        self._sync_settings_button_accessibility()
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            ScrollRouter.for_widget(self.app.root).close()
+        except tk.TclError:
+            pass
+        try:
+            self.host.close()
+        except tk.TclError:
+            pass
+
+
+def _build_listapp_nav_factory(app, counts, holder):
+    def build_expanded(container):
+        counts["expanded"] += 1
+        app.sidebar_frame = app.register_theme_widget(tk.Frame(container, bg=app.theme["card"]), "card")
+        return app.sidebar_frame
+
+    def build_compact(container):
+        counts["compact"] += 1
+        app.sidebar_rail_frame = app.register_theme_widget(tk.Frame(container, bg=app.theme["card"]), "card")
+        return app.sidebar_rail_frame
+
+    def nav_factory(parent, host):
+        return GlideNavigationAdapter(
+            parent,
+            host,
+            expanded_factory=build_expanded,
+            compact_factory=build_compact,
+            on_state=lambda s: holder["ctrl"]._on_adapter_state(s) if "ctrl" in holder else None,
+        )
+
+    return nav_factory
+
+
+def mount_listapp_workspace_host(app, *, translate=None):
+    """Hängt ListApp-Navigation und Inhaltsfläche in den gemeinsamen WorkspaceHost."""
+    holder = {}
+    counts = {"expanded": 0, "compact": 0}
+
+    def build_main_pane(area, _host):
+        app._workspace_pane = app.register_theme_widget(area, "bg")
+        return area
+
+    host = WorkspaceHost(
+        app.root,
+        WorkspaceRegistry([Workspace("glide_main", "Glide", build_main_pane)]),
+        app.theme,
+        sidebar_state=SidebarStateBridge.state_from_settings(app.settings),
+        on_settings=app.show_settings_dialog,
+        labels=sidebar_labels(translate),
+        sidebar_width=250,
+        compact_width=app.SIDEBAR_RAIL_WIDTH,
+        sidebar_radius=10,
+        toggle_in_actionbar=False,
+        navigation_factory=_build_listapp_nav_factory(app, counts, holder),
+        show_actionbar=False,
+        show_status=False,
+    )
+    host.pack(fill="both", expand=True, padx=app.WINDOW_PAD_X, pady=app.WINDOW_PAD_Y)
+    app.register_theme_widget(host, "bg")
+    adapter = host.navigation
+    controller = ListAppWorkspaceController(app, host, adapter, counts)
+    holder["ctrl"] = controller
+    host.on_sidebar_state = controller._persist_state
+    app.workspace_host = host
+    app.shell = host
+    app.sidebar_shell = host.sidebar
+    app.sidebar_rail = adapter.compact_container
+    host.show("glide_main")
+    host.sidebar_canvas.bind("<Configure>", controller.sync_nav_height, add="+")
+    adapter.compact_container.bind("<Configure>", controller.sync_nav_height, add="+")
+    controller._on_adapter_state(host.sidebar_state)
+    return controller

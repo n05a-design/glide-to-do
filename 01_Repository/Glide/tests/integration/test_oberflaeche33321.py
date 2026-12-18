@@ -314,7 +314,8 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         assert "toggle_sidebar_narrow" in aktionen
         app.toggle_sidebar_narrow()
         ruhe(0.2)
-        assert app.sidebar_rail.winfo_ismapped() and not app.sidebar_shell.winfo_ismapped()
+        assert app.sidebar_rail.winfo_ismapped() and not app.sidebar_frame.winfo_ismapped()
+        assert app.workspace_host.sidebar_state == "compact" and app.sidebar_shell.winfo_width() == app.SIDEBAR_RAIL_WIDTH
         assert app.header_controls.winfo_rooty() == kopf, "Kopf springt"
         assert app.content_frame.winfo_width() > inhalt_vorher
         knoepfe = app.sidebar_rail_buttons
@@ -342,7 +343,7 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
         assert app.sidebar_rail_buttons and app.sidebar_rail_buttons[0].winfo_exists()
         app.toggle_sidebar_narrow()
         ruhe(0.2)
-        assert app.sidebar_shell.winfo_ismapped() and not app.sidebar_rail.winfo_ismapped()
+        assert app.sidebar_shell.winfo_ismapped() and app.sidebar_frame.winfo_ismapped() and not app.sidebar_rail.winfo_ismapped()
         pruefungen.append("OB05: schmale Seitenleiste mit Systemsymbolen und Angeheftetem, Hinweis mit Titel, "
                           "öffnet Ansichten, Tastaturbindungen, gemerkt, Kopf ruhig, Wechsel zurück")
 

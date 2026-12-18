@@ -447,6 +447,9 @@ with tempfile.TemporaryDirectory(prefix="glide-features325-") as folder:
         assert sichtbar == ["today", "progress", "inbox", "board", "more"], sichtbar
         gruppen = [name for name, _eintraege in app.home_more_actions()]
         assert gruppen == ["Ansichten", "Anlegen", "Einrichten"]
+        for _gruppe, eintraege in app.home_more_actions():
+            for eintrag in eintraege:
+                assert isinstance(eintrag, tuple) and len(eintrag) == 2 and callable(eintrag[1]), eintrag
         # Punkt 4.2: Der Begleiter spiegelt den Bestand, nicht den Menschen.
         zustand, satz = app.mascot_state()
         assert zustand in mod.MascotCanvas.STATES and satz.strip()
