@@ -1,6 +1,6 @@
 ﻿# Änderungsverlauf
 
-## G6.2 R10 Plattformübergreifende CI-Korrekturen – lokaler Entwicklungsschnitt (18.12.2026)
+## G6.2 R10 Plattformübergreifende CI-Korrekturen – in Main integriert über PR #263 (Merge `4e56d56c`, 18.12.2026)
 
 Korrekturabschluss (`codex/glide-14-g62-workspace-integration`, System **V1.138.4**, Glide Shell **0.21.2** [`SHELL_COMPAT_SINCE = "0.6.2"`], App **1.3.1**, Glide Bento **0.10.2** [`0` Python-Diff] und Formate **27/2/2/2** unverändert):
 - **R10.1 / R10.2 – Canvas-`<Map>`-Wiederherstellung unter X11/Xvfb (`src/glide/glide_shell/workspaces.py`, Shell 0.21.2):** Tk's `CanvasEventProc` (`tkCanvas.c`) entmappt eingebettete Fenster bei `UnmapNotify`, besitzt im Gegensatz zu `pack`/`grid`/`place` aber keinen `MapNotify`-Handler; beim erneuten Einblenden der Seitenleiste in identischer Breite (`expanded → sidebar=False → expanded` bzw. `compact_window`) blieb `sidebar_nav` unter X11/Xvfb unmapped (`winfo_ismapped() == 0`). `WorkspaceHost` bindet nun `<Map>` auf `sidebar_canvas` (`_restore_nav_map`), konfiguriert `_nav_window` sowie `scrollregion` deterministisch neu und stellt damit die vollständige Sichtbarkeitskette bis zu den Fachwidgets wieder her.
