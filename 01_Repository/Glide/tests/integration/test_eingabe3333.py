@@ -50,9 +50,24 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         label = next(w for w in chips(frame) if w.cget('text').startswith(prefix))
         return next(w for w in label.master.winfo_children() if w.cget('text') == app.ICONS['remove'])
 
+    def entry_focus():
+        """Vorbedingung der Tastenwege: Die Eingabezeile hat den nativen Fokus.
+
+        `event_generate('<KeyRelease>')` erreicht nur das Fokusfenster. Hält ein
+        anderer GUI-Prozess den Fokus (parallel laufende Suiten), bleibt es
+        stumm und der Test scheiterte erst später mit einem Folgefehler. Der
+        Fokus wird daher begrenzt erneut angefordert und sonst eindeutig gemeldet.
+        """
+        for _ in range(40):
+            app.entry.focus_force()
+            idle()
+            if root.focus_get() is app.entry:
+                return
+        raise AssertionError('Eingabezeile erhielt keinen nativen Fokus: anderer GUI-Prozess aktiv? Suiten nacheinander starten.')
+
     def type_into_entry(text):
         app.clear_entry_text()
-        app.entry.focus_force()
+        entry_focus()
         app.entry.insert(0, text)
         app.entry.icursor('end')
         app.entry.event_generate('<KeyRelease>', keysym='space')
@@ -95,7 +110,7 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         idle()
         assert app.entry.get() == 'Angebot schicken morgen bis Freitag /wichtig', 'Text bleibt unverändert'
         assert not any(t.startswith('Fällig') for t in chip_texts(app._capture_hint)), chip_texts(app._capture_hint)
-        app.entry.focus_force()
+        entry_focus()
         app.entry.event_generate('<Return>')
         idle()
         item = liste['items'][-1]
@@ -132,7 +147,7 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         type_into_entry('Sport jeden Montag 18 Uhr')
         texts = chip_texts(app._capture_hint)
         assert len(texts) == 1 and texts[0].startswith('Wiederholung jeden Montag · fällig ab'), texts
-        app.entry.focus_force()
+        entry_focus()
         app.entry.event_generate('<Return>')
         idle()
         sport = liste['items'][-1]
