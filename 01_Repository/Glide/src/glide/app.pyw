@@ -1949,12 +1949,7 @@ class RoundedButton(DeferredDrawCanvas):
             pixel = abs(int(self.tk.call("font", "actual", self.font, "-size"))) * float(self.tk.call("tk", "scaling"))
         except (tk.TclError, ValueError):
             pixel = 16.0
-        form = glide_symbols.search_icon_geometry(pixel * 0.9)
-        cx, cy = w / 2, h / 2
-        ring, handle = form["ring"], form["handle"]
-        self.create_oval(cx + ring[0], cy + ring[1], cx + ring[2], cy + ring[3], outline=color, width=form["width"])
-        self.create_line(cx + handle[0], cy + handle[1], cx + handle[2], cy + handle[3],
-                         fill=color, width=form["width"], capstyle="round")
+        glide_symbols.draw_search_icon(self, w / 2, h / 2, pixel * 0.9, color)
         paint_canvas_backdrop(self)
 
     def label_lines(self, limit):
@@ -18768,10 +18763,9 @@ class ListApp:
         glide_i18n.set_language(self.settings.get("language", "system"))
         self.saved_filters = SavedFilters(self)
         self._registered_fonts = register_private_fonts()
-        if IS_MACOS and any(path.endswith("DejaVuSans.ttf") for path in self._registered_fonts):
-            # CoreText meldet die Registrierung asynchron an Tk; ohne Wartezeit fehlt der Symbolbegleiter.
-            glide_fonts.await_families(lambda: tkfont.families(root=self.root), [glide_symbols.BUNDLED_SYMBOL_FAMILY],
-                                       pump=self.root.update)
+        if IS_MACOS:
+            glide_fonts.await_bundled_family(lambda: tkfont.families(root=self.root), self._registered_fonts,
+                                             glide_symbols.BUNDLED_SYMBOL_FAMILY, pump=self.root.update)
         self._font_families = None  # eine vor der Registrierung gelesene Liste wäre unvollständig
         self.templates = self.load_templates()
         self.lock_info = self.acquire_data_lock()
@@ -22858,16 +22852,9 @@ class ListApp:
                 self._daily_after(0, lambda: reveal(widget), owner=dialog)
         def wheel(event):
             step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
-            widget = event.widget
-            while widget is not body and widget is not dialog:
-                if isinstance(widget, (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)) and widget is not canvas:
-                    first, last = widget.yview()
-                    if (step < 0 and first > 0) or (step > 0 and last < 1):
-                        return "break"
-                parent = widget.winfo_parent()
-                if not parent:
-                    break
-                widget = widget.nametowidget(parent)
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step,
+                                                       (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)):
+                return "break"
             canvas.yview_scroll(step * max(1, abs(int(getattr(event, "delta", 0))) // 120), "units")
             return "break"
         dialog.bind("<Destroy>", lambda event: self._cancel_daily_jobs(dialog)
@@ -61425,27 +61412,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         step = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
 
         def show_range(top, bottom):
-            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante.
-
-            Die Zielposition liegt selbst auf dem Raster (oben abgerundet, unten
-            aufgerundet), damit Tk sie nicht auf die falsche Seite rundet und
-            die Unterkante teilweise verdeckt bleibt.
-            """
-            view, current = canvas.winfo_height(), canvas.canvasy(0)
-            clipped = bottom - top > view - 16
-            if clipped:
-                top = bottom - (view - 16)
-            # Passt der Bereich nicht, entscheidet allein die Unterkante: Die Oberkante liegt dann
-            # zwischen zwei Rasterschritten, und die Oberkantenregel würde die Ansicht bei jedem
-            # weiteren Fokusereignis (unter Windows auch durch `focus_force`) um einen Schritt zurücksetzen.
-            if not clipped and top - 8 < current:
-                wanted = (int(top - 8) // step) * step
-            elif bottom + 8 > current + view:
-                wanted = -(-int(bottom + 8 - view) // step) * step
-            else:
-                return
-            total = max(1, float(canvas.cget("scrollregion").split()[3]))
-            canvas.yview_moveto(max(0, min(wanted, max(0, total - view))) / total)
+            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante."""
+            total = float(canvas.cget("scrollregion").split()[3])
+            wanted = glide_interaction.scroll_target(top, bottom, canvas.canvasy(0), canvas.winfo_height(), total, step)
+            if wanted is not None:
+                canvas.yview_moveto(wanted)
 
         def extent(widget):
             top = widget.winfo_rooty() - body.winfo_rooty()
@@ -61490,10 +61461,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         def end_error_hold(_event=None):
             view_state["error"] = False
 
-        # Reine Modifikatortasten bearbeiten nichts und lösen keinen Bildlauf aus.
-        modifier_keys = ("Shift", "Control", "Alt", "Meta", "Super", "Hyper", "Command", "Option",
-                         "Caps_Lock", "Num_Lock", "Scroll_Lock", "Mode_switch", "ISO_Level3_Shift")
-
         def key_pressed(event):
             """Jede weitere Bearbeitung beendet den Fehlerzustand und holt das Fokusfeld zurück.
 
@@ -61501,7 +61468,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             normale Fokusnavigation (das neue Feld wird sichtbar), ein Klick auf
             ein nicht bearbeitendes Element ändert den Bildlauf nicht.
             """
-            if str(getattr(event, "keysym", "")).startswith(modifier_keys):
+            if glide_interaction.is_modifier_keysym(getattr(event, "keysym", "")):
                 return
             end_error_hold()
             queue_settle()
@@ -61512,16 +61479,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         def wheel(event):
             step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
-            widget = event.widget
-            while widget is not body and widget is not dialog:
-                if isinstance(widget, (tk.Text, tk.Listbox, tk.Canvas)) and widget is not canvas:
-                    first, last = widget.yview()
-                    if (step < 0 and first > 0) or (step > 0 and last < 1):
-                        return "break"
-                parent = widget.winfo_parent()
-                if not parent:
-                    break
-                widget = widget.nametowidget(parent)
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step, (tk.Text, tk.Listbox, tk.Canvas)):
+                return "break"
             if canvas.yview() != (0.0, 1.0):
                 canvas.yview_scroll(step, "units")
             return "break"

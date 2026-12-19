@@ -130,3 +130,11 @@ class AwaitFamiliesTests(unittest.TestCase):
                                        pump=lambda: (pumped.append(1), sichtbar.append(1) if len(pumped) >= 3 else None)))
         self.assertEqual(len(pumped), 3)
 
+    def test_bundled_family_waits_only_for_registered_file(self):
+        from font_catalog import await_bundled_family
+        self.assertTrue(await_bundled_family(lambda: [], ["/x/Andere.ttf"], "DejaVu Sans"))
+        zeit = [0.0]
+        self.assertFalse(await_bundled_family(lambda: [], ["/x/DejaVuSans.ttf"], "DejaVu Sans", timeout=0.2, interval=0.1,
+                                              clock=lambda: zeit[0], sleep=lambda s: zeit.__setitem__(0, zeit[0] + s)))
+        self.assertTrue(await_bundled_family(lambda: ["DejaVu Sans"], ["/x/DejaVuSans.ttf"], "DejaVu Sans"))
+

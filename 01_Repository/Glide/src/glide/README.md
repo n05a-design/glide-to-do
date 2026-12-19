@@ -1,7 +1,7 @@
-# Glide-System V1.140.11
+# Glide-System V1.140.12
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.11 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.140.11` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.12 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.140.12` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.11 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.140.12** | 19.12.2026 | D118 / M3.3 Modulbudget WA-50/T322 eingehalten: Bildlauf-, Mausrad-, Modifikatortasten-, Symbolwarte- und Lupenlogik aus `app.pyw` in `interaction_policy`, `font_catalog`, `symbol_policy` ausgelagert (verhaltensgleich) | System V1.140.12 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.11** | 19.12.2026 | D117 / M3.3 Inhaberabnahme dokumentiert (Entwicklungsplan, Manuelle Prüfung, QA-Bericht, Übergabe, Design-Richtlinien, Migrationsplan) | System V1.140.11 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.10** | 19.12.2026 | D115 / macOS-Symbolrennen beim Start: Wartezeit auf die asynchron gemeldete Registrierung des Symbolbegleiters (`font_catalog.await_families`), sonst Kurzbuchstaben statt Symbolen | System V1.140.10 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.9** | 19.12.2026 | D115 / UX-01 und UX-02 (Inhaberauftrag 19.12.2026, Schnitt C, lokal): Sicherungsaktionen in der Aktionssuche über Schlagwörter auffindbar, zusätzlich unter Datei › Importieren/Exportieren (gleiche IDs und Rückrufe) | System V1.140.9 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |

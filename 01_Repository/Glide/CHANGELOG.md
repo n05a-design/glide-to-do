@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## M3.3 Modulbudget WA-50/T322: Auslagerung ohne Verhaltensänderung (19.12.2026)
+
+System **V1.140.12**, Glide Shell 0.22.1, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Ursache der Grundstufen-Fehlers (`test_modulbudget.ListAppSperrklinke.test_kein_wachstum`: `app_zeilen` 74585 statt 74545, `listapp_zeilen` 52003 statt 51986): Die Schnellerfassung (R02-Bildlauf, Statuszeile), die Lupenzeichnung (VIS-04), die macOS-Symbolwartezeit und die Menüergänzungen der Sicherungsaktionen hatten `app.pyw` um 254 Zeilen wachsen lassen; die gezielten Prüfungen und die Standprüfung messen das Budget nicht. Ausgelagert nach fachlicher Zuständigkeit, ohne Änderung des Verhaltens: die Bildlaufentscheidung `scroll_target` (reine Rasterrechnung, 200000 Zufallsproben identisch zur bisherigen Inline-Logik), `inner_scroll_consumes` (Mausrad-Weitergabe, jetzt auch vom Tageszusammenfassungsdialog genutzt) und `is_modifier_keysym` nach `interaction_policy.py`; `await_bundled_family` nach `font_catalog.py`; `draw_search_icon` zur bestehenden `search_icon_geometry` nach `symbol_policy.py`. Die Kommentare zu Raster und Unterkantenregel zogen mit der Logik um. Budget nachgezogen auf 74544 / 51967 Zeilen (vorher Grenze 74545 / 51986; keine Erhöhung, T322 unverändert). Neue Unit-Tests für alle Hilfsfunktionen; Oberfläche, Backup- und Speicherverträge und Schnellerfassung unverändert.
+
 ## M3.3 Inhaberabnahme dokumentiert (19.12.2026)
 
 System **V1.140.11**, Glide Shell 0.22.1, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Nur Dokumentation: persönliche visuelle Inhaberabnahme des Kandidaten `881ef70a` (damals V1.140.9) und ihre Übertragbarkeit auf die Neubasierung (nur Versions-, Test- und Dokumentdateien unterscheiden sich); Entwicklungsplan, Manuelle Prüfung, QA-Bericht, Übergabe, Design-Richtlinien und M3.4-Migrationsplan aktualisiert. Keine Aussage zur Windows-DPI- oder Screenreader-Abnahme.

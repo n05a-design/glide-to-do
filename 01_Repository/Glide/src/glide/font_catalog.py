@@ -147,3 +147,14 @@ def await_families(list_families, wanted, timeout=2.0, interval=0.05, clock=None
             pump()
         sleep(interval)
 
+
+def await_bundled_family(list_families, registered, family, pump=None, filename="DejaVuSans.ttf", **kwargs):
+    """Wartet auf die mitgelieferte Symbolfamilie, falls ihre Datei eben registriert wurde.
+
+    CoreText meldet die Registrierung asynchron an Tk; ohne Wartezeit fehlt der Symbolbegleiter.
+    Ohne registrierte Datei gibt es nichts abzuwarten (True).
+    """
+    if not any(str(path).endswith(filename) for path in registered):
+        return True
+    return await_families(list_families, [family], pump=pump, **kwargs)
+

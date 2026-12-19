@@ -141,3 +141,13 @@ def triangle_pixels(width, height, opened=True):
         for x in range(width):
             if inset <= x <= width - 1 - inset:
                 yield (x, y) if opened else (y, width - 1 - x)
+
+
+def draw_search_icon(canvas, cx, cy, size, color):
+    """Zeichnet die Lupe aus `search_icon_geometry` um die Mitte `cx, cy` auf eine Tk-Zeichenfläche."""
+    form = search_icon_geometry(size)
+    ring, handle = form["ring"], form["handle"]
+    canvas.create_oval(cx + ring[0], cy + ring[1], cx + ring[2], cy + ring[3], outline=color, width=form["width"])
+    canvas.create_line(cx + handle[0], cy + handle[1], cx + handle[2], cy + handle[3],
+                       fill=color, width=form["width"], capstyle="round")
+
