@@ -9,6 +9,7 @@ behält Grenzen, Skalen und Glide-Layouts.
 """
 from types import MappingProxyType
 
+from glide_shell import design_contract as _contract
 from glide_shell import text_fit as _text_fit
 from glide_shell.text_fit import HAIR_SPACE, aligned_markers, pad_to_width, settled_wrap_width  # noqa: F401
 import i18n as glide_i18n
@@ -35,7 +36,9 @@ ROW_HEIGHTS = MappingProxyType({"task": 36})
 TITLE_MAX_CHARS = 40
 BUTTON_TEXT_MAX_CHARS = 24
 D32_REFERENCE_SCALING = 1.3873
-D32_REFERENCE_EDGE = 120
+# 120 px bis V1.140.13; seit VIS-05 (Inhaberentscheidung vom 19.12.2026: 8 px zwischen Titelgruppe und Werkzeugzeilen der
+# Kopfkachel) 128 px. Die Obergrenze von einem Fünftel der Fensterhöhe bleibt unverändert.
+D32_REFERENCE_EDGE = 128
 
 
 def d32_bedienkante_grenze(skalierung: float, fensterhoehe: int) -> int:
@@ -75,6 +78,35 @@ def bento_token_values(**layout):
     }
     values.update(layout)
     return values
+
+
+def quick_capture_layout():
+    """Rollenbasierte Abstaende der Schnellerfassung (M3.3-Pilot, D115).
+
+    Einzige Pilotansicht, die Rollen des Shell-Gestaltungsvertrags nutzt;
+    alle anderen Ansichten behalten ihre bisherigen Werte (M3.4 gesperrt).
+    """
+    value = _contract.value
+    dialog_x, dialog_y = value("inset.dialog")
+    return MappingProxyType({
+        "dialog_x": dialog_x, "dialog_y": dialog_y,
+        "title_gap": value("space.tight"), "label_gap": value("space.tight"),
+        "group_gap": value("space.group"), "hint_gap": value("space.tight"),
+        "preview_gap": value("space.tight"), "message_gap": value("space.control"),
+        "counter_gap": value("space.inline"), "counter_edge": value("space.tight"),
+        "action_gap": value("space.control"), "field_border": value("border.hairline"),
+    })
+
+
+def header_layout():
+    """Rollenbasierte Abstände von Kopfkachel und Seitenleistenende (VIS-03, VIS-05; D115).
+
+    `tools_gap` (Rolle `space.control`, 8) trennt Titelgruppe und Eingabe-/Werkzeugzeile
+    und hält die Kopfkachel kompakt; `sidebar_end_gap` (Rolle `space.group`, 12) steht
+    zwischen der letzten Navigationszeile und dem Trenner über dem Einstellungsfuß.
+    """
+    return MappingProxyType({"tools_gap": _contract.value("space.control"),
+                             "sidebar_end_gap": _contract.value("space.group")})
 
 
 def remaining_text(length, limit=TITLE_MAX_CHARS, short=False):

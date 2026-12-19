@@ -15,6 +15,7 @@ from __future__ import annotations
 import tkinter as tk
 
 import core_accessibility as glide_core_accessibility
+import ui_design as glide_design
 from glide_shell.workspaces import (
     SIDEBAR_STATES,
     ScrollRouter,
@@ -555,6 +556,7 @@ def mount_listapp_workspace_host(app, *, translate=None):
         sidebar_width=250,
         compact_width=app.SIDEBAR_RAIL_WIDTH,
         sidebar_radius=10,
+        sidebar_end_gap=glide_design.header_layout()["sidebar_end_gap"],
         toggle_in_actionbar=False,
         navigation_factory=_build_listapp_nav_factory(app, counts, holder),
         show_actionbar=False,

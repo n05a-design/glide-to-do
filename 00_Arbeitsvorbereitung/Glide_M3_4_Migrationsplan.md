@@ -1,0 +1,76 @@
+# Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
+
+Stand: 19.12.2026 · Glide 1.3.1, System V1.140.14 · **Planung, keine Freigabe.** M3.4 bleibt bis zur persönlichen Pilotabnahme (`Glide_M3_3_Pilotabnahme.md`) und bis zur ausdrücklichen Entscheidung des Inhabers über Push/Merge der M3-Commits gesperrt. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+
+## 1. Ausgangslage (gezählt, nicht geschätzt)
+
+Statische Zählung über `app.pyw` (AST, 19.12.2026): **55 Funktionen, die einen Dialog anlegen** (`_new_dialog`, `create_dialog`, `_daily_dialog`), mit **612 von 1290** Abstandsargumenten (396 davon Literalzahlen). Die Schnellerfassung (21 Argumente, 17 über Rollen) ist der einzige migrierte Dialog. Die übrigen 678 Argumente liegen außerhalb von Dialogfunktionen (Hauptansichten, Zeilen, Werkzeugleisten, Startseite). Gemeinsame Hilfen und ihre Aufrufzahlen: `_make_dialog_button` 246, `_make_field_label` 64, `_make_option_menu` 43, `_make_field` 42, `_center_dialog` 56, `_new_dialog` 31, `_daily_dialog` 9, `_dialog_scrollbar` 7, `_capture_text_field` 6.
+
+Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordinaten, native Geometrie, berechnete Breiten, Fachmaße, Seitenleiste D113, Startseiten-Spaltenschwellen). Es gibt **keine globale Ersetzung**: jedes Paket ist ein eigener Zweig mit eigenem Nachweis.
+
+## 2. Gemeinsame Regeln für jedes Paket
+
+- Nur Abstände/Maße, die eine Rolle bedeutungsgleich abdeckt; sonst bleibt der Wert und bekommt höchstens einen Ausnahmevermerk. Keine neue Rolle ohne Bedarf in mindestens zwei Ansichten.
+- Toleranzen bei 100 % (nur gleiche Plattform vergleichbar): ungewollte Abweichung ≤ 2 px je Kante, bewusst vereinheitlichter Abstand ≤ 4 px je Rolle; größere, gewollte Änderungen einzeln begründen und zeigen.
+- Nicht zulässig: abgeschnittener Text, Überlappung, unerreichbare Bedienelemente, ungewollter Bildlauf, schlechtere Mindestgröße, kleinere Trefferflächen, schlechtere Fokusreihenfolge, geänderte Funktionsreihenfolge, Rückschritte bei D112/D113.
+- Vorgehen je Dialog: Vorher-Messung (`pilot_geometrie.py`-Ablauf, synthetische Daten) → Umstellung über eine rollenbasierte Layoutfunktion in `ui_design.py` (**kein** neues `ListApp`-Methodenbudget, WA-50) → Nachher-Messung → Vergleich → gezielte Tests.
+- Gemeinsame Hilfsfunktionen (z. B. Standardabstand von `_capture_text_field`) werden **nicht** global verändert, sondern je Dialog über Parameter angesteuert, bis das Paket M3.4.3 sie freigibt.
+- Versionierung nach D104: nur tatsächlich geänderte Komponenten (Shell/Bento nur bei API-Änderung; App erst mit einer Freigabe).
+- Rückkehr je Paket: ein Zweig, wenige Commits, nur Layoutparameter; Zurücknehmen = `git revert` des Paketmerges, keine Datenmigration, keine Formatänderung.
+
+## 3. Pakete
+
+### M3.4.1 – Formulardialoge ähnlicher Struktur (12 Dialoge, 136 Abstandsargumente, 87 Literale)
+- **Module/Funktionen:** `create_container_dialog`, `edit_task_field`, `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `ask_template_fields`, `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` (alle `app.pyw`).
+- **Gestaltungsprobleme (zu messen, nicht unterstellt):** abweichende Beschriftungs-/Feldabstände (z. B. `(10, 5)` in `_capture_text_field` statt 6/6), uneinheitliche Innenränder, Aktionsleisten mit eigenem `padx/pady`; Kleinfenster ohne Bildlauf, sofern nicht vorhanden (Befund der Schnellerfassung auf Übertragbarkeit prüfen).
+- **Rollen:** `inset.dialog`, `space.tight`, `space.group`, `space.control`, `type.section`, `control.dialog`, `border.hairline`.
+- **Erwartete Verbesserung:** gleiche Textachsen und Abstände in allen Formularen; bei Bedarf Bildlauf im kleinsten Bereich.
+- **Risiken:** gemeinsame Hilfsfunktionen mit vielen Aufrufern; Texte in EN länger; Dialoge mit eigener Mindestgröße.
+- **Tests:** vorhandene Dialogsuiten des Bereichs, pro Dialog Geometrievergleich DE/EN, hell/dunkel, Schriftstufe groß, kleinste Größe; Vertrags- und Importtests (T409, Shell-Importregel); Lieferparität; WA-50.
+- **Abnahme:** Toleranzen aus Abschnitt 2 eingehalten, Referenzstandard erfüllt oder begründet abweichend, Inhaber nimmt Bildserie ab.
+- **Rückkehr:** Revert des Paketmerges.
+
+### M3.4.2 – Verwaltungs-, Austausch- und Informationsdialoge (26 Dialoge, 305 Argumente, 221 Literale)
+- **Funktionen (Auswahl):** Datensicherheit/Speicherstatus, Handbuch, Tastenkürzel, Verlauf, Sicherungskatalog/-vergleich, Verwendungsorte, Label-Verwaltung, Startseiten-Kacheln, Austausch Export/Import/Patch, CSV-/ICS-Import, Kalenderexport, Druck, Notion-Vorschau, App-Sicherung, Erinnerungen, Komponentengalerie, Vorlagenvorschau, Tagesentlastung, Besetztkalender, Auswahl- und Meldungsdialoge. Die Einstellungen selbst liegen in `glide_bento/settings_view.py` (Bento) und werden nur über die Projektion berührt.
+- **Probleme:** tabellen- und textlastige Dialoge mit eigenem Bildlauf und eigenen Rändern; heterogene Aktionsleisten.
+- **Rollen:** wie M3.4.1 plus `space.section`, `type.body/small/caption`, `row.compact`.
+- **Verbesserung:** einheitliche Ränder, Titel- und Aktionsleiste.
+- **Risiken:** Tabellenbreiten (`EXCLUDED: computed_widths`), Austausch-/Importdialoge sind funktionskritisch; viele eigene Mindestgrößen.
+- **Tests/Nachweis/Abnahme/Rückkehr:** wie M3.4.1; zusätzlich Import/Export-Abläufe der Suiten unverändert grün. Aufteilung in drei Teilpakete (Verwaltung, Austausch, Info) empfohlen, je ein PR.
+
+### M3.4.2b – komplexe Masken (16 Funktionen, 150 Argumente)
+`item_form_dialog` (807 Zeilen, 72 Argumente, eigener Bildlauf), Zeichen-/Animationsdialoge, `page_icon_dialog` (Fachmaße), Projektübersicht, Auswahlkarten. **Nur nach M3.4.1/M3.4.2 und nur einzeln**; Zeichen- und Pixelwerkstatt bleiben ausgenommen.
+
+### M3.4.3 – Gemeinsame Komponenten und Hilfen
+- **Module:** `_make_dialog_button` (246 Aufrufer), `_make_field_label`, `_make_field`, `_make_option_menu`, `_capture_text_field`, `_daily_dialog`, `_dialog_scrollbar`, Bento-Bausteine (`glide_bento`), Werkzeugleisten.
+- **Problem:** dieselben Maße stecken in der Hilfsfunktion, nicht im Aufrufer; Änderung wirkt auf alle.
+- **Rollen:** `control.dialog`, `radius.*`, `border.*`, `icon.default`, `space.inline`.
+- **Vorbedingung:** M3.4.1 und M3.4.2 abgenommen, damit die Hilfen erst nach Nachweis der Aufrufer geändert werden. Dann Umstellung der Standardwerte in der Hilfe **und** Entfernen der Aufruferparameter in einem Paket.
+- **Risiken:** höchste Reichweite aller Pakete; Bento-Standardwerte dürfen sich nicht ändern (`DEFAULT_TOKENS` bleibt gleich; Host-Übernahme der Projektion ist eine eigene Entscheidung).
+- **Tests:** Bento-Layout-/Komponententests, Vertragstests, Lieferparität, Sichtprobe aller Dialogtypen.
+- **Rückkehr:** Revert; wegen der Reichweite nur nach vollständigem Vorab-Lauf der Dialogserien.
+
+### M3.4.4 – Hauptansichten (678 Argumente außerhalb von Dialogen)
+- **Beginnt mit einer Messkampagne, nicht mit Änderungen:** Textachsen und Abstände je Ansicht (Liste, Tag, Board, Kalender, Startseite) messen und nur **belegte** Inkonsistenzen aufnehmen (gleiche Bedeutung, verschiedener Wert). Seitenleiste folgt D113, Startseite D112; beide ausgenommen, soweit sie bereits eigene Verträge haben.
+- **Risiken:** höchste visuelle Sichtbarkeit, Zeilenhöhen-Verträge (`row.task`, `row.compact`), Kalender-/Zeichenkoordinaten (ausgeschlossen).
+- **Nachweis:** Vorher-/Nachher je Hauptansicht mit Zeilenzählung (kein Zeilenumbruch, keine Überlappung), D112/D113-Regressionssuiten.
+- **Rückkehr:** Revert je Ansicht.
+
+### M3.4.5 – Abschlussqualifizierung und Konsolidierung
+Entfernen toter Parameter, Dokumentation der Rollennutzung je Ansicht (Rollenreferenz ergänzt um „genutzt von“), Entscheidung über die Übernahme der Bento-Projektion durch den Host, **vollständige Plattformqualifizierung** (macOS, Windows, Linux-Hintergrundlauf) auf dem geschlossenen Integrationskandidaten, Versions- und Auslieferungsentscheidung (Glide 1.4 nur auf ausdrückliche Freigabe).
+
+## 4. Reihenfolge, Abhängigkeiten, Prüfökonomie
+
+1. Pilotabnahme durch den Inhaber → 2. Entscheidung über Push/Merge der M3.2/M3.3-Commits → 3. M3.4.1 → 4. M3.4.2 (Teilpakete) → 5. M3.4.3 → 6. M3.4.4 → 7. M3.4.5. Jedes Paket bekommt gezielte Vertrags-, Geometrie- und Regressionstests; die vollständige Integrationsqualifizierung (Native, Windows-Vollmatrix) läuft einmal auf dem geschlossenen Kandidaten, nicht je Schritt. GUI-Suiten laufen **nacheinander** (siehe Flaky-Befund).
+
+## 5. Offene Entscheidungen des Inhabers
+
+Pilotabnahme (macOS/Windows), Freigabe zum Push und Merge der M3-Produktivcommits, Freigabe von M3.4.1, Entscheidung zur Host-Übernahme der Bento-Projektion.
+
+## 6. Nachtrag VIS-01 bis VIS-05 (visuelle Produktabnahme 19.12.2026)
+
+Die Inhaberabnahme der macOS-App nannte fünf Gestaltungsbefunde, die vor M3.4 als Regeln gelten und in jede Migration einfließen: (1) Werkzeuggruppen in Kacheln tragen die Rolle der Kachel (`card`), kein `bg`-Frame; (2) die Kopfkachel führt denselben Glasrand wie Inhaltskacheln (`HeaderCard.set_glass`); (3) die Seitenleiste hat einen eigenen Endabstand über dem Trenner (`sidebar_end_gap`, `space.group`); (4) Symbole mit Geometrieproblemen werden zentral gezeichnet (`search_icon_geometry`) statt aus Systemschriften gesetzt; (5) Titelgruppe und Werkzeugzeile trennt der Steuerabstand (8 px, nicht der Gruppenabstand 12). Für M3.4.4 (Hauptansichten) heißt das: jede migrierte Ansicht prüft ihre Werkzeugframes auf die Kachelrolle und nutzt die Gruppenabstände aus `ui_design.header_layout()`. Offen als Empfehlung: Die Seitenleistenfläche trägt noch keinen Glasrand.
+
+## 7. Inhaberabnahme M3.3 (19.12.2026)
+
+Persönliche Inhaberabnahme am 19.12.2026 (macOS, visuell): Der lokale Integrationskandidat `881ef70a` (damals System V1.140.9, Shell 0.22.1, Bento 0.11.0, App 1.3.1, Formate 27/2/2/2) wurde ohne weitere Beanstandung abgenommen und zur technischen Integration freigegeben; sie umfasst VIS-01 bis VIS-06, UX-01 bis UX-03, den 8-px-Abstand der Kopfkachel, den 12-px-Abstand über dem Einstellungsfuß, die Auffindbarkeit der Sicherungsaktionen, die zusammengeführte Herzzeile und die macOS-Symbolkorrektur. Übertragbarkeit: Die Neubasierung auf den gepushten Windows-Teststand `5d978254` (Versionsfolge V1.140.6 bis V1.140.10, dann V1.140.14 für diese Dokumentation) ändert gegenüber `881ef70a` ausschließlich Versionsdatei, Testdatei `test_eingabe3333.py` und Dokumente (geprüft mit `git diff --name-only`, kein Produktcode, keine Ressource); die visuelle Freigabe bleibt damit übertragbar. Nicht abgedeckt und weiter offen: persönliche Windows-DPI-Abnahme (A10), Screenreader-Abnahme, Windows-Vollprüfung, native macOS-Qualifizierung des zusammengeführten Trees, Paketierungen, CodeQL, Merge-Gate; die heutige Freigabe ersetzt keine davon. M3.4.1 bleibt bis zum Integrationsabschluss und einem gesonderten Entwicklungsauftrag gesperrt; vorbereitet (nur Planung) sind `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields` und `create_container_dialog`, mit der abgenommenen Schnellerfassung als Gestaltungsreferenz und Vorrang für abgeschnittene Inhalte, unerreichbare Aktionen und uneinheitliche Formulargeometrien.

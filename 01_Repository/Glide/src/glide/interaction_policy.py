@@ -153,3 +153,56 @@ def guard_emacs_script(script):
     if not text.strip() or text.startswith(EMACS_GUARD_MARK):
         return text
     return f'{EMACS_GUARD_MARK}\nif {{[string length %K] != 1}} {{\n{text}\n}}'
+
+
+MODIFIER_KEYSYM_PREFIXES = ("Shift", "Control", "Alt", "Meta", "Super", "Hyper", "Command", "Option",
+                            "Caps_Lock", "Num_Lock", "Scroll_Lock", "Mode_switch", "ISO_Level3_Shift")
+
+
+def is_modifier_keysym(keysym):
+    """Reine Modifikator- oder Feststelltaste: Sie bearbeitet nichts und löst keinen Bildlauf aus."""
+    return str(keysym or "").startswith(MODIFIER_KEYSYM_PREFIXES)
+
+
+def scroll_target(top, bottom, current, view, total, step, margin=8):
+    """Zielposition (Bruchteil von `total`) eines Bildlaufbereichs, der `top`..`bottom` zeigen soll, oder `None`.
+
+    Alle Angaben in Pixeln im Inhalt; `step` ist das Raster (`yscrollincrement`), auf das Tk jede
+    Position rundet. Passt der Bereich nicht in die Ansicht, gewinnt die Unterkante.
+
+    Die Zielposition liegt selbst auf dem Raster (oben abgerundet, unten aufgerundet), damit Tk sie
+    nicht auf die falsche Seite rundet und die Unterkante teilweise verdeckt bleibt. Passt der Bereich
+    nicht, entscheidet allein die Unterkante: Die Oberkante liegt dann zwischen zwei Rasterschritten,
+    und die Oberkantenregel würde die Ansicht bei jedem weiteren Fokusereignis (unter Windows auch durch
+    `focus_force`) um einen Schritt zurücksetzen.
+    """
+    clipped = bottom - top > view - 2 * margin
+    if clipped:
+        top = bottom - (view - 2 * margin)
+    if not clipped and top - margin < current:
+        wanted = (int(top - margin) // step) * step
+    elif bottom + margin > current + view:
+        wanted = -(-int(bottom + margin - view) // step) * step
+    else:
+        return None
+    total = max(1.0, float(total))
+    return max(0, min(wanted, max(0, total - view))) / total
+
+
+def inner_scroll_consumes(widget, stops, own, step, scroll_types):
+    """Ob ein verschachteltes Bildlaufelement das Mausrad selbst verbraucht.
+
+    Läuft vom Ereignisziel aufwärts bis zu einem Element aus `stops`. Ein Element aus `scroll_types`
+    außer `own` verbraucht das Rad, solange es sich in `step` (-1 aufwärts, 1 abwärts) noch bewegen lässt.
+    """
+    while all(widget is not stop for stop in stops):
+        if isinstance(widget, scroll_types) and widget is not own:
+            first, last = widget.yview()
+            if (step < 0 and first > 0) or (step > 0 and last < 1):
+                return True
+        parent = widget.winfo_parent()
+        if not parent:
+            break
+        widget = widget.nametowidget(parent)
+    return False
+

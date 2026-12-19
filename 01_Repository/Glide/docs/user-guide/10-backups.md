@@ -36,6 +36,8 @@ All of these are under **File › Backups**:
 | **Save full app backup …** / **Restore app backup …** | App backup: the task backup plus settings, templates and pinboard layouts. On restore you choose which areas to restore. |
 | **Add lists/folders …** | Adds lists and folders from a backup with new IDs, without replacing anything. |
 
+The same actions are also reachable where you would look for them: **File › Import** has *Load Glide task backup (.glidebackup)*, *Add lists/folders from Glide backup (.glidebackup)* (adds only) and *Restore full Glide app backup (.glideapp)*; **File › Export** has *Save Glide task backup (.glidebackup)* and *Save full Glide app backup (.glideapp)*. These are the same commands as under **File › Backups**, with the same checks, preview and confirmation. The search field (magnifier) finds them with terms such as *backup*, *restore backup*, *app backup*, *.glidebackup* or *.glideapp*; it only shows the command, it never runs it.
+
 Templates travel separately as a template catalog (`.glidetemplates`, **File › *Vorlagen***). Pages and books can be saved as `.glidepage` ([Import and export](09-import-and-export.md)).
 
 ## Backup overview, comparing and restoring

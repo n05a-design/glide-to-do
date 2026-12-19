@@ -238,10 +238,11 @@ class ProductSettingsTests(unittest.TestCase):
                 self.assertNotIn(catalog_glide, hero + "\n".join(self.labels_of(view.content)),
                                  "der Katalogstand erscheint nicht als laufende Version")
             texts = "\n".join(self.labels_of(view.content))
-            for expected in ("Warum mir Glide wichtig ist", "Mit Herz programmiert", "Mit Herz gestaltet",
+            for expected in ("Warum mir Glide wichtig ist", "Mit Herz programmiert (KI-verstärkt) und gestaltet (ohne KI).",
                              module.glide_i18n.t("brand.description", "Gedanken ordnen. Arbeit bewegen.")):
                 self.assertIn(expected, texts)
             self.assertIn(module.glide_brand.LICENSE_ID, texts + "\n".join(str(r) for r in about.technical_rows))
+            self.assertEqual(texts.count("♥"), 1, "ein einziges Herz in den Urheberhinweisen")
             link_texts = [getattr(w, "text", "") for w in app.iter_descendants(view.content)]
             for label in ("GitHub", "Webseite", "Instagram"):
                 self.assertIn(label, link_texts)

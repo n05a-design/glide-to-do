@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.139.0 · Glide Shell 0.21.2 · Glide Bento 0.10.2
+Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.140.14 · Glide Shell 0.22.1 · Glide Bento 0.11.0
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -44,6 +44,10 @@ Fenster, Bildcontainer, Logos und reine Symbole dürfen geometrisch zentriert se
 Die [verbindliche Referenztabelle im portablen Vertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing) reist mit dem Framework. Sie führt bestehende Bento-Tokens und den D112-Abstand.
 
 Für Padding, Margin, Gap und Text-/Symbolachsen entscheidet die semantische Rolle. Responsive Varianten haben eine eigene benannte Rolle. Theme und Host wählen für dieselbe gemeinsame Rolle denselben Referenzwert. Der Skalierungsvertrag rechnet ihn genau einmal um. Physische Geräte-Pixel hängen vom Display ab. D112 führt den 10er-Anschluss ohne doppelten Innenrand. D113 führt die eigene Seitenleistengeometrie. Bei widersprüchlichen oder fehlenden Abstandsrollen gilt der [M3-Auftrag im Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#m3--umsetzung-von-d115); zusätzliche Werte brauchen eine belegte Rolle und Entscheidung.
+
+### D115 – Architekturentscheidung zur Token-Quelle (Inhaberentscheidung 19.12.2026)
+
+Variante A ist verbindlich: Glide Shell führt den neutralen, Tk-freien Gestaltungsvertrag `glide_shell/design_contract.py` als kanonische Quelle der gemeinsam verwendeten Gestaltungsrollen (Abstände, Innenränder, Typografie, Komponentenmaße, Symbolgröße, Radien, Rahmen, Skalierungsregeln, begründete Ausschlussliste). Bento projiziert die Rollen über `glide_bento/design_projection.py` auf seine Tokennamen. Grenzen: Shell importiert kein Bento; der Vertrag importiert nur die Standardbibliothek, erzeugt keine Widgets und kennt keine Glide-Fachlogik und keine Benutzerdaten; es gibt keinen dritten eigenständig verteilten Baustein und keine konkurrierende Definition einer Rolle (Drift-Test T409). Die Einführung ändert allein keine Oberfläche: Hosts übernehmen Rollen ausdrücklich je Ansicht mit Vorher-/Nachher-Messung. Nullabstände, Canvas- und Brettkoordinaten, native Plattformgeometrie und berechnete Breiten bleiben außerhalb des Vertrags. Erster Pilot ist die Schnellerfassung (`ui_design.quick_capture_layout()`); die globale Migration (M3.4) bleibt bis zur Pilotabnahme gesperrt. Die vollständige Rollenreferenz steht in [Glide_M3_2_Gestaltungsvertrag.md](../../../00_Arbeitsvorbereitung/Glide_M3_2_Gestaltungsvertrag.md).
 
 ### Bedienelemente schützen (B15, 15.10.2026)
 
@@ -504,3 +508,17 @@ und Englisch in Glide, Chess & Chains und STEPS. Ein eigenständiges Mehr-Symbol
 semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige dynamische
 Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
 mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.
+
+### Inhaberabnahme M3.3 (19.12.2026)
+
+Persönliche Inhaberabnahme am 19.12.2026 (macOS, visuell): Der lokale Integrationskandidat `881ef70a` (damals System V1.140.9, Shell 0.22.1, Bento 0.11.0, App 1.3.1, Formate 27/2/2/2) wurde ohne weitere Beanstandung abgenommen und zur technischen Integration freigegeben; sie umfasst VIS-01 bis VIS-06, UX-01 bis UX-03, den 8-px-Abstand der Kopfkachel, den 12-px-Abstand über dem Einstellungsfuß, die Auffindbarkeit der Sicherungsaktionen, die zusammengeführte Herzzeile und die macOS-Symbolkorrektur. Übertragbarkeit: Die Neubasierung auf den gepushten Windows-Teststand `5d978254` (Versionsfolge V1.140.6 bis V1.140.10, dann V1.140.14 für diese Dokumentation) ändert gegenüber `881ef70a` ausschließlich Versionsdatei, Testdatei `test_eingabe3333.py` und Dokumente (geprüft mit `git diff --name-only`, kein Produktcode, keine Ressource); die visuelle Freigabe bleibt damit übertragbar. Nicht abgedeckt und weiter offen: persönliche Windows-DPI-Abnahme (A10), Screenreader-Abnahme, Windows-Vollprüfung, native macOS-Qualifizierung des zusammengeführten Trees, Paketierungen, CodeQL, Merge-Gate; die heutige Freigabe ersetzt keine davon.
+
+### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.14, Shell 0.22.1)
+
+Fünf Befunde aus dem macOS-Screenshot; jeder wird in der verantwortlichen Schicht gelöst und gilt für alle Verbraucher.
+
+- **VIS-01 Umschalter der Kopfkachel:** Rahmen und Flächen einer Werkzeuggruppe tragen die Rolle der umgebenden Fläche (`card`). Ein Frame mit Rolle `bg` in einer Kachel erzeugt einen grauen Streifen und färbt die Eckenfläche der Knöpfe falsch. Knopfränder, Radien und Zustände bleiben.
+- **VIS-02 Kopfkachel:** Die Kopfkachel (`HeaderCard`) behält ihre Rolle, trägt aber denselben Glasrand wie Inhaltskacheln (außen `glass_shadow`, innen `glass_highlight`, 2 px und 1 px), solange das Design Glas führt (`set_glass`). Rahmenfarbe, Radius und Innenabstände bleiben Rollenwerte des Vertrags.
+- **VIS-03 Seitenleistenende:** Die letzte Navigationsgruppe steht nicht am Trenner über dem Einstellungsfuß. `WorkspaceHost(sidebar_end_gap=…)` legt einen eigenen Endabstand fest (Rolle `space.group`, 12 px). Er ist weder Zeilenpolster (D112) noch Fußabstand (D113); der Fuß bleibt unten fest, die Navigation scrollt bei niedriger Höhe weiter.
+- **VIS-04 Lupe:** Das Suchsymbol wird nicht mehr als Systemglyphe gesetzt, sondern aus `symbol_policy.search_icon_geometry` gezeichnet: gleichmäßiger Ring, Griff im 45°-Winkel außen am Ring, gleiche Strichstärke, optisch zentrierte Hüllbox. Schriftglyphen unterscheiden sich je System (Apple Symbols mit eindringendem Griff, DejaVu zu schwer).
+- **VIS-05 Titelgruppe:** Titel und Unterzeile bilden eine Gruppe; zwischen ihr und der Eingabe-/Werkzeugzeile steht der Steuerabstand (`space.control`, 8 px, `ui_design.header_layout()["tools_gap"]`; Inhaberentscheidung 19.12.2026, Kartenhöhe 134 px, das globale `space.group` bleibt 12), nie eine leere Zeile oder ein freier Pixelwert.

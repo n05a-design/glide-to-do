@@ -1700,6 +1700,7 @@ class RoundedButton(DeferredDrawCanvas):
             takefocus=1,
         )
         self.icon = bool(icon)
+        self.drawn_icon = None
         self.text = str(text) if self.icon else self.action_text(text)
         self.command = command
         self.border_color = border_color
@@ -1791,6 +1792,11 @@ class RoundedButton(DeferredDrawCanvas):
         self._draw()
 
         glide_core_accessibility.refresh(self)
+
+    def set_drawn_icon(self, name):
+        """Zeichnet das Symbol selbst (`search`) statt der Systemglyphe; `None` kehrt zur Glyphe zurück."""
+        self.drawn_icon = name
+        self._draw()
 
     def state_colors(self, state):
         """(Füllung, Schrift) für „ruhend“, „hover“, „pressed“ oder „aktiv“ – wie gezeichnet."""
@@ -1908,6 +1914,8 @@ class RoundedButton(DeferredDrawCanvas):
         if palette and focused:
             self._rounded_rect(5, 5, w - 5, h - 5, max(2, self.radius - 3),
                                fill="", outline=palette.focus, width=2)
+        if self.drawn_icon == "search":
+            return self._draw_search_icon(w, h, text_color)
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
             glide_design.clip_title(self.text, glide_design.BUTTON_TEXT_MAX_CHARS) if self.wrap_text else
@@ -1933,6 +1941,15 @@ class RoundedButton(DeferredDrawCanvas):
             needed = max(self.height, bounds[3] - bounds[1] + 16)
             if int(self.cget("height")) != needed:
                 self.configure(height=needed)
+        paint_canvas_backdrop(self)
+
+    def _draw_search_icon(self, w, h, color):
+        """Zentrale Lupe aus `symbol_policy.search_icon_geometry` statt Systemglyphe (VIS-04)."""
+        try:
+            pixel = abs(int(self.tk.call("font", "actual", self.font, "-size"))) * float(self.tk.call("tk", "scaling"))
+        except (tk.TclError, ValueError):
+            pixel = 16.0
+        glide_symbols.draw_search_icon(self, w / 2, h / 2, pixel * 0.9, color)
         paint_canvas_backdrop(self)
 
     def label_lines(self, limit):
@@ -18746,6 +18763,10 @@ class ListApp:
         glide_i18n.set_language(self.settings.get("language", "system"))
         self.saved_filters = SavedFilters(self)
         self._registered_fonts = register_private_fonts()
+        if IS_MACOS:
+            glide_fonts.await_bundled_family(lambda: tkfont.families(root=self.root), self._registered_fonts,
+                                             glide_symbols.BUNDLED_SYMBOL_FAMILY, pump=self.root.update)
+        self._font_families = None  # eine vor der Registrierung gelesene Liste wäre unvollständig
         self.templates = self.load_templates()
         self.lock_info = self.acquire_data_lock()
         self.init_recovery_session()
@@ -22831,16 +22852,9 @@ class ListApp:
                 self._daily_after(0, lambda: reveal(widget), owner=dialog)
         def wheel(event):
             step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
-            widget = event.widget
-            while widget is not body and widget is not dialog:
-                if isinstance(widget, (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)) and widget is not canvas:
-                    first, last = widget.yview()
-                    if (step < 0 and first > 0) or (step > 0 and last < 1):
-                        return "break"
-                parent = widget.winfo_parent()
-                if not parent:
-                    break
-                widget = widget.nametowidget(parent)
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step,
+                                                       (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)):
+                return "break"
             canvas.yview_scroll(step * max(1, abs(int(getattr(event, "delta", 0))) // 120), "units")
             return "break"
         dialog.bind("<Destroy>", lambda event: self._cancel_daily_jobs(dialog)
@@ -45996,6 +46010,7 @@ class ListApp:
         self.header_card = GlideHeaderCard(
             pane, self.theme, radius=self.HOME_CARD_RADIUS,
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
+        self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x")
         top_frame = self.register_theme_widget(
             tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
@@ -46098,6 +46113,7 @@ class ListApp:
         # größere Schrift gleicht die Gewichte in der Reihe aus.
         self.search_button = self.make_button(self.header_controls, self.ICONS["search"], self.show_quick_open,
                                               "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
+        self.search_button.set_drawn_icon("search")
         self.add_tooltip(self.search_button, glide_i18n.t("ui.create_ui.search_pages_items_and", 'Suchen: Seiten, Punkte und Aktionen · {accel}', accel=self.accel("O")))
         self.search_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.actions_button = self.make_button(self.header_controls, self.ICONS["actions"], self.show_actions_dialog,
@@ -46342,7 +46358,7 @@ class ListApp:
         # derselben Punkte – ein fester Umschalter, die aktive hervorgehoben.
         # Bis 27.09.2026 standen hier je zwei wechselnde Knöpfe für die
         # jeweils anderen Ansichten; wo man war, zeigte keiner (Aufräumen).
-        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["bg"]), "bg")
+        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["card"]), "card")
         self._view_switch_active = None
         for name, text, befehl, hinweis in (
                 ("list_view_button", glide_i18n.t("editor.toolbar.list", "Liste"), self.open_list_view, glide_i18n.t("ui.create_ui.items_as_a_list", "Punkte als Liste")),
@@ -46939,7 +46955,7 @@ class ListApp:
                              "tool_band", "header_action_fallback")
             )
             if visible and not card.tools.winfo_manager():
-                card.tools.pack(fill="x")
+                card.tools.pack(fill="x", pady=(glide_design.header_layout()["tools_gap"], 0))
             elif not visible and card.tools.winfo_manager():
                 card.tools.pack_forget()
             card.schedule_layout()
@@ -47482,6 +47498,7 @@ class ListApp:
         header_card = getattr(self, "header_card", None)
         if header_card is not None:
             header_card.set_theme(self.theme)
+            header_card.set_glass(self.glass_enabled())
             header_card.schedule_layout()
         controller = getattr(self, "sidebar_controller", None)
         if controller is not None:
@@ -61353,21 +61370,132 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if existing is not None and existing.winfo_exists():
             existing.lift(); return "break"
         theme = self.theme
+        layout = glide_design.quick_capture_layout()
         dialog = self._quick_capture_dialog = glide_modal_session.create_dialog(
             self.root, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"), background=theme["bg"], minsize=(500, 400))
         actions = tk.Frame(dialog, bg=theme["bg"])
-        actions.pack(side="bottom", fill="x", padx=glide_design.SPACING[24], pady=glide_design.SPACING[16])
-        body = tk.Frame(dialog, bg=theme["bg"], padx=glide_design.SPACING[24], pady=glide_design.SPACING[18])
-        body.pack(fill="both", expand=True)
+        actions.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=layout["dialog_y"])
+        # Kleinster unterstützter Bedienbereich (minsize 500 × 400): Der Inhalt ist
+        # höher als das Fenster. Statt Felder und Meldungszeile abzuschneiden,
+        # liegt er in einem Bildlaufbereich; die Aktionsleiste bleibt sichtbar.
+        viewport = tk.Frame(dialog, bg=theme["bg"])
+        viewport.pack(fill="both", expand=True)
+        canvas = tk.Canvas(viewport, bg=theme["bg"], highlightthickness=0, bd=0, yscrollincrement=16)
+        scrollbar = ThemedAutoScrollbar(viewport, bg_color=theme["bg"], track_color=theme["bg"],
+                                        thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
+                                        width=10, radius=5)
+        scrollbar.set_command(canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        body = tk.Frame(canvas, bg=theme["bg"], padx=layout["dialog_x"], pady=layout["dialog_y"])
+        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+
+        def fit_viewport(_event=None):
+            if not dialog.winfo_exists():
+                return
+            width, need = max(240, canvas.winfo_width()), body.winfo_reqheight()
+            height = max(canvas.winfo_height(), need)
+            # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
+            if need > canvas.winfo_height() + 1:
+                if not scrollbar.winfo_manager():
+                    scrollbar.pack(side="right", fill="y", before=canvas)
+            elif scrollbar.winfo_manager():
+                scrollbar.pack_forget()
+            canvas.itemconfigure(body_window, width=width, height=height)
+            canvas.configure(scrollregion=(0, 0, width, height))
+            # Die natürliche Dialoggröße folgt weiter dem Inhalt (wie ohne Bildlauf).
+            if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != body.winfo_reqwidth():
+                canvas.configure(height=need, width=body.winfo_reqwidth())
+        body.bind("<Configure>", fit_viewport)
+        canvas.bind("<Configure>", fit_viewport)
+
+        step = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
+
+        def show_range(top, bottom):
+            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante."""
+            total = float(canvas.cget("scrollregion").split()[3])
+            wanted = glide_interaction.scroll_target(top, bottom, canvas.canvasy(0), canvas.winfo_height(), total, step)
+            if wanted is not None:
+                canvas.yview_moveto(wanted)
+
+        def extent(widget):
+            top = widget.winfo_rooty() - body.winfo_rooty()
+            return top, top + widget.winfo_height()
+
+        def reveal(widget):
+            if dialog.winfo_exists() and widget.winfo_exists():
+                show_range(*extent(widget))
+
+        # Eine einzige Bildlaufentscheidung je Ereignisrunde. Fokuswechsel und
+        # Meldungen lösen sie nur aus; sie liest danach den Endzustand. So
+        # überschreiben sich zwei zeitversetzte Befehle nicht gegenseitig.
+        # Priorität: Bei einem Fehler bleibt die Meldung vollständig sichtbar und
+        # nach Möglichkeit das fehlerhafte Feld mit; sonst folgt der Bildlauf dem
+        # Fokus. Der Fehlerzustand endet mit der nächsten Taste oder dem nächsten Klick.
+        view_state = {"queued": False, "error": False}
+
+        def settle():
+            view_state["queued"] = False
+            if not dialog.winfo_exists():
+                return
+            # Erst die neue Meldungshöhe anordnen, dann die Inhaltshöhe des Bildlaufbereichs
+            # nachziehen, dann die daraus folgende Anordnung abwarten: Erst danach
+            # stimmen Positionen und Scrollbereich (zwei Runden, belegt durch die Diagnose).
+            dialog.update_idletasks()
+            fit_viewport()
+            dialog.update_idletasks()
+            focused = dialog.focus_get()
+            if focused is not None and (focused is body or not glide_design.widget_within(str(focused), str(body))):
+                focused = None
+            if view_state["error"]:
+                bottom = extent(message)[1]
+                show_range(extent(focused)[0] if focused is not None else extent(message)[0], bottom)
+            elif focused is not None:
+                reveal(focused)
+
+        def queue_settle():
+            if not view_state["queued"]:
+                view_state["queued"] = True
+                self._daily_after(0, settle, owner=dialog)
+
+        def end_error_hold(_event=None):
+            view_state["error"] = False
+
+        def key_pressed(event):
+            """Jede weitere Bearbeitung beendet den Fehlerzustand und holt das Fokusfeld zurück.
+
+            Die Entscheidung trifft weiter `settle`; Tab und Umschalt-Tab bleiben
+            normale Fokusnavigation (das neue Feld wird sichtbar), ein Klick auf
+            ein nicht bearbeitendes Element ändert den Bildlauf nicht.
+            """
+            if glide_interaction.is_modifier_keysym(getattr(event, "keysym", "")):
+                return
+            end_error_hold()
+            queue_settle()
+
+        def follow_focus(event):
+            if event.widget is not body and glide_design.widget_within(str(event.widget), str(body)):
+                queue_settle()
+
+        def wheel(event):
+            step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step, (tk.Text, tk.Listbox, tk.Canvas)):
+                return "break"
+            if canvas.yview() != (0.0, 1.0):
+                canvas.yview_scroll(step, "units")
+            return "break"
+        dialog.bind("<FocusIn>", follow_focus, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            dialog.bind(sequence, wheel, add="+")
         tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.quickly_capture_a_task", "Schnell eine Aufgabe festhalten"), bg=theme["bg"], fg=theme["text"],
-                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[4]))
+                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(0, layout["title_gap"]))
         title_var, due_var = tk.StringVar(), tk.StringVar()
-        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(glide_design.SPACING[0], glide_design.SPACING[5]))
+        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(0, layout["label_gap"]))
         # D67: Restzähler für den erkannten Titel, rechts im Feld wie in der
         # Eingabezeile (unabhängige Prüfung 07.11.2026, F5).
         titel_zaehler = tk.Label(entry.master, text="", font=app_font(9), bd=0, padx=0, pady=0,
                                  bg=theme["input"], fg=theme["muted"], anchor="e")
-        titel_zaehler.pack(side="right", before=entry, padx=(glide_design.SPACING[4], glide_design.SPACING[6]))
+        titel_zaehler.pack(side="right", before=entry, padx=(layout["counter_gap"], layout["counter_edge"]))
         self._quick_capture_counter = titel_zaehler
         # Dieselbe Erkennung wie in der Eingabezeile (G01): Chips mit ×.
         erkannt = tk.Frame(body, bg=theme["bg"])
@@ -61393,7 +61521,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ignoriert.add(schluessel)
             zeige_erkannt()
             entry.focus_set()
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         inbox_id = self.ensure_inbox_list()["id"]
         choices, colors, preferred = glide_task_editing.capture_targets(
             (source for source in self.planning_lists() if not source.get("trash") and self.list_accepts_items(source)),
@@ -61416,21 +61544,21 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # der schnellste Weg und ist der Grund, warum es diesen Dialog gibt.
         due_entry = self._capture_text_field(body, glide_i18n.t("ui.show_quick_capture.due_optional", "Fällig (optional)"), due_var,
                                              with_calendar=True, dialog_parent=dialog,
-                                             pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+                                             pady=(layout["group_gap"], layout["label_gap"]))
         hint = tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.e_g_morgen_um", "z. B. morgen um 14:30, Montag, in 3 Tagen oder 24.09.2026 – "
                                    "oder über den Kalender daneben"),
                         bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        hint.pack(fill="x", pady=(glide_design.SPACING[5], glide_design.SPACING[0]))
+        hint.pack(fill="x", pady=(layout["hint_gap"], 0))
         preview = tk.Label(body, text="", bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        preview.pack(fill="x", pady=(glide_design.SPACING[6], glide_design.SPACING[0]))
+        preview.pack(fill="x", pady=(layout["preview_gap"], 0))
         # Eine Beschreibung gehört zum Festhalten dazu.
         # Wer eine Aufgabe im Vorbeigehen notiert, hat meist genau dann den
         # Zusammenhang im Kopf – und später nicht mehr. Drei Zeilen reichen
         # dafür und lassen den Dialog schmal.
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         note_border, note_field = self._make_field(body)
         note_border.pack(fill="x")
-        note_field.pack(fill="x", padx=glide_design.SPACING[1], pady=glide_design.SPACING[1])
+        note_field.pack(fill="x", padx=layout["field_border"], pady=layout["field_border"])
         note = tk.Text(note_field, height=3, wrap="word", undo=True, font=app_font(11), relief="flat", bd=0,
                        highlightthickness=0, bg=theme["input"], fg=theme["text"],
                        insertbackground=theme["text"],
@@ -61449,9 +61577,51 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          bg=theme["bg"], fg=theme["text"], activebackground=theme["bg"],
                          activeforeground=theme["text"], selectcolor=theme["input"],
                          relief="flat", bd=0, highlightthickness=0, anchor="w",
-                         font=app_font(10)).pack(fill="x", pady=(glide_design.SPACING[12], glide_design.SPACING[0]))
+                         font=app_font(10)).pack(fill="x", pady=(layout["group_gap"], 0))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
-        message.pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[0]))
+        message.pack(fill="x", pady=(layout["message_gap"], 0))
+
+        # Erfolgsbestätigung im dauerhaft sichtbaren Aktionsbereich: links neben den
+        # Schaltflächen, soweit die Geometrie reicht (vollständig, sonst kurz),
+        # sonst als eine Zeile über ihnen. Fehler bleiben in der Meldungszeile.
+        status = tk.Label(actions, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_top = tk.Label(dialog, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_text = {"full": "", "short": ""}
+
+        def place_status(_event=None):
+            if not dialog.winfo_exists():
+                return
+            full, short = status_text["full"], status_text["short"]
+            buttons = [child for child in actions.winfo_children() if child is not status]
+            width = actions.winfo_width() if actions.winfo_width() > 1 else dialog.winfo_width()
+            free = width - sum(child.winfo_reqwidth() for child in buttons) - 3 * layout["action_gap"] - 8
+            fits = lambda text: bool(text) and status.tk.call("font", "measure", status.cget("font"), text) <= free
+            chosen = full if fits(full) else short if fits(short) else ""
+            if chosen:
+                status.configure(text=chosen)
+                if not status.winfo_manager():
+                    status.pack(side="left", fill="x", expand=True)
+            elif status.winfo_manager():
+                status.pack_forget()
+            if full and not chosen:
+                status_top.configure(text=full, wraplength=max(240, dialog.winfo_width() - 2 * layout["dialog_x"]))
+                if not status_top.winfo_manager():
+                    status_top.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=(layout["label_gap"], 0), before=viewport)
+            elif status_top.winfo_manager():
+                status_top.pack_forget()
+        actions.bind("<Configure>", place_status, add="+")
+
+        def say(text, color, error=False, short=""):
+            view_state["error"] = error
+            if error:
+                status_text.update(full="", short="")
+                message.configure(text=text, fg=color)
+            else:
+                status_text.update(full=text, short=short or text)
+                message.configure(text="")
+                status.configure(fg=color); status_top.configure(fg=color)
+            place_status()
+            queue_settle()
         def show_preview(fields):
             try:
                 due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
@@ -61478,18 +61648,19 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                message.configure(text=str(exc), fg=theme["delete"])
+                say(str(exc), theme["delete"], error=True)
                 field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
                 if field is not None:
                     field.focus_set()
                 return "break"
             if item is None:
-                message.configure(text=glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), fg=theme["delete"])
+                say(glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), theme["delete"], error=True)
                 return "break"
             drafts.pop(draft_key, None)
             if more.get() and not open_source:
                 title_var.set(""); due_var.set(""); note.delete("1.0", "end"); entry.focus_set()
-                message.configure(text=glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), fg=theme["confirm"])
+                say(glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), theme["confirm"],
+                        short=glide_i18n.t("ui.submit.task_saved_short", "Aufgabe gespeichert"))
             else:
                 target_id = choices[list_var.get()]
                 dialog.destroy()
@@ -61499,19 +61670,23 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     self.refresh_tree(selected_id=item["id"])
             return "break"
         self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture", "Erfassen"), submit, "confirm", width=110).pack(side="right")
-        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=glide_design.SPACING[8])
+        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=layout["action_gap"])
         self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), close_capture, "muted", width=110).pack(side="right")
         dialog.bind("<Return>", lambda event: None if event.widget is note else submit())
         dialog.bind("<Control-Return>", lambda _event: submit())
         if IS_MACOS:
             dialog.bind("<Command-Return>", lambda _event: submit())
         dialog.bind("<Escape>", lambda _event: close_capture())
+        dialog.bind("<Key>", key_pressed, add="+")
+        dialog.bind("<ButtonPress-1>", end_error_hold, add="+")
         dialog.protocol("WM_DELETE_WINDOW", close_capture)
         def resize(event):
             for label in (hint, preview, message):
                 label.configure(wraplength=max(240, event.width-48))
-        body.bind("<Configure>", resize)
+        body.bind("<Configure>", resize, add="+")
         zeige_erkannt()
+        dialog.update_idletasks()
+        canvas.configure(height=body.winfo_reqheight(), width=body.winfo_reqwidth())  # natürliche Größe = Inhalt
         self._center_dialog(dialog, min_width=620, min_height=560)
         # Die Fensterleiste folgt dem Design wie bei jedem
         # anderen Dialog. Sie fehlte hier als einzige und blieb unter Windows
@@ -69979,7 +70154,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sync_current_list_reference()
         default_filename = f"glide_app_{datetime.now().strftime('%Y-%m-%d_%H-%M')}"
         path = filedialog.asksaveasfilename(
-            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständiges App-Sicherung speichern"),
+            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständige App-Sicherung speichern"),
             defaultextension=self.APP_BACKUP_EXTENSION,
             initialfile=default_filename,
             filetypes=[("Glide-App-Sicherung", "*" + self.APP_BACKUP_EXTENSION),
@@ -69998,7 +70173,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             )
             return True
         except Exception as exc:
-            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler beim App-Sicherung"), str(exc))
+            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler bei der App-Sicherung"), str(exc))
 
     def read_app_backup_file(self, path):
         """Liest Daten und Zusatzabschnitt eines Archivs ohne Änderung am Bestand."""
@@ -71282,6 +71457,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.compact_search_button = self.make_button(rechts, self.ICONS["search"], self.show_quick_open, "muted",
                                                       width=42, height=hoehe,
                                                       font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
+        self.compact_search_button.set_drawn_icon("search")
         kompakt_abstand = glide_design.SPACING[2]
         for knopf, rand in ((self.compact_exit_button, (0, 0)),
                             (self.compact_menu_button, (0, kompakt_abstand)),
@@ -71354,6 +71530,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                     "id": action_id,
                                     "label": label,
                                     "group": glide_actions.group_for(action_id),
+                                    "keywords": glide_i18n.t("actions.keywords." + str(action_id), ""),
                                     "shortcut": menu.entrycget(index, "accelerator"),
                                     "menu": menu, "index": index})
         for title, menu in self.action_menus:
@@ -72302,6 +72479,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
                     (glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), self.new_page_from_clipboard),
                     (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), self.import_glide_pages),
+                    # UX-02: Sicherungen dort, wo man Importe erwartet; dieselben Aktionen wie unter „Sicherungen“.
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                 )),
                 (glide_i18n.t("menu.file.export", "Exportieren"), (
                     (glide_i18n.t("menu.file.export.txt", "Als TXT"), self.export_as_txt, self.accel("E")),
@@ -72313,6 +72495,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     None,
                     (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), self.show_calendar_export_dialog),
                     (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.show_print_dialog, self.accel("P")),
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
                 )),
                 # Der Austausch mit einem anderen
                 # System – einer KI, einem Umwandler, einer zweiten Ablage –
@@ -72340,13 +72525,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status),
                     (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht"), self.show_backup_catalog),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Aufgabensicherung speichern"), self.export_full_backup),
-                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Aufgabensicherung laden"), self.import_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständiges App-Sicherung speichern"), self.export_app_backup),
-                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "App-Sicherung wiederherstellen"), self.restore_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                     None,
-                    (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
                     (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen"), self.show_backup_compare_dialog),
                     (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen"), self.restore_page_from_backup),
                     (glide_i18n.t("ui.menubar_structure.open_backup_folder", "Sicherungsordner öffnen"), self.open_backup_folder),
