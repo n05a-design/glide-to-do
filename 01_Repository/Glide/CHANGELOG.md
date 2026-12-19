@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## M3.3 R02-Windows-Korrektur (19.12.2026)
+
+System **V1.140.3**, Shell 0.22.0, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Ursache des Windows-Befunds (`test_eingabe3333`, Zeile 408): Die Bildlaufentscheidung der Schnellerfassung war bei nicht passendem Bereich nicht stabil – Oberkanten- und Unterkantenregel setzten die Ansicht abwechselnd um 16 px; jedes Fokusereignis (unter Windows auch `focus_force` auf das fokussierte Feld) löste einen Wechsel aus. Jetzt entscheidet bei nicht passendem Bereich nur die Unterkante. Interaktionsvertrag, Fehlerpriorisierung und Speicherbestätigung unverändert.
+
 ## M3.3 R02 Schnellerfassung Interaktion (19.12.2026)
 
 System **V1.140.2**, Shell 0.22.0, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert.

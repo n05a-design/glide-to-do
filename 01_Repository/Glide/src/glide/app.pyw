@@ -61402,9 +61402,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             die Unterkante teilweise verdeckt bleibt.
             """
             view, current = canvas.winfo_height(), canvas.canvasy(0)
-            if bottom - top > view - 16:
+            clipped = bottom - top > view - 16
+            if clipped:
                 top = bottom - (view - 16)
-            if top - 8 < current:
+            # Passt der Bereich nicht, entscheidet allein die Unterkante: Die Oberkante liegt dann
+            # zwischen zwei Rasterschritten, und die Oberkantenregel würde die Ansicht bei jedem
+            # weiteren Fokusereignis (unter Windows auch durch `focus_force`) um einen Schritt zurücksetzen.
+            if not clipped and top - 8 < current:
                 wanted = (int(top - 8) // step) * step
             elif bottom + 8 > current + view:
                 wanted = -(-int(bottom + 8 - view) // step) * step

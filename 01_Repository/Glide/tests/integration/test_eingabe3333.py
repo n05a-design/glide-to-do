@@ -405,7 +405,14 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             vorher = canvas.canvasy(0)
             for modifikator in ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L'):
                 taste(dialog, due_entry, '<KeyPress-%s>' % modifikator)
-            assert canvas.canvasy(0) == vorher, 'Reine Modifikatortasten lösen keinen Bildlauf aus ' + info
+                assert canvas.canvasy(0) == vorher, 'Reine Modifikatortaste %s löst keinen Bildlauf aus %s' % (modifikator, info)
+            # Ein erneutes Fokusereignis (Windows meldet es auch bei focus_force auf das fokussierte Feld)
+            # darf eine bereits angezeigte Fehleransicht nicht um einen Rasterschritt verschieben.
+            due_entry.event_generate('<FocusIn>')
+            dialog.event_generate('<FocusIn>')
+            for _ in range(8):
+                idle()
+            assert canvas.canvasy(0) == vorher, 'Fokusereignis verschiebt die Fehleransicht nicht ' + info
             meldung.event_generate('<ButtonPress-1>', x=2, y=2)
             for _ in range(8):
                 idle()
