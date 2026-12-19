@@ -70190,7 +70190,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sync_current_list_reference()
         default_filename = f"glide_app_{datetime.now().strftime('%Y-%m-%d_%H-%M')}"
         path = filedialog.asksaveasfilename(
-            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständiges App-Sicherung speichern"),
+            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständige App-Sicherung speichern"),
             defaultextension=self.APP_BACKUP_EXTENSION,
             initialfile=default_filename,
             filetypes=[("Glide-App-Sicherung", "*" + self.APP_BACKUP_EXTENSION),
@@ -70209,7 +70209,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             )
             return True
         except Exception as exc:
-            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler beim App-Sicherung"), str(exc))
+            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler bei der App-Sicherung"), str(exc))
 
     def read_app_backup_file(self, path):
         """Liest Daten und Zusatzabschnitt eines Archivs ohne Änderung am Bestand."""
@@ -71566,6 +71566,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                     "id": action_id,
                                     "label": label,
                                     "group": glide_actions.group_for(action_id),
+                                    "keywords": glide_i18n.t("actions.keywords." + str(action_id), ""),
                                     "shortcut": menu.entrycget(index, "accelerator"),
                                     "menu": menu, "index": index})
         for title, menu in self.action_menus:
@@ -72514,6 +72515,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
                     (glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), self.new_page_from_clipboard),
                     (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), self.import_glide_pages),
+                    # UX-02: Sicherungen dort, wo man Importe erwartet; dieselben Aktionen wie unter „Sicherungen“.
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                 )),
                 (glide_i18n.t("menu.file.export", "Exportieren"), (
                     (glide_i18n.t("menu.file.export.txt", "Als TXT"), self.export_as_txt, self.accel("E")),
@@ -72525,6 +72531,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     None,
                     (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), self.show_calendar_export_dialog),
                     (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.show_print_dialog, self.accel("P")),
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
                 )),
                 # Der Austausch mit einem anderen
                 # System – einer KI, einem Umwandler, einer zweiten Ablage –
@@ -72552,13 +72561,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status),
                     (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht"), self.show_backup_catalog),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Aufgabensicherung speichern"), self.export_full_backup),
-                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Aufgabensicherung laden"), self.import_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständiges App-Sicherung speichern"), self.export_app_backup),
-                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "App-Sicherung wiederherstellen"), self.restore_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                     None,
-                    (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
                     (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen"), self.show_backup_compare_dialog),
                     (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen"), self.restore_page_from_backup),
                     (glide_i18n.t("ui.menubar_structure.open_backup_folder", "Sicherungsordner öffnen"), self.open_backup_folder),

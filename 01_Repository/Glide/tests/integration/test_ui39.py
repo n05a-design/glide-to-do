@@ -202,8 +202,28 @@ with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
         entries = app.app_action_entries()
         assert len(entries) >= 50
         assert {'Datei','Bearbeiten','Ansicht','Hilfe'} == {a['category'] for a in entries}
-        for label in ('Als CSV','Aufgabensicherung laden','Gruppe auflösen','Nach Wichtigkeit','Tastenkürzel anzeigen'):
+        for label in ('Als CSV','Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)','Gruppe auflösen','Nach Wichtigkeit','Tastenkürzel anzeigen'):
             assert any(a['label'] == label for a in entries)
+        # UX-01/UX-02: Sicherungen sind über Importieren/Exportieren und über die Suche auffindbar,
+        # jede Aktion genau einmal (eine ID, ein Rückruf).
+        backup_ids = ('export_full_backup', 'import_full_backup', 'export_app_backup', 'restore_app_backup',
+                      'import_partial_backup', 'show_backup_compare_dialog', 'show_backup_catalog', 'open_backup_folder')
+        ids = [a['id'] for a in entries]
+        assert len(ids) == len(set(ids)), 'Aktions-IDs eindeutig'
+        by_id = {a['id']: a for a in entries}
+        assert all(i in by_id for i in backup_ids), 'alle Sicherungsaktionen im Menübaum'
+        assert all(by_id[i]['path'].startswith(('Datei › Importieren', 'Datei › Exportieren')) for i in
+                   ('export_full_backup', 'import_full_backup', 'export_app_backup', 'restore_app_backup', 'import_partial_backup'))
+        for query in ('Backup', 'Sicherung', 'Datensicherung'):
+            hits = {r['target'][1]['id'] for r in app.quick_open_results(query) if r.get('target') and r['target'][0] == 'action'}
+            assert set(backup_ids) <= hits, (query, set(backup_ids) - hits)
+        def action_hits(query):
+            return {r['target'][1]['id'] for r in app.quick_open_results(query) if r.get('target') and r['target'][0] == 'action'}
+        assert set(backup_ids[:5]) <= action_hits('Glide-Backup')
+        assert {'import_full_backup', 'import_partial_backup', 'restore_app_backup'} <= action_hits('Glide Backup importieren')
+        assert not ({'export_full_backup', 'export_app_backup'} & action_hits('Glide Backup importieren'))
+        assert {'export_full_backup', 'export_app_backup'} <= action_hits('Backup speichern')
+        assert 'restore_app_backup' in action_hits('.glideapp') and 'export_full_backup' not in action_hits('.glideapp')
         text = mod.tk.Entry(root)
         text.pack(); text.insert(0,'Auswahl kopieren'); text.selection_range(0,7); text.focus_force(); root.update()
         app.invoke_app_action(next(a for a in entries if a['label']=='Kopieren'), text)
