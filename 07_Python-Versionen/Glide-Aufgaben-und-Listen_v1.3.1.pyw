@@ -61461,8 +61461,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             view_state["error"] = False
 
         # Reine Modifikatortasten bearbeiten nichts und lösen keinen Bildlauf aus.
-        def is_modifier_event(event):
-            return glide_interaction.is_modifier_key(getattr(event, "keysym", ""), getattr(event, "keysym_num", 0))
+        modifier_keys = ("Shift", "Control", "Alt", "Meta", "Super", "Hyper", "Command", "Option",
+                         "Caps_Lock", "Num_Lock", "Scroll_Lock", "Mode_switch", "ISO_Level3_Shift")
 
         def key_pressed(event):
             """Jede weitere Bearbeitung beendet den Fehlerzustand und holt das Fokusfeld zurück.
@@ -61471,7 +61471,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             normale Fokusnavigation (das neue Feld wird sichtbar), ein Klick auf
             ein nicht bearbeitendes Element ändert den Bildlauf nicht.
             """
-            if is_modifier_event(event):
+            if str(getattr(event, "keysym", "")).startswith(modifier_keys):
                 return
             end_error_hold()
             queue_settle()

@@ -98,19 +98,3 @@ class InteractionTests(unittest.TestCase):
         self.assertEqual(geschuetzt.count('{'), geschuetzt.count('}'))
         self.assertEqual(policy.guard_emacs_script(geschuetzt), geschuetzt)
         self.assertEqual(policy.guard_emacs_script(''), '')
-
-
-class ModifierKeyTests(unittest.TestCase):
-    def test_modifiers_by_name_and_number(self):
-        for name in ('Shift_L', 'Control_R', 'Alt_L', 'Meta_L', 'Super_L', 'Hyper_R', 'Caps_Lock', 'Mode_switch'):
-            self.assertTrue(policy.is_modifier_key(name), name)
-        # plattformspezifisch anders benannte Taste: nur die Zahl ist bekannt
-        for number in range(0xFFE1, 0xFFEF):
-            self.assertTrue(policy.is_modifier_key('??', number), hex(number))
-
-    def test_editing_keys_are_not_modifiers(self):
-        for name, number in (('BackSpace', 0xFF08), ('Delete', 0xFFFF), ('Left', 0xFF51), ('Right', 0xFF53),
-                             ('Up', 0xFF52), ('Home', 0xFF50), ('Tab', 0xFF09), ('Return', 0xFF0D),
-                             ('Escape', 0xFF1B), ('x', 0x78), ('X', 0x58), ('', 0), ('??', 0)):
-            self.assertFalse(policy.is_modifier_key(name, number), name)
-        self.assertFalse(policy.is_modifier_key(None, None))

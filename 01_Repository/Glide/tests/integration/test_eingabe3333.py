@@ -416,6 +416,10 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             marken = [dialog.bind_all(seq, aufzeichnen(name), add='+') for seq, name in
                       (('<KeyPress>', 'Key'), ('<FocusIn>', 'FocusIn'), ('<FocusOut>', 'FocusOut'))]
             zugestellt, nicht_zugestellt = [], []
+            # Windows kennt weder eine Meta-Taste noch stellt es ein synthetisches Alt_L zu (Messung im Lauf zu 84f017ef:
+            # Alt_L ohne Ereignis, Meta_L als keysym '??' mit keysym_num 0 und keycode 0). Nativ gewertet werden dort
+            # nur die tatsächlich unterstützten Modifikatoren; alles andere ist dokumentiert „nicht gewertet“.
+            unterstuetzt = ('Shift_L', 'Control_L') if sys.platform == 'win32' else ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L')
             for modifikator in ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L'):
                 fokus_auf(dialog, due_entry)
                 del empfangen[:]
@@ -428,18 +432,17 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                     print('[Diagnose] %s: angefordert=<KeyPress-%s> fokus=%s Bildlauf %r->%r after-Rückrufe %d->%d Ereignisse=%r' % (
                         info, modifikator, dialog.focus_get(), vor[0], canvas.canvasy(0), vor[1],
                         len(dialog.tk.call('after', 'info')), empfangen))
-                assert canvas.canvasy(0) == vorher, 'Reine Modifikatortaste %s löst keinen Bildlauf aus %s; empfangen=%r' % (modifikator, info, empfangen)
-                if not tasten:
-                    nicht_zugestellt.append(modifikator)
+                if modifikator not in unterstuetzt:
+                    nicht_zugestellt.append((modifikator, tasten[0][2] if tasten else None))
                     continue
-                num = tasten[0][3]
-                assert tasten[0][2].startswith(('Shift', 'Control', 'Alt', 'Meta', 'Super', 'Hyper', 'Command', 'Option')) or 0xFFE1 <= int(num) <= 0xFFEE, \
-                    'Zugestellte Taste %s ist nicht als Modifikator erkennbar: %r %s' % (modifikator, tasten[0], info)
+                assert canvas.canvasy(0) == vorher, 'Reine Modifikatortaste %s löst keinen Bildlauf aus %s; empfangen=%r' % (modifikator, info, empfangen)
+                assert tasten, 'Unterstützte Modifikatortaste %s wurde nicht zugestellt (kein nativer Nachweis) %s' % (modifikator, info)
+                assert tasten[0][2] == modifikator, 'Zugestellte Taste %s kam als %r an %s' % (modifikator, tasten[0], info)
                 zugestellt.append((modifikator, tasten[0][2]))
             for marke, seq in zip(marken, ('<KeyPress>', '<FocusIn>', '<FocusOut>')):
                 dialog.unbind_all(seq)
-            assert len(zugestellt) >= 3 and 'Shift_L' in [z[0] for z in zugestellt], \
-                'Zu wenige zugestellte Modifikatortasten für einen nativen Nachweis: zugestellt=%r nicht zugestellt=%r %s' % (zugestellt, nicht_zugestellt, info)
+            assert [z[0] for z in zugestellt] == list(unterstuetzt), \
+                'Nicht alle unterstützten Modifikatortasten zugestellt: zugestellt=%r nicht gewertet=%r %s' % (zugestellt, nicht_zugestellt, info)
             print('Modifikatortasten zugestellt: %r; nicht zugestellt (nicht gewertet): %r' % (zugestellt, nicht_zugestellt))
             # Ein erneutes Fokusereignis (Windows meldet es auch bei focus_force auf das fokussierte Feld)
             # darf eine bereits angezeigte Fehleransicht nicht um einen Rasterschritt verschieben.
