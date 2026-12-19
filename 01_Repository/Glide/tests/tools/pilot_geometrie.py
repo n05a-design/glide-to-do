@@ -7,7 +7,12 @@ einer isolierten Ablage (GLIDE_DATA_DIR) und schreibt je Bedingung eine
 JSON-Messung (Widget-Geometrien relativ zum Dialog, Textachsen, Abstände) und
 optional eine PNG-Aufnahme (macOS `screencapture`, braucht Bildschirmrecht).
 
-    python3 tests/tools/pilot_geometrie.py --out <ordner> [--bild]
+    python3 tests/tools/pilot_geometrie.py --out <ordner> [--bild] [--zustaende]
+
+`--zustaende` misst zusätzlich (M3.3-Ergänzung) Fokusreihenfolge und Fokusanzeige,
+lange Beschriftungen, mehrzeilige Hinweise, Fehler- und Bestätigungszustand sowie
+die Erreichbarkeit aller Bedienelemente beim Verkleinern und Vergrößern des
+Fensters; Ergebnis `zustaende.json` und Bilder `zustand-*.png`.
 """
 import argparse
 import importlib.machinery
@@ -80,13 +85,141 @@ def messung(app, dialog, mod):
     }
 
 
+def sichtbar_im_bereich(dialog, widget):
+    """Liegt `widget` vollständig im Sichtfenster des Bildlaufbereichs (oder braucht keinen)?"""
+    cv = bildlauf_canvas(dialog)
+    if cv is None or not str(widget).startswith(str(cv) + "."):
+        return True
+    top, bottom = cv.winfo_rooty(), cv.winfo_rooty() + cv.winfo_height()
+    return widget.winfo_rooty() >= top - 1 and widget.winfo_rooty() + widget.winfo_height() <= bottom + 1
+
+
+def bildlauf_canvas(dialog):
+    for w in dialog.winfo_children():
+        if w.winfo_class() == "Frame" and str(w.pack_info().get("expand")) in ("1", "True"):
+            for c in w.winfo_children():
+                if c.winfo_class() == "Canvas":
+                    return c
+    return None
+
+
+def zustaende(args, out):
+    """Zustandsnachweise der Schnellerfassung (siehe Modulkopf)."""
+    ergebnis = {"hinweis": "Synthetische Daten; Fokusreihenfolge über tk_focusNext (wie die Tab-Taste)."}
+    with tempfile.TemporaryDirectory(prefix="glide-pilot-") as daten:
+        os.environ["GLIDE_DATA_DIR"] = daten
+        mod = lade_app()
+        import i18n
+        root = mod.tk.Tk()
+        app = mod.ListApp(root)
+        if args.skalierung != 1.0:
+            root.tk.call("tk", "scaling", float(root.tk.call("tk", "scaling")) * args.skalierung)
+        ergebnis["meta"] = {"system": platform.platform(), "python": sys.version.split()[0],
+                            "tk": root.tk.call("info", "patchlevel"), "skalierung": float(root.tk.call("tk", "scaling")),
+                            "faktor": args.skalierung}
+        i18n.set_language("de")
+        root.geometry("1280x900+20+40")
+        app.settings["ui_font_size"] = "mittel"
+        app.apply_ui_font()
+        app.set_design("light", apply_now=False)
+        app.apply_theme()
+        idle(root)
+
+        def bild(dialog, name):
+            if args.bild and platform.system() == "Darwin":
+                rect = f"{dialog.winfo_rootx()},{dialog.winfo_rooty()},{dialog.winfo_width()},{dialog.winfo_height()}"
+                subprocess.run(["screencapture", "-x", "-R", rect, str(out / f"zustand-{name}.png")], check=False)
+
+        def lauf(dialog):
+            dialog.geometry("+60+60")
+            idle(dialog)
+            z = ergebnis["zustaende"] = {}
+            # 1) Fokusreihenfolge und Erreichbarkeit
+            stationen, seen = [], set()
+            w = dialog.focus_get() or dialog
+            for _ in range(24):
+                w = w.tk_focusNext()
+                if w is None or str(w) in seen:
+                    break
+                seen.add(str(w))
+                if not w.winfo_ismapped():
+                    continue
+                w.focus_set()
+                idle(dialog)
+                cv = bildlauf_canvas(dialog)
+                name = w.winfo_class()
+                try:
+                    name += ":" + str(w.cget("text"))[:20]
+                except Exception:
+                    pass
+                stationen.append({"widget": name, "im_sichtbereich": sichtbar_im_bereich(dialog, w)})
+                if len(stationen) == 2:
+                    bild(dialog, "fokus-feld")
+            z["fokusreihenfolge"] = stationen
+            # 2) lange Beschriftungen und mehrzeilige Hinweise
+            ents = [x for x in widgets(dialog) if x.winfo_class() == "Entry" and x.winfo_ismapped()]
+            ents[0].delete(0, "end")
+            ents[0].insert(0, "Sehr lange Aufgabenbezeichnung " * 6 + " morgen 14:30 !hoch #Projekt")
+            ents[1].delete(0, "end")
+            ents[1].insert(0, "übermorgen um 9 Uhr")
+            idle(dialog)
+            labs = [x for x in widgets(dialog) if x.winfo_class() == "Label" and x.winfo_ismapped() and str(x.cget("text"))]
+            z["lange_texte"] = [{"text": str(x.cget("text"))[:36], "b": x.winfo_width(), "h": x.winfo_height(),
+                                 "req_h": x.winfo_reqheight(), "abgeschnitten": x.winfo_height() < x.winfo_reqheight()} for x in labs]
+            bild(dialog, "lange-texte")
+            # 3) Fehlerzustand: ungültige Fälligkeit
+            ents[1].delete(0, "end")
+            ents[1].insert(0, "kein Datum ???")
+            idle(dialog)
+            labs = [x for x in widgets(dialog) if x.winfo_class() == "Label" and x.winfo_ismapped() and str(x.cget("text"))]
+            z["fehlerzustand"] = [{"text": str(x.cget("text"))[:48], "fg": str(x.cget("fg")), "sichtbar": sichtbar_im_bereich(dialog, x)} for x in labs
+                                  if "Datum" in str(x.cget("text")) or "Fälligkeit" in str(x.cget("text"))]
+            bild(dialog, "fehler")
+            # 4) Verkleinern und Vergrößern: alle Elemente erreichbar?
+            folge = []
+            for groesse in ("620x560", "500x400", "620x560", "900x700"):
+                dialog.geometry(groesse + "+60+60")
+                idle(dialog, 12)
+                cv = bildlauf_canvas(dialog)
+                if cv is not None:
+                    cv.yview_moveto(1.0)
+                    idle(dialog, 12)
+                unterstes = max((x for x in widgets(dialog) if x.winfo_ismapped() and str(x).startswith(str(cv) + ".") and not x.winfo_children()),
+                                key=lambda x: x.winfo_rooty() + x.winfo_height(), default=None) if cv is not None else None
+                folge.append({"groesse": groesse, "dialog": [dialog.winfo_width(), dialog.winfo_height()],
+                              "bildlauf_noetig": bool(cv is not None and cv.yview() != (0.0, 1.0)),
+                              "unterstes_erreichbar": bool(unterstes is None or sichtbar_im_bereich(dialog, unterstes)),
+                              "unterstes": None if unterstes is None else [unterstes.winfo_class(), unterstes.winfo_rooty() + unterstes.winfo_height(),
+                                                                          cv.winfo_rooty() + cv.winfo_height()]})
+                if groesse == "500x400":
+                    bild(dialog, "klein-500x400-unten")
+                    cv.yview_moveto(0.0)
+                    idle(dialog)
+                    bild(dialog, "klein-500x400-oben")
+            z["groessenwechsel"] = folge
+            dialog.destroy()
+
+        original = app.run_modal
+        app.run_modal = lauf
+        app.show_quick_capture()
+        app.run_modal = original
+        root.destroy()
+    (out / "zustaende.json").write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("Zustände gespeichert:", out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--bild", action="store_true")
+    ap.add_argument("--zustaende", action="store_true")
+    ap.add_argument("--skalierung", type=float, default=1.0,
+                    help="Faktor auf `tk scaling` (nur mit --zustaende): simuliert 150 %% = 1.5 und 200 %% = 2.0 der Schriftgröße; Abstände in Pixeln bleiben, wie unter Windows")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.zustaende:
+        return zustaende(args, out)
     commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     with tempfile.TemporaryDirectory(prefix="glide-pilot-") as daten:
         os.environ["GLIDE_DATA_DIR"] = daten
