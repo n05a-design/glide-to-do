@@ -61353,21 +61353,22 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if existing is not None and existing.winfo_exists():
             existing.lift(); return "break"
         theme = self.theme
+        layout = glide_design.quick_capture_layout()
         dialog = self._quick_capture_dialog = glide_modal_session.create_dialog(
             self.root, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"), background=theme["bg"], minsize=(500, 400))
         actions = tk.Frame(dialog, bg=theme["bg"])
-        actions.pack(side="bottom", fill="x", padx=glide_design.SPACING[24], pady=glide_design.SPACING[16])
-        body = tk.Frame(dialog, bg=theme["bg"], padx=glide_design.SPACING[24], pady=glide_design.SPACING[18])
+        actions.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=layout["dialog_y"])
+        body = tk.Frame(dialog, bg=theme["bg"], padx=layout["dialog_x"], pady=layout["dialog_y"])
         body.pack(fill="both", expand=True)
         tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.quickly_capture_a_task", "Schnell eine Aufgabe festhalten"), bg=theme["bg"], fg=theme["text"],
-                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[4]))
+                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(0, layout["title_gap"]))
         title_var, due_var = tk.StringVar(), tk.StringVar()
-        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(glide_design.SPACING[0], glide_design.SPACING[5]))
+        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(0, layout["label_gap"]))
         # D67: Restzähler für den erkannten Titel, rechts im Feld wie in der
         # Eingabezeile (unabhängige Prüfung 07.11.2026, F5).
         titel_zaehler = tk.Label(entry.master, text="", font=app_font(9), bd=0, padx=0, pady=0,
                                  bg=theme["input"], fg=theme["muted"], anchor="e")
-        titel_zaehler.pack(side="right", before=entry, padx=(glide_design.SPACING[4], glide_design.SPACING[6]))
+        titel_zaehler.pack(side="right", before=entry, padx=(layout["counter_gap"], layout["counter_edge"]))
         self._quick_capture_counter = titel_zaehler
         # Dieselbe Erkennung wie in der Eingabezeile (G01): Chips mit ×.
         erkannt = tk.Frame(body, bg=theme["bg"])
@@ -61393,7 +61394,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ignoriert.add(schluessel)
             zeige_erkannt()
             entry.focus_set()
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         inbox_id = self.ensure_inbox_list()["id"]
         choices, colors, preferred = glide_task_editing.capture_targets(
             (source for source in self.planning_lists() if not source.get("trash") and self.list_accepts_items(source)),
@@ -61416,21 +61417,21 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # der schnellste Weg und ist der Grund, warum es diesen Dialog gibt.
         due_entry = self._capture_text_field(body, glide_i18n.t("ui.show_quick_capture.due_optional", "Fällig (optional)"), due_var,
                                              with_calendar=True, dialog_parent=dialog,
-                                             pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+                                             pady=(layout["group_gap"], layout["label_gap"]))
         hint = tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.e_g_morgen_um", "z. B. morgen um 14:30, Montag, in 3 Tagen oder 24.09.2026 – "
                                    "oder über den Kalender daneben"),
                         bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        hint.pack(fill="x", pady=(glide_design.SPACING[5], glide_design.SPACING[0]))
+        hint.pack(fill="x", pady=(layout["hint_gap"], 0))
         preview = tk.Label(body, text="", bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        preview.pack(fill="x", pady=(glide_design.SPACING[6], glide_design.SPACING[0]))
+        preview.pack(fill="x", pady=(layout["preview_gap"], 0))
         # Eine Beschreibung gehört zum Festhalten dazu.
         # Wer eine Aufgabe im Vorbeigehen notiert, hat meist genau dann den
         # Zusammenhang im Kopf – und später nicht mehr. Drei Zeilen reichen
         # dafür und lassen den Dialog schmal.
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         note_border, note_field = self._make_field(body)
         note_border.pack(fill="x")
-        note_field.pack(fill="x", padx=glide_design.SPACING[1], pady=glide_design.SPACING[1])
+        note_field.pack(fill="x", padx=layout["field_border"], pady=layout["field_border"])
         note = tk.Text(note_field, height=3, wrap="word", undo=True, font=app_font(11), relief="flat", bd=0,
                        highlightthickness=0, bg=theme["input"], fg=theme["text"],
                        insertbackground=theme["text"],
@@ -61449,9 +61450,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          bg=theme["bg"], fg=theme["text"], activebackground=theme["bg"],
                          activeforeground=theme["text"], selectcolor=theme["input"],
                          relief="flat", bd=0, highlightthickness=0, anchor="w",
-                         font=app_font(10)).pack(fill="x", pady=(glide_design.SPACING[12], glide_design.SPACING[0]))
+                         font=app_font(10)).pack(fill="x", pady=(layout["group_gap"], 0))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
-        message.pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[0]))
+        message.pack(fill="x", pady=(layout["message_gap"], 0))
         def show_preview(fields):
             try:
                 due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
@@ -61499,7 +61500,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     self.refresh_tree(selected_id=item["id"])
             return "break"
         self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture", "Erfassen"), submit, "confirm", width=110).pack(side="right")
-        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=glide_design.SPACING[8])
+        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=layout["action_gap"])
         self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), close_capture, "muted", width=110).pack(side="right")
         dialog.bind("<Return>", lambda event: None if event.widget is note else submit())
         dialog.bind("<Control-Return>", lambda _event: submit())
