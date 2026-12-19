@@ -231,6 +231,50 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         app.show_quick_capture()
         app.run_modal = original_modal
 
+        # --- Kleinster unterstützter Bereich (minsize 500 × 400): nichts geht verloren
+        def capture_small(dialog, parent=None):
+            dialog.geometry('500x400+60+60')
+            for _ in range(8):
+                idle()
+            canvas = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and str(w.cget('yscrollincrement')) == '16')
+            title_entry, due_entry, target = capture_fields(dialog)
+
+            def im_sicht(widget):
+                oben, unten = canvas.winfo_rooty(), canvas.winfo_rooty() + canvas.winfo_height()
+                return widget.winfo_rooty() >= oben - 1 and widget.winfo_rooty() + widget.winfo_height() <= unten + 1
+            assert canvas.yview() != (0.0, 1.0), 'Bildlauf nötig, weil der Inhalt höher als das Fenster ist'
+            buttons = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text in ('Erfassen', 'Abbrechen')]
+            assert len(buttons) == 2 and all(b.winfo_ismapped() and b.winfo_rooty() + b.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height()
+                                             for b in buttons), 'Aktionsleiste bleibt sichtbar'
+            option = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and w.winfo_ismapped()
+                          and any('Danach eine weitere' in str(c.cget('text')) for c in [w] if 'text' in c.keys()))
+            canvas.yview_moveto(1.0)
+            for _ in range(8):
+                idle()
+            assert im_sicht(option), 'Option „Danach eine weitere Aufgabe erfassen“ ist per Bildlauf erreichbar'
+            # Fehlermeldung wird ins Sichtfeld gescrollt, auch wenn der Bildlauf oben steht.
+            canvas.yview_moveto(0.0)
+            idle()
+            due_entry.delete(0, 'end')
+            due_entry.insert(0, 'kein Datum ???')
+            title_entry.insert(0, 'Test Kleinfenster')
+            idle()
+            erfassen = next(b for b in buttons if b.text == 'Erfassen')
+            erfassen.command()
+            for _ in range(8):
+                idle()
+            meldung = next(w for w in descendants(dialog) if w.winfo_class() == 'Label' and 'Datum' in str(w.cget('text')) and 'erkannt' in str(w.cget('text'))
+                           and w.cget('fg') != app.theme['muted'])
+            assert im_sicht(meldung), 'Fehlermeldung ist sichtbar'
+            dialog.destroy()
+
+        n_vorher = sum(len(entry['items']) for entry in app.lists)
+        app.set_home_view()
+        app.run_modal = capture_small
+        app.show_quick_capture()
+        app.run_modal = original_modal
+        assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'ungültige Fälligkeit speichert nichts'
+
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)
         assert 'setzen den Bearbeitungstag' in hilfe and '/bis Freitag' in hilfe

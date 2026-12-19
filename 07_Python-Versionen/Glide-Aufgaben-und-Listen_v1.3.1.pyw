@@ -61358,8 +61358,73 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.root, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"), background=theme["bg"], minsize=(500, 400))
         actions = tk.Frame(dialog, bg=theme["bg"])
         actions.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=layout["dialog_y"])
-        body = tk.Frame(dialog, bg=theme["bg"], padx=layout["dialog_x"], pady=layout["dialog_y"])
-        body.pack(fill="both", expand=True)
+        # Kleinster unterstützter Bedienbereich (minsize 500 × 400): Der Inhalt ist
+        # höher als das Fenster. Statt Felder und Meldungszeile abzuschneiden,
+        # liegt er in einem Bildlaufbereich; die Aktionsleiste bleibt sichtbar.
+        viewport = tk.Frame(dialog, bg=theme["bg"])
+        viewport.pack(fill="both", expand=True)
+        canvas = tk.Canvas(viewport, bg=theme["bg"], highlightthickness=0, bd=0, yscrollincrement=16)
+        scrollbar = ThemedAutoScrollbar(viewport, bg_color=theme["bg"], track_color=theme["bg"],
+                                        thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
+                                        width=10, radius=5)
+        scrollbar.set_command(canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        body = tk.Frame(canvas, bg=theme["bg"], padx=layout["dialog_x"], pady=layout["dialog_y"])
+        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+
+        def fit_viewport(_event=None):
+            if not dialog.winfo_exists():
+                return
+            width, need = max(240, canvas.winfo_width()), body.winfo_reqheight()
+            height = max(canvas.winfo_height(), need)
+            # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
+            if need > canvas.winfo_height() + 1:
+                if not scrollbar.winfo_manager():
+                    scrollbar.pack(side="right", fill="y", before=canvas)
+            elif scrollbar.winfo_manager():
+                scrollbar.pack_forget()
+            canvas.itemconfigure(body_window, width=width, height=height)
+            canvas.configure(scrollregion=(0, 0, width, height))
+            # Die natürliche Dialoggröße folgt weiter dem Inhalt (wie ohne Bildlauf).
+            if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != body.winfo_reqwidth():
+                canvas.configure(height=need, width=body.winfo_reqwidth())
+        body.bind("<Configure>", fit_viewport)
+        canvas.bind("<Configure>", fit_viewport)
+
+        def reveal(widget):
+            if not dialog.winfo_exists() or not widget.winfo_exists():
+                return
+            total = max(1, body.winfo_height())
+            top, view = canvas.canvasy(0), canvas.winfo_height()
+            y = widget.winfo_rooty() - body.winfo_rooty()
+            if y < top:
+                canvas.yview_moveto(max(0, y - 8) / total)
+            elif y + widget.winfo_height() > top + view:
+                canvas.yview_moveto(max(0, y + widget.winfo_height() - view + 8) / total)
+
+        def follow_focus(event):
+            if event.widget is not body and glide_design.widget_within(str(event.widget), str(body)):
+                self._daily_after(0, lambda: reveal(event.widget), owner=dialog)
+
+        def wheel(event):
+            step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+            widget = event.widget
+            while widget is not body and widget is not dialog:
+                if isinstance(widget, (tk.Text, tk.Listbox, tk.Canvas)) and widget is not canvas:
+                    first, last = widget.yview()
+                    if (step < 0 and first > 0) or (step > 0 and last < 1):
+                        return "break"
+                parent = widget.winfo_parent()
+                if not parent:
+                    break
+                widget = widget.nametowidget(parent)
+            if canvas.yview() != (0.0, 1.0):
+                canvas.yview_scroll(step, "units")
+            return "break"
+        dialog.bind("<FocusIn>", follow_focus, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            dialog.bind(sequence, wheel, add="+")
         tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.quickly_capture_a_task", "Schnell eine Aufgabe festhalten"), bg=theme["bg"], fg=theme["text"],
                  font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(0, layout["title_gap"]))
         title_var, due_var = tk.StringVar(), tk.StringVar()
@@ -61453,6 +61518,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          font=app_font(10)).pack(fill="x", pady=(layout["group_gap"], 0))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         message.pack(fill="x", pady=(layout["message_gap"], 0))
+
+        def say(text, color):
+            message.configure(text=text, fg=color)
+            self._daily_after(0, lambda: reveal(message), owner=dialog)
         def show_preview(fields):
             try:
                 due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
@@ -61479,18 +61548,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                message.configure(text=str(exc), fg=theme["delete"])
+                say(str(exc), theme["delete"])
                 field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
                 if field is not None:
                     field.focus_set()
                 return "break"
             if item is None:
-                message.configure(text=glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), fg=theme["delete"])
+                say(glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), theme["delete"])
                 return "break"
             drafts.pop(draft_key, None)
             if more.get() and not open_source:
                 title_var.set(""); due_var.set(""); note.delete("1.0", "end"); entry.focus_set()
-                message.configure(text=glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), fg=theme["confirm"])
+                say(glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), theme["confirm"])
             else:
                 target_id = choices[list_var.get()]
                 dialog.destroy()
@@ -61513,6 +61582,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 label.configure(wraplength=max(240, event.width-48))
         body.bind("<Configure>", resize)
         zeige_erkannt()
+        dialog.update_idletasks()
+        canvas.configure(height=body.winfo_reqheight(), width=body.winfo_reqwidth())  # natürliche Größe = Inhalt
         self._center_dialog(dialog, min_width=620, min_height=560)
         # Die Fensterleiste folgt dem Design wie bei jedem
         # anderen Dialog. Sie fehlte hier als einzige und blieb unter Windows
