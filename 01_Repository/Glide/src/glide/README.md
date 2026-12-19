@@ -1,7 +1,7 @@
-# Glide-System V1.140.5
+# Glide-System V1.140.6
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.5 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.140.5` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.6 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.140.6` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.5 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.140.6** | 19.12.2026 | D116 / M3.3 R02-Windows Testablauf: nicht unterstützte Tasten getrennt diagnostiziert, Fehlerzustand vor der Fokusprüfung neu hergestellt, gezielte Entfernung der Diagnosebindungen (nur Test) | System V1.140.6 · Shell 0.22.0 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.5** | 19.12.2026 | D115 / M3.3 R02-Windows Auswertung der Messung (Job 155786786640): Test wertet nativ nur unterstützte Modifikatoren (Windows Shift_L, Control_L), Klassifikation über Schlüsselbereich entfällt | System V1.140.5 · Shell 0.22.0 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.4** | 19.12.2026 | D115 / M3.3 R02-Windows Modifikatortasten (diagnostischer Kandidat nach Windows-Job 155775874705): Ereignisdiagnose im Test, `interaction_policy.is_modifier_key` (Name oder Schlüsselbereich 0xffe1–0xffee) | System V1.140.4 · Shell 0.22.0 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.3** | 19.12.2026 | D115 / M3.3 R02-Windows-Korrektur (Befund der unabhängigen Windows-Vollprüfung, Lauf 50476051011): `show_range` der Schnellerfassung verschiebt eine nicht passende Fehleransicht nicht mehr bei jedem Fokusereignis um einen Rasterschritt (nur die Unterkante entscheidet); Test prüft jede Modifikatortaste einzeln und ein erneutes Fokusereignis. Glide Shell 0.22.0, Bento 0.11.0, Formate 27/2/2/2 unverändert. |

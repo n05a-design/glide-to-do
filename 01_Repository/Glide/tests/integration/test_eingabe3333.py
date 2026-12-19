@@ -413,14 +413,20 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                                       getattr(ereignis, 'keysym_num', None), getattr(ereignis, 'keycode', None),
                                       repr(getattr(ereignis, 'char', '')), getattr(ereignis, 'state', None), str(ereignis.widget)))
                 return _
-            marken = [dialog.bind_all(seq, aufzeichnen(name), add='+') for seq, name in
-                      (('<KeyPress>', 'Key'), ('<FocusIn>', 'FocusIn'), ('<FocusOut>', 'FocusOut'))]
-            zugestellt, nicht_zugestellt = [], []
-            # Windows kennt weder eine Meta-Taste noch stellt es ein synthetisches Alt_L zu (Messung im Lauf zu 84f017ef:
-            # Alt_L ohne Ereignis, Meta_L als keysym '??' mit keysym_num 0 und keycode 0). Nativ gewertet werden dort
-            # nur die tatsächlich unterstützten Modifikatoren; alles andere ist dokumentiert „nicht gewertet“.
-            unterstuetzt = ('Shift_L', 'Control_L') if sys.platform == 'win32' else ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L')
-            for modifikator in ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L'):
+
+            def aufzeichnung_an():
+                # Nur die eigenen Rückrufe: bind_all(..., add='+') liefert deren Funktionskennung zurück.
+                return [(seq, dialog.bind_all(seq, aufzeichnen(name), add='+')) for seq, name in
+                        (('<KeyPress>', 'Key'), ('<FocusIn>', 'FocusIn'), ('<FocusOut>', 'FocusOut'))]
+
+            def aufzeichnung_aus(marken):
+                # Gezielte Entfernung: unbind_all(seq) würde auch zuvor vorhandene Bindungen der Anwendung löschen.
+                for seq, funcid in marken:
+                    skript = dialog.tk.call('bind', 'all', seq)
+                    rest = '\n'.join(zeile for zeile in str(skript).split('\n') if funcid not in zeile)
+                    dialog.tk.call('bind', 'all', seq, rest)
+
+            def modifikator_senden(modifikator):
                 fokus_auf(dialog, due_entry)
                 del empfangen[:]
                 vor = (canvas.canvasy(0), len(dialog.tk.call('after', 'info')))
@@ -432,20 +438,36 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                     print('[Diagnose] %s: angefordert=<KeyPress-%s> fokus=%s Bildlauf %r->%r after-Rückrufe %d->%d Ereignisse=%r' % (
                         info, modifikator, dialog.focus_get(), vor[0], canvas.canvasy(0), vor[1],
                         len(dialog.tk.call('after', 'info')), empfangen))
-                if modifikator not in unterstuetzt:
-                    nicht_zugestellt.append((modifikator, tasten[0][2] if tasten else None))
-                    continue
+                return tasten
+
+            # Windows kennt weder eine Meta-Taste noch stellt es ein synthetisches Alt_L zu (Messung im Lauf zu 84f017ef:
+            # Alt_L ohne Ereignis, Meta_L als keysym '??' mit keysym_num 0 und keycode 0). Der Regressionstest wertet nur
+            # die je Plattform unterstützten Modifikatoren; die übrigen werden getrennt und erst nach allen
+            # Prüfungen des Fehlerzustands diagnostiziert, weil ein unidentifizierbares Ereignis die Ansicht verschieben kann.
+            unterstuetzt = ('Shift_L', 'Control_L') if sys.platform == 'win32' else ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L')
+            nicht_unterstuetzt = tuple(m for m in ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L') if m not in unterstuetzt)
+            def bindungszeilen(seq):
+                return [z for z in str(dialog.tk.call('bind', 'all', seq)).split('\n') if z.strip()]
+            vorhandene_bindung = bindungszeilen('<KeyPress>')
+            marken = aufzeichnung_an()
+            zugestellt = []
+            for modifikator in unterstuetzt:
+                tasten = modifikator_senden(modifikator)
                 assert canvas.canvasy(0) == vorher, 'Reine Modifikatortaste %s löst keinen Bildlauf aus %s; empfangen=%r' % (modifikator, info, empfangen)
                 assert tasten, 'Unterstützte Modifikatortaste %s wurde nicht zugestellt (kein nativer Nachweis) %s' % (modifikator, info)
                 assert tasten[0][2] == modifikator, 'Zugestellte Taste %s kam als %r an %s' % (modifikator, tasten[0], info)
                 zugestellt.append((modifikator, tasten[0][2]))
-            for marke, seq in zip(marken, ('<KeyPress>', '<FocusIn>', '<FocusOut>')):
-                dialog.unbind_all(seq)
+            aufzeichnung_aus(marken)
+            assert bindungszeilen('<KeyPress>') == vorhandene_bindung, 'Vorhandene globale Bindungen bleiben erhalten ' + info
             assert [z[0] for z in zugestellt] == list(unterstuetzt), \
-                'Nicht alle unterstützten Modifikatortasten zugestellt: zugestellt=%r nicht gewertet=%r %s' % (zugestellt, nicht_zugestellt, info)
-            print('Modifikatortasten zugestellt: %r; nicht zugestellt (nicht gewertet): %r' % (zugestellt, nicht_zugestellt))
+                'Nicht alle unterstützten Modifikatortasten zugestellt: zugestellt=%r %s' % (zugestellt, info)
+            print('Modifikatortasten zugestellt: %r; getrennt diagnostiziert (nicht gewertet): %r' % (zugestellt, nicht_unterstuetzt))
             # Ein erneutes Fokusereignis (Windows meldet es auch bei focus_force auf das fokussierte Feld)
             # darf eine bereits angezeigte Fehleransicht nicht um einen Rasterschritt verschieben.
+            # Der definierte Fehlerzustand wird neu hergestellt (Vorbedingungen: Meldung sichtbar, Fokus im Feld);
+            # erst danach wird die gültige Ausgangsposition erfasst.
+            fehler_erzeugen()
+            vorher = canvas.canvasy(0)
             due_entry.event_generate('<FocusIn>')
             dialog.event_generate('<FocusIn>')
             for _ in range(8):
@@ -455,6 +477,14 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             for _ in range(8):
                 idle()
             assert canvas.canvasy(0) == vorher and dialog.focus_get() is due_entry, 'Klick auf eine Meldung springt nicht ' + info
+            # Diagnose der nicht unterstützten synthetischen Tasten, getrennt von allen Wertungen; danach wird der
+            # definierte Fehlerzustand wieder hergestellt.
+            if nicht_unterstuetzt:
+                marken = aufzeichnung_an()
+                for modifikator in nicht_unterstuetzt:
+                    modifikator_senden(modifikator)
+                aufzeichnung_aus(marken)
+                fehler_erzeugen()
             # Erneutes Absenden einer weiterhin ungültigen Eingabe: Meldung wieder vorrangig.
             taste(dialog, due_entry, '<KeyPress-x>')
             knoepfe[-1].command()
