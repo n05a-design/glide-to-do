@@ -310,6 +310,10 @@ Fortlaufend (Wortlaut des Inhabers): „Ich habe Performance Probleme mit Glide,
 
 Welche Pakete dazu offen sind, mit Status und Abnahme, steht nur im [Entwicklungsplan, Abschnitt 3](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#3-performance-stufe-0-beauftragt). Der Auftrag vom 05.10.2026 umfasst auch den Beginn der Feature-Arbeit; Umfang und nächste Schnitte stehen im Entwicklungsplan.
 
+## Parallele Arbeit während Remote-CI (Inhaberregel 19.12.2026)
+
+Eine laufende Remote-CI ist kein allgemeiner Entwicklungsstopp. Technisch unabhängige Folgearbeiten werden parallel vorbereitet oder ausgeführt, sofern (1) die Entwicklungsbasis eindeutig festgelegt ist (Commit und Git-Tree), (2) keine unkontrollierten Abhängigkeiten entstehen (z. B. strikte Aktualität des Branches gegenüber Main), (3) offene Prüftore weder umgangen noch abgewartet werden müssen, (4) Dokumentations-, CodeQL- und Designarbeiten in getrennten Branches und Commits liegen und (5) ein Fehler im vorherigen Paket berücksichtigt werden kann. Es werden weder Warteschleifen noch blockierende Statusabfragen (`gh pr checks --watch`, `gh run watch`, Sleep-Schleifen) gestartet; Status wird an definierten Punkten einmalig und nicht blockierend gelesen. Laufende Actions werden nie abgebrochen. Ein Merge bleibt bis zu grünen Pflichtprüfungen gesperrt, die Entwicklung daneben nicht.
+
 ## Arbeitsablauf einer Implementierung
 
 1. [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md), Entwicklungsplan, appweite Kontext-/Komponentenmatrix der [Design Richtlinien](DESIGN_RICHTLINIEN.md), die betroffenen Abschnitte in [Funktionen](20_FUNKTIONEN.md) und die Codestelle **samt Aufrufern** lesen (Funktionsnamen suchen, nicht Zeilennummern).
