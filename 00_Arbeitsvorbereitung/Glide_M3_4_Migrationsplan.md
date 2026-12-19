@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 19.12.2026 · Glide 1.3.1, System V1.140.3 · **Planung, keine Freigabe.** M3.4 bleibt bis zur persönlichen Pilotabnahme (`Glide_M3_3_Pilotabnahme.md`) und bis zur ausdrücklichen Entscheidung des Inhabers über Push/Merge der M3-Commits gesperrt. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 19.12.2026 · Glide 1.3.1, System V1.140.4 · **Planung, keine Freigabe.** M3.4 bleibt bis zur persönlichen Pilotabnahme (`Glide_M3_3_Pilotabnahme.md`) und bis zur ausdrücklichen Entscheidung des Inhabers über Push/Merge der M3-Commits gesperrt. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 

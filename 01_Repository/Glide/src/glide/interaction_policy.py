@@ -153,3 +153,20 @@ def guard_emacs_script(script):
     if not text.strip() or text.startswith(EMACS_GUARD_MARK):
         return text
     return f'{EMACS_GUARD_MARK}\nif {{[string length %K] != 1}} {{\n{text}\n}}'
+
+
+# Reine Modifikatortasten (R02-Windows): nach Namen oder nach dem X11-Schlüsselbereich
+# 0xffe1-0xffee (keysymdef.h: Shift_L/R, Control_L/R, Caps_Lock, Shift_Lock, Meta_L/R,
+# Alt_L/R, Super_L/R, Hyper_L/R). Rücktaste, Entf und Pfeile liegen außerhalb.
+MODIFIER_KEY_NAMES = ('Shift', 'Control', 'Alt', 'Meta', 'Super', 'Hyper', 'Command', 'Option',
+                      'Caps_Lock', 'Num_Lock', 'Scroll_Lock', 'Mode_switch', 'ISO_Level3_Shift')
+MODIFIER_KEYSYM_RANGE = (0xFFE1, 0xFFEE)
+
+
+def is_modifier_key(keysym, keysym_num=0):
+    if str(keysym or '').startswith(MODIFIER_KEY_NAMES):
+        return True
+    try:
+        return MODIFIER_KEYSYM_RANGE[0] <= int(keysym_num) <= MODIFIER_KEYSYM_RANGE[1]
+    except (TypeError, ValueError):
+        return False
