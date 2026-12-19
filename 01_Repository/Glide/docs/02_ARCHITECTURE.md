@@ -8,7 +8,7 @@
 
 **Neue Performance-Baseline auf `a4c34b8`:** Windows 11 / Python 3.14.7 / Tk 9.1, künstliche Daten, neun warme Speicherweg-Runden mit vollem Vergleich und Verlauf: Abhaken inklusive Speichern/Refresh median 54,121 ms (p95 66,989) bei 1.000 Aufgaben und 380,262 ms (p95 478,222) bei 10.000. Acht warme Ansichtswechsel-Runden mit 1.000 Aufgaben und drei Tk-Zeichendurchläufen: Liste median 1.063,782 ms, Bibliothek 735,020 ms, Startseite 608,994 ms. Profiling zeigt vor allem Tk-Aufrufe/Layout sowie Baum-/Kachelaufbau; beim Schreiben zusätzlich Serialisierung/Vergleich und atomare Dateiausgabe. Das sind Ansatzpunkte für WA-36, keine nachgewiesene Beschleunigung gegenüber historischen anderen Läufen. Neue Basis und Profil getrennt behandeln; vor einem Eingriff denselben unprofilierten Vorher-/Nachherweg samt Fehler-/Undo-/Neustartverträgen prüfen.
 
-Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.140.6 · Glide Bento 0.11.0 · Glide Shell 0.22.1
+Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.140.7 · Glide Bento 0.11.0 · Glide Shell 0.22.1
 
 Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BENTO_SYSTEM_KONZEPT.md#verbindlicher-startseitenvertrag). Glide liefert Projektionen und Aktionen. Bento plant Inhaltskarten, die Shell stellt gemeinsame Bedienrollen und seit D112 die strukturelle `HeaderCard` für globale Identität und vorhandene Such-/Werkzeugzeilen bereit.
 
@@ -34,7 +34,7 @@ Die produktive Startseite folgt dem [verbindlichen Startseitenvertrag](GLIDE_BEN
                                                           ▼
                                             Python ≥ 3.12 · Tkinter / Tk 9
 
-Ebene D – Glide-System (src/glide/README.md, V1.140.6): einzige vollständige Modul- und Testinventarliste (165 Python-Quelldateien einschließlich Paketinitialisierungen).
+Ebene D – Glide-System (src/glide/README.md, V1.140.7): einzige vollständige Modul- und Testinventarliste (165 Python-Quelldateien einschließlich Paketinitialisierungen).
 ```
 
 - **Abhängigkeits- und Konformitätsgrenzen (D100, D106, D112):** Ebene A darf B und C importieren; Ebene B (`glide_bento` 0.10.2) importiert ausschließlich öffentliche Module aus Ebene C und prüft beim Import `SHELL_MIN_VERSION = "0.19.1"` via `glide_shell.compat.require_shell`; Ebene C (`glide_shell` 0.21.2) bleibt frei von Glide-Fachlogik und Bento. Die Shell-`HeaderCard` ist eine neutrale Strukturfläche, keine Bento-Karte; der Host verbindet beide Ebenen (erzwungen durch T319 und T353). Für G6.2 (Variante B, `sidebar_host.py` M163) bettet `ListApp.create_ui()` in `app.pyw` die produktive Seitenleiste über `mount_listapp_workspace_host()` in den neutralen `WorkspaceHost` ein.

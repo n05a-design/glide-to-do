@@ -1,6 +1,6 @@
 # Glide Shell – Startprompt für KI-Agenten
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.6 · Glide Shell 0.22.1 · Glide Bento 0.11.0
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.7 · Glide Shell 0.22.1 · Glide Bento 0.11.0
 
 Diese Datei gibt einer neuen KI-Sitzung in einem Schritt alles, was sie braucht, um mit der Glide Shell ein Projekt zu beginnen oder weiterzuführen. Den passenden Prompt unten unverändert in die Sitzung kopieren und die Platzhalter in `<…>` ersetzen. Die Datei liegt im Paket `glide_shell` und kommt mit jeder Übernahme ins Projekt.
 
