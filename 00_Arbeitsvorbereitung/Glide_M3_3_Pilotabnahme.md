@@ -32,6 +32,43 @@ python3 tests/tools/pilot_geometrie.py --out <ordner>/skala20 --bild --zustaende
 | Fehler- und Bestätigungsmeldung sichtbar | gemessen (Fehler), Bestätigung im Test geprüft | offen | offen |
 | Screenreader (VoiceOver / NVDA) | nicht geprüft | offen | offen |
 
+## Abruf und Start der Prüfstände (Entwicklungsbranch, nicht veröffentlicht)
+
+Branch `claude/glide-m3-design-system-pilot` im Repository `n05a-design/glide-to-do` (Draft-PR, **nicht zum Merge freigegeben**). Immer ein **leeres, eigenes Datenverzeichnis** verwenden; keine Echtdaten.
+
+**macOS (Bash/Zsh):**
+
+```bash
+git fetch origin claude/glide-m3-design-system-pilot
+git switch --detach origin/claude/glide-m3-design-system-pilot
+GLIDE_DATA_DIR="$(mktemp -d)" python3 01_Repository/Glide/src/glide/app.pyw
+```
+
+**Windows (PowerShell, Python 3.14 mit Tk 9.1):**
+
+```powershell
+git fetch origin claude/glide-m3-design-system-pilot
+git switch --detach origin/claude/glide-m3-design-system-pilot
+$env:GLIDE_DATA_DIR = Join-Path $env:TEMP "glide-abnahme-daten"
+New-Item -ItemType Directory -Force $env:GLIDE_DATA_DIR | Out-Null
+python 01_Repository\Glide\src\glide\app.pyw
+```
+
+Schnellerfassung öffnen (Kopfzeilen-Schaltfläche oder Tastenkürzel laut Handbuch). Für die Vergleichsansicht „vorher“ denselben Ablauf mit `git switch --detach origin/main` wiederholen (Main enthält den Pilot nicht). Messung unter Windows: `python 01_Repository\Glide\tests\tools\pilot_geometrie.py --out <Ordner> --zustaende` (JSON; Bilder manuell).
+
+## Persönliche Abnahme – Punkte (Inhaber)
+
+Je Punkt „vorher/nachher“ (Main gegen Entwicklungsbranch), Deutsch und Englisch, hell und dunkel:
+
+1. Schnellerfassung öffnen und schließen; Titel, Liste, Fälligkeit, Beschreibung; Textachsen links bündig.
+2. Formularabstände und Typografie (Titel, Beschriftungen, Hinweise): ruhiger und gleichmäßig? (Sichtfrage, nicht aus Zahlen abzuleiten)
+3. Tastatur: Tab/Umschalt+Tab durch alle Felder; Return erfasst; Strg/Cmd+Return; Esc bricht ab; Fokusrahmen auf jedem Feld erkennbar.
+4. Fenster auf **500 × 400** verkleinern: Bildlauf erscheint, Aktionsleiste bleibt fest sichtbar, Option „Danach eine weitere Aufgabe erfassen“ und Meldungszeile erreichbar; wieder vergrößern → Bildlaufleiste verschwindet.
+5. Fehlerzustand (ungültiges Datum) und Bestätigung (Aufgabe gespeichert bei „Danach …“): Meldung sichtbar, Felder bleiben erhalten.
+6. Wiederholte Erfassung mit gesetzter Option: mehrere Aufgaben nacheinander, Fokus kehrt ins Titelfeld zurück.
+
+**Nur Windows, mit echter Anzeigeskalierung** (Einstellungen → System → Anzeige → Skalierung, jeweils neu starten und Punkt 1, 3, 4 wiederholen): **100 %, 125 %, 150 %, 200 %**; Wechsel zwischen Monitoren mit unterschiedlicher Skalierung, soweit vorhanden; Fensterposition/-größe nach Neustart; Windows-Fokusverhalten (Dialog erhält Fokus, Rückkehr zum Hauptfenster). Die auf dem Mac **simulierte** Schriftskalierung (`--skalierung`) ist **keine** Windows-DPI-Prüfung und wird nicht als solche ausgewiesen.
+
 ## Entscheidung des Inhabers
 
 Abnahme Pilot: ☐ ja ☐ ja mit Auflagen ☐ nein · Datum, Plattform, Notizen: ________________
