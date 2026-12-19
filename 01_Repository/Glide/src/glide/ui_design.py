@@ -36,7 +36,9 @@ ROW_HEIGHTS = MappingProxyType({"task": 36})
 TITLE_MAX_CHARS = 40
 BUTTON_TEXT_MAX_CHARS = 24
 D32_REFERENCE_SCALING = 1.3873
-D32_REFERENCE_EDGE = 120
+# 120 px bis V1.140.13; seit VIS-05 (Inhaberentscheidung vom 19.12.2026: 8 px zwischen Titelgruppe und Werkzeugzeilen der
+# Kopfkachel) 128 px. Die Obergrenze von einem Fünftel der Fensterhöhe bleibt unverändert.
+D32_REFERENCE_EDGE = 128
 
 
 def d32_bedienkante_grenze(skalierung: float, fensterhoehe: int) -> int:

@@ -10,11 +10,11 @@ import ui_design as design
 
 class DesignTest(unittest.TestCase):
     def test_d32_reference_and_scaled_limits(self):
-        for scaling, expected in ((1.333, 120), (1.3873, 120), (1.501, 129),
-                                  (1.667, 144), (2.0, 160), (3.0, 160)):
+        for scaling, expected in ((1.333, 128), (1.3873, 128), (1.501, 138),
+                                  (1.667, 153), (2.0, 160), (3.0, 160)):
             with self.subTest(scaling=scaling):
                 self.assertEqual(design.d32_bedienkante_grenze(scaling, 800), expected)
-        self.assertEqual(design.d32_bedienkante_grenze(1.3873, 840), 120)
+        self.assertEqual(design.d32_bedienkante_grenze(1.3873, 840), 128)
         self.assertEqual(design.d32_bedienkante_grenze(3.0, 840), 168)
 
 

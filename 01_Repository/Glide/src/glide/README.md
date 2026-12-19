@@ -1,7 +1,7 @@
-# Glide-System V1.140.13
+# Glide-System V1.140.14
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.13 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.140.13` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.14 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.140.14` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.140.13 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.140.14** | 19.12.2026 | D120 / M3.3 D32-Referenzkante 120 auf 128 px (VIS-05: 8 px Abstand in der Kopfkachel, Inhaberfreigabe) | System V1.140.14 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.13** | 19.12.2026 | D119 / M3.3 Hintergrundtest an VIS-01 angepasst (Umschalter auf Kachelfläche; Verfahren mit Knopf auf der Grundfläche abgedeckt), nur Test | System V1.140.13 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.12** | 19.12.2026 | D118 / M3.3 Modulbudget WA-50/T322 eingehalten: Bildlauf-, Mausrad-, Modifikatortasten-, Symbolwarte- und Lupenlogik aus `app.pyw` in `interaction_policy`, `font_catalog`, `symbol_policy` ausgelagert (verhaltensgleich) | System V1.140.12 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.11** | 19.12.2026 | D117 / M3.3 Inhaberabnahme dokumentiert (Entwicklungsplan, Manuelle Prüfung, QA-Bericht, Übergabe, Design-Richtlinien, Migrationsplan) | System V1.140.11 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
