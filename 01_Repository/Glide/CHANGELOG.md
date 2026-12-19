@@ -1,6 +1,6 @@
 ﻿# Änderungsverlauf
 
-## G6.4 Produktidentität im Einstellungsrahmen – lokaler Entwicklungsstand (18.12.2026, nicht gepusht, nicht integriert)
+## G6.4 Produktidentität im Einstellungsrahmen – in Main integriert über PR #265 (Merge `b6143008`, 19.12.2026)
 
 System **V1.139.0**, App **1.3.1**, Glide Shell **0.21.2**, Glide Bento **0.10.2** (jeweils `0` Python-Diff) und Formate **27/2/2/2** unverändert; kein Release-Cut, keine Versionsanhebung der App:
 - **„Über Glide“ und „Weitere Programme“ sind Kategorien der Einstellungen:** Hilfemenü, Kopflogo und macOS-Menü behalten ihre Wege, öffnen aber die unteren Kategorien „Über diese App“ und „Weitere Projekte“ der `SettingsView` (`ProductAboutView`/`PortfolioView` über `product_pages`). Die beiden Einzeldialoge samt `about_text`, `about_actions` und `about_system_text` entfallen; Fokusrückgabe, Einzelinstanz und Escape gehören dem Einstellungsrahmen. „Neuerungen“ bleibt als Schaltfläche auf der Seite „Über diese App“.

@@ -2,7 +2,7 @@
 
 Stand 13.12.2026 · Glide 1.3.1 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
-Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 18.12.2026 lokal umgesetzt (Branch `claude/glide-g64-product-identity`, nicht gepusht, Integration braucht eine eigene Freigabe); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
+Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 
 ## 1. Arbeitsweise und Belegarten
 
@@ -159,7 +159,7 @@ D104: System V1.133.0, Shell 0.18.0 (strukturierte Entwurfswerte, Rohtext, Abgle
 
 ### G6.4 Produktidentität und weitere Projekte
 
-- **Stand 18.12.2026:** lokal umgesetzt, System V1.139.0, `product_identity.py` (M164), `T408`, `T402` (12); nicht gepusht, nicht integriert.
+- **Stand 19.12.2026:** integriert über PR #265 (Main `b6143008`), System V1.139.0, `product_identity.py` (M164), `T408`, `T402` (12), Remote-Matrix und native macOS-Vollprüfung grün.
 - **Ziel:** „Über diese App“ und „Weitere Projekte“ als Kategorien im Einstellungsrahmen über `product_pages`; Info-Menüeinträge öffnen die Kategorien; alte Einzeldialoge entfallen, sobald gleichwertig.
 - **Dateien:** `app.pyw` (`show_about_dialog` und `show_more_programs`, Stand Main `4e56d56c` ab Zeile 72780 bzw. 72905; Einstellungsdialog `settings_dialog.py` ohne `pages=`), Menüaufbau. **Vorhanden:** `ProductAboutView`, Katalog, T396. **Abhängigkeiten:** G6.3. **Versionen:** App, System; Katalogversion nur bei Katalogänderung. **Daten:** keine. **Prüfung:** T396, Offline-Test, Link-Verhalten nur nach Klick, Lokalisierung DE/EN. **Abnahme:** keine doppelte Produktpflege, gleiche Inhalte wie heute. **Risiko:** niedrig bis mittel. **Rollback:** Revert; alte Dialoge bleiben bis dahin erreichbar. **Owner:** Entscheidung 1.
 
@@ -219,9 +219,9 @@ Native Bedienung auf macOS und Windows (Maus, Trackpad, Tastatur, Fokus, DPI), S
 | G6.1 Hostvertrag | abgeschlossen, in Main | PR #249 | Consumer-Pin-Freigabe getrennt |
 | G6.2 Seitenleiste (Variante B) | in Main integriert | PR #263, Main-Qualifikation, PR #264 (Doku) | persönliche macOS-/Windows-Abnahme, Windows-DPI |
 | G6.3 Einstellungen | abgeschlossen, in Main | PR #250 | – |
-| G6.4 Produktidentität | **lokal umgesetzt, nicht integriert** | Branch `claude/glide-g64-product-identity`, T402/T408, gezielte Suiten grün | Freigabe zu Push/PR/Merge, Remote-Matrix, persönliche Abnahme |
+| G6.4 Produktidentität | **in Main integriert und qualifiziert** | PR #265, Merge `b6143008` (Tree `f1499e74` = geprüfter Kopf `ef52ef16`); 18 Pflichtprüfungen grün, Linux/Windows-Vollprüfung, native macOS-Vollprüfung (Lauf 50405028856) | persönliche macOS-/Windows-Abnahme |
 | G6.5 Lizenzdarstellung | **bewusst zurückgestellt (Inhaberentscheidung)** | Bausteine und Tests erhalten | keine Umsetzung; G6.6 kann ohne G6.5 schließen, die Lizenzseite ist als zurückgestellt auszuweisen |
-| Main-Checkpoint | vorhanden (`5010aa70…`, aus `4e56d56c`) | QA-Bericht | nicht als Consumer-Pin freigegeben; für G6.4 neuer Checkpoint erst nach Integration |
+| Main-Checkpoint | **neu** `bc03bb04b217b6d8…` aus `b6143008` (Format 2, 73 Dateien, `--pruefen` ok); löst `5010aa70…` ab | QA-Bericht | Kandidat, nicht als Consumer-Pin freigegeben |
 | Consumer-Pins (STEPS, Chess & Chains) | unverändert (M2-Pin `d10a9200…`) | – | Freigabe getrennt |
 | Persönliche Abnahme macOS/Windows | offen | – | gilt nicht für neue Produktänderungen |
 | Windows-DPI 100/125/150/200 %, Screenreader | offen | – | Inhaber |
