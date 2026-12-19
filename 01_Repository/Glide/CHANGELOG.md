@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## M3.3 R02 Schnellerfassung Interaktion (19.12.2026)
+
+System **V1.140.2**, Shell 0.22.0, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert.
+- **R02.1:** Nach einem Validierungsfehler blieb das fokussierte Feld beim Weiterschreiben außerhalb des Sichtfelds (Meldung hatte Vorrang, `end_error_hold` setzte nur das Flag zurück). Jetzt plant jede bearbeitende Taste die zentrale Bildlaufentscheidung; Modifikatortasten, Tab/Umschalt-Tab (normale Fokusnavigation) und Klicks lösen keinen Sprung aus; erneutes Absenden stellt den Vorrang der Meldung wieder her.
+- **R02.2:** Die Speicherbestätigung der wiederholten Erfassung lag bei kleinen Fenstern außerhalb des Sichtfelds. Sie steht jetzt im Aktionsbereich (vollständig mit Listenname, sonst kurz „Aufgabe gespeichert“, bei sehr geringer Breite als Zeile über den Schaltflächen); Auswahl aus der gemessenen Breite. Fehler bleiben in der Meldungszeile, nie beide zugleich. Neuer Schlüssel `ui.submit.task_saved_short` (DE/EN). Natürliche Dialoggröße unverändert (876 × 614, große Schrift 956 × 631).
+- **Test:** `test_eingabe3333` um Bearbeitung nach Fehler (5 Tasten, Modifikatoren, Klick, Tab/Umschalt-Tab, erneutes Absenden) und Bestätigung (3 Größen, DE/EN, zwei Schriftstufen, hell/dunkel, langer Listenname, Erfolg → Fehler → Erfolg, fehlgeschlagenes Speichern) erweitert; die Fokus-Vorbedingung der Kleinfenster-Prüfung wird wie bei `entry_focus` angefordert.
+
 ## M3.3 R01 Schnellerfassung plattformübergreifend (19.12.2026)
 
 System **V1.140.1** (Folgeversion nach D104/D115), Shell 0.22.0, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Anlass: Die Windows-Vollprüfung von PR 268 scheiterte in `test_eingabe3333` an „Fehlermeldung ist sichtbar“ (Lauf 50462506412).

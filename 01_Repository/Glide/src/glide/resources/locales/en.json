@@ -2651,6 +2651,7 @@
   "ui.show_quick_capture.capture_open": "Capture & open",
   "ui.show_quick_capture.capture": "Capture",
   "ui.submit.task_saved_in": "Task saved in: {get}",
+  "ui.submit.task_saved_short": "Task saved",
   "ui.submit.not_saved_the_input": "Not saved. The input is kept for another try.",
   "ui.show_preview.no_date": "No date",
   "ui.show_quick_capture.capture_another_task_afterwards": "Capture another task afterwards",

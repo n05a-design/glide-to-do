@@ -2651,6 +2651,7 @@
   "ui.show_quick_capture.capture_open": "Erfassen & öffnen",
   "ui.show_quick_capture.capture": "Erfassen",
   "ui.submit.task_saved_in": "Aufgabe gespeichert in: {get}",
+  "ui.submit.task_saved_short": "Aufgabe gespeichert",
   "ui.submit.not_saved_the_input": "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten.",
   "ui.show_preview.no_date": "Kein Termin",
   "ui.show_quick_capture.capture_another_task_afterwards": "Danach eine weitere Aufgabe erfassen",

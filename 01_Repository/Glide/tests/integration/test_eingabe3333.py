@@ -281,6 +281,14 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             elif szenario == 'titel':
                 title_entry.delete(0, 'end')
             idle()
+            for _ in range(40):
+                # Vorbedingung wie bei `entry_focus`: Das Fenster hat den nativen Fokus (sonst liefert focus_get() None).
+                dialog.focus_force()
+                idle()
+                if dialog.focus_get() is not None:
+                    break
+            else:
+                raise AssertionError('Schnellerfassung erhielt keinen nativen Fokus: anderer GUI-Prozess aktiv? Suiten nacheinander starten.')
             knoepfe[-1].command()
             for _ in range(8):
                 idle()
@@ -334,6 +342,197 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             app.apply_ui_font()
             idle()
         assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'ungültige Eingaben speichern nichts'
+
+        # --- R02: Bearbeitung nach einem Fehler und sichtbare Speicherbestätigung -----------------
+        def gefunden(dialog):
+            canvas = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and str(w.cget('yscrollincrement')) == '16')
+            body = canvas.nametowidget(canvas.itemcget(canvas.find_all()[0], 'window'))
+            aktionen = dialog.pack_slaves()[0]
+            knoepfe = sorted((w for w in aktionen.winfo_children() if isinstance(w, mod.RoundedButton)), key=lambda w: w.winfo_rootx())
+            return canvas, body, aktionen, knoepfe
+
+        def sicht(canvas, widget):
+            oben, unten = canvas.winfo_rooty(), canvas.winfo_rooty() + canvas.winfo_height()
+            return widget.winfo_rooty() >= oben - 1 and widget.winfo_rooty() + widget.winfo_height() <= unten + 1
+
+        def fokus_auf(dialog, widget):
+            for _ in range(40):
+                dialog.focus_force()
+                widget.focus_force()
+                idle()
+                if dialog.focus_get() is widget:
+                    return
+            raise AssertionError('Kein nativer Fokus für den Tastenweg: anderer GUI-Prozess aktiv? Suiten nacheinander starten.')
+
+        def taste(dialog, widget, sequenz):
+            fokus_auf(dialog, widget)
+            widget.event_generate(sequenz)
+            for _ in range(8):
+                idle()
+
+        def bearbeitung_nach_fehler(dialog, sprache, schrift, groesse):
+            dialog.geometry('%dx%d+60+60' % groesse)
+            for _ in range(8):
+                idle()
+            canvas, body, aktionen, knoepfe = gefunden(dialog)
+            meldung = body.winfo_children()[-1]
+            title_entry, due_entry, _target = capture_fields(dialog)
+            info = repr((sys.platform, sprache, schrift, groesse, canvas.canvasy(0)))
+            title_entry.insert(0, 'Test R02')
+            due_entry.insert(0, 'kein Datum ???')
+
+            def fehler_erzeugen():
+                canvas.yview_moveto(0.0)
+                idle()
+                fokus_auf(dialog, due_entry)
+                knoepfe[-1].command()
+                for _ in range(8):
+                    idle()
+                assert meldung.cget('text') and sicht(canvas, meldung), 'Fehlermeldung ist sichtbar ' + info
+                assert dialog.focus_get() is due_entry, 'Fokus bleibt auf dem Feld ' + info
+                if groesse == (500, 400):
+                    assert not sicht(canvas, due_entry), 'Vorbedingung: Meldung hat Vorrang, das Feld liegt außerhalb ' + info
+            for name, sequenz in (('Zeichen', '<KeyPress-x>'), ('Rücktaste', '<KeyPress-BackSpace>'), ('Entf', '<KeyPress-Delete>'),
+                                  ('Pfeil links', '<KeyPress-Left>'), ('Pfeil rechts', '<KeyPress-Right>')):
+                fehler_erzeugen()
+                taste(dialog, due_entry, sequenz)
+                assert sicht(canvas, due_entry), 'Fokussiertes Feld wird bei weiterer Bearbeitung (%s) sichtbar %s' % (name, info)
+                assert dialog.focus_get() is due_entry, 'Fokus verbleibt auf dem richtigen Feld (%s) %s' % (name, info)
+                assert all(k.winfo_ismapped() and k.winfo_rooty() + k.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height() for k in knoepfe), \
+                    'Aktionen bleiben erreichbar (%s) %s' % (name, info)
+            # Modifikatortasten und Klicks auf nicht bearbeitende Elemente springen nicht.
+            fehler_erzeugen()
+            vorher = canvas.canvasy(0)
+            for modifikator in ('Shift_L', 'Control_L', 'Alt_L', 'Meta_L'):
+                taste(dialog, due_entry, '<KeyPress-%s>' % modifikator)
+            assert canvas.canvasy(0) == vorher, 'Reine Modifikatortasten lösen keinen Bildlauf aus ' + info
+            meldung.event_generate('<ButtonPress-1>', x=2, y=2)
+            for _ in range(8):
+                idle()
+            assert canvas.canvasy(0) == vorher and dialog.focus_get() is due_entry, 'Klick auf eine Meldung springt nicht ' + info
+            # Erneutes Absenden einer weiterhin ungültigen Eingabe: Meldung wieder vorrangig.
+            taste(dialog, due_entry, '<KeyPress-x>')
+            knoepfe[-1].command()
+            for _ in range(8):
+                idle()
+            assert sicht(canvas, meldung) and dialog.focus_get() is due_entry, 'Erneutes Absenden: Meldung vollständig sichtbar, Fokus unverändert ' + info
+            # Tab und Umschalt-Tab bleiben normale Fokusnavigation; das Fokusziel ist sichtbar.
+            for sequenz in ('<KeyPress-Tab>', '<Shift-KeyPress-Tab>'):
+                taste(dialog, due_entry, sequenz)
+                ziel = dialog.focus_get()
+                assert ziel is not None and ziel is not due_entry, 'Fokus wandert (%s) %s' % (sequenz, info)
+                if str(ziel).startswith(str(body)):
+                    assert sicht(canvas, ziel), 'Fokusziel nach %s ist sichtbar %s' % (sequenz, info)
+            dialog.destroy()
+
+        def speicherbestaetigung(dialog, sprache, schrift, groesse, langer_name):
+            natuerlich = groesse is None
+            if not natuerlich:
+                dialog.geometry('%dx%d+60+60' % groesse)
+            for _ in range(8):
+                idle()
+            canvas, body, aktionen, knoepfe = gefunden(dialog)
+            meldung = body.winfo_children()[-1]
+            title_entry, due_entry, _target = capture_fields(dialog)
+            option = next(w for w in descendants(body) if isinstance(w, mod.GlideCheckbutton))
+            option.invoke()
+            idle()
+            info = repr((sys.platform, sprache, schrift, groesse, langer_name, app.design_name()))
+            vorher = (dialog.winfo_width(), dialog.winfo_height())
+            def status_labels():
+                kandidaten = [w for w in aktionen.winfo_children() if w.winfo_class() == 'Label'] + \
+                             [w for w in dialog.winfo_children() if w.winfo_class() == 'Label']
+                return [w for w in kandidaten if w.winfo_ismapped() and w.cget('text')]
+            assert not status_labels(), 'Ohne Speicherung keine Bestätigung ' + info
+            for runde in range(2):
+                title_entry.delete(0, 'end')
+                title_entry.insert(0, 'Test R02 %d' % runde)
+                fokus_auf(dialog, title_entry)
+                knoepfe[-1].command()
+                for _ in range(8):
+                    idle()
+                sichtbar = status_labels()
+                assert len(sichtbar) == 1, 'Genau eine Speicherbestätigung ' + info
+                status = sichtbar[0]
+                text = status.cget('text')
+                assert 'gespeichert' in text.lower() or 'saved' in text.lower(), 'Bestätigung nennt die Speicherung als Text ' + info
+                assert status.winfo_width() >= status.winfo_reqwidth() and status.winfo_height() >= status.winfo_reqheight(), 'Bestätigung ist nicht beschnitten ' + info
+                assert status.winfo_rootx() >= dialog.winfo_rootx() and status.winfo_rootx() + status.winfo_width() <= dialog.winfo_rootx() + dialog.winfo_width(), 'Bestätigung liegt im Dialog ' + info
+                assert status.winfo_rooty() + status.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height(), 'Bestätigung liegt im Dialog ' + info
+                if status.master is aktionen:
+                    assert all(status.winfo_rootx() + status.winfo_width() <= k.winfo_rootx() for k in knoepfe), 'Bestätigung verdrängt keine Schaltfläche ' + info
+                assert not meldung.cget('text'), 'Keine doppelte Meldung in der Meldungszeile ' + info
+                assert status.cget('fg') == app.theme['confirm'] and status.cget('bg') == app.theme['bg'], 'Gestaltungsrollen ' + info
+                assert dialog.focus_get() is title_entry and not title_entry.get(), 'Fokus bleibt im geleerten Titelfeld ' + info
+                assert len(knoepfe) == 3 and all(k.winfo_ismapped() and k.winfo_rooty() + k.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height()
+                                                  and k.winfo_rootx() + k.winfo_width() <= dialog.winfo_rootx() + dialog.winfo_width() for k in knoepfe), 'Alle Aktionen bleiben erreichbar ' + info
+                if natuerlich:
+                    assert (dialog.winfo_width(), dialog.winfo_height()) == vorher, 'Natürliche Dialoggröße unverändert %s %s' % ((dialog.winfo_width(), dialog.winfo_height()), info)
+                    assert status.master is aktionen and (langer_name or 'Eingang' in text or 'Inbox' in text or 'saved' in text.lower()), 'Natürliche Größe: Bestätigung in der Aktionsleiste ' + info
+                if groesse == (500, 400):
+                    assert status.master is not aktionen, 'Bei sehr geringer Breite: Zeile über den Schaltflächen ' + info
+            # Erfolg → Fehler → Erfolg: die Anzeige folgt dem Zustand.
+            title_entry.delete(0, 'end')
+            title_entry.insert(0, 'Test R02 Fehler')
+            gespeichert = app.capture_item
+            app.capture_item = fehler('Ziel fehlt.', 'title')
+            try:
+                knoepfe[-1].command()
+                for _ in range(8):
+                    idle()
+                assert not status_labels() and meldung.cget('text'), 'Nach einem Fehler keine Erfolgsmeldung, Fehler sichtbar ' + info
+                app.capture_item = fehler('', None, ergebnis={'id': 'r02'})
+                knoepfe[-1].command()
+                for _ in range(8):
+                    idle()
+                assert len(status_labels()) == 1 and not meldung.cget('text'), 'Nach erneutem Erfolg wieder Bestätigung, Fehler entfernt ' + info
+                app.capture_item = lambda *args, **kwargs: None
+                knoepfe[-1].command()
+                for _ in range(8):
+                    idle()
+                assert not status_labels() and meldung.cget('text'), 'Fehlgeschlagenes Speichern: keine Erfolgsmeldung ' + info
+            finally:
+                app.capture_item = gespeichert
+            dialog.destroy()
+
+        original_inbox_name = app.ensure_inbox_list().get('name')
+        try:
+            for sprache in ('de', 'en'):
+                for schrift in ('mittel', 'gross'):
+                    for groesse in ((500, 400), (560, 460)):
+                        mod.glide_i18n.set_language(sprache)
+                        app.settings['ui_font_size'] = schrift
+                        app.apply_ui_font()
+                        app.set_home_view()
+                        app.run_modal = lambda dialog, parent=None, a=(sprache, schrift, groesse): bearbeitung_nach_fehler(dialog, *a)
+                        app.show_quick_capture()
+                        app.run_modal = original_modal
+            for design in ('light', 'dark'):
+                for sprache in ('de', 'en'):
+                    for schrift in ('mittel', 'gross'):
+                        for groesse in ((500, 400), (620, 560), None):
+                            for langer_name in (False, True):
+                                app.ensure_inbox_list()['name'] = 'Eine sehr lange Listenbezeichnung für die Schnellerfassung ' * 3 if langer_name else original_inbox_name
+                                mod.glide_i18n.set_language(sprache)
+                                app.settings['ui_font_size'] = schrift
+                                app.set_design(design, apply_now=False)
+                                app.apply_ui_font()
+                                app.set_home_view()
+                                app.capture_item = fehler('', None, ergebnis={'id': 'r02'})
+                                app.run_modal = lambda dialog, parent=None, a=(sprache, schrift, groesse, langer_name): speicherbestaetigung(dialog, *a)
+                                app.show_quick_capture()
+                                app.run_modal = original_modal
+                                app.capture_item = original_capture_item
+        finally:
+            app.ensure_inbox_list()['name'] = original_inbox_name
+            app.capture_item = original_capture_item
+            app.run_modal = original_modal
+            app.set_design('light', apply_now=False)
+            mod.glide_i18n.set_language('de')
+            app.settings['ui_font_size'] = original_size
+            app.apply_ui_font()
+            idle()
+        assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'R02 speichert nichts'
 
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)

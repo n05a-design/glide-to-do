@@ -61456,6 +61456,22 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         def end_error_hold(_event=None):
             view_state["error"] = False
 
+        # Reine Modifikatortasten bearbeiten nichts und lösen keinen Bildlauf aus.
+        modifier_keys = ("Shift", "Control", "Alt", "Meta", "Super", "Hyper", "Command", "Option",
+                         "Caps_Lock", "Num_Lock", "Scroll_Lock", "Mode_switch", "ISO_Level3_Shift")
+
+        def key_pressed(event):
+            """Jede weitere Bearbeitung beendet den Fehlerzustand und holt das Fokusfeld zurück.
+
+            Die Entscheidung trifft weiter `settle`; Tab und Umschalt-Tab bleiben
+            normale Fokusnavigation (das neue Feld wird sichtbar), ein Klick auf
+            ein nicht bearbeitendes Element ändert den Bildlauf nicht.
+            """
+            if str(getattr(event, "keysym", "")).startswith(modifier_keys):
+                return
+            end_error_hold()
+            queue_settle()
+
         def follow_focus(event):
             if event.widget is not body and glide_design.widget_within(str(event.widget), str(body)):
                 queue_settle()
@@ -61572,9 +61588,46 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         message.pack(fill="x", pady=(layout["message_gap"], 0))
 
-        def say(text, color, error=False):
-            message.configure(text=text, fg=color)
+        # Erfolgsbestätigung im dauerhaft sichtbaren Aktionsbereich: links neben den
+        # Schaltflächen, soweit die Geometrie reicht (vollständig, sonst kurz),
+        # sonst als eine Zeile über ihnen. Fehler bleiben in der Meldungszeile.
+        status = tk.Label(actions, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_top = tk.Label(dialog, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_text = {"full": "", "short": ""}
+
+        def place_status(_event=None):
+            if not dialog.winfo_exists():
+                return
+            full, short = status_text["full"], status_text["short"]
+            buttons = [child for child in actions.winfo_children() if child is not status]
+            width = actions.winfo_width() if actions.winfo_width() > 1 else dialog.winfo_width()
+            free = width - sum(child.winfo_reqwidth() for child in buttons) - 3 * layout["action_gap"] - 8
+            fits = lambda text: bool(text) and status.tk.call("font", "measure", status.cget("font"), text) <= free
+            chosen = full if fits(full) else short if fits(short) else ""
+            if chosen:
+                status.configure(text=chosen)
+                if not status.winfo_manager():
+                    status.pack(side="left", fill="x", expand=True)
+            elif status.winfo_manager():
+                status.pack_forget()
+            if full and not chosen:
+                status_top.configure(text=full, wraplength=max(240, dialog.winfo_width() - 2 * layout["dialog_x"]))
+                if not status_top.winfo_manager():
+                    status_top.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=(layout["label_gap"], 0), before=viewport)
+            elif status_top.winfo_manager():
+                status_top.pack_forget()
+        actions.bind("<Configure>", place_status, add="+")
+
+        def say(text, color, error=False, short=""):
             view_state["error"] = error
+            if error:
+                status_text.update(full="", short="")
+                message.configure(text=text, fg=color)
+            else:
+                status_text.update(full=text, short=short or text)
+                message.configure(text="")
+                status.configure(fg=color); status_top.configure(fg=color)
+            place_status()
             queue_settle()
         def show_preview(fields):
             try:
@@ -61613,7 +61666,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             drafts.pop(draft_key, None)
             if more.get() and not open_source:
                 title_var.set(""); due_var.set(""); note.delete("1.0", "end"); entry.focus_set()
-                say(glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), theme["confirm"])
+                say(glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), theme["confirm"],
+                        short=glide_i18n.t("ui.submit.task_saved_short", "Aufgabe gespeichert"))
             else:
                 target_id = choices[list_var.get()]
                 dialog.destroy()
@@ -61630,7 +61684,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if IS_MACOS:
             dialog.bind("<Command-Return>", lambda _event: submit())
         dialog.bind("<Escape>", lambda _event: close_capture())
-        dialog.bind("<Key>", end_error_hold, add="+")
+        dialog.bind("<Key>", key_pressed, add="+")
         dialog.bind("<ButtonPress-1>", end_error_hold, add="+")
         dialog.protocol("WM_DELETE_WINDOW", close_capture)
         def resize(event):
