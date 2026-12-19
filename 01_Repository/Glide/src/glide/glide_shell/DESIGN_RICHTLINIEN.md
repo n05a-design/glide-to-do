@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide Shell 0.21.2 · Lizenz MPL-2.0
+Stand 18.12.2026 · Glide 1.3.1 · Glide Shell 0.22.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -61,6 +61,10 @@ Regular UI text is left-aligned with consistent leading text axes within related
 | Explicitly compact content cards, `card_compact_padding_x/y` | 12 × 10 |
 
 D112 padding is applied once, with a single 10-unit gap to the content card. D113 sidebar measurements retain their own roles. A responsive variant has its own documented role. The table records the agreed contract. The runtime token source and further roles are decided in M3.
+
+### D115 – Architecture decision on the token source (owner decision 19 Dec 2026)
+
+Variant A is binding: Glide Shell owns the neutral, Tk-free design contract `glide_shell/design_contract.py` as the canonical source of the roles products share (spacing, insets, type, component metrics, icon size, radii, borders, scaling rules, a reasoned exclusion list). Bento projects the roles onto its token names through `glide_bento/design_projection.py`. Limits: the Shell imports no Bento; the contract imports only the standard library, creates no widgets and knows no Glide domain logic or user data; there is no third separately distributed component and no competing definition of a role (drift test T409). Introducing the contract changes no surface by itself: hosts adopt roles explicitly, view by view, with before/after measurement. Zero spacings, canvas and board coordinates, native platform geometry and computed widths stay outside the contract.
 
 ### Kontrast & Typografie (WCAG 2.2 AA)
 - **Mindestkontrast:** Normaler Text muss ein Kontrastverhältnis von mindestens 4,5:1 zum Hintergrund aufweisen; große Schriften (ab 18 pt bzw. 14 pt fett) mindestens 3:1.

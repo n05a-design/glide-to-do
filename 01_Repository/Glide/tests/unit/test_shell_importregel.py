@@ -221,6 +221,13 @@ SHELL_MODULE = {
         "host_api_findings": ["shell_dir", "path"],
         "main": ["argv"],
     },
+    "design_contract": {
+        "role": ["name"],
+        "value": ["name"],
+        "names": ["prefix"],
+        "scaled_font_size": ["nominal", "step"],
+        "validate": [],
+    },
     "color_roles": {
         "relative_luminance": ["colour"],
         "contrast_ratio": ["a", "b"],

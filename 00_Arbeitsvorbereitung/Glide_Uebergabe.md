@@ -1,5 +1,9 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## Nachtrag 19.12.2026: M3.1/M3.2/M3.3 lokal (nichts gepusht)
+
+System V1.140.0, Glide Shell 0.22.0, Glide Bento 0.11.0, App 1.3.1, Formate 27/2/2/2. Variante A (Gestaltungsvertrag in der Shell, Bento projiziert) ist Inhaberentscheidung. Lokal vorhanden: Designinventar ([Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)), Vertragsentwurf ([Glide_M3_2_Gestaltungsvertrag.md](Glide_M3_2_Gestaltungsvertrag.md)), `design_contract`, `design_projection`, Pilot Schnellerfassung und die Pilotmesswerkzeuge. M3.4 und Consumer-Pin bleiben gesperrt; PR #266 und die CodeQL-Umschaltung laufen getrennt.
+
 ## Nachtrag 19.12.2026: G6.4 in Main integriert
 
 Main ist `b61430086146c5c7f5c9655a0232bdf3adaf01be` (PR #265, Merge-Commit; Tree `f1499e747b338266e216d4d7685753d327086bd6` identisch mit dem geprüften Kopf `ef52ef16`). Neuer Framework-Checkpoint-Kandidat `bc03bb04b217b6d8…` (nicht als Consumer-Pin freigegeben). G6.4 enthält: „Über diese App“ und „Weitere Projekte“ sind Kategorien der Einstellungen, die laufende App zeigt ihre tatsächliche Version über `product_identity.py`, die Datenordner-Aktionen stehen in „Daten und Speicher“. System V1.139.0; App, Shell, Bento und Formate unverändert. G6.5 ist durch Inhaberentscheidung zurückgestellt. Die CodeQL-Umstellung (vorbereitet im QA-Bericht), Consumer-Pins sowie persönliche macOS-/Windows-/DPI-/Screenreader-Abnahmen sind **nicht** freigegeben bzw. offen. Nächster Auftrag: M3 ([Vorlage im Entwicklungsplan](Glide_Entwicklungsplan.md#m3-entscheidungsvorlage-gemeinsame-gestaltungsverträge-nach-d115-stand-main-b6143008-19122026)). Die folgende Beschreibung des Standes bleibt für Main gültig, soweit sie nicht G6.4 betrifft.
@@ -7,7 +11,7 @@ Main ist `b61430086146c5c7f5c9655a0232bdf3adaf01be` (PR #265, Merge-Commit; Tree
 ## Aktueller Stand: G6.2 in Main integriert (18.12.2026)
 
 - **Repository und Quelle:** `https://github.com/n05a-design/glide-to-do`, Branch `main`, Commit `4e56d56c181c13b6c02a207716d047c1eaf28db2` (Merge von PR #263 am 18.12.2026, 17:17 MEZ), Git-Tree `ee9f1303dcc24d84addc65bfefd85d2f006b9ea6` (identisch mit dem R10-Entwicklungscommit `6d7c3a122173270c45ea545819d01521ea71da44`). Neuere belegte Repository-Stände haben Vorrang.
-- **Versionen (Main):** App 1.3.1, System V1.138.4 (lokaler G6.4-Stand V1.139.0), Shell 0.21.2 (Kompatibilitätsbasis 0.6.2), Bento 0.10.2 (Mindest-Shell 0.19.1), Formate 27/2/2/2.
+- **Versionen (Main):** App 1.3.1, System V1.139.0 (lokaler Stand V1.140.0), Shell 0.21.2 (lokal Glide Shell 0.22.0, Kompatibilitätsbasis 0.6.2), Bento 0.10.2 (lokal Glide Bento 0.11.0, Mindest-Shell 0.19.1), Formate 27/2/2/2.
 - **Runtime (macOS arm64):** CPython 3.14.11 mit Tcl/Tk 9.1.0 Aqua aus dem verifizierten D104-Runtime-Bau, als QA-Venv im lokalen Prüfordner; kein Neubau nötig. Windows hat eine eigene native Runtime; macOS-Runtime-Dateien nie als Windows-Runtime verwenden.
 - **Checkpoints:** neuer, aus Main erzeugter Format-2-Checkpoint `5010aa7083109b5912220cb3ff6f95a08cc4258b642cf52f594379d9ff4c619a` (technisch qualifiziert, **nicht** als Consumer-Pin freigegeben). Historisch: R10-Checkpoint `52b27d1448d08181ce67747b075c17c44081e60db39e4124aa894c5c405c71bc` (gebunden an `6d7c3a12`, nicht umdeklarieren); der freigegebene M2-Pin `d10a92005e2e2c50…` bleibt unverändert.
 - **Bestandene Prüfungen:** Remote auf Main: Dokumentation, Vollmatrix (Linux 159/0/1, Windows 159/0/1), Windows-Paketbau, Merge-Tor, macOS-Paketbau mit isoliertem Start. Native macOS-Vollprüfung auf dem identischen R10-Baum (158 ausgeführt, 0 Fehler, Aqua 3.14.11/Tk 9.1.0). Auf Main wurde sie wegen Tree-Gleichheit nicht wiederholt. Details im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).

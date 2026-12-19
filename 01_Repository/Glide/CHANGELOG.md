@@ -1,5 +1,13 @@
 ﻿# Änderungsverlauf
 
+## M3.2 Gestaltungsvertrag (D115) – lokaler Entwicklungskandidat (19.12.2026)
+
+System **V1.140.0**, Glide Shell **0.22.0**, Glide Bento **0.11.0**, App **1.3.1**, Formate **27/2/2/2** unverändert; kein Release, kein Consumer-Pin-Wechsel, keine Versionsanhebung der App. Variante A der Token-Quelle ist Inhaberentscheidung (19.12.2026):
+- **Neu `glide_shell/design_contract.py` (Shell-Paket 31):** Tk-freier, neutraler Gestaltungsvertrag mit 29 Rollen (Abstände, Innenränder, Typografie, Komponentenmaße, Symbolgröße, Radien, Rahmen), Skalierungsregeln und begründeter Ausschlussliste. Er importiert nur die Standardbibliothek.
+- **Neu `glide_bento/design_projection.py`:** Projektion auf die Bento-Tokennamen. Sie ergibt exakt `DEFAULT_TOKENS`; Bento-Standardwerte und alle Host-Overrides bleiben unverändert.
+- **Tests:** `T409` (`test_design_vertrag_d115.py`, 11 Prüfungen: Tk- und Importfreiheit, Eindeutigkeit, Abwärtskompatibilität zu `ui_design` und `BentoTokens`, Skalierung); `test_shell_importregel` kennt das neue Modul.
+- **Nicht enthalten:** keine globale Migration (M3.4 gesperrt), keine Änderung an STEPS oder Chess & Chains.
+
 ## G6.4 Produktidentität im Einstellungsrahmen – in Main integriert über PR #265 (Merge `b6143008`, 19.12.2026)
 
 System **V1.139.0**, App **1.3.1**, Glide Shell **0.21.2**, Glide Bento **0.10.2** (jeweils `0` Python-Diff) und Formate **27/2/2/2** unverändert; kein Release-Cut, keine Versionsanhebung der App:
