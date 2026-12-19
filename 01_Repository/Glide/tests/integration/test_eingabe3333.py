@@ -3,6 +3,7 @@
 import importlib.machinery
 import importlib.util
 import os
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 import tempfile
@@ -232,48 +233,107 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         app.run_modal = original_modal
 
         # --- Kleinster unterstützter Bereich (minsize 500 × 400): nichts geht verloren
-        def capture_small(dialog, parent=None):
-            dialog.geometry('500x400+60+60')
+        # Die Meldung wird über ihre Stellung gefunden (letztes Element des Inhalts), nicht über
+        # Text oder Farbe: Auch die Vorschau zeigt bei ungültiger Fälligkeit einen Fehlertext.
+        def small_dialog(dialog, szenario, sprache, schrift, groesse):
+            dialog.geometry('%dx%d+60+60' % groesse)
             for _ in range(8):
                 idle()
             canvas = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and str(w.cget('yscrollincrement')) == '16')
+            body = canvas.nametowidget(canvas.itemcget(canvas.find_all()[0], 'window'))
+            meldung = body.winfo_children()[-1]
+            assert meldung.winfo_class() == 'Label', 'Die Meldungszeile ist das letzte Element des Inhalts'
             title_entry, due_entry, target = capture_fields(dialog)
+            def fehlerlabels():
+                return [w for w in descendants(body) if w.winfo_class() == 'Label' and w.cget('text') and w.cget('fg') == app.theme['delete']]
+            aktionen = dialog.pack_slaves()[0]
+            knoepfe = sorted((w for w in aktionen.winfo_children() if isinstance(w, mod.RoundedButton)), key=lambda w: w.winfo_rootx())
+
+            def diagnose(grund):
+                """Geometrie im Fehlerfall (nur Zahlen und Widgetnamen, keine Nutzerdaten)."""
+                return grund + ' | ' + repr({
+                    'system': sys.platform, 'tk': root.tk.call('info', 'patchlevel'), 'szenario': szenario, 'sprache': sprache, 'schrift': schrift,
+                    'dialog': (dialog.winfo_width(), dialog.winfo_height()), 'canvas': (canvas.winfo_width(), canvas.winfo_height()),
+                    'scrollregion': canvas.cget('scrollregion'), 'yview': canvas.yview(), 'canvasy0': canvas.canvasy(0),
+                    'body': (body.winfo_width(), body.winfo_height(), body.winfo_reqheight()),
+                    'meldung': (str(meldung), meldung.winfo_rooty() - canvas.winfo_rooty(), meldung.winfo_height(), meldung.winfo_reqheight(), str(meldung.cget('text'))[:12]),
+                    'fehlerlabels': [(str(w), w.winfo_rooty() - canvas.winfo_rooty(), w.winfo_height()) for w in fehlerlabels()],
+                    'fokus': str(dialog.focus_get()), 'knoepfe': [(k.winfo_rootx() - dialog.winfo_rootx(), k.winfo_rooty() - dialog.winfo_rooty(), k.winfo_width(), k.winfo_height()) for k in knoepfe]})
 
             def im_sicht(widget):
                 oben, unten = canvas.winfo_rooty(), canvas.winfo_rooty() + canvas.winfo_height()
                 return widget.winfo_rooty() >= oben - 1 and widget.winfo_rooty() + widget.winfo_height() <= unten + 1
-            assert canvas.yview() != (0.0, 1.0), 'Bildlauf nötig, weil der Inhalt höher als das Fenster ist'
-            buttons = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text in ('Erfassen', 'Abbrechen')]
-            assert len(buttons) == 2 and all(b.winfo_ismapped() and b.winfo_rooty() + b.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height()
-                                             for b in buttons), 'Aktionsleiste bleibt sichtbar'
-            option = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and w.winfo_ismapped()
-                          and any('Danach eine weitere' in str(c.cget('text')) for c in [w] if 'text' in c.keys()))
+            assert canvas.yview() != (0.0, 1.0), diagnose('Bildlauf nötig, weil der Inhalt höher als das Fenster ist')
+            assert len(knoepfe) == 3 and all(k.winfo_ismapped() and k.winfo_rooty() + k.winfo_height() <= dialog.winfo_rooty() + dialog.winfo_height()
+                                             and k.winfo_rootx() >= dialog.winfo_rootx() and k.winfo_rootx() + k.winfo_width() <= dialog.winfo_rootx() + dialog.winfo_width()
+                                             for k in knoepfe), diagnose('Alle drei Aktionen („Erfassen & öffnen“ eingeschlossen) bleiben sichtbar')
+            option = next(w for w in descendants(body) if isinstance(w, mod.GlideCheckbutton))
             canvas.yview_moveto(1.0)
             for _ in range(8):
                 idle()
-            assert im_sicht(option), 'Option „Danach eine weitere Aufgabe erfassen“ ist per Bildlauf erreichbar'
-            # Fehlermeldung wird ins Sichtfeld gescrollt, auch wenn der Bildlauf oben steht.
+            assert im_sicht(option), diagnose('Option „Danach eine weitere Aufgabe erfassen“ ist per Bildlauf erreichbar')
             canvas.yview_moveto(0.0)
             idle()
-            due_entry.delete(0, 'end')
-            due_entry.insert(0, 'kein Datum ???')
-            title_entry.insert(0, 'Test Kleinfenster')
+            if szenario == 'fälligkeit':
+                due_entry.delete(0, 'end')
+                due_entry.insert(0, 'kein Datum ???')
+                title_entry.insert(0, 'Test Kleinfenster')
+            elif szenario == 'titel':
+                title_entry.delete(0, 'end')
             idle()
-            erfassen = next(b for b in buttons if b.text == 'Erfassen')
-            erfassen.command()
+            knoepfe[-1].command()
             for _ in range(8):
                 idle()
-            meldung = next(w for w in descendants(dialog) if w.winfo_class() == 'Label' and 'Datum' in str(w.cget('text')) and 'erkannt' in str(w.cget('text'))
-                           and w.cget('fg') != app.theme['muted'])
-            assert im_sicht(meldung), 'Fehlermeldung ist sichtbar'
+            feld = {'fälligkeit': due_entry, 'titel': title_entry, 'ziel': target, 'langtext': due_entry, 'speichern': None}[szenario]
+            assert meldung.cget('text') and meldung.cget('fg') == app.theme['delete'], diagnose('Die Meldungszeile zeigt den Fehler')
+            if szenario == 'fälligkeit':
+                # Vorschau und Meldungszeile zeigen beide einen Fehlertext; geprüft wird die Meldungszeile.
+                assert meldung in fehlerlabels() and len(fehlerlabels()) >= 2 and meldung is max(fehlerlabels(), key=lambda w: w.winfo_rooty()), \
+                    diagnose('Vorschau und Meldungszeile sind verschiedene Anzeigen')
+            assert body.winfo_height() == body.winfo_reqheight() and float(canvas.cget('scrollregion').split()[3]) == body.winfo_height(), \
+                diagnose('Inhaltshöhe und Scrollbereich folgen der Anordnung')
+            assert meldung.winfo_height() >= meldung.winfo_reqheight(), diagnose('Die Meldungszeile wird nicht zusammengedrückt')
+            assert im_sicht(meldung), diagnose('Fehlermeldung ist sichtbar')
+            if feld is not None:
+                assert dialog.focus_get() is feld or str(dialog.focus_get()).startswith(str(feld)), diagnose('Der Tastaturfokus bleibt auf dem fehlerhaften Feld')
             dialog.destroy()
 
+        original_capture_item = app.capture_item
+
+        def fehler(text, feld=None, ergebnis=None):
+            def capture_item(*args, **kwargs):
+                if ergebnis is not None:
+                    return ergebnis
+                exc = ValueError(text)
+                exc.field = feld
+                raise exc
+            return capture_item
+
         n_vorher = sum(len(entry['items']) for entry in app.lists)
-        app.set_home_view()
-        app.run_modal = capture_small
-        app.show_quick_capture()
-        app.run_modal = original_modal
-        assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'ungültige Fälligkeit speichert nichts'
+        original_size = app.settings.get('ui_font_size')
+        try:
+            for szenario, patch in (('fälligkeit', None), ('titel', None),
+                                    ('ziel', fehler('Ziel fehlt.', 'target')),
+                                    ('langtext', fehler('Das Datum wurde nicht erkannt, bitte prüfen. ' * 4, 'due')),
+                                    ('speichern', lambda *args, **kwargs: None)):
+                for sprache in ('de', 'en'):
+                    for schrift in ('mittel', 'gross'):
+                        for groesse in ((500, 400), (500, 437), (560, 460)):
+                            app.capture_item = patch if patch else original_capture_item
+                            mod.glide_i18n.set_language(sprache)
+                            app.settings['ui_font_size'] = schrift
+                            app.apply_ui_font()
+                            app.set_home_view()
+                            app.run_modal = lambda dialog, parent=None, a=(szenario, sprache, schrift, groesse): small_dialog(dialog, *a)
+                            app.show_quick_capture()
+                            app.run_modal = original_modal
+        finally:
+            app.capture_item = original_capture_item
+            mod.glide_i18n.set_language('de')
+            app.settings['ui_font_size'] = original_size
+            app.apply_ui_font()
+            idle()
+        assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'ungültige Eingaben speichern nichts'
 
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)

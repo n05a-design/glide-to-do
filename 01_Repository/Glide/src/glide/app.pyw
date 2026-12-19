@@ -61392,20 +61392,73 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         body.bind("<Configure>", fit_viewport)
         canvas.bind("<Configure>", fit_viewport)
 
-        def reveal(widget):
-            if not dialog.winfo_exists() or not widget.winfo_exists():
+        step = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
+
+        def show_range(top, bottom):
+            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante.
+
+            Die Zielposition liegt selbst auf dem Raster (oben abgerundet, unten
+            aufgerundet), damit Tk sie nicht auf die falsche Seite rundet und
+            die Unterkante teilweise verdeckt bleibt.
+            """
+            view, current = canvas.winfo_height(), canvas.canvasy(0)
+            if bottom - top > view - 16:
+                top = bottom - (view - 16)
+            if top - 8 < current:
+                wanted = (int(top - 8) // step) * step
+            elif bottom + 8 > current + view:
+                wanted = -(-int(bottom + 8 - view) // step) * step
+            else:
                 return
-            total = max(1, body.winfo_height())
-            top, view = canvas.canvasy(0), canvas.winfo_height()
-            y = widget.winfo_rooty() - body.winfo_rooty()
-            if y < top:
-                canvas.yview_moveto(max(0, y - 8) / total)
-            elif y + widget.winfo_height() > top + view:
-                canvas.yview_moveto(max(0, y + widget.winfo_height() - view + 8) / total)
+            total = max(1, float(canvas.cget("scrollregion").split()[3]))
+            canvas.yview_moveto(max(0, min(wanted, max(0, total - view))) / total)
+
+        def extent(widget):
+            top = widget.winfo_rooty() - body.winfo_rooty()
+            return top, top + widget.winfo_height()
+
+        def reveal(widget):
+            if dialog.winfo_exists() and widget.winfo_exists():
+                show_range(*extent(widget))
+
+        # Eine einzige Bildlaufentscheidung je Ereignisrunde. Fokuswechsel und
+        # Meldungen lösen sie nur aus; sie liest danach den Endzustand. So
+        # überschreiben sich zwei zeitversetzte Befehle nicht gegenseitig.
+        # Priorität: Bei einem Fehler bleibt die Meldung vollständig sichtbar und
+        # nach Möglichkeit das fehlerhafte Feld mit; sonst folgt der Bildlauf dem
+        # Fokus. Der Fehlerzustand endet mit der nächsten Taste oder dem nächsten Klick.
+        view_state = {"queued": False, "error": False}
+
+        def settle():
+            view_state["queued"] = False
+            if not dialog.winfo_exists():
+                return
+            # Erst die neue Meldungshöhe anordnen, dann die Inhaltshöhe des Bildlaufbereichs
+            # nachziehen, dann die daraus folgende Anordnung abwarten: Erst danach
+            # stimmen Positionen und Scrollbereich (zwei Runden, belegt durch die Diagnose).
+            dialog.update_idletasks()
+            fit_viewport()
+            dialog.update_idletasks()
+            focused = dialog.focus_get()
+            if focused is not None and (focused is body or not glide_design.widget_within(str(focused), str(body))):
+                focused = None
+            if view_state["error"]:
+                bottom = extent(message)[1]
+                show_range(extent(focused)[0] if focused is not None else extent(message)[0], bottom)
+            elif focused is not None:
+                reveal(focused)
+
+        def queue_settle():
+            if not view_state["queued"]:
+                view_state["queued"] = True
+                self._daily_after(0, settle, owner=dialog)
+
+        def end_error_hold(_event=None):
+            view_state["error"] = False
 
         def follow_focus(event):
             if event.widget is not body and glide_design.widget_within(str(event.widget), str(body)):
-                self._daily_after(0, lambda: reveal(event.widget), owner=dialog)
+                queue_settle()
 
         def wheel(event):
             step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
@@ -61519,9 +61572,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         message.pack(fill="x", pady=(layout["message_gap"], 0))
 
-        def say(text, color):
+        def say(text, color, error=False):
             message.configure(text=text, fg=color)
-            self._daily_after(0, lambda: reveal(message), owner=dialog)
+            view_state["error"] = error
+            queue_settle()
         def show_preview(fields):
             try:
                 due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
@@ -61548,13 +61602,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                say(str(exc), theme["delete"])
+                say(str(exc), theme["delete"], error=True)
                 field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
                 if field is not None:
                     field.focus_set()
                 return "break"
             if item is None:
-                say(glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), theme["delete"])
+                say(glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), theme["delete"], error=True)
                 return "break"
             drafts.pop(draft_key, None)
             if more.get() and not open_source:
@@ -61576,11 +61630,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if IS_MACOS:
             dialog.bind("<Command-Return>", lambda _event: submit())
         dialog.bind("<Escape>", lambda _event: close_capture())
+        dialog.bind("<Key>", end_error_hold, add="+")
+        dialog.bind("<ButtonPress-1>", end_error_hold, add="+")
         dialog.protocol("WM_DELETE_WINDOW", close_capture)
         def resize(event):
             for label in (hint, preview, message):
                 label.configure(wraplength=max(240, event.width-48))
-        body.bind("<Configure>", resize)
+        body.bind("<Configure>", resize, add="+")
         zeige_erkannt()
         dialog.update_idletasks()
         canvas.configure(height=body.winfo_reqheight(), width=body.winfo_reqwidth())  # natürliche Größe = Inhalt

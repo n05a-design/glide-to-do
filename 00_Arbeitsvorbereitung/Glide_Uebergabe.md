@@ -2,7 +2,7 @@
 
 ## Nachtrag 19.12.2026: M3.1/M3.2/M3.3 lokal (nichts gepusht)
 
-System V1.140.0, Glide Shell 0.22.0, Glide Bento 0.11.0, App 1.3.1, Formate 27/2/2/2. Variante A (Gestaltungsvertrag in der Shell, Bento projiziert) ist Inhaberentscheidung. Lokal vorhanden: Designinventar ([Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)), Vertragsentwurf ([Glide_M3_2_Gestaltungsvertrag.md](Glide_M3_2_Gestaltungsvertrag.md)), `design_contract`, `design_projection`, Pilot Schnellerfassung und die Pilotmesswerkzeuge. M3.4 und Consumer-Pin bleiben gesperrt; PR #266 und die CodeQL-Umschaltung laufen getrennt.
+System V1.140.1, Glide Shell 0.22.0, Glide Bento 0.11.0, App 1.3.1, Formate 27/2/2/2. Variante A (Gestaltungsvertrag in der Shell, Bento projiziert) ist Inhaberentscheidung. Lokal vorhanden: Designinventar ([Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)), Vertragsentwurf ([Glide_M3_2_Gestaltungsvertrag.md](Glide_M3_2_Gestaltungsvertrag.md)), `design_contract`, `design_projection`, Pilot Schnellerfassung und die Pilotmesswerkzeuge. M3.4 und Consumer-Pin bleiben gesperrt; PR #266 und die CodeQL-Umschaltung laufen getrennt.
 
 ## Nachtrag 19.12.2026: G6.4 in Main integriert
 

@@ -1,5 +1,12 @@
 ﻿# Änderungsverlauf
 
+## M3.3 R01 Schnellerfassung plattformübergreifend (19.12.2026)
+
+System **V1.140.1** (Folgeversion nach D104/D115), Shell 0.22.0, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Anlass: Die Windows-Vollprüfung von PR 268 scheiterte in `test_eingabe3333` an „Fehlermeldung ist sichtbar“ (Lauf 50462506412).
+- **Ursache (belegt):** In `show_quick_capture` überschrieb `body.bind("<Configure>", resize)` die Bindung `fit_viewport`. Wuchs die Meldungszeile, folgten Inhaltshöhe und Scrollbereich nicht; die Zeile wurde auf 6 px zusammengedrückt (auch auf macOS: Soll 42 px). Zusätzlich lief die Bildlaufentscheidung vor der Anordnung und mit Tk-Rasterrundung (`yscrollincrement=16`).
+- **Korrektur:** additive Bindung; eine einzige Bildlaufentscheidung je Ereignisrunde nach der Anordnung; Priorität Fehlermeldung vor Fokusfeld, wenn beides nicht passt; Zielpositionen auf dem Raster. Kein anderer Dialog betroffen.
+- **Test:** `test_eingabe3333` prüft jetzt alle drei Aktionen, die Meldungszeile über ihre Stellung (nicht Text/Farbe), Inhaltshöhe/Scrollbereich, Fokus und eine Geometrie-Diagnose im Fehlerfall.
+
 ## M3.2/M3.3 Gestaltungsvertrag (D115) und Pilot Schnellerfassung – lokaler Entwicklungskandidat (19.12.2026)
 
 System **V1.140.0**, Glide Shell **0.22.0**, Glide Bento **0.11.0**, App **1.3.1**, Formate **27/2/2/2** unverändert; kein Release, kein Consumer-Pin-Wechsel, keine Versionsanhebung der App. Variante A der Token-Quelle ist Inhaberentscheidung (19.12.2026):
