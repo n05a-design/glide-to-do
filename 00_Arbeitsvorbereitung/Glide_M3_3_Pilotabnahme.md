@@ -1,6 +1,6 @@
 # Glide M3.3 – Abnahmeumgebung Pilot Schnellerfassung (macOS und Windows)
 
-Stand: 19.12.2026 · Glide 1.3.1, System V1.140.10 · Zweck: kompakte, wiederholbare Abnahme der Schnellerfassung durch den Inhaber. **Es wurden nur die Zeilen als „gemessen“ eingetragen, die auf dem verfügbaren Mac tatsächlich gelaufen sind. Alles andere ist offen** und darf erst nach einem echten Lauf auf der jeweiligen Plattform abgehakt werden.
+Stand: 19.12.2026 · Glide 1.3.1, System V1.140.11 · Zweck: kompakte, wiederholbare Abnahme der Schnellerfassung durch den Inhaber. **Es wurden nur die Zeilen als „gemessen“ eingetragen, die auf dem verfügbaren Mac tatsächlich gelaufen sind. Alles andere ist offen** und darf erst nach einem echten Lauf auf der jeweiligen Plattform abgehakt werden.
 
 ## Vorbereitung (beide Plattformen)
 

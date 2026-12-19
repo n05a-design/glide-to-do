@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## M3.3 Inhaberabnahme dokumentiert (19.12.2026)
+
+System **V1.140.11**, Glide Shell 0.22.1, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Nur Dokumentation: persönliche visuelle Inhaberabnahme des Kandidaten `881ef70a` (damals V1.140.9) und ihre Übertragbarkeit auf die Neubasierung (nur Versions-, Test- und Dokumentdateien unterscheiden sich); Entwicklungsplan, Manuelle Prüfung, QA-Bericht, Übergabe, Design-Richtlinien und M3.4-Migrationsplan aktualisiert. Keine Aussage zur Windows-DPI- oder Screenreader-Abnahme.
+
 ## M3.3 macOS-Symbolrennen beim Start (19.12.2026)
 
 System **V1.140.10**, Glide Shell 0.22.1, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Eigener Schnitt auf dem lokalen Integrationsstand, nicht veröffentlicht. Befund (Dark-Mode-Aufnahmen mit Kurzbuchstaben „St“, „Be“, „Sl“): `register_private_fonts` meldet die Registrierung des Symbolbegleiters (DejaVu Sans) auf macOS per CoreText mit Prozessumfang; Tk sieht die Familie erst rund 0,1 bis 0,4 s später (gemessen, mehrere Läufe). `resolve_ui_symbols` liest die Familienliste direkt danach und wählte dann für 72 statt 3 Schlüssel die Kurzbuchstaben; unabhängig vom Design, der Sprache und der Schrift, abhängig vom Zeitpunkt. Reproduziert mit einer Sonde (72 Änderungen, `home` = „St“), nach der Korrektur 3 Änderungen in drei Läufen. Zweite Ursache bei nicht vorgegebener Schriftgröße (z. B. „sehr groß“): `available_font_families` hatte die Liste schon vor der Registrierung gelesen und zwischengespeichert (sechs von sechs Läufen mit Kurzbuchstaben). Korrektur: `font_catalog.await_families` wartet nach der Registrierung höchstens 2 s, bis die Familie sichtbar ist (nur macOS), dabei läuft die Ereignisschleife (`root.update`), denn ohne sie kam die Meldung unter Last in 2 s nicht an (gemessen); danach wird der Zwischenspeicher verworfen; Unit-Tests mit künstlicher Uhr, Startprüfung in `test_ui39`.
