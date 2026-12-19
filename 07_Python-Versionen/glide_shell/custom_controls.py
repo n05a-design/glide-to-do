@@ -124,6 +124,31 @@ def update_card_surface(canvas, surface_item, shadow_item, width, height, radius
                              smooth=bool(actual_radius))
 
 
+def update_glass_edges(canvas, edge_item, light_item, width, height, radius, border_width,
+                       edge_color, light_color):
+    """Glass depth of a card surface: darker outer edge below, lighter inner edge above.
+
+    Same construction as the Glide container surface (offset outer outline of two pixels,
+    inner highlight inset by one pixel), derived from the geometry of the main surface.
+    Pass ``None`` colours to hide both items.
+    """
+    main, _lower = card_surface_geometry(width, height, radius, border_width, False)
+    if main is None or not edge_color or not light_color:
+        canvas.itemconfigure(edge_item, state="hidden")
+        canvas.itemconfigure(light_item, state="hidden")
+        return
+    inset = max(1, (border_width + 1) // 2)
+    x1, y1, x2, y2 = inset, inset, width - 1 - inset, height - 1 - inset
+    actual = main[1]
+    canvas.coords(edge_item, *rounded_rect_points(x1, y1 + 1, x2, y2 + 1, actual))
+    canvas.itemconfigure(edge_item, state="normal", fill="", outline=edge_color, width=2, smooth=bool(actual))
+    if x2 - x1 > 4 and y2 - y1 > 4:
+        canvas.coords(light_item, *rounded_rect_points(x1 + 1, y1 + 1, x2 - 1, y2 - 1, max(1, actual - 1)))
+        canvas.itemconfigure(light_item, state="normal", fill="", outline=light_color, width=1, smooth=bool(actual))
+    else:
+        canvas.itemconfigure(light_item, state="hidden")
+
+
 def bind_resize(widget, callback, add=None):
     """Ruft callback(event) nur, wenn sich die Größe des Widgets geändert hat."""
     def bei_groesse(event):

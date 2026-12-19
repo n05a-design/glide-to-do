@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 import unittest
-from symbol_policy import resolve, TEXT_FALLBACKS, split_heading, triangle_pixels
+from symbol_policy import resolve, TEXT_FALLBACKS, split_heading, triangle_pixels, search_icon_geometry
 
 class SymbolPolicyTests(unittest.TestCase):
     def test_complete_table_and_semantic_known_corrections(self):
@@ -105,6 +105,29 @@ class TrianglePixelsTests(unittest.TestCase):
             self.assertIn((0, 0), down)
             self.assertNotIn((0, height - 1), down)
             self.assertTrue(all(0 <= x < width and 0 <= y < height for x, y in down))
+
+class SearchIconGeometryTests(unittest.TestCase):
+    """VIS-04: gezeichnete Lupe – Griff außen am Ring, gleiche Strichstärke, optisch zentriert."""
+
+    def test_handle_starts_outside_lens_and_box_is_centred(self):
+        for size in (12, 14, 16, 18, 24, 32, 48):
+            form = search_icon_geometry(size)
+            x0, y0, x1, y1 = form["ring"]
+            cx, cy, radius = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2
+            hx0, hy0, hx1, hy1 = form["handle"]
+            start = ((hx0 - cx) ** 2 + (hy0 - cy) ** 2) ** 0.5
+            self.assertGreaterEqual(start, radius + form["width"] / 2 - 1e-6, size)
+            self.assertAlmostEqual(hx1 - hx0, hy1 - hy0, places=6)
+            left, top = x0 - form["width"] / 2, y0 - form["width"] / 2
+            right, bottom = hx1 + form["width"] / 2, hy1 + form["width"] / 2
+            self.assertAlmostEqual(left + right, 0, places=6)
+            self.assertAlmostEqual(top + bottom, 0, places=6)
+            self.assertLessEqual(right - left, size * 0.95, size)
+            self.assertGreaterEqual(form["width"], 1.5)
+
+    def test_scales_proportionally(self):
+        small, large = search_icon_geometry(16), search_icon_geometry(32)
+        self.assertAlmostEqual((large["ring"][2] - large["ring"][0]) / (small["ring"][2] - small["ring"][0]), 2, places=6)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.140.6 · Glide Shell 0.22.0 · Glide Bento 0.11.0
+Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.140.6 · Glide Shell 0.22.1 · Glide Bento 0.11.0
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -508,3 +508,13 @@ und Englisch in Glide, Chess & Chains und STEPS. Ein eigenständiges Mehr-Symbol
 semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige dynamische
 Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
 mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.
+
+### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.6, Shell 0.22.1)
+
+Fünf Befunde aus dem macOS-Screenshot; jeder wird in der verantwortlichen Schicht gelöst und gilt für alle Verbraucher.
+
+- **VIS-01 Umschalter der Kopfkachel:** Rahmen und Flächen einer Werkzeuggruppe tragen die Rolle der umgebenden Fläche (`card`). Ein Frame mit Rolle `bg` in einer Kachel erzeugt einen grauen Streifen und färbt die Eckenfläche der Knöpfe falsch. Knopfränder, Radien und Zustände bleiben.
+- **VIS-02 Kopfkachel:** Die Kopfkachel (`HeaderCard`) behält ihre Rolle, trägt aber denselben Glasrand wie Inhaltskacheln (außen `glass_shadow`, innen `glass_highlight`, 2 px und 1 px), solange das Design Glas führt (`set_glass`). Rahmenfarbe, Radius und Innenabstände bleiben Rollenwerte des Vertrags.
+- **VIS-03 Seitenleistenende:** Die letzte Navigationsgruppe steht nicht am Trenner über dem Einstellungsfuß. `WorkspaceHost(sidebar_end_gap=…)` legt einen eigenen Endabstand fest (Rolle `space.group`, 12 px). Er ist weder Zeilenpolster (D112) noch Fußabstand (D113); der Fuß bleibt unten fest, die Navigation scrollt bei niedriger Höhe weiter.
+- **VIS-04 Lupe:** Das Suchsymbol wird nicht mehr als Systemglyphe gesetzt, sondern aus `symbol_policy.search_icon_geometry` gezeichnet: gleichmäßiger Ring, Griff im 45°-Winkel außen am Ring, gleiche Strichstärke, optisch zentrierte Hüllbox. Schriftglyphen unterscheiden sich je System (Apple Symbols mit eindringendem Griff, DejaVu zu schwer).
+- **VIS-05 Titelgruppe:** Titel und Unterzeile bilden eine Gruppe; zwischen ihr und der Eingabe-/Werkzeugzeile steht der Gruppenabstand (`space.group`, 12 px, `ui_design.header_layout()`), nie eine leere Zeile oder ein freier Pixelwert.

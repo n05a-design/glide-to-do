@@ -96,6 +96,17 @@ def quick_capture_layout():
     })
 
 
+def header_layout():
+    """Rollenbasierte Abstände von Kopfkachel und Seitenleistenende (VIS-03, VIS-05; D115).
+
+    Beide Werte sind Gruppenabstände des Gestaltungsvertrags: zwischen der
+    Titelgruppe und der Eingabe-/Werkzeugzeile sowie zwischen der letzten
+    Navigationszeile und dem Trenner über dem Einstellungsfuß.
+    """
+    return MappingProxyType({"tools_gap": _contract.value("space.group"),
+                             "sidebar_end_gap": _contract.value("space.group")})
+
+
 def remaining_text(length, limit=TITLE_MAX_CHARS, short=False):
     """Restzähler einer begrenzten Eingabe (D67, 07.11.2026): zählt von der Grenze herunter."""
     rest = int(limit) - max(0, int(length or 0))

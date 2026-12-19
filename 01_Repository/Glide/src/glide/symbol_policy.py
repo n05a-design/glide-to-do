@@ -30,6 +30,30 @@ TEXT_FALLBACKS = {
     "tool_line": "Ln", "tool_rect": "Re", "tool_ellipse": "El", "tool_select": "Aw",
 }
 
+def search_icon_geometry(size):
+    """Gezeichnete Lupe (VIS-04): Linsenring und Griff, um den Schwerpunkt der Hüllbox zentriert.
+
+    `size` ist die Kantenlänge des Symbolfelds in Pixeln. Rückgabe: Strichstärke,
+    Ringrahmen `(x0, y0, x1, y1)` und Griffstrecke `(x0, y0, x1, y1)` relativ zur
+    Mitte des Felds. Der Griff beginnt an der Außenkante des Rings (keine
+    Überdeckung der Linse), verläuft im 45°-Winkel nach rechts unten und endet
+    gerundet. Ring und Griff haben dieselbe Strichstärke.
+    """
+    s = max(8.0, float(size))
+    width = max(1.5, s * 0.1)
+    radius = s * 0.29
+    reach = s * 0.36
+    k = 0.7071067811865476
+    start = k * (radius + width / 2)
+    end = k * (radius + width / 2 + reach)
+    left, right = -(radius + width / 2), end + width / 2
+    top, bottom = left, right
+    dx, dy = -(left + right) / 2, -(top + bottom) / 2
+    return {"width": width,
+            "ring": (dx - radius, dy - radius, dx + radius, dy + radius),
+            "handle": (dx + start, dy + start, dx + end, dy + end)}
+
+
 # Einige ältere Zeichen fehlen auch in der mitgelieferten UI-Schrift.
 # Die Auswahl bleibt semantisch: Druck kurz beschriftet, Meldung als
 # Ausrufezeichen, Papierkorb als Wiederverwertung mit lesbarem Text-Rückfall.

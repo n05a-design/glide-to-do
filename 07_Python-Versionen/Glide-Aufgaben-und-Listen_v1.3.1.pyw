@@ -1700,6 +1700,7 @@ class RoundedButton(DeferredDrawCanvas):
             takefocus=1,
         )
         self.icon = bool(icon)
+        self.drawn_icon = None
         self.text = str(text) if self.icon else self.action_text(text)
         self.command = command
         self.border_color = border_color
@@ -1791,6 +1792,11 @@ class RoundedButton(DeferredDrawCanvas):
         self._draw()
 
         glide_core_accessibility.refresh(self)
+
+    def set_drawn_icon(self, name):
+        """Zeichnet das Symbol selbst (`search`) statt der Systemglyphe; `None` kehrt zur Glyphe zurück."""
+        self.drawn_icon = name
+        self._draw()
 
     def state_colors(self, state):
         """(Füllung, Schrift) für „ruhend“, „hover“, „pressed“ oder „aktiv“ – wie gezeichnet."""
@@ -1908,6 +1914,8 @@ class RoundedButton(DeferredDrawCanvas):
         if palette and focused:
             self._rounded_rect(5, 5, w - 5, h - 5, max(2, self.radius - 3),
                                fill="", outline=palette.focus, width=2)
+        if self.drawn_icon == "search":
+            return self._draw_search_icon(w, h, text_color)
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
             glide_design.clip_title(self.text, glide_design.BUTTON_TEXT_MAX_CHARS) if self.wrap_text else
@@ -1933,6 +1941,20 @@ class RoundedButton(DeferredDrawCanvas):
             needed = max(self.height, bounds[3] - bounds[1] + 16)
             if int(self.cget("height")) != needed:
                 self.configure(height=needed)
+        paint_canvas_backdrop(self)
+
+    def _draw_search_icon(self, w, h, color):
+        """Zentrale Lupe aus `symbol_policy.search_icon_geometry` statt Systemglyphe (VIS-04)."""
+        try:
+            pixel = abs(int(self.tk.call("font", "actual", self.font, "-size"))) * float(self.tk.call("tk", "scaling"))
+        except (tk.TclError, ValueError):
+            pixel = 16.0
+        form = glide_symbols.search_icon_geometry(pixel * 0.9)
+        cx, cy = w / 2, h / 2
+        ring, handle = form["ring"], form["handle"]
+        self.create_oval(cx + ring[0], cy + ring[1], cx + ring[2], cy + ring[3], outline=color, width=form["width"])
+        self.create_line(cx + handle[0], cy + handle[1], cx + handle[2], cy + handle[3],
+                         fill=color, width=form["width"], capstyle="round")
         paint_canvas_backdrop(self)
 
     def label_lines(self, limit):
@@ -45996,6 +46018,7 @@ class ListApp:
         self.header_card = GlideHeaderCard(
             pane, self.theme, radius=self.HOME_CARD_RADIUS,
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
+        self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x")
         top_frame = self.register_theme_widget(
             tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
@@ -46098,6 +46121,7 @@ class ListApp:
         # größere Schrift gleicht die Gewichte in der Reihe aus.
         self.search_button = self.make_button(self.header_controls, self.ICONS["search"], self.show_quick_open,
                                               "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
+        self.search_button.set_drawn_icon("search")
         self.add_tooltip(self.search_button, glide_i18n.t("ui.create_ui.search_pages_items_and", 'Suchen: Seiten, Punkte und Aktionen · {accel}', accel=self.accel("O")))
         self.search_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.actions_button = self.make_button(self.header_controls, self.ICONS["actions"], self.show_actions_dialog,
@@ -46342,7 +46366,7 @@ class ListApp:
         # derselben Punkte – ein fester Umschalter, die aktive hervorgehoben.
         # Bis 27.09.2026 standen hier je zwei wechselnde Knöpfe für die
         # jeweils anderen Ansichten; wo man war, zeigte keiner (Aufräumen).
-        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["bg"]), "bg")
+        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["card"]), "card")
         self._view_switch_active = None
         for name, text, befehl, hinweis in (
                 ("list_view_button", glide_i18n.t("editor.toolbar.list", "Liste"), self.open_list_view, glide_i18n.t("ui.create_ui.items_as_a_list", "Punkte als Liste")),
@@ -46939,7 +46963,7 @@ class ListApp:
                              "tool_band", "header_action_fallback")
             )
             if visible and not card.tools.winfo_manager():
-                card.tools.pack(fill="x")
+                card.tools.pack(fill="x", pady=(glide_design.header_layout()["tools_gap"], 0))
             elif not visible and card.tools.winfo_manager():
                 card.tools.pack_forget()
             card.schedule_layout()
@@ -47482,6 +47506,7 @@ class ListApp:
         header_card = getattr(self, "header_card", None)
         if header_card is not None:
             header_card.set_theme(self.theme)
+            header_card.set_glass(self.glass_enabled())
             header_card.schedule_layout()
         controller = getattr(self, "sidebar_controller", None)
         if controller is not None:
@@ -71468,6 +71493,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.compact_search_button = self.make_button(rechts, self.ICONS["search"], self.show_quick_open, "muted",
                                                       width=42, height=hoehe,
                                                       font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
+        self.compact_search_button.set_drawn_icon("search")
         kompakt_abstand = glide_design.SPACING[2]
         for knopf, rand in ((self.compact_exit_button, (0, 0)),
                             (self.compact_menu_button, (0, kompakt_abstand)),

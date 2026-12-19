@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.140.6 · Glide Shell 0.22.0 (kompatibel seit 0.6.2) · Glide Bento 0.11.0 · Aufgabenformat 27
+Stand 18.12.2026 · Glide 1.3.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.140.6 · Glide Shell 0.22.1 (kompatibel seit 0.6.2) · Glide Bento 0.11.0 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -87,7 +87,7 @@ Die verbindliche Liste aller öffentlichen Funktionen und Methoden mit Parameter
 | `conformance` | `imports`, `public_shell_modules`, `module_names`, `host_api_findings`, `check_project`, `main` | Quellordner; erzwingt Schichten- und Host-API-Regeln (`python -m glide_shell.conformance <src>`) |
 | `spellcheck` | `SpellChecker`, `WordListChecker`, `LayeredChecker`, `words`, `misspelled`, `probe_backends` | **Nur portabler Vertrag & Basis-Wortlistenprüfer** (Tk-frei); *keine* produktiv in Glide integrierte Live-Rechtschreib-Engine (Host bindet bei Bedarf eigene Wörterbücher/Backends an) |
 | `color_roles` | `relative_luminance`, `contrast_ratio`, `neutral_theme`, `complete`, `with_accent`, `validate`, `ThemeProvider` | Markenakzentfarbe (`with_accent`); prüft Kontrastrollen (hell/dunkel) und benachrichtigt Subscriber bei Theme-Wechsel |
-| `design_contract` | `ROLES`, `EXCLUDED`, `role`, `value`, `names`, `scaled_font_size`, `validate` (Shell 0.22.0, D115): Tk-freie kanonische Quelle der gemeinsamen Gestaltungsrollen; Bento projiziert, Hosts übernehmen Rollen je Ansicht |
+| `design_contract` | `ROLES`, `EXCLUDED`, `role`, `value`, `names`, `scaled_font_size`, `validate` (Shell 0.22.1, D115): Tk-freie kanonische Quelle der gemeinsamen Gestaltungsrollen; Bento projiziert, Hosts übernehmen Rollen je Ansicht |
 | `settings_registry` | `Setting`, `SettingsRegistry`, `shell_settings`, `framework_info`; seit 0.16.0 `SettingsCategory`, `SettingsCard`, `STANDARD_CATEGORIES`, `SettingsDraft`, `SettingsNavigation`, `shell_cards` | seit 0.18.0 auch validierte Listen/Objekte, Rohtext und feldweiser Abgleich unabhängig gespeicherter Werte. Deklarative Host-Einstellungen neben bestehendem Speicherformat; erzeugt keine eigene Datei |
 | `licensing` | `Entitlements` (`is_entitled`, `require`, `load`, `subscribe`), `License`, `parse_document`, `verify_document`, `SignatureVerifier`, `RejectingVerifier` (0.17.0, G3). Grenzen: kein Schutz gegen Programmmanipulation, kein Widerruf vor Ablauf, keine Gerätebindung, lokale Uhr mit Toleranz und zuletzt gesehener Zeit |
 | `controls` | `ShellButton`, `SearchField`, `Tooltip`, `attach_tooltip`, `ToolGroup`, `Toolbar`, `HeaderCard`, `SidebarSurface` | Theme-Rollen und Aktions-Rückrufe; `HeaderCard` stellt seit 0.13.0 neutrale Identitäts-/Werkzeugslots bereit, `Toolbar` räumt Bindungen/Timer beim Widget-Abbau auf |

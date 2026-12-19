@@ -622,8 +622,16 @@ class HeaderCard(tk.Canvas):
             smooth=True, splinesteps=24, fill=self.roles["card"],
             outline=self.roles["line"], width=1, tags=("surface",),
         )
+        # Optional glass depth (host decides via `set_glass`): outer edge below, inner highlight above.
+        self.glass = False
+        self._glass_edge = self.create_polygon(
+            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", fill="", splinesteps=24, tags=("surface_glass_edge",))
+        self._glass_light = self.create_polygon(
+            1, 1, 2, 1, 2, 2, 1, 2, state="hidden", fill="", splinesteps=24, tags=("surface_glass_light",))
         self.tag_lower(self._surface, self._body_window)
         self.tag_lower(self._shadow, self._surface)
+        self.tag_lower(self._glass_edge, self._surface)
+        self.tag_raise(self._glass_light, self._surface)
         self._layout_scope = window_lifetime.scope_for(self)
         self._layout_job = None
         self.bind("<Configure>", self._on_configure, add="+")
@@ -641,6 +649,13 @@ class HeaderCard(tk.Canvas):
             widget.configure(bg=self.roles["card"])
         self._draw()
         self.schedule_layout()
+
+    def set_glass(self, enabled):
+        """Show the glass depth edges (roles `glass_shadow` and `glass_highlight`) when the host enables them."""
+        enabled = bool(enabled)
+        if enabled != self.glass:
+            self.glass = enabled
+            self._draw()
 
     def schedule_layout(self):
         if self._layout_job is None:
@@ -683,5 +698,9 @@ class HeaderCard(tk.Canvas):
             custom_controls.update_card_surface(
                 self, self._surface, self._shadow, width, height, self.radius,
                 self.roles["card"], self.roles["line"], self.border_width, self.roles.get("card_shadow"))
+            custom_controls.update_glass_edges(
+                self, self._glass_edge, self._glass_light, width, height, self.radius, self.border_width,
+                self.roles.get("glass_shadow") if self.glass else None,
+                self.roles.get("glass_highlight") if self.glass else None)
         except tk.TclError:
             return
