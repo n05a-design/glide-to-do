@@ -42,6 +42,11 @@ with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
     root.withdraw()
     errors = []
     app = mod.ListApp(root)
+    # Symbolbegleiter muss beim ersten Aufbau schon sichtbar sein (macOS reicht CoreText-Registrierungen
+    # asynchron an Tk weiter); sonst fielen alle Symbole auf Kurzbuchstaben zurück.
+    if any(path.endswith('DejaVuSans.ttf') for path in app._registered_fonts):
+        assert 'DejaVu Sans' in app.available_font_families(), 'Symbolbegleiter beim Start nicht sichtbar'
+        assert len(app._symbol_changes) < 10, 'Symboltabelle fiel auf Kurzbuchstaben zurück: %d Änderungen' % len(app._symbol_changes)
     def report_callback_exception(*error):
         errors.append(error)
         traceback.print_exception(*error)

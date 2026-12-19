@@ -18768,6 +18768,11 @@ class ListApp:
         glide_i18n.set_language(self.settings.get("language", "system"))
         self.saved_filters = SavedFilters(self)
         self._registered_fonts = register_private_fonts()
+        if IS_MACOS and any(path.endswith("DejaVuSans.ttf") for path in self._registered_fonts):
+            # CoreText meldet die Registrierung asynchron an Tk; ohne Wartezeit fehlt der Symbolbegleiter.
+            glide_fonts.await_families(lambda: tkfont.families(root=self.root), [glide_symbols.BUNDLED_SYMBOL_FAMILY],
+                                       pump=self.root.update)
+        self._font_families = None  # eine vor der Registrierung gelesene Liste wäre unvollständig
         self.templates = self.load_templates()
         self.lock_info = self.acquire_data_lock()
         self.init_recovery_session()
