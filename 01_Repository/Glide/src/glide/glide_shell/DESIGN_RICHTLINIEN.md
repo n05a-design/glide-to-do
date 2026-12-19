@@ -258,7 +258,7 @@ semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige 
 Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
 mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.
 
-### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.9, Shell 0.22.1)
+### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.10, Shell 0.22.1)
 
 Fünf Befunde aus dem macOS-Screenshot; jeder wird in der verantwortlichen Schicht gelöst und gilt für alle Verbraucher.
 

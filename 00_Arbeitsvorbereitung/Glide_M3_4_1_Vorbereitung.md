@@ -1,6 +1,6 @@
 # Glide M3.4.1 – Vorbereitung der ersten Migrationswelle (keine Ausführung)
 
-Stand: 19.12.2026 · Glide 1.3.1, System V1.140.9 · **Nur Planung.** M3.4.1 bleibt gesperrt bis zur persönlichen Pilotabnahme **und** zur gesonderten Freigabe. Datengrundlage: statische Auswertung von `app.pyw` (AST, 55 Dialogfunktionen, 612 Abstandsargumente). Es gibt **keine Nutzungstelemetrie**; „Aufrufstellen“ (Zahl der Verweise in `app.pyw`) ist nur ein Näherungswert für die Nutzungshäufigkeit.
+Stand: 19.12.2026 · Glide 1.3.1, System V1.140.10 · **Nur Planung.** M3.4.1 bleibt gesperrt bis zur persönlichen Pilotabnahme **und** zur gesonderten Freigabe. Datengrundlage: statische Auswertung von `app.pyw` (AST, 55 Dialogfunktionen, 612 Abstandsargumente). Es gibt **keine Nutzungstelemetrie**; „Aufrufstellen“ (Zahl der Verweise in `app.pyw`) ist nur ein Näherungswert für die Nutzungshäufigkeit.
 
 ## 1. Auswahlkriterien
 Häufigkeit (Aufrufstellen), Vergleichbarkeit mit der Schnellerfassung (Beschriftung + Feld + Hinweis + Aktionsleiste), belegte Inkonsistenz, mögliche Kleinfensterprobleme, wiederkehrende Formularrollen, geringes funktionales Risiko (kurze Funktion, keine Domänenlogik im Layout).
