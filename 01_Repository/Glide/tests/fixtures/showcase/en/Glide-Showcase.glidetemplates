@@ -2,46 +2,46 @@
     "format_version": 2,
     "templates": [
         {
-            "id": "9fd5e22f292d4efe9fc77b715297b694",
+            "id": "20ebbf1c16094b34836b664177d738cf",
             "kind": "list",
             "title": "{{Weekday}} week {{Week}} · {{City}}",
             "note": "Evening note for every travel day: date fields fill themselves, the city is asked for. Tasks and attachment are kept.",
             "color": null,
             "labels": [
-                "e923694afa4846f2b59f26c550d85f0e"
+                "10d79a761fbe498399cec4284d2a8bae"
             ],
             "items": [],
             "list_kind": "note",
             "payload": {
                 "version": 27,
                 "app": "Glide",
-                "app_version": "1.3.1",
-                "exported_at": "2026-12-08T11:05:35",
-                "active_list_id": "ce29380030c746ecb5f59d95d6145ac4",
+                "app_version": "1.4.0",
+                "exported_at": "2026-12-20T01:49:33",
+                "active_list_id": "49cf4c8ba4db401eba8f1cab3732c52b",
                 "active_folder_id": null,
                 "folders": [],
                 "labels": [
                     {
-                        "id": "c4d549e727e44be0a8b933eae4a940fa",
+                        "id": "15fc31f8a3064ea681c799cf99a009d0",
                         "name": "Langtext",
                         "color": "clear",
                         "system": "long"
                     },
                     {
-                        "id": "9132d0a472ec493d97f2b895ec5dec27",
+                        "id": "8331c7832bd44ff594e899f003d3e29d",
                         "name": "Zwischenüberschrift",
                         "color": "accent",
                         "system": "heading"
                     },
                     {
-                        "id": "e923694afa4846f2b59f26c550d85f0e",
+                        "id": "10d79a761fbe498399cec4284d2a8bae",
                         "name": "Photo",
                         "color": "accent"
                     }
                 ],
                 "lists": [
                     {
-                        "id": "ce29380030c746ecb5f59d95d6145ac4",
+                        "id": "49cf4c8ba4db401eba8f1cab3732c52b",
                         "title": "Evening round · Open questions",
                         "folder_id": null,
                         "color": null,
@@ -56,7 +56,7 @@
                                     "end": 25
                                 },
                                 {
-                                    "tag": "anchor:f6c09ab7d91c41cc8bbeeb2684d38b75",
+                                    "tag": "anchor:229f28feecf64f769c7042a8bbd26666",
                                     "start": 0,
                                     "end": 26
                                 },
@@ -83,27 +83,27 @@
                             ],
                             "links": {}
                         },
-                        "created_at": "2026-12-08T11:05:31+01:00",
-                        "updated_at": "2026-12-08T11:05:31+01:00",
+                        "created_at": "2026-12-20T01:49:31+01:00",
+                        "updated_at": "2026-12-20T01:49:31+01:00",
                         "journal": {
                             "favorite": false,
                             "mood": "",
                             "location": "",
-                            "moment_date": "2026-12-08",
+                            "moment_date": "2026-12-20",
                             "prompt": ""
                         },
                         "system_role": null,
                         "labels": [
-                            "e923694afa4846f2b59f26c550d85f0e"
+                            "10d79a761fbe498399cec4284d2a8bae"
                         ],
                         "attachments": [
                             {
-                                "id": "72bf1a1f970a4a16a7b69164a3122221",
+                                "id": "1797b6d3ed96438ca033130f671c75b3",
                                 "name": "Route.csv",
-                                "storage": "attachments/72bf1a1f970a4a16a7b69164a3122221_Route.csv",
+                                "storage": "attachments/1797b6d3ed96438ca033130f671c75b3_Route.csv",
                                 "size": 252,
                                 "mime": "text/csv",
-                                "added_at": "2026-12-08T11:05:31"
+                                "added_at": "2026-12-20T01:49:31"
                             }
                         ],
                         "icon": null,
@@ -111,11 +111,11 @@
                         "archived_at": null,
                         "items": [
                             {
-                                "id": "046072cb23744cb09ba6aca318299c8b",
+                                "id": "fc849f1ea5554d1a849ba88e241ec7a1",
                                 "text": "Get a second opinion on the selection",
                                 "done": false,
                                 "importance": 0,
-                                "due": "2026-12-08",
+                                "due": "2026-12-20",
                                 "due_time": null,
                                 "description": "",
                                 "attachments": [],
@@ -135,7 +135,7 @@
                                 "children": []
                             },
                             {
-                                "id": "58fe4f2301b747c28ba419cae3faf979",
+                                "id": "201ec5fbdee84e58a9c103892938e50a",
                                 "text": "Mark the favourite picture per city",
                                 "done": false,
                                 "importance": 0,
@@ -148,7 +148,7 @@
                                 "labels": [],
                                 "repeat": null,
                                 "reminder": null,
-                                "planned_date": "2026-12-09",
+                                "planned_date": "2026-12-21",
                                 "estimated_minutes": 30,
                                 "checklist": [],
                                 "links": [],
@@ -160,20 +160,20 @@
                             }
                         ],
                         "references": [
-                            "glide://item/e6e2c3ce329a43969e41de3395dacdbb",
-                            "glide://list/db1e591dd1b44f3aa19dd481151ce7b7",
-                            "glide://list/fd15ef4dbb16409c907b4da345e059f7"
+                            "glide://item/d8c881c913804893b3495b6867f03020",
+                            "glide://list/a6a20b9996f446d293d5c40aa20f06eb",
+                            "glide://list/dc2b27275d8841b89f8558661fa8e908"
                         ]
                     }
                 ],
                 "trash": []
             },
             "files": {
-                "attachments/72bf1a1f970a4a16a7b69164a3122221_Route.csv": "TGVnO0Zyb207VG87VHJhbnNwb3J0O1JvdXRlCjE7V3VwcGVydGFsO0JlcmxpbjtUcmFpbjtJQ0UgwrcgMyBoCjI7QmVybGluO011bmljaDtUcmFpbjtJQ0UgwrcgNCBoCjM7TXVuaWNoO1ZpZW5uYTtUcmFpbjtSYWlsamV0IMK3IDQgaAo0O1ZpZW5uYTtNb25hY287RmxpZ2h0O0ZsaWdodCB0byBOaWNlCjU7TW9uYWNvO0JpbGJhbztGbGlnaHQ7RmxpZ2h0IHZpYSBQYXJpcwo2O0JpbGJhbztTZW91bDtGbGlnaHQ7TG9uZyBoYXVsIMK3IDE0IGgK"
+                "attachments/1797b6d3ed96438ca033130f671c75b3_Route.csv": "TGVnO0Zyb207VG87VHJhbnNwb3J0O1JvdXRlCjE7V3VwcGVydGFsO0JlcmxpbjtUcmFpbjtJQ0UgwrcgMyBoCjI7QmVybGluO011bmljaDtUcmFpbjtJQ0UgwrcgNCBoCjM7TXVuaWNoO1ZpZW5uYTtUcmFpbjtSYWlsamV0IMK3IDQgaAo0O1ZpZW5uYTtNb25hY287RmxpZ2h0O0ZsaWdodCB0byBOaWNlCjU7TW9uYWNvO0JpbGJhbztGbGlnaHQ7RmxpZ2h0IHZpYSBQYXJpcwo2O0JpbGJhbztTZW91bDtGbGlnaHQ7TG9uZyBoYXVsIMK3IDE0IGgK"
             }
         },
         {
-            "id": "3168654ca94748089cda4d7dc2d4e213",
+            "id": "0c426545cbba48e581f3aea75cbca5b2",
             "kind": "list",
             "title": "Journey · Change of city",
             "note": "",
@@ -184,20 +184,20 @@
             "payload": {
                 "version": 27,
                 "app": "Glide",
-                "app_version": "1.3.1",
-                "exported_at": "2026-12-08T11:05:35",
-                "active_list_id": "bda2d000bdfa4d79b9bc0d24f4e636df",
+                "app_version": "1.4.0",
+                "exported_at": "2026-12-20T01:49:33",
+                "active_list_id": "b25b20a1fa684e1b8c1090fae0499864",
                 "active_folder_id": null,
                 "folders": [],
                 "labels": [
                     {
-                        "id": "c4d549e727e44be0a8b933eae4a940fa",
+                        "id": "15fc31f8a3064ea681c799cf99a009d0",
                         "name": "Langtext",
                         "color": "clear",
                         "system": "long"
                     },
                     {
-                        "id": "9132d0a472ec493d97f2b895ec5dec27",
+                        "id": "8331c7832bd44ff594e899f003d3e29d",
                         "name": "Zwischenüberschrift",
                         "color": "accent",
                         "system": "heading"
@@ -205,7 +205,7 @@
                 ],
                 "lists": [
                     {
-                        "id": "bda2d000bdfa4d79b9bc0d24f4e636df",
+                        "id": "b25b20a1fa684e1b8c1090fae0499864",
                         "title": "Before every change of city",
                         "folder_id": null,
                         "color": "due_action",
@@ -216,25 +216,25 @@
                             "spans": [],
                             "links": {}
                         },
-                        "created_at": "2026-12-08T11:05:31+01:00",
-                        "updated_at": "2026-12-08T11:05:31+01:00",
+                        "created_at": "2026-12-20T01:49:31+01:00",
+                        "updated_at": "2026-12-20T01:49:31+01:00",
                         "journal": {
                             "favorite": false,
                             "mood": "",
                             "location": "",
-                            "moment_date": "2026-12-08",
+                            "moment_date": "2026-12-20",
                             "prompt": ""
                         },
                         "system_role": null,
                         "labels": [],
                         "attachments": [
                             {
-                                "id": "72bf1a1f970a4a16a7b69164a3122221",
+                                "id": "1797b6d3ed96438ca033130f671c75b3",
                                 "name": "Route.csv",
-                                "storage": "attachments/72bf1a1f970a4a16a7b69164a3122221_Route.csv",
+                                "storage": "attachments/1797b6d3ed96438ca033130f671c75b3_Route.csv",
                                 "size": 252,
                                 "mime": "text/csv",
-                                "added_at": "2026-12-08T11:05:31"
+                                "added_at": "2026-12-20T01:49:31"
                             }
                         ],
                         "icon": null,
@@ -242,7 +242,7 @@
                         "archived_at": null,
                         "items": [
                             {
-                                "id": "a9b40e2be165413eb3f774d1f67eca31",
+                                "id": "89127134f24d42b6a137566dd1ff12bb",
                                 "text": "Charge batteries and power bank",
                                 "done": false,
                                 "importance": 0,
@@ -266,7 +266,7 @@
                                 "children": []
                             },
                             {
-                                "id": "44d67d6ceb0542159abec2f8e7acd046",
+                                "id": "c4d9d46d8aba421fab4324b4ea5b23a8",
                                 "text": "Back up the day's pictures",
                                 "done": true,
                                 "importance": 0,
@@ -286,11 +286,11 @@
                                 "blocked_by": [],
                                 "planned_time": null,
                                 "time_spent_minutes": null,
-                                "done_at": "2026-12-08T11:05:31+01:00",
+                                "done_at": "2026-12-20T01:49:31+01:00",
                                 "children": []
                             },
                             {
-                                "id": "599d6bddf1f74eab9cc3464d0c2038bc",
+                                "id": "49704667183647f2b74d23c61c2164e8",
                                 "text": "Check ticket and accommodation",
                                 "done": false,
                                 "importance": 0,
@@ -314,7 +314,7 @@
                                 "children": []
                             },
                             {
-                                "id": "655cabd4041447c5859464a8dfb41ba8",
+                                "id": "0a87f73a66b9463392253d49dd8e39ed",
                                 "text": "Clean the lenses",
                                 "done": false,
                                 "importance": 0,
@@ -344,7 +344,7 @@
                 "trash": []
             },
             "files": {
-                "attachments/72bf1a1f970a4a16a7b69164a3122221_Route.csv": "TGVnO0Zyb207VG87VHJhbnNwb3J0O1JvdXRlCjE7V3VwcGVydGFsO0JlcmxpbjtUcmFpbjtJQ0UgwrcgMyBoCjI7QmVybGluO011bmljaDtUcmFpbjtJQ0UgwrcgNCBoCjM7TXVuaWNoO1ZpZW5uYTtUcmFpbjtSYWlsamV0IMK3IDQgaAo0O1ZpZW5uYTtNb25hY287RmxpZ2h0O0ZsaWdodCB0byBOaWNlCjU7TW9uYWNvO0JpbGJhbztGbGlnaHQ7RmxpZ2h0IHZpYSBQYXJpcwo2O0JpbGJhbztTZW91bDtGbGlnaHQ7TG9uZyBoYXVsIMK3IDE0IGgK"
+                "attachments/1797b6d3ed96438ca033130f671c75b3_Route.csv": "TGVnO0Zyb207VG87VHJhbnNwb3J0O1JvdXRlCjE7V3VwcGVydGFsO0JlcmxpbjtUcmFpbjtJQ0UgwrcgMyBoCjI7QmVybGluO011bmljaDtUcmFpbjtJQ0UgwrcgNCBoCjM7TXVuaWNoO1ZpZW5uYTtUcmFpbjtSYWlsamV0IMK3IDQgaAo0O1ZpZW5uYTtNb25hY287RmxpZ2h0O0ZsaWdodCB0byBOaWNlCjU7TW9uYWNvO0JpbGJhbztGbGlnaHQ7RmxpZ2h0IHZpYSBQYXJpcwo2O0JpbGJhbztTZW91bDtGbGlnaHQ7TG9uZyBoYXVsIMK3IDE0IGgK"
             }
         }
     ]

@@ -33,6 +33,9 @@ import weakref
 import zipfile
 import zlib
 from tkinter import messagebox, filedialog
+
+import multiprocessing
+multiprocessing.freeze_support()
 from datetime import datetime, date, timedelta, timezone
 
 # Die Zeichenfläche besteht aus zwei eigenständigen Modulen neben app.pyw:
@@ -140,14 +143,25 @@ import animation_export as glide_animation_export  # noqa: E402
 import drawing_image as glide_drawing_image  # noqa: E402
 import backdrop as glide_backdrop  # noqa: E402
 import page_markdown as glide_page_markdown  # noqa: E402
+import view_positions as glide_view_positions  # noqa: E402
+import component_gallery as glide_component_gallery  # noqa: E402  (D105, Komponenten-Galerie)
+import chapters as glide_chapters  # noqa: E402  (PAGE-02, Kapitel)
+import glide_shell  # noqa: E402
+from glide_shell import showcase as glide_shell_showcase  # noqa: E402
 import image_preview as glide_image_preview  # noqa: E402
 import logo as glide_logo  # noqa: E402
 import brand as glide_brand  # noqa: E402
+import product_identity as glide_product_identity  # noqa: E402
 import sidebar_policy as glide_sidebar  # noqa: E402
 import home_tiles as glide_home  # noqa: E402
 import home_dashboard as glide_home_dashboard  # noqa: E402
 import home_task_tiles as glide_task_tiles  # noqa: E402
+import home_info_tiles as glide_info_tiles  # noqa: E402
 from glide_shell import motion as glide_motion
+import glide_bento  # noqa: E402
+from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
+from glide_shell.color_roles import card_action_colors  # noqa: E402
+from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, single_line_height  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -170,6 +184,7 @@ import content_search as glide_search  # noqa: E402
 import save_comparison as glide_comparison  # noqa: E402
 import view_metrics as glide_metrics  # noqa: E402
 import interaction_policy as glide_interaction
+import task_selection as glide_selection
 import runtime_config as glide_runtime_config
 import object_references as glide_objects
 import exchange_recipes as glide_recipes
@@ -184,16 +199,55 @@ import undo_history as glide_undo  # noqa: E402
 import structural_guard as glide_guard  # noqa: E402
 import load_phases as glide_load  # noqa: E402
 import editor_flush as glide_flush  # noqa: E402
+import page_images as glide_page_images  # noqa: E402
 import data_lock as glide_lock  # noqa: E402
 from item_index import ItemIndex  # noqa: E402
 from save_result import SaveResult  # noqa: E402
+import save_result as glide_save_result  # noqa: E402
 from persistence import PersistenceCoordinator, PersistencePlan  # noqa: E402
 import storage_health as glide_storage
 import session_guard as glide_session
+import input_drafts as glide_input_drafts  # noqa: E402
+import local_json_store as glide_local_store  # noqa: E402
+import attachment_integrity as glide_attachment_integrity  # noqa: E402
+import data_safety as glide_data_safety  # noqa: E402
+import ai_workspace as glide_ai  # noqa: E402  (Teil 06, KI-Arbeitsbereich)
+import ai_workspace_ui as glide_ai_ui  # noqa: E402
 import runtime_diagnostics as glide_diagnostics
 import backup_catalog as glide_backup_catalog
 import attachment_policy as glide_attachment_policy
 import ui_design as glide_design  # noqa: E402
+import empty_states as glide_empty  # noqa: E402
+from glide_shell.custom_controls import ActionHandle, DropIndicator, symbol_ink_offset  # noqa: E402
+import overdue_review as glide_overdue  # noqa: E402
+
+
+class _LazyModule:
+    """Modul erst beim ersten Zugriff laden (E05): hält Funktionen, die erst auf Aufruf
+    gebraucht werden, aus dem Kaltstart heraus (gemessen mit scripts/pflege/messung_ecosystem.py)."""
+
+    def __init__(self, name):
+        self._name, self._module = name, None
+
+    def __getattr__(self, attribute):
+        if self._module is None:
+            import importlib
+            self._module = importlib.import_module(self._name)
+        return getattr(self._module, attribute)
+
+
+glide_symbol_library = _LazyModule("symbol_library")  # Ecosystem E03
+glide_project_dashboard = _LazyModule("project_dashboard")  # Ecosystem E04
+glide_software_catalog = _LazyModule("glide_shell.software_catalog")
+glide_symbol_picker = _LazyModule("glide_shell.symbol_picker")
+glide_shell_symbols = _LazyModule("glide_shell.symbols")
+glide_resources = _LazyModule("glide_shell.resources")
+
+
+def SearchField(*args, **kwargs):  # noqa: N802 – Fabrik mit dem Namen der Shell-Klasse
+    from glide_shell.controls import SearchField as _SearchField
+    return _SearchField(*args, **kwargs)
+from glide_shell.controls import HeaderCard as GlideHeaderCard  # noqa: E402
 import font_catalog as glide_fonts  # noqa: E402
 import planning as glide_planning  # noqa: E402
 import day_proposal as glide_day_proposal  # noqa: E402
@@ -213,11 +267,12 @@ import backup_diff as glide_backup_diff  # noqa: E402
 import action_menu as glide_action_menu  # noqa: E402
 import side_view as glide_side_view  # noqa: E402
 import compact_mode as glide_compact  # noqa: E402
+import sidebar_host as glide_sidebar_host  # noqa: E402
 from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
 from glide_shell import app_host as glide_app_host  # noqa: E402
 from glide_shell import command_history as glide_command_history  # noqa: E402
-from capture_parser import (SLASH_COMMANDS, SLASH_IMPORTANCE, parse_capture,  # noqa: E402,F401
+from capture_parser import (CaptureFieldError, SLASH_COMMANDS, SLASH_IMPORTANCE, parse_capture,  # noqa: E402,F401
                             parse_capture_due, slash_suggestions, split_capture_lines)
 from schema_backups import SchemaBackups  # noqa: E402
 
@@ -269,7 +324,7 @@ _ensure_streams()
 APP_NAME = "Glide"
 APP_TAGLINE = "Aufgaben und Listen"
 APP_PRODUCT_NAME = f"{APP_NAME} \u2013 {APP_TAGLINE}"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.4.0"
 APP_RELEASE_NAME = "Entwicklungsstand"
 # Feste Kennungen (entschieden am 26.09.2026, PRODUCT_IDENTITY). Sie ändern
 # sich nie mehr: Systembenachrichtigungen, Taskleistengruppe und
@@ -316,17 +371,16 @@ def app_font(size=11, *styles, root=None):
         return ("TkDefaultFont", size, *styles)
     root = root._root()
     try:
-        family_delta = _APP_FONT_CACHE.get(root)
-        if family_delta is None:
+        font_profile = _APP_FONT_CACHE.get(root)
+        if font_profile is None:
             named = tkfont.nametofont("TkDefaultFont", root=root)
-            family_delta = (named.actual("family"), max(-1, min(1, named.actual("size") - 11)),
-                            named.cget("weight") == "bold")
-            _APP_FONT_CACHE[root] = family_delta
-        family, delta, strong = family_delta
+            font_profile = (named.actual("family"), named.cget("size"), named.cget("weight") == "bold")
+            _APP_FONT_CACHE[root] = font_profile
+        family, base, strong = font_profile
         if strong and "bold" not in styles:
             styles = (*styles, "bold")
         return (glide_fonts.family_for_weight(family, "bold" in styles, "italic" in styles),
-                int(size) + delta, *styles)
+                glide_design.scaled_font_size(int(size), base), *styles)
     except (tk.TclError, RuntimeError):
         return ("TkDefaultFont", size, *styles)
 
@@ -1613,6 +1667,8 @@ def separator_shift(widget, font):
 class RoundedButton(DeferredDrawCanvas):
     """Nativer Tkinter-Button mit abgerundeter Outline und Hover-Fill."""
 
+    CARD_ACTION_ROLES = {"accent": "primary", "ui_accent": "primary", "confirm": "primary", "delete": None}
+
     def __init__(
         self,
         master,
@@ -1626,11 +1682,13 @@ class RoundedButton(DeferredDrawCanvas):
         height=42,
         radius=18,
         width=132,
-        font=app_font(10, "bold"),
+        font=None,
         fit_text=True,
         outline=True,
         icon=False,
+        card_action_role="secondary",
     ):
+        self.card_action_role = card_action_role
         super().__init__(
             master,
             height=height,
@@ -1642,6 +1700,7 @@ class RoundedButton(DeferredDrawCanvas):
             takefocus=1,
         )
         self.icon = bool(icon)
+        self.drawn_icon = None
         self.text = str(text) if self.icon else self.action_text(text)
         self.command = command
         self.border_color = border_color
@@ -1651,17 +1710,8 @@ class RoundedButton(DeferredDrawCanvas):
         self.bg_color = bg_color
         self.height = height
         self.radius = radius
-        # Knöpfe zeichnen in der UI-Schrift. Ausnahme seit B10: ein Zeichen
-        # aus einer der Systemsymbolschriften der Symbolregel (die Lupe)
-        # behält seine Familie, sonst erschiene ein Ersatzkästchen. Seit D59
-        # (03.11.2026) gilt das auch für den Symbolbegleiter DejaVu Sans, wenn
-        # die gewählte UI-Schrift das Zeichen nicht selbst enthält.
-        if isinstance(font, tuple) and font and (
-                font[0] in glide_symbols.SYMBOL_FONT_FAMILIES
-                or (font[0] == glide_symbols.BUNDLED_SYMBOL_FAMILY and font[0] != app_font(11)[0])):
-            self.font = tuple(font)
-        else:
-            self.font = app_font(font[1], *font[2:])
+        # Explizite Schriften sind bereits aufgelöst, einschließlich Symbolbegleiter.
+        self.font = font if font is not None else app_font(glide_design.FONT_SIZES["small"], "bold", root=self)
         self.is_hovered = False
         self.is_pressed = False
         # Dauerhafte Füllung für Schaltflächen, die einen aktiven Zustand
@@ -1743,14 +1793,29 @@ class RoundedButton(DeferredDrawCanvas):
 
         glide_core_accessibility.refresh(self)
 
+    def set_drawn_icon(self, name):
+        """Zeichnet das Symbol selbst (`search`) statt der Systemglyphe; `None` kehrt zur Glyphe zurück."""
+        self.drawn_icon = name
+        self._draw()
+
     def state_colors(self, state):
-        """(Füllung, Schrift) für „ruhend“, „hover“ oder „aktiv“ – wie gezeichnet."""
+        """(Füllung, Schrift) für „ruhend“, „hover“, „pressed“ oder „aktiv“ – wie gezeichnet."""
+        palette = self.card_colors()
+        if palette:
+            fill = palette.pressed if state == "pressed" else (palette.hover if state == "hover" else palette.fill)
+            return fill, palette.text
         if state == "hover":
             return self.hover_fill, self.legible_text(self.hover_text_color, self.hover_fill)
         if state == "aktiv" and self.active_fill:
             schrift = self.active_text_color or self.hover_text_color
             return self.active_fill, self.legible_text(schrift, self.active_fill)
         return self.bg_color, self.legible_text(self.border_color, self.bg_color)
+
+    def card_colors(self):
+        surface = card_action_surface(self.master)
+        if surface and self.card_action_role and not self.icon and self.outline and self.active_fill is None:
+            return card_action_colors(surface, primary=self.card_action_role == "primary")
+        return None
 
     @staticmethod
     def legible_text(text_color, fill):
@@ -1799,11 +1864,20 @@ class RoundedButton(DeferredDrawCanvas):
 
     def _draw(self):
         self.delete("all")
-        w = max(self.winfo_width(), 30)
+        # Tatsächliche Breite, sobald Tk sie kennt: Ein schmaler Symbolknopf (Zeilengriff
+        # 20 px, D108) wurde vorher mit mindestens 30 px gezeichnet und die Glyphe stand
+        # rechts außerhalb. Die Mindestbreite gilt nur, solange noch keine Größe vorliegt.
+        w = self.winfo_width()
+        if w <= 1:
+            w = max(self.winfo_reqwidth(), 30)
         h = self.winfo_height() if self.winfo_height() > 1 else self.height
         pad = 2
 
-        if self.is_hovered:
+        palette = self.card_colors()
+        if palette:
+            fill = palette.pressed if self.is_pressed else (palette.hover if self.is_hovered else palette.fill)
+            text_color = palette.text
+        elif self.is_hovered:
             fill = self.hover_fill
             text_color = self.hover_text_color
         elif self.active_fill:
@@ -1814,7 +1888,7 @@ class RoundedButton(DeferredDrawCanvas):
             text_color = self.border_color
         text_color = self.legible_text(text_color, fill)
         focused = self.focus_get() is self
-        border_width = 2 if focused else 1.4
+        border_width = 2 if focused else (1.8 if self.active_fill else 1.4)
 
         if self.is_pressed and self.is_hovered:
             pad = 3
@@ -1833,10 +1907,15 @@ class RoundedButton(DeferredDrawCanvas):
             h - pad,
             self.radius,
             fill=fill,
-            outline=(self.border_color if focused else fill) if not self.outline
-                    else (fill if (self.active_fill or self.is_hovered) else self.border_color),
-            width=border_width if self.outline or focused else 0,
+            outline=fill if palette else (self.border_color if (focused or self.active_fill) else fill) if not self.outline
+                    else (self.border_color if (focused or self.active_fill) else (fill if self.is_hovered else self.border_color)),
+            width=border_width if self.outline or focused or self.active_fill else 0,
         )
+        if palette and focused:
+            self._rounded_rect(5, 5, w - 5, h - 5, max(2, self.radius - 3),
+                               fill="", outline=palette.focus, width=2)
+        if self.drawn_icon == "search":
+            return self._draw_search_icon(w, h, text_color)
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))
         self.display_text = self.text if self.icon else (
             glide_design.clip_title(self.text, glide_design.BUTTON_TEXT_MAX_CHARS) if self.wrap_text else
@@ -1845,9 +1924,11 @@ class RoundedButton(DeferredDrawCanvas):
         if versatz:
             text_id = self._draw_label_runs(text_color, w, h, versatz)
         else:
+            optical_offset = getattr(self, "optical_offset", None)
+            dx, dy = optical_offset(self.display_text, self.font) if optical_offset else (0, 0)
             text_id = self.create_text(
-                14 if self.text_anchor == "w" else w / 2,
-                h / 2,
+                14 if self.text_anchor == "w" else w / 2 + dx,
+                h / 2 + dy,
                 text=self.display_text,
                 fill=text_color,
                 font=self.font,
@@ -1860,6 +1941,15 @@ class RoundedButton(DeferredDrawCanvas):
             needed = max(self.height, bounds[3] - bounds[1] + 16)
             if int(self.cget("height")) != needed:
                 self.configure(height=needed)
+        paint_canvas_backdrop(self)
+
+    def _draw_search_icon(self, w, h, color):
+        """Zentrale Lupe aus `symbol_policy.search_icon_geometry` statt Systemglyphe (VIS-04)."""
+        try:
+            pixel = abs(int(self.tk.call("font", "actual", self.font, "-size"))) * float(self.tk.call("tk", "scaling"))
+        except (tk.TclError, ValueError):
+            pixel = 16.0
+        glide_symbols.draw_search_icon(self, w / 2, h / 2, pixel * 0.9, color)
         paint_canvas_backdrop(self)
 
     def label_lines(self, limit):
@@ -2020,7 +2110,7 @@ class ButtonFlow(tk.Frame):
                         continue
                 except tk.TclError:
                     continue
-                if compact and key not in self.compact_keys:
+                if key in getattr(self, "excluded_keys", ()) or (compact and key not in self.compact_keys):
                     hidden.append(button)
                     continue
                 visible.append((button, button.winfo_reqwidth() + self.gap))
@@ -2719,7 +2809,7 @@ def _app_control_ink_provider(canvas, font_spec, text, wrap_width):
 
 def _app_control_font_provider(size, *styles):
     try:
-        return ui_font(size, *styles)
+        return app_font(size, *styles)
     except Exception:
         return "TkDefaultFont"
 
@@ -4541,7 +4631,7 @@ class SavedFilters:
                 appearance.pack(fill='x', before=preview)
             else:
                 appearance.pack_forget()
-        app._make_dialog_button(body, glide_i18n.t("saved_view.field.appearance", "Darstellung und Sortierung …"), toggle_appearance,
+        app._make_dialog_button(body, glide_i18n.t("saved_view.field.appearance", "Darstellung und Sortierung"), toggle_appearance,
                                 'muted', width=300).pack(anchor='w', pady=(12, 0))
         appearance_maps = {
             'display': {glide_i18n.t("saved_view.choice.display_list", "Liste"): 'list',
@@ -5438,7 +5528,7 @@ class ItemWorkspace:
                 (glide_i18n.t("board.action.toggle_done", "Erledigt umschalten") + zusatz, self.toggle),
                 (glide_i18n.t("board.action.connect", "Verbinden") + zusatz, self.start_connect_mode),
                 (glide_i18n.t("board.action.card_scale", "Kartengröße") + zusatz, self.show_card_scale_menu),
-                (glide_i18n.t("board.action.show_card", "Auf dieser Karte zeigen …"), self.show_card_show_menu),
+                (glide_i18n.t("board.action.show_card", "Auf dieser Karte zeigen"), self.show_card_show_menu),
                 (glide_i18n.t("board.action.tidy", "Aufräumen") + zusatz, self.tidy_selection),
                 (glide_i18n.t("board.action.new_card", "Neue Karte daneben"), self.quick_next_card),
                 (glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), self.open_tab),
@@ -5453,18 +5543,18 @@ class ItemWorkspace:
                 ((glide_i18n.t("board.action.auto_off", "Automatisch anheften aus") if board["auto"] else glide_i18n.t("board.action.auto_on", "Automatisch anheften ein")),
                  lambda: self.configure_board("auto", not self.board()["auto"])),
                 (glide_i18n.t("board.action.find_cards", "Alle Karten finden"), self.find_cards),
-                (glide_i18n.t("board.action.card_content", "Karteninhalt …"), self.show_card_content_menu),
-                (glide_i18n.t("board.action.card_color", "Kartenfarbe …"), self.show_card_color_menu),
-                (glide_i18n.t("board.action.background", "Hintergrund …"), self.show_background_menu),
-                (glide_i18n.t("board.action.area_jump", "Zu Bereich springen …"), self.show_area_jump_menu),
+                (glide_i18n.t("board.action.card_content", "Karteninhalt"), self.show_card_content_menu),
+                (glide_i18n.t("board.action.card_color", "Kartenfarbe"), self.show_card_color_menu),
+                (glide_i18n.t("board.action.background", "Hintergrund"), self.show_background_menu),
+                (glide_i18n.t("board.action.area_jump", "Zu Bereich springen"), self.show_area_jump_menu),
                 (glide_i18n.t("board.action.present", "Präsentieren (Bereiche als Folien)"), self.start_presentation),
-                (glide_i18n.t("board.action.present_pdf", "Präsentation als PDF …"), self.print_presentation),
+                (glide_i18n.t("board.action.present_pdf", "Präsentation als PDF"), self.print_presentation),
                 ((glide_i18n.t("board.action.auto_connect_off", "Neue Karten verbinden aus") if board.get("auto_connect") else glide_i18n.t("board.action.auto_connect_on", "Neue Karten verbinden ein")),
                  lambda: self.configure_board("auto_connect", not self.board().get("auto_connect"))),
                 ((glide_i18n.t("board.action.fullscreen_exit", "Vollbild beenden") if self.board_focus_active() else glide_i18n.t("board.action.fullscreen", "Vollbild")),
                  self.toggle_board_focus),
-                (glide_i18n.t("board.action.export_canvas", "Als JSON Canvas (.canvas) …"), self.export_board_json_canvas),
-                (glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), self.print_board),
+                (glide_i18n.t("board.action.export_canvas", "Als JSON Canvas (.canvas)"), self.export_board_json_canvas),
+                (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.print_board),
             ],
         }
 
@@ -7067,9 +7157,8 @@ class ItemWorkspace:
         # unter der Liste statt über ihr. Gemerkt wird deshalb zusätzlich der
         # erste nachfolgende Nachbar, der sichtbar bleibt; an ihm richtet sich
         # der Rückweg wieder aus.
-        auszublenden = [widget for widget in (
-            getattr(app, "header_frame", None), getattr(app, "content_toolbar", None))
-            if widget is not None]
+        auszublenden = [widget for widget in (getattr(app, "header_card", None),)
+                        if widget is not None]
         versteckt = set(auszublenden)
         self._focus_hidden = []
         for widget in auszublenden:
@@ -7377,7 +7466,8 @@ class ItemWorkspace:
         menu = app._new_themed_popup_menu()
         bereiche = self.area_list()
         if not bereiche:
-            menu.add_command(label=glide_i18n.t("ui.show_area_jump_menu.no_areas_yet_new", "Noch keine Bereiche – „Neuer Bereich“ legt einen an."), state="disabled")
+            leer = glide_empty.menu_state("areas")
+            menu.add_command(label=glide_i18n.t(leer.key, leer.fallback), command=self.create_area)
         for area in bereiche:
             menu.add_command(label=area["name"], command=lambda value=area["id"]: self.jump_to_area(value))
         self._popup(menu, event)
@@ -7388,7 +7478,7 @@ class ItemWorkspace:
         self.selected_area = area["id"]
         menu = app._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("ui.show_area_menu.area", 'BEREICH „{wert}“', wert=area['name'][:30]), state="disabled")
-        menu.add_command(label=glide_i18n.t("ui.show_area_menu.rename", "   Umbenennen …"), command=lambda: self.rename_area(area["id"]))
+        menu.add_command(label=glide_i18n.t("ui.show_area_menu.rename", "   Umbenennen"), command=lambda: self.rename_area(area["id"]))
         farben = app._new_themed_popup_menu(menu)
         for name, key in tr_table(self.AREA_COLORS):
             farben.add_command(label=glide_action_menu.check_label(name, area["color"] == key), command=lambda value=key: self.set_area_color(area["id"], value))
@@ -7582,6 +7672,7 @@ class ItemWorkspace:
                             "x": (x + w) / faktor + self.CARD_GAP, "y": y / faktor}
         eingabe.bind("<Return>", lambda _event: self.confirm_quick_card())
         eingabe.bind("<KP_Enter>", lambda _event: self.confirm_quick_card())
+        eingabe.bind("<Tab>", lambda event, field=eingabe: app.complete_slash_command(event, entry=field))
         eingabe.bind("<Escape>", lambda _event: self.cancel_quick_card(refocus=True))
         eingabe.focus_set()
         return "break"
@@ -7600,25 +7691,54 @@ class ItemWorkspace:
         return "break"
 
     def confirm_quick_card(self):
-        """Enter legt den Punkt an – ein normaler Punkt seiner Liste, ein Rückgängig-Schritt."""
+        """Erfasst neben einer Karte mit denselben Regeln wie die übrige Eingabe."""
         app = self.app
         entwurf = getattr(self, "_quick_card", None)
-        if not entwurf:
+        if not entwurf or entwurf.get("submitting"):
             return "break"
-        text = " ".join(entwurf["entry"].get().split())
-        self.cancel_quick_card()
+        erfassung = parse_capture(" ".join(entwurf["entry"].get().split()), app.labels)
+        text, felder = erfassung.titel, erfassung.felder
         if not text:
             # Leer bestätigt ist wie Escape: kein leerer Punkt bleibt zurück.
+            self.cancel_quick_card()
             self.canvas.focus_set()
             return "break"
-        neu = app.new_item(text)
-        ziel = entwurf["list"]
+        if app.refresh_data_lock() is False or getattr(app, "_data_read_only", False):
+            app.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"), app.read_only_notice())
+            return "break"
+        if len(text) > app.CONTAINER_TITLE_MAX:
+            app.show_warning(glide_i18n.t("ui.submit.title", "Titel"),
+                             glide_i18n.t("ui.add_item.the_title_has_characters_2",
+                                          "Der Titel hat {len} Zeichen; erlaubt sind höchstens {container_title_max}. Bitte kürzen – längere Inhalte gehören in die Beschreibung.",
+                                          len=len(text), container_title_max=app.CONTAINER_TITLE_MAX))
+            return "break"
+        try:
+            felder = app.capture_item_fields(felder)
+        except ValueError as error:
+            app.show_warning(glide_i18n.t("ui.reminder_notification_text.reminder", "Erinnerung"), str(error))
+            return "break"
+        kinds = tuple(kind for kind, info in tr_table(app.LIST_KINDS).items() if info["accepts_items"])
+        ziel_id = entwurf["list"].get("id")
+        ziel = glide_task_editing.creation_target(app.lists, ziel_id, kinds)
+        if ziel is None:
+            app.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"),
+                             glide_i18n.t("ui.add_item_advanced.the_chosen_target_list",
+                                          "Die gewählte Zielliste ist nicht mehr verfügbar. Bitte die Eingabe erneut öffnen."))
+            return "break"
+        neu = app.new_item(text, **felder)
         scope = self.context()
-        with app.item_change((), restore=False, update_sidebar=True) as change:
-            ziel.setdefault("items", []).append(neu)
-            change.mark()
+        entwurf["submitting"] = True
+        try:
+            with app.item_change((), restore=False, update_sidebar=True, lists={ziel["id"]},
+                                 rollback_failed=True) as change:
+                ziel.setdefault("items", []).append(neu)
+                change.mark(neu["id"])
+        finally:
+            if getattr(self, "_quick_card", None) is entwurf:
+                entwurf["submitting"] = False
         if change.saved is False:
             return "break"
+        self.cancel_quick_card()
         schritt = 24 if self.board()["snap"] else 1
         x = max(0, min(20000, round(entwurf["x"] / schritt) * schritt))
         y = max(0, min(20000, round(entwurf["y"] / schritt) * schritt))
@@ -7627,9 +7747,27 @@ class ItemWorkspace:
             board = app.settings["pinboards"].setdefault(scope, copy.deepcopy(self.board(scope)))
             board.setdefault("cards", []).append({"list_id": ziel["id"], "item_id": neu["id"], "x": int(x),
                                                   "y": int(y), "scale": self.CARD_SCALE_DEFAULT})
-        self.save_view_change(anheften)
-        if self.board().get("auto_connect"):
-            self.toggle_connection(entwurf["source"], neu["id"], umschalten=False)
+            if auto_connect and not connection_limit_reached:
+                board.setdefault("connections", []).append({
+                    "from": entwurf["source"],
+                    "to": neu["id"],
+                    "style": self.connection_style(),
+                })
+
+        board_before = self.board()
+        auto_connect = bool(board_before.get("auto_connect"))
+        connection_limit_reached = len(board_before.get("connections", [])) >= self.MAX_CONNECTIONS
+        if not self.board_view_change(anheften, glide_i18n.t("toast.cards_pinned", "Karten angeheftet")):
+            app.show_warning(
+                glide_i18n.t("board.quick_task.saved_title", "Aufgabe gespeichert"),
+                glide_i18n.t("board.quick_task.saved_without_card",
+                             "Die Aufgabe ist in der Zielliste verfügbar. Ihre Pinnwandkarte konnte nicht gespeichert werden; bitte nicht erneut erfassen."),
+            )
+            return "break"
+        if auto_connect and connection_limit_reached:
+            app.show_warning(glide_i18n.t("board.title", "Pinnwand"),
+                             glide_i18n.t("board.max_connections", "Je Pinnwand sind höchstens {max} Verbindungen möglich.",
+                                          max=self.MAX_CONNECTIONS))
         self.selected_id = neu["id"]
         self.selected_ids = [neu["id"]]
         self._signature = None
@@ -7741,7 +7879,7 @@ class ItemWorkspace:
             return "break"
         menu = app._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("ui.show_connection_menu.heading", "VERBINDUNG"), state="disabled")
-        menu.add_command(label=glide_i18n.t("ui.show_connection_menu.label", "   Beschriften …"), command=lambda: self.label_connection(pair))
+        menu.add_command(label=glide_i18n.t("ui.show_connection_menu.label", "   Beschriften"), command=lambda: self.label_connection(pair))
         menu.add_command(label="   " + (glide_i18n.t("ui.show_connection_menu.solid", "Durchgezogen") if entry.get("dash") else glide_i18n.t("ui.show_connection_menu.dashed", "Gestrichelt")),
                          command=lambda: self.update_connection(pair, dash=not entry.get("dash")))
         farben = app._new_themed_popup_menu(menu)
@@ -8867,22 +9005,30 @@ class ItemWorkspace:
                      else "labels" if canvas.type(element) == "text" else "cards")
             canvas.addtag_withtag("layer:" + layer, element)
         if not cards:
-            canvas.create_text(24, 24, anchor="nw", width=max(200, canvas.winfo_width()-48), font=app_font(12), fill=app.theme["muted"],
-                               text=glide_i18n.t("ui.draw_board.no_cards_for_this", "Keine Karten für diesen Filter.") if board["cards"] else glide_i18n.t("ui.draw_board.the_board_is_empty", "Die Pinnwand ist leer. Über „Anheften“ vorhandene Inhalte auswählen oder doppelt auf die Fläche klicken."))
+            # WA-52: Titel und Erklärung aus dem gemeinsamen Katalog.
+            zustand = glide_empty.empty_state("pinboard", has_cards=bool(board["cards"]), hints=app.hints_shown())
+            canvas.create_text(24, 24, anchor="nw", width=max(200, canvas.winfo_width()-48), font=app_font(12, "bold"),
+                               fill=app.theme["text"], text=zustand.title, tags=("emptytitle",))
+            if zustand.description:
+                canvas.create_text(24, 48, anchor="nw", width=max(200, canvas.winfo_width()-48), font=app_font(11),
+                                   fill=app.theme["muted"], text=zustand.description, tags=("emptytext",))
             # Leerzustand mit einer Hauptaktion (MO-050).
-            text, befehl = ((glide_i18n.t("ui.draw_board.clear_filter", "Filter aufheben"), self.find_cards) if board["cards"]
-                            else (glide_i18n.t("ui.draw_board.pin_items", "Punkte anheften"), self.choose_cards))
+            text, befehl = ((zustand.primary[1], self.find_cards) if board["cards"]
+                            else (zustand.primary[1], self.choose_cards))
             knopf = getattr(self, "_empty_board_button", None)
             if knopf is None or not knopf.winfo_exists() or knopf.master is not canvas:
                 knopf = self._empty_board_button = app._make_dialog_button(canvas, text, befehl, "confirm",
                                                                            width=180, height=36)
             knopf.command = befehl
             knopf.set_text(text)
-            canvas.create_window(24, 84, anchor="nw", window=knopf, tags=("emptyaction",))
+            # Unter dem tatsächlich umbrochenen Text, nicht auf fester Höhe.
+            box = canvas.bbox("emptytext") or canvas.bbox("emptytitle")
+            knopf_y = max(84, (box[3] + 14) if box else 84)
+            canvas.create_window(24, knopf_y, anchor="nw", window=knopf, tags=("emptyaction",))
             figur = app.empty_state_mascot(canvas, getattr(self, "_empty_board_figure", None), bg_key="bg")
             self._empty_board_figure = figur
             if figur is not None:
-                canvas.create_window(24 + 180 + 16, 84 + 18 - app.EMPTY_STATE_MASCOT_SIZE // 2, anchor="nw",
+                canvas.create_window(24 + 180 + 16, knopf_y + 18 - app.EMPTY_STATE_MASCOT_SIZE // 2, anchor="nw",
                                      window=figur, tags=("emptyaction",))
         self.scale_board_view()
         # Nach dem Zoom neu rechnen: Die Linien laufen dann wieder genau von
@@ -9730,7 +9876,7 @@ class SavedViewWorkspace(ItemWorkspace):
             if key == selected:
                 button.set_active(self.app.theme['active'], self.app.theme['active_text'])
             flow.add(button)
-        flow.add(self.app._make_dialog_button(flow, glide_i18n.t("ui.render_tabs.edit_view", 'Ansicht bearbeiten …'), self.edit_view, 'muted', width=210))
+        flow.add(self.app._make_dialog_button(flow, glide_i18n.t("ui.render_tabs.edit_view", 'Ansicht bearbeiten'), self.edit_view, 'muted', width=210))
 
     def render_column_options(self):
         if not self.is_saved_view():
@@ -9792,7 +9938,7 @@ class SavedViewWorkspace(ItemWorkspace):
             return 'break'
         self.selected_id = identity
         menu = self.app._new_themed_popup_menu(self.canvas)
-        menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.edit", 'Bearbeiten …'), command=lambda: self.edit(identity))
+        menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.edit", 'Bearbeiten'), command=lambda: self.edit(identity))
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.open_in_source_list", 'In Quellliste öffnen'), command=lambda: self.open_source(identity))
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.done_open", 'Erledigt / offen'), command=lambda: self.app.toggle_item_done_anywhere(identity))
         if event:
@@ -9884,7 +10030,8 @@ class RichNoteEditor(tk.Frame):
             tag, start, end = span.get('tag'), span.get('start'), span.get('end')
             if not isinstance(tag, str):
                 raise ValueError('Ungültige Formatierung.')
-            if tag not in cls.FORMATS and tag not in links and tag not in images and not cls.ITEM_TAG.match(tag):
+            if (tag not in cls.FORMATS and tag not in links and tag not in images and not cls.ITEM_TAG.match(tag)
+                    and not glide_chapters.ANCHOR_TAG.match(tag)):
                 continue
             if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(text):
                 raise ValueError('Formatierungsbereich liegt außerhalb des Notiztextes.')
@@ -9990,7 +10137,7 @@ class RichNoteEditor(tk.Frame):
         menu.add_command(label=glide_i18n.t(
             "editor.menu.present", "Präsentieren (Überschriften als Folien)"),
             command=self.app.start_note_presentation)
-        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", "Folien als PDF …"),
+        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", "Folien als PDF"),
                          command=self.app.print_note_presentation)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.edit.undo", "Rückgängig"), command=self.undo)
@@ -10013,15 +10160,37 @@ class RichNoteEditor(tk.Frame):
     def offset(self, index):
         return len(self.text.get('1.0', index))
 
+    def anchor_tags(self):
+        return [str(t) for t in self.text.tag_names() if glide_chapters.ANCHOR_TAG.match(str(t))]
+
+    def stabilize_anchors(self, document):
+        """Kapitelanker vergeben und im Textfeld nachziehen, damit sie stabil bleiben (Format 27)."""
+        result, changed = glide_chapters.ensure_anchors(document)
+        if changed:
+            for tag in self.anchor_tags():
+                self.text.tag_delete(tag)
+            for span in result['spans']:
+                if glide_chapters.ANCHOR_TAG.match(span['tag']):
+                    self.text.tag_add(span['tag'], self.native_index(result['text'], span['start']),
+                                      self.native_index(result['text'], span['end']))
+        return result
+
+    def native_index(self, text, offset):
+        prefix = text[:offset]
+        line = prefix.count(chr(10)) + 1
+        tail = prefix.rsplit(chr(10), 1)[-1]
+        return f"{line}.{int(self.text.tk.call('string', 'length', tail))}"
+
     def document(self):
         spans = []
-        for tag in (*self.FORMATS, *self.links):
+        for tag in (*self.FORMATS, *self.links, *self.anchor_tags()):
             positions = self.text.tag_ranges(tag)
             for start, end in zip(positions[::2], positions[1::2]):
                 a, b = self.offset(start), self.offset(end)
                 if a < b:
                     spans.append({'tag': tag, 'start': a, 'end': b})
-        return self.normalize({'text': self.text.get('1.0', 'end-1c'), 'spans': spans, 'links': self.links})
+        return self.stabilize_anchors(
+            self.normalize({'text': self.text.get('1.0', 'end-1c'), 'spans': spans, 'links': self.links}))
 
     def load(self, document):
         value = self.normalize(document)
@@ -10029,7 +10198,7 @@ class RichNoteEditor(tk.Frame):
         try:
             self.text.delete('1.0', 'end')
             for tag in self.text.tag_names():
-                if str(tag).startswith(('link:', 'font:')):
+                if str(tag).startswith(('link:', 'font:', glide_chapters.ANCHOR_PREFIX)):
                     self.text.tag_delete(tag)
             self.links = value['links']
             self.text.insert('1.0', value['text'])
@@ -10185,7 +10354,7 @@ class RichNoteEditor(tk.Frame):
         self.text.mark_gravity('object_start', 'left')
         if value is None:
             value = self.app.themed_choice_dialog(glide_i18n.t("ui.insert_object_reference.local_reference", 'Lokaler Verweis'), glide_i18n.t("ui.insert_object_reference.select_a_page_list", 'Seite, Liste oder Aufgabe auswählen:'),
-                self.app.object_reference_choices(('list', getattr(self, 'entry_id', self.app.active_list_id))))
+                self.app.object_reference_choices(('list', getattr(self, 'entry_id', self.app.active_list_id)), chapters=True))
         if value is None:
             return 'break'
         key = glide_objects.parse(value)
@@ -10194,7 +10363,12 @@ class RichNoteEditor(tk.Frame):
             self.app.show_warning(glide_i18n.t("ui.insert_object_reference.reference", 'Verweis'), glide_i18n.t("ui.insert_object_reference.the_target_is_no", 'Das Ziel ist inzwischen nicht mehr verfügbar.'))
             return 'break'
         if self.text.compare('object_start', '==', 'object_end'):
-            self.text.insert('object_start', glide_objects.caption(key, index)[1])
+            beschriftung = glide_objects.caption(key, index)[1]
+            anker = glide_objects.anchor(value)
+            kapitel = glide_chapters.find_anchor(self.app.chapter_outline(index[key][1]), anker) if anker else None
+            if kapitel is not None:
+                beschriftung += ' › ' + kapitel.title
+            self.text.insert('object_start', beschriftung)
         tag = 'link:' + uuid.uuid4().hex
         self.links[tag] = value
         self.text.tag_configure(tag, foreground=self.app.theme['ui_accent'], underline=True)
@@ -10225,7 +10399,7 @@ class RichNoteEditor(tk.Frame):
     def add_object_reference_menu(self, menu):
         if self.add_object_reference_preview(menu):
             menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.add_object_reference_menu.page_list_or_task", '@ Seite, Liste oder Aufgabe …'), command=self.insert_object_reference)
+        menu.add_command(label=glide_i18n.t("ui.add_object_reference_menu.page_list_or_task", '@ Seite, Liste oder Aufgabe'), command=self.insert_object_reference)
         identity = getattr(self, 'entry_id', self.app.active_list_id)
         menu.add_cascade(label=glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", 'Verweise und Rückverweise'),
                          menu=self.app.build_object_reference_menu(('list', identity), menu))
@@ -10357,11 +10531,11 @@ class PageEditor(RichNoteEditor):
         self._image_push = {}
         self.selected_image = None
         theme = app.theme
-        # Die Werkzeuge stehen in der festen Leiste über der Fläche (27.09.2026),
-        # damit die Seite dort beginnt, wo jede Liste beginnt.
+        # Die feste Werkzeugleiste liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deshalb dieselbe Kartenfläche wie die übrigen Kopfbereiche.
         leiste_host = app.tool_band_host() if self.TOOLBAR_IN_BAND else None
         toolbar = ButtonFlow(leiste_host if leiste_host is not None else self,
-                             bg=theme['bg' if leiste_host is not None else 'card'], gap=6,
+                             bg=theme['card'], gap=6,
                              on_layout=app.schedule_fixed_layout_sync if leiste_host is not None else None,
                              single_line=True, required=(glide_i18n.t("editor.toolbar.more", 'Mehr'),))
         self.toolbar = toolbar
@@ -10411,12 +10585,14 @@ class PageEditor(RichNoteEditor):
         self._live_host = tk.Frame(self, bg=theme['card'])
         self._live_host.pack(side='bottom', fill='x')
         # Die aufgeklappten Fundstellen öffnen sich über der Fußzeile.
+        # UX-03 (Inhaberentscheidung 27.11.2026): Die Verknüpfungen öffnen sich
+        # unter dem Seitenkopf, ausgelöst vom Chip „N Verknüpfungen“ im Kopf.
         self._mentions_host = tk.Frame(self, bg=theme['card'])
-        self._mentions_host.pack(side='bottom', fill='x', padx=28, before=self._live_host)
+        self._mentions_host.pack(side='top', fill='x', padx=28)
         self._mentions_open = False
         self._mentions_button = app._make_dialog_button(
-            self._foot_row, glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis …'), self.toggle_mentions, 'muted', width=1, height=28)
-        self._mentions_button.pack(side='left', anchor='w')
+            self._foot_row, glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis'), self.toggle_mentions, 'muted', width=1, height=28)
+        # Seit UX-03 nicht mehr in der Fußzeile; das Objekt bleibt für bestehende Verweise.
         self.status.pack(side='left', fill='x', expand=True, padx=(12, 0))
         # Abnahme 23.11.2026: In der kleinsten Kopfstufe (Logo ausgeblendet) verschwindet
         # auch „Erwähnt ohne Verweis“, damit die Fußleiste nicht zweizeilig wird.
@@ -10463,6 +10639,7 @@ class PageEditor(RichNoteEditor):
             self.text.bind(f'<{modifier}-y>', self.redo)
             self.text.bind(f'<{modifier}-Shift-Z>', self.redo)
             self.text.bind(f'<{modifier}-v>', self.paste)
+            self.text.bind(f'<{modifier}-a>', lambda _e: self.select_all())
             # E-U3 A: Blockaktionen per Tastatur (wie Notion); ersetzt Tks
             # „Alles markieren“ auf Strg+/ – das bleibt über Strg+A erreichbar.
             self.text.bind(f'<{modifier}-slash>', self.show_block_actions)
@@ -10483,6 +10660,7 @@ class PageEditor(RichNoteEditor):
         self.text.bind('<KeyRelease>', lambda e: self.spread_line_tags(), add='+')
         self.text.bind('<FocusOut>', lambda e: self.flush())
         self.text.bind('<Button-1>', lambda e: self.select_image(None), add='+')
+        self.text.bind('<KeyPress>', lambda e: glide_page_images.deselect_on_typing(self), add='+')
         self.text.bind('<Button-1>', self.click_toggle_arrow, add='+')
         # Rechtsklick und schwebende Formatleiste (29.09.2026, R4).
         self.text.bind('<Button-3>', self.show_context_menu)
@@ -10552,8 +10730,11 @@ class PageEditor(RichNoteEditor):
 
     def create_block_handle(self):
         theme = self.app.theme
-        griff = tk.Label(self.text, name='block_handle', text=self.app.ICONS['block_handle'], bg=theme['card'],
-                         fg=theme['muted'], font=app_font(12), cursor='hand2', bd=0, padx=3, pady=0, takefocus=0)
+        # Griffachse (Design Richtlinien): dieselbe Symbolschrift wie die Zeilengriffe.
+        griff = ActionHandle(self.text, name="block_handle", glyph=self.app.ICONS["block_handle"],
+                             background=theme["card"], foreground=theme["muted"],
+                             font=self.app.symbol_font("block_handle", 12),
+                             cursor="hand2", takefocus=False)
         griff._accessible_name = glide_i18n.t("ui.create_block_handle.block_actions", 'Blockaktionen')
         self.app.add_tooltip(griff, glide_i18n.t("ui.create_block_handle.move_block_right_click", 'Block verschieben · Rechtsklick: Blockaktionen · {accel}', accel=self.app.accel('/')))
         griff.bind('<Enter>', lambda _event: griff.configure(bg=self.app.theme['hover'], fg=self.app.theme['text']))
@@ -10688,7 +10869,36 @@ class PageEditor(RichNoteEditor):
         zeile = getattr(self, '_block_handle_line', None)
         if zeile is None or not self.focus_block_line(zeile):
             return 'break'
+        kapitel = self.chapter_at_line(zeile)
+        if kapitel is not None:
+            return self.show_chapter_handle_menu(kapitel)
         return self.show_block_actions(anchor_widget=self._block_handle)
+
+    def chapter_at_line(self, zeile):
+        """Kapitel, dessen Überschrift auf dieser Zeile steht (Seiten mit Eintrag), sonst None."""
+        page_id = getattr(self, 'entry_id', None)
+        if page_id is None or self.app.page_entry(page_id) is None:
+            return None
+        try:
+            return next((k for k in glide_chapters.outline(self.document()) if k.line == zeile), None)
+        except ValueError:
+            return None
+
+    def show_chapter_handle_menu(self, kapitel):
+        """Griff an einer Kapitelzeile (Teil 05B): Kapitelaktionen, darunter die Blockaktionen."""
+        menu = self.app.build_chapter_menu(self.text, self.entry_id, kapitel.key)
+        if menu is None:
+            return self.show_block_actions(anchor_widget=self._block_handle)
+        menu.add_separator()
+        menu.add_command(label=glide_i18n.t("ui.chapter_handle.block_actions", "Blockaktionen"),
+                         command=lambda: self.show_block_actions(anchor_widget=self._block_handle))
+        self._chapter_handle_menu = menu
+        griff = self._block_handle
+        try:
+            menu.tk_popup(griff.winfo_rootx(), griff.winfo_rooty() + griff.winfo_height())
+        finally:
+            menu.grab_release()
+        return 'break'
 
     def block_drag_start(self, event):
         self.cancel_block_drag()
@@ -11119,9 +11329,13 @@ class PageEditor(RichNoteEditor):
         return 'break'
 
     def sync_foot_density(self):
-        """„Erwähnt ohne Verweis …“ nur zeigen, solange der Kopf nicht in der kleinsten Stufe steht."""
+        """Früher: „Erwähnt ohne Verweis …“ in der kleinsten Kopfstufe ausblenden.
+
+        Seit UX-03 (27.11.2026) steht der Zugang als Chip im Seitenkopf; die
+        Fußzeile trägt nur noch den Status und bleibt damit immer einzeilig.
+        """
         knopf = getattr(self, '_mentions_button', None)
-        if knopf is None:
+        if knopf is None or not knopf.winfo_manager():
             return
         try:
             eng = self.app.header_density() == 'minimal'
@@ -11139,10 +11353,12 @@ class PageEditor(RichNoteEditor):
             self._mentions_open = False
             # Ohne Kind behielt der Bereich seine Höhe (Mac-Abnahme 07.11.2026).
             self.app.collapse_if_empty(self._mentions_host)
+            self.app.update_page_chips()
             return
         self._mentions_open = True
         self._mentions_rows.pack(fill='x')
         self.render_mentions()
+        self.app.update_page_chips()
 
     def render_mentions(self):
         """Nur beim Aufklappen/Übernehmen; keine Suche beim Tippen oder Seitenaufbau."""
@@ -11155,12 +11371,16 @@ class PageEditor(RichNoteEditor):
         _canvas, rows = self.app._make_scroll_area(self._mentions_rows, height=150)
         theme = self.app.theme
         backlinks = incoming.get(target, set())
-        tk.Label(rows, text=glide_i18n.t("ui.render_mentions.backlinks", 'Rückverweise: {len}', len=len(backlinks)), bg=theme['input'], fg=theme['muted'],
-                 font=app_font(9), anchor='w').pack(fill='x')
+        # UX-03: Zählung für den Kopfchip; zwei benannte Abschnitte statt einer Zeile.
+        self.app.remember_link_count(self.entry_id, len(backlinks), len(hits))
+        tk.Label(rows, text=glide_i18n.t("ui.render_mentions.section_backlinks", 'Verweise hierher ({count})', count=len(backlinks)),
+                 bg=theme['input'], fg=theme['text'], font=app_font(9, 'bold'), anchor='w').pack(fill='x')
         for source in sorted(backlinks)[:20]:
             self.app._make_dialog_button(rows, glide_objects.caption(source, index)[1],
                 lambda key=source: self.app.open_object_reference(glide_objects.uri(*key)),
                 'muted', width=300, height=26).pack(anchor='w')
+        tk.Label(rows, text=glide_i18n.t("ui.render_mentions.section_mentions", 'Erwähnt ohne Verweis ({count})', count=len(hits)),
+                 bg=theme['input'], fg=theme['text'], font=app_font(9, 'bold'), anchor='w').pack(fill='x', pady=(8, 0))
         if not hits:
             tk.Label(rows, text=glide_i18n.t("ui.render_mentions.no_unlinked_mentions_found", 'Keine unverknüpften Erwähnungen gefunden.'), bg=theme['input'],
                      fg=theme['muted'], font=app_font(9), anchor='w').pack(fill='x')
@@ -11194,7 +11414,7 @@ class PageEditor(RichNoteEditor):
 
     def link_mention(self, hit):
         if self.app.link_unlinked_mention(('list', self.entry_id), hit) and self.winfo_exists():
-            self.render_mentions()
+            self.render_mentions()  # zählt neu und aktualisiert den Kopfchip
 
     def highlight_matches(self, key):
         """Markiert alle Vorkommen eines Suchbegriffs und zeigt das erste (G14h).
@@ -11319,6 +11539,11 @@ class PageEditor(RichNoteEditor):
         self.live_tree.bind('<space>', self.toggle_live_selection)
         self.live_tree.bind('<Return>', self.open_live_selection)
         self.live_tree.bind('<Double-Button-1>', self.open_live_selection)
+        for mod_key in ('Control', 'Command') if IS_MACOS else ('Control',):
+            self.live_tree.bind(f'<{mod_key}-c>', self.copy_live_selection)
+            for k in ('x', 'v', 'a'): self.live_tree.bind(f'<{mod_key}-{k}>', lambda _e: 'break')
+        for seq in (('<Delete>', '<BackSpace>', '<Command-BackSpace>') if IS_MACOS else ('<Delete>', '<BackSpace>')):
+            self.live_tree.bind(seq, lambda _e: 'break')
         if had_focus:
             self.live_tree.focus_set()
         footer = tk.Frame(self._live_host, bg=theme['card']); footer.pack(fill='x', pady=(3, 0))
@@ -11348,8 +11573,8 @@ class PageEditor(RichNoteEditor):
 
     def live_list_menu(self):
         menu = self.app._new_themed_popup_menu(self)
-        menu.add_command(label=glide_i18n.t("ui.live_list_menu.choose_list", 'Liste wählen …'), command=self.choose_live_target)
-        menu.add_command(label=glide_i18n.t("ui.live_list_menu.embed_another_live_list", 'Weitere Live-Liste einbetten …'), command=lambda: self.app.choose_live_list(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.live_list_menu.choose_list", 'Liste wählen'), command=self.choose_live_target)
+        menu.add_command(label=glide_i18n.t("ui.live_list_menu.embed_another_live_list", 'Weitere Live-Liste einbetten'), command=lambda: self.app.choose_live_list(self.entry_id))
         menu.add_command(label=glide_i18n.t("ui.live_list_menu.remove_link", 'Verknüpfung lösen'), command=lambda: self.app.remove_live_list(self.entry_id, self._live_target))
         self.popup(menu)
 
@@ -11377,6 +11602,27 @@ class PageEditor(RichNoteEditor):
             if state == 'active' and selected[0] in {row[0] for row in rows}:
                 self.app.edit_page_task(selected[0])
         return 'break'
+
+    def copy_live_selection(self, _event=None):
+        sel = self.live_tree.selection() if self.live_tree is not None else ()
+        found = self.app.find_item_in_lists(sel[0]) if sel and sel[0] != '_empty' else None
+        if found:
+            self.app.root.clipboard_clear()
+            self.app.root.clipboard_append('\n'.join(self.app.format_item_lines(found[0], [1])))
+            self.app.root.update_idletasks()
+            self.app.feedback('copied', 1)
+        return 'break'
+
+    def intercept_app_clipboard(self, action, event=None):
+        w = getattr(event, 'widget', None) or self.app.current_focus_widget()
+        if w is self.live_tree:
+            return self.copy_live_selection() if action == 'copy' else 'break'
+        if w is self.text or (w is not None and str(w).startswith(str(self))):
+            if action == 'select_all': return self.select_all()
+            if event is None and w is self.text and action in ('copy', 'paste'):
+                return self.copy_selection() if action == 'copy' else self.paste()
+            return 'break'
+        return 'break' if not self.app.tree.winfo_ismapped() else None
 
     # --- Darstellung ------------------------------------------------------
     def configure_tags(self):
@@ -11471,7 +11717,7 @@ class PageEditor(RichNoteEditor):
     # --- Dokument ---------------------------------------------------------
     def document(self):
         spans = []
-        tags = (*self.FORMATS, *self.links, *self.images,
+        tags = (*self.FORMATS, *self.links, *self.images, *self.anchor_tags(),
                 *(t for t in self.text.tag_names() if glide_task_refs.task_id(str(t))))
         laenge = len(self.text.get('1.0', 'end-1c'))
         for tag in tags:
@@ -11480,8 +11726,9 @@ class PageEditor(RichNoteEditor):
                 a, b = self.offset(start), min(self.offset(end), laenge)
                 if a < b:
                     spans.append({'tag': str(tag), 'start': a, 'end': b})
-        return self.normalize({'text': self.text.get('1.0', 'end-1c'), 'spans': spans, 'links': self.links,
-                               'images': self.images})
+        return self.stabilize_anchors(
+            self.normalize({'text': self.text.get('1.0', 'end-1c'), 'spans': spans, 'links': self.links,
+                            'images': self.images}))
 
     def load(self, document):
         wert = self.normalize(document)
@@ -11503,7 +11750,16 @@ class PageEditor(RichNoteEditor):
         try:
             leer = not self.text.get('1.0', 'end-1c') and not self.images
             if leer:
-                hinweis.place(x=int(float(self.text.cget('padx'))), y=int(float(self.text.cget('pady'))))
+                # PAGE-01 (Befund 26.11.2026, macOS/Tk 9): `place(x=padx)` landete
+                # unter Tk 9 bei doppeltem Innenabstand – der Hinweis stand eine
+                # ganze Lesespalteneinrückung rechts und tiefer als Schreibmarke
+                # und Blockgriff. Jetzt an der ersten Zeile selbst, über `place_at`.
+                zeile = self.text.dlineinfo('1.0')
+                if zeile:
+                    x, y = zeile[0], zeile[1] + int(float(self.text.cget('spacing1') or 0))
+                else:
+                    x, y = int(float(self.text.cget('padx'))), int(float(self.text.cget('pady')))
+                self.place_at(hinweis, x, y)
             else:
                 hinweis.place_forget()
         except tk.TclError:
@@ -11914,13 +12170,13 @@ class PageEditor(RichNoteEditor):
 
     def add_task_menu(self, menu):
         writable = not getattr(self.app, '_data_read_only', False)
-        menu.add_command(label=glide_i18n.t("ui.add_task_menu.link_task", 'Aufgabe verknüpfen …'), command=self.insert_task_reference,
+        menu.add_command(label=glide_i18n.t("ui.add_task_menu.link_task", 'Aufgabe verknüpfen'), command=self.insert_task_reference,
                          state='normal' if writable else 'disabled')
         identity = next((glide_task_refs.task_id(str(tag)) for tag in self.text.tag_names('insert')
                          if glide_task_refs.task_id(str(tag))), None)
         found = self.app.find_item_in_lists(identity) if identity else None
         own = bool(found and found[3]['id'] == self.entry_id)
-        menu.add_command(label=glide_i18n.t("ui.add_task_menu.move_to_list", 'In Liste übernehmen …'), command=self.move_task_to_list,
+        menu.add_command(label=glide_i18n.t("ui.add_task_menu.move_to_list", 'In Liste übernehmen'), command=self.move_task_to_list,
                          state='normal' if writable and own else 'disabled')
 
     def move_task_to_list(self):
@@ -12139,6 +12395,27 @@ class PageEditor(RichNoteEditor):
             kurz = text if len(text) <= 48 else text[:47] + '…'
             gliederung.add_command(label='   ' * (stufe - 1) + kurz, command=lambda i=index: self.jump_to(i))
         menu.add_cascade(label=glide_i18n.t("ui.add_outline_menu.outline", 'Gliederung'), menu=gliederung, state='normal' if eintraege else 'disabled')
+        if self.app.is_page_list(self.app.page_entry(self.entry_id)):
+            self.flush()
+            kapitel = glide_chapters.current(glide_chapters.outline(self.document()), self.offset('insert'))
+            menu.add_command(label=glide_i18n.t("chapter.new", 'Neues Kapitel'), command=self.insert_chapter,
+                             state='disabled' if getattr(self.app, '_data_read_only', False) else 'normal')
+            if kapitel is not None:
+                menu.add_cascade(label=glide_i18n.t("chapter.current", 'Aktuelles Kapitel: {title}', title=kapitel.title[:40]),
+                                 menu=self.app.build_chapter_menu(menu, self.entry_id, kapitel.key))
+
+    def insert_chapter(self):
+        """Neue Überschrift 2 unter der aktuellen Zeile; der Platzhalter ist markiert und wird überschrieben."""
+        titel = glide_i18n.t("chapter.placeholder", 'Neues Kapitel')
+        self.text.mark_set('insert', 'insert lineend')
+        self.text.insert('insert', '\n' + titel)
+        self.set_block('h2')
+        zeile = self.text.index('insert').split('.')[0]
+        self.text.tag_remove('sel', '1.0', 'end')
+        self.text.tag_add('sel', f'{zeile}.0', f'{zeile}.0 lineend')
+        self.text.mark_set('insert', f'{zeile}.0 lineend')
+        self.text.focus_set()
+        self.flush()
 
     def show_heading_menu(self):
         menu = self.app._new_themed_popup_menu(self)
@@ -12166,23 +12443,23 @@ class PageEditor(RichNoteEditor):
         self.add_outline_menu(menu)
         self.add_object_reference_menu(menu)
         if self.app.is_page_list(entry := self.app.page_entry(self.entry_id)) and glide_pages.edit_time_text(entry.get("updated_at")):
-            menu.add_command(label=glide_i18n.t("page.edit_time.action", "Bearbeitungszeit anzeigen …"),
+            menu.add_command(label=glide_i18n.t("page.edit_time.action", "Bearbeitungszeit anzeigen"),
                              command=self.show_page_edit_time)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten …'), command=lambda: self.app.choose_live_list(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten'), command=lambda: self.app.choose_live_list(self.entry_id))
         menu.add_cascade(label=glide_i18n.t("ui.build_page_menu.cover_image", 'Titelbild'), menu=self.app.page_cover_menu(self.entry_id, menu))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", 'Pixelsymbol …'), command=self.choose_page_icon,
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", 'Pixelsymbol'), command=self.choose_page_icon,
                          state='disabled' if getattr(self.app, '_data_read_only', False) else 'normal')
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen …'), command=self.choose_images)
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen'), command=self.choose_images)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", 'Trennlinie'), command=self.insert_divider)
-        menu.add_command(label='Link …', command=self.insert_link)
+        menu.add_command(label="Link", command=self.insert_link)
         self.add_task_menu(menu)
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.paste_page_from_clipboard", 'Seite aus Zwischenablage einfügen'), command=self.paste_markdown)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("board.action.print_pdf", 'Drucken und PDF …'), command=lambda: self.app.print_page(self.entry_id))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.save_as_markdown", 'Als Markdown speichern …'), command=lambda: self.app.export_page_markdown(self.entry_id))
+        menu.add_command(label=glide_i18n.t("board.action.print_pdf", 'Drucken und PDF'), command=lambda: self.app.print_page(self.entry_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.save_as_markdown", 'Als Markdown speichern'), command=lambda: self.app.export_page_markdown(self.entry_id))
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.copy_page", 'Seite kopieren'), command=lambda: self.app.copy_page_markdown(self.entry_id))
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.export_as_glide_page", 'Als Glide-Seite exportieren …'),
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.export_as_glide_page", 'Als Glide-Seite exportieren'),
                          command=lambda: self.app.export_glide_pages([self.entry_id], []))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.edit.undo", 'Rückgängig'), command=self.undo)
@@ -12292,15 +12569,38 @@ class PageEditor(RichNoteEditor):
                       ('Mehr', self.show_page_actions)]
         return eintraege
 
-    def convert_block(self, tag):
-        """„Umwandeln in“: Text macht die Zeile schlicht, sonst die gewählte Blockart."""
-        self.hide_format_bar()
+    @staticmethod
+    def block_choice_active(tag, blocks):
+        """Ob die Blockart `tag` der Auswahl „Umwandeln in“ auf einer Zeile mit `blocks` gilt.
+
+        Eine Aufklappüberschrift trägt `toggle` und `hN` zugleich; sie gilt
+        weder als schlichte Aufklappliste noch als schlichte Überschrift.
+        """
+        blocks = set(blocks or ())
+        heading = {'h1', 'h2', 'h3', 'h4'} & blocks
         if tag == 'text':
+            return not blocks & {'h1', 'h2', 'h3', 'h4', 'bullet', 'number', 'task', 'toggle', 'quote',
+                                 'callout', 'codeblock'}
+        if tag.startswith('toggle_h'):
+            return 'toggle' in blocks and ('h' + tag[-1]) in blocks
+        if tag == 'toggle':
+            return 'toggle' in blocks and not heading
+        if tag in ('h1', 'h2', 'h3', 'h4'):
+            return tag in blocks and 'toggle' not in blocks
+        return tag in blocks
+
+    def convert_block(self, tag):
+        """„Umwandeln in“: Text macht die Zeile schlicht, sonst die gewählte Blockart.
+
+        PAGE-05 (27.11.2026): Wer die bereits gewählte Blockart erneut wählt,
+        bekommt wie bei den Knöpfen der Werkzeugleiste (`set_block`) wieder
+        Text; der Inhalt der Zeile bleibt, nur Blockart und Präfix gehen.
+        """
+        self.hide_format_bar()
+        vorher = self.line_blocks()
+        if tag == 'text' or self.block_choice_active(tag, vorher):
             self.clear_line_block()
             self.flush()
-            return 'break'
-        vorher = self.line_blocks()
-        if tag in vorher:
             return 'break'
         return self.set_block(tag)
 
@@ -12339,6 +12639,8 @@ class PageEditor(RichNoteEditor):
             for tag in original_tags:
                 self.text.tag_add(tag, f'{start} linestart', first_end)
         self.flush()
+        # EDITOR-01: Adressen im eingefügten Text werden Links – eigener Rückgängig-Schritt.
+        self.autolink_range(start, 'insert')
         return 'break'
 
     def select_all(self):
@@ -12422,6 +12724,199 @@ class PageEditor(RichNoteEditor):
         self.flush()
         return 'break'
 
+    # --- EDITOR-01: Adressen automatisch als Link (27.11.2026) --------------
+    AUTOLINK_SKIP_TAGS = frozenset({'code', 'codeblock'})
+    LINK_PATTERN = re.compile(r'^(https?://|mailto:)[^\s]+$')
+
+    def autolink_range(self, start, end):
+        """Erkannte Adressen zwischen `start` und `end` zu Links machen; True, wenn welche entstanden.
+
+        Code, Codeblöcke und bestehende Links bleiben unberührt. Der Text davor
+        ist ein eigener Rückgängig-Schritt: Rückgängig nimmt zuerst nur den Link
+        zurück. Glide öffnet und ruft dabei nichts auf.
+        """
+        try:
+            start = self.text.index(start)
+            inhalt = self.text.get(start, end)
+        except tk.TclError:
+            return False
+        neu = False
+        for a, b, url in glide_page_markdown.find_links(inhalt):
+            von, bis = f'{start} +{a}c', f'{start} +{b}c'
+            tags = set(self.text.tag_names(von)) | set(self.text.tag_names(f'{bis} -1c'))
+            if tags & self.AUTOLINK_SKIP_TAGS or any(str(t) in self.links for t in tags):
+                continue
+            if not neu:
+                self.flush()
+                neu = True
+            tag = 'link:' + uuid.uuid4().hex
+            self.links[tag] = url
+            self.text.tag_configure(tag, foreground=self.app.theme['ui_accent'], underline=True)
+            self.text.tag_add(tag, von, bis)
+        if neu:
+            self.flush()
+        return neu
+
+    def autolink_before_insert(self):
+        """Vor Leerzeichen oder Zeilenumbruch: endet hier eine Adresse, wird sie ein Link."""
+        try:
+            zeile = self.text.index('insert linestart')
+            treffer = glide_page_markdown.link_before(self.text.get(zeile, 'insert'))
+        except tk.TclError:
+            return False
+        if not treffer:
+            return False
+        return self.autolink_range(f'{zeile} +{treffer[0]}c', f'{zeile} +{treffer[1]}c')
+
+    def link_tag_at(self, index='insert'):
+        """Der Link-Tag an `index` (auch direkt vor der Schreibmarke) oder None."""
+        for stelle in (index, f'{index} -1c'):
+            try:
+                for tag in self.text.tag_names(stelle):
+                    if str(tag) in self.links:
+                        return str(tag)
+            except tk.TclError:
+                continue
+        return None
+
+    def copy_link(self, tag):
+        url = self.links.get(tag)
+        if url:
+            self.text.clipboard_clear()
+            self.text.clipboard_append(url)
+        return 'break'
+
+    def edit_link(self, tag):
+        url = self.links.get(tag)
+        if not url:
+            return 'break'
+        neu = self.app.themed_input_dialog(
+            'Link', glide_i18n.t("ui.insert_link.https_http_or_mailto", 'https://, http:// oder mailto:'),
+            initial=url, ok_text=glide_i18n.t("button.apply", 'Übernehmen'))
+        if neu is None:
+            return 'break'
+        neu = neu.strip()
+        if not self.LINK_PATTERN.match(neu) or len(neu) > 2048:
+            self.app.show_warning('Link', glide_i18n.t(
+                "ui.insert_link.please_enter_a_valid", 'Bitte eine gültige Web- oder E-Mail-Adresse eingeben.'))
+            return 'break'
+        self.flush()
+        self.links[tag] = neu
+        self.flush()
+        return 'break'
+
+    def remove_link(self, tag):
+        """Link entfernen, der Text bleibt (eigener Rückgängig-Schritt)."""
+        if tag not in self.links:
+            return 'break'
+        self.flush()
+        self.text.tag_remove(tag, '1.0', 'end')
+        self.flush()
+        return 'break'
+
+    def open_link_tag(self, tag):
+        """Link öffnen – nur auf ausdrücklichen Befehl, nur http(s)/mailto oder Glide-Verweise."""
+        url = self.links.get(tag)
+        if not url:
+            return 'break'
+        if glide_objects.parse(url):
+            self.app.open_object_reference(url)
+            return 'break'
+        if self.LINK_PATTERN.match(url):
+            import webbrowser
+            webbrowser.open(url)
+        return 'break'
+
+    def add_link_menu(self, menu):
+        """Öffnen, Kopieren, Bearbeiten, Entfernen – wenn die Schreibmarke auf einem Link steht."""
+        tag = self.link_tag_at()
+        if tag is None:
+            return False
+        menu.add_command(label=glide_i18n.t("editor.menu.link_open", "Link öffnen"),
+                         command=lambda t=tag: self.open_link_tag(t))
+        menu.add_command(label=glide_i18n.t("editor.menu.link_copy", "Link kopieren"),
+                         command=lambda t=tag: self.copy_link(t))
+        menu.add_command(label=glide_i18n.t("editor.menu.link_edit", "Link bearbeiten"),
+                         command=lambda t=tag: self.edit_link(t))
+        menu.add_command(label=glide_i18n.t("editor.menu.link_remove", "Link entfernen"),
+                         command=lambda t=tag: self.remove_link(t))
+        menu.add_separator()
+        return True
+
+    def block_bounds(self, index='insert'):
+        """Anfang und Ende des Blocks an `index`: die Zeile, ein Codeblock als Ganzes."""
+        start = self.text.index(f'{index} linestart')
+        end = self.text.index(f'{index} lineend')
+        if 'codeblock' in self.line_blocks(index):
+            while (self.text.compare(start, '>', '1.0')
+                   and 'codeblock' in self.line_blocks(f'{start} -1l')):
+                start = self.text.index(f'{start} -1l linestart')
+            while (self.text.compare(f'{end} +1c', '<', 'end')
+                   and 'codeblock' in self.line_blocks(f'{end} +1c')):
+                end = self.text.index(f'{end} +1c lineend')
+        return start, end
+
+    def copy_block(self, cut=False):
+        """PAGE-03 (27.11.2026): den ganzen Block an der Schreibmarke kopieren, ohne Markierung.
+
+        In die Zwischenablage kommt Markdown des Blocks. Glide fügt ihn damit
+        auf jeder Seite und Notiz mit Blockart und Inlineformaten ein; Links
+        und Aufgaben bekommen dabei neue Identitäten, eine kopierte Aufgabe
+        wird eine neue Aufgabe. Andere Programme erhalten lesbares Markdown.
+        """
+        self.hide_format_bar()
+        if not self._line_is_movable():
+            return 'break'
+        start, end = self.block_bounds()
+        if not self.text.get(start, end).strip():
+            return 'break'
+
+        def zustand(item_id):
+            found = self.app.find_item_in_lists(item_id)
+            return (found[0].get('text'), found[0].get('done')) if found else None
+
+        markdown = glide_page_markdown.block_markdown(self.document(), self.offset(start), self.offset(end),
+                                                      zustand)
+        self.text.clipboard_clear()
+        self.text.clipboard_append(markdown)
+        # Einzeilige Blöcke erkennt `looks_like_markdown` nicht; Glide merkt sich
+        # deshalb den eigenen Inhalt und fügt ihn sicher als Block ein.
+        self.app._page_block_clipboard = markdown
+        if cut:
+            self.text.delete(start, f'{end} +1c' if self.text.compare(f'{end} +1c', '<', 'end') else end)
+            self.flush()
+        else:
+            self.status.configure(text=glide_i18n.t(
+                "editor.status.block_copied", "Block kopiert – mit {accel} auf jeder Seite einfügen",
+                accel=self.app.accel('V')))
+        return 'break'
+
+    def duplicate_block(self):
+        """PAGE-03 (Teil 03): den ganzen Block unter sich verdoppeln, ohne die Zwischenablage zu berühren.
+
+        Derselbe Weg wie Kopieren und Einfügen (`block_markdown` → `insert_markdown`):
+        Blockart und Inlineformate bleiben, Links und Aufgaben bekommen neue
+        Identitäten – eine verdoppelte Aufgabe ist eine neue Aufgabe.
+        """
+        self.hide_format_bar()
+        if not self._line_is_movable():
+            return 'break'
+        start, end = self.block_bounds()
+        if not self.text.get(start, end).strip():
+            return 'break'
+
+        def zustand(item_id):
+            found = self.app.find_item_in_lists(item_id)
+            return (found[0].get('text'), found[0].get('done')) if found else None
+
+        markdown = glide_page_markdown.block_markdown(self.document(), self.offset(start), self.offset(end), zustand)
+        if self.text.compare(f'{end} +1c', '<', 'end'):
+            self.text.mark_set('insert', f'{end} +1c')
+        else:
+            self.text.insert(end, '\n')
+            self.text.mark_set('insert', 'end-1c')
+        return self.insert_markdown(markdown)
+
     def delete_line(self):
         self.hide_format_bar()
         if not self._line_is_movable():
@@ -12451,7 +12946,7 @@ class PageEditor(RichNoteEditor):
         return 'break'
 
     # E-U3 A (D55): Blockaktionen durchsuchbar – Griff, Strg/Cmd+/ und Kontextmenü.
-    BLOCK_ACTION_SEARCH_LABEL = 'Blockaktionen suchen …'
+    BLOCK_ACTION_SEARCH_LABEL = 'Blockaktionen suchen'
     BLOCK_ACTION_SECTIONS = ('Bearbeiten', 'Aufgabe', 'Formatieren', 'Zeile')
     BLOCK_ACTION_ORDER = ('Umwandeln in', 'Zeile', 'Formatieren', 'Bearbeiten', 'Aufgabe')
 
@@ -12508,6 +13003,7 @@ class PageEditor(RichNoteEditor):
         menu = self.app._new_themed_popup_menu(self)
         if self.add_object_reference_preview(menu):
             menu.add_separator()
+        self.add_link_menu(menu)
         menu.add_command(label=glide_i18n.t("editor.menu.cut", "Ausschneiden"),
                          command=lambda: self.copy_selection(cut=True), state=zustand)
         menu.add_command(label=glide_i18n.t("editor.menu.copy", "Kopieren"),
@@ -12525,7 +13021,7 @@ class PageEditor(RichNoteEditor):
         formate = self.app._new_themed_popup_menu(menu)
         for label, tag in self.inline_formats():
             formate.add_command(label=label, command=lambda t=tag: self.format(t), state=zustand)
-        formate.add_command(label=glide_i18n.t("editor.menu.link", "Link …"),
+        formate.add_command(label=glide_i18n.t("editor.menu.link", "Link"),
                             command=self.insert_link, state=zustand)
         formate.add_separator()
         formate.add_command(label=glide_i18n.t("editor.menu.remove_format", "Formatierung entfernen"),
@@ -12534,7 +13030,7 @@ class PageEditor(RichNoteEditor):
         umwandeln = self.app._new_themed_popup_menu(menu)
         aktuell = set(self.line_blocks())
         for label, tag in self.block_choices():
-            gewaehlt = (tag in aktuell) or (tag == 'text' and not aktuell & {t for _l, t in tr_table(self.BLOCK_CHOICES)})
+            gewaehlt = self.block_choice_active(tag, aktuell)
             umwandeln.add_command(label=glide_action_menu.check_label(label, gewaehlt),
                                   command=lambda t=tag: self.convert_block(t))
         menu.add_cascade(label=glide_i18n.t("editor.menu.convert", "Umwandeln in"), menu=umwandeln)
@@ -12544,6 +13040,12 @@ class PageEditor(RichNoteEditor):
                          command=lambda: self.move_line(-1), state=beweglich)
         menu.add_command(label=glide_i18n.t("editor.menu.line_down", "Zeile nach unten"),
                          command=lambda: self.move_line(1), state=beweglich)
+        menu.add_command(label=glide_i18n.t("editor.menu.copy_block", "Block kopieren"),
+                         command=self.copy_block, state=beweglich)
+        menu.add_command(label=glide_i18n.t("editor.menu.cut_block", "Block ausschneiden"),
+                         command=lambda: self.copy_block(cut=True), state=beweglich)
+        menu.add_command(label=glide_i18n.t("editor.menu.duplicate_block", "Block duplizieren"),
+                         command=self.duplicate_block, state=beweglich)
         menu.add_command(label=glide_i18n.t("editor.menu.duplicate_line", "Zeile duplizieren"),
                          command=self.duplicate_line, state=beweglich)
         menu.add_command(label=glide_i18n.t("editor.menu.delete_line", "Zeile löschen"),
@@ -12616,8 +13118,11 @@ class PageEditor(RichNoteEditor):
 
     def _format_bar_block_menu(self):
         menu = self.app._new_themed_popup_menu(self)
+        aktuell = set(self.line_blocks())
         for label, tag in self.block_choices():
-            menu.add_command(label=label, command=lambda t=tag: self.convert_block(t))
+            # Wie „Umwandeln in“: die geltende Blockart mit Haken; erneut gewählt wird sie wieder Text.
+            menu.add_command(label=glide_action_menu.check_label(label, self.block_choice_active(tag, aktuell)),
+                             command=lambda t=tag: self.convert_block(t))
         self.popup(menu)
 
     # --- Tippen wie in Notion --------------------------------------------
@@ -12625,6 +13130,7 @@ class PageEditor(RichNoteEditor):
                ('[]', 'task'), ('[ ]', 'task'), ('>', 'quote'))
 
     def markdown_shortcut(self, event=None):
+        self.autolink_before_insert()
         start = self.text.index('insert linestart')
         vorher = self.text.get(start, 'insert')
         if self.line_blocks():
@@ -12641,6 +13147,7 @@ class PageEditor(RichNoteEditor):
         return None
 
     def newline(self, event=None):
+        self.autolink_before_insert()
         start, end = self.line_bounds()
         zeile = self.text.get(start, end)
         bloecke = self.line_blocks()
@@ -12703,7 +13210,7 @@ class PageEditor(RichNoteEditor):
             menu.add_command(label=label, command=lambda t=tag: self.set_block(t) if t != 'text' else None)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", "Trennlinie"),
                          command=self.insert_divider)
-        menu.add_command(label=glide_i18n.t("editor.menu.insert_image", "Bild …"),
+        menu.add_command(label=glide_i18n.t("editor.menu.insert_image", "Bild"),
                          command=self.choose_images)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("editor.menu.paste_page", "Seite aus Zwischenablage einfügen"),
@@ -12873,7 +13380,7 @@ class PageEditor(RichNoteEditor):
             else:
                 fluss = 'imgflow:' + kennung
                 if info['mode'] == 'left':
-                    text.tag_configure(fluss, lmargin1=breite + self.IMAGE_GAP, lmargin2=breite + self.IMAGE_GAP)
+                    text.tag_configure(fluss, lmargin1=breite + self.IMAGE_GAP, lmargin2=breite + self.IMAGE_GAP, wrap='word')
                 else:
                     text.tag_configure(fluss, rmargin=breite + self.IMAGE_GAP, wrap='word')
                 if schub:
@@ -12979,7 +13486,7 @@ class PageEditor(RichNoteEditor):
             view.bind(sequenz, lambda e, k=key: self.image_menu(k, e))
         for sequenz in ('<Delete>', '<BackSpace>'):
             view.bind(sequenz, lambda e, k=key: self.remove_image(k))
-        view.bind('<Escape>', lambda e: self.select_image(None))
+        view.bind('<Escape>', lambda e: glide_page_images.escape(self))
         for sequenz, modus in (('<Left>', 'left'), ('<Right>', 'right'), ('<Up>', 'center')):
             view.bind(f'<Alt-{sequenz[1:]}', lambda e, k=key, m=modus: self.set_image_mode(k, m))
         # Das Mausrad über einem Bild scrollt die Seite, nicht das Bild.
@@ -13021,7 +13528,7 @@ class PageEditor(RichNoteEditor):
             view.create_rectangle(0, 0, breite - 1, hoehe - 1, fill=theme['input'], outline=theme['line'])
             name = (self.app.page_attachment(self.entry_id, (self.images.get(key) or {}).get('attachment')) or {}).get('name')
             view.create_text(breite // 2, hoehe // 2, width=breite - 16, fill=theme['muted'], font=app_font(10),
-                             text=(f'{name}\n' + (glide_i18n.t("ui.render_image.loading", 'Wird geladen …') if view._conversion_pending else glide_i18n.t("ui.render_image.no_preview", 'Keine Vorschau')) if name else glide_i18n.t("ui.render_image.image_missing", 'Bild fehlt')), justify='center')
+                             text=(f'{name}\n' + (glide_i18n.t("ui.render_image.loading", 'Wird geladen') if view._conversion_pending else glide_i18n.t("ui.render_image.no_preview", 'Keine Vorschau')) if name else glide_i18n.t("ui.render_image.image_missing", 'Bild fehlt')), justify='center')
         if key == self.selected_image:
             view.create_rectangle(1, 1, breite - 2, hoehe - 2, outline=theme['ui_accent'], width=2)
             griff_x = 0 if self.images[key]['mode'] == 'right' else breite - 12
@@ -13454,11 +13961,9 @@ class PageEditor(RichNoteEditor):
             self.insert_anchor(key, 'glide_bildziel')
             self.text.mark_set('glide_bildziel', f'glide_bildziel +2c')
             neu.append(key)
-        self.text.mark_unset('glide_bildziel')
         self.flush()
         self.layout_images()
-        if neu:
-            self.select_image(neu[-1])
+        glide_page_images.finish_insert(self, neu)
         key = "editor.status.image_inserted" if len(neu) == 1 else "editor.status.images_inserted"
         fallback = glide_i18n.t("editor.status.image_inserted", "1 Bild eingefügt") if len(neu) == 1 else glide_i18n.t("editor.status.images_inserted", "{count} Bilder eingefügt")
         self.status.configure(text=glide_i18n.t(key, fallback, count=len(neu)))
@@ -13470,7 +13975,8 @@ class PageEditor(RichNoteEditor):
             inhalt = self.clipboard_get()
         except tk.TclError:
             return None
-        if glide_page_markdown.looks_like_markdown(inhalt):
+        if (glide_page_markdown.looks_like_markdown(inhalt)
+                or (inhalt and inhalt == getattr(self.app, '_page_block_clipboard', None))):
             self.insert_markdown(inhalt)
             return 'break'
         return self.paste_plain()
@@ -13540,14 +14046,14 @@ class NoteEditor(PageEditor):
         self.add_outline_menu(menu)
         self.add_object_reference_menu(menu)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen …'), command=self.choose_images)
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.insert_image", 'Bild einfügen'), command=self.choose_images)
         menu.add_command(label=glide_i18n.t("editor.menu.divider", 'Trennlinie'), command=self.insert_divider)
-        menu.add_command(label='Link …', command=self.insert_link)
+        menu.add_command(label="Link", command=self.insert_link)
         self.add_task_menu(menu)
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.paste_page_from_clipboard", 'Seite aus Zwischenablage einfügen'), command=self.paste_markdown)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("editor.menu.present", 'Präsentieren (Überschriften als Folien)'), command=self.app.start_note_presentation)
-        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", 'Folien als PDF …'), command=self.app.print_note_presentation)
+        menu.add_command(label=glide_i18n.t("editor.menu.slides_pdf", 'Folien als PDF'), command=self.app.print_note_presentation)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.build_page_menu.full_width", 'Volle Breite') if not self.app.settings.get('page_full_width') else glide_i18n.t("ui.build_page_menu.reading_width", 'Lesebreite'),
                          command=self.toggle_width)
@@ -13585,13 +14091,14 @@ class GalleryView(tk.Frame):
         self._images = {}
         self.detail_index = None
         self.hits = []
-        # Die Leiste steht in der festen Werkzeugleiste über der Fläche (27.09.2026).
+        # Die Werkzeugleiste liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deren Kartenfläche.
         wirt = app.tool_band_host()
-        leiste = tk.Frame(wirt if wirt is not None else self, bg=theme["bg" if wirt is not None else "card"])
+        leiste = tk.Frame(wirt if wirt is not None else self, bg=theme["card"])
         leiste.pack(fill="x", pady=(0, 10))
         self.bind("<Destroy>", lambda e, w=leiste: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
-        self.add_button = app._make_dialog_button(leiste, glide_i18n.t("ui.init.add_images", "Bilder hinzufügen …"), self.add_images, "confirm",
+        self.add_button = app._make_dialog_button(leiste, glide_i18n.t("ui.init.add_images", "Bilder hinzufügen"), self.add_images, "confirm",
                                                   width=176, height=34)
         self.add_button.pack(side="left", padx=(0, 12))
         self.size_buttons = {}
@@ -13692,10 +14199,14 @@ class GalleryView(tk.Frame):
         self.hits = []
         breite = max(1, canvas.winfo_width())
         if not bilder:
-            canvas.create_text(24, 24, anchor="nw", width=max(200, breite - 48), font=app_font(12),
-                               fill=theme["muted"],
-                               text=glide_i18n.t("ui.redraw.no_images_yet_add", "Noch keine Bilder. „Bilder hinzufügen …“ legt Dateien aus deinem "
-                                    "Rechner in diese Galerie; sie werden wie Anhänge gesichert."))
+            # UX-05: Der Leertext ist selbst „Bilder hinzufügen …“ – derselbe Weg wie der Knopf.
+            leer = glide_empty.OVERVIEWS["gallery_images"]
+            canvas.create_text(24, 24, anchor="nw", width=max(200, breite - 48), font=app_font(12, "bold"),
+                               fill=theme.get("ui_accent", theme["accent"]), tags=("empty_action",),
+                               text=glide_i18n.t(leer.key, leer.fallback))
+            canvas.tag_bind("empty_action", "<Button-1>", lambda _event: self.add_images())
+            canvas.tag_bind("empty_action", "<Enter>", lambda _event: canvas.configure(cursor="hand2"))
+            canvas.tag_bind("empty_action", "<Leave>", lambda _event: canvas.configure(cursor=""))
             canvas.configure(scrollregion=(0, 0, breite, 100))
             return
         groesse = self.tile_size()
@@ -13870,7 +14381,7 @@ class GalleryView(tk.Frame):
             menu.add_command(label=glide_i18n.t("ui.on_context.remove_from_gallery", "Aus der Galerie entfernen"), command=lambda: self.remove_image(index),
                              foreground=self.app.theme["delete"])
             menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.on_context.add_images", "Bilder hinzufügen …"), command=self.add_images)
+        menu.add_command(label=glide_i18n.t("ui.on_context.add_images", "Bilder hinzufügen"), command=self.add_images)
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -13912,25 +14423,29 @@ class DrawingEditor(tk.Frame):
     zurück: einen Zug, eine Füllung, eine Form, ein Verschieben.
     """
 
+    # PIXEL-03 (27.11.2026): Radierer mit Umschalt+E – „e“ bleibt die Ellipse.
     TOOLS = (
-        ("brush", "Pinsel", "b"), ("fill", "Füllen", "f"), ("eyedropper", "Pipette", "i"),
-        ("line", "Linie", "l"), ("rect", "Rechteck", "u"), ("ellipse", "Ellipse", "e"),
-        ("select", "Auswahl", "s"),
+        ("brush", "Pinsel", "b"), ("eraser", "Radierer", "E"), ("fill", "Füllen", "f"),
+        ("eyedropper", "Pipette", "i"), ("line", "Linie", "l"), ("rect", "Rechteck", "u"),
+        ("ellipse", "Ellipse", "e"), ("select", "Auswahl", "s"),
     )
     STATUS_TOOL_KEYS = {
-        "brush": "brush", "fill": "fill", "eyedropper": "eyedropper", "line": "line",
+        "brush": "brush", "eraser": "eraser", "fill": "fill", "eyedropper": "eyedropper", "line": "line",
         "rect": "rectangle", "ellipse": "ellipse", "select": "selection",
     }
     STATUS_ACTION_KEYS = {
-        "Pinselzug": "brush_stroke", "Pinsel": "brush", "Füllen": "fill",
+        "Pinselzug": "brush_stroke", "Pinsel": "brush", "Radieren": "erase", "Füllen": "fill",
+        "Spiegeln": "flip", "Drehen": "rotate",
         "Linie": "line", "Rechteck": "rectangle", "Ellipse": "ellipse",
         "Verschieben": "move", "Ausschneiden": "cut", "Auswahl leeren": "clear_selection",
         "Einfügen": "paste", "Farbe ersetzen": "replace_color",
     }
     DISPLAY_PROFILES = glide_design.DRAWING_DISPLAY_PROFILES
     SHAPE_TOOLS = ("line", "rect", "ellipse")
-    SIZED_TOOLS = ("brush", "line", "rect", "ellipse")
-    SYMMETRIC_TOOLS = ("brush", "fill", "line", "rect", "ellipse")
+    SIZED_TOOLS = ("brush", "eraser", "line", "rect", "ellipse")
+    SYMMETRIC_TOOLS = ("brush", "eraser", "fill", "line", "rect", "ellipse")
+    # Malen wie der Pinsel; der Radierer setzt den durchsichtigen Grund (Index 0, D59).
+    STROKE_TOOLS = ("brush", "eraser")
     ZOOM_LEVELS = (2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48)
     # Größte Kantenlänge des vergrößerten Bildes. Darüber hält Tk unnötig
     # viel Bildspeicher, ohne dass eine Zelle besser zu treffen wäre.
@@ -13946,7 +14461,7 @@ class DrawingEditor(tk.Frame):
     SAVE_STATES = {
         "saved": "Gespeichert",
         "unsaved": "Ungespeichert",
-        "saving": "Speichert …",
+        "saving": "Speichert",
         "error": "Speichern fehlgeschlagen – Änderungen bleiben erhalten",
     }
 
@@ -13998,6 +14513,8 @@ class DrawingEditor(tk.Frame):
         self.wrap = bool(view.get("wrap", False))
         self.tiled_preview = bool(view.get("tiled", False))
         self.grayscale = bool(view.get("grayscale", False))
+        # PIXEL-02: durchsichtigen Grund als Schachbrett zeigen (nur Anzeige).
+        self.checker = bool(view.get("checker", False))
         self.pixel_perfect = tools["pixel_perfect"]
         self.preview_visible = tools["preview"]
         self.reference_opacity = tools["reference_opacity"]
@@ -14065,19 +14582,22 @@ class DrawingEditor(tk.Frame):
     def _build(self):
         theme = self.app.theme
         icons = self.app.ICONS
-        # Werkzeugreihe in der festen Leiste über der Fläche (27.09.2026);
-        # Kontextreihe und Farben bleiben bei der Zeichnung.
+        # Die feste Werkzeugreihe liegt seit D112 innerhalb der Kopfkarte und
+        # übernimmt deshalb dieselbe Kartenfläche wie die übrigen Kopfbereiche.
         wirt = self.app.tool_band_host()
-        top = ButtonFlow(wirt if wirt is not None else self, theme["bg" if wirt is not None else "card"], gap=6,
+        top = ButtonFlow(wirt if wirt is not None else self, theme["card"], gap=6,
                          on_layout=self.app.schedule_fixed_layout_sync if wirt is not None else None,
-                         single_line=True, required=("tool", "display", "more"))
+                         single_line=True, required=("display", "more"))
         self.toolbar = top
         top.pack(fill="x", pady=(0, 2))
         self.bind("<Destroy>", lambda e, w=top: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
+        # PIXEL-03 (Inhaberentscheidung 27.11.2026, ersetzt die Werkzeugbündelung
+        # aus D61): Die Werkzeuge stehen als Spalte neben der Fläche. Der frühere
+        # Menüknopf bleibt als Objekt für Menü und bestehende Verweise, steht
+        # aber nicht mehr in der Leiste – keine zwei Wege für dieselbe Wahl.
         self.tool_choice = self._button(top, self._tool_label(self.tool) + " ▾",
                                         self.show_tool_menu, width=130)
-        top.add(self.tool_choice, key="tool")
         # Nur der Profilname mit Menümarker wie „Pinsel ▾“: Mit „Anzeige: …“
         # passten die drei Pflichtknöpfe bei 860 × 700 nicht in die Leiste.
         self.display_button = self._button(top, self._profile_label(self.display_profile) + " ▾",
@@ -14113,7 +14633,17 @@ class DrawingEditor(tk.Frame):
         self.apply_display_profile()
         self.context_row.bind("<Configure>", self._schedule_context_rows, add="+")
 
-        colors = tk.Frame(self, bg=theme["card"])
+        # Palette und Status teilen rechts die Breite der Zeichenfläche.
+        # Die linke Spalte kann deren Höhe für alle acht Werkzeuge mitnutzen.
+        werkbank = tk.Frame(self, bg=theme["card"])
+        werkbank.pack(fill="both", expand=True)
+        self.tool_column = tk.Frame(werkbank, bg=theme["card"])
+        self.tool_column.pack(side="left", fill="y", padx=(0, 8))
+        self._build_tool_column()
+        drawing_area = tk.Frame(werkbank, bg=theme["card"])
+        drawing_area.pack(side="left", fill="both", expand=True)
+
+        colors = tk.Frame(drawing_area, bg=theme["card"])
         colors.pack(fill="x", pady=(0, 6))
         self.swatch = tk.Canvas(colors, width=30, height=30, highlightthickness=1,
                                 highlightbackground=theme["line"], bg=self.color, cursor="hand2",
@@ -14147,13 +14677,13 @@ class DrawingEditor(tk.Frame):
         self.strip.bind("<Leave>", lambda _event: self.update_status())
         self._strip_hits = []
 
-        self.status = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
+        self.status = tk.Label(drawing_area, text="", bg=theme["card"], fg=theme["muted"], font=app_font(9),
                                anchor="w", justify="left")
         self.status.pack(side="bottom", fill="x", pady=(6, 0))
         self.reference_label = tk.Label(self, text="", bg=theme["card"], fg=theme["muted"],
                                         font=app_font(9), anchor="w", justify="left")
 
-        surface = tk.Frame(self, bg=theme["card"])
+        surface = tk.Frame(drawing_area, bg=theme["card"])
         surface.pack(fill="both", expand=True)
         self.surface = surface
         # Um die Zeichnung herum steht die Kartenfarbe, nicht die Eingabefarbe:
@@ -14219,6 +14749,11 @@ class DrawingEditor(tk.Frame):
         canvas.bind("d", lambda _event: self.reset_colors())
         canvas.bind("m", lambda _event: self.cycle_symmetry())
         canvas.bind("p", lambda _event: self.toggle_preview())
+        # PIXEL-02: Spiegeln und Drehen – Auswahl oder ganze Zeichnung.
+        canvas.bind("h", lambda _event: self.transform("flip_h"))
+        canvas.bind("v", lambda _event: self.transform("flip_v"))
+        canvas.bind("t", lambda _event: self.transform("rotate_cw"))
+        canvas.bind("T", lambda _event: self.transform("rotate_ccw"))
         for size in glide_drawing.BRUSH_SIZES:
             canvas.bind(str(size), lambda _event, value=size: self.set_brush_size(value))
         for sequence in ("<plus>", "<KP_Add>", "<equal>"):
@@ -14240,6 +14775,36 @@ class DrawingEditor(tk.Frame):
             canvas.bind(f"<{modifier}-a>", lambda _event: self.select_all())
         self.bind("<Configure>", self._place_preview, add="+")
         self.refresh_locale()
+
+    TOOL_BUTTON_SIZE = 40  # ⌫ passt unter Tk 9.1 erst ab 40 px (test_mindestgroesse330)
+
+    def _build_tool_column(self):
+        """Eine Spalte mit allen Werkzeugen; das aktive ist hervorgehoben (PIXEL-03)."""
+        app = self.app
+        self.tool_buttons = {}
+        for key, _label, shortcut in tr_table(self.TOOLS):
+            symbol = f"tool_{key}"
+            knopf = app.make_button(self.tool_column, app.ICONS[symbol], lambda value=key: self.set_tool(value),
+                                    "muted", width=self.TOOL_BUTTON_SIZE, height=self.TOOL_BUTTON_SIZE,
+                                    radius=8, font=app.symbol_font(symbol, 12), bg_key="card", icon=True)
+            knopf.pack(pady=(0, glide_design.SPACING[2]))
+            self.tool_buttons[key] = knopf
+        self.sync_tool_column()
+
+    def sync_tool_column(self):
+        """Aktives Werkzeug markieren, Tooltips und Namen in der aktiven Sprache."""
+        theme = self.app.theme
+        for key, _label, shortcut in tr_table(self.TOOLS):
+            knopf = getattr(self, "tool_buttons", {}).get(key)
+            if knopf is None or not knopf.winfo_exists():
+                continue
+            name = self._tool_label(key)
+            knopf._accessible_name = name
+            self.app.add_tooltip(knopf, f"{name} ({self._shortcut_label(shortcut)})")
+            if key == self.tool:
+                knopf.set_active(theme.get("active", theme["selection"]), theme["text"])
+            else:
+                knopf.set_active(None, None)
 
     def _build_preview(self, surface):
         theme = self.app.theme
@@ -14315,9 +14880,21 @@ class DrawingEditor(tk.Frame):
             menu.grab_release()
         return "break"
 
+    @staticmethod
+    def _shortcut_label(shortcut):
+        """„B“ für b, „Umschalt+E“ für E."""
+        if shortcut.isupper():
+            return glide_i18n.t("keyboard.modifier.shift", "Umschalt") + "+" + shortcut
+        return shortcut.upper()
+
     def show_tool_menu(self):
-        return self._popup_drawing_choices(self.tool_choice, [
-            (f"{self._tool_label(key)} ({shortcut.upper()})",
+        # Seit PIXEL-03 steht die Wahl als Spalte neben der Fläche; das Menü
+        # öffnet sich am aktiven Werkzeug, solange die Leiste es nicht trägt.
+        anker = self.tool_choice
+        if not anker.winfo_ismapped():
+            anker = getattr(self, "tool_buttons", {}).get(self.tool, anker)
+        return self._popup_drawing_choices(anker, [
+            (f"{self._tool_label(key)} ({self._shortcut_label(shortcut)})",
              lambda value=key: self.set_tool(value), key == self.tool)
             for key, _label, shortcut in tr_table(self.TOOLS)])
 
@@ -14354,7 +14931,7 @@ class DrawingEditor(tk.Frame):
                  lambda value=key: self.set_fill_pattern(value), key == self.fill_pattern)
                 for key, label in tr_table(self.PATTERN_CHOICES)
             ]
-        if self.tool == "brush":
+        if self.tool in self.STROKE_TOOLS:
             entries += [
                 (self._drawing_text("option.pixel_perfect", "Pixelgenaue 1×1-Linie"),
                  self.toggle_pixel_perfect, self.pixel_perfect),
@@ -14372,6 +14949,8 @@ class DrawingEditor(tk.Frame):
                     ("deselect", glide_i18n.t("drawing.option.deselect", "Auswahl aufheben"), self.deselect),
                 )
             ]
+            entries.append((None, None, None))
+            entries += [(text, command, None) for text, command in self.transform_choices()]
         if self.tool == "eyedropper":
             self.update_status(glide_i18n.t(
                 "drawing.status.eyedropper_guide", "Linksklick: Vordergrund · Rechtsklick: Hintergrund"))
@@ -14404,6 +14983,7 @@ class DrawingEditor(tk.Frame):
 
     def refresh_locale(self):
         self.tool_choice.set_text(self._tool_label(self.tool) + " ▾")
+        self.sync_tool_column()
         self.preview_button.set_text(self._drawing_text("button.preview", "Vorschau"))
         self.more_button.set_text(self._drawing_text("button.more", "Mehr"))
         self.palette_button.set_text(self._drawing_text("button.palette", "Palette"))
@@ -14434,8 +15014,8 @@ class DrawingEditor(tk.Frame):
             self.gray_button, self._drawing_text("tooltip.grayscale", "Tonwerte ohne Farbe prüfen"))
         if self.animated:
             self.animation_label.configure(text=self._drawing_text("animation.frame_label", "Bild"))
-            self.frames_button.set_text(self._drawing_text("animation.frames", "Bilder …"))
-            self.play_animation_button.set_text(self._drawing_text("animation.play_dialog", "Abspielen …"))
+            self.frames_button.set_text(self._drawing_text("animation.frames", "Bilder"))
+            self.play_animation_button.set_text(self._drawing_text("animation.play_dialog", "Abspielen"))
             self._sync_frame_choices()
         self.apply_display_profile()
         self.build_context_row()
@@ -14474,6 +15054,7 @@ class DrawingEditor(tk.Frame):
             frame_id=self.frame_id, auto_zoom=self._auto_zoom, symmetry=self.symmetry,
             fill_pattern=self.fill_pattern, shape_filled=self.shape_filled, wrap=self.wrap,
             tiled=self.tiled_preview, grayscale=self.grayscale, selection=self.selection,
+            checker=self.checker,
         )
 
     def sync_controls(self):
@@ -14503,6 +15084,7 @@ class DrawingEditor(tk.Frame):
             elif key == "wrap":
                 mark(button, self.wrap)
         self.tool_choice.set_text(self._tool_label(self.tool) + " ▾")
+        self.sync_tool_column()
         self.zoom_choice.set_text(self._drawing_text("button.zoom", "Zoom {value}×", value=self.zoom))
         if getattr(self, "options_button", None) is not None:
             tool = self._tool_label(self.tool)
@@ -14579,6 +15161,7 @@ class DrawingEditor(tk.Frame):
                 self._key_anchor = None
                 self._clear_preview()
                 self.build_context_row()
+            self.sync_tool_column()
             self._draw_overlays()
         return "break"
 
@@ -14836,6 +15419,42 @@ class DrawingEditor(tk.Frame):
         self.render_full()
         return "break"
 
+    def toggle_checker(self):
+        self.checker = not self.checker
+        self.render_full()
+        return "break"
+
+    # --- PIXEL-02: Drehen und Spiegeln -----------------------------------
+    TRANSFORM_LABELS = {"flip_h": "Spiegeln", "flip_v": "Spiegeln", "rotate_cw": "Drehen", "rotate_ccw": "Drehen"}
+
+    def transform_choices(self):
+        """(Text, Befehl) – gilt für die Auswahl, ohne Auswahl für die ganze Zeichnung."""
+        return [
+            (self._drawing_text("option.flip_h", "Waagrecht spiegeln (H)"), lambda: self.transform("flip_h")),
+            (self._drawing_text("option.flip_v", "Senkrecht spiegeln (V)"), lambda: self.transform("flip_v")),
+            (self._drawing_text("option.rotate_cw", "90° nach rechts drehen (T)"), lambda: self.transform("rotate_cw")),
+            (self._drawing_text("option.rotate_ccw", "90° nach links drehen ({shift}+T)",
+                                shift=glide_i18n.t("keyboard.modifier.shift", "Umschalt")),
+             lambda: self.transform("rotate_ccw")),
+        ]
+
+    def transform(self, operation):
+        if operation not in glide_drawing.TRANSFORMS or self._busy():
+            return "break"
+        size = self.model.width
+        box = self.selection or (0, 0, size - 1, size - 1)
+        self.model.begin_action(self.TRANSFORM_LABELS[operation])
+        try:
+            neu = self.model.transform_region(*box, operation)
+        except glide_drawing.DrawingFormatError as exc:
+            self._abort_action(str(exc))
+            return "break"
+        if self.selection and neu is not None:
+            self.selection = neu
+        self._finish_action({})
+        self._draw_overlays()
+        return "break"
+
     def set_reference_opacity(self, percent):
         self.reference_opacity = max(10, min(90, int(percent)))
         self.app.remember_drawing_tools(reference_opacity=self.reference_opacity)
@@ -14907,11 +15526,17 @@ class DrawingEditor(tk.Frame):
             value = self._gray[color] = glide_drawing_image.grayscale(color)
         return value
 
+    # Zwei ruhige Grautöne für den durchsichtigen Grund (nur Anzeige, PIXEL-02).
+    CHECKER_COLORS = ("#FFFFFF", "#D9D9DE")
+
     def _cell_color(self, index):
         color = self.model.palette[self.model.cells[index]]
         if (color == glide_drawing.BACKGROUND and self.reference_visible
                 and self.reference_faded is not None):
             return self._display(self.reference_faded[index])
+        if self.checker and self.model.cells[index] == 0:
+            width = self.model.width
+            return self.CHECKER_COLORS[(index % width + index // width) % 2]
         return self._display(color)
 
     def _row_data(self, y):
@@ -15174,7 +15799,7 @@ class DrawingEditor(tk.Frame):
 
     def show_brush_preview(self, u, v):
         """Zeigt genau die Zellen, die das Werkzeug gerade treffen würde."""
-        if self.tool == "brush":
+        if self.tool in self.STROKE_TOOLS:
             if self.pixel_perfect and self.brush_size == 1:
                 cell = self._clamped_cell((u, v))
                 cells = glide_drawing.mirror_cells([cell], self.symmetry, self.model.width, self.model.height)
@@ -15205,6 +15830,9 @@ class DrawingEditor(tk.Frame):
         return any(value is not None for value in (self._stroke, self._shape, self._marquee, self._move))
 
     def _paint_color(self, which):
+        if self.tool == "eraser":
+            # Beide Maustasten radieren: der durchsichtige Grund, Farbindex 0 (D59).
+            return glide_drawing.BACKGROUND, self.color
         color = self.color if which == "primary" else self.secondary
         return color, (self.secondary if which == "primary" else self.color)
 
@@ -15221,7 +15849,7 @@ class DrawingEditor(tk.Frame):
         if cell is not None:
             self.cursor = cell
         try:
-            if self.tool == "brush":
+            if self.tool in self.STROKE_TOOLS:
                 self._begin_stroke(point, which)
             elif self.tool == "fill":
                 self._fill_at(cell, which)
@@ -15309,9 +15937,11 @@ class DrawingEditor(tk.Frame):
     # Pinsel
     def _begin_stroke(self, point, which):
         color, _other = self._paint_color(which)
-        index = self._color_index(color)
-        self.model.begin_action("Pinselzug")
-        self._stroke = {"color": color, "index": index, "tracker": None, "cell": None}
+        radieren = self.tool == "eraser"
+        index = 0 if radieren else self._color_index(color)
+        self.model.begin_action("Radieren" if radieren else "Pinselzug")
+        # Der Grund ist keine benutzte Farbe: Radieren füllt „Zuletzt“ nicht.
+        self._stroke = {"color": None if radieren else color, "index": index, "tracker": None, "cell": None}
         self.dragging = True
         self.last_point = point
         if self.pixel_perfect and self.brush_size == 1:
@@ -15614,14 +16244,15 @@ class DrawingEditor(tk.Frame):
         self._draw_cursor()
         x, y = self.cursor
         try:
-            if self.tool == "brush":
+            if self.tool in self.STROKE_TOOLS:
                 color = self._paint_color(button)[0]
-                index = self._color_index(color)
-                self.model.begin_action("Pinsel")
+                radieren = self.tool == "eraser"
+                index = 0 if radieren else self._color_index(color)
+                self.model.begin_action("Radieren" if radieren else "Pinsel")
                 for point in glide_drawing.mirror_points(x + 0.5, y + 0.5, self.symmetry,
                                                          self.model.width, self.model.height):
                     self.model.paint_brush(*point, self.brush_size, index, self.wrap)
-                self._finish_action({"color": color})
+                self._finish_action({"color": None if radieren else color})
             elif self.tool == "fill":
                 self._fill_at((x, y), button)
             elif self.tool == "eyedropper":
@@ -15885,10 +16516,10 @@ class DrawingEditor(tk.Frame):
         self.frame_choice = self._button(row, glide_i18n.t("ui.build_animation_controls.frame_1", "Bild 1"), self.frame_menu, width=150)
         row.add(label)
         row.add(self.frame_choice, key="frame")
-        self.frames_button = self._button(row, self._drawing_text("animation.frames", "Bilder …"),
+        self.frames_button = self._button(row, self._drawing_text("animation.frames", "Bilder"),
             lambda: self.app.drawing_animation_dialog(self), width=112)
         self.play_animation_button = self._button(
-            row, self._drawing_text("animation.play_dialog", "Abspielen …"), self.show_animation_preview, width=112)
+            row, self._drawing_text("animation.play_dialog", "Abspielen"), self.show_animation_preview, width=112)
         row.add(self.frames_button, key="frames")
         row.add(self.play_animation_button, key="play")
         self._sync_frame_choices()
@@ -16535,11 +17166,11 @@ class ListApp:
              "„Umwandeln in“ (Überschrift, Liste, Aufgabe, Zitat, Code …), darunter Zeile, Formatieren und "
              "Verknüpfen. Der Griff erscheint unter dem Mauszeiger und an der Schreibmarke und verschwindet "
              "beim Tippen. Eine Umwandlung ist ein Rückgängig-Schritt.",
-             "Seite oder Notiz › Strg/Cmd+/ · ⠿ links der Zeile · Rechtsklick › Blockaktionen suchen …"),
+             "Seite oder Notiz › Strg/Cmd+/ · ⠿ links der Zeile · Rechtsklick › Blockaktionen suchen"),
             ("Symbol und Titelbild", "Pixelsymbol und Titelbild einer Seite setzt und ändert „Mehr“. Ein "
              "gesetztes Symbol steht fest oben im linken Rand vor dem Griff ⋮⋮ und bleibt beim Scrollen stehen; "
              "ein Klick darauf, Return oder Leertaste ändert es. Der Seitentitel steht oben im Kopf; Doppelklick dort oder F3 benennt um.",
-             "Seite › Mehr › Titelbild / Pixelsymbol …"),
+             "Seite › Mehr › Titelbild / Pixelsymbol"),
             ("Bilder in Seiten", "„Bild“ in der Werkzeugleiste, „/“ › Bild oder ein Bild aus Finder/Explorer auf die "
              "Seite ziehen. Kleine Bilder stehen links und der Text fließt rechts vorbei, große füllen die Spalte. "
              "Ziehen verschiebt: links, mittig oder rechts in der Spalte ablegen. Die Ecke ziehen ändert die Größe. "
@@ -16559,11 +17190,11 @@ class ListApp:
             ("Glide-Seiten austauschen", "Eine Seite oder ein Buch als .glidepage speichern: Text, Aufgaben, Labels "
              "und Anhänge reisen mit. Beim Import kommen die Seiten hinzu, Labels werden zusammengeführt. "
              "Eine Datei mit gewöhnlichen Listen weist der Seitenimport ab.",
-             "Seite › Mehr › Als Glide-Seite exportieren · Seiten + › Glide-Seiten importieren …"),
+             "Seite › Mehr › Als Glide-Seite exportieren · Seiten + › Glide-Seiten importieren"),
             ("KI-Bericht übernehmen", "Text aus der Zwischenablage oder einer Datei (.md, .txt) wird zur Seite: "
              "Überschriften, Listen, Tabellen, Zitate, Code und Links bleiben erhalten; „- [ ]“ wird eine "
              "echte Aufgabe. In einer Seite übernimmt Einfügen die Formatierung ebenso.",
-             "Seiten › Aus Zwischenablage · Datei › Importieren › Seite aus Datei …"),
+             "Seiten › Aus Zwischenablage · Datei › Importieren › Seite aus Datei"),
             ("Schreiben", "Wie in Notion: „# “, „## “, „### “ für Überschriften, „- “ und „1. “ für Listen, "
              "„[] “ für eine Aufgabe, „> “ für ein Zitat, „```“ + Enter für Code, „---“ + Enter für eine "
              "Trennlinie. „/“ am Zeilenanfang öffnet die Blockauswahl; Enter setzt Listen und Aufgaben "
@@ -16595,7 +17226,7 @@ class ListApp:
              "als Anhänge der Galerie, gesichert und exportiert wie jeder Anhang. Vorschauen: PNG, GIF und SVG "
              "überall; unter macOS auch JPEG, HEIC, WebP und TIFF, unter Windows JPEG, TIFF und BMP (HEIC und "
              "WebP mit den Bild-Erweiterungen von Microsoft). Sonst öffnet „Im System öffnen“ das Bild.",
-             "Galerie › Bilder hinzufügen …"),
+             "Galerie › Bilder hinzufügen"),
             ("Ansehen und beschriften", "Doppelklick oder Enter zeigt ein Bild groß, mit Titel und Notiz; ◂ ▸ und die "
              "Pfeiltasten blättern, Escape führt zurück. Klein, Mittel, Groß stellt die Kachelgröße ein.",
              "Galerie"),
@@ -16883,7 +17514,7 @@ class ListApp:
              "Datei › Importieren bzw. Exportieren"),
             ("Kalenderdatei (ICS)", "Fälligkeiten als Termine ausgeben oder Termine einlesen.",
              "Datei › Importieren bzw. Exportieren"),
-            ("Drucken und PDF …", "Druckansicht erzeugen und im Standardprogramm öffnen.",
+            ("Drucken und PDF", "Druckansicht erzeugen und im Standardprogramm öffnen.",
              "Datei › Exportieren › Drucken und PDF … · Strg+P"),
             ("Austausch mit einer KI", "Bestand in ein beschriebenes Format ausgeben und "
                                        "das Ergebnis kontrolliert zurücklesen.",
@@ -16937,7 +17568,7 @@ class ListApp:
              "Öffnet man den Aufgabeninspektor, tritt sie zurück und kehrt danach wieder. Zeichnungen, "
              "Galerien und Pinnwände öffnet man im Hauptbereich.",
              "Rechtsklick auf Liste/Seite › In Nebenansicht öffnen · Suche › Umschalt+Enter · "
-             "Ansicht › Oberfläche › Nebenansicht öffnen …"),
+             "Ansicht › Oberfläche › Nebenansicht öffnen"),
             ("Bedienhinweise", "Ergänzende Hinweise in den Ansichten, etwa „Doppelklick öffnet“ oder die "
                                "Erklärung im Papierkorb. Standardmäßig aus; notwendige Meldungen erscheinen immer.",
              "Einstellungen › Darstellung und Bedienung"),
@@ -16980,6 +17611,8 @@ class ListApp:
     # gemessene Dauer und keine Bewertung der arbeitenden Person.
     DAILY_CAPACITY_DEFAULT = 0
     DAILY_CAPACITY_MAX = 1440
+    CALENDAR_BUFFER_DEFAULT = 0
+    CALENDAR_BUFFER_MAX = 120
     # Länge der lokalen Erledigungshistorie. Sie liegt in settings.json, ist
     # damit gerätespezifisch und ausdrücklich nicht Teil eines Aufgabenbackups.
     # Sieben Tage zeigt die Startseite; gespeichert wird mehr, damit ein Blick
@@ -16992,7 +17625,7 @@ class ListApp:
     # Der Katalog führt Textstile; der interne Symbolbegleiter ist keine
     # angebotene Textschrift. Systemschriften sind nur technische Rückfälle.
     PREFERRED_UI_FONTS = tuple(style.default_family for style in glide_fonts.STYLES) + ("Noto Sans", "Segoe UI", "TkDefaultFont")
-    UI_FONT_SIZE_CHOICES = {"klein": 10, "mittel": 11, "gross": 12}
+    UI_FONT_SIZE_CHOICES = glide_design.UI_FONT_SIZE_CHOICES
     TEMPLATE_FORMAT_VERSION = 2
     LOCK_MAX_AGE_HOURS = 8
     DATA_POINTER_VERSION = 1
@@ -17149,7 +17782,12 @@ class ListApp:
     # (`notion_source` an Listen, `notion_source_key` an Ordnern).
     # Format 26 (FP-02/1 im Prüfkandidaten) schützt erweiterte Serienregeln
     # vor älteren Lesern; die sechs bisherigen Arten bleiben unverändert.
-    DATA_SCHEMA_VERSION = 26
+    # Format 27 (Master-Serie Teil 05, Inhaberfreigabe 27.11.2026): stabile
+    # Kapitelanker (`anchor:<hex>`-Bereiche in `rich_note`), Kapitelverweise
+    # (`glide://list/<id>#<Anker>`) und der Navigationsort `nav_parent_id` an
+    # Listen. Ältere Fassungen würden Anker und Ort beim Speichern verwerfen;
+    # die höhere Zahl lässt sie den Bestand nur lesend öffnen.
+    DATA_SCHEMA_VERSION = 27
     # Zentrale Typregistrierung der Listenarten. Eine Art ist nach der Anlage
     # unveränderlich. Unbekannte Arten eines Format-19-Bestands werden sichtbar
     # abgelehnt statt still zu Aufgabenlisten umgedeutet.
@@ -17726,6 +18364,20 @@ class ListApp:
         # Blockgriff der Seiten (E-U3 A, D55): acht Punkte als Griff, wie das
         # eingeführte Ziehzeichen; hier öffnet er nur die Blockaktionen.
         "block_handle": "⠿",
+        "plus": "+",
+        "favorite_on": "★",
+        "favorite_off": "☆",
+        # Werkzeugspalte der Zeichnung (PIXEL-03, Inhaberentscheidung 27.11.2026).
+        # Eindeutig gegenüber den übrigen Symbolen; fehlende Zeichen der UI-Schrift
+        # kommen aus dem Symbolbegleiter DejaVu Sans (D59).
+        "tool_brush": "✏",
+        "tool_eraser": "⌫",
+        "tool_fill": "◍",
+        "tool_eyedropper": "⊙",
+        "tool_line": "╱",
+        "tool_rect": "◻",
+        "tool_ellipse": "◯",
+        "tool_select": "⬚",
     }
     # Begrüßungen der Startseite. `{name}` steht für „, Tim“ und bleibt leer,
     # solange kein Name eingetragen ist – deshalb gehört das Komma in den
@@ -17780,7 +18432,9 @@ class ListApp:
     # Senkrechter Ausgleich der Überschrift „Listen“ zum Knopf daneben.
     SIDEBAR_TITLE_BASELINE_SHIFT = 3
     WINDOW_PAD_X = glide_design.SPACING[22]
-    WINDOW_PAD_Y = (glide_design.SPACING[12], glide_design.SPACING[10])
+    # Der obere Rand hält Kopf und Werkzeugzeile innerhalb der D32-Grenze;
+    # unten bleibt der bestehende Abstand unverändert.
+    WINDOW_PAD_Y = (glide_design.SPACING[9], glide_design.SPACING[10])
     COMPACT_WINDOW_PAD_X = glide_design.SPACING[10]
     # Senkrechter Abstand zwischen den Abschnitten des rechten Bereichs.
     # Derselbe Wert wie der Abstand zur Seitenleiste, damit die Listenbox
@@ -17879,7 +18533,7 @@ class ListApp:
     DIALOG_SCROLLBAR_PAD = glide_design.SPACING[6]
     DIALOG_PAD_Y = glide_design.SPACING[22]
     FIELD_BORDER_WIDTH = 1
-    FIELD_PAD_X = glide_design.SPACING[12]
+    FIELD_PAD_X = FIELD_TEXT_INSET
     FIELD_PAD_Y = glide_design.SPACING[9]
     FIELD_LABEL_GAP = glide_design.SPACING[5]
     # Schriftfamilie der Hauptüberschrift. None bedeutet: Systemschrift der
@@ -18095,6 +18749,8 @@ class ListApp:
         self.undo_stack = []
         # Wiederholen nach Rückgängig (FP-01): gleiche Tiefe, nur im Arbeitsspeicher.
         self.redo_history = glide_undo.RedoHistory(self.MAX_UNDO_STEPS)
+        self._main_nav = glide_view_positions.MainNavHistory()
+        self._nav_replaying = False
         self.dirty = False
         self.after_scope()
         self._ui_transitions = glide_motion.Transitions(self.root.after, self.cancel_ui_after)
@@ -18107,6 +18763,10 @@ class ListApp:
         glide_i18n.set_language(self.settings.get("language", "system"))
         self.saved_filters = SavedFilters(self)
         self._registered_fonts = register_private_fonts()
+        if IS_MACOS:
+            glide_fonts.await_bundled_family(lambda: tkfont.families(root=self.root), self._registered_fonts,
+                                             glide_symbols.BUNDLED_SYMBOL_FAMILY, pump=self.root.update)
+        self._font_families = None  # eine vor der Registrierung gelesene Liste wäre unvollständig
         self.templates = self.load_templates()
         self.lock_info = self.acquire_data_lock()
         self.init_recovery_session()
@@ -18127,6 +18787,7 @@ class ListApp:
         self._register_after(self.root.after(300, self.reapply_heading_fonts))
         self._list_edit_signatures = None
         self._home_day = date.today()
+        self._quick_capture_drafts = {}
         self._home_tick_id = None
         self._home_saved_pack = []
         # Zufälliger Startpunkt, danach reihum: So beginnt auch nicht jeder
@@ -18248,6 +18909,7 @@ class ListApp:
         import_txt = lambda e: self.import_from_txt()  # noqa: E731
         theme_toggle = lambda e: self.toggle_theme()  # noqa: E731
         group = lambda e: self.group_selected_items()  # noqa: E731
+        settings_open = lambda e: (self.show_settings_dialog(), "break")[1]  # noqa: E731
         return [
             ("<Delete>", self.delete_item, alle),
             ("<F1>", self.show_manual_dialog, alle),
@@ -18288,6 +18950,10 @@ class ListApp:
             ("<Control-w>", self.delete_current_list, alle),
             ("<Control-Shift-O>", lambda e: self.workspace.open_tab(), alle),
             ("<Control-Shift-W>", lambda e: self.workspace.close_tab(), alle),
+            ("<Command-bracketleft>", lambda e: self.navigate_main_history(-1), mac),
+            ("<Command-bracketright>", lambda e: self.navigate_main_history(1), mac),
+            ("<Control-Alt-Left>", lambda e: self.navigate_main_history(-1), alle),
+            ("<Control-Alt-Right>", lambda e: self.navigate_main_history(1), alle),
             ("<Control-Next>", lambda e: self.workspace.cycle_tabs(1), alle),
             ("<Control-Prior>", lambda e: self.workspace.cycle_tabs(-1), alle),
             ("<Command-Shift-O>", lambda e: self.workspace.open_tab(), mac),
@@ -18324,6 +18990,8 @@ class ListApp:
             ("<Command-Shift-T>", self.choose_time_block, mac),
             ("<Command-Shift-F>", self.start_focus_selected, mac),
             ("<Command-h>", self.open_history_view, mac),
+            ("<Control-comma>", settings_open, alle),
+            ("<Command-comma>", settings_open, mac),
         ]
 
     def guard_x11_emacs_navigation(self, force=False):
@@ -18628,7 +19296,7 @@ class ListApp:
                 if isinstance(kind, (tk.Toplevel, tk.Menu)) or getattr(kind, "_is_backdrop", False):
                     continue
                 stapel.append(kind)
-                if isinstance(kind, RoundedContainer):
+                if isinstance(kind, (RoundedContainer, glide_bento.BentoCard)):
                     karten.append(kind)
                 try:
                     if not kind.winfo_ismapped() or str(kind.cget("bg")).lower() != grundfarbe:
@@ -18652,7 +19320,7 @@ class ListApp:
                     if getattr(kind, "_backdrop", None) != ziel or (ziel and not kind.find_withtag("backdrop")):
                         kind._backdrop = ziel
                         paint_canvas_backdrop(kind)
-                        if isinstance(kind, RoundedContainer) and kind.find_withtag("surface"):
+                        if isinstance(kind, (RoundedContainer, glide_bento.BentoCard)) and kind.find_withtag("surface"):
                             kind.tag_lower("backdrop")
                     aktiv.add(kind)
                     if isinstance(kind, CanvasLabel):
@@ -18769,7 +19437,7 @@ class ListApp:
                 return []
             rechtecke = [(x0, y0, x1, y1)]
             loecher = []
-            if isinstance(widget, RoundedContainer) and widget.find_withtag("surface"):
+            if isinstance(widget, (RoundedContainer, glide_bento.BentoCard)) and widget.find_withtag("surface"):
                 # Die Form beginnt einen Pixel innerhalb der Fläche (Rand der
                 # Kontur); dieser Streifen bleibt sichtbar.
                 r, rand = widget.radius + 1, 2
@@ -18896,7 +19564,7 @@ class ListApp:
             if getattr(kind, "_is_backdrop", False) or isinstance(kind, (tk.Toplevel, tk.Menu)):
                 continue
             try:
-                if isinstance(kind, RoundedContainer):
+                if isinstance(kind, (RoundedContainer, glide_bento.BentoCard)):
                     neu_bg = zuordnung.get(str(kind.bg_color).lower())
                     neu_fill = zuordnung.get(str(kind.fill_color).lower()) if karten_mit else None
                     if neu_bg or neu_fill:
@@ -19031,7 +19699,7 @@ class ListApp:
         # Punktdialog endlos neu anordnen (26.09.2026).
         if fenster is self.root:
             kachel = widget
-            while kachel is not None and not isinstance(kachel, RoundedContainer):
+            while kachel is not None and not isinstance(kachel, (RoundedContainer, glide_bento.BentoCard)):
                 kachel = getattr(kachel, "master", None)
             if kachel is not None:
                 kachel._frost_dirty = True
@@ -19323,6 +19991,14 @@ class ListApp:
         base["active_text"] = base["text"]
         base["active"] = ensure_contrast(mix_hex_colors(base["card"], base["text"], cls.ACTIVE_SHARE),
                                          base["active_text"])
+        # O02 / A4 (WCAG 1.4.11): Erforderliche Eingabefeldgrenzen erreichen
+        # mindestens 3:1 Nichttext-Kontrast gegen Karte und Eingabefläche.
+        border = base.get("input_border")
+        if border:
+            for flaeche in (base.get("card"), base.get("input")):
+                if flaeche:
+                    border = ensure_contrast(border, flaeche, minimum=3.0)
+            base["input_border"] = border
         return base
 
     def design_name(self):
@@ -20051,9 +20727,16 @@ class ListApp:
             return None
         if state.kind != glide_lock.VALID:
             return {"defective": True, "kind": state.kind, "detail": state.detail}
+        jetzt = datetime.now().astimezone()
+        if glide_lock.stale_foreign(state.record, host=glide_lock.host_name(), now=jetzt,
+                                    max_age_seconds=self.LOCK_MAX_AGE_HOURS * 3600):
+            # Teil 05B: nicht still übernehmen; schreibgeschützt und nachfragen.
+            return {"defective": True, "stale": True, "kind": "stale_foreign",
+                    "host": state.record.get("host"), "token": state.record.get("token"),
+                    "updated": state.record.get("refreshed_at") or state.record.get("started_at"),
+                    "detail": ""}
         verdict = glide_lock.classify(state.record, host=glide_lock.host_name(), pid=os.getpid(),
-                                      now=datetime.now().astimezone(),
-                                      max_age_seconds=self.LOCK_MAX_AGE_HOURS * 3600)
+                                      now=jetzt, max_age_seconds=self.LOCK_MAX_AGE_HOURS * 3600)
         return state.record if verdict == glide_lock.FOREIGN else None
 
     def mark_lock_read_only(self, info, reason=None):
@@ -20139,7 +20822,11 @@ class ListApp:
             # Auch eine lange offene Bestätigung darf keinen neuen Besitzer
             # verdrängen. Der OS-Schutz bleibt nach Erfolg bis zum Ende offen.
             state = glide_lock.read(LOCK_FILE)
-            if state.kind == glide_lock.VALID:
+            gezeigt = getattr(self, "lock_info", None) or {}
+            noch_veraltet = (state.kind == glide_lock.VALID and gezeigt.get("stale")
+                             and state.record.get("token") == gezeigt.get("token")
+                             and (self.foreign_lock_info(state) or {}).get("stale"))
+            if state.kind == glide_lock.VALID and not noch_veraltet:
                 self.mark_lock_read_only(state.record, reason="lock")
                 self.show_error(glide_i18n.t("ui.take_over_data_lock.take_over_data_lock", "Datensperre übernehmen"), glide_lock.takeover_failed(
                     glide_i18n.t("ui.take_over_data_lock.the_lock_has_since", "Die Sperre wurde inzwischen von einer anderen Instanz erneuert.")))
@@ -20188,7 +20875,13 @@ class ListApp:
         if not info or not self.root.winfo_exists():
             return
         if info.get("defective"):
-            if self.ask_yes_no(glide_i18n.t("ui.show_data_lock_warning.data_lock_damaged", "Datensperre beschädigt"), glide_lock.defective_question(info.get("detail"))) \
+            if info.get("stale"):
+                titel = glide_i18n.t("ui.show_data_lock_warning.stale_title", "Datensperre veraltet")
+                frage = glide_lock.stale_question(info.get("host") or "?", info.get("updated") or "?")
+            else:
+                titel = glide_i18n.t("ui.show_data_lock_warning.data_lock_damaged", "Datensperre beschädigt")
+                frage = glide_lock.defective_question(info.get("detail"))
+            if self.ask_yes_no(titel, frage) \
                     and self.take_over_data_lock():
                 if getattr(self, '_data_read_only', False):
                     self.show_warning(glide_i18n.t("ui.show_data_lock_warning.data_lock_taken_over", "Datensperre übernommen"), self.read_only_notice())
@@ -20387,6 +21080,10 @@ class ListApp:
                 self.show_info(glide_i18n.t("ui.show_data_folder_dialog.data_folder_changed", "Datenordner geändert"), glide_i18n.t("ui.show_data_folder_dialog.glide_now_works_in", 'Glide arbeitet jetzt in:\n{base_dir}', base_dir=BASE_DIR))
         except (OSError, ValueError) as exc:
             self.show_error(glide_i18n.t("ui.show_data_folder_dialog.change_data_folder", "Datenordner wechseln"), str(exc))
+
+    def open_data_folder(self):
+        """Öffnet den tatsächlich verwendeten Datenordner im Dateimanager des Systems."""
+        return self.open_external_path(BASE_DIR)
 
     def use_default_data_folder(self):
         if os.environ.get("GLIDE_DATA_DIR"):
@@ -20665,6 +21362,579 @@ class ListApp:
         self.refresh_storage_sizes()
         return bool(data_saved and settings_saved and templates_saved and not self.storage_health().failures)
 
+    # --- DS-10 (Teil 05B): Daten und Sicherheit --------------------------------
+    def data_status_file(self):
+        datei = getattr(self, "_data_status_file", None)
+        if datei is None or datei.save_file != str(SAVE_FILE):
+            datei = self._data_status_file = glide_data_safety.StatusFile(
+                os.path.join(BASE_DIR, glide_data_safety.FILE_NAME), SAVE_FILE)
+        return datei
+
+    def data_safety_snapshot(self):
+        """Schnelle Kennzahlen; liest nur Metadaten, prüft keine Inhalte."""
+        return glide_data_safety.snapshot(
+            base_dir=BASE_DIR, save_file=SAVE_FILE, backup_dir=BACKUP_DIR, attachments_dir=ATTACHMENTS_DIR,
+            schema_version=self.DATA_SCHEMA_VERSION, dirty=getattr(self, "dirty", False),
+            read_only_reason=getattr(self, "_read_only_reason", None) if getattr(self, "_data_read_only", False) else None,
+            lock_held=bool(getattr(self, "_lock_token", None)))
+
+    def attachment_references(self):
+        """(Besitzer, Anhang) für alle Anhänge einschließlich Papierkorb – als Kopie."""
+        ergebnis = []
+        for besitzer in self.attachment_owners(self.lists, self.trash, self.folders):
+            name = str(besitzer.get("title") or besitzer.get("text") or besitzer.get("id") or "")[:60]
+            for anhang in besitzer.get("attachments", []) or []:
+                ergebnis.append((name, dict(anhang) if isinstance(anhang, dict) else anhang))
+        return ergebnis
+
+    def run_data_integrity_check(self, on_done=None, background=True):
+        """Datenintegrität prüfen: Schema auf dem Hauptthread, Anhangsdateien im Hintergrund.
+
+        Das Ergebnis wird mit Zeitstempel gemerkt und in der Übersicht gezeigt.
+        Die Prüfung ändert nichts und löscht nie eine Datei.
+        """
+        try:
+            self.sync_current_list_reference()
+            self.validate_backup_schema(copy.deepcopy(self.data_payload()))
+            schema = {"ok": True, "detail": ""}
+        except Exception as exc:
+            schema = {"ok": False, "detail": str(exc)[:300]}
+        referenzen = self.attachment_references()
+        ordner, pruefe = BASE_DIR, self.validate_attachment_storage
+        ergebnis = {}
+
+        def arbeit():
+            ergebnis["report"] = glide_attachment_integrity.check(referenzen, ordner, pruefe)
+
+        def fertig():
+            bericht = ergebnis["report"].as_dict()
+            wert = {"ok": bericht["ok"] and schema["ok"], "schema_ok": schema["ok"], "schema_detail": schema["detail"],
+                    "missing": len(bericht["missing"]), "invalid": len(bericht["invalid"]), "empty": len(bericht["empty"]),
+                    "unreferenced": len(bericht["unreferenced"]), "shared": len(bericht["shared"]),
+                    "references": bericht["references"],
+                    "missing_list": [m["storage"] for m in bericht["missing"]][:50]}
+            try:
+                self.data_status_file().record("integrity", wert)
+            except OSError:
+                pass
+            self._last_integrity_report = bericht
+            if on_done is not None:
+                on_done(wert)
+
+        if not background:
+            arbeit()
+            fertig()
+            return ergebnis["report"]
+        faden = threading.Thread(target=arbeit, name="glide-integritaet", daemon=True)
+        faden.start()
+
+        def warten():
+            if faden.is_alive():
+                self.after_scope().after(80, warten)
+            else:
+                fertig()
+        self.after_scope().after(80, warten)
+        return None
+
+    def verify_backup_file(self, path=None):
+        """Sicherung prüfen: Archivregeln, Schema, Anhangsdateien – ohne Bestand zu ändern.
+
+        Das ist eine Prüfung der Datei, keine Wiederherstellung; die Übersicht
+        nennt es so.
+        """
+        path = path or filedialog.askopenfilename(
+            title=glide_i18n.t("ui.data_safety.verify_title", "Sicherung prüfen"),
+            initialdir=BACKUP_DIR if os.path.isdir(BACKUP_DIR) else None,
+            filetypes=[("Glide-Sicherung", "*.glideapp *.glidebackup"), (glide_i18n.t("drawing.filetype.all", "Alle Dateien"), "*.*")])
+        if not path:
+            return None
+        try:
+            daten, _section = self.read_app_backup_file(path)
+            self.validate_backup_schema(daten, portable=True)
+            ok, detail = True, glide_i18n.t("ui.data_safety.verify_ok", "{lists} Listen, {folders} Ordner; Archiv und Datenformat in Ordnung.",
+                                            lists=len(daten.get("lists", [])), folders=len(daten.get("folders", [])))
+        except Exception as exc:
+            ok, detail = False, str(exc)[:300]
+        try:
+            self.data_status_file().record("backup_check", {"ok": ok, "detail": detail, "file": os.path.basename(path)})
+        except OSError:
+            pass
+        return ok, detail
+
+    # --- Teil 06: KI-Arbeitsbereich (Prompts, Kontexte, Dokumente) ----------------
+    # Ein Prompt ist eine Seite; strukturierte Daten in `ai_workspace.json` (eigenes
+    # Format, kein Aufgabenformatwechsel). Dokumente sind verwaltete Kopien unter
+    # `attachments/`. Siehe Datenvertrag „KI-Arbeitsbereich“.
+    def ai_data_dir(self):
+        return BASE_DIR
+
+    def ai_data_path(self, storage):
+        return glide_ai.managed_storage_path(BASE_DIR, storage)
+
+    def ai_workspace(self):
+        ws = getattr(self, "_ai_workspace", None)
+        if ws is None or getattr(self, "_ai_workspace_file", None) != str(SAVE_FILE):
+            ws, zustand = glide_ai.load(os.path.join(BASE_DIR, glide_ai.FILE_NAME))
+            self._ai_workspace, self._ai_workspace_state = ws, zustand
+            self._ai_workspace_file = str(SAVE_FILE)
+            glide_ai_ui.install(app_font=app_font, ButtonFlow=ButtonFlow, modal=glide_modal_session,
+                                GlideCheckbutton=GlideCheckbutton)
+            if zustand.problem:
+                # E01: Primärdaten nie still durch eine leere Datei ersetzen.
+                grund = (glide_i18n.t("ai.app.newer_file", "Die Datei stammt aus einer neueren Glide-Fassung.") if zustand.problem == "newer"
+                         else glide_i18n.t("ai.app.unreadable_file", "Die Datei ist unlesbar: {detail}", detail=zustand.problem[:200]))
+                self.show_warning(glide_i18n.t("ai.app.protected_title", "KI-Arbeitsbereich schreibgeschützt"),
+                                  glide_i18n.t("ai.app.protected_text", "{reason}\n\nGlide ändert ai_workspace.json nicht und speichert keine Änderungen am KI-Arbeitsbereich. Die Datei bleibt unverändert im Datenordner; eine frühere Fassung liegt in der vollständigen Sicherung.",
+                                               reason=grund))
+            try:
+                bekannt = set(ws.document_storages()) | {a.get("storage") for o in self.attachment_owners(self.lists, self.trash, self.folders)
+                                                         for a in (o.get("attachments") or []) if isinstance(a, dict)}
+                self._ai_recovery_findings = glide_ai.Journal(os.path.join(BASE_DIR, glide_ai.JOURNAL_NAME)).recover(BASE_DIR, bekannt) \
+                    if not getattr(self, "_data_read_only", False) else []
+            except OSError:
+                self._ai_recovery_findings = []
+        return ws
+
+    def save_ai_workspace(self):
+        """Speichert den KI-Arbeitsbereich; nie im Schreibschutz, nie ohne Datensperre."""
+        zustand = getattr(self, "_ai_workspace_state", None)
+        if getattr(self, "_data_read_only", False) or (zustand is not None and not zustand.writable):
+            self.show_undo_toast(glide_i18n.t("ai.app.read_only", "Schreibgeschützt – KI-Arbeitsbereich nicht gespeichert"))
+            return False
+        if self.refresh_data_lock() is False:
+            return False
+        try:
+            glide_ai.save(os.path.join(BASE_DIR, glide_ai.FILE_NAME), self.ai_workspace())
+        except OSError as exc:
+            self.storage_failure("data", str(exc))
+            return False
+        return True
+
+    def ai_consistency(self):
+        """Bezüge Begleitdatei ↔ Seiten (E01); nur lesen, nichts entfernen."""
+        papierkorb = set()
+        for eintrag in self.trash:
+            for schluessel in ("list",):
+                liste = eintrag.get(schluessel)
+                if isinstance(liste, dict) and liste.get("id"):
+                    papierkorb.add(liste["id"])
+            for liste in ((eintrag.get("folder") or {}).get("lists") or []):
+                if isinstance(liste, dict) and liste.get("id"):
+                    papierkorb.add(liste["id"])
+        return glide_ai.consistency(self.ai_workspace(), [e["id"] for e in self.lists], papierkorb)
+
+    def ai_parse_reference(self, value):
+        return glide_objects.parse(value)
+
+    def ai_label_names(self, entry):
+        namen = {l.get("id"): l.get("name", "") for l in self.labels}
+        return " ".join(namen.get(i, "") for i in (entry.get("labels") or []))
+
+    def ai_set_page_body(self, list_id, body):
+        entry = self.page_entry(list_id)
+        if entry is None:
+            return False
+        with self.sidebar_change(refresh_tree=False) as change:
+            entry["rich_note"] = glide_chapters.ensure_anchors(RichNoteEditor.normalize({"text": body, "spans": [], "links": {}}))[0]
+            change.mark()
+        self.clear_render_cache()
+        if self.active_list_id == list_id:
+            self.refresh_tree()
+        return change.saved
+
+    def ai_create_prompt(self, title=None, body="", fields=None, custom=None, folder_id=None, open_editor=False,
+                         template=None, mode=None, source=None):
+        """Neuer Prompt als Seite plus strukturierter Datensatz; ein Rückgängig-Schritt für die Seite."""
+        if getattr(self, "_data_read_only", False):
+            self.show_warning(glide_i18n.t("ai.app.prompt", "Prompt"), self.read_only_notice())
+            return None
+        entry = self.new_list_object(title or glide_i18n.t("ai.app.new_prompt", "Neuer Prompt"), [], folder_id=folder_id,
+                                     list_kind=self.LIST_KIND_PAGE, rich_note={"text": body or "", "spans": [], "links": {}})
+        with self.sidebar_change(refresh_tree=True) as change:
+            self.lists.append(entry)
+            change.mark()
+        if not change.saved:
+            return None
+        ws = self.ai_workspace()
+        p = ws.prompt(entry["id"])
+        if fields:
+            p["fields"] = glide_ai.Workspace({"prompts": {"x": {"fields": fields}}}).prompts["x"]["fields"]
+        if custom:
+            p["custom"] = glide_ai.Workspace({"prompts": {"x": {"custom": custom}}}).prompts["x"]["custom"]
+        if mode in ("simple", "advanced"):
+            p["mode"] = mode
+        p["template"] = template
+        if source:
+            ws.relate(source[0], source[1], entry["id"])
+        self.save_ai_workspace()
+        if open_editor:
+            glide_ai_ui.PromptEditor(self, entry["id"])
+        return entry["id"]
+
+    def ai_create_from_template(self, key=None):
+        ws = self.ai_workspace()
+        auswahl = [(f"builtin:{k}", glide_i18n.t(f"ai.template.{k}", name)) for k, (name, _d) in glide_ai.BUILTIN_TEMPLATES.items()]
+        auswahl += [(f"glide:{t['id']}", t.get("name", "")) for t in getattr(self, "templates", []) if t.get("id") in ws.prompt_templates]
+        key = key or self.themed_choice_dialog(glide_i18n.t("ai.app.from_template", "Prompt aus Vorlage"),
+                                               glide_i18n.t("ai.app.pick_template", "Vorlage:"), auswahl)
+        if not key:
+            return None
+        art, _, kennung = key.partition(":")
+        if art == "builtin":
+            name, daten = glide_ai.BUILTIN_TEMPLATES[kennung]
+            return self.ai_create_prompt(title=glide_i18n.t(f"ai.template.{kennung}", name), fields=daten["fields"],
+                                         mode=daten["mode"], template=key, open_editor=True)
+        vorlage = next(t for t in self.templates if t.get("id") == kennung)
+        daten = ws.prompt_templates[kennung]
+        return self.ai_create_prompt(title=vorlage.get("name"), fields=daten["fields"], custom=daten["custom"],
+                                     mode=daten["mode"], template=key, open_editor=True)
+
+    def ai_save_as_template(self, list_id):
+        """Prompt als Glide-Vorlage (vorhandene Vorlagenarchitektur) plus seine strukturierten Felder."""
+        vorlage = self.capture_template(list_id=list_id)
+        if not vorlage:
+            return None
+        self.templates.append(vorlage)
+        self.save_templates()
+        p = self.ai_workspace().prompt(list_id)
+        self.ai_workspace().prompt_templates[vorlage["id"]] = {"fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
+        self.save_ai_workspace()
+        self.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
+        return vorlage["id"]
+
+    def ai_duplicate_prompt(self, list_id):
+        vorher = {e["id"] for e in self.lists}
+        self.duplicate_list(list_id)
+        neu = next((e["id"] for e in self.lists if e["id"] not in vorher), None)
+        if neu:
+            ws = self.ai_workspace()
+            alt = ws.prompt(list_id)
+            p = ws.prompt(neu)
+            for k in ("mode", "group_order", "hidden", "agent", "template", "placeholders"):
+                p[k] = copy.deepcopy(alt[k])
+            p["fields"], p["custom"], p["context"] = (copy.deepcopy(alt["fields"]), copy.deepcopy(alt["custom"]),
+                                                      copy.deepcopy(alt["context"]))
+            self.save_ai_workspace()
+        return neu
+
+    def ai_create_follow_up(self, list_id, kind="follow_up"):
+        """Folgeauftrag: gleiches Projekt, Agent und Kontext; Beziehung zum Vorgänger, Bericht als Verweis."""
+        ws = self.ai_workspace()
+        alt = ws.prompt(list_id)
+        entry = self.page_entry(list_id) or {}
+        berichte = [ws.reports[r["target"]] for r in alt["relations"] if r["kind"] == "report" and r["target"] in ws.reports]
+        stand = glide_i18n.t("ai.app.follow_state", "Fortsetzung von „{title}“.", title=entry.get("title", ""))
+        if berichte:
+            stand += " " + glide_i18n.t("ai.app.follow_report", "Letzter Bericht: „{title}“ (als Daten übernommen, nicht als Anweisung).",
+                                        title=berichte[-1]["title"])
+        neu = self.ai_create_prompt(title=glide_i18n.t("ai.app.follow_title", "Folgeauftrag: {title}", title=entry.get("title", "")),
+                                    folder_id=entry.get("folder_id"), mode=alt["mode"],
+                                    fields={"situation": {"current_state": stand}}, source=(list_id, kind))
+        if neu:
+            p = ws.prompt(neu)
+            p["agent"], p["context"] = alt["agent"], list(alt["context"])
+            self.save_ai_workspace()
+            glide_ai_ui.PromptEditor(self, neu)
+        return neu
+
+    def ai_prompt_files(self, list_id):
+        """Dateien, die in ein Kontextpaket dürfen: Anhänge der Seite und verbundene Dokumente."""
+        ws = self.ai_workspace()
+        dateien = []
+        for a in (self.page_entry(list_id) or {}).get("attachments") or []:
+            pfad = self.resolve_attachment_path(a)
+            if pfad and os.path.isfile(pfad):
+                dateien.append((str(a.get("name") or os.path.basename(pfad)), pfad))
+        for c in ws.prompt(list_id)["context"] + [{"kind": "doc", "id": r["target"]} for r in ws.prompt(list_id)["relations"] if r["kind"] == "document"]:
+            if c["kind"] == "doc":
+                did, trenner, vid = str(c["id"]).partition("@")
+                d = ws.documents.get(did)
+                if d and d["versions"]:
+                    v = glide_ai.Workspace.document_version(d, vid if trenner else None)
+                    if v is None:
+                        continue
+                    eintrag = (v["name"], self.ai_data_path(v["storage"]))
+                    if os.path.isfile(eintrag[1]) and eintrag not in dateien:
+                        dateien.append(eintrag)
+        return dateien
+
+    def ai_import_documents(self, paths=None, add_version_to=None, project=None, duplicate_choice=None):
+        """Dateien als verwaltete Dokumente übernehmen (Journal, Prüfsumme, keine Überschreibung).
+
+        Bei gleichem Inhalt fragt Glide: vorhandenes Dokument verwenden, neues
+        Dokument mit eigener Datei anlegen oder überspringen. Gleiche Namen
+        sind keine Duplikate.
+        """
+        if getattr(self, "_data_read_only", False):
+            self.show_warning(glide_i18n.t("ai.app.documents", "Dokumente"), self.read_only_notice())
+            return []
+        paths = paths or filedialog.askopenfilenames(title=glide_i18n.t("ai.app.import_title", "Dokumente importieren"))
+        if not paths:
+            return []
+        ws = self.ai_workspace()
+        journal = glide_ai.Journal(os.path.join(BASE_DIR, glide_ai.JOURNAL_NAME))
+        ergebnis = []
+        for pfad in paths:
+            if not os.path.isfile(pfad):
+                continue
+            treffer = ws.find_by_sha(glide_ai.sha256_file(pfad))
+            if treffer and add_version_to is None:
+                wahl = duplicate_choice or self.themed_choice_dialog(
+                    glide_i18n.t("ai.app.duplicate", "Gleicher Inhalt bereits vorhanden"),
+                    glide_i18n.t("ai.app.duplicate_q", "„{name}“ hat denselben Inhalt wie „{other}“.", name=os.path.basename(pfad),
+                                 other=ws.documents[treffer[0][0]]["title"]),
+                    [("use", glide_i18n.t("ai.app.dup_use", "Vorhandenes Dokument verwenden")),
+                     ("new", glide_i18n.t("ai.app.dup_new", "Eigenständiges Dokument anlegen")),
+                     ("skip", glide_i18n.t("ai.app.dup_skip", "Überspringen"))])
+                if wahl == "use":
+                    ergebnis.append(treffer[0][0])
+                    continue
+                if wahl != "new":
+                    continue
+            try:
+                version = glide_ai.store_document_file(pfad, BASE_DIR, journal)
+            except OSError as exc:
+                self.show_error(glide_i18n.t("ai.app.import_title", "Dokumente importieren"), f"{os.path.basename(pfad)}: {exc}")
+                continue
+            if add_version_to:
+                ws.add_document_version(add_version_to, version)
+                did = add_version_to
+            else:
+                did = ws.add_document(os.path.splitext(os.path.basename(pfad))[0], version, project=project)
+            if self.save_ai_workspace():
+                journal.finish(version["id"])
+                ergebnis.append(did)
+            else:
+                # Datensatz nicht gespeichert: die Datei bleibt (Journal meldet sie beim nächsten Start).
+                ws.documents.get(did, {}).get("versions", []).remove(version) if add_version_to else ws.documents.pop(did, None)
+        return ergebnis
+
+    def ai_restore_from_backup(self, path=None, documents=True, prompts=True):
+        """Selektiv aus einer App-Sicherung: Dokumente (mit Dateien) und Prompt-Daten.
+
+        Keine stille Überschreibung: Ein vorhandenes Dokument wird als Kopie mit
+        neuer Kennung übernommen; ein vorhandener Prompt-Datensatz bleibt und
+        wird gemeldet. Prompt-Daten werden nur für vorhandene Seiten übernommen
+        (die Seite selbst über „Einzelne Seite wiederherstellen …“).
+        """
+        path = path or filedialog.askopenfilename(filetypes=[("Glide-App-Sicherung", "*" + self.APP_BACKUP_EXTENSION)])
+        if not path:
+            return None
+        try:
+            daten, section = self.read_app_backup_file(path)
+        except Exception as exc:  # ungültige oder fremde Datei: melden statt als Rückruffehler durchschlagen
+            self.show_error(glide_i18n.t("ui.restore_app_backup.error_while_reading", "Fehler beim Lesen"), str(exc))
+            return None
+        quelle = glide_ai.Workspace((section or {}).get("ai_workspace"))
+        ws = self.ai_workspace()
+        bericht = {"documents": 0, "copies": 0, "prompts": 0, "skipped": 0}
+        with zipfile.ZipFile(path) as archiv:
+            namen = set(archiv.namelist())
+            if documents:
+                for did, doc in quelle.documents.items():
+                    neue_id = did if did not in ws.documents else glide_ai.new_id()
+                    versionen = []
+                    for v in doc["versions"]:
+                        if v["storage"] not in namen:
+                            continue
+                        ziel = v["storage"]
+                        if os.path.exists(self.ai_data_path(ziel)):
+                            if glide_ai.sha256_file(self.ai_data_path(ziel)) != v["sha256"]:
+                                ziel = f"attachments/{glide_ai.new_id()}_{glide_ai.safe_name(v['name'])}"
+                        if not os.path.exists(self.ai_data_path(ziel)):
+                            info = archiv.getinfo(v["storage"])
+                            self.copy_zip_member_limited(archiv, info, self.ai_data_path(ziel), self.MAX_BACKUP_ATTACHMENT_BYTES)
+                        if glide_ai.sha256_file(self.ai_data_path(ziel)) == v["sha256"]:
+                            versionen.append(dict(v, storage=ziel))
+                    if versionen:
+                        ws.documents[neue_id] = dict(doc, versions=versionen)
+                        bericht["documents"] += 1
+                        bericht["copies"] += neue_id != did
+            if prompts:
+                seiten = {e["id"] for e in self.lists}
+                for pid, p in quelle.prompts.items():
+                    if pid not in seiten:
+                        continue
+                    if pid in ws.prompts and ws.prompts[pid]["versions"]:
+                        bericht["skipped"] += 1
+                        continue
+                    ws.prompts[pid] = p
+                    bericht["prompts"] += 1
+                for sammlung in ("projects", "agents", "blocks", "packs", "reports"):
+                    for k, v in getattr(quelle, sammlung).items():
+                        getattr(ws, sammlung).setdefault(k, v)
+        self.save_ai_workspace()
+        self.show_info(glide_i18n.t("ai.app.restore", "Aus Sicherung übernehmen"),
+                       glide_i18n.t("ai.app.restore_done", "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}",
+                                    d=bericht["documents"], c=bericht["copies"], p=bericht["prompts"], s=bericht["skipped"]))
+        return bericht
+
+    def ai_new_prompt(self, event=None):
+        return self.ai_create_prompt(open_editor=True)
+
+    def show_prompt_library(self, event=None):
+        return glide_ai_ui.PromptLibrary(self)
+
+    def show_document_library(self, event=None):
+        return glide_ai_ui.DocumentLibrary(self)
+
+    def show_context_library(self, event=None):
+        return glide_ai_ui.ContextLibrary(self)
+
+    def edit_active_page_as_prompt(self, event=None):
+        entry = self.page_entry(self.active_list_id)
+        if entry is None or entry.get("list_kind") != self.LIST_KIND_PAGE:
+            self.show_info(glide_i18n.t("ai.app.prompt", "Prompt"), glide_i18n.t("ai.app.need_page", "Bitte zuerst eine Seite öffnen."))
+            return None
+        self.ai_workspace().prompt(entry["id"])
+        self.save_ai_workspace()
+        return glide_ai_ui.PromptEditor(self, entry["id"])
+
+    def show_data_safety_overview(self, event=None):
+        """Zentrale Übersicht „Daten und Sicherheit“ (DS-10) mit Bento-Karten und echten lokalen Werten."""
+        t = glide_i18n.t
+        dialog = glide_modal_session.create_dialog(self.root, t("ui.data_safety.title", "Daten und Sicherheit"), transient=False)
+        dialog.geometry("960x780")
+        dialog.minsize(720, 560)
+        self._data_safety_dialog = dialog
+        outer = tk.Frame(dialog, bg=self.theme["bg"])
+        outer.pack(fill="both", expand=True, padx=20, pady=16)
+        tk.Label(outer, text=t("ui.data_safety.title", "Daten und Sicherheit"), bg=self.theme["bg"], fg=self.theme["text"],
+                 font=app_font(17, "bold"), anchor="w").pack(fill="x")
+        tk.Label(outer, text=t("ui.data_safety.subtitle", "Was Glide über den Schutz deiner Daten weiß – nur lokal ermittelte Werte. "
+                               "Nicht Geprüftes steht als „nicht geprüft“."),
+                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w", justify="left",
+                 wraplength=860).pack(fill="x", pady=(2, 10))
+        # Fußzeile zuerst verankern, damit „Schließen“ nie aus dem Fenster rutscht.
+        footer = ButtonFlow(outer, bg=self.theme["bg"])
+        footer.pack(side="bottom", fill="x", pady=(10, 0))
+        footer.add(self._make_dialog_button(footer, t("button.close", "Schließen"), dialog.destroy, "muted"))
+        raster = tk.Frame(outer, bg=self.theme["bg"])
+        raster.pack(fill="both", expand=True)
+        for spalte in range(3):
+            raster.grid_columnconfigure(spalte, weight=1, uniform="ds")
+        ctx = self.glide_bento_context()
+        zustand = {}
+
+        def zeit(wert):
+            return datetime.fromtimestamp(wert).strftime("%d.%m.%Y %H:%M") if wert else t("ui.data_safety.never", "keine")
+
+        umbrueche = []
+
+        def karte(spalte, titel):
+            k = self.make_bento_card(raster)
+            k.grid(row=0, column=spalte, sticky="nsew", padx=6, pady=6)
+            tk.Label(k.inner, text=titel, bg=self.theme["card"], fg=self.theme["text"], font=app_font(12, "bold"),
+                     anchor="w").pack(fill="x")
+
+            def breite(_event=None, rahmen=k):
+                # Umbruch folgt der tatsächlichen Kartenbreite statt einer festen Zahl.
+                nutzbar = max(120, rahmen.winfo_width() - 2 * int(rahmen.pad_x) - 4)
+                for label in [l for l in umbrueche if l.master is rahmen.inner and l.winfo_exists()]:
+                    label.configure(wraplength=nutzbar)
+            k.bind("<Configure>", breite, add="+")
+            return k.inner
+
+        def zeile(master, text, farbe="muted"):
+            label = tk.Label(master, text=text, bg=self.theme["card"], fg=self.theme[farbe], font=app_font(9), anchor="w",
+                             justify="left", wraplength=220)
+            label.pack(fill="x", pady=(2, 0))
+            umbrueche.append(label)
+
+        def aufbauen():
+            for kind in raster.winfo_children():
+                kind.destroy()
+            snap = self.data_safety_snapshot()
+            status = self.data_status_file()
+            zustand["snap"] = snap
+            hb = glide_data_safety.human_bytes
+            # Karte 1: Speicherstand
+            a = karte(0, t("ui.data_safety.card_storage", "Speicherstand"))
+            glide_bento.BentoMetric(a, ctx, value=t("ui.data_safety.format", "Format {n}", n=snap["schema_version"]),
+                                    label=t("ui.data_safety.data_format", "Aufgabenformat")).pack(fill="x", pady=(6, 4))
+            zeile(a, t("ui.data_safety.folder", "Datenordner: {path}", path=snap["base_dir"]))
+            zeile(a, t("ui.data_safety.last_save", "Zuletzt gespeichert: {when}", when=zeit(snap["data"].newest)))
+            zeile(a, t("ui.data_safety.unsaved_yes", "Ungespeicherte Änderungen: ja") if snap["dirty"]
+                  else t("ui.data_safety.unsaved_no", "Ungespeicherte Änderungen: keine"), "flag" if snap["dirty"] else "muted")
+            grund = snap["read_only_reason"]
+            if grund == "recovery":
+                zeile(a, t("ui.data_safety.mode_recovery", "Wiederherstellungsmodus: schreibgeschützt bis zur Freigabe"), "flag")
+            elif grund:
+                zeile(a, t("ui.data_safety.mode_readonly", "Schreibgeschützt ({reason})", reason=grund), "flag")
+            else:
+                zeile(a, t("ui.data_safety.lock_ok", "Schreibsperre: von diesem Fenster gehalten") if snap["lock_held"]
+                      else t("ui.data_safety.lock_unknown", "Schreibsperre: nicht gehalten"))
+            zeile(a, t("ui.data_safety.sizes", "Daten {data} · Anhänge {att} ({n} Dateien) · frei {free}",
+                       data=hb(snap["data"].bytes), att=hb(snap["attachments"].bytes), n=snap["attachments"].count,
+                       free=hb(snap["free"]) or t("ui.data_safety.unknown", "unbekannt")))
+            zeile(a, t("ui.data_safety.network", "Datenübertragung: keine automatische. Weblinks öffnen nur auf Klick im Browser."))
+            glide_bento.BentoActions(a, ctx, align="fill", actions=[
+                (t("ui.data_safety.open_folder", "Datenordner"), self.show_data_folder_dialog, "muted"),
+                (t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status, "muted"),
+            ]).pack(fill="x", pady=(8, 0))
+            # Karte 2: Sicherungen
+            b = karte(1, t("ui.data_safety.card_backups", "Sicherungen"))
+            glide_bento.BentoMetric(b, ctx, value=str(snap["full_backups"].count),
+                                    label=t("ui.data_safety.full_backups", "Vollständige Sicherungen")).pack(fill="x", pady=(6, 4))
+            zeile(b, t("ui.data_safety.full_newest", "Neueste vollständige: {when}", when=zeit(snap["full_backups"].newest)))
+            zeile(b, t("ui.data_safety.auto_backups", "Automatische Sicherungen der Hauptdatei (ohne Anhänge): {n}, neueste {when}",
+                       n=snap["auto_backups"].count, when=zeit(snap["auto_backups"].newest)))
+            zeile(b, t("ui.data_safety.backup_size", "Sicherungsordner: {size}", size=hb(snap["full_backups"].bytes + snap["auto_backups"].bytes)))
+            zeile(b, t("ui.data_safety.elsewhere", "Sicherungen an anderen Orten kennt Glide nicht."))
+            pruefung = status.get("backup_check")
+            if pruefung:
+                zeile(b, t("ui.data_safety.backup_check", "Letzte Dateiprüfung ({when}, {file}): {result}",
+                           when=pruefung.get("at", "")[:16].replace("T", " "), file=pruefung.get("file", ""),
+                           result=t("ui.data_safety.ok", "in Ordnung") if pruefung.get("ok") else pruefung.get("detail", "")),
+                      "muted" if pruefung.get("ok") else "flag")
+            else:
+                zeile(b, t("ui.data_safety.backup_unchecked", "Dateiprüfung einer Sicherung: nicht geprüft"))
+            zeile(b, t("ui.data_safety.restore_untested", "Wiederherstellungsprobe dieses Arbeitsbereichs: nicht durchgeführt. "
+                       "Automatische Proben in der Entwicklung nutzen künstliche Daten und gelten nicht für deinen Bestand."))
+
+            def pruefen():
+                if self.verify_backup_file() is not None:
+                    aufbauen()
+            glide_bento.BentoActions(b, ctx, align="fill", actions=[
+                (t("ui.data_safety.create", "Sicherung erstellen"), lambda: (self.export_app_backup(), aufbauen()), "dialog_open"),
+                (t("ui.data_safety.verify", "Sicherung prüfen"), pruefen, "muted"),
+                (t("ui.data_safety.manage", "Sicherungen"), self.show_backup_catalog, "muted"),
+                (t("ui.data_safety.restore", "Wiederherstellen"), self.restore_app_backup, "dialog_open"),
+            ]).pack(fill="x", pady=(8, 0))
+            # Karte 3: Integrität
+            c = karte(2, t("ui.data_safety.card_integrity", "Integrität"))
+            ergebnis = status.get("integrity")
+            if ergebnis:
+                wert = t("ui.data_safety.ok", "in Ordnung") if ergebnis.get("ok") else t("ui.data_safety.findings", "Befunde")
+                glide_bento.BentoMetric(c, ctx, value=wert, label=t("ui.data_safety.last_check", "Letzte Prüfung {when}",
+                                        when=ergebnis.get("at", "")[:16].replace("T", " "))).pack(fill="x", pady=(6, 4))
+                zeile(c, t("ui.data_safety.integrity_detail",
+                           "Datenformat: {schema} · Anhangsverweise {refs} · fehlend {missing} · ungültig {invalid} · leer {empty} · "
+                           "gemeinsam genutzt {shared} · ohne Verweis {orphans} (werden nicht gelöscht)",
+                           schema=t("ui.data_safety.ok", "in Ordnung") if ergebnis.get("schema_ok") else ergebnis.get("schema_detail", ""),
+                           refs=ergebnis.get("references", 0), missing=ergebnis.get("missing", 0), invalid=ergebnis.get("invalid", 0),
+                           empty=ergebnis.get("empty", 0), shared=ergebnis.get("shared", 0), orphans=ergebnis.get("unreferenced", 0)),
+                      "muted" if ergebnis.get("ok") else "flag")
+                for fehlend in (ergebnis.get("missing_list") or [])[:8]:
+                    zeile(c, t("ui.data_safety.missing_item", "Fehlt: {name}", name=fehlend), "flag")
+            else:
+                glide_bento.BentoMetric(c, ctx, value=t("ui.data_safety.unchecked", "nicht geprüft"),
+                                        label=t("ui.data_safety.integrity_label", "Datenintegrität")).pack(fill="x", pady=(6, 4))
+            hinweis = tk.Label(c, text="", bg=self.theme["card"], fg=self.theme["muted"], font=app_font(9), anchor="w")
+            hinweis.pack(fill="x")
+
+            def integritaet():
+                hinweis.configure(text=t("ui.data_safety.checking", "Prüfung läuft"))
+                self.run_data_integrity_check(on_done=lambda _wert: dialog.winfo_exists() and aufbauen())
+            glide_bento.BentoActions(c, ctx, align="fill", actions=[
+                (t("ui.data_safety.check", "Integrität prüfen"), integritaet, "accent"),
+                (t("menu.view.trash", "Papierkorb"), lambda: (self.set_trash_view(), dialog.destroy()), "muted"),
+            ]).pack(fill="x", pady=(8, 0))
+
+        aufbauen()
+        self._data_safety_rebuild = aufbauen
+        return dialog
+
     def show_storage_status(self, event=None):
         self.refresh_storage_sizes()
         dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), transient=False)
@@ -20711,7 +21981,7 @@ class ListApp:
                     refresh()
             footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.release_data", 'Bestand freigeben'), resume, 'muted'))
         if getattr(self, '_read_only_reason', None) == 'recovery':
-            footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.backups", 'Sicherungen …'), self.show_backup_catalog, 'muted'))
+            footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.backups", 'Sicherungen'), self.show_backup_catalog, 'muted'))
         else:
             footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_storage_status.save_again", "Erneut speichern"), retry, "export"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted"))
@@ -20822,6 +22092,7 @@ class ListApp:
         # history_enabled ist additiv: Das Einstellungsformat bleibt 2, ein
         # fehlender Wert bedeutet „protokollieren".
         for key, default in (("sidebar_visible", True), ("sidebar_narrow", False),
+                             ("sidebar_secondary_expanded", False),
                              ("show_moon_phase", True), ("show_yearly_stats", True),
                              ("show_seconds", True), ("reminder_attention", True), ("history_enabled", True),
                              # Seit 27.09.2026: echte Systembenachrichtigung über Tk 9
@@ -21083,6 +22354,8 @@ class ListApp:
                 break
         result["pinned_pages"] = pinned
         result["sidebar_sections_visible"] = glide_sidebar.normalize_visibility(result.get("sidebar_sections_visible"))
+        result["sidebar_section_order"] = glide_sidebar.normalize_section_order(result.get("sidebar_section_order"))
+        result["sidebar_open_targets"] = glide_sidebar.normalize_open_targets(result.get("sidebar_open_targets"))
         result["sidebar_locations"] = glide_sidebar.normalize_locations(result.get("sidebar_locations"))
         zu = result.get("sidebar_sections_closed")
         result["sidebar_sections_closed"] = list(dict.fromkeys(
@@ -21137,8 +22410,10 @@ class ListApp:
             value for value in (filters if isinstance(filters, list) else [])
             if isinstance(value, str) and value in known_filters))[:cls.MAX_HOME_FILTER_TILES]
         spans = result.get("home_tile_span")
-        result["home_tile_span"] = {key: "wide" for key, value in (spans.items() if isinstance(spans, dict) else [])
-                                    if key in cls.HOME_TILE_KEYS and value == "wide"}
+        # "double" (zwei Spalten, Bento 0.2.0) seit 1.1.0; ältere Fassungen
+        # verwerfen den Wert und zeigen die Kachel in normaler Breite.
+        result["home_tile_span"] = {key: value for key, value in (spans.items() if isinstance(spans, dict) else [])
+                                    if key in cls.HOME_TILE_KEYS and value in ("wide", "double")}
         # Eine bestehende Startseite soll nach dem Update gleich aussehen: Die
         # neuen Kacheln aus 3.30 bleiben aus, bis jemand sie einblendet.
         if result.get("home_tiles_330") is not True:
@@ -21156,6 +22431,10 @@ class ListApp:
             (max(0, min(cls.DAILY_CAPACITY_MAX, value)) if isinstance(value, int) and not isinstance(value, bool)
              else None)
             for value in (profile if isinstance(profile, list) and len(profile) == 7 else [None] * 7)]
+        calendar_buffer = result.get("calendar_buffer_minutes", cls.CALENDAR_BUFFER_DEFAULT)
+        result["calendar_buffer_minutes"] = (
+            max(0, min(cls.CALENDAR_BUFFER_MAX, calendar_buffer))
+            if type(calendar_buffer) is int else cls.CALENDAR_BUFFER_DEFAULT)
         recent_pages = []
         for value in result.get("recent_pages") if isinstance(result.get("recent_pages"), list) else []:
             if (isinstance(value, dict) and value.get("kind") in ("list", "folder")
@@ -21424,7 +22703,7 @@ class ListApp:
             return View("error", message=self._daily_zone_error)
         service = getattr(self, "_calendar_service", None)
         if service is None:
-            return View("loading", message=glide_i18n.t("ui.busy_view.preparing_calendar", "Kalender wird vorbereitet …"))
+            return View("loading", message=glide_i18n.t("ui.busy_view.preparing_calendar", "Kalender wird vorbereitet"))
         try:
             parsed = date.fromisoformat(day)
         except (ValueError, TypeError):
@@ -21573,16 +22852,9 @@ class ListApp:
                 self._daily_after(0, lambda: reveal(widget), owner=dialog)
         def wheel(event):
             step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
-            widget = event.widget
-            while widget is not body and widget is not dialog:
-                if isinstance(widget, (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)) and widget is not canvas:
-                    first, last = widget.yview()
-                    if (step < 0 and first > 0) or (step > 0 and last < 1):
-                        return "break"
-                parent = widget.winfo_parent()
-                if not parent:
-                    break
-                widget = widget.nametowidget(parent)
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step,
+                                                       (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)):
+                return "break"
             canvas.yview_scroll(step * max(1, abs(int(getattr(event, "delta", 0))) // 120), "units")
             return "break"
         dialog.bind("<Destroy>", lambda event: self._cancel_daily_jobs(dialog)
@@ -21941,7 +23213,7 @@ class ListApp:
             self.update_stats_label()
         flow = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
         flow.pack(fill="x")
-        for text, command, color in ((glide_i18n.t("ui.show_busy_calendar_dialog.choose_file", "Datei wählen …"), choose, "accent"), (glide_i18n.t("ui.show_busy_calendar_dialog.reload", "Neu laden"), load, "muted"),
+        for text, command, color in ((glide_i18n.t("ui.show_busy_calendar_dialog.choose_file", "Datei wählen"), choose, "accent"), (glide_i18n.t("ui.show_busy_calendar_dialog.reload", "Neu laden"), load, "muted"),
                                      (glide_i18n.t("saved_view.manager.remove", "Entfernen"), remove, "muted"), (glide_i18n.t("button.save", "Speichern"), save, "confirm"),
                                      (glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted")):
             flow.add(self._make_dialog_button(flow, text, command, color, width=130, height=36))
@@ -22040,7 +23312,7 @@ class ListApp:
         return day_relief.propose(
             self.relief_items(), identities, target,
             capacity=self.daily_capacity_minutes, blocks=self.relief_blocks,
-            zone=self._daily_zone,
+            zone=self._daily_zone, buffer_minutes=self.calendar_buffer_minutes(),
             schedulable=self.is_schedulable_item)
 
 
@@ -22051,7 +23323,7 @@ class ListApp:
         changes = day_relief.validate(
             plan, items, self.is_schedulable_item,
             capacity=self.daily_capacity_minutes, blocks=self.relief_blocks,
-            zone=self._daily_zone)
+            zone=self._daily_zone, buffer_minutes=self.calendar_buffer_minutes())
         if not changes:
             return False
         index = {item["id"]: item for item in items}
@@ -22108,6 +23380,14 @@ class ListApp:
         scope = tk.StringVar(master=dialog, value=next(iter(labels)))
         menu, _widget = self._make_option_menu(body, scope, list(labels))
         menu.pack(fill="x", pady=(0, 6))
+        exclude_series = tk.BooleanVar(master=dialog, value=False)
+        GlideCheckbutton(body, text=glide_i18n.t(
+            "ui.show_day_relief.exclude_series", "Serienaufgaben von der Entlastung ausschließen"),
+                         variable=exclude_series, name="day_relief_exclude_series",
+                         bg=self.theme["bg"], fg=self.theme["text"],
+                         activebackground=self.theme["bg"], activeforeground=self.theme["text"],
+                         selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(
+            fill="x", pady=(0, 6))
         frame = tk.Frame(body, bg=self.theme["card"])
         frame.pack(fill="both", expand=True)
         tree = GlideTreeview(frame, name="day_relief_tasks", columns=("day", "due", "effort", "list"),
@@ -22207,6 +23487,7 @@ class ListApp:
             rows[:] = [(entry, item) for entry in self.planning_lists()
                        for item in self.walk_items(entry.get("items", []))
                        if self.is_schedulable_item(item) and not item.get("done") and item.get("planned_date")
+                       and (not exclude_series.get() or not item.get("repeat"))
                        and (wanted is None or item["planned_date"] in wanted)]
             rows.sort(key=lambda pair: (pair[1]["planned_date"], pair[0].get("title", "").casefold(),
                                         pair[1].get("text", "").casefold(), pair[1]["id"]))
@@ -22304,6 +23585,7 @@ class ListApp:
         flow.add(confirm)
         flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=36))
         scope.trace_add("write", refresh)
+        exclude_series.trace_add("write", refresh)
         destination.trace_add("write", compare)
         target_text.trace_add("write", compare)
         tree.bind("<<TreeviewSelect>>", capture)
@@ -22327,6 +23609,13 @@ class ListApp:
         """Selbst gesetzte Tageskapazität; 0 bedeutet kein Kapazitätsvergleich."""
         return glide_planning.capacity_for(self.settings, day, self.DAILY_CAPACITY_DEFAULT,
                                            self.DAILY_CAPACITY_MAX)
+
+    def calendar_buffer_minutes(self):
+        """Abgeleitete Pufferzeit nach Kalenderterminen; Standard ist 0 Minuten."""
+        value = self.settings.get("calendar_buffer_minutes", self.CALENDAR_BUFFER_DEFAULT)
+        if type(value) is not int:
+            return self.CALENDAR_BUFFER_DEFAULT
+        return max(0, min(self.CALENDAR_BUFFER_MAX, value))
 
     def time_blocks(self, entries):
         """Zeitblöcke eines Tages: Start, Ende (aus der Schätzung) und Überschneidung.
@@ -22941,8 +24230,7 @@ class ListApp:
                     ids.append(source[1])
             return list(dict.fromkeys(ids))
         if self.view_mode in ("list", self.TABLE_VIEW):
-            return [item_id for item_id in self.get_selected_item_ids()
-                    if self.is_schedulable_item(self.find_item(item_id)[0])]
+            return [item["id"] for item in self.quick_plan_items(self.get_selected_item_ids())]
         return []
 
     def skip_repeat_occurrences(self, item_ids=None, missed=False):
@@ -23010,12 +24298,8 @@ class ListApp:
                              command=lambda ids=list(item_ids): self.skip_repeat_occurrences(ids, missed=True))
 
     def quick_plan_items(self, item_ids):
-        result = []
-        for item_id in dict.fromkeys(item_ids or ()):
-            found = self.find_item_in_lists(item_id)
-            if found and self.is_schedulable_item(found[0]):
-                result.append(found[0])
-        return result
+        return [found[0] for found in self.find_items_in_lists(item_ids).values()
+                if self.is_schedulable_item(found[0])]
 
     def planning_available(self, day, item_ids=()):
         """Rest nach Einplanen; voller Zieltag, unabhängig von Suche/Offenfilter."""
@@ -23029,44 +24313,14 @@ class ListApp:
         return day_relief.available_text(self.planning_available(day, item_ids))
 
     def apply_quick_plan(self, item_ids, day, toast=True):
-        """Nur planned_date, ein Undo-Schritt, frische Objekte nach jedem Undo."""
-        items = self.quick_plan_items(item_ids)
-        changed = glide_planning.changed_ids(items, day)
-        if not changed:
-            return 0
-        rows = tuple(self.tree.selection())
-        focus = self.tree.focus()
-        scroll = self.tree.yview()
-        with self.item_change(changed, restore=False, local=True) as change:
-            for item_id in changed:
-                self.find_item_in_lists(item_id)[0]["planned_date"] = day
-            change.mark()
-        # In Heute können umgeplante Aufgaben verschwinden; nur überlebende
-        # Zeilen wieder markieren. Allgemeine Listenaktionen bleiben unverändert.
-        surviving = [row for row in rows if self.tree.exists(row)]
-        if surviving:
-            self.tree.selection_set(surviving)
-            self.tree.focus(focus if focus in surviving else surviving[-1])
-        if scroll:
-            self.tree.yview_moveto(scroll[0])
-        self.sync_selection_bar()
-        if not change.saved:
-            return 0
-        if toast:
-            text = (glide_i18n.t("toast.task_without_workday", "1 Aufgabe ohne Bearbeitungstag")
-                    if len(changed) == 1 and day is None
-                    else (glide_i18n.t("toast.tasks_without_workday", "{n} Aufgaben ohne Bearbeitungstag", n=len(changed))
-                          if day is None
-                          else glide_i18n.t(
-                              "toast.tasks_planned", "{n} Aufgaben für {day} eingeplant · {available}",
-                              n=len(changed), day=self.relative_day_text(day),
-                              available=self.planning_available_text(day))))
-            self.show_undo_toast(text)
-        return len(changed)
+        return glide_selection.apply_plan(self, item_ids, day, toast)
 
-    def choose_quick_plan(self, choice, item_ids=None, review=False, shown_day=None):
+    def choose_quick_plan(self, choice, item_ids=None, review=False, shown_day=None, *, scope=None):
         ids = tuple(self.quick_plan_selection() if item_ids is None else item_ids)
         if not ids:
+            return "break"
+        scope = glide_selection.plan_scope(self) if scope is None else scope
+        if not review and not glide_selection.scope_valid(self, scope, ids):
             return "break"
         if choice == "date":
             items = self.quick_plan_items(ids)
@@ -23080,7 +24334,8 @@ class ListApp:
             day = shown_day or glide_planning.target_day(choice, date.today(), self.settings.get("week_start"))
         if review:
             return self.day_review_decide(choice, target_day=day)
-        self.apply_quick_plan(ids, day)
+        if glide_selection.scope_valid(self, scope, ids):
+            self.apply_quick_plan(ids, day)
         return "break"
 
     def build_quick_plan_menu(self, parent=None, item_ids=None, review=False, dispatch=None):
@@ -23092,8 +24347,10 @@ class ListApp:
                  if self.is_schedulable_item(item)]
         selected = self.quick_plan_items(ids)
         reference = date.today()
-        choose = dispatch or self.choose_quick_plan
-        for choice, label in glide_planning.CHOICES:
+        choose = dispatch or functools.partial(self.choose_quick_plan, scope=glide_selection.plan_scope(self))
+        labels = glide_selection.plan_labels()
+        for choice, _ in glide_planning.CHOICES:
+            label = labels[choice]
             day = None
             if choice not in ("date", "unplan"):
                 day = glide_planning.target_day(choice, reference, self.settings.get("week_start"))
@@ -23125,6 +24382,8 @@ class ListApp:
     ROW_ACTION_GAP = glide_design.SPACING[2]
     ROW_ACTION_PADDING = glide_design.SPACING[4]
     ROW_ACTION_WIDTH = ROW_ACTION_SIZE + 2 * ROW_ACTION_PADDING
+    ROW_GRIP_WIDTH = 20
+    ROW_GRIP_MARGIN = ROW_GRIP_WIDTH + 4
 
     def hide_quick_plan_row(self, event=None, keep=0):
         """Knöpfe und Bänder ab Index `keep` ausblenden.
@@ -23149,9 +24408,9 @@ class ListApp:
             return
         # Bücher sollen bis zu beiden Karteninnenkanten reichen. Die
         # abgeleiteten Labels behalten ihren eigenen Inhaltsabstand.
-        left = 0 if self.is_library_view() else glide_design.SPACING[14]
-        right = (0 if self.is_library_view() else self.ROW_ACTION_WIDTH
-                 if self.row_actions_enabled() else glide_design.SPACING[14])
+        actions = self.row_actions_enabled()
+        left = 0 if self.is_library_view() else self.ROW_GRIP_MARGIN if actions else glide_design.SPACING[14]
+        right = 0 if self.is_library_view() else glide_design.SPACING[14]
         if self.tree.winfo_manager() == "pack":
             self.tree.pack_configure(padx=(left, right))
         if not self.row_actions_enabled():
@@ -23164,6 +24423,7 @@ class ListApp:
             self._after_ids.discard(self._row_actions_job)
             self._row_actions_job = None
             self.show_quick_plan_row()
+            self.place_inline_task_entry()
         self._row_actions_job = self._register_after(self.root.after_idle(update))
 
     def _open_row_actions(self, row, item_id, button):
@@ -23175,6 +24435,64 @@ class ListApp:
         self._quick_plan_row = (self.view_mode, row, item_id)
         self.row_overflow_button = button
         return self.row_overflow_action()
+
+    def task_grip_pointer(self, event):
+        return types.SimpleNamespace(widget=self.tree, x=event.x_root-self.tree.winfo_rootx(),
+                                     y=event.y_root-self.tree.winfo_rooty(),
+                                     x_root=event.x_root, y_root=event.y_root, state=event.state)
+
+    def begin_task_grip(self, event, button):
+        if getattr(button, "_checklist_step", None) is not None:
+            button._grip_press = None  # Checklistenschritte werden nicht gezogen.
+            button._grip_dragging = False
+            button._on_press(event)
+            return
+        button._grip_press = (event.x_root, event.y_root, button._row_owner)
+        button._grip_dragging = False
+        button._on_press(event)
+
+    def move_task_grip(self, event, button):
+        press = getattr(button, "_grip_press", None)
+        supported = self.view_mode == "list" or (self.view_mode == self.TABLE_VIEW and self.list_group_field())
+        if press is None or not supported or getattr(self, "_data_read_only", False):
+            return
+        x, y, row = press
+        pointer = self.task_grip_pointer(event)
+        if not button._grip_dragging:
+            if abs(event.x_root-x) + abs(event.y_root-y) <= 6 or not self.tree.exists(row):
+                return
+            if row not in self.tree.selection():
+                self.tree.selection_set(row)
+            self.tree.focus(row)
+            self.drag_start_id = row
+            self.drag_item_ids = [item for item in self.tree.selection() if self.find_item(item)]
+            self.drag_start_x, self.drag_start_y = x-self.tree.winfo_rootx(), y-self.tree.winfo_rooty()
+            self.drag_has_moved = True
+            self._rename_candidate = None
+            self.cancel_item_rename()
+            button._grip_dragging = True
+        self.on_drag_motion(pointer)
+        return "break"
+
+    def release_task_grip(self, event, button):
+        button._grip_press = None
+        if not getattr(button, "_grip_dragging", False):
+            return button._on_release(event)
+        button._grip_dragging = False
+        button.is_pressed = False
+        button._draw()
+        self.on_drag_end(self.task_grip_pointer(event))
+        return "break"
+
+    def make_row_grip(self, master, command):
+        """Der eine Aktionsgriff aller Aufgaben-, Checklisten- und Eingabezeilen.
+
+        Griffachse (Design Richtlinien): gleiche Breite, Höhe, Symbolschrift und
+        Zeichnung überall, damit die Glyphen auf einer senkrechten Linie stehen.
+        """
+        return self.make_button(master, self.ICONS["block_handle"], command, "muted",
+                                width=self.ROW_GRIP_WIDTH, height=self.ROW_ACTION_SIZE, radius=7,
+                                font=self.symbol_font("block_handle", 12), bg_key="card", icon=True, outline=False)
 
     def show_quick_plan_row(self, event=None):
         """Ein stabiler Mehr-Knopf je sichtbarer Aufgabe; kein Hover-Umbau."""
@@ -23197,9 +24515,14 @@ class ListApp:
                 continue
             source = self.in_progress_item_sources.get(row) if self.view_mode in self.DERIVED_ITEM_VIEWS else None
             item_id = source[1] if source else row
+            schritt = self.checklist_row_index(row) if not source else None
+            if schritt is not None:
+                # Teil 05B: Checklistenzeilen tragen denselben Griff; er öffnet
+                # die Schrittaktionen, Ziehen ist dort nicht vorgesehen.
+                item_id = self.owner_row_id(row)
             found = self.find_item_in_lists(item_id)
             bbox = self.tree.bbox(row)
-            if not bbox or not found or not self.is_schedulable_item(found[0]):
+            if not bbox or not found or (schritt is None and not (self.is_schedulable_item(found[0]) or (self.view_mode == "list" and self.is_group_item(found[0])))):
                 continue
             size = min(self.ROW_ACTION_SIZE, max(1, bbox[3] - self.ROW_ACTION_PADDING))
             if bbox[1] < 0 or bbox[1] + bbox[3] > self.tree.winfo_height():
@@ -23207,9 +24530,14 @@ class ListApp:
                 # keinen Platz für einen vollständigen, bedienbaren Knopf.
                 continue
             if index == len(buttons):
-                button = self.make_button(self.list_frame, self.ICONS["overflow"], lambda: None, "muted",
-                    width=self.ROW_ACTION_SIZE, height=self.ROW_ACTION_SIZE, radius=9,
-                    font=self.symbol_font("overflow", 12), bg_key="card", icon=True, outline=False)
+                button = self.make_row_grip(self.list_frame, lambda: None)
+                button.bind("<ButtonPress-1>", lambda event, b=button: self.begin_task_grip(event, b))
+                button.bind("<B1-Motion>", lambda event, b=button: self.move_task_grip(event, b))
+                button.bind("<ButtonRelease-1>", lambda event, b=button: self.release_task_grip(event, b))
+                button.bind("<Button-3>", lambda _event, b=button: b.command())
+                if IS_MACOS:
+                    button.bind("<Button-2>", lambda _event, b=button: b.command())
+                self.bind_context_menu_modifier(button, lambda _event, b=button: b.command())
                 button._accessible_name = glide_i18n.t("ui.show_quick_plan_row.task_actions", "Aufgabenaktionen")
                 self.add_tooltip(button, glide_i18n.t("ui.show_quick_plan_row.task_actions", "Aufgabenaktionen"))
                 buttons.append(button)
@@ -23220,17 +24548,27 @@ class ListApp:
                         self.tree, self.hover_row_ids(self.tree, b._row_owner)), add="+")
                     widget.bind("<Leave>", lambda e: self.set_hover_rows(self.tree, ()), add="+")
             button = buttons[index]
-            button.font = self.symbol_font("overflow", 12)
-            button.set_text(self.ICONS["overflow"])
+            # PERF-01 (27.11.2026): Beim Scrollen wandern die Knöpfe nur. Text
+            # und Schrift neu zu setzen zeichnete jeden Knopf bei jedem
+            # Radschritt vollständig neu (gemessen rund 15 von 28 ms je Schritt
+            # bei 500 Punkten); Größenänderungen zeichnet die Fläche selbst nach.
+            schrift = self.symbol_font("block_handle", 12)
+            if button.font != schrift or button.text != self.ICONS["block_handle"]:
+                button.font = schrift
+                button.set_text(self.ICONS["block_handle"])
             button._row_owner = row
             band = bands[index]
-            band.place(x=self.tree.winfo_x()+self.tree.winfo_width(),
-                       y=self.tree.winfo_y()+bbox[1], width=self.ROW_ACTION_WIDTH, height=bbox[3])
-            button.command = lambda r=row, i=item_id, b=button: self._open_row_actions(r, i, b)
-            button.place(x=self.tree.winfo_x()+self.tree.winfo_width()+self.ROW_ACTION_PADDING,
+            band.place(x=self.tree.winfo_x()-self.ROW_GRIP_MARGIN,
+                       y=self.tree.winfo_y()+bbox[1], width=self.ROW_GRIP_MARGIN, height=bbox[3])
+            button._checklist_step = schritt
+            if schritt is not None:
+                button.command = lambda r=row, b=button: self.show_checklist_step_menu(r, b)
+            else:
+                button.command = lambda r=row, i=item_id, b=button: self._open_row_actions(r, i, b)
+            button.place(x=self.tree.winfo_x()-self.ROW_GRIP_WIDTH,
                 y=self.tree.winfo_y()+bbox[1]+max(0, (bbox[3]-size)//2),
-                width=self.ROW_ACTION_SIZE, height=size)
-            if self._quick_plan_row is None or row == self.tree.focus():
+                width=self.ROW_GRIP_WIDTH, height=size)
+            if schritt is None and (self._quick_plan_row is None or row == self.tree.focus()):
                 self._quick_plan_row = (self.view_mode, row, item_id)
                 self.row_overflow_button = button
             button.tk.call("raise", str(button))
@@ -23258,9 +24596,15 @@ class ListApp:
                         background = color
                         break
             foreground = self.theme["selection_text" if selected else "muted"]
+            hover_text = self.theme["selection_text" if selected else "text"]
+            # PERF-01: nur bei geänderten Farben neu zeichnen (Auswahl, Hover, Design).
+            farben = (background, foreground, hover_text)
+            if getattr(button, "_row_action_colors", None) == farben and band.cget("bg") == background:
+                continue
+            button._row_action_colors = farben
             band.configure(bg=background)
             button.set_theme(background, foreground, border_color=foreground,
-                             hover_fill=background, hover_text_color=self.theme["selection_text" if selected else "text"])
+                             hover_fill=background, hover_text_color=hover_text)
 
     def leave_quick_plan_row(self, event):
         # Die Aufgabenaktionen bleiben bei Maus- und Tastaturbedienung sichtbar.
@@ -23328,7 +24672,7 @@ class ListApp:
             if marker_at < 0 and marker and self.view_mode == "list" and self.is_long_item(found[0]):
                 # Beim umgebrochenen Langtext steht nur der Anfang in der
                 # Kopfzeile. Die Nummer liefert hier die eindeutige Präfixkante.
-                number = re.match(r"^\d+(?:\.\d+)*\. ", display)
+                number = re.search(r"\d+(?:\.\d+)*\. ", display)
                 if number and display.startswith(marker, number.end()):
                     marker_at = number.end()
             if marker_at >= 0:
@@ -23368,7 +24712,7 @@ class ListApp:
             return glide_planning.summarize(items, capacity, self.is_schedulable_item)
         if view.status == "ready":
             value = day_relief.summary(items, day, capacity, view.blocks, self._daily_zone,
-                                       self.is_schedulable_item)
+                                       self.is_schedulable_item, self.calendar_buffer_minutes())
         else:
             value = glide_planning.summarize(items, 0, self.is_schedulable_item)
             value.update(day=day, capacity_before=capacity, remaining=None, calendar_message=view.message)
@@ -24375,7 +25719,7 @@ class ListApp:
         history = self.remember_side_history()
         self._destroy_item_context_menu()
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("ui.show_side_history.switch_content", "Inhalt wechseln …"), command=self.choose_side_view)
+        menu.add_command(label=glide_i18n.t("ui.show_side_history.switch_content", "Inhalt wechseln"), command=self.choose_side_view)
         available = set(self.side_history_available())
         if history.entries:
             menu.add_separator()
@@ -24445,9 +25789,15 @@ class ListApp:
     def close_side_view(self, event=None):
         if not getattr(self, "_side_view", None):
             return "break"
+        identity = self._side_view["id"]
         self.remember_side_history()
         fokus_war_dort = self.side_view_has_focus()
         self._side_view = None
+        if identity != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW):
+            iid = f"list:{identity}"
+            tree = self.get_sidebar_tree_for_iid(iid)
+            if tree is not None and iid in tree.selection():
+                tree.selection_remove(iid)
         self._side_view_signature = None
         self._side_search_open = False
         self._side_search_query = ""
@@ -24642,11 +25992,11 @@ class ListApp:
         commands = [(glide_i18n.t("ui.build_side_navigation.search", "Suchen"), self.open_side_search)]
         if getattr(self, "_side_search_open", False):
             # Trefferübersicht nur bei offener Suche; in der umbrechenden Zeile, nicht im engen Suchfeld (B15).
-            commands.append((glide_i18n.t("ui.build_side_navigation.matches", "Treffer …"), self.show_side_matches))
-            commands.append((glide_i18n.t("ui.build_side_navigation.recent_searches", "Letzte Suchen …"), self.show_side_recent_searches))
+            commands.append((glide_i18n.t("ui.build_side_navigation.matches", "Treffer"), self.show_side_matches))
+            commands.append((glide_i18n.t("ui.build_side_navigation.recent_searches", "Letzte Suchen"), self.show_side_recent_searches))
         if glide_side_view.sections(entry):
-            commands.append((glide_i18n.t("ui.build_side_navigation.sections", "Abschnitte …"), self.show_side_sections))
-        commands.append((glide_i18n.t("ui.build_side_navigation.references", "Verweise …"), self.show_side_references))
+            commands.append((glide_i18n.t("ui.build_side_navigation.sections", "Abschnitte"), self.show_side_sections))
+        commands.append((glide_i18n.t("ui.build_side_navigation.references", "Verweise"), self.show_side_references))
         for title, command in commands:
             button = self._make_dialog_button(row, title, command, "muted",
                 width=max(84, ui_font_object(font=app_font(10, "bold")).measure(title) + 24), height=32)
@@ -25116,7 +26466,8 @@ class ListApp:
             self._bind_side_view_keys(pane)
             return
         art = glide_side_view.content_kind(entry)
-        teile = [{"page": glide_i18n.t("ui.render.page", "Seite"), "note": glide_i18n.t("ui.render.note", "Notiz")}.get(art, glide_i18n.t("editor.toolbar.list", "Liste"))]
+        teile = [{"page": glide_i18n.t("ui.render.page", "Seite"), "note": glide_i18n.t("ui.render.note", "Notiz"),
+                  "drawing": glide_i18n.t("ui.page_card_blocks.drawing", "Zeichnung")}.get(art, glide_i18n.t("editor.toolbar.list", "Liste"))]
         if entry.get("folder_id"):
             teile.insert(0, " › ".join(self.folder_path_titles(entry.get("folder_id"))))
         rows = glide_side_view.list_rows(entry.get("items", []))
@@ -25130,6 +26481,18 @@ class ListApp:
         if getattr(self, "_data_read_only", False):
             status.configure(text=glide_i18n.t("side_view.status.read_only", "Schreibgeschützter Bestand · nur ansehen."))
         status.pack(side="bottom", fill="x", pady=(6, 0))
+        if art == "drawing":
+            try:
+                model = glide_drawing.DrawingModel.from_document(entry.get("drawing"))
+                image = glide_drawing_image.thumbnail_photo(model, min(256, max(64, breite)), master=inhalt)
+            except (glide_drawing.DrawingFormatError, tk.TclError):
+                status.configure(text=glide_i18n.t("side_view.drawing.no_preview", "Keine Vorschau"))
+            else:
+                preview = tk.Label(inhalt, image=image, bg=theme["card"], bd=0)
+                preview.image = image
+                preview.pack(fill="x", pady=(4, 8))
+            self._bind_side_view_keys(pane)
+            return
         if self.hints_shown():
             hinweis = (glide_i18n.t("ui.render_side_view.click_the_box_or", "Klick auf das Kästchen oder Leertaste hakt ab · Doppelklick öffnet im Hauptbereich")
                        if art == "tasks" else glide_i18n.t("ui.render_side_view.click_the_box_to", "Klick auf das Kästchen hakt ab · „Öffnen“ zum Bearbeiten"))
@@ -25385,12 +26748,12 @@ class ListApp:
                 actions.add_cascade(label=title + ' · ' + row['title'], menu=target)
             menu.add_cascade(label=glide_i18n.t("ui.build_side_references_menu.reference_actions", 'Verweisaktionen'), menu=actions)
         if not getattr(self, '_data_read_only', False) and index.get(('list', entry['id']), ('missing',))[0] == 'active':
-            menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_content", 'Inhalt verknüpfen …'),
+            menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_content", 'Inhalt verknüpfen'),
                              command=lambda source=('list', entry['id']): self.link_side_reference(source))
             selected = getattr(self, '_side_view_selected', None)
             holder = index.get(('item', selected))
             if holder and holder[0] == 'active' and holder[2] and holder[2].get('id') == entry['id']:
-                menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_selected_task", 'Ausgewählte Aufgabe verknüpfen …'),
+                menu.add_command(label=glide_i18n.t("ui.build_side_references_menu.link_selected_task", 'Ausgewählte Aufgabe verknüpfen'),
                                  command=lambda source=('item', selected): self.link_side_reference(source))
         return menu
 
@@ -25522,6 +26885,9 @@ class ListApp:
         self.commit_detail_pane()
         if not getattr(self, "_detail_commit_error", None) and (not editors or self.editor_switch_allowed()):
             self._detail_commit_error_shown = None
+            # PAGE-06: Jeder Ansichtswechsel beginnt hier; die Stelle der Liste
+            # gilt, solange sie noch steht.
+            self.remember_list_position()
             return True
         if hasattr(self, "sidebar_listbox"):
             self.update_sidebar_list()
@@ -26002,7 +27368,7 @@ class ListApp:
             glide_core_accessibility.refresh(entfernen)
             entfernen.pack(side="right")
         self._make_dialog_button(
-            inhalt, glide_i18n.t("inspector.attachments.add", "+ Datei …"),
+            inhalt, glide_i18n.t("inspector.attachments.add", "+ Datei"),
             self.add_detail_pane_attachments, "muted",
                                  width=170, height=30).pack(anchor="w", pady=(4, 0))
 
@@ -26011,9 +27377,9 @@ class ListApp:
         state["fields"]["links"] = list(item.get("links") or [])
         state["fields"]["blocked_by"] = list(item.get("blocked_by") or [])
         for feld, kopf, knopf, nur_aufgaben, rueck_titel, rueck in (
-                ("links", "VERKNÜPFT MIT", "Verknüpfen …", False, "Verweist hierher",
+                ("links", "VERKNÜPFT MIT", "Verknüpfen", False, "Verweist hierher",
                  self.item_backlinks(eigene_id, index_aller)),
-                ("blocked_by", "WARTET AUF", "Voraussetzung …", True, "Darauf warten",
+                ("blocked_by", "WARTET AUF", "Voraussetzung", True, "Darauf warten",
                  self.item_dependents(eigene_id, index_aller))):
             kopf = glide_i18n.t(f"inspector.relation.{feld}", kopf)
             knopf = glide_i18n.t(f"inspector.relation.add.{feld}", knopf)
@@ -26045,7 +27411,7 @@ class ListApp:
             if rueck:
                 hinweis(rueck_titel + ": " + "; ".join(self.relation_label(punkt, index_aller)
                                                        for _eintrag, punkt in rueck[:6]))
-        self._make_dialog_button(inhalt, glide_i18n.t("inspector.locations", "Fundorte …"),
+        self._make_dialog_button(inhalt, glide_i18n.t("inspector.locations", "Fundorte"),
                                  lambda iid=item["id"]: self.show_usage_locations_dialog(("item", iid)),
                                  "muted", width=170, height=30).pack(anchor="w", pady=(6, 0))
 
@@ -27225,20 +28591,23 @@ class ListApp:
             self.add_tooltip(kopf, glide_i18n.t("ui.apply_sidebar_sections.expand_views", "Ansichten ausklappen"))
         kopf.configure(text=glide_i18n.t("ui.apply_sidebar_sections.views", '{group}  Ansichten ({len})', group=self.ICONS['group'], len=len(system.get_children(''))),
                        bg=theme["card"], fg=theme["muted"])
-        naechstes = self.pinned_sidebar_frame if getattr(self, "pinned_sidebar_frame", None) is not None \
-            and self.pinned_sidebar_frame.winfo_manager() else (getattr(self, "pages_title_row", None) if self.sidebar_section_visible("pages") else None) or titelzeile
+        content_order = glide_sidebar.normalize_section_order(self.settings.get("sidebar_section_order"))
+        candidates = (getattr(self, "pinned_sidebar_frame", None),
+                      *(self.sidebar_section_heading(key) for key in content_order))
+        next_widget = next((widget for widget in candidates if widget is not None and widget.winfo_manager()), None)
+        anchor = {"before": next_widget} if next_widget is not None else {}
         if self.sidebar_section_open("views"):
             if kopf.winfo_manager():
                 kopf.pack_forget()
             if not system.winfo_manager():
-                system.pack(fill="x", pady=(4, 0), before=naechstes)
+                system.pack(fill="x", pady=(4, 0), **anchor)
         else:
             if system.winfo_manager():
                 system.pack_forget()
             if not kopf.winfo_manager():
-                kopf.pack(fill="x", padx=(8, 0), pady=(8, 0), before=naechstes)
+                kopf.pack(fill="x", padx=(8, 0), pady=(8, 0), **anchor)
         baum = getattr(self, "sidebar_listbox", None)
-        listen_offen = self.sidebar_section_open("lists")
+        listen_offen = self.sidebar_section_open("lists") and self.sidebar_section_visible("lists")
         if baum is not None and listen_offen and not baum.winfo_manager():
             baum.pack(fill="both", expand=True, after=titelzeile)
         elif baum is not None and not listen_offen and baum.winfo_manager():
@@ -27373,31 +28742,31 @@ class ListApp:
         section = self.sidebar_section_for("folder", folder_id) if folder_id else "lists"
         ordnerart = (self.get_folder(folder_id) or {}).get("folder_kind")
         if section == "lists":
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage …"), command=lambda: self.choose_creation_template(folder_id, section))
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_list", "Neue Liste …"), command=lambda: self.create_container_dialog("list", parent_id=folder_id))
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage"), command=lambda: self.choose_creation_template(folder_id, section))
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_list", "Neue Liste"), command=lambda: self.create_container_dialog("list", parent_id=folder_id))
         if section in ("pages", "lists"):
             menu.add_command(label=glide_i18n.t("menu.file.new_page", "Neue Seite"), command=lambda: self.create_in_sidebar_section("page", folder_id, section))
             menu.add_cascade(label=glide_i18n.t("ui.folder_quick_add_menu.page_from_template", "Seite aus Vorlage"), menu=self.page_template_menu(menu, folder_id, section))
         if section in ("notes", "lists"):
             if ordnerart == "journal":
                 menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_daily_note", "Neue Tagesnotiz"), command=lambda: self.create_journal_entry(folder_id))
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_note", "Neue Notiz …"), command=lambda: self.create_container_dialog(
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_note", "Neue Notiz"), command=lambda: self.create_container_dialog(
                 "list", parent_id=folder_id, list_kind=self.LIST_KIND_NOTE, sidebar_section=section))
         if section == "lists":
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_board", "Neue Pinnwand …"), command=lambda: self.create_container_dialog(
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_board", "Neue Pinnwand"), command=lambda: self.create_container_dialog(
                 "list", parent_id=folder_id, list_kind="board"))
             menu.add_command(label=glide_i18n.t("menu.file.new_gallery", "Neue Galerie"), command=lambda: self.create_new_gallery(folder_id))
         if glide_sidebar.accepts(section, "list", "drawing", ordnerart):
             menu.add_command(label=glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), command=lambda: self.create_in_sidebar_section("drawing", folder_id, section))
         for key, info in tr_table(self.FOLDER_KINDS).items():
             if glide_sidebar.accepts(section, "folder", key):
-                menu.add_command(label=(glide_i18n.t("ui.folder_quick_add_menu.new_subfolder", "Neuer Unterordner …") if folder_id else glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …")) if key == "standard"
-                                 else glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch …") if key == "library" else glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"),
+                menu.add_command(label=(glide_i18n.t("ui.folder_quick_add_menu.new_subfolder", "Neuer Unterordner") if folder_id else glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner")) if key == "standard"
+                                 else glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch") if key == "library" else glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"),
                                  command=lambda k=key: self.create_container_dialog(
                                      "folder", parent_id=folder_id, folder_kind=k, sidebar_section=section))
         if folder_id is None:
             menu.add_separator()
-            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.import_lists", "Listen importieren …"), command=self.import_txt_as_new_lists)
+            menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.import_lists", "Listen importieren"), command=self.import_txt_as_new_lists)
         return menu
 
     def show_sidebar_add_menu(self, event=None):
@@ -27551,7 +28920,7 @@ class ListApp:
         angeheftet = list(self.settings.get("home_filter_tiles", []))
         filter_liste = self.settings.get("saved_filters", [])
         if not filter_liste:
-            menu.add_command(label=glide_i18n.t("ui.show_filter_pin_menu.no_saved_filters_yet", "Noch keine gespeicherten Filter – Filter anlegen …"),
+            menu.add_command(label=glide_i18n.t("ui.show_filter_pin_menu.no_saved_filters_yet", "Noch keine gespeicherten Filter – Filter anlegen"),
                              command=self.saved_filters.show_manager)
         for saved in filter_liste:
             dran = saved["id"] in angeheftet
@@ -27718,6 +29087,19 @@ class ListApp:
         self.save_settings()
         self.refresh_home()
 
+    def restore_home_tiles_default(self):
+        """Standardkacheln wiederherstellen (WA-52, Leerzustand der Startseite).
+
+        Derselbe Standard wie „Standard wiederherstellen“ im Dialog: Die
+        Startseite gilt danach als nicht eingerichtet und folgt künftigen
+        Standards. Spaltenzahl, Dichte und Kalenderdarstellung bleiben.
+        """
+        self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.standard_selection()
+        self.settings.pop("home_tile_span", None)
+        self.settings["show_home_stats"] = "stats" not in self.settings["home_tiles_hidden"]
+        self._home_tile_settings_changed()
+        return "break"
+
     def move_home_tile(self, key, delta):
         order = self.home_tile_order()
         if key not in order:
@@ -27733,6 +29115,7 @@ class ListApp:
         order.remove(key)
         index = order.index(neighbour) + (1 if delta > 0 else 0)
         order.insert(index, key)
+        self._remember_home_tile_widths()
         self.settings["home_tile_order"] = order
         self._home_tile_focus = key
         self._home_tile_settings_changed()
@@ -27745,16 +29128,25 @@ class ListApp:
         return self.move_home_tile(key, max(0, min(len(visible) - 1, visible_index)) - visible.index(key))
 
     def set_home_tile_hidden(self, key, hidden=True):
+        self._remember_home_tile_widths()
         self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.own_selection(
             self.settings.get("home_tile_order"), self.settings.get("home_tiles_hidden"), key, hidden)
         if key == "stats":
             self.settings["show_home_stats"] = not hidden
         self._home_tile_settings_changed()
 
+    def _home_tile_spans(self):
+        return glide_home.effective_spans(self.settings.get("home_tile_order"), self.settings.get("home_tile_span"))
+
+    def _remember_home_tile_widths(self):
+        # Beim Übergang zur eigenen Auswahl werden die sichtbaren Standardbreiten eingefroren.
+        self.settings["home_tile_span"] = self._home_tile_spans()
+
     def set_home_tile_span(self, key, span):
-        spans = dict(self.settings.get("home_tile_span") or {})
-        if span == "wide":
-            spans[key] = "wide"
+        spans = self._home_tile_spans()
+        self.settings["home_tile_order"] = self.home_tile_order()
+        if span in ("wide", "double"):
+            spans[key] = span
         else:
             spans.pop(key, None)
         self.settings["home_tile_span"] = spans
@@ -27770,7 +29162,7 @@ class ListApp:
         theme = self.theme
         titles = {key: title for key, title, _g, _b, _s in self.HOME_TILE_DEFINITIONS}
         fixed_wide = {key for key, _t, _g, breit, _s in self.HOME_TILE_DEFINITIONS if breit}
-        spans = self.settings.get("home_tile_span") or {}
+        spans = self._home_tile_spans()
         # Beschriftungen auf dem Grund sind `CanvasLabel`: Ein `tk.Label` in
         # der Grundfarbe stand auf dem Verlauf als dunkler Balken
         # (Rückmeldung 27.09.2026).
@@ -27780,7 +29172,7 @@ class ListApp:
                     anchor="w").pack(side="left")
         self._make_dialog_button(kopf, glide_i18n.t("ui.open_popup.done", "Fertig"), self.toggle_home_editing, "confirm", width=110,
                                  height=34).pack(side="right")
-        self._make_dialog_button(kopf, glide_i18n.t("ui.render_home_editor.more_settings", "Weitere Einstellungen …"), self.show_home_tiles_dialog, "muted", width=200,
+        self._make_dialog_button(kopf, glide_i18n.t("ui.render_home_editor.more_settings", "Weitere Einstellungen"), self.show_home_tiles_dialog, "muted", width=200,
                                  height=34).pack(side="right", padx=(0, 8))
         if self.hints_room():
             CanvasLabel(self.home_content, text=glide_i18n.t("ui.render_home_editor.drag_the_handle_or", "Am Griff ziehen oder mit Alt+Pfeiltasten verschieben. „Ganze Breite“ "
@@ -27831,17 +29223,30 @@ class ListApp:
             griff = tk.Label(row, text=self.ICONS["details"], bg=theme["card"], fg=theme["muted"],
                              font=icon_font(14), cursor="fleur")
             griff.pack(side="left", padx=(0, 10))
-            tk.Label(row, text=titles.get(key, key), bg=theme["card"], fg=theme["text"], font=app_font(11),
+            tk.Label(row, text=self.home_tile_title(key, titles), bg=theme["card"], fg=theme["text"], font=app_font(11),
                      anchor="w").pack(side="left", fill="x", expand=True)
             self._make_dialog_button(row, glide_i18n.t("ui.render_home_editor.hide", "Ausblenden"), lambda value=key: self.set_home_tile_hidden(value, True),
                                      "muted", width=110, height=30).pack(side="right")
             if key not in fixed_wide:
                 wide = spans.get(key) == "wide"
+                double = spans.get(key) == "double"
                 self._make_dialog_button(row, glide_i18n.t("ui.render_home_editor.normal_width", "Normale Breite") if wide else glide_i18n.t("ui.render_home_editor.full_width", "Ganze Breite"),
                                          lambda value=key, now=wide: self.set_home_tile_span(
                                              value, "normal" if now else "wide"),
                                          "accent" if wide else "muted", width=130, height=30).pack(side="right",
                                                                                                   padx=(0, 6))
+                if not wide:
+                    # Pilot Bento 0.2.0: zwei von drei Spalten an der eigenen
+                    # Stelle; bei zwei Spalten ganze Breite, bei einer normal.
+                    doppelt = self._make_dialog_button(
+                        row, glide_i18n.t("ui.render_home_editor.one_column", "Eine Spalte") if double
+                        else glide_i18n.t("ui.render_home_editor.two_columns", "Zwei Spalten"),
+                        lambda value=key, now=double: self.set_home_tile_span(value, "normal" if now else "double"),
+                        "accent" if double else "muted", width=130, height=30)
+                    doppelt.pack(side="right", padx=(0, 6))
+                    self.add_tooltip(doppelt, glide_i18n.t(
+                        "ui.render_home_editor.two_columns_hint",
+                        "Im dreispaltigen Raster zwei Spalten breit, an ihrer Stelle in der Reihenfolge"))
             griff.bind("<ButtonPress-1>", lambda event, value=key: press(event, value))
             griff.bind("<B1-Motion>", motion)
             griff.bind("<ButtonRelease-1>", release)
@@ -27864,7 +29269,7 @@ class ListApp:
             flow = ButtonFlow(self.home_content, bg=theme["bg"], gap=8)
             flow.pack(fill="x")
             for key in versteckt:
-                flow.add(self._make_dialog_button(flow, f"+ {titles.get(key, key)}",
+                flow.add(self._make_dialog_button(flow, f"+ {self.home_tile_title(key, titles)}",
                                                   lambda value=key: self.set_home_tile_hidden(value, False),
                                                   "muted", width=max(140, len(titles.get(key, key)) * 8),
                                                   height=32))
@@ -28254,7 +29659,7 @@ class ListApp:
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.recalculate", "Neu berechnen"), self.start_day_proposal,
                                              "muted", width=160, height=36))
         if budget is None:
-            buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.set_capacity", "Kapazität festlegen …"), self.show_settings_dialog,
+            buttons.add(self._make_dialog_button(buttons, glide_i18n.t("ui.render_day_proposal.set_capacity", "Kapazität festlegen"), self.show_settings_dialog,
                                                  "muted", width=210, height=36))
         if pages > 1:
             text(glide_i18n.t("ui.render_day_proposal.page_of_candidates", 'Seite {wert} von {pages} · {len} Kandidaten', wert=state['page'] + 1, pages=pages, len=len(rows)), color="muted")
@@ -28263,7 +29668,7 @@ class ListApp:
                     state["page"] = (state["page"] + step) % pages
                     self.refresh_home()
                 buttons.add(self._make_dialog_button(buttons, title, turn, "muted", width=100, height=36))
-        self.refresh_page_actions(((glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), self.show_day_relief, "muted", 170),
+        self.refresh_page_actions(((glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), self.show_day_relief, "muted", 170),
                                    (glide_i18n.t("ui.render_day_proposal.back_to_review", "Zurück zum Rückblick"), self.start_day_review, "muted", 210),
                                    (glide_i18n.t("ui.render_day_proposal.cancel_open_today", "Abbrechen · Heute öffnen"), self.set_today_view, "muted", 230),
                                    (glide_i18n.t("ui.render_day_proposal.apply_grid", "Übernehmen & Raster"), self.apply_day_proposal, "confirm", 220)))
@@ -28307,6 +29712,9 @@ class ListApp:
             summary = self.planning_available(day)
             rows[day].update(capacity=summary["capacity"], remaining=summary["remaining"],
                              calendar_state=summary.get("calendar_state"),
+                             occupied_minutes=summary.get("occupied_minutes", 0),
+                             buffer_minutes=summary.get("buffer_minutes", 0),
+                             without_estimate=summary.get("without_estimate", 0),
                              calendar_text=day_relief.available_text(summary))
             rows[day]["done"] = history.get(day, 0) if isinstance(history.get(day, 0), int) else 0
         return {"days": days, "rows": rows, "done_items": done_items, "carried": carried,
@@ -28338,7 +29746,7 @@ class ListApp:
         text(glide_i18n.t("ui.render_week_review.week_from_to", 'Woche vom {first} bis {last}', first=f'{first:%d.%m.}', last=f'{last:%d.%m.%Y}'), 15, True, pady=(0, 10))
         table = tk.Frame(panel, bg=theme["card"])
         table.pack(fill="x")
-        for column, heading in enumerate((glide_i18n.t("ui.render_week_review.day", "Tag"), glide_i18n.t("ui.render_week_review.planned", "Geplant"), glide_i18n.t("saved_view.field.effort", "Aufwand"), glide_i18n.t("ui.render_week_review.capacity", "Kapazität"), glide_i18n.t("inspector.done", "Erledigt"))):
+        for column, heading in enumerate((glide_i18n.t("ui.render_week_review.day", "Tag"), glide_i18n.t("ui.render_week_review.planned", "Geplant"), glide_i18n.t("saved_view.field.effort", "Aufwand"), glide_i18n.t("ui.render_week_review.capacity", "Netto-Rest"), glide_i18n.t("ui.render_week_review.buffer", "Puffer"), glide_i18n.t("inspector.done", "Erledigt"))):
             tk.Label(table, text=heading, bg=theme["card"], fg=theme["muted"], font=app_font(9, "bold"),
                      anchor="w").grid(row=0, column=column, sticky="w", padx=(0, 18))
         for row_number, day in enumerate(data["days"], 1):
@@ -28349,6 +29757,8 @@ class ListApp:
                      self.format_estimated_minutes(row["planned_minutes"]) or "–",
                      (glide_i18n.t("ui.render_week_review.unknown", "Unbekannt") if row["calendar_state"] in ("loading", "error", "closed") else
                       self.format_estimated_minutes(row["capacity"]) or ("0 min" if row["remaining"] is not None else "–")),
+                     (glide_i18n.t("ui.render_week_review.unknown", "Unbekannt") if row["calendar_state"] in ("loading", "error", "closed") else
+                      self.format_estimated_minutes(row["buffer_minutes"]) or "0 min"),
                      str(row["done"]))
             for column, value in enumerate(cells):
                 tk.Label(table, text=value, bg=theme["card"],
@@ -28378,7 +29788,7 @@ class ListApp:
             (glide_i18n.t("ui.render_week_review.this_week", "Diese Woche"), lambda: self.show_week_review(offset=0), "accent", 130),
             (glide_i18n.t("ui.render_week_review.next_week", "Folgewoche"), lambda: self.show_week_review(offset=offset + 1), "muted", 130),
             (glide_i18n.t("ui.render_week_review.plan_the_week", "Woche planen"), self.calendar_from_week_review, "accent", 150),
-            (glide_i18n.t("ui.render_week_review.lighten_the_week", "Woche entlasten …"), self.show_day_relief, "muted", 180),
+            (glide_i18n.t("ui.render_week_review.lighten_the_week", "Woche entlasten"), self.show_day_relief, "muted", 180),
             (glide_i18n.t("ui.render_week_review.to_home", "Zur Startseite"), self.set_home_view, "muted", 150),
         ))
         return surface
@@ -28486,6 +29896,13 @@ class ListApp:
         self.template_actions.pack_forget()
         self.update_sidebar_heading()
         if self.view_mode in (self.HOME_VIEW, self.HISTORY_VIEW, self.PAGES_VIEW, self.NOTES_VIEW, self.DRAWINGS_VIEW, self.TEMPLATE_VIEW, self.LIBRARY_VIEW):
+            if getattr(self, "_header_toolbar_saved_pack", None) is None:
+                self._header_toolbar_saved_pack = []
+                for widget in (self.input_frame, self.search_frame, self.tool_band,
+                               self.header_action_fallback):
+                    if widget.winfo_manager() == "pack":
+                        self._header_toolbar_saved_pack.append((widget, widget.pack_info()))
+                        widget.pack_forget()
             if not self._home_saved_pack:
                 self._home_saved_pack = [(widget, widget.pack_info())
                                          for widget in self.content_frame.pack_slaves()
@@ -28501,6 +29918,11 @@ class ListApp:
             self._sync_home_scrollbar(*self.home_canvas.yview())
         else:
             self.home_scrollbar.place_forget()
+            if getattr(self, "_header_toolbar_saved_pack", None) is not None:
+                for widget, info in self._header_toolbar_saved_pack:
+                    if widget.winfo_exists():
+                        widget.pack(**info)
+                self._header_toolbar_saved_pack = None
             if self._home_saved_pack:
                 self.home_frame.pack_forget()
                 for widget, info in self._home_saved_pack:
@@ -28525,9 +29947,11 @@ class ListApp:
                 self._overview_search_mode = self.view_mode
                 self.overview_search_var.set(values.get(self.view_mode, ""))
             if not row.winfo_manager():
-                row.pack(fill="x", pady=(0, self.CONTENT_TOOLBAR_GAP), before=self.home_frame)
+                # Die Kopfkarte stellt den Außenabstand unter dem Suchfeld bereit.
+                row.pack(fill="x")
         elif row.winfo_manager():
             row.pack_forget()
+        self.sync_header_card_tools()
         self.sync_overview_search_hint()
 
     def sync_overview_search_hint(self, _event=None):
@@ -28558,26 +29982,40 @@ class ListApp:
             self.show_quick_open(initial_query=self.overview_search_var.get())
         return "break"
 
+    def build_content_search_field(self, parent, variable):
+        border = self.make_rounded_container(
+            parent, fill_key="input", outline_key="input_border", radius=16,
+            padding=glide_design.SPACING[1], height=38, inner_pad_x=FIELD_TEXT_INSET, inner_pad_y=3)
+        border.pack(side="left", fill="x", expand=True, anchor="n")
+        border.pack_propagate(False)
+        entry = self.register_theme_widget(tk.Entry(
+            border.inner, textvariable=variable, bg=self.theme["input"], fg=self.theme["text"],
+            insertbackground=self.theme["text"], font=app_font(12), relief="flat", bd=0,
+            highlightthickness=0, selectborderwidth=0), "input", "text")
+        entry.pack(fill="both", expand=True)
+        def _sync_focus(active, b=border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        entry.bind("<FocusIn>", lambda _e: _sync_focus(True), add="+")
+        entry.bind("<FocusOut>", lambda _e: _sync_focus(False), add="+")
+        return border, entry
+
     def create_home_panel(self):
-        self.overview_search_row = self.register_theme_widget(tk.Frame(self.content_frame, bg=self.theme["bg"]), "bg")
-        self.overview_search_border = self.make_rounded_container(
-            self.overview_search_row, fill_key="input", outline_key="input_border", radius=16,
-            padding=1, height=38, inner_pad_x=10, inner_pad_y=3)
-        self.overview_search_border.pack(side="left", fill="x", expand=True)
-        self.overview_search_border.pack_propagate(False)
+        self.overview_search_row = self.register_theme_widget(
+            tk.Frame(self.header_card.tools, bg=self.theme["card"]), "card")
         self.overview_search_var = tk.StringVar()
-        self.overview_search_entry = self.register_theme_widget(tk.Entry(
-            self.overview_search_border.inner, textvariable=self.overview_search_var,
-            bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"],
-            font=app_font(12), relief="flat", bd=0, highlightthickness=0), "input", "text")
-        self.overview_search_entry.pack(fill="both", expand=True)
+        self.overview_search_border, self.overview_search_entry = self.build_content_search_field(
+            self.overview_search_row, self.overview_search_var)
         self.overview_search_hint = self.register_theme_widget(CanvasLabel(
             self.overview_search_border.inner, text="", bg=self.theme["input"], fg=self.theme["placeholder"],
             font=app_font(12), anchor="w"), "input", "placeholder")
         self.overview_search_hint.bind("<Button-1>", lambda _event: self.overview_search_entry.focus_set())
         self.overview_search_var.trace_add("write", self.overview_search_changed)
-        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint)
-        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint)
+        self.overview_search_entry.bind("<FocusIn>", self.sync_overview_search_hint, add="+")
+        self.overview_search_entry.bind("<FocusOut>", self.sync_overview_search_hint, add="+")
         self.overview_search_entry.bind("<Return>", self.submit_overview_search)
         self.overview_search_entry.bind("<Escape>", lambda _event: self.overview_search_var.set("") or "break")
         self.template_actions = tk.Frame(self.content_frame, bg=self.theme["bg"])
@@ -28710,6 +30148,38 @@ class ListApp:
         """Reihenfolge der Kacheln; unbekannte Namen fallen still heraus."""
         return glide_home.ordered(self.settings.get("home_tile_order", []))
 
+    @staticmethod
+    def home_tile_title(key, titles):
+        if key == "projects":
+            return glide_i18n.t("home.projects.title", "Aktive Projekte")
+        if key == "capture":
+            return glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung")
+        if key == "knowledge":
+            return glide_i18n.t("home.knowledge.title", "Wissensbereiche")
+        if key == "ai":
+            return glide_i18n.t("home.ai.title", "KI-Arbeitsbereich")
+        return titles.get(key, key)
+
+    def home_card_specs(self, columns=None):
+        definitions = {key: (weight, wide) for key, _title, weight, wide, _default in self.HOME_TILE_DEFINITIONS}
+        spans = self._home_tile_spans()
+        order = self.home_tile_order()
+        standard = not self.settings.get("home_tile_order")
+        if columns == 3 and standard and self.home_tile_visible("today"):
+            # In der breiten Standardansicht füllt Woche die Bahn neben Heute und Schnellerfassung.
+            order.remove("week")
+            order.insert(order.index("capture") + 1, "week")
+        specs = []
+        for index, key in enumerate(order):
+            weight, wide = definitions[key]
+            specs.append(glide_bento.BentoCardSpec(
+                key=key, weight=5 if standard and key == "today" else weight,
+                order=index, visible=self.home_tile_visible(key),
+                span="wide" if wide else spans.get(key, "single"),
+                variant=("featured" if key in glide_home.DEFAULT_SPANS else
+                         "compact" if key in glide_home.COMPACT else "standard")))
+        return specs
+
     def home_calendar_mode(self):
         """Die gewählte Darstellung der Kalendervorschau."""
         wert = str(self.settings.get("home_calendar_mode", self.HOME_CALENDAR_DEFAULT))
@@ -28774,10 +30244,8 @@ class ListApp:
         return key not in versteckt if isinstance(versteckt, list) else True
 
     def home_column_count(self, width=None):
-        """Spaltenzahl des Kachelrasters für die gemessene Breite."""
+        """Spaltenzahl des Kachelrasters für die gemessene Breite (delegiert an BentoLayoutPlanner)."""
         wahl = str(self.settings.get("home_columns", "auto"))
-        if wahl in ("1", "2", "3"):
-            return int(wahl)
         if width is None:
             width = self.home_canvas.winfo_width() if hasattr(self, "home_canvas") else 0
             if hasattr(self, "content_frame") and (width <= 1 or not self.home_canvas.winfo_ismapped()):
@@ -28785,11 +30253,12 @@ class ListApp:
                 # kennt die verfügbare Breite bereits; sonst entsteht erst ein
                 # einspaltiges Raster und im Configure-Rückruf sofort ein zweites.
                 width = self.content_frame.winfo_width()
-        if width >= self.HOME_THREE_COLUMN_WIDTH:
-            return 3
-        if width >= self.HOME_TWO_COLUMN_WIDTH:
-            return 2
-        return 1
+        grid_spec = glide_bento.BentoGridSpec(
+            columns=int(wahl) if wahl in ("1", "2", "3") else "auto",
+            card_min_width=self.HOME_TILE_MIN_WIDTH,
+            gap=self.HOME_TILE_GAP,
+        )
+        return glide_bento.BentoLayoutPlanner().compute_column_count(width, grid_spec)
 
     # Über der Stufe 2 liegt alles, was weder heute geplant
     # noch fällig ist – für die Startseitenkachel kein „nächster Schritt“.
@@ -28920,8 +30389,8 @@ class ListApp:
                 (glide_i18n.t("menu.file.new_folder", "Neuer Ordner"), self.create_new_folder),
             )),
             (glide_i18n.t("ui.home_more_actions.set_up", "Einrichten"), (
-                (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten …"), self.show_home_tiles_dialog),
-                (glide_i18n.t("menu.file.settings", "Einstellungen …"), self.show_settings_dialog),
+                (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog),
             )),
         )
 
@@ -29008,7 +30477,7 @@ class ListApp:
     def home_impulse(self):
         return tr_table(self.HOME_IMPULSES)[getattr(self, "_home_prompt_index", 0) % len(tr_table(self.HOME_IMPULSES))]
 
-    def show_home_tiles_dialog(self, event=None):
+    def show_home_tiles_dialog(self, event=None, *, on_confirm=None):
         """Kacheln der Startseite ein- und ausschalten und ordnen."""
         dialog = self._new_dialog(glide_i18n.t("ui.show_home_tiles_dialog.set_up_home", "Startseite einrichten"))
         outer = tk.Frame(dialog, bg=self.theme["bg"])
@@ -29053,12 +30522,13 @@ class ListApp:
         liste.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         titel = {key: text for key, text, _gewicht, _breit, _sichtbar in self.HOME_TILE_DEFINITIONS}
         entwurf = [[key, self.home_tile_visible(key)] for key in self.home_tile_order()]
+        original_selection = [row.copy() for row in entwurf]
 
         def zeichnen(auswahl=0):
             liste.delete(0, tk.END)
             for key, sichtbar in entwurf:
                 marke = self.task_marker(sichtbar, liste.cget("font"))
-                liste.insert(tk.END, f"{marke}  {titel.get(key, key)}")
+                liste.insert(tk.END, f"{marke}  {self.home_tile_title(key, titel)}")
             if entwurf:
                 index = max(0, min(auswahl, len(entwurf) - 1))
                 liste.selection_clear(0, tk.END)
@@ -29086,9 +30556,11 @@ class ListApp:
             zeichnen(ziel)
             return "break"
 
+        reset_requested = [False]
+
         def standard():
-            # D12: Eine zurückgesetzte Startseite bekommt den Standard „Ruhig“.
-            entwurf[:] = [[key, key in glide_home.STANDARD] for key in glide_home.KEYS]
+            reset_requested[0] = True
+            entwurf[:] = [[key, key in glide_home.STANDARD] for key in glide_home.ordered([])]
             zeichnen(0)
             return "break"
 
@@ -29104,11 +30576,11 @@ class ListApp:
 
         def submit(_event=None):
             vorher = dict(self.settings)
-            if entwurf == [[key, key in glide_home.STANDARD] for key in glide_home.KEYS]:
-                # Entspricht die Auswahl dem Standard, bleibt die Startseite
-                # „nicht eingerichtet“ und folgt einem künftigen Standard.
+            if reset_requested[0] and entwurf == [[key, key in glide_home.STANDARD] for key in glide_home.ordered([])]:
+                self.settings.pop("home_tile_span", None)
                 self.settings["home_tile_order"], self.settings["home_tiles_hidden"] = glide_home.standard_selection()
-            else:
+            elif entwurf != original_selection:
+                self._remember_home_tile_widths()
                 self.settings["home_tile_order"] = [key for key, _sichtbar in entwurf]
                 self.settings["home_tiles_hidden"] = [key for key, sichtbar in entwurf if not sichtbar]
             self.settings["home_columns"] = next(
@@ -29124,6 +30596,8 @@ class ListApp:
             if not self.save_settings(show_error=True):
                 self.settings = vorher
                 return "break"
+            if on_confirm is not None:
+                on_confirm()
             dialog.destroy()
             self.refresh_tree()
             return "break"
@@ -29362,7 +30836,7 @@ class ListApp:
         entries = self.plan_day_entries(apply_filters=False, day=day)
         sections = glide_home.today_sections(visible)
         next_item, next_source = self.home_focus_candidate() if sections["next"] and is_today else (None, None)
-        planning = self.format_planning_summary(
+        planning = glide_task_tiles.day_workload(
             self.planning_summary([entry[-1] for entry in entries], day=day))
         state = getattr(self, "_home_plan_selection", None)
         if state and (state["day"] != day or getattr(self, "_data_read_only", False)):
@@ -29370,7 +30844,18 @@ class ListApp:
         selection = glide_task_tiles.planning_selection(entries, state["selected"], state["page"]) if state else None
         if selection is not None:
             state.update(selected=set(selection["selected"]), page=selection["page"])
-        rows = selection["rows"] if selection is not None else glide_home_dashboard.planned_preview(entries)
+        compact = not self.settings.get("home_tile_order") and selection is None
+        preview = entries
+        if compact and next_item is not None:
+            preview = (entry for entry in entries if entry[-1]["id"] != next_item["id"])
+        rows = (selection["rows"] if selection is not None else
+                glide_home_dashboard.planned_preview(preview, limit=2 if compact else 5))
+        title = glide_task_tiles.day_title(day, date.today())
+        if is_today and compact:
+            title = f"{title} · {glide_task_tiles.dashboard_date(date.fromisoformat(day))}"
+        # Die breite Vorschau gibt die Fälligkeitszahl an. Die vollständige
+        # Aufschlüsselung bleibt im Tagesplan und in der persönlichen Ansicht.
+        due_lists = () if compact else summary["due_lists"][:self.home_row_limit()]
         return glide_task_tiles.TodayContent(
             planned_total=len(entries), open_total=sum(not entry[-1].get("done") for entry in entries),
             planning=planning, tasks=tuple(self.home_task_link(item, source, list_color,
@@ -29379,13 +30864,14 @@ class ListApp:
             next_task=self.home_task_link(next_item, next_source, list_color) if next_item is not None else None,
             show_goal=sections["goal"] and is_today, inbox_total=len(self.plan_inbox_items(apply_filters=False)),
             due_lists=tuple((glide_i18n.t("ui.home_today_content.open", '{list_path_title}  ·  {count} offen', list_path_title=self.list_path_title(entry), count=count), entry["id"], list_color(entry))
-                            for entry, count in summary["due_lists"]),
+                            for entry, count in due_lists),
             writable=not getattr(self, "_data_read_only", False), selecting=selection is not None,
             selected_total=len(selection["selected"]) if selection is not None else 0,
             available_total=len(selection["available"]) if selection is not None else 0,
             page=selection["page"] if selection is not None else 0,
             pages=selection["pages"] if selection is not None else 1,
-            day_title=glide_task_tiles.day_title(day, date.today()), is_today=is_today)
+            day_title=title, is_today=is_today, due_total=summary["due_today"],
+            overdue_total=summary["overdue"], compact_preview=compact)
 
     def home_selection_projection(self):
         state = getattr(self, "_home_plan_selection", None)
@@ -29503,7 +30989,7 @@ class ListApp:
                              (glide_i18n.t("calendar.none_due", 'Keine Fälligkeit'), None)):
             due.add_command(label=title, command=lambda chosen=value:
                 self.apply_home_batch(identities, day, 'due', chosen))
-        due.add_command(label=glide_i18n.t("ui.home_batch.date", "Datum …"), command=lambda: self.choose_home_batch_value(identities, day, 'due'))
+        due.add_command(label=glide_i18n.t("ui.home_batch.date", "Datum"), command=lambda: self.choose_home_batch_value(identities, day, 'due'))
         series = any(item.get('repeat') for item in items)
         menu.add_cascade(label=glide_i18n.t("ui.build_home_batch_menu.due_date", 'Fälligkeit{wert}', wert=glide_i18n.t("ui.build_home_batch_menu.edit_series_individually", ' (Serien einzeln bearbeiten)') if series else ''),
                          menu=due, state='disabled' if series else 'normal')
@@ -29511,7 +30997,7 @@ class ListApp:
         for minutes in (15, 30, 45, 60, 90, 120):
             effort.add_command(label=self.format_estimated_minutes(minutes), command=lambda chosen=minutes:
                 self.apply_home_batch(identities, day, 'estimated_minutes', chosen))
-        effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.custom_effort", 'Eigener Aufwand …'), command=lambda:
+        effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.custom_effort", 'Eigener Aufwand'), command=lambda:
             self.choose_home_batch_value(identities, day, 'estimated_minutes'))
         effort.add_command(label=glide_i18n.t("ui.build_home_batch_menu.remove_estimate", 'Schätzung entfernen'), command=lambda:
             self.apply_home_batch(identities, day, 'estimated_minutes', None))
@@ -29731,7 +31217,7 @@ class ListApp:
         retained_context = (id(theme), app_font(10), self.home_column_count(), self.home_mode(),
                             bool(getattr(self, "_home_editing", False)),
                             tuple(key for key in self.home_tile_order() if self.home_tile_visible(key)),
-                            glide_retention.snapshot(self.settings.get("home_tile_span")))
+                            glide_retention.snapshot(self._home_tile_spans()))
         retained = getattr(self, "_home_retained", None)
         if (retained is None or retained[0] != retained_context
                 or not self.home_content.winfo_children()
@@ -29782,10 +31268,10 @@ class ListApp:
         pixel_block = {"n": 0}
 
         def label(parent, text, size=11, bold=False, color="text", surface="card",
-                  pady=(0, 6), anchor="w", wrap=True):
+                  pady=(0, 6), anchor="w", wrap=True, foreground=None):
             # Der Umbruch bestimmt nur die Höhe. Seine gemessene Textbreite
             # darf die Rasterspalte nicht erneut verbreitern (X11: 1-px-Zyklus).
-            widget = _ui.make(tk.Label, parent, text=text, bg=theme[surface], fg=theme[color],
+            widget = _ui.make(tk.Label, parent, text=text, bg=theme[surface], fg=foreground or theme[color],
                               font=app_font(size, "bold" if bold else "normal"),
                               justify="left", anchor=anchor, width=1 if wrap else 0)
             initial_width = getattr(parent, "_home_build_width", 0)
@@ -29805,24 +31291,22 @@ class ListApp:
             self._bind_home_wheel(widget)
             return widget
 
-        def card(parent, title=None, pad_y=None, heading_action=None):
-            container = _ui.make(self.make_rounded_container,
+        def card(parent, title=None, pad_y=None, heading_action=None, fill_key="card"):
+            container = _ui.make(self.make_bento_card,
                 parent,
-                fill_key="card",
+                fill_key=fill_key,
                 outline_key="line",
                 radius=self.HOME_CARD_RADIUS,
                 inner_pad_x=self.HOME_CARD_PAD_X,
                 inner_pad_y=self.HOME_CARD_PAD_Y if pad_y is None else pad_y,
                 auto_height=True,
-                natural_height=True,
-                register=False,
             )
             initial_width = getattr(parent, "_home_build_width", 0)
             if initial_width > 1 and not getattr(container, "_home_width_seeded", False):
                 container._home_width_seeded = True
                 container.configure(width=initial_width)
                 container.inner._home_build_width = max(1, initial_width - 2 * container.inner_pad_x)
-                if isinstance(container, RoundedContainer):
+                if isinstance(container, (RoundedContainer, glide_bento.BentoCard)):
                     container.itemconfigure(container._window_id, width=container.inner._home_build_width)
             _ui.pack(container, fill="x", pady=(glide_design.SPACING[0], self.HOME_CARD_GAP))
             heading_parent = container.inner
@@ -29876,8 +31360,24 @@ class ListApp:
             self._bind_home_wheel(button)
             return button
 
-        def flow(parent, pady=(0, 0)):
-            row = make_flow(parent, bg=theme["card"])
+        def cta(parent, kind):
+            """UX-05: Der leere Kachelinhalt ist selbst die Handlung (Klick, Enter, Leertaste)."""
+            text, befehl = self.overview_empty_action(kind)
+            widget = label(parent, text, size=10, bold=befehl is not None,
+                           color="ui_accent" if befehl is not None and "ui_accent" in theme else
+                           ("accent" if befehl is not None else "muted"))
+            if befehl is not None:
+                widget.configure(cursor="hand2", takefocus=1, highlightthickness=1,
+                                 highlightbackground=theme["card"],
+                                 highlightcolor=theme.get("ui_accent", theme["accent"]))
+                widget._accessible_name = text
+                widget._inline_command = befehl
+                for sequenz in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
+                    _ui.bind(widget, sequenz, lambda _event, b=befehl: (b(), "break")[1])
+            return widget
+
+        def flow(parent, pady=(0, 0), background=None):
+            row = make_flow(parent, bg=theme["card"] if background is None else background)
             _ui.pack(row, fill="x", pady=pady)
             self._bind_home_wheel(row)
             return row
@@ -29925,7 +31425,7 @@ class ListApp:
 
         # --- Kacheln ---------------------------------------------------------
         def kachel_clock(parent):
-            kopf = card(parent, pad_y=12)
+            kopf = card(parent)
             kopf_zeile = _ui.make(tk.Frame, kopf, bg=theme["card"])
             _ui.pack(kopf_zeile, fill="x")
             self._bind_home_wheel(kopf_zeile)
@@ -29982,6 +31482,44 @@ class ListApp:
                 fill_color=theme["confirm"] if erreicht else theme["ui_accent"],
             ), fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[10]))
 
+        def kachel_start(parent):
+            accent = theme.get("ui_accent", theme["accent"])
+            hero = card(parent, fill_key="ui_accent")
+            hero_frame = _ui.make(tk.Frame, hero, bg=accent)
+            _ui.pack(hero_frame, fill="both", expand=True)
+            hero_inner = _ui.make(tk.Frame, hero_frame, bg=accent)
+            _ui.pack(hero_inner, fill="both", expand=True)
+
+            if self.mascot_visible():
+                mascot = _ui.make(MascotCanvas, hero_inner, self, size=112, bg_key="accent")
+                mascot.set_state("ruhig")
+                _ui.pack(mascot, side="right", padx=(glide_design.SPACING[14], 0))
+                self._bind_home_wheel(mascot)
+                self.add_tooltip(mascot, glide_i18n.t("home.start.mascot", "Gismo begleitet deinen Einstieg"))
+
+            content = _ui.make(tk.Frame, hero_inner, bg=accent)
+            _ui.pack(content, side="left", fill="both", expand=True)
+            contrast = readable_text_color(accent)
+            label(content, glide_i18n.t("home.start.title", "Hier starten"), glide_design.FONT_SIZES["title"],
+                  True, surface="ui_accent", foreground=contrast, pady=(0, 4))
+            label(content, glide_i18n.t("home.start.subtitle", "Was möchtest du als Nächstes bewegen?"),
+                  glide_design.FONT_SIZES["subtitle"], surface="ui_accent", foreground=contrast, pady=(0, 14))
+
+            actions = flow(content, background=accent)
+            actions.compact_keys = {"capture", "today", "advanced"}
+            actions.compact_below = 760
+            capture = action(actions, glide_i18n.t("home.start.capture", "Aufgabe erfassen"),
+                             self.show_quick_capture, "confirm")
+            actions.entries[-1] = (capture, "capture")
+            advanced = action(actions, glide_i18n.t("home.start.advanced", "Erweiterte Eingabe"),
+                              lambda: self.add_item_advanced(initial_text=self.get_entry_text()),
+                              "muted")
+            actions.entries[-1] = (advanced, "advanced")
+            today = action(actions, glide_i18n.t("home.start.today", "Heute planen"),
+                           self.set_plan_day_view, "muted")
+            actions.entries[-1] = (today, "today")
+            actions.reflow()
+
         def kachel_welcome(parent):
             welcome = card(parent)
             gruss_zeile = _ui.make(tk.Frame, welcome, bg=theme["card"])
@@ -30013,7 +31551,7 @@ class ListApp:
             for key, text, befehl, farbe in self.home_primary_actions():
                 button = action(schnell, text, befehl, farbe)
                 schnell.entries[-1] = (button, key)
-            weiter = action(schnell, glide_i18n.t("ui.kachel_welcome.more", "Weitere …"), self.show_home_more_menu, "muted")
+            weiter = action(schnell, glide_i18n.t("ui.kachel_welcome.more", "Weitere"), self.show_home_more_menu, "muted")
             schnell.entries[-1] = (weiter, "more")
             schnell.reflow()
 
@@ -30023,33 +31561,43 @@ class ListApp:
         def kachel_focus(parent):
             return task_tiles.render_focus(parent, self.home_focus_content(list_color))
 
+        def project_progress(parent, done, total, label=""):
+            chart = _ui.make(BentoProgressBar, parent, value=done, maximum=total, width=1, label=label,
+                             context=self.glide_bento_context())
+            _ui.pack(chart, fill="x")
+            self._bind_home_wheel(chart)
+
+        # WA-39-Pilot: Info-Kacheln rendern über home_info_tiles (Tk-frei, UI-Ports).
+        info_tiles = glide_info_tiles.HomeInfoTiles(
+            glide_task_tiles.TileUI(card, label, action, flow, None, None),
+            glide_info_tiles.InfoCommands(
+                self.open_project_from_dashboard, self.show_project_dashboard, self.show_quick_capture,
+                self.create_new_list, self.set_pages_view, self.set_notes_view, self.show_document_library,
+                self.show_prompt_library, self.show_context_library), project_progress)
+
+        def kachel_projects(parent):
+            info_tiles.render_projects(parent, self.project_dashboard_data())
+
+        def kachel_capture(parent):
+            info_tiles.render_capture(parent, getattr(self, "_data_read_only", False))
+
+        def kachel_knowledge(parent):
+            info_tiles.render_knowledge(parent, self.project_dashboard_data()["knowledge_totals"])
+
+        def kachel_ai(parent):
+            info_tiles.render_ai(parent)
+
         def kachel_week(parent):
-            tile = card(parent, glide_i18n.t("ui.kachel_week.the_next_seven_days", "Die nächsten sieben Tage"))
-            uebersicht = self.home_week_overview()
-            hoechstwert = max([anzahl for _tag, anzahl in uebersicht] + [1])
-            if not any(anzahl for _tag, anzahl in uebersicht):
-                label(tile, glide_i18n.t("ui.kachel_week.nothing_is_due_in", "In den nächsten sieben Tagen ist nichts fällig."), color="muted")
-            for tag, anzahl in uebersicht:
-                parsed = date.fromisoformat(tag)
-                zeile = _ui.make(tk.Frame, tile, bg=theme["card"])
-                _ui.pack(zeile, fill="x", pady=glide_design.SPACING[2])
-                self._bind_home_wheel(zeile)
-                _ui.pack(_ui.make(tk.Label, zeile, text=f"{tr_table(self.WEEKDAY_NAMES)[parsed.weekday()][:2]} {parsed.strftime('%d.%m.')}",
-                         bg=theme["card"], fg=theme["muted"], font=app_font(9), width=10,
-                         anchor="w"), side="left")
-                _ui.pack(_ui.make(tk.Label, zeile, text=str(anzahl) if anzahl else "–", bg=theme["card"],
-                         fg=theme["text"] if anzahl else theme["muted"], font=app_font(9, "bold"),
-                         width=3, anchor="e"), side="right")
-                balken = _ui.make(ProgressBar, zeile, value=anzahl, maximum=hoechstwert, bg_color=theme["card"],
-                                     track_color=theme["input"], fill_color=theme["ui_accent"], height=8)
-                _ui.pack(balken, side="left", fill="x", expand=True, padx=(glide_design.SPACING[8], glide_design.SPACING[8]))
-                self._bind_home_wheel(balken)
+            items = (item for entry in self.planning_lists() for item in self.walk_items(entry.get("items", ()))
+                     if self.is_schedulable_item(item) and item.get("planned_date"))
+            days = glide_week.working_days(self.home_week_overview(), items, self.normalize_due, self.planning_summary)
+            info_tiles.render_week(parent, days, tr_table(self.WEEKDAY_NAMES), self.open_calendar_view, self.set_plan_day_view)
 
         def kachel_labels(parent):
             tile = card(parent, glide_i18n.t("ui.kachel_labels.labels_in_use", "Labels im Bestand"))
             treffer = self.home_label_overview()
             if not treffer:
-                label(tile, glide_i18n.t("ui.kachel_labels.no_labels_on_open", "Noch keine Labels an offenen Aufgaben."), color="muted")
+                cta(tile, "labels")
                 return
             for entry, anzahl in treffer:
                 zeile = _ui.make(tk.Frame, tile, bg=theme["card"])
@@ -30085,8 +31633,7 @@ class ListApp:
                        lambda value=key: self.create_list_from_template(value), "confirm")
 
         def kachel_impulse(parent):
-            tile = card(parent, glide_i18n.t("ui.kachel_impulse.thought_for_the_day", "Impuls für den Tag"))
-            label(tile, self.home_impulse(), 11, color="text", pady=(glide_design.SPACING[0], glide_design.SPACING[0]))
+            info_tiles.render_impulse(parent, self.home_impulse(), glide_design.SPACING[0])
 
         def kachel_calendar(parent):
             """Die Kalendervorschau in drei Darstellungen.
@@ -30180,6 +31727,9 @@ class ListApp:
             if gesamt > len(eintraege):
                 label(tile, glide_i18n.t("ui.kachel_overdue.and_more", '… und {wert} weitere', wert=gesamt - len(eintraege)), color="muted")
             action(tile, glide_i18n.t("ui.kachel_overdue.open_overdue", '{overdue}  Verspätet öffnen', overdue=self.ICONS['overdue']), self.set_overdue_view, "overdue")
+            # WA-53: ein bewusster Weg ohne Friständerung (nur Bearbeitungstag).
+            if glide_overdue.plan_today_ids(self.overdue_items_for_review(), date.today()):
+                action(tile, glide_i18n.t("ui.overdue_banner.plan_today", "Heute einplanen"), self.plan_overdue_today, "muted")
 
         def kachel_progress(parent):
             """Fortschritt als Balken: heute gegen das Ziel, Woche gegen sich selbst."""
@@ -30239,8 +31789,7 @@ class ListApp:
                         eintraege.append((str(ordner.get("title") or glide_i18n.t("ui.kachel_boards.folder", "Ordner")), karten, "folder", kennung))
             eintraege.sort(key=lambda wert: -wert[1])
             if not eintraege:
-                label(tile, glide_i18n.t("ui.kachel_boards.no_board_with_cards", "Noch keine Pinnwand mit Karten. Die globale Fläche ist ein guter Anfang."),
-                      color="muted")
+                cta(tile, "boards")
             for titel, karten, art, kennung in eintraege[:self.home_row_limit()]:
                 if art is None:
                     action(tile, glide_i18n.t("ui.kachel_boards.cards", '{titel}  ·  {karten} Karten', titel=titel, karten=karten), self.open_global_board, "confirm")
@@ -30250,7 +31799,9 @@ class ListApp:
                 else:
                     action(tile, glide_i18n.t("ui.kachel_boards.cards", '{titel}  ·  {karten} Karten', titel=titel, karten=karten),
                            lambda fid=kennung: self.set_active_folder(fid), "import")
-            action(tile, glide_i18n.t("ui.kachel_boards.open_global_pinboard", "Globale Pinnwand öffnen"), self.open_global_board, "confirm")
+            if eintraege:
+                # Leer führt die Aufforderung selbst hinein (UX-05, U20: ein Weg).
+                action(tile, glide_i18n.t("ui.kachel_boards.open_global_pinboard", "Globale Pinnwand öffnen"), self.open_global_board, "confirm")
 
         def kachel_boardpreview(parent):
             """Die globale Pinnwand als Bild – ein Klick führt hinein."""
@@ -30273,8 +31824,9 @@ class ListApp:
                 if getattr(self, "_home_preview_condensed", False) or len(flaechen) < karten:
                     label(tile, glide_i18n.t("ui.kachel_boardpreview.condensed_overview_of_cards", 'Verdichtete Übersicht · {len} von {karten} Karten', len=len(flaechen), karten=karten), color="muted")
             else:
-                label(tile, glide_i18n.t("ui.kachel_boardpreview.still_empty_on_the", "Noch leer. Auf der Fläche legt ein Doppelklick eine Karte an."),
-                      color="muted")
+                # UX-05: leer ist die Aufforderung selbst der Weg hinein (U20: kein zweiter Knopf).
+                cta(tile, "boards")
+                return
             action(tile, glide_i18n.t("ui.kachel_boardpreview.open_global_pinboard", "Globale Pinnwand öffnen"), self.open_global_board, "confirm")
 
         def kachel_mascot(parent):
@@ -30297,7 +31849,7 @@ class ListApp:
                 _ui.pack(line, fill="x", pady=(glide_design.SPACING[2], glide_design.SPACING[0]))
                 self._bind_home_wheel(line)
                 _ui.pack(_ui.make(tk.Label, line, text=title, width=9, anchor="w", bg=theme["card"],
-                         fg=theme["muted"], font=app_font(8)), side="left")
+                         fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"])), side="left")
                 bar = _ui.make(ProgressBar, line, value=care[key], maximum=100, bg_color=theme["card"],
                                   track_color=theme["input"], fill_color=theme[color],
                                   height=7)
@@ -30470,8 +32022,7 @@ class ListApp:
             zeichnungen.sort(key=lambda entry: str(entry.get("updated_at") or entry.get("created_at") or ""),
                              reverse=True)
             if not zeichnungen:
-                label(tile, glide_i18n.t("ui.kachel_drawings.no_drawing_yet_pixel", "Noch keine Zeichnung. Pixelbilder entstehen hier in 16 bis 128 Zellen."), color="muted")
-                action(tile, glide_i18n.t("ui.kachel_drawings.new_drawing", '{drawing}  Neue Zeichnung', drawing=self.ICONS['drawing']), self.create_new_drawing, "confirm")
+                cta(tile, "drawings")
                 return
             reihe = _ui.make(tk.Frame, tile, bg=theme["card"])
             _ui.pack(reihe, fill="x", pady=(glide_design.SPACING[2], glide_design.SPACING[0]))
@@ -30519,8 +32070,7 @@ class ListApp:
             galerien.sort(key=lambda entry: str(entry.get("updated_at") or entry.get("created_at") or ""),
                           reverse=True)
             if not galerien:
-                label(tile, glide_i18n.t("ui.kachel_gallery.no_gallery_yet_a", "Noch keine Galerie. Eine Galerie sammelt Bilder: „+“ neben „Listen“ › Neue Galerie."),
-                      color="muted")
+                cta(tile, "galleries")
                 return
             bilder = [(entry, index, anhang) for entry in galerien
                       for index, anhang in reversed(list(enumerate(entry.get("attachments") or [])))
@@ -30578,7 +32128,7 @@ class ListApp:
                           if any(saved["id"] == value for saved in self.settings.get("saved_filters", []))]
             if not angeheftet:
                 label(tile, glide_i18n.t("ui.kachel_filters.pin_a_saved_filter", "Heftet einen gespeicherten Filter an, um seine Treffer hier zu sehen."), color="muted")
-                action(tile, glide_i18n.t("ui.kachel_filters.pin_filter", "Filter anheften …"), lambda: self.show_filter_pin_menu(tile), "accent")
+                action(tile, glide_i18n.t("ui.kachel_filters.pin_filter", "Filter anheften"), lambda: self.show_filter_pin_menu(tile), "accent")
                 return
             grenze = 3 if self.home_density() == "compact" else 5
             for identity in angeheftet:
@@ -30636,22 +32186,19 @@ class ListApp:
                 selection_edit=self.show_home_batch_menu,
                 day_shift=lambda step: self.change_home_day(step=step), day_choose=self.choose_home_day,
                 day_today=self.change_home_day, day_open=self.open_home_day,
-                day_week=self.show_home_week_menu),
+                day_week=self.show_home_week_menu, overdue=self.set_overdue_view),
             self.ICONS, glide_design.SPACING)
 
-        bauer = {"boardpreview": kachel_boardpreview, "mascot": kachel_mascot,
+        bauer = {"start": kachel_start, "boardpreview": kachel_boardpreview, "mascot": kachel_mascot,
                  "drawings": kachel_drawings, "gallery": kachel_gallery,
                  "filters": kachel_filters, "pinned": kachel_pinned,
                  "clock": kachel_clock, "welcome": kachel_welcome, "today": kachel_today,
                  "focus": kachel_focus, "week": kachel_week,
                  "labels": kachel_labels, "recent": kachel_recent, "templates": kachel_templates,
                  "impulse": kachel_impulse, "calendar": kachel_calendar, "overdue": kachel_overdue,
-                 "progress": kachel_progress, "boards": kachel_boards, "stats": kachel_stats}
-        gewichte = {key: gewicht for key, _t, gewicht, _b, _s in self.HOME_TILE_DEFINITIONS}
-        breite_kacheln = {key for key, _t, _g, breit, _s in self.HOME_TILE_DEFINITIONS if breit}
-        # Seit 3.30 darf jede Kachel die ganze Breite bekommen.
-        breite_kacheln |= {key for key, span in (self.settings.get("home_tile_span") or {}).items()
-                           if span == "wide"}
+                 "progress": kachel_progress, "boards": kachel_boards, "stats": kachel_stats,
+                 "projects": kachel_projects, "capture": kachel_capture, "knowledge": kachel_knowledge,
+                 "ai": kachel_ai}
         sichtbar = [key for key in self.home_tile_order() if self.home_tile_visible(key)]
         spalten_zahl = self.home_column_count()
         if getattr(self, "_home_editing", False):
@@ -30706,36 +32253,66 @@ class ListApp:
                 for punkt in punkte:
                     label(neu_karte, f"• {punkt}", 10, pady=(glide_design.SPACING[0], glide_design.SPACING[2]))
 
-        for key in [k for k in sichtbar if k in breite_kacheln]:
-            bauer[key](kopfbereich)
+        # Bento Layout Plan zur deterministischen Ermittlung von Spalten und Verteilung (D100)
+        # Bento 0.2.0: Bandmodell. „Ganze Breite“ bleibt wie bisher über dem
+        # Raster (full_width_first); „Zwei Spalten“ (Pilot, home_tile_span
+        # "double") belegt im Dreispaltenraster zwei Spalten an seinem Platz.
+        card_specs = self.home_card_specs(spalten_zahl)
+        breite_kacheln = {spec.key for spec in card_specs if spec.is_full_width}
+        bento_grid_spec = glide_bento.BentoGridSpec(
+            columns=spalten_zahl,
+            card_min_width=self.HOME_TILE_MIN_WIDTH,
+            gap=self.HOME_TILE_GAP,
+            full_width_first=True,
+        )
+        layout_plan = glide_bento.BentoLayoutPlanner(self.glide_bento_context().tokens).plan(
+            available_width=available_width,
+            cards=card_specs,
+            grid_spec=bento_grid_spec,
+            column_count=spalten_zahl,
+        )
+        self._home_layout_plan = layout_plan
+
+        baender = list(layout_plan.bands)
+        while baender and baender[0].kind == "full" and baender[0].cards[0].key in breite_kacheln:
+            bauer[baender.pop(0).cards[0].key](kopfbereich)
 
         raster = _ui.make(tk.Frame, self.home_content, bg=theme["bg"])
         _ui.pack(raster, fill="both", expand=True)
         self._bind_home_wheel(raster)
-        spalten = []
+        spalten_breite = max(1, (available_width - (spalten_zahl - 1) * self.HOME_TILE_GAP) // spalten_zahl)
+        for band_index, band in enumerate(baender):
+            for lane in band.lanes:
+                spalte = _ui.make(tk.Frame, raster, bg=theme["bg"])
+                spalte._home_build_width = spalten_breite * lane.span + self.HOME_TILE_GAP * (lane.span - 1)
+                _ui.grid(spalte, row=band_index, column=lane.column, columnspan=lane.span, sticky="new",
+                         padx=(glide_design.SPACING[0] if lane.column == 0 else self.HOME_TILE_GAP,
+                               glide_design.SPACING[0]))
+                self._bind_home_wheel(spalte)
+                # Deterministische Platzierung gemäß BentoLayoutPlan
+                for card_spec in lane.cards:
+                    bauer[card_spec.key](spalte)
         for index in range(spalten_zahl):
-            spalte = _ui.make(tk.Frame, raster, bg=theme["bg"])
-            spalte._home_build_width = max(1, (available_width - (spalten_zahl - 1) * self.HOME_CARD_GAP) // spalten_zahl)
-            _ui.grid(spalte, row=0, column=index, sticky="new",
-                        padx=(glide_design.SPACING[0] if index == 0 else self.HOME_CARD_GAP, glide_design.SPACING[0]))
             raster.columnconfigure(index, weight=1, uniform="home_columns")
-            spalten.append([spalte, 0])
-            self._bind_home_wheel(spalte)
-        # Greedy: Jede Kachel kommt in die bislang kürzeste Spalte. Ohne diese
-        # Verteilung stünde die hohe Bestandskachel allein und ließe neben sich
-        # eine leere Spalte stehen.
-        for key in [k for k in sichtbar if k not in breite_kacheln]:
-            ziel = min(spalten, key=lambda eintrag: eintrag[1])
-            bauer[key](ziel[0])
-            ziel[1] += gewichte.get(key, 2)
         if not sichtbar:
-            leer = _ui.make(self.make_rounded_container,
-                raster, fill_key="card", outline_key="line", radius=self.HOME_CARD_RADIUS,
-                inner_pad_x=self.HOME_CARD_PAD_X, inner_pad_y=self.HOME_CARD_PAD_Y,
-                auto_height=True, register=False)
+            leer = _ui.make(self.make_bento_card,
+                raster,
+                fill_key="card",
+                outline_key="line",
+                radius=self.HOME_CARD_RADIUS,
+                inner_pad_x=self.HOME_CARD_PAD_X,
+                inner_pad_y=self.HOME_CARD_PAD_Y,
+                auto_height=True,
+            )
             _ui.grid(leer, row=0, column=0, sticky="new")
-            label(leer.inner, glide_i18n.t("ui.render_home.all_tiles_are_hidden", "Alle Kacheln sind ausgeblendet."), 12, True)
-            action(leer.inner, glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten …"), self.show_home_tiles_dialog, "accent")
+            # WA-52: Leerzustand aus dem gemeinsamen Katalog, als BentoEmptyState.
+            zustand = self.empty_state_for("home")
+            leerzustand = _ui.make(glide_bento.BentoEmptyState, leer.inner, context=self.glide_bento_context(),
+                                   title=zustand.title, description=zustand.description,
+                                   action=(zustand.primary[1], self.empty_state_command(zustand.primary[0]), "accent"),
+                                   secondary_action=(zustand.secondary[1], self.empty_state_command(zustand.secondary[0]), "muted"))
+            _ui.pack(leerzustand, fill="x")
+            self._home_empty_state = leerzustand
 
         for widget in (self.home_canvas, self.home_content):
             self._bind_home_wheel(widget)
@@ -30769,10 +32346,11 @@ class ListApp:
                                    for t in self.templates), default=100) + 8)
         for template in templates:
             surface = self.make_rounded_container(
-                self.home_content, radius=self.HOME_CARD_RADIUS, inner_pad_x=10,
-                inner_pad_y=6, auto_height=True, register=False,
+                self.home_content, radius=self.HOME_CARD_RADIUS,
+                inner_pad_x=self.HOME_CARD_PAD_X, inner_pad_y=self.HOME_CARD_PAD_Y,
+                auto_height=True, register=False,
             )
-            surface.pack(fill="x", pady=(0, 8))
+            surface.pack(fill="x", pady=(0, self.HOME_CARD_GAP))
             self.template_cards.append(surface)
             card = surface.inner
             card.columnconfigure(1, minsize=title_width + 12)
@@ -30822,9 +32400,13 @@ class ListApp:
             for widget in (surface, card, title, note, kind):
                 self._bind_home_wheel(widget)
         if not templates:
-            tk.Label(self.home_content, text=glide_i18n.t("ui.refresh_template_page.no_matching_templates", "Keine passenden Vorlagen.") if self.templates else
-                     glide_i18n.t("ui.refresh_template_page.no_templates_yet_you", "Noch keine Vorlagen. Unten kannst du Vorlagen hinzufügen."),
-                     bg=theme["bg"], fg=theme["muted"], anchor="w").pack(fill="x", pady=20)
+            if self.templates:
+                tk.Label(self.home_content, text=glide_i18n.t("ui.refresh_template_page.no_matching_templates", "Keine passenden Vorlagen."),
+                         bg=theme["bg"], fg=theme["muted"], anchor="w").pack(fill="x", pady=20)
+            else:
+                # UX-05: der Leerzustand führt direkt in „Vorlagen hinzufügen …“.
+                text, befehl = self.overview_empty_action("templates")
+                self.make_inline_action_label(self.home_content, text, befehl, bg_key="bg").pack(fill="x", pady=20)
         self.refresh_template_actions()
         self.home_content.update_idletasks()
         self._layout_home_canvas()
@@ -30932,8 +32514,20 @@ class ListApp:
 
         footer = tk.Frame(body, bg=self.theme["bg"])
         footer.pack(fill="x", pady=(12, 0))
-        adopt_button = self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.take_over_from_drawing", "Aus Zeichnung übernehmen …"), from_drawing, "muted", width=230)
+        adopt_button = self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.take_over_from_drawing", "Aus Zeichnung übernehmen"), from_drawing, "muted", width=230)
         adopt_button.pack(side="left")
+
+        def from_library():
+            dokument = self.choose_symbol(exclude=identity, parent=dialog)
+            if dokument is None:
+                return
+            editor.animation.replace_model(editor.frame_id, glide_drawing.DrawingModel.from_document(dokument))
+            editor.model = editor.animation.frames[0].model
+            editor.render_full()
+            editor.mark_unsaved()
+            editor.update_status(glide_i18n.t("ui.page_icon_dialog.from_library_status", "Aus der Symbolbibliothek übernommen"))
+        self._make_dialog_button(footer, glide_i18n.t("ui.page_icon_dialog.from_library", "Symbolbibliothek"), from_library, "muted",
+                                 width=190).pack(side="left", padx=(10, 0))
         self._make_dialog_button(footer, glide_i18n.t("button.apply", "Übernehmen"), lambda: finish("set"), "confirm").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted").pack(side="right", padx=(0, 10))
         if holder.get("icon"):
@@ -31126,8 +32720,9 @@ class ListApp:
         _ui = cache["retained"]
         _ui.begin()
         old_order = list(getattr(self, "library_cards", []))
-        card_gap = 12
-        card_padding = 16
+        card_gap = self.HOME_CARD_GAP
+        card_padding_x = self.HOME_CARD_PAD_X
+        card_padding_y = self.HOME_CARD_PAD_Y
         self.library_cards = []
         self.library_open_buttons = {}
         self._library_images = []
@@ -31141,8 +32736,8 @@ class ListApp:
             top = target.winfo_rooty() - canvas.winfo_rooty()
             bottom = top + target.winfo_height()
             viewport_height = canvas.winfo_height()
-            offset = top - card_padding if top < card_padding else (
-                bottom - viewport_height + card_padding if bottom > viewport_height - card_padding else 0)
+            offset = top - card_padding_y if top < card_padding_y else (
+                bottom - viewport_height + card_padding_y if bottom > viewport_height - card_padding_y else 0)
             if offset:
                 height = max(viewport_height, self.home_content.winfo_reqheight())
                 canvas.yview_moveto(max(0, canvas.canvasy(0) + offset) / max(1, height))
@@ -31176,7 +32771,7 @@ class ListApp:
             _ui.scope_key = key
             image_start = len(self._library_images)
             surface = _ui.make(self.make_rounded_container, grid, radius=self.HOME_CARD_RADIUS,
-                width=1, inner_pad_x=card_padding, inner_pad_y=card_padding,
+                width=1, inner_pad_x=card_padding_x, inner_pad_y=card_padding_y,
                 auto_height=True, register=False)
             panel = surface.inner
             self.library_cards.append(surface)
@@ -31323,6 +32918,10 @@ class ListApp:
             grid.pack_forget()
             empty_text = (glide_i18n.t("ui.refresh_library_page.the_archive_is_empty", "Das Archiv ist leer. Archivieren steht im Kontextmenü einer Liste oder eines Ordners.")
                           if showing_archive else glide_i18n.t("ui.refresh_library_page.no_lists_or_folders", "Noch keine Listen oder Ordner. Lege unten deine erste Liste an."))
+            leer_aktion = None if showing_archive else self.overview_empty_action("library")
+            if leer_aktion is not None:
+                # UX-05: „Noch keine Listen …“ wird zur Aufforderung, die den Anlegedialog öffnet.
+                empty_text = leer_aktion[0]
             empty_hint = cache["empty_hint"]
             if empty_hint is None:
                 empty_hint = cache["empty_hint"] = tk.Label(self.home_content, text=empty_text,
@@ -31330,6 +32929,13 @@ class ListApp:
                 _ui.pack(empty_hint, fill="x", pady=glide_design.SPACING[16])
                 _ui.bind(empty_hint, "<Configure>", lambda event: empty_hint.configure(wraplength=max(1, event.width)))
                 self._bind_home_wheel(empty_hint)
+            befehl = leer_aktion[1] if leer_aktion else None
+            empty_hint.configure(text=empty_text, cursor="hand2" if befehl else "", takefocus=1 if befehl else 0,
+                                 fg=theme.get("ui_accent", theme["accent"]) if befehl else theme["muted"],
+                                 font=app_font(10, "bold") if befehl else app_font(10))
+            empty_hint._inline_command = befehl
+            for sequenz in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
+                _ui.bind(empty_hint, sequenz, lambda _event, b=befehl: (b(), "break")[1] if b else None)
         size_names = {"small": "S", "medium": "M", "large": "L"}
         self.refresh_page_actions((
             (glide_i18n.t("ui.refresh_library_page.new", "Neu ▾"), self.show_library_new_menu, "accent", 110),
@@ -31348,15 +32954,15 @@ class ListApp:
         menu = self.build_menu(self.root, ((glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list),
             (glide_i18n.t("menu.file.new_folder", "Neuer Ordner"), self.create_new_folder), (glide_i18n.t("board.action.new_note", "Neue Notiz"), self.create_new_note),
             (glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page), (glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), self.create_new_drawing),
-            (glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage …"), self.choose_creation_template)))
+            (glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage"), self.choose_creation_template)))
         self._popup_at_widget(menu, self.template_actions)
         return "break"
 
     def show_library_import_menu(self, event=None):
-        menu = self.build_menu(self.root, ((glide_i18n.t("ui.show_library_import_menu.txt_as_list", "TXT als Liste …"), self.import_txt_as_new_lists),
-            (glide_i18n.t("ui.show_library_import_menu.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup),
-            (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen …"), self.import_notion_archive),
-            (glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), self.import_markdown_page), (glide_i18n.t("ui.show_library_import_menu.glide_pages", "Glide-Seiten …"), self.import_glide_pages)))
+        menu = self.build_menu(self.root, ((glide_i18n.t("ui.show_library_import_menu.txt_as_list", "TXT als Liste"), self.import_txt_as_new_lists),
+            (glide_i18n.t("ui.show_library_import_menu.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup),
+            (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
+            (glide_i18n.t("menu.file.import.page", "Seite aus Datei"), self.import_markdown_page), (glide_i18n.t("ui.show_library_import_menu.glide_pages", "Glide-Seiten"), self.import_glide_pages)))
         self._popup_at_widget(menu, self.template_actions)
         return "break"
 
@@ -31364,9 +32970,9 @@ class ListApp:
         editing = bool(getattr(self, "_templates_editing", False))
         specs = (
             (glide_i18n.t("ui.refresh_template_actions.save_templates", "Vorlagen speichern") if editing else glide_i18n.t("button.edit", "Bearbeiten"), self.toggle_template_editing, "accent", 186 if editing else 128),
-            (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren …"), self.export_templates_file, "export", 222),
-            (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen …"), self.import_templates_file, "import", 222),
-            (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup, "clear", 252),
+            (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren"), self.export_templates_file, "export", 222),
+            (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen"), self.import_templates_file, "import", 222),
+            (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), self.import_partial_backup, "clear", 252),
         )
         self.refresh_page_actions(specs)
 
@@ -32020,888 +33626,10 @@ class ListApp:
         self.save_settings()
         return entry if change.saved else None
 
-    def show_settings_dialog(self):
-        context = glide_retention.snapshot((self.settings, self.theme, app_font(10),
-            tuple((entry.get("id"), self.list_path_title(entry)) for entry in self.lists)))
-        cached = getattr(self, "_settings_dialog_cache", None)
-        if cached is not None:
-            previous_context, previous_dialog, reopen = cached
-            if previous_dialog.winfo_exists():
-                if getattr(previous_dialog, "_glide_modal_active", False):
-                    self.bring_dialog_to_front(previous_dialog)
-                    return
-                if previous_context == context:
-                    reopen()
-                    return
-                previous_dialog.destroy()
-            self._settings_dialog_cache = None
-        dialog = self._new_dialog(glide_i18n.t("settings.title", "Einstellungen"), resizable=(True, True), minsize=(720, 580))
-        buttons = tk.Frame(dialog, bg=self.theme["bg"])
-        buttons.pack(side="bottom", fill="x", padx=glide_design.SPACING[24], pady=glide_design.SPACING[12])
-        canvas = tk.Canvas(dialog, bg=self.theme["bg"], highlightthickness=0)
-        scroll = ThemedAutoScrollbar(dialog, self.theme["bg"], self.theme["bg"],
-                                     self.theme["input_border"], self.theme["muted"])
-        scroll.set_command(canvas.yview)
-        scroll.pack(side="right", fill="y")
-        canvas.pack(side="top", fill="both", expand=True)
-        canvas.configure(yscrollcommand=scroll.set)
-        body = tk.Frame(canvas, bg=self.theme["bg"], padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        window = canvas.create_window(0, 0, window=body, anchor="nw")
-        body.bind("<Configure>", lambda event: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(window, width=event.width))
-        self.bind_mousewheel(dialog, target=canvas)
-        tk.Label(body, text=glide_i18n.t("settings.header", "Glide persönlich machen"), font=app_font(16, "bold"),
-                 bg=self.theme["bg"], fg=self.theme["text"], anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[16]))
-        columns = tk.Frame(body, bg=self.theme["bg"])
-        columns.pack(fill="both", expand=True)
-        columns.columnconfigure((0, 1), weight=1, uniform="settings")
-        personal = tk.Frame(columns, bg=self.theme["bg"])
-        personal.grid(row=0, column=0, sticky="new", padx=(glide_design.SPACING[0], glide_design.SPACING[18]))
-        appearance = tk.Frame(columns, bg=self.theme["bg"])
-        appearance.grid(row=0, column=1, sticky="new", padx=(glide_design.SPACING[18], glide_design.SPACING[0]))
-        for panel, title in ((personal, glide_i18n.t("settings.personal", "Profil und Startseite")),
-                             (appearance, glide_i18n.t("settings.appearance", "Darstellung und Bedienung"))):
-            tk.Label(panel, text=title, bg=self.theme["bg"], fg=self.theme["text"],
-                     font=app_font(11, "bold"), anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        name = tk.StringVar(value=self.settings.get("profile_name", ""))
-        logo = tk.StringVar(value=self.settings.get("profile_logo", "G"))
-        start = tk.BooleanVar(value=self.settings.get("start_on_home", False))
-        startup_labels = {
-            "last": glide_i18n.t("settings.startup.last", "Letzte Ansicht"),
-            "home": glide_i18n.t("settings.startup.home", "Startseite"),
-            "planday": glide_i18n.t("settings.startup.planday", "Heute"),
-            "in_progress": glide_i18n.t("settings.startup.in_progress", "Demnächst"),
-            "library": glide_i18n.t("settings.startup.library", "Listen- und Ordnerübersicht"),
-            "templates": glide_i18n.t("settings.startup.templates", "Vorlagen"),
-            "globalboard": glide_i18n.t("settings.startup.globalboard", "Globale Pinnwand"),
-            "list": glide_i18n.t("settings.startup.list", "Eine feste Liste"),
-        }
-        startup_hints = {
-            "last": glide_i18n.t("settings.startup_hint.last", "Glide öffnet dort, wo zuletzt gearbeitet wurde."),
-            "home": glide_i18n.t("settings.startup_hint.home", "Der persönliche Überblick mit Uhr, Tagesziel und Kacheln."),
-            "planday": glide_i18n.t("settings.startup_hint.planday", "Nächste Aufgabe, Verspätetes, der Tagesplan und heute Fälliges."),
-            "in_progress": glide_i18n.t("settings.startup_hint.in_progress", "Alle Aufgaben mit Fälligkeit, chronologisch."),
-            "library": glide_i18n.t("settings.startup_hint.library", "Der gesamte Bestand als Kacheln."),
-            "templates": glide_i18n.t("settings.startup_hint.templates", "Der Vorlagenkatalog für neue Listen und Ordner."),
-            "globalboard": glide_i18n.t("settings.startup_hint.globalboard", "Die Arbeitsfläche über den gesamten Bestand."),
-            "list": glide_i18n.t("settings.startup_hint.list", "Immer dieselbe Liste – unten auswählbar."),
-        }
-        startup = tk.StringVar(value=startup_labels.get(self.settings.get("startup_view", "last"),
-                                                       startup_labels["last"]))
-        listen_namen = {self.list_path_title(entry): entry.get("id") for entry in self.lists}
-        aktuelle_startliste = self.settings.get("startup_list_id") or ""
-        startliste = tk.StringVar(value=next(
-            (name for name, kennung in listen_namen.items() if kennung == aktuelle_startliste),
-            next(iter(listen_namen), "")))
-        stats = tk.BooleanVar(value=self.settings.get("show_home_stats", True))
-        moon = tk.BooleanVar(value=self.settings.get("show_moon_phase", True))
-        yearly = tk.BooleanVar(value=self.settings.get("show_yearly_stats", True))
-        seconds = tk.BooleanVar(value=self.settings.get("show_seconds", True))
-        attention = tk.BooleanVar(value=self.settings.get("reminder_attention", True))
-        systemhinweis = tk.BooleanVar(value=self.settings.get("system_notifications", False))
-        verlauf = tk.BooleanVar(value=self.settings.get("history_enabled", True))
-        animationen = tk.BooleanVar(value=self.settings.get("animations_enabled", True))
-        hinweise = tk.BooleanVar(value=glide_interaction.hints_visible(self.settings))
-        sidebar_visibility = {key: tk.BooleanVar(value=self.sidebar_section_visible(key))
-                              for key in ("pages", "notes", "drawings")}
-        rueckmeldung_namen = {
-            "auto": glide_i18n.t("settings.feedback.auto", "Automatisch · im Dopamin-Design zu jeder Aktion"),
-            "milestones": glide_i18n.t("settings.feedback.milestones", "Nur bei Erledigtem und erreichten Zielen"),
-            "all": glide_i18n.t("settings.feedback.all", "Bei jeder Aktion"),
-        }
-        rueckmeldung_schluessel = {name: key for key, name in rueckmeldung_namen.items()}
-        rueckmeldung = tk.StringVar(value=rueckmeldung_namen[
-            self.settings.get("action_feedback", self.ACTION_FEEDBACK_DEFAULT)
-            if self.settings.get("action_feedback") in self.ACTION_FEEDBACK_KEYS
-            else self.ACTION_FEEDBACK_DEFAULT])
-        week_labels = {
-            "monday": glide_i18n.t("settings.week_start.monday", "Montag"),
-            "sunday": glide_i18n.t("settings.week_start.sunday", "Sonntag"),
-        }
-        week_start = tk.StringVar(value=week_labels[
-            "sunday" if self.settings.get("week_start") == "sunday" else "monday"])
-        language_fallbacks = glide_i18n.get_language_display_names()
-        lang_names = {
-            "system": glide_i18n.t("settings.language.system", language_fallbacks["system"]),
-            "de": glide_i18n.t("settings.language.de", language_fallbacks["de"]),
-            "en": glide_i18n.t("settings.language.en", language_fallbacks["en"]),
-        }
-        lang_keys = {name: code for code, name in lang_names.items()}
-        current_lang = self.settings.get("language", "system")
-        language_var = tk.StringVar(value=lang_names.get(current_lang, lang_names["system"]))
-        # eine Auswahl statt dreier. Der Dialog führt den
-        # Anzeigenamen, gespeichert wird der Schlüssel.
-        design_namen = {
-            "light": glide_i18n.t("settings.design.light.name", tr_table(self.DESIGNS)["light"]["name"]),
-            "dark": glide_i18n.t("settings.design.dark.name", tr_table(self.DESIGNS)["dark"]["name"]),
-            "glass_light": glide_i18n.t("settings.design.glass_light.name", tr_table(self.DESIGNS)["glass_light"]["name"]),
-            "glass_dark": glide_i18n.t("settings.design.glass_dark.name", tr_table(self.DESIGNS)["glass_dark"]["name"]),
-            "dopamine": glide_i18n.t("settings.design.dopamine.name", tr_table(self.DESIGNS)["dopamine"]["name"]),
-            "contrast_light": glide_i18n.t("settings.design.contrast_light.name", tr_table(self.DESIGNS)["contrast_light"]["name"]),
-            "contrast_dark": glide_i18n.t("settings.design.contrast_dark.name", tr_table(self.DESIGNS)["contrast_dark"]["name"]),
-            "minimal_light": glide_i18n.t("settings.design.minimal_light.name", tr_table(self.DESIGNS)["minimal_light"]["name"]),
-            "minimal_dark": glide_i18n.t("settings.design.minimal_dark.name", tr_table(self.DESIGNS)["minimal_dark"]["name"]),
-            "pixel": glide_i18n.t("settings.design.pixel.name", tr_table(self.DESIGNS)["pixel"]["name"]),
-        }
-        design_schluessel = {name: key for key, name in design_namen.items()}
-        design_var = tk.StringVar(value=design_namen[self.design_name()])
-        font_size_names = {
-            "klein": glide_i18n.t("settings.font_size.small", "klein"),
-            "mittel": glide_i18n.t("settings.font_size.medium", "mittel"),
-            "gross": glide_i18n.t("settings.font_size.large", "gross"),
-        }
-        font_size = tk.StringVar(value=font_size_names.get(self.settings.get("ui_font_size", "mittel"),
-                                                           font_size_names["mittel"]))
-        font_weight_names = {
-            "Automatisch": glide_i18n.t("settings.font_weight.auto", "Automatisch"),
-            "Standard": glide_i18n.t("settings.font_weight.standard", "Standard"),
-            "Kräftig": glide_i18n.t("settings.font_weight.bold", "Kräftig"),
-        }
-        font_weight = tk.StringVar(value=font_weight_names.get(self.settings.get("ui_font_weight", "Automatisch"),
-                                                               font_weight_names["Automatisch"]))
-        font_style_names = {
-            "rubik": glide_i18n.t("settings.font_style.rubik", glide_fonts.style_for("rubik").label),
-            "dm_mono": glide_i18n.t("settings.font_style.dm_mono", glide_fonts.style_for("dm_mono").label),
-            "dm_serif_display": glide_i18n.t("settings.font_style.dm_serif_display",
-                                               glide_fonts.style_for("dm_serif_display").label),
-            "charis_sil": glide_i18n.t("settings.font_style.charis_sil", glide_fonts.style_for("charis_sil").label),
-        }
-        font_style_keys = {label: key for key, label in font_style_names.items()}
-        font_family = tk.StringVar(value=font_style_names[
-            glide_fonts.style_for(self.settings.get("ui_font_family", "")).key])
-        color_names = {
-            "accent": glide_i18n.t("settings.color.purple", "Lila"),
-            "clear": glide_i18n.t("settings.color.blue", "Blau"),
-            "due_action": glide_i18n.t("settings.color.turquoise", "Türkis"),
-            "export": glide_i18n.t("settings.color.green", "Grün"),
-            "flag": glide_i18n.t("settings.color.yellow", "Gelb"),
-            "delete": glide_i18n.t("settings.color.red", "Rot"),
-            "import": glide_i18n.t("settings.color.brown", "Braun"),
-            "muted": glide_i18n.t("settings.color.contrast_gray", "Kontrastgrau"),
-        }
-        accent_keys = {name: key for key, name in color_names.items()}
-        accent = tk.StringVar(value=color_names.get(self.settings.get("accent_color", "accent"),
-                                                    color_names["accent"]))
-        ziel = tk.StringVar(value=str(self.daily_goal()))
-        kapazitaet = tk.StringVar(value=str(self.daily_capacity_minutes()))
-        fields = []
-        for title, variable in ((glide_i18n.t("settings.profile_name", "Dein Name für die Begrüßung"), name),
-                                (glide_i18n.t("settings.profile_logo", "Dein Textlogo (1–3 Buchstaben oder Ziffern)"), logo)):
-            tk.Label(personal, text=title, bg=self.theme["bg"], fg=self.theme["muted"],
-                     font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-            entry = tk.Entry(personal, textvariable=variable, width=24, bg=self.theme["input"],
-                             fg=self.theme["text"], insertbackground=self.theme["text"],
-                             relief="flat", highlightthickness=1, highlightbackground=self.theme["input_border"],
-                             highlightcolor=self.theme["ui_accent"], font=app_font(12))
-            entry.pack(fill="x", ipady=glide_design.SPACING[7], pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-            entry.configure(borderwidth=7)
-            fields.append(entry)
+    def show_settings_dialog(self, page=None):
+        from settings_dialog import open_settings_dialog
 
-        # Farbe und Vorschau stehen nebeneinander: Die Wirkung der Auswahl ist
-        # unmittelbar daneben zu sehen, statt erst nach dem Speichern.
-        # Seit 27.09.2026 trägt das Textlogo die Akzentfarbe der Oberfläche;
-        # eine eigene Logofarbe gibt es nicht mehr. Die Akzentfarbe steht
-        # deshalb hier oben – sichtbar, ohne zu scrollen – statt weiter unten
-        # bei der Darstellung.
-        tk.Label(personal, text=glide_i18n.t("settings.accent_color", "Akzentfarbe der Oberfläche"), bg=self.theme["bg"],
-                 fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        logo_zeile = tk.Frame(personal, bg=self.theme["bg"])
-        logo_zeile.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        vorschau = MonogramTile(
-            logo_zeile, logo.get() or "G", *self.monogram_colors(),
-            bg_color=self.theme["bg"], size=56, radius=14,
-        )
-        vorschau.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[12]))
-        farb_rahmen, _farb_knopf = self._make_option_menu(
-            logo_zeile, accent, [color_names[key] for _label, key in tr_table(self.ACCENT_COLOR_CHOICES)],
-            option_colors={color_names[key]: key for _label, key in tr_table(self.ACCENT_COLOR_CHOICES)},
-        )
-        farb_rahmen.pack(side="left", fill="x", expand=True)
-
-        def vorschau_aktualisieren(*_args):
-            schluessel = accent_keys.get(accent.get(), "accent")
-            grund = self.theme.get(schluessel, self.theme["accent"])
-            if self.theme_name == "dark":
-                flaeche = mix_to_luminance(grund, "#000000", self.LABEL_CHIP_DARK_FILL_LUMINANCE)
-                schrift = mix_to_luminance(grund, "#FFFFFF", self.LABEL_CHIP_DARK_TEXT_LUMINANCE)
-            else:
-                flaeche = mix_to_luminance(grund, "#FFFFFF", self.LABEL_CHIP_LIGHT_FILL_LUMINANCE)
-                schrift = mix_to_luminance(grund, "#000000", self.LABEL_CHIP_LIGHT_TEXT_LUMINANCE)
-            vorschau.set_colors(fill=flaeche, text_color=schrift)
-            sauber = "".join(zeichen for zeichen in logo.get() if zeichen.isalnum())[:3]
-            vorschau.set_text(sauber or "G")
-
-        for variable in (accent, logo):
-            spur = variable.trace_add("write", vorschau_aktualisieren)
-
-            def loesen(event, ziel_widget=vorschau, v=variable, s=spur):
-                if event.widget is ziel_widget:
-                    try:
-                        v.trace_remove("write", s)
-                    except tk.TclError:
-                        pass
-            vorschau.bind("<Destroy>", loesen, add="+")
-        vorschau_aktualisieren()
-
-        # Beide Felder tragen eine einzelne Zahl. Über die
-        # volle Spaltenbreite standen sie untereinander und ließen rechts
-        # jeweils drei Viertel Leerraum stehen; nebeneinander füllen sie die
-        # Spalte und sparen eine Zeilenhöhe.
-        # Die Beschriftung der linken Zelle bricht in halber
-        # Spaltenbreite auf zwei Zeilen um, die der rechten nicht – die beiden
-        # Eingabefelder standen deshalb um eine Zeilenhöhe versetzt. Das Raster
-        # trennt Beschriftungs- und Feldzeile; die Felder liegen damit
-        # unabhängig vom Umbruch auf einer Linie.
-        tageswerte = FieldPairGrid(personal, bg=self.theme["bg"], gap=glide_design.SPACING[16], uniform="tageswerte")
-        tageswerte.pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[0]))
-        zahlenfelder = []
-        for spalte, (titel, variable, widgetname) in enumerate((
-                (glide_i18n.t("settings.daily_goal", "Tagesziel · erledigte Aufgaben (0 = aus)"), ziel, None),
-                (glide_i18n.t("settings.daily_capacity", "Tageskapazität · Minuten (0 = aus)"),
-                 kapazitaet, "daily_capacity"))):
-            kopf, fuss = tageswerte.cell(spalte)
-            # width=1: Der Umbruch bestimmt nur die Höhe, nie die Spaltenbreite.
-            # Mit der damaligen Roboto-Mono-Auswahl (D59) schaukelten Umbruch und
-            # gleichmäßige Spalten sich sonst endlos auf (wie Startseite eda9278).
-            beschriftung = tk.Label(kopf, text=titel, bg=self.theme["bg"], fg=self.theme["muted"],
-                                    font=app_font(10), anchor="w", justify="left", width=1)
-            beschriftung.pack(side="bottom", fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[5]))
-
-            def umbruch(event, target=beschriftung):
-                ziel = max(120, event.width - 4)
-                if int(float(target.cget("wraplength") or 0)) != ziel:
-                    target.configure(wraplength=ziel)
-            beschriftung.bind("<Configure>", umbruch)
-            zusatz = {"name": widgetname} if widgetname else {}
-            feld = tk.Entry(fuss, textvariable=variable, width=10, bg=self.theme["input"],
-                            fg=self.theme["text"], insertbackground=self.theme["text"],
-                            relief="flat", highlightthickness=1,
-                            highlightbackground=self.theme["input_border"],
-                            highlightcolor=self.theme["ui_accent"], font=app_font(12), **zusatz)
-            feld.pack(fill="x", ipady=glide_design.SPACING[7])
-            feld.configure(borderwidth=7)
-            zahlenfelder.append(feld)
-        fields.extend(zahlenfelder)
-        planungswege = ButtonFlow(personal, bg=self.theme["bg"], gap=8)
-        planungswege.pack(fill="x", pady=(10, 0))
-        planungswege.add(self._make_dialog_button(
-            planungswege, glide_i18n.t("settings.daily_hints", "Tageshinweise …"),
-            self.show_daily_hint_settings, "muted", width=180, height=32))
-        planungswege.add(self._make_dialog_button(
-            planungswege, glide_i18n.t("settings.busy_calendar", "Kalender als Belegzeiten …"),
-            self.show_busy_calendar_dialog, "muted", width=240, height=32))
-        # Kapazität je Wochentag (3.30): leer übernimmt den allgemeinen Wert.
-        tk.Label(personal, text=glide_i18n.t(
-            "settings.weekday_capacity", "Kapazität je Wochentag · Minuten (leer = wie oben)"), bg=self.theme["bg"],
-                 fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[10], glide_design.SPACING[4]))
-        wochenzeile = tk.Frame(personal, bg=self.theme["bg"])
-        wochenzeile.pack(fill="x")
-        profil = self.settings.get("daily_capacity_by_weekday") or [None] * 7
-        wochenwerte = []
-        weekday_short = (
-            glide_i18n.t("settings.weekday.short.mon", "Mo"),
-            glide_i18n.t("settings.weekday.short.tue", "Di"),
-            glide_i18n.t("settings.weekday.short.wed", "Mi"),
-            glide_i18n.t("settings.weekday.short.thu", "Do"),
-            glide_i18n.t("settings.weekday.short.fri", "Fr"),
-            glide_i18n.t("settings.weekday.short.sat", "Sa"),
-            glide_i18n.t("settings.weekday.short.sun", "So"),
-        )
-        weekday_full = (
-            glide_i18n.t("settings.weekday.full.mon", "Montag"),
-            glide_i18n.t("settings.weekday.full.tue", "Dienstag"),
-            glide_i18n.t("settings.weekday.full.wed", "Mittwoch"),
-            glide_i18n.t("settings.weekday.full.thu", "Donnerstag"),
-            glide_i18n.t("settings.weekday.full.fri", "Freitag"),
-            glide_i18n.t("settings.weekday.full.sat", "Samstag"),
-            glide_i18n.t("settings.weekday.full.sun", "Sonntag"),
-        )
-        for index, kurz in enumerate(weekday_short):
-            spalte = tk.Frame(wochenzeile, bg=self.theme["bg"])
-            spalte.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[6]))
-            tk.Label(spalte, text=kurz, bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9)).pack()
-            wert = tk.StringVar(value="" if profil[index] is None else str(profil[index]))
-            tk.Entry(spalte, textvariable=wert, width=5, name=f"weekday_capacity_{index}", bg=self.theme["input"],
-                     fg=self.theme["text"], insertbackground=self.theme["text"], relief="flat",
-                     highlightthickness=1, highlightbackground=self.theme["input_border"],
-                     highlightcolor=self.theme["ui_accent"], font=app_font(11)).pack(ipady=glide_design.SPACING[4])
-            wochenwerte.append(wert)
-
-        for title, variable, widgetname in (
-                (glide_i18n.t("settings.show_home_stats", "Bestandsstatistiken auf der Startseite anzeigen"),
-                 stats, "setting_home_stats"),
-                (glide_i18n.t("settings.reminder_attention", "Bei fälliger Benachrichtigung Taskleiste bzw. Dock hervorheben"),
-                 attention, "setting_attention"),
-                (glide_i18n.t("settings.system_notifications",
-                              "Fällige Benachrichtigungen auch als Systemmitteilung zeigen"), systemhinweis,
-                 "setting_system_notifications"),
-                (glide_i18n.t("settings.history", "Änderungen protokollieren (Änderungsverlauf)"),
-                 verlauf, "setting_history")):
-            GlideCheckbutton(personal, text=title, variable=variable, name=widgetname, bg=self.theme["bg"],
-                             fg=self.theme["text"],
-                             activebackground=self.theme["bg"], activeforeground=self.theme["text"],
-                             selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(fill="x", pady=glide_design.SPACING[5])
-        self._make_dialog_button(personal, glide_i18n.t("settings.test_system_notification", "Systemmitteilung testen"),
-                                 self.test_system_notification, "muted", width=240).pack(anchor="w", pady=(glide_design.SPACING[4], glide_design.SPACING[8]))
-        tk.Label(appearance, text=glide_i18n.t("settings.sidebar_sections", "Bereiche der Seitenleiste"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[4]))
-        sidebar_titles = {
-            "pages": glide_i18n.t("settings.sidebar.pages", "Seiten"),
-            "notes": glide_i18n.t("settings.sidebar.notes", "Notizen"),
-            "drawings": glide_i18n.t("settings.sidebar.drawings", "Zeichnungen"),
-        }
-        for key, variable in sidebar_visibility.items():
-            GlideCheckbutton(appearance, text=sidebar_titles[key], variable=variable,
-                             name=f"setting_sidebar_{key}", bg=self.theme["bg"], fg=self.theme["text"],
-                             activebackground=self.theme["bg"], activeforeground=self.theme["text"],
-                             selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(fill="x", pady=glide_design.SPACING[3])
-        tk.Label(appearance, text=glide_i18n.t(
-            "settings.sidebar_hint", "Listen bleibt immer sichtbar. Ausgeblendete Inhalte findest du dort weiterhin."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9), wraplength=300,
-                 justify="left", anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        tk.Label(personal, text=glide_i18n.t("settings.start_view", "Ansicht beim Öffnen"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        startup_farben = {
-            startup_labels["last"]: "muted", startup_labels["home"]: "accent",
-            startup_labels["planday"]: "ui_accent", startup_labels["in_progress"]: "due_action",
-            startup_labels["library"]: "import", startup_labels["templates"]: "confirm",
-            startup_labels["globalboard"]: "confirm", startup_labels["list"]: "flag",
-        }
-        startup_frame, _startup_button = self._make_option_menu(
-            personal, startup, list(startup_labels.values()), option_colors=startup_farben,
-        )
-        startup_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        # Die Listenauswahl steht immer an derselben Stelle
-        # und erscheint nur dann, wenn sie etwas entscheidet. Ein dauerhaft
-        # sichtbares, aber wirkungsloses Feld wäre eine Frage ohne Folge.
-        startliste_block = tk.Frame(personal, bg=self.theme["bg"])
-        startliste_titel = tk.Label(startliste_block, text=glide_i18n.t(
-                                    "settings.start_list", "Welche Liste beim Öffnen"),
-                                    bg=self.theme["bg"], fg=self.theme["muted"],
-                                    font=app_font(10), anchor="w")
-        startliste_titel.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[5]))
-        if listen_namen:
-            startliste_frame, _startliste_button = self._make_option_menu(
-                startliste_block, startliste, list(listen_namen))
-            startliste_frame.pack(fill="x")
-        else:
-            tk.Label(startliste_block, text=glide_i18n.t("settings.no_lists", "Es gibt noch keine Liste."),
-                     bg=self.theme["bg"],
-                     fg=self.theme["placeholder"], font=app_font(9), anchor="w").pack(fill="x")
-
-        def startliste_sichtbarkeit(*_args):
-            try:
-                if startup.get() == startup_labels["list"]:
-                    startliste_block.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]), after=startup_frame)
-                else:
-                    startliste_block.pack_forget()
-            except tk.TclError:
-                pass
-
-        spur_startliste = startup.trace_add("write", startliste_sichtbarkeit)
-
-        def startliste_spur_loesen(event, ziel_widget=startliste_block, v=startup, sp=spur_startliste):
-            if event.widget is ziel_widget:
-                try:
-                    v.trace_remove("write", sp)
-                except tk.TclError:
-                    pass
-
-        startliste_block.bind("<Destroy>", startliste_spur_loesen, add="+")
-        startliste_sichtbarkeit()
-        startup_hinweis = tk.Label(
-            personal, text=startup_hints.get(next((key for key, label in startup_labels.items()
-                                                   if label == startup.get()), "last"), ""),
-            bg=self.theme["bg"], fg=self.theme["placeholder"], font=app_font(9),
-            anchor="w", justify="left", wraplength=380)
-        startup_hinweis.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-
-        def startup_hinweis_nachziehen(*_args):
-            try:
-                key = next((item for item, label in startup_labels.items() if label == startup.get()), "last")
-                startup_hinweis.configure(text=startup_hints[key])
-            except tk.TclError:
-                pass
-
-        spur_startup = startup.trace_add("write", startup_hinweis_nachziehen)
-
-        def startup_spur_loesen(event, ziel_widget=startup_hinweis, v=startup, sp=spur_startup):
-            if event.widget is ziel_widget:
-                try:
-                    v.trace_remove("write", sp)
-                except tk.TclError:
-                    pass
-
-        startup_hinweis.bind("<Destroy>", startup_spur_loesen, add="+")
-        for title, variable in ((glide_i18n.t("settings.show_moon", "Mondphase in der Kopfzeile anzeigen"), moon),
-                                (glide_i18n.t("settings.show_yearly", "Jahresanzeige unter dem Bestand anzeigen"), yearly),
-                                (glide_i18n.t("settings.show_seconds", "Sekundenzeiger der Uhr anzeigen"), seconds),
-                                # Bewegte Rückmeldungen
-                                # hingen bis 3.23 am Dopamin-Design und waren
-                                # in jedem anderen Design abgeschaltet – auch
-                                # für jemanden, der sie mag. Sie sind jetzt
-                                # eine eigene Wahl und stehen überall zur
-                                # Verfügung; das Dopamin-Design steigert sie
-                                # nur noch.
-                                (glide_i18n.t("settings.animations", "Bewegte Rückmeldung bei Zustands- und Bereichswechseln"), animationen),
-                                # B06 (15.10.2026): ersetzt das „?“ je Ansicht.
-                                (glide_i18n.t("settings.hints", "Ergänzende Bedienhinweise in den Ansichten anzeigen"),
-                                 hinweise)):
-            GlideCheckbutton(appearance, text=title, variable=variable, bg=self.theme["bg"], fg=self.theme["text"],
-                             activebackground=self.theme["bg"], activeforeground=self.theme["text"],
-                             selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(fill="x", pady=glide_design.SPACING[5])
-        # Wie weit die Rückmeldung reicht. Die Voreinstellung
-        # folgt dem Design: Im Dopamin-Design meldet sich jede Aktion, sonst
-        # nur Erledigtes und erreichte Ziele.
-        self._make_field_label(appearance, glide_i18n.t(
-            "settings.feedback_when", "Wann eine Rückmeldung erscheint")).pack(
-            anchor="w", pady=(glide_design.SPACING[8], self.FIELD_LABEL_GAP))
-        rueckmeldung_frame, _rueckmeldung_button = self._make_option_menu(
-            appearance, rueckmeldung, list(rueckmeldung_namen.values()))
-        rueckmeldung_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        self._make_field_label(appearance, glide_i18n.t("settings.design", "Design")).pack(
-            anchor="w", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        design_frame, _design_button = self._make_option_menu(
-            appearance, design_var, [design_namen[key] for key in self.DESIGN_ORDER],
-            option_colors={design_namen[key]: self.DESIGN_SWATCH[key] for key in self.DESIGN_ORDER},
-        )
-        design_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        design_notes = {
-            "light": glide_i18n.t("settings.design.light.note", tr_table(self.DESIGNS)["light"]["note"]),
-            "dark": glide_i18n.t("settings.design.dark.note", tr_table(self.DESIGNS)["dark"]["note"]),
-            "glass_light": glide_i18n.t("settings.design.glass_light.note", tr_table(self.DESIGNS)["glass_light"]["note"]),
-            "glass_dark": glide_i18n.t("settings.design.glass_dark.note", tr_table(self.DESIGNS)["glass_dark"]["note"]),
-            "dopamine": glide_i18n.t("settings.design.dopamine.note", tr_table(self.DESIGNS)["dopamine"]["note"]),
-            "contrast_light": glide_i18n.t("settings.design.contrast_light.note",
-                                           tr_table(self.DESIGNS)["contrast_light"]["note"]),
-            "contrast_dark": glide_i18n.t("settings.design.contrast_dark.note",
-                                          tr_table(self.DESIGNS)["contrast_dark"]["note"]),
-            "minimal_light": glide_i18n.t("settings.design.minimal_light.note",
-                                          tr_table(self.DESIGNS)["minimal_light"]["note"]),
-            "minimal_dark": glide_i18n.t("settings.design.minimal_dark.note",
-                                         tr_table(self.DESIGNS)["minimal_dark"]["note"]),
-            "pixel": glide_i18n.t("settings.design.pixel.note", tr_table(self.DESIGNS)["pixel"]["note"]),
-        }
-        design_hinweis = tk.Label(
-            appearance, text=design_notes[self.design_name()], bg=self.theme["bg"],
-            fg=self.theme["placeholder"], font=app_font(9), anchor="w", justify="left",
-            wraplength=380,
-        )
-        design_hinweis.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        # N01: dem System folgen. Gemerkt wird das Paar des gewählten Designs;
-        # ein Design ohne helles Gegenstück nutzt bei hellem System „Hell“.
-        hell_dunkel = tk.BooleanVar(
-            value=glide_appearance.normalize_auto(self.settings.get("design_auto"), tr_table(self.DESIGNS)) is not None)
-        GlideCheckbutton(appearance, text=glide_i18n.t(
-                         "settings.auto_light_dark", "Automatisch hell/dunkel nach System"), variable=hell_dunkel,
-                         name="setting_design_auto", bg=self.theme["bg"], fg=self.theme["text"],
-                         activebackground=self.theme["bg"], activeforeground=self.theme["text"],
-                         selectcolor=self.theme["input"], anchor="w", font=app_font(10)).pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        self._make_field_label(appearance, glide_i18n.t("settings.language", "Sprache")).pack(
-            anchor="w", pady=(glide_design.SPACING[8], self.FIELD_LABEL_GAP)
-        )
-        lang_frame, _lang_button = self._make_option_menu(
-            appearance, language_var, [lang_names[code] for code in ("system", "de", "en")]
-        )
-        lang_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-
-        def design_hinweis_nachziehen(*_args):
-            schluessel = design_schluessel.get(design_var.get(), self.DESIGN_DEFAULT)
-            try:
-                design_hinweis.configure(text=design_notes[schluessel])
-            except tk.TclError:
-                pass
-
-        spur_design = design_var.trace_add("write", design_hinweis_nachziehen)
-
-        def design_spur_loesen(event, ziel_widget=design_hinweis, v=design_var, s=spur_design):
-            if event.widget is ziel_widget:
-                try:
-                    v.trace_remove("write", s)
-                except tk.TclError:
-                    pass
-
-        design_hinweis.bind("<Destroy>", design_spur_loesen, add="+")
-
-        self._make_field_label(appearance, glide_i18n.t(
-            "settings.background_color", "Hintergrundfarbe")).pack(
-            anchor="w", pady=(glide_design.SPACING[8], self.FIELD_LABEL_GAP))
-        background_labels = {
-            "default": glide_i18n.t("settings.background.default", "Designvorgabe"),
-            "surface": glide_i18n.t("settings.background.surface", "Wie die Fensterfläche · ohne Schatten"),
-            **color_names,
-        }
-        background_keys = {label: key for key, label in background_labels.items()}
-        background_var = tk.StringVar(value=background_labels[
-            glide_appearance.background_choice(self.settings.get("background_color"))])
-        background_frame, _background_button = self._make_option_menu(
-            appearance, background_var, list(background_labels.values()))
-        background_frame.pack(fill="x", pady=(0, glide_design.SPACING[7]))
-        tk.Label(appearance, text=glide_i18n.t(
-                 "settings.background_note", "Färbt nur den Hintergrund. Die Fensterfläche verbindet beide Ebenen "
-                 "ohne Schatten. Eine Farbe blendet Verläufe aus."), bg=self.theme["bg"],
-                 fg=self.theme["muted"], font=app_font(9), wraplength=360, justify="left",
-                 anchor="w").pack(fill="x", pady=(0, glide_design.SPACING[7]))
-
-        # Hintergrund je Design (26.09.2026): „Aus“ und fünf Verläufe mit Vorschau.
-        self._make_field_label(appearance, glide_i18n.t("settings.backdrop", "Hintergrund")).pack(
-            anchor="w", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        hintergrund_auswahl = dict(self.settings.get("backdrops") or {})
-        hintergrund_raster = tk.Frame(appearance, bg=self.theme["bg"])
-        hintergrund_raster.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        self._backdrop_choice_frame = hintergrund_raster
-
-        def hintergrund_aufbauen(*_args):
-            design = design_schluessel.get(design_var.get(), self.DESIGN_DEFAULT)
-            for kind in hintergrund_raster.winfo_children():
-                kind.destroy()
-            hintergrund_raster.bilder = []
-            gewaehlt = hintergrund_auswahl.get(design, glide_backdrop.NONE_KEY)
-            grund = self.DESIGN_SWATCH.get(design, self.theme["bg"])
-            try:
-                grund = self.THEMES[tr_table(self.DESIGNS)[design]["base"]]["bg"]
-            except KeyError:
-                pass
-            optionen = [(glide_backdrop.NONE_KEY, glide_i18n.t("settings.backdrop.off", "Aus"), None)] + [
-                (preset.key, glide_i18n.t(f"settings.backdrop.{design}.{preset.key}", preset.name), preset)
-                for preset in glide_backdrop.presets_for(design)]
-            for spalte in range(3):
-                hintergrund_raster.columnconfigure(spalte, weight=1, uniform="hintergrund")
-            for index, (schluessel, name, preset) in enumerate(optionen):
-                zelle = tk.Frame(hintergrund_raster, bg=self.theme["bg"])
-                zelle.grid(row=index // 3, column=index % 3, sticky="ew", padx=(glide_design.SPACING[0], glide_design.SPACING[6]), pady=(glide_design.SPACING[0], glide_design.SPACING[6]))
-                vorschau = tk.Canvas(zelle, width=96, height=56, bd=0, cursor="hand2", bg=grund,
-                                     highlightthickness=2,
-                                     highlightbackground=self.theme["active_text"] if schluessel == gewaehlt
-                                     else self.theme["line"],
-                                     highlightcolor=self.theme["selection"])
-                vorschau.pack(anchor="w")
-                if preset is not None:
-                    rgb, breite, hoehe, faktor = glide_backdrop.render_scaled(preset, 96, 56, grund)
-                    bild = tk.PhotoImage(master=self.root,
-                                         data=base64.b64encode(glide_backdrop.encode_png(rgb, breite, hoehe)))
-                    bild = bild.zoom(faktor)
-                    hintergrund_raster.bilder.append(bild)
-                    vorschau.create_image(0, 0, image=bild, anchor="nw")
-                else:
-                    vorschau.create_text(
-                        48, 28, text=glide_i18n.t("settings.backdrop.off", "Aus"),
-                        fill=self.theme["muted"], font=app_font(9, "bold"))
-                tk.Label(zelle, text=name, bg=self.theme["bg"], fg=self.theme["text"] if schluessel == gewaehlt
-                         else self.theme["muted"], font=app_font(8, "bold" if schluessel == gewaehlt else "normal"),
-                         anchor="w").pack(anchor="w")
-
-                def waehlen(_event=None, s=schluessel, d=design):
-                    background_var.set(background_labels["default"])
-                    if s == glide_backdrop.NONE_KEY:
-                        hintergrund_auswahl.pop(d, None)
-                    else:
-                        hintergrund_auswahl[d] = s
-                    hintergrund_aufbauen()
-
-                vorschau.bind("<Button-1>", waehlen)
-
-        # Vorschaubilder erst anlegen, wenn der Abschnitt sichtbar wird.
-        hintergrund_raster.configure(height=172)
-        hintergrund_raster.pack_propagate(False)
-        backdrop_dirty = [True]
-
-        def hintergrund_sichtbar(*_args):
-            if not backdrop_dirty[0] or not hintergrund_raster.winfo_ismapped():
-                return
-            top = hintergrund_raster.winfo_rooty() - canvas.winfo_rooty()
-            if top < canvas.winfo_height() and top + hintergrund_raster.winfo_height() > 0:
-                backdrop_dirty[0] = False
-                hintergrund_aufbauen()
-                hintergrund_raster.pack_propagate(True)
-
-        def hintergrund_geaendert(*_args):
-            backdrop_dirty[0] = True
-            hintergrund_sichtbar()
-
-        def gescrollt(first, last):
-            scroll.set(first, last)
-            hintergrund_sichtbar()
-
-        canvas.configure(yscrollcommand=gescrollt)
-        canvas.bind("<Configure>", hintergrund_sichtbar, add="+")
-        hintergrund_raster.bind("<Map>", hintergrund_sichtbar, add="+")
-        spur_hintergrund = design_var.trace_add("write", hintergrund_geaendert)
-        hintergrund_raster.bind("<Destroy>", lambda event, v=design_var, s=spur_hintergrund:
-                                (v.trace_remove("write", s) if event.widget is hintergrund_raster else None), add="+")
-        tk.Label(appearance,
-                 text=glide_i18n.t("settings.design_note",
-                      "Das Design bestimmt Flächen, Farben und Materialoptik gemeinsam. "
-                      "Der Schalter in der Kopfzeile wechselt innerhalb des gewählten Designs "
-                      "zwischen hell und dunkel."),
-                 bg=self.theme["bg"], fg=self.theme["placeholder"], font=app_font(9),
-                 anchor="w", justify="left", wraplength=380).pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        tk.Label(appearance, text=glide_i18n.t("settings.week_start", "Wochenbeginn"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        _week_frame, _week_button = self._make_option_menu(
-            appearance, week_start, list(week_labels.values()),
-            option_colors={week_labels["monday"]: "accent", week_labels["sunday"]: "due_action"})
-        _week_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        tk.Label(appearance, text=glide_i18n.t("settings.font_size", "Schriftgröße"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        _font_frame, _font_button = self._make_option_menu(
-            appearance, font_size, list(font_size_names.values()),
-            option_colors={font_size_names["klein"]: "muted", font_size_names["mittel"]: "accent",
-                           font_size_names["gross"]: "confirm"})
-        _font_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        tk.Label(appearance, text=glide_i18n.t("settings.font_style", "Schriftstil"),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        font_frame, font_button = self._make_option_menu(appearance, font_family, list(font_style_names.values()))
-        font_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        tk.Label(appearance, text=glide_i18n.t("settings.font_weight", "Schriftgewicht"),
-                 bg=self.theme["bg"], fg=self.theme["muted"],
-                 font=app_font(10), anchor="w").pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[5]))
-        weight_frame, _ = self._make_option_menu(appearance, font_weight, list(font_weight_names.values()))
-        weight_frame.pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[7]))
-        self._make_dialog_button(appearance, glide_i18n.t("settings.configure_home", "Startseite einrichten …"),
-                                 self.show_home_tiles_dialog,
-                                 "accent", width=250).pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[4]))
-        self._make_dialog_button(appearance, glide_i18n.t(
-                                 "settings.change_data_folder", "Datenordner wechseln …"), self.show_data_folder_dialog,
-                                 "import", width=250).pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[4]))
-        tk.Label(personal, text=glide_i18n.t(
-                 "settings.goal_capacity_note",
-                 "Das Tagesziel zählt erledigte Aufgaben. Die Tageskapazität ist ein selbst gesetzter Vergleichswert für "
-                 "geschätzte Aufwände – keine Zeiterfassung und keine Auslastungsbewertung; 0 zeigt die Summen ohne "
-                 "Vergleich. Persönliche Einstellungen und Tageszahlen liegen in der gewählten Datenablage; sie sind "
-                 "nicht Teil eines Aufgabenbackups."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], wraplength=380,
-                 justify="left", anchor="w", font=app_font(9)).pack(fill="x", pady=(13, glide_design.SPACING[5]))
-        error = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"],
-                         wraplength=470, justify="left", font=app_font(10), anchor="w")
-        error.pack(fill="x")
-        def submit(_event=None):
-            clean_logo = logo.get().strip()
-            if not 1 <= len(clean_logo) <= 3 or not clean_logo.isalnum():
-                error.configure(text=glide_i18n.t(
-                    "settings.error.logo", "Bitte 1 bis 3 Buchstaben oder Ziffern für dein Textlogo eingeben."))
-                fields[1].focus_set()
-                return "break"
-            if len(name.get().strip()) > 60:
-                error.configure(text=glide_i18n.t(
-                    "settings.error.name", "Bitte den Namen auf höchstens 60 Zeichen kürzen."))
-                fields[0].focus_set()
-                return "break"
-            rohziel = ziel.get().strip() or "0"
-            if not rohziel.isdigit() or int(rohziel) > self.DAILY_GOAL_MAX:
-                error.configure(text=glide_i18n.t(
-                    "settings.error.daily_goal",
-                    f"Bitte für die tägliche Herausforderung eine Zahl von 0 bis {self.DAILY_GOAL_MAX} eingeben.",
-                    maximum=self.DAILY_GOAL_MAX))
-                fields[2].focus_set()
-                return "break"
-            rohkapazitaet = kapazitaet.get().strip() or "0"
-            if (not rohkapazitaet.isascii() or not rohkapazitaet.isdigit()
-                    or int(rohkapazitaet) > self.DAILY_CAPACITY_MAX):
-                error.configure(text=glide_i18n.t(
-                    "settings.error.daily_capacity",
-                    f"Bitte für die Tageskapazität ganze Minuten von 0 bis {self.DAILY_CAPACITY_MAX} eingeben.",
-                    maximum=self.DAILY_CAPACITY_MAX))
-                fields[3].focus_set()
-                return "break"
-            wochenprofil = []
-            for index, wert in enumerate(wochenwerte):
-                roh = wert.get().strip()
-                if not roh:
-                    wochenprofil.append(None)
-                    continue
-                if not roh.isascii() or not roh.isdigit() or int(roh) > self.DAILY_CAPACITY_MAX:
-                    error.configure(text=glide_i18n.t(
-                        "settings.error.weekday_capacity",
-                        f"Bitte für {weekday_full[index]} ganze Minuten von 0 bis "
-                        f"{self.DAILY_CAPACITY_MAX} eingeben oder das Feld leeren.",
-                        weekday=weekday_full[index], maximum=self.DAILY_CAPACITY_MAX))
-                    return "break"
-                wochenprofil.append(int(roh))
-            previous = dict(self.settings)
-            previous_theme = self.theme_name
-            previous_design = self.design_name()
-            previous_lang = self.settings.get("language", "system")
-            chosen_lang_code = lang_keys.get(language_var.get(), "system")
-            week_value = "sunday" if week_start.get() == week_labels["sunday"] else "monday"
-            startup_value = next((key for key, label in startup_labels.items() if label == startup.get()), "last")
-            startliste_value = listen_namen.get(startliste.get(), "") if startup_value == "list" else (
-                self.settings.get("startup_list_id") or "")
-            if startup_value == "list" and not startliste_value:
-                # Ohne Liste wäre die feste Listenoption eine Angabe ohne Ziel.
-                startup_value = "home"
-            self.settings.update(sidebar_sections_visible={"lists": True, **{key: value.get() for key, value in sidebar_visibility.items()}},
-                                 profile_name=name.get(), profile_logo=clean_logo,
-                                 daily_goal=int(rohziel),
-                                 daily_capacity_minutes=int(rohkapazitaet),
-                                 daily_capacity_by_weekday=wochenprofil,
-                                 start_on_home=startup_value == "home", startup_view=startup_value,
-                                 startup_list_id=startliste_value,
-                                 show_home_stats=stats.get(),
-                                 animations_enabled=animationen.get(),
-                                 action_feedback=rueckmeldung_schluessel.get(
-                                     rueckmeldung.get(), self.ACTION_FEEDBACK_DEFAULT),
-                                 accent_color=accent_keys.get(accent.get(), "accent"),
-                                 background_color=background_keys.get(background_var.get(), "default"),
-                                 show_moon_phase=moon.get(), show_yearly_stats=yearly.get(),
-                                 show_seconds=seconds.get(), reminder_attention=attention.get(),
-                                 system_notifications=systemhinweis.get(),
-                                 history_enabled=verlauf.get(),
-                                 **{glide_interaction.HINTS_SETTING: hinweise.get()},
-                                 week_start=week_value,
-                                 ui_font_size=next((key for key, label in font_size_names.items()
-                                                    if label == font_size.get()), "mittel"),
-                                 ui_font_family=glide_fonts.style_for(
-                                     font_style_keys.get(font_family.get(), "rubik")).family,
-                                 ui_font_weight=next((key for key, label in font_weight_names.items()
-                                                      if label == font_weight.get()), "Automatisch"),
-                                 language=chosen_lang_code,
-                                 )
-            glide_i18n.set_language(chosen_lang_code)
-            gewaehlt = design_schluessel.get(design_var.get(), self.DESIGN_DEFAULT)
-            if hell_dunkel.get():
-                paar = glide_appearance.pair_for(gewaehlt, tr_table(self.DESIGNS))
-                self.settings["design_auto"] = paar
-                gewaehlt = glide_appearance.resolve(paar, self.system_is_dark(), gewaehlt)
-            else:
-                self.settings.pop("design_auto", None)
-            self.set_design(gewaehlt, apply_now=False)
-            self.settings["backdrops"] = {
-                design: wert for design, wert in hintergrund_auswahl.items()
-                if glide_backdrop.find_preset(design, wert)}
-            if not self.save_settings(show_error=True):
-                self.settings = previous
-                self.theme_name = previous_theme
-                self.set_design(previous_design, apply_now=False)
-                glide_i18n.set_language(previous_lang)
-                return "break"
-            dialog.destroy()
-            if chosen_lang_code != previous_lang:
-                self.create_menubar()
-                self.templates = self.localize_builtin_templates(getattr(self, "templates", []))
-            self._ui_font_family = None
-            self._font_families = None
-            self._header_cap_font = None
-            self._header_subtitle_font = None
-            self._sidebar_row_font = None
-            self._system_row_font = None
-            self._task_row_font = None
-            self._label_column_width = None
-            self._due_column_width = None
-            self.apply_ui_font()
-            self.apply_theme()
-            if chosen_lang_code != previous_lang:
-                self._home_signature = None  # Startseite in der neuen Sprache neu aufbauen
-                self.refresh_sidebar_locale()
-                editor = self.current_drawing_editor()
-                if editor is not None:
-                    editor.refresh_locale()
-            self.update_sidebar_list()
-            self.update_header_title()
-            self.refresh_tree()
-            if chosen_lang_code != previous_lang:
-                # Menüs, Ansichten und Dialoge wechseln sofort; einige beim Start gebaute
-                # Leisten des Hauptfensters erst mit dem nächsten Start (V1.79).
-                self._register_after(self.root.after(80, lambda: self.show_info(
-                    glide_i18n.t("ui.settings.language_changed", "Sprache geändert"),
-                    glide_i18n.t("ui.settings.language_restart_hint",
-                                 "Menüs, Ansichten und Dialoge erscheinen jetzt in der neuen Sprache. "
-                                 "Einige feste Leisten des Hauptfensters wechseln nach einem Neustart von Glide."))))
-            return "break"
-
-        dialog._glide_modal_finished = tk.BooleanVar(master=dialog, value=False)
-        def close_settings():
-            # Ein zurückgezogener Dialog darf weder den Griff noch den modalen
-            # Wartezustand behalten. Zerstören bleibt für Kontextwechsel erhalten.
-            dialog.grab_release()
-            for job in tuple(getattr(dialog, "_glide_chrome_jobs", ())):
-                dialog.after_cancel(job)
-                self._after_ids.discard(job)
-            dialog._glide_chrome_jobs = set()
-            dialog.withdraw()
-            dialog._glide_modal_finished.set(True)
-
-        dialog.glide_close = close_settings
-        dialog.protocol("WM_DELETE_WINDOW", close_settings)
-        def destroyed(event):
-            if event.widget is dialog:
-                dialog._glide_modal_finished.set(True)
-                if getattr(self, "_settings_dialog_cache", None) is not None and self._settings_dialog_cache[1] is dialog:
-                    self._settings_dialog_cache = None
-        dialog.bind("<Destroy>", destroyed, add="+")
-        self._make_dialog_button(buttons, glide_i18n.t("button.save", "Speichern"), submit, "confirm").pack(side="right")
-        self._make_dialog_button(buttons, glide_i18n.t("button.cancel", "Abbrechen"), close_settings, "muted").pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
-        dialog.bind("<Return>", submit)
-        dialog.bind("<Escape>", lambda _event: close_settings())
-        # Umbruch je Spalte in einem Rückruf (E01, 08.10.2026): Bis dahin setzte
-        # jede Beschriftung ihn in einem eigenen Größenrückruf; jede Änderung
-        # stieß eine weitere Layoutrunde an, beim Einblenden unter macOS
-        # mehrere hundert Rückrufe. Die Beschriftungen füllen die Spaltenbreite.
-        def umbruch_einstellen(panel, panel_breite):
-            breite = max(160, panel_breite - 8)
-            # Mit DM Serif Display in kleiner Schrift kreiste die Spaltenbreite vor dem ersten
-            # Anzeigen endlos über drei Werte, weil jeder Umbruch die Wunschbreite änderte
-            # (macOS, Tk 9.0.3, 13.11.2026). Eine wiederkehrende Breite beendet die Runde.
-            if not hasattr(panel, "_glide_wrap_seen"):
-                panel._glide_wrap_seen = set()
-            fenster = dialog.winfo_width()
-            if getattr(panel, "_glide_wrap_window", None) != fenster:
-                panel._glide_wrap_window = fenster
-                panel._glide_wrap_seen.clear()
-            breite = glide_design.settled_wrap_width(breite, panel._glide_wrap_seen)
-            if getattr(panel, "_glide_wrap", None) == breite:
-                return
-            panel._glide_wrap = breite
-            for widget in panel.winfo_children():
-                if isinstance(widget, (tk.Label, GlideCheckbutton)):
-                    widget.configure(wraplength=breite)
-
-        def umbrechen(event, panel):
-            # Die Umbruchbreite darf die Wunschgröße nicht während der Messung
-            # in _center_dialog rückkoppeln; sie folgt der festgelegten Geometrie.
-            if not getattr(dialog, "_glide_layout_measured", False):
-                return
-            umbruch_einstellen(panel, event.width)
-
-        for panel in (personal, appearance):
-            for widget in panel.winfo_children():
-                if isinstance(widget, (tk.Label, GlideCheckbutton)):
-                    widget.configure(justify="left", anchor="w")
-            panel.bind("<Configure>", lambda event, ziel=panel: umbrechen(event, ziel), add="+")
-        variables = (name, logo, start, startup, startliste, stats, moon, yearly, seconds,
-                     attention, systemhinweis, verlauf, animationen, hinweise, rueckmeldung, week_start,
-                     design_var, font_size, font_family, font_weight, accent, background_var, ziel, kapazitaet, hell_dunkel,
-                     *sidebar_visibility.values(), *wochenwerte)
-        initial_values = tuple(variable.get() for variable in variables)
-        initial_backdrops = dict(hintergrund_auswahl)
-        first_open = [True]
-        def reopen():
-            for variable, value in zip(variables, initial_values):
-                if variable.get() != value:
-                    variable.set(value)
-            if hintergrund_auswahl != initial_backdrops:
-                hintergrund_auswahl.clear()
-                hintergrund_auswahl.update(initial_backdrops)
-                hintergrund_geaendert()
-            if error.cget("text"):
-                error.configure(text="")
-            if canvas.yview()[0] != 0:
-                canvas.yview_moveto(0)
-            dialog._glide_modal_finished.set(False)
-            if first_open[0]:
-                self._center_dialog(dialog, min_width=1080, min_height=760)
-                first_open[0] = False
-                for panel in (personal, appearance):
-                    glide_window_lifetime.scope_for(dialog).after_idle(lambda ziel=panel: umbruch_einstellen(ziel, ziel.winfo_width()))
-            self._schedule_windows_chrome_theme(dialog)
-            fields[0].focus_set()
-            self.run_modal(dialog)
-        self._settings_dialog_cache = (context, dialog, reopen)
-        reopen()
+        open_settings_dialog(self, MonogramTile, initial=page)
 
     def save_theme_setting(self):
         self.save_settings()
@@ -33023,8 +33751,8 @@ class ListApp:
 
     def ui_font_size(self, adjustment=0):
         """Aktive Grundgröße der Oberfläche mit optionalem Überschriftenaufschlag."""
-        base = self.UI_FONT_SIZE_CHOICES.get(self.settings.get("ui_font_size", "mittel"), 11)
-        return max(8, int(base) + int(adjustment))
+        base = self.UI_FONT_SIZE_CHOICES.get(self.settings.get("ui_font_size"), glide_design.UI_FONT_DEFAULT)
+        return glide_design.scaled_font_size(glide_design.UI_FONT_DEFAULT + int(adjustment), base)
 
     def sidebar_section_font(self):
         return (glide_fonts.family_for_weight(self.ui_font_family(), True), self.ui_font_size(1), "bold")
@@ -33059,6 +33787,11 @@ class ListApp:
             named.configure(family=family, size=size, weight="bold" if styles else "normal")
         except (tk.TclError, RuntimeError):
             pass
+        button_font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root)
+        for button in getattr(self, "buttons", ()):
+            if getattr(button, "_glide_default_text_font", False):
+                button.font = button_font
+                button.set_text(button.text)
         self.resolve_ui_symbols()
 
     def resolve_ui_symbols(self):
@@ -33087,13 +33820,13 @@ class ListApp:
         begleiter = glide_symbols.BUNDLED_SYMBOL_FAMILY
         _ICON_FAMILY["family"] = (begleiter if begleiter in self._symbol_fonts.values()
                                   and begleiter.casefold() != family.casefold() else None)
-        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE), ("settings_button", "settings", 16),
+        for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE),
                                      ("notifications_button", "notifications", 16), ("print_button", "print", 15),
                                      ("capture_button", "capture", 16), ("history_button", "history", 15),
                                      ("actions_button", "actions", 16), ("sidebar_toggle_button", "sidebar", 16),
                                      ("list_view_button", "list", 16), ("table_button", "table", 16),
                                      ("board_button", "board", 16), ("quick_plan_row_button", "calendar", 12),
-                                     ("row_due_button", "overdue", 12), ("row_overflow_button", "overflow", 12)):
+                                     ("row_due_button", "overdue", 12), ("row_overflow_button", "block_handle", 12)):
             button = getattr(self, attribute, None)
             if button is not None:
                 button.font = self.symbol_font(key, size)
@@ -33175,9 +33908,10 @@ class ListApp:
 
     def header_title_font(self):
         familie = self.pixel_heading_family()
+        size = app_font(self.HEADER_FONT_SIZE, root=self.root)[1]
         if familie:
-            return (familie, self.HEADER_FONT_SIZE, "bold")
-        return self.heaviest_font(self.HEADER_FONT_SIZE)
+            return (familie, size, "bold")
+        return self.heaviest_font(size)
 
     PIXEL_FONT_FAMILY = "Pixelify Sans"
 
@@ -33319,7 +34053,11 @@ class ListApp:
         if state is None:
             state = {}
             self._hover_rows = state
-        if state.get(key) == row_ids:
+        # Ein Neuaufbau des Baums (Seitenleiste, Design, Schrift) fügt die Zeilen
+        # mit denselben Kennungen, aber ohne Hover-Tag wieder ein. Der Zustand
+        # gilt deshalb nur, solange die Zeilen den Tag tatsächlich tragen.
+        if state.get(key) == row_ids and all(
+                self._tree_tag_has(tree, "hover", iid) for iid in row_ids):
             return
         for iid in state.get(key, ()):
             self._tree_tag_remove(tree, "hover", iid)
@@ -33337,6 +34075,13 @@ class ListApp:
             tree.tk.call(str(tree), "tag", "add", tag, iid)
         except tk.TclError:
             pass
+
+    @staticmethod
+    def _tree_tag_has(tree, tag, iid):
+        try:
+            return bool(tree.tk.getboolean(tree.tk.call(str(tree), "tag", "has", tag, iid)))
+        except tk.TclError:
+            return False
 
     @staticmethod
     def _tree_tag_remove(tree, tag, iid):
@@ -33388,6 +34133,59 @@ class ListApp:
             ]
             self.rounded_containers.append(container)
         return container
+
+    def glide_bento_context(self, outline_key="line"):
+        """Ein Bento-Kontext je Fenster (Variante C, Bento 0.2.0).
+
+        Glide injiziert Theme und Tokens über Provider; jeder Aufruf liest sie
+        neu, damit Design-, Schrift- und Glaswechsel ohne neuen Kontext greifen.
+        Die Skalen bleiben allein in `ui_design.py` und den Startseitenmaßen.
+        """
+        ctx = getattr(self, "_home_bento_context", None)
+        if ctx is None:
+            ctx = self._home_bento_context = glide_bento.BentoContext(**self.bento_host_providers(lambda: self.theme))
+        return ctx.refresh_from_host(
+            glass_mode=self.glass_enabled(),
+            glass_shadow=self.theme.get("glass_shadow", self.theme["bg"]),
+            glass_highlight=self.theme.get("glass_highlight", self.theme[outline_key]),
+        )
+
+    def bento_host_providers(self, theme_provider):
+        """Host-Provider für einen BentoContext (Variante C); auch für die Komponenten-Galerie."""
+        return dict(
+                theme_provider=theme_provider,
+                token_provider=lambda: glide_design.bento_token_values(
+                    card_min_width=self.HOME_TILE_MIN_WIDTH, gap_relaxed=self.HOME_TILE_GAP,
+                    gap_default=self.HOME_CARD_GAP, card_padding_x=self.HOME_CARD_PAD_X,
+                    card_padding_y=self.HOME_CARD_PAD_Y),
+                font_provider=app_font,
+                icon_provider=lambda k: self.ICONS.get(k, ""),
+                tooltip_installer=self.add_tooltip,
+                # Bento-Knöpfe (Leerzustände, Aktionsleisten) als Glide-Dialogknöpfe, nicht im Tk-Altstil.
+                button_factory=lambda master, text, command, role: self._make_dialog_button(
+                    master, text, command, role,
+                    width=max(120, ui_font_object(root=self.root, font=app_font(10, "bold")).measure(text) + 56), height=36),
+            )
+
+    def make_bento_card(self, master, fill_key="card", outline_key="line", radius=18, inner_pad_x=None, inner_pad_y=None, auto_height=True, **kwargs):
+        """Erzeugt eine standardkonforme Bento-Karte (Ebene B, D100) für Startseite und Dialoge."""
+        ctx = self.glide_bento_context(outline_key)
+        # Ohne ausdrückliche Abstände gelten die Bento-Tokens (Teil 05B: vorher
+        # kam `None` an und die Karte ließ sich ohne Abstände nicht anlegen).
+        if inner_pad_x is not None:
+            kwargs["inner_pad_x"] = inner_pad_x
+        if inner_pad_y is not None:
+            kwargs["inner_pad_y"] = inner_pad_y
+        card = glide_bento.BentoCard(
+            master,
+            context=ctx,
+            radius=radius,
+            auto_height=auto_height,
+            fill_key=fill_key,
+            outline_key=outline_key,
+            **kwargs,
+        )
+        return card
 
     # Farbe nur mit Bedeutung (Rückmeldung 26.09.2026). Vorher trug fast jeder
     # Knopf eine eigene Farbe – Blau, Orange, Türkis, Lila, Grün nebeneinander –
@@ -33444,6 +34242,8 @@ class ListApp:
         ohne passende Regel gilt die Rolle des Aufrufers (etwa „Umbenennen“
         als Bestätigen oder „Ja“ in einer Löschabfrage als Löschen).
         """
+        if color_key == "dialog_open":  # Fenster öffnen, nicht bestätigen
+            return "muted"
         rolle = self.button_role(text) if text is not None else None
         if rolle is not None:
             return rolle
@@ -33467,13 +34267,16 @@ class ListApp:
         width=132,
         height=42,
         radius=12,
-        font=app_font(10, "bold"),
+        font=None,
         bg_key="bg",
         outline=True,
         icon=False,
     ):
         color_key = self.button_color_key(color_key, text)
+        default_text_font = font is None and not icon
+        font = app_font(glide_design.FONT_SIZES["small"], "bold", root=self.root) if font is None else font
         if str(text).strip() in ("▸", "◂", "▴", "▾"):
+            default_text_font = False
             font = (glide_symbols.BUNDLED_SYMBOL_FAMILY, self.ui_font_size(2))
             icon = True
         if str(text).strip() in (self.ICONS["overflow"], "…", "..."):
@@ -33493,9 +34296,11 @@ class ListApp:
             font=font,
             outline=outline,
             icon=icon,
+            card_action_role=RoundedButton.CARD_ACTION_ROLES.get(color_key, "secondary"),
         )
         button.color_key = color_key
         button.bg_key = bg_key
+        button._glide_default_text_font = default_text_font
         self.buttons.append(button)
         def forget(event):
             if event.widget is button and button in self.buttons:
@@ -33609,6 +34414,30 @@ class ListApp:
                 return key
         return requested
 
+    def make_square_symbol_button(self, master, glyph, command, *, size, color_key, surface,
+                                  outline=False):
+        button = self.make_button(master, glyph, command, color_key, width=size, height=size,
+                                  radius=min(12, size // 3), bg_key=surface,
+                                  font=icon_font(14, "bold", root=self.root), icon=True, outline=outline)
+        button.fit_text = False
+        button.configure(width=size, height=size)
+        button.optical_offset = self.square_symbol_offset
+        button._draw()
+        return button
+
+    def square_symbol_offset(self, glyph, font_spec):
+        if len(glyph) != 1:
+            return 0, 0
+        metrics = self.glyph_metrics_for(font_spec)
+        if metrics is None or not metrics.covers(glyph):
+            return 0, 0
+        font = tkfont.Font(root=self.root, font=font_spec)
+        size = float(font.actual("size"))
+        pixels = -size if size < 0 else size * float(self.root.tk.call("tk", "scaling"))
+        return symbol_ink_offset(metrics.bbox(glyph), scale=pixels / metrics.units_per_em,
+                                 advance=font.measure(glyph), ascent=font.metrics("ascent"),
+                                 linespace=font.metrics("linespace"))
+
     def _make_dialog_button(self, master, text, command, color_key, width=124, height=40):
         """Gemeinsame Knopfkontur; äußere Werkzeuge mit Theme-Lebensdauer."""
         parent = master
@@ -33633,6 +34462,7 @@ class ListApp:
             height=height,
             radius=12,
             font=app_font(10, "bold"),
+            card_action_role=RoundedButton.CARD_ACTION_ROLES.get(color_key, "secondary"),
         )
         self.add_tooltip(button, lambda: button.text if button.display_text != button.text else "")
         return button
@@ -33771,6 +34601,10 @@ class ListApp:
                 font=app_font(10),
                 anchor="w",
                 justify="left",
+                # Befund 26.11.2026 (wie W05): Ohne Umbruchbreite forderte ein
+                # langer Hinweis („Anhang umbenennen“) seine ganze Textlänge an;
+                # der Dialog wurde bildschirmbreit und der Text abgeschnitten.
+                wraplength=self.DIALOG_TEXT_WIDTH,
             )
             prompt_label.pack(anchor="w", pady=(0, 14))
 
@@ -34561,7 +35395,7 @@ class ListApp:
             self.show_error(glide_i18n.t("ui.open_external_path.open_file", "Datei öffnen"), glide_i18n.t("ui.open_external_path.the_file_could_not", 'Die Datei konnte nicht geöffnet werden:\n{exc}', exc=exc))
             return False
 
-    def _make_option_menu(self, master, variable, options, option_colors=None):
+    def _make_option_menu(self, master, variable, options, option_colors=None, *, compact=False):
         """Auswahlliste mit optionaler Textfarbe je Wert, auch nach der Auswahl."""
         border, field = self._make_field(master)
         menu_button = AppOptionMenu(field, self, variable, options)
@@ -34574,7 +35408,7 @@ class ListApp:
             relief="flat",
             bd=0,
             anchor="w",
-            font=app_font(11),
+            font=app_font(10 if compact else 11),
         )
         try:
             popup = menu_button["menu"]
@@ -34616,18 +35450,18 @@ class ListApp:
                     pass
         menu_button.bind("<Destroy>", forget_trace, add="+")
         update_color()
-        # Rechts Platz für den Pfeil neben dem Text (D69) – breit genug für das
-        # offene und das geschlossene Zeichen (Prüfbefund H9).
+        # D69: Platz für beide Pfeilzeichen neben dem Text.
         pfeil = menu_button.arrow
         breiten = []
         for zeichen in (self.ICONS["dropdown_open"], self.ICONS["dropdown_closed"]):
             pfeil.configure(text=zeichen)
             breiten.append(pfeil.winfo_reqwidth())
-        menu_button.pack(fill="x", padx=(self.FIELD_PAD_X, self.FIELD_PAD_X + max(breiten)),
-                         pady=self.FIELD_PAD_Y - 1)
-        field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
+        menu_button.pack(fill="both", expand=True, padx=(self.FIELD_PAD_X, self.FIELD_PAD_X + max(breiten)), pady=0)
+        field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
+        if not compact:
+            border.configure(width=menu_button.winfo_reqwidth() + 2 * (self.FIELD_PAD_X + self.FIELD_BORDER_WIDTH) + max(breiten), height=single_line_height(menu_button, app_font(12)))
+            border.pack_propagate(False)
         return border, menu_button
-
     def importance_choice_text(self, value):
         return f"{self.IMPORTANCE_MARKERS.get(value, '')}{tr_table(self.IMPORTANCE_NAMES).get(value, glide_i18n.t("inspector.importance.0", 'keine'))}"
 
@@ -35005,12 +35839,61 @@ class ListApp:
             inner, text=hint, bg=self.theme["bg"], fg=self.theme["muted"],
             font=app_font(10), anchor="w", justify="left", wraplength=640,
         )
-        hint_label.pack(anchor="w", pady=(0, 14))
+        hint_label.pack(anchor="w", pady=(0, 10))
 
-        # --- Titel ---
-        self._make_field_label(inner, glide_i18n.t("ui.item_form_dialog.title", "Titel")).pack(anchor="w", pady=(0, self.FIELD_LABEL_GAP))
-        title_border, title_field = self._make_field(inner)
-        title_border.pack(fill="x", pady=(0, 14))
+        # --- Zielliste (außerhalb der Reiter, dauerhaft sichtbar) ---
+        list_choices = []
+        list_var = tk.StringVar()
+        if allow_list_choice and self.lists:
+            for entry in self.lists:
+                if allowed_list_ids is not None and entry.get("id") not in allowed_list_ids:
+                    continue
+                if not self.list_accepts_items(entry):
+                    continue
+                list_choices.append((entry.get("id"), self.list_path_title(entry)))
+            names = [name for _list_id, name in list_choices]
+            preferred = next((name for list_id, name in list_choices if list_id == default_list_id), names[0])
+            list_var.set(preferred)
+            target_row = tk.Frame(inner, bg=self.theme["bg"])
+            target_row.pack(fill="x", pady=(0, 10))
+            self._make_field_label(target_row, glide_i18n.t("ui.item_form_dialog.list", "Zugehörige Liste")).pack(
+                anchor="w", pady=(0, self.FIELD_LABEL_GAP))
+            list_border, _list_button = self._make_option_menu(
+                target_row, list_var, names,
+                option_colors={self.list_path_title(entry): self.inherited_list_color(entry) or "text" for entry in self.lists})
+            list_border.pack(fill="x")
+
+        # --- Fünf Reiter (Inhalt, Planung, Wiederholung, Organisation, Weitere) ---
+        tab_bar = ButtonFlow(inner, bg=self.theme["bg"], gap=6)
+        tab_bar.pack(fill="x", pady=(0, 12))
+        tab_host = tk.Frame(inner, bg=self.theme["bg"])
+        tab_host.pack(fill="both", expand=True)
+        tab_panels, tab_buttons = {}, {}
+
+        def activate_tab(tab_key):
+            tab_key = tab_key if tab_key in tab_buttons else "content"
+            dialog._item_form_active_tab = tab_key
+            for key, btn in tab_buttons.items():
+                btn.set_active(self.theme["selection"], self.theme["selection_text"]) if key == tab_key else btn.set_active(None, None)
+            for key, panel in tab_panels.items():
+                panel.pack(fill="both", expand=True) if key == tab_key else panel.pack_forget()
+            canvas.yview_moveto(0.0)
+            sync_scroll()
+
+        for tab_key, i18n_key, fallback in glide_design.ITEM_FORM_TABS:
+            tab_panels[tab_key] = tk.Frame(tab_host, bg=self.theme["bg"])
+            btn = self._make_dialog_button(tab_bar, glide_i18n.t(i18n_key, fallback),
+                                           lambda k=tab_key: activate_tab(k), "muted", width=110, height=32)
+            tab_bar.add(btn, key=tab_key)
+            tab_buttons[tab_key] = btn
+        dialog._item_form_tabs, dialog._item_form_tab_buttons, dialog._activate_item_form_tab = tab_panels, tab_buttons, activate_tab
+        tab_content, tab_planning, tab_repeat = tab_panels["content"], tab_panels["planning"], tab_panels["repeat"]
+        tab_org, tab_more = tab_panels["organization"], tab_panels["more"]
+
+        # --- Titel (Reiter Inhalt) ---
+        self._make_field_label(tab_content, glide_i18n.t("ui.item_form_dialog.title", "Titel")).pack(anchor="w", pady=(0, self.FIELD_LABEL_GAP))
+        title_border, title_field = self._make_field(tab_content)
+        title_border.pack(fill="x", pady=(0, 6))
         title_field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         title_entry = tk.Entry(
             title_field, name="title_entry",
@@ -35032,8 +35915,8 @@ class ListApp:
         title_text.insert("1.0", initial_title)
         title_entry.insert(0, self.normalize_item_text(initial_title, self.ITEM_KIND_TASK))
         self.limit_title_entry(title_entry)
-        tk.Label(inner, text=glide_i18n.t("ui.item_form_dialog.title_at_most_40", "Titel: höchstens 40 Zeichen; längere Inhalte gehören in die Beschreibung."),
-                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9), anchor="w").pack(fill="x")
+        tk.Label(tab_content, text=glide_i18n.t("ui.item_form_dialog.title_at_most_40", "Titel: höchstens 40 Zeichen; längere Inhalte gehören in die Beschreibung."),
+                 bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9), anchor="w").pack(fill="x", pady=(0, 12))
         title_draft = {"collapsed_long": self.normalize_item_text(initial_title, self.ITEM_KIND_TASK)}
         title_widget = title_text if is_long else title_entry
         if is_long:
@@ -35046,22 +35929,10 @@ class ListApp:
                 return self.normalize_item_text(title_widget.get("1.0", "end-1c"), self.ITEM_KIND_LONG)
             return title_widget.get().strip()
 
-        # Gemeinsame Zeilen halten Feldkanten auch bei längeren Labels bündig.
-        # Bei weniger als 720 Pixeln werden die Feldpaare untereinander angeordnet.
-        def section_heading(text, subtitle):
-            frame = tk.Frame(inner, bg=self.theme["bg"])
-            frame.pack(fill="x", pady=(4, 8))
-            tk.Label(frame, text=text, bg=self.theme["bg"], fg=self.theme["text"],
-                     font=app_font(11, "bold"), anchor="w").pack(side="left")
-            tk.Label(frame, text=subtitle, bg=self.theme["bg"], fg=self.theme["muted"],
-                     font=app_font(9), anchor="e").pack(side="right", fill="x", expand=True)
-
-        section_heading(glide_i18n.t("ui.item_form_dialog.classification", "Einordnung"), glide_i18n.t("ui.item_form_dialog.type_importance_color_and", "Art, Wichtigkeit, Farbe und Ziel"))
-        grid = FieldPairGrid(inner, bg=self.theme["bg"], gap=16,
+        grid = FieldPairGrid(tab_org, bg=self.theme["bg"], gap=16,
                              uniform="item_form_fields", responsive=True)
         grid.pack(fill="x")
-        section_heading(glide_i18n.t("ui.item_form_dialog.planning_and_content", "Planung und Inhalt"), glide_i18n.t("ui.item_form_dialog.dates_description_steps_and", "Termine, Beschreibung, Schritte und Dateien"))
-        details_grid = FieldPairGrid(inner, bg=self.theme["bg"], gap=16,
+        details_grid = FieldPairGrid(tab_planning, bg=self.theme["bg"], gap=16,
                                      uniform="item_form_details", responsive=True)
         details_grid.pack(fill="x")
 
@@ -35103,27 +35974,7 @@ class ListApp:
         color_border, _color_button = self._make_option_menu(left_low, color_var, color_names, option_colors=color_by_name)
         color_border.pack(fill="x")
 
-        # --- Zielliste ---
-        list_choices = []
-        list_var = tk.StringVar()
-        if allow_list_choice and self.lists:
-            for entry in self.lists:
-                if allowed_list_ids is not None and entry.get("id") not in allowed_list_ids:
-                    continue
-                if not self.list_accepts_items(entry):
-                    continue
-                list_choices.append((entry.get("id"), self.list_path_title(entry)))
-            names = [name for _list_id, name in list_choices]
-            preferred = next((name for list_id, name in list_choices if list_id == default_list_id), names[0])
-            list_var.set(preferred)
-            list_label_cell, right_low = grid.cell(1, 1, pady=(12, 0))
-            self._make_field_label(list_label_cell, glide_i18n.t("ui.item_form_dialog.list", "Zugehörige Liste")).pack(
-                side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
-            list_border, _list_button = self._make_option_menu(right_low, list_var, names,
-                option_colors={self.list_path_title(entry): self.inherited_list_color(entry) or "text" for entry in self.lists})
-            list_border.pack(fill="x")
-
-        # --- Fälligkeit mit Kalender und Uhrzeit ---
+        # --- Fälligkeit mit Kalender und Uhrzeit (Reiter Planung) ---
         due_label, due_block = details_grid.cell(0, 0)
         self._make_field_label(due_label, glide_i18n.t("calendar.title.due", "Fälligkeit")).pack(side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
         due_field = DueField(
@@ -35134,12 +35985,11 @@ class ListApp:
         )
         due_field.pack(fill="x")
 
-        # --- Wiederholung ---
-        # Steht unmittelbar unter der Fälligkeit: Eine Wiederholung ohne Datum
-        # gibt es nicht, und die Maske soll das durch ihre Anordnung sagen.
-        repeat_label, repeat_block = details_grid.cell(0, 1, pady=(14, 0))
-        self._make_field_label(repeat_label, glide_i18n.t("ui.skip_repeat_occurrences.repeat", "Wiederholung")).pack(
-            side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
+        # --- Wiederholung (Reiter Wiederholung) ---
+        repeat_block = tk.Frame(tab_repeat, bg=self.theme["bg"])
+        repeat_block.pack(fill="x")
+        self._make_field_label(repeat_block, glide_i18n.t("ui.skip_repeat_occurrences.repeat", "Wiederholung")).pack(
+            anchor="w", pady=(0, self.FIELD_LABEL_GAP))
         vorhandene_regel = self.normalize_repeat(source.get("repeat")) if editing else None
         repeat_form = glide_repeat.form_values(vorhandene_regel)
         repeat_names = {key: label for label, key in tr_table(self.REPEAT_CHOICES)}
@@ -35281,21 +36131,20 @@ class ListApp:
         due_field.on_change = refresh_repeat_preview
         refresh_repeat_preview()
 
-        reminder_label, reminder_cell = details_grid.cell(0, 2, pady=(14, 0))
+        reminder_label, reminder_cell = details_grid.cell(1, 0)
         reminder_block, read_reminder = self.make_reminder_editor(reminder_cell, dialog, source)
         reminder_block.pack(fill="x")
 
-        _plan_label, plan_block = details_grid.cell(0, 3, pady=(14, 0))
+        _plan_label, plan_block = details_grid.cell(0, 1, pady=(14, 0))
         read_planning = self._make_planning_editor(plan_block, dialog, source)
 
-        # --- Labels ---
-        # Art und feste Labels sind zwei Zugänge zur selben Auswahl.
+        # --- Labels (Reiter Organisation) ---
         selectable_labels = list(self.labels)
         selected_label_ids = [
             label_id for label_id in (source.get("labels") or [])
             if any(label["id"] == label_id for label in selectable_labels)
         ]
-        label_heading, label_block = details_grid.cell(1, 0)
+        label_heading, label_block = grid.cell(1, 1, pady=(12, 0))
         self._make_field_label(label_heading, glide_i18n.t("ui.item_form_dialog.labels_multiple_choice", "Labels (Mehrfachauswahl)")).pack(
             side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
         label_dropdown = LabelDropdown(
@@ -35306,6 +36155,7 @@ class ListApp:
         label_dropdown.pack(fill="x")
 
         form_state = {"kind": current_kind or self.ITEM_KIND_TASK, "syncing": False}
+        checklist_block_ref = [None]
 
         def sync_kind(*_args):
             nonlocal is_long, title_widget, schedulable
@@ -35352,10 +36202,20 @@ class ListApp:
                     title_widget = title_entry
                 is_long = next_long
             schedulable = chosen_kind in (self.ITEM_KIND_TASK, self.ITEM_KIND_LONG)
+            tab_bar.excluded_keys = () if schedulable else ("planning", "repeat")
+            tab_bar.reflow()
             grid.set_cell_visible(1, 0, schedulable)
-            for row in range(4):
-                details_grid.set_cell_visible(0, row, schedulable)
-            details_grid.set_cell_visible(1, 2, schedulable)
+            for col, row in ((0, 0), (1, 0), (0, 1)):
+                details_grid.set_cell_visible(col, row, schedulable)
+            if schedulable:
+                repeat_block.pack(fill="x")
+            else:
+                repeat_block.pack_forget()
+            if checklist_block_ref[0] is not None:
+                if schedulable:
+                    checklist_block_ref[0].pack(fill="x", pady=(12, 0))
+                else:
+                    checklist_block_ref[0].pack_forget()
             hint_label.configure(text=(
                 glide_i18n.t("ui.sync_kind.the_title_may_have", 'Der Titel darf mehrere Zeilen haben – Enter setzt eine neue Zeile. In der Liste erscheinen die ersten {long_task_max_lines} Zeilen. Speichern: {accel}.', long_task_max_lines=self.LONG_TASK_MAX_LINES, accel=self.accel('↵'))
                 if is_long else prompt or glide_i18n.t("ui.sync_kind.enter_a_title_everything", "Titel eingeben. Alle weiteren Angaben sind freiwillig und später änderbar.")
@@ -35383,10 +36243,9 @@ class ListApp:
         dialog.bind("<Destroy>", forget_kind_trace, add="+")
         sync_kind()
 
-        # --- Beschreibung ---
-        description_heading, description_cell = details_grid.cell(1, 1, pady=(14, 0))
-        self._make_field_label(description_heading, glide_i18n.t("ui.render_detail.description", "Beschreibung")).pack(side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
-        description_border, description_field = self._make_field(description_cell)
+        # --- Beschreibung (Reiter Inhalt) ---
+        self._make_field_label(tab_content, glide_i18n.t("ui.render_detail.description", "Beschreibung")).pack(anchor="w", pady=(0, self.FIELD_LABEL_GAP))
+        description_border, description_field = self._make_field(tab_content)
         description_border.pack(fill="x")
         description_field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         description_text = tk.Text(
@@ -35400,27 +36259,33 @@ class ListApp:
         description_text.pack(fill="x")
         description_text.insert("1.0", source.get("description", ""))
 
-        # --- Checkliste ---
+        # --- Checkliste (Reiter Inhalt) ---
         checklist = self.normalize_checklist(copy.deepcopy(source.get("checklist", [])))
-        _checklist_heading, checklist_block = details_grid.cell(1, 2, pady=(14, 0))
-        details_grid.set_cell_visible(1, 2, schedulable)
+        checklist_block = tk.Frame(tab_content, bg=self.theme["bg"])
+        checklist_block_ref[0] = checklist_block
+        if schedulable:
+            checklist_block.pack(fill="x", pady=(12, 0))
         self._make_checklist_editor(checklist_block, dialog, checklist)
         form_state["checklist_block"] = checklist_block
 
-        # --- Anhänge ---
-        attachment_heading, attachment_cell = details_grid.cell(1, 3, pady=(14, 0))
+        # --- Anhänge (Reiter Weitere) ---
+        attachment_heading = tk.Frame(tab_more, bg=self.theme["bg"])
+        attachment_heading.pack(fill="x", pady=(0, self.FIELD_LABEL_GAP))
         self._make_field_label(attachment_heading, glide_i18n.t("ui.render_detail.attachments", "Anhänge")).pack(side="left")
         tk.Label(
             attachment_heading,
             text=glide_i18n.t("ui.item_form_dialog.images_and_other_files", "Bilder und andere Dateien werden als lokale Kopie gespeichert."),
             bg=self.theme["bg"], fg=self.theme["placeholder"], font=app_font(8), anchor="e",
         ).pack(side="right")
-
+        attachment_cell = tk.Frame(tab_more, bg=self.theme["bg"])
+        attachment_cell.pack(fill="x", pady=(0, 14))
         self._make_attachment_editor(attachment_cell, dialog, attachments)
 
-        # --- Beziehungen und Zeit (Format 20) ---
-        section_heading(glide_i18n.t("ui.item_form_dialog.relations_and_time", "Beziehungen und Zeit"), glide_i18n.t("ui.item_form_dialog.time_tracked_time_links", "Uhrzeit, erfasste Zeit, Verknüpfungen, Voraussetzungen"))
-        relations_grid = FieldPairGrid(inner, bg=self.theme["bg"], gap=16,
+        # --- Zeit (Reiter Planung) & Beziehungen (Reiter Weitere) ---
+        time_grid = FieldPairGrid(tab_planning, bg=self.theme["bg"], gap=16,
+                                  uniform="item_form_time", responsive=True)
+        time_grid.pack(fill="x", pady=(14, 0))
+        relations_grid = FieldPairGrid(tab_more, bg=self.theme["bg"], gap=16,
                                        uniform="item_form_relations", responsive=True)
         relations_grid.pack(fill="x")
         relation_index = self.item_index()
@@ -35435,19 +36300,19 @@ class ListApp:
                               insertbackground=self.theme["text"], relief="flat", bd=0, highlightthickness=0,
                               font=app_font(11))
             widget.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
-            return variable
+            return variable, widget
 
-        time_label, time_cell = relations_grid.cell(0, 0)
+        time_label, time_cell = time_grid.cell(0, 0)
         self._make_field_label(time_label, glide_i18n.t("ui.item_form_dialog.time_on_the_work", "Uhrzeit am Bearbeitungstag (HH:MM)")).pack(
             side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
-        planned_time_var = small_entry(time_cell, source.get("planned_time") or "")
+        planned_time_var, planned_time_entry = small_entry(time_cell, source.get("planned_time") or "")
         tk.Label(time_cell, text=glide_i18n.t("ui.item_form_dialog.places_the_item_in", "Ordnet den Punkt im Tagesplan ein; nur mit Bearbeitungstag."),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(8), anchor="w").pack(fill="x")
-        spent_label, spent_cell = relations_grid.cell(1, 0)
+        spent_label, spent_cell = time_grid.cell(1, 0)
         self._make_field_label(spent_label, glide_i18n.t("ui.item_form_dialog.tracked_time_in_minutes", "Erfasste Zeit in Minuten")).pack(
             side="bottom", fill="x", pady=(0, self.FIELD_LABEL_GAP))
         spent_value = source.get("time_spent_minutes")
-        spent_var = small_entry(spent_cell, str(spent_value) if spent_value else "")
+        spent_var, spent_entry = small_entry(spent_cell, str(spent_value) if spent_value else "")
         estimate = source.get("estimated_minutes")
         comparison = (glide_i18n.t("ui.item_form_dialog.estimated", 'Geschätzt: {format_estimated_minutes}', format_estimated_minutes=self.format_estimated_minutes(estimate)) if estimate else
                       glide_i18n.t("ui.item_form_dialog.booked_via_start_time", "Wird über „Zeiterfassung starten“ gebucht oder hier eingetragen."))
@@ -35507,20 +36372,23 @@ class ListApp:
                          justify="left", anchor="w").pack(fill="x", pady=(4, 0))
             render()
 
-        relation_block(0, glide_i18n.t("ui.item_form_dialog.linked_items", "Verknüpfte Punkte"), "links", glide_i18n.t("ui.item_form_dialog.link_item", "Punkt verknüpfen …"), False, glide_i18n.t("ui.item_form_dialog.refers_here", "Verweist hierher"),
+        relation_block(0, glide_i18n.t("ui.item_form_dialog.linked_items", "Verknüpfte Punkte"), "links", glide_i18n.t("ui.item_form_dialog.link_item", "Punkt verknüpfen"), False, glide_i18n.t("ui.item_form_dialog.refers_here", "Verweist hierher"),
                        self.item_backlinks(own_id, relation_index) if own_id else [])
-        relation_block(1, glide_i18n.t("ui.item_form_dialog.waits_for", "Wartet auf"), "blocked_by", glide_i18n.t("ui.item_form_dialog.choose_prerequisite", "Voraussetzung wählen …"), True, glide_i18n.t("ui.item_form_dialog.wait_for_it", "Darauf warten"),
+        relation_block(1, glide_i18n.t("ui.item_form_dialog.waits_for", "Wartet auf"), "blocked_by", glide_i18n.t("ui.item_form_dialog.choose_prerequisite", "Voraussetzung wählen"), True, glide_i18n.t("ui.item_form_dialog.wait_for_it", "Darauf warten"),
                        self.item_dependents(own_id, relation_index) if own_id else [])
         form_state["relations_grid"] = relations_grid
+        activate_tab("content")
 
         def submit(event=None):
             text = read_title()
             if not text:
+                activate_tab(glide_design.item_form_tab_for("title"))
                 self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."), parent=dialog)
                 title_widget.focus_set()
                 return "break"
 
             if text != initial_title and len(text) > self.CONTAINER_TITLE_MAX:
+                activate_tab(glide_design.item_form_tab_for("title"))
                 self.show_warning(glide_i18n.t("ui.submit.title", "Titel"), glide_i18n.t("ui.submit.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Bitte die Beschreibung für längere Inhalte nutzen."), parent=dialog)
                 title_widget.focus_set()
                 return "break"
@@ -35531,43 +36399,55 @@ class ListApp:
                 try:
                     planning = read_planning()
                 except ValueError as exc:
+                    activate_tab(glide_design.item_form_tab_for("planning"))
                     self.show_warning(glide_i18n.t("ui.submit.planning", "Planung"), str(exc), parent=dialog)
                     return "break"
                 parsed, error = due_field.read()
                 if error:
+                    activate_tab(glide_design.item_form_tab_for("due"))
                     self.show_warning(glide_i18n.t("calendar.title.due", "Fälligkeit"), error, parent=dialog)
+                    due_field.focus_set()
                     return "break"
                 due_value, due_time_value = parsed
 
             wiederholung, wiederholungsfehler = gelesene_wiederholung()
             if wiederholungsfehler:
+                activate_tab(glide_design.item_form_tab_for("repeat"))
                 self.show_warning(glide_i18n.t("info.title", "Hinweis"), wiederholungsfehler, parent=dialog)
                 return "break"
             if wiederholung and not due_value:
+                activate_tab(glide_design.item_form_tab_for("due"))
                 self.show_warning(
                     glide_i18n.t("info.title", "Hinweis"),
                     glide_i18n.t("ui.submit.a_repeat_needs_a", "Eine Wiederholung braucht ein Fälligkeitsdatum – sonst gibt es "
                     "keinen Termin, von dem aus gerechnet werden könnte."),
                     parent=dialog,
                 )
+                due_field.focus_set()
                 return "break"
             try:
                 reminder_value = read_reminder(due_value) if schedulable else None
             except (ValueError, OverflowError, OSError) as exc:
+                activate_tab(glide_design.item_form_tab_for("reminder"))
                 self.show_warning(glide_i18n.t("inspector.reminder.notification", "Benachrichtigung"), str(exc), parent=dialog)
                 return "break"
             stored_attachments = self._store_pending_attachments(attachments, dialog)
             if stored_attachments is None:
+                activate_tab(glide_design.item_form_tab_for("attachments"))
                 return "break"
 
             raw_time = planned_time_var.get().strip()
             planned_time_value = self.normalize_due_time(raw_time) if raw_time else None
             if raw_time and planned_time_value is None:
+                activate_tab(glide_design.item_form_tab_for("planned_time"))
                 self.show_warning(glide_i18n.t("ui.submit.time", "Uhrzeit"), glide_i18n.t("ui.submit.please_enter_the_time", "Bitte die Uhrzeit als HH:MM eingeben, etwa 09:30."), parent=dialog)
+                planned_time_entry.focus_set()
                 return "break"
             raw_spent = spent_var.get().strip()
             if raw_spent and (not raw_spent.isdigit() or int(raw_spent) > self.MAX_TIME_SPENT_MINUTES):
+                activate_tab(glide_design.item_form_tab_for("spent"))
                 self.show_warning(glide_i18n.t("ui.submit.tracked_time", "Erfasste Zeit"), glide_i18n.t("ui.submit.please_enter_whole_minutes", "Bitte ganze Minuten eingeben."), parent=dialog)
+                spent_entry.focus_set()
                 return "break"
             chosen_kind = kind_by_name.get(kind_var.get(), self.ITEM_KIND_TASK)
             target_list_id = None
@@ -35984,25 +36864,22 @@ class ListApp:
             return ('list', self.active_list_id)
         return None
 
-    def object_reference_choices(self, source=None):
+    def object_reference_choices(self, source=None, chapters=False):
+        """Wählbare Verweisziele; ``chapters`` ergänzt Kapitel von Seiten (Format 27, nur im Text)."""
         index, _, _ = self.object_graph()
-        choices = []
-        for key, (state, holder, entry) in index.items():
-            if state != 'active' or key == source or (key[0] == 'item' and not self.is_schedulable_item(holder)):
-                continue
-            try:
-                value = glide_objects.uri(*key)
-            except ValueError:
-                continue
-            kind = glide_i18n.t("editor.toolbar.task", 'Aufgabe') if key[0] == 'item' else tr_table(self.LIST_KINDS).get(holder.get('list_kind'), {}).get('label', glide_i18n.t("editor.toolbar.list", 'Liste'))
-            label = kind + ' · ' + glide_objects.caption(key, index)[1]
-            if entry and entry.get('folder_id'):
-                label += ' · ' + self.list_path_title(entry)
-            choices.append((value, label))
-        return sorted(choices, key=lambda pair: pair[1].casefold())
+        kinds = tr_table(self.LIST_KINDS)
+        return glide_objects.reference_choices(
+            index, source=source, chapters=chapters, chapter_outline_fn=self.chapter_outline,
+            is_schedulable_fn=self.is_schedulable_item,
+            kind_label_fn=lambda h: kinds.get(h.get('list_kind'), {}).get('label', glide_i18n.t("editor.toolbar.list", 'Liste')),
+            list_path_fn=self.list_path_title,
+            chapter_tpl=glide_i18n.t("ui.object_reference.chapter_choice", "Kapitel · {page} › {chapter}"),
+            task_label=glide_i18n.t("editor.toolbar.task", 'Aufgabe'),
+        )
 
     def open_object_reference(self, value, *, side=False):
         key = glide_objects.parse(value)
+        anc = glide_objects.anchor(value)
         index, _, _ = self.object_graph()
         state, label = glide_objects.caption(key, index) if key else ('missing', glide_i18n.t("ui.open_object_reference.invalid_reference", 'Ungültiger Verweis'))
         if state in ('missing', 'trash'):
@@ -36016,13 +36893,29 @@ class ListApp:
             opened = self.open_side_view(target['list_id'], item_id=target['item_id'])
             body = getattr(self, '_side_view_body', None)
             if opened and body is not None:
+                if anc and isinstance(body, tk.Text):
+                    ch = glide_chapters.find_anchor(self.chapter_outline(index[key][1]), anc)
+                    if ch is not None:
+                        body.see(f"{ch.line}.0")
                 body.focus_set()  # Lesen, Esc und Undo beziehen sich jetzt auf die Vorschau.
             return opened
         _, _, entry = index[key]
         if key[0] == 'list':
+            if anc:
+                return self.open_chapter_reference(key[1], anc)
             self.set_active_list(key[1])
             return True
         return self.open_task_in_source_list(entry['id'], key[1])
+
+    def open_chapter_reference(self, page_id, anchor):
+        """Kapitelverweis folgen; fehlt das Kapitel, öffnet Glide die Seite und sagt es."""
+        entry = self.page_entry(page_id)
+        if entry is not None and glide_chapters.find_anchor(self.chapter_outline(entry), anchor) is not None:
+            return self.open_chapter(page_id, anchor)
+        self.set_active_list(page_id)
+        self.show_info(glide_i18n.t("ui.insert_object_reference.reference", 'Verweis'),
+                       glide_i18n.t("ui.open_chapter_reference.missing", "Das verknüpfte Kapitel gibt es auf dieser Seite nicht mehr. Die Seite wurde geöffnet."))
+        return True
 
     def change_object_reference(self, source, value=None, remove=False):
         index, _, _ = self.object_graph()
@@ -36040,7 +36933,7 @@ class ListApp:
         if not remove and (target == source or target not in index or index[target][0] != 'active'):
             self.show_warning(glide_i18n.t("ui.insert_object_reference.reference", 'Verweis'), glide_i18n.t("ui.insert_object_reference.the_target_is_no", 'Das Ziel ist inzwischen nicht mehr verfügbar.'))
             return False
-        value = glide_objects.uri(*target)
+        value = glide_objects.canonical_uri(value)
         holder = index[source][1]
         old = list(holder.get('references', []))
         if not remove and len(old) >= 200 and value not in old:
@@ -36082,9 +36975,9 @@ class ListApp:
         if source not in index:
             menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.no_object_selected", 'Kein Objekt ausgewählt'), state='disabled')
             return menu
-        menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.show_locations", 'Fundorte anzeigen …'), command=lambda: self.show_usage_locations_dialog(source))
+        menu.add_command(label=glide_i18n.t("ui.build_object_reference_menu.show_locations", 'Fundorte anzeigen'), command=lambda: self.show_usage_locations_dialog(source))
         if index[source][0] == 'active':
-            menu.add_command(label=glide_i18n.t("inspector.relation.add.links", 'Verknüpfen …'), command=lambda: self.change_object_reference(source))
+            menu.add_command(label=glide_i18n.t("inspector.relation.add.links", 'Verknüpfen'), command=lambda: self.change_object_reference(source))
         for label, keys in [(glide_i18n.t("ui.build_object_reference_menu.references", 'Verweise'), outgoing.get(source, set())), (glide_i18n.t("ui.build_object_reference_menu.backlinks", 'Rückverweise'), incoming.get(source, set()))]:
             sub = self._new_themed_popup_menu(menu)
             for key in sorted(keys, key=lambda key: glide_objects.caption(key, index)[1].casefold()):
@@ -36109,13 +37002,13 @@ class ListApp:
         if explicit and index[source][0] == 'active':
             remove = self._new_themed_popup_menu(menu)
             for value in explicit:
-                remove.add_command(label=glide_objects.caption(glide_objects.parse(value), index)[1],
+                remove.add_command(label=glide_objects.reference_caption(value, index, self.chapter_outline)[1],
                                    command=lambda value=value: self.change_object_reference(source, value, remove=True))
             menu.add_cascade(label=glide_i18n.t("ui.build_object_reference_menu.remove_reference", 'Verweis entfernen'), menu=remove)
         if source[0] == 'list':
             mentions = self._new_themed_popup_menu(menu)
             mentions.configure(postcommand=lambda: self.fill_mentions_menu(mentions, source))
-            menu.add_cascade(label=glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis …'), menu=mentions)
+            menu.add_cascade(label=glide_i18n.t("ui.init.mentioned_without_reference", 'Erwähnt ohne Verweis'), menu=mentions)
         return menu
 
     def fill_mentions_menu(self, menu, target):
@@ -36171,8 +37064,8 @@ class ListApp:
         if hit not in glide_objects.unlinked_mentions(target, index):
             self.show_warning(glide_i18n.t("ui.link_unlinked_mention.mention", 'Erwähnung'), glide_i18n.t("ui.link_unlinked_mention.the_match_changed_while", 'Die Fundstelle hat sich beim Speichern geändert. Bitte erneut aufklappen.'))
             return False
-        value = glide_objects.uri(*target)
         if hit.field != 'rich_note':
+            value = glide_objects.uri(*target)
             undo_before = list(self.undo_stack)
             saved = self.change_object_reference(hit.source, value)
             if not saved:
@@ -36489,9 +37382,9 @@ class ListApp:
     def calendar_footer_actions(self):
         day = self.format_due_display(self._calendar_selected_day)
         return ((glide_i18n.t("ui.calendar_footer_actions.schedule", 'Einplanen · {day}', day=day), self.calendar_plan_selection, 'accent', 190),
-                (glide_i18n.t("ui.render_day_proposal.lighten_the_day", 'Tag entlasten …'), self.show_day_relief, 'muted', 170),
-                (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", 'Kalender als Belegzeiten …'), self.show_busy_calendar_dialog, 'muted', 240),
-                (glide_i18n.t("ui.calendar_footer_actions.free_time_slot", 'Freies Zeitfenster …'), self.calendar_free_slot, 'muted', 190),
+                (glide_i18n.t("ui.render_day_proposal.lighten_the_day", 'Tag entlasten'), self.show_day_relief, 'muted', 170),
+                (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", 'Kalender als Belegzeiten'), self.show_busy_calendar_dialog, 'muted', 240),
+                (glide_i18n.t("ui.calendar_footer_actions.free_time_slot", 'Freies Zeitfenster'), self.calendar_free_slot, 'muted', 190),
                 (glide_i18n.t("ui.render_week_review.to_home", 'Zur Startseite'), self.set_home_view, 'muted', 150))
 
     def calendar_plan_selection(self, item_ids=None, day=None):
@@ -36737,7 +37630,7 @@ class ListApp:
                     widget.bind('<B1-Motion>', self.calendar_drag_motion)
                     widget.bind('<ButtonRelease-1>', self.calendar_drag_end)
                 if len(day_items) > 5:
-                    more = self._make_dialog_button(card, glide_i18n.t("ui.render_calendar.all_tasks", 'Alle {len} Aufgaben …', len=len(day_items)), lambda day=iso: self.calendar_show_day(day), 'muted', width=180, height=30)
+                    more = self._make_dialog_button(card, glide_i18n.t("ui.render_calendar.all_tasks", 'Alle {len} Aufgaben', len=len(day_items)), lambda day=iso: self.calendar_show_day(day), 'muted', width=180, height=30)
                     more.pack(anchor='w', padx=8, pady=4)
         label(panel, glide_i18n.t("ui.render_calendar.planning_selection_mark_choose", 'Planungsauswahl · markieren, Tag wählen und einplanen; oder auf einen Tag ziehen.'), 10, True)
         pool_frame = tk.Frame(panel, bg=theme['bg']); pool_frame.pack(fill='x', pady=(0, 8))
@@ -36803,9 +37696,9 @@ class ListApp:
     def calendar_day_menu(self, day, event):
         self.calendar_choose_day(day)
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.tasks_of_this_day", 'Aufgaben dieses Tages …'), command=lambda: self.calendar_show_day(day))
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_for_this_work", 'Aufgabe für diesen Bearbeitungstag …'), command=lambda: self.calendar_add_task(day))
-        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_with_this_due", 'Aufgabe mit dieser Fälligkeit …'), command=lambda: self.calendar_add_task(day, due=True))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.tasks_of_this_day", 'Aufgaben dieses Tages'), command=lambda: self.calendar_show_day(day))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_for_this_work", 'Aufgabe für diesen Bearbeitungstag'), command=lambda: self.calendar_add_task(day))
+        menu.add_command(label=glide_i18n.t("ui.calendar_day_menu.task_with_this_due", 'Aufgabe mit dieser Fälligkeit'), command=lambda: self.calendar_add_task(day, due=True))
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
@@ -36882,6 +37775,8 @@ class ListApp:
         self.update_sidebar_list()
         self.refresh_tree(selected_id=item_id)
         self.reveal_tree_row(item_id)
+        if not self._nav_replaying:
+            self._main_nav.visit(("item", list_id, item_id))
         self.save_settings()
         return True
 
@@ -37148,6 +38043,7 @@ class ListApp:
         cover=None,
         animation=None,
         notion_source=None,
+        nav_parent_id=None,
     ):
         title = self._clip_and_note_title((title or glide_i18n.t("ui.default_title.new_list", "Neue Liste")).strip() or glide_i18n.t("ui.default_title.new_list", "Neue Liste"))
         created = self._list_timestamp(created_at, default_now=created_at is None)
@@ -37171,7 +38067,8 @@ class ListApp:
             "color": color if color in self.LIST_COLOR_KEYS else None,
             "note": str(note or ""),
             "list_kind": kind,
-            "rich_note": RichNoteEditor.normalize(rich_note),
+            # Format 27: jede Überschrift trägt einen stabilen Kapitelanker.
+            "rich_note": glide_chapters.ensure_anchors(RichNoteEditor.normalize(rich_note))[0],
             "created_at": created,
             "updated_at": updated,
             "journal": self.normalize_journal(journal, created_at=created),
@@ -37210,6 +38107,10 @@ class ListApp:
         source = glide_source_metadata.normalize(notion_source, entry["id"], kind)
         if source is not None:
             entry["notion_source"] = source
+        # Format 27: Navigationsort in der Seitenleiste, getrennt vom Heimatordner.
+        if (isinstance(nav_parent_id, str) and 0 < len(nav_parent_id) <= 100
+                and nav_parent_id != entry["folder_id"] and system_role != "inbox"):
+            entry["nav_parent_id"] = nav_parent_id
         return entry
 
     @classmethod
@@ -37649,14 +38550,14 @@ class ListApp:
             text = mix_to_luminance(base, "#000000", self.LABEL_CHIP_LIGHT_TEXT_LUMINANCE)
         return fill, text
 
-    def monogram_colors(self):
+    def monogram_colors(self, accent=None):
         """Flächen- und Textfarbe des Textlogos – dieselbe Rechnung wie beim Labelchip.
 
         Seit 27.09.2026 folgt das Logo der Akzentfarbe der Oberfläche. Die
         gespeicherte `profile_logo_color` bleibt für ältere Stände lesbar,
         bestimmt aber nichts mehr.
         """
-        base = self.theme.get("ui_accent", self.theme["accent"])
+        base = accent or self.theme.get("ui_accent", self.theme["accent"])
         if self.theme_name == "dark":
             return (mix_to_luminance(base, "#000000", self.LABEL_CHIP_DARK_FILL_LUMINANCE),
                     mix_to_luminance(base, "#FFFFFF", self.LABEL_CHIP_DARK_TEXT_LUMINANCE))
@@ -37964,8 +38865,17 @@ class ListApp:
             current["title"] = self.app_title
 
     def set_active_list(self, list_id, refresh=True):
+        vorher = (self.active_list_id, self.view_mode)
+        self.remember_list_position()
         with self.render_pass():
-            return self._set_active_list(list_id, refresh=refresh)
+            ergebnis = self._set_active_list(list_id, refresh=refresh)
+        # PAGE-06: zurück an die zuletzt gesehene Stelle. Läuft vor jedem
+        # ausdrücklichen Sprung des Aufrufers (Aufgabe öffnen, Suchtreffer).
+        if refresh and (self.active_list_id, self.view_mode) != vorher:
+            self.restore_list_position()
+        if refresh and not self._nav_replaying and self.active_list_id == list_id:
+            self._main_nav.visit(("list", list_id))
+        return ergebnis
 
     def _set_active_list(self, list_id, refresh=True):
         if not list_id:
@@ -38508,6 +39418,7 @@ class ListApp:
         self.selection_anchor_id = None
         self.update_window_title()
         self.update_header_title()
+        self.sync_view_switch_buttons()
         self.update_page_note_preview()
         self.update_page_labels()
         self.update_entry_mode()
@@ -38518,7 +39429,10 @@ class ListApp:
 
     def set_active_folder(self, folder_id, refresh=True):
         with self.render_pass():
-            return self._set_active_folder(folder_id, refresh=refresh)
+            ergebnis = self._set_active_folder(folder_id, refresh=refresh)
+        if refresh and not self._nav_replaying and self.active_folder_id == folder_id:
+            self._main_nav.visit(("folder", folder_id))
+        return ergebnis
 
     def _set_active_folder(self, folder_id, refresh=True):
         folder = self.get_folder(folder_id)
@@ -38592,8 +39506,11 @@ class ListApp:
             lambda: self._collect_today_view_pool(apply_filters))
 
     def _collect_today_view_pool(self, apply_filters):
+        return sorted(self._iter_today_view_pool(apply_filters),
+                      key=lambda value: (value[0] or "9999-12-31", value[1], value[2]))
+
+    def _iter_today_view_pool(self, apply_filters):
         query = self.current_search_query() if apply_filters else ""
-        results = []
         for list_index, entry in enumerate(self.planning_lists()):
             for item_index, item in enumerate(self.walk_items(entry.get("items", []))):
                 # Ohne beide Rohwerte kann keiner ein Datum sein (WA-36).
@@ -38609,9 +39526,7 @@ class ListApp:
                     or not self.item_matches_status_filter(item)
                 ):
                     continue
-                results.append((due_value or "", list_index, item_index, entry, item))
-        results.sort(key=lambda value: (value[0] or "9999-12-31", value[1], value[2]))
-        return results
+                yield due_value or "", list_index, item_index, entry, item
 
     def plan_day_sections(self, geplant=None, apply_filters=True, day=None):
         """Die Abschnitte von „Heute“ für den gezeigten Tag (D14).
@@ -38721,8 +39636,14 @@ class ListApp:
         )
 
     def _collect_plan_day_entries(self, apply_filters, target):
+        return sorted(self._iter_plan_day_entries(apply_filters, target), key=lambda value: (
+            -self.clamp_importance(value[4].get("importance", 0)),
+            value[0],
+            str(value[4].get("text") or "").lower(),
+        ))
+
+    def _iter_plan_day_entries(self, apply_filters, target):
         query = self.current_search_query() if apply_filters else ""
-        results = []
         for list_index, entry in enumerate(self.planning_lists()):
             for item_index, item in enumerate(self.walk_items(entry.get("items", []))):
                 # Ohne Rohwert kein Bearbeitungstag; `target` ist nie leer (WA-36).
@@ -38735,14 +39656,7 @@ class ListApp:
                     or not self.item_matches_status_filter(item)
                 ):
                     continue
-                results.append((self.normalize_due(item.get("due")) or "9999-12-31",
-                                list_index, item_index, entry, item))
-        results.sort(key=lambda value: (
-            -self.clamp_importance(value[4].get("importance", 0)),
-            value[0],
-            str(value[4].get("text") or "").lower(),
-        ))
-        return results
+                yield self.normalize_due(item.get("due")) or "9999-12-31", list_index, item_index, entry, item
 
     def count_plan_day(self):
         return len(self.plan_day_entries(apply_filters=False))
@@ -38775,9 +39689,9 @@ class ListApp:
         """Zahl hinter „Heute“: alle Aufgaben, die „Heute“ ohne Filter zeigt – ohne den Eingang."""
         heute = date.today().isoformat()
         def count():
-            teile = self.plan_day_sections(apply_filters=False, day=heute)
-            return (len(teile.plan) + len(teile.verspaetet) + len(teile.liegen) + len(teile.faellig)
-                    + (1 if teile.naechste is not None else 0))
+            return glide_today.anzahl(
+                self._iter_plan_day_entries(False, heute), self._iter_today_view_pool(False), heute,
+            )
         return self.render_cached(("today_count", heute), count)
 
     def show_plan_day_mode_menu(self, event=None):
@@ -38791,12 +39705,12 @@ class ListApp:
                 "proposal": self.start_day_proposal, "focus": self.start_focus_selected}
         return self.show_option_panel(
             knopf,
-            (("review", glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), glide_i18n.t("ui.show_plan_day_mode_menu.decide_overdue_items_leftovers", "Überfälliges, Liegengebliebenes und den Eingang Punkt für Punkt entscheiden")),
+            (("review", glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), glide_i18n.t("ui.show_plan_day_mode_menu.decide_overdue_items_leftovers", "Überfälliges, Liegengebliebenes und den Eingang Punkt für Punkt entscheiden")),
              ("proposal", glide_i18n.t("ui.render_day_proposal.what_fits_today", "Was passt heute?"), glide_i18n.t("ui.show_plan_day_mode_menu.choose_a_reasoned_suggestion", "Begründeten Vorschlag für die freie Tageskapazität auswählen")),
              ("focus", glide_i18n.t("ui.build_home_task_menu.start_focus", "Fokus starten"), glide_i18n.t("ui.show_plan_day_mode_menu.selection_or_next_task", "Auswahl oder nächste Aufgabe mit pausierbarer Zeiterfassung")),
-             ("close", glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), glide_i18n.t("ui.show_plan_day_mode_menu.pass_on_what_stayed", "Offen Gebliebenes weitergeben und den Tag in die Tagesnotiz übernehmen")),
-             ("relief", glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), glide_i18n.t("ui.show_plan_day_mode_menu.reschedule_selected_tasks_with", "Ausgewählte Aufgaben mit Vorher-/Nachher-Bilanz umplanen")),
-             ("hints", glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), glide_i18n.t("ui.show_plan_day_mode_menu.open_missed_or_postponed", "Verpasste oder verschobene Hinweise ausdrücklich öffnen")),
+             ("close", glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), glide_i18n.t("ui.show_plan_day_mode_menu.pass_on_what_stayed", "Offen Gebliebenes weitergeben und den Tag in die Tagesnotiz übernehmen")),
+             ("relief", glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), glide_i18n.t("ui.show_plan_day_mode_menu.reschedule_selected_tasks_with", "Ausgewählte Aufgaben mit Vorher-/Nachher-Bilanz umplanen")),
+             ("hints", glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), glide_i18n.t("ui.show_plan_day_mode_menu.open_missed_or_postponed", "Verpasste oder verschobene Hinweise ausdrücklich öffnen")),
              ("grid", glide_i18n.t("ui.show_plan_day_mode_menu.toggle_grid", "Raster umschalten"), glide_i18n.t("ui.show_plan_day_mode_menu.show_or_hide_the", "Tagesraster ein- oder ausblenden")),
              ("display", glide_i18n.t("ui.show_plan_day_mode_menu.display", "Anzeige"), glide_i18n.t("ui.show_plan_day_mode_menu.choose_how_much_information", "Informationsumfang der Aufgabenzeilen wählen"))),
             None, lambda schluessel: modi[schluessel]())
@@ -39066,20 +39980,12 @@ class ListApp:
         self.sidebar_title.bind("<FocusIn>", lambda _event: self.update_sidebar_heading(hover=True))
         self.sidebar_title.bind("<FocusOut>", lambda _event: self.update_sidebar_heading(hover=False))
         self.add_tooltip(self.sidebar_title, glide_i18n.t("ui.create_list_sidebar.show_all_lists_and", "Alle Listen und Ordner als Kacheln anzeigen"))
+        self.bind_sidebar_section_menu("lists", title_row, self.sidebar_heading_frame, icon_slot,
+                                       self.sidebar_heading_icon, self.sidebar_title)
 
-        self.add_list_button = self.make_button(
-            title_row,
-            text="+",
-            command=self.show_sidebar_add_menu,
-            color_key="accent",
-            width=42,
-            height=32,
-            radius=14,
-            bg_key="card",
-            font=app_font(13, "bold"),
-            outline=False,
-        )
-        self.add_list_button.pack(side="right")
+        self.add_list_button = self.make_square_symbol_button(
+            title_row, self.ICONS["plus"], self.show_sidebar_add_menu, size=28, color_key="accent", surface="card")
+        self.add_list_button.pack(side="right", padx=(0, glide_design.SPACING[3]))
         self.add_tooltip(self.add_list_button, glide_i18n.t("ui.create_list_sidebar.create_new_or_import", "Neu anlegen oder importieren"))
         # 3.30 (AO-020) stand hier ein Pfeil zum Einklappen von „Listen und
         # Ordner“. Er ist seit dem 26.09.2026 entfernt (SIDEBAR_SECTIONS).
@@ -39106,6 +40012,9 @@ class ListApp:
         self.sidebar_listbox.column("#0", anchor="w", stretch=True, width=192)
         self.configure_sidebar_count_columns(self.sidebar_listbox)
         self.sidebar_listbox.bind("<<TreeviewSelect>>", self.on_sidebar_select)
+        for sequence, opened in (("<<TreeviewOpen>>", True), ("<<TreeviewClose>>", False)):
+            self.sidebar_listbox.bind(sequence, lambda _event, state=opened:
+                                      self.remember_sidebar_chapter_open(self.sidebar_listbox, state), add="+")
         self.sidebar_listbox.bind("<Double-Button-1>", self.edit_selected_sidebar_title)
         self.sidebar_listbox.bind("<Tab>", self.toggle_sidebar_indent)
         self.sidebar_listbox.bind("<Shift-Tab>", self.outdent_selected_sidebar_list)
@@ -39173,7 +40082,7 @@ class ListApp:
         return [baum for baum in (getattr(self, "pages_listbox", None), getattr(self, "sidebar_listbox", None),
                                   getattr(self, "notes_listbox", None), getattr(self, "drawings_listbox", None)) if baum is not None]
 
-    def reveal_sidebar_row(self, baum, iid):
+    def reveal_sidebar_row(self, baum, iid, *, preserve_offscreen=False):
         """Scrollt die geöffnete Zeile in Sicht – aufgeklappt wird nur beim Wechsel.
 
         `Treeview.see` öffnet alle Vorfahren. Der Neuaufbau nach jeder Änderung
@@ -39187,6 +40096,8 @@ class ListApp:
             if getattr(self, "_revealed_sidebar_row", None) != schluessel:
                 self._revealed_sidebar_row = schluessel
                 baum.see(iid)
+                return
+            if preserve_offscreen:
                 return
             eltern = baum.parent(iid)
             while eltern:
@@ -39530,9 +40441,17 @@ class ListApp:
             for folder_id in current_folder_ids
         }
         self._updating_sidebar = True
+        vorher_gezeigt = getattr(self, "_revealed_sidebar_row", None)
+        war_sichtbar = True
+        if vorher_gezeigt:
+            vorher_baum = next((b for b in self.sidebar_trees() if str(b) == vorher_gezeigt[0]), None)
+            if vorher_baum is not None and vorher_baum.winfo_height() > 1 and vorher_baum.exists(vorher_gezeigt[1]):
+                war_sichtbar = bool(vorher_baum.bbox(vorher_gezeigt[1]))
+        vorher_ansicht = {b: b.yview()[0] for b in self.sidebar_trees()}
         try:
             self.sidebar_rows = []
             self.sidebar_iid_to_row = {}
+            self.sidebar_chapter_rows = {}
             for row_id in self.system_listbox.get_children(""):
                 self.system_listbox.delete(row_id)
             for row_id in self.sidebar_listbox.get_children(""):
@@ -39574,6 +40493,25 @@ class ListApp:
             )
             self.sidebar_rows.append(("view", self.PLAN_DAY_VIEW))
             self.sidebar_iid_to_row[self.PLAN_DAY_ROW_ID] = ("view", self.PLAN_DAY_VIEW)
+
+            secondary_expanded = bool(self.settings.get("sidebar_secondary_expanded", False)) or self.view_mode in (
+                self.LABELS_VIEW, self.TEMPLATE_VIEW, "trash"
+            )
+            more_text = (
+                glide_i18n.t("sidebar.show_less", "Weniger anzeigen")
+                if secondary_expanded
+                else glide_i18n.t("sidebar.show_more", "Mehr anzeigen")
+            )
+            more_marker = "▾ " if secondary_expanded else "▸ "
+            more_iid = "sidebar:secondary"
+            self.system_listbox.insert(
+                "", "end", iid=more_iid,
+                text=more_marker + more_text,
+                values=("", ""),
+                tags=("system",),
+            )
+            self.sidebar_rows.append(("view", "secondary"))
+            self.sidebar_iid_to_row[more_iid] = ("view", "secondary")
 
             # „Seiten“ stand vom 26. bis 27.09.2026 hier als Systemzeile. Seit
             # dem 27.09.2026 haben Seiten einen eigenen Bereich „Seiten +“ über
@@ -39630,8 +40568,6 @@ class ListApp:
             # Der Änderungsverlauf ist seit dem 26.09.2026 ein Knopf in der
             # Kopfzeile neben „Drucken“: Er ist ein Werkzeug über alles, kein
             # Bestand, den man wie eine Liste öffnet.
-            self.system_listbox.configure(height=5 + int(inbox_visible))
-
             self.system_listbox.insert(
                 "",
                 "end",
@@ -39646,13 +40582,23 @@ class ListApp:
             self.sidebar_rows.append(("view", "trash"))
             self.sidebar_iid_to_row[self.TRASH_ROW_ID] = ("view", "trash")
 
+            if not secondary_expanded:
+                for iid in (self.LABELS_ROW_ID, self.TEMPLATE_ROW_ID, self.TRASH_ROW_ID):
+                    if self.system_listbox.exists(iid):
+                        self.system_listbox.delete(iid)
+
+            visible_secondary = 3 if secondary_expanded else 0
+            self.system_listbox.configure(
+                height=3 + int(inbox_visible) + int(bool(secondary_expanded)) * 1 + visible_secondary
+            )
+
             # Seitenbereich: Seiten ohne Ordner, dann Bibliotheken mit Inhalt.
             # Notizbereich (29.09.2026): Notizen ohne Ordner, dann Notizbücher.
             for bereich in (seitenbaum, notizbaum, zeichnungsbaum):
                 if bereich is None:
                     continue
                 for entry in self.lists:
-                    if entry.get("archived") or entry.get("folder_id") in assigned_folder_ids or self.sidebar_tree_for_entry(entry) is not bereich:
+                    if entry.get("archived") or self.sidebar_parent(entry) in assigned_folder_ids or self.sidebar_tree_for_entry(entry) is not bereich:
                         continue
                     self._insert_sidebar_list_row(entry, parent="", tree=bereich, depth=0)
                 self._insert_sidebar_folder_rows(None, "", 0, tree=bereich)
@@ -39663,8 +40609,7 @@ class ListApp:
                     continue
                 if self.sidebar_tree_for_entry(entry) is not self.sidebar_listbox:
                     continue
-                folder_id = entry.get("folder_id")
-                if folder_id in assigned_folder_ids:
+                if self.sidebar_parent(entry) in assigned_folder_ids:
                     continue
                 self._insert_sidebar_list_row(entry, parent="")
 
@@ -39697,13 +40642,19 @@ class ListApp:
             active_iid = self.get_sidebar_iid_for_row(active_row)
             zielbaum = next((baum for baum in self.sidebar_trees() if active_iid and baum.exists(active_iid)),
                             None)
+            for baum, pos in vorher_ansicht.items():
+                baum.yview_moveto(pos)
             if active_iid and self.system_listbox.exists(active_iid):
                 self.system_listbox.selection_set(active_iid)
                 self.system_listbox.focus(active_iid)
             elif zielbaum is not None:
                 zielbaum.selection_set(active_iid)
                 zielbaum.focus(active_iid)
-                self.reveal_sidebar_row(zielbaum, active_iid)
+                self.reveal_sidebar_row(
+                    zielbaum,
+                    active_iid,
+                    preserve_offscreen=(not war_sichtbar and (str(zielbaum), active_iid) == vorher_gezeigt),
+                )
             elif active_row is None and self.system_listbox.get_children(""):
                 # Eine Ersatzmarkierung ist nur dann richtig, wenn wirklich
                 # nichts geöffnet ist. Steht eine Ansicht fest, hat aber keine
@@ -39775,6 +40726,10 @@ class ListApp:
             self.lists, self.folders, self.settings.get("sidebar_locations"),
             self.settings.get("sidebar_sections_visible")))
 
+    def sidebar_parent(self, entry):
+        """Ordner, unter dem die Liste in der Seitenleiste steht (Navigationsort, Format 27)."""
+        return self.sidebar_policy().nav_parent(entry)
+
     def sidebar_section_for(self, kind, identifier):
         return self.sidebar_policy().section(kind, identifier)
 
@@ -39799,28 +40754,365 @@ class ListApp:
     def sidebar_section_visible(self, key):
         return glide_sidebar.normalize_visibility(self.settings.get("sidebar_sections_visible")).get(key, True)
 
+    def sidebar_section_title(self, key):
+        return glide_i18n.t(f"sidebar.{key}", glide_sidebar.TITLES[key])
+
+    def sidebar_section_heading(self, key):
+        return getattr(self, "sidebar_title_row" if key == "lists" else f"{key}_title_row", None)
+
+    def sidebar_section_tree(self, key):
+        return getattr(self, "sidebar_listbox" if key == "lists" else f"{key}_listbox", None)
+
     def apply_sidebar_visibility(self):
-        # Hide only navigation. Documents remain reachable through Lists and search.
-        for key in ("pages", "notes", "drawings"):
-            row = getattr(self, f"{key}_title_row", None)
-            if row is None:
+        order = glide_sidebar.normalize_section_order(self.settings.get("sidebar_section_order"))
+        previous = next((widget for widget in (getattr(self, "pinned_sidebar_frame", None),
+                        getattr(self, "system_listbox", None), getattr(self, "views_collapsed_header", None))
+                         if widget is not None and widget.winfo_manager()), None)
+        for key in order:
+            row, tree = self.sidebar_section_heading(key), self.sidebar_section_tree(key)
+            if row is None or tree is None:
                 continue
             if not self.sidebar_section_visible(key):
                 row.pack_forget()
-            elif not row.winfo_manager():
-                before = next((getattr(self, f"{later}_title_row", None) for later in glide_sidebar.SECTIONS[
-                    glide_sidebar.SECTIONS.index(key)+1:] if getattr(self, f"{later}_title_row", None) is not None
-                    and getattr(self, f"{later}_title_row").winfo_manager()), None)
-                if key == "pages":
-                    before = self.sidebar_title_row
-                row.pack(fill="x", pady=(self.SIDEBAR_SECTION_GAP if key == "pages" else self.SIDEBAR_LISTS_GAP,
-                                         self.SIDEBAR_HEADER_BOTTOM_GAP),
-                         **({"before": before} if before else {}))
+                tree.pack_forget()
+                continue
+            gap = self.SIDEBAR_SECTION_GAP if key == "pages" else self.SIDEBAR_LISTS_GAP
+            row.pack(fill="x", pady=(gap, self.SIDEBAR_HEADER_BOTTOM_GAP),
+                     **({"after": previous} if previous is not None else {}))
+            previous = row
+            if tree.winfo_manager():
+                tree.pack_configure(after=row)
+                previous = tree
+
+    def change_sidebar_preference(self, setting, values):
+        old = self.settings.get(setting)
+        self.settings[setting] = values
+        if not self.refresh_data_lock() or not self.save_settings(show_error=True):
+            if old is None:
+                self.settings.pop(setting, None)
+            else:
+                self.settings[setting] = old
+            return False
+        self.clear_render_cache()
+        self.update_sidebar_list()
+        return True
+
+    def bind_sidebar_section_menu(self, key, *widgets):
+        def show(event):
+            return self.show_sidebar_section_menu(key, event)
+        for widget in widgets:
+            for sequence in ("<Button-3>", "<Shift-F10>", "<Menu>"):
+                widget.bind(sequence, show)
+            if IS_MACOS:
+                widget.bind("<Button-2>", show)
+            self.bind_context_menu_modifier(widget, show)
+
+    def show_sidebar_section_menu(self, key, event):
+        self._destroy_sidebar_context_menu()
+        menu = self._sidebar_context_menu = self.build_sidebar_section_menu(key)
+        if event.type == tk.EventType.KeyPress:
+            self._popup_at_widget(menu, event.widget)
+        else:
+            try:
+                menu.tk_popup(event.x_root, event.y_root)
+            finally:
+                menu.grab_release()
+        return "break"
+
+    def build_sidebar_section_menu(self, key):
+        menu = self._new_themed_popup_menu()
+        t = glide_i18n.t
+        create = {"pages": self.create_new_page, "notes": self.create_new_note,
+                  "lists": lambda: self.create_container_dialog("list"),
+                  "drawings": lambda: self.create_in_sidebar_section("drawing", None, "drawings")}
+        if not getattr(self, "_data_read_only", False):
+            menu.add_command(label=t("sidebar.menu.new", "Neues Element erstellen"), command=create[key])
+        menu.add_command(label=t("sidebar.menu.expand", "Alle Elemente aufklappen"),
+                         command=lambda: self.fold_sidebar_section(key, True))
+        menu.add_command(label=t("sidebar.menu.collapse", "Alle Elemente einklappen"),
+                         command=lambda: self.fold_sidebar_section(key, False))
+        rows = self.sidebar_section_roots(key)
+        if rows and not getattr(self, "_data_read_only", False):
+            menu.add_command(label=t("sidebar.menu.sort", "Nach Titel sortieren"),
+                             command=lambda: self.sort_sidebar_section(key))
+            destinations = self.sidebar_move_destinations(key, rows)
+            if destinations:
+                move = self._new_themed_popup_menu(menu)
+                for destination in destinations:
+                    move.add_command(label=self.sidebar_section_title(destination),
+                                     command=lambda target=destination: self.move_sidebar_roots(key, target))
+                menu.add_cascade(label=t("sidebar.menu.move_all", "Alle Elemente verschieben"), menu=move)
+        menu.add_separator()
+        targets = glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))
+        for target, label in (("main", t("sidebar.menu.main", "In der Hauptansicht öffnen")),
+                              ("side", t("sidebar.menu.side", "In der Nebenansicht öffnen"))):
+            prefix = self.ICONS["check"] + "  " if targets[key] == target else "    "
+            menu.add_command(label=prefix + label, command=lambda target=target: self.change_sidebar_preference(
+                "sidebar_open_targets", dict(targets, **{key: target})))
+        menu.add_command(label=t("sidebar.menu.inventory", "Inhaltsumfang ansehen"),
+                         command=lambda: self.show_sidebar_section_inventory(key))
+        leer = not self.sidebar_section_roots(key)
+        menu.add_command(label=t("sidebar.menu.clear", "Bereich leeren"),
+                         command=lambda: self.clear_sidebar_section(key),
+                         state="disabled" if leer or getattr(self, "_data_read_only", False) else "normal")
+        menu.add_separator()
+        menu.add_command(label=t("sidebar.menu.hide", "Bereich ausblenden"), command=lambda: self.hide_sidebar_section(key))
+        return menu
+
+    def sidebar_section_roots(self, key):
+        tree = self.sidebar_section_tree(key)
+        if tree is None:
+            return ()
+        policy = self.sidebar_policy()
+        return tuple(row for iid in tree.get_children("")
+                     if (row := self.sidebar_iid_to_row.get(iid)) and row[0] in ("folder", "list")
+                     and not self.is_inbox_list(policy.entries.get(row[1]) or {}))
+
+    def sidebar_move_destinations(self, section, rows):
+        return [key for key in glide_sidebar.SECTIONS if key != section and self.sidebar_section_visible(key)
+                and all(self.sidebar_accepts(kind, identity, key) for kind, identity in rows)]
+
+    def show_sidebar_section_inventory(self, key):
+        roots = self.sidebar_section_roots(key)
+        # iter_folder_subtree liefert Ordnerobjekte; verglichen wird über die Kennung.
+        folder_ids = {value.get("id") if isinstance(value, dict) else value
+                      for kind, identity in roots if kind == "folder"
+                      for value in self.iter_folder_subtree(identity)}
+        list_ids = {identity for kind, identity in roots if kind == "list"}
+        entries = [entry for entry in self.lists
+                   if entry["id"] in list_ids or entry.get("folder_id") in folder_ids]
+        tasks = [item for entry in entries for item in self.walk_items(entry.get("items", []))]
+        targets = {("list", entry["id"]) for entry in entries} | {("item", item["id"]) for item in tasks}
+        _index, _outgoing, incoming = glide_objects.graph(self.lists, self.trash)
+        mentions = sum(len(incoming.get(target, set()) - targets) for target in targets)
+        attachments = sum(len(item.get("attachments") or ()) for item in [*entries, *tasks])
+        message = glide_i18n.t("sidebar.menu.inventory_summary",
+            "Wurzeln: {roots} · Ordner: {folders} · Inhalte: {entries} · Punkte: {tasks}\n"
+            "Anhangeinträge: {attachments} · Objektverweise von außerhalb: {mentions}\n\n"
+            "Die Vorschau umfasst den Navigationsbereich. „Bereich leeren …“ legt die Inhalte nach einer geprüften Sicherung in den Papierkorb.",
+            roots=len(roots), folders=len(folder_ids), entries=len(entries), tasks=len(tasks),
+            attachments=attachments, mentions=mentions)
+        self.show_info(self.sidebar_section_title(key), message)
+
+    # --- NAV-02C (Teil 05B): Bereich sicher leeren ------------------------------
+    def sidebar_section_clear_scope(self, key):
+        """Was „Bereich leeren“ in den Papierkorb legt – nach Heimat, nicht nach Anzeige.
+
+        Gelöscht werden die Wurzelordner des Bereichs mit allen Unterordnern und
+        die Wurzellisten sowie jede Liste, deren Heimatordner darin liegt (auch
+        wenn sie über einen Navigationsort anderswo angezeigt wird). Listen, die
+        nur hier angezeigt werden, deren Heimat aber woanders liegt, bleiben und
+        stehen danach wieder an ihrer Heimat. Der Eingang bleibt immer.
+        """
+        roots = self.sidebar_section_roots(key)
+        root_folders = [identity for kind, identity in roots if kind == "folder"]
+        folder_ids = {value.get("id") if isinstance(value, dict) else value
+                      for identity in root_folders for value in self.iter_folder_subtree(identity)}
+        root_lists = [identity for kind, identity in roots if kind == "list"]
+        heim = [e for e in self.lists if not self.is_inbox_list(e)
+                and (e["id"] in root_lists or e.get("folder_id") in folder_ids)]
+        heim_ids = {e["id"] for e in heim}
+        nur_angezeigt = [e for e in self.lists if e.get("nav_parent_id") in folder_ids and e["id"] not in heim_ids]
+        anderswo = [e for e in heim if e.get("nav_parent_id") and e.get("nav_parent_id") not in folder_ids]
+        punkte = [item for e in heim for item in self.walk_items(e.get("items", []))]
+        ziele = {("list", e["id"]) for e in heim} | {("item", i["id"]) for i in punkte}
+        _index, _out, incoming = glide_objects.graph(self.lists, self.trash)
+        verweise = sum(len(incoming.get(z, set()) - ziele) for z in ziele)
+        anhaenge = sum(len(x.get("attachments") or ()) for x in [*heim, *punkte])
+        eintraege = len(folder_ids) + len(heim)
+        return {"root_folders": root_folders, "root_lists": [i for i in root_lists if i in heim_ids],
+                "folder_ids": folder_ids, "lists": heim, "only_shown": nur_angezeigt, "shown_elsewhere": anderswo,
+                "items": len(punkte), "attachments": anhaenge, "mentions": verweise, "trash_entries": eintraege}
+
+    def verified_section_backup(self, key):
+        """Vollständige App-Sicherung vor einer Sammelaktion; Pfad nur nach bestandener Prüfung."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        os.makedirs(BACKUP_DIR, exist_ok=True)
+        path = os.path.join(BACKUP_DIR, f"vor_bereich_leeren_{key}_{stamp}{self.APP_BACKUP_EXTENSION}")
+        self.write_complete_backup(path, self.app_backup_payload())
+        daten, _section = self.read_app_backup_file(path)
+        erwartet = ({e["id"] for e in self.lists}, {f["id"] for f in self.folders})
+        gelesen = ({e.get("id") for e in daten.get("lists", [])}, {f.get("id") for f in daten.get("folders", [])})
+        if gelesen != erwartet:
+            raise OSError(glide_i18n.t("ui.clear_section.backup_mismatch",
+                                       "Die Sicherung enthält nicht genau den aktuellen Bestand."))
+        return path
+
+    def clear_sidebar_section(self, key, confirm=True):
+        """Legt den Inhalt eines Seitenleistenbereichs in den Papierkorb (NAV-02C).
+
+        Reihenfolge: Umfang zeigen, Bestätigung, Schreibsperre prüfen,
+        vollständige Sicherung schreiben und prüfen, Papierkorbplatz prüfen,
+        dann eine zusammenhängende Änderung mit einem Rückgängig-Schritt.
+        Scheitert ein Schritt vor der Änderung, bleibt der Bestand unberührt.
+        """
+        t = glide_i18n.t
+        titel = self.sidebar_section_title(key)
+        if getattr(self, "_data_read_only", False):
+            self.show_warning(titel, self.read_only_notice())
+            return False
+        umfang = self.sidebar_section_clear_scope(key)
+        if not umfang["lists"] and not umfang["folder_ids"]:
+            self.show_info(titel, t("ui.clear_section.nothing", "In diesem Bereich liegt nichts, das in den Papierkorb gelegt werden könnte."))
+            return False
+        frei = self.MAX_TRASH_ENTRIES - len(self.trash)
+        if umfang["trash_entries"] > frei:
+            self.show_warning(titel, t("ui.clear_section.trash_full",
+                "Das Leeren bräuchte {need} Papierkorbeinträge, frei sind {free}. Ältere Einträge würden dabei verdrängt. "
+                "Bitte zuerst den Papierkorb aufräumen oder kleinere Teile löschen. Nichts wurde geändert.",
+                need=umfang["trash_entries"], free=max(0, frei)))
+            return False
+        text = t("ui.clear_section.question",
+                 "„{section}“ leeren?\n\nIn den Papierkorb: {folders} Ordner, {lists} Seiten/Listen, {items} Punkte, "
+                 "{attachments} Anhangseinträge.\nVerweise von außerhalb auf diese Inhalte: {mentions} (bleiben bestehen und zeigen auf den Papierkorb).\n"
+                 "Anderswo angezeigt, aber hier zu Hause (werden mit gelöscht): {elsewhere}.\n"
+                 "Hier nur angezeigt (bleiben, stehen danach an ihrem Heimatort): {only_shown}.\n\n"
+                 "Vorher legt Glide eine vollständige Sicherung im Sicherungsordner an und prüft sie. "
+                 "Rückweg: Rückgängig, Wiederherstellen aus dem Papierkorb oder diese Sicherung.",
+                 section=titel, folders=len(umfang["folder_ids"]), lists=len(umfang["lists"]), items=umfang["items"],
+                 attachments=umfang["attachments"], mentions=umfang["mentions"],
+                 elsewhere=len(umfang["shown_elsewhere"]), only_shown=len(umfang["only_shown"]))
+        if confirm and not self.ask_yes_no(t("ui.clear_section.title", "Bereich leeren"), text):
+            return False
+        if self.refresh_data_lock() is False or getattr(self, "_data_read_only", False) \
+                or not self.prepare_inspector_switch():
+            return False
+        # Nach der Bestätigung erneut bestimmen: Der Bestand kann sich geändert haben.
+        umfang = self.sidebar_section_clear_scope(key)
+        try:
+            sicherung = self.verified_section_backup(key)
+        except Exception as exc:
+            self.show_error(t("ui.clear_section.title", "Bereich leeren"),
+                            t("ui.clear_section.backup_failed", "Die Sicherung vor dem Leeren ist fehlgeschlagen; es wurde nichts geändert.\n\n{detail}", detail=exc))
+            return False
+        self._last_section_clear_backup = sicherung
+        vorher_listen = {e["id"] for e in umfang["lists"]}
+        with self.guarded_structural_change(t("ui.clear_section.title", "Bereich leeren")) as guard, \
+                self.sidebar_change(refresh_tree=True, feedback=False) as change:
+            for list_id in umfang["root_lists"]:
+                if self._move_lists_to_trash([list_id]):
+                    change.mark()
+            for folder_id in umfang["root_folders"]:
+                if self._move_folder_to_trash(folder_id):
+                    change.mark()
+        if guard.aborted or not change.saved:
+            return False
+        rest = {e["id"] for e in self.lists} & vorher_listen
+        rest_ordner = {f.get("id") for f in self.folders} & set(umfang["folder_ids"])
+        if rest or rest_ordner:
+            self.show_warning(t("ui.clear_section.title", "Bereich leeren"),
+                              t("ui.clear_section.incomplete", "Nicht alles konnte in den Papierkorb gelegt werden. Die Sicherung liegt unter:\n{path}", path=sicherung))
+        self.show_undo_toast(t("ui.clear_section.done", "„{section}“ geleert – alles im Papierkorb", section=titel))
+        return True
+
+    def sort_sidebar_section(self, key):
+        if not self.refresh_data_lock():
+            return False
+        roots = self.sidebar_section_roots(key)
+        groups = {"list": self.lists, "folder": self.folders}
+        replacements = {}
+        for kind, source in groups.items():
+            identifiers = {identity for row_kind, identity in roots if kind == row_kind}
+            sortable = [entry for entry in source if entry.get("id") in identifiers]
+            if len(sortable) < 2:
+                continue
+            sorted_entries = sorted(sortable, key=lambda entry: str(entry.get("title", "")).casefold())
+            replacements[kind] = dict(zip((entry["id"] for entry in sortable), sorted_entries))
+        if not replacements:
+            return False
+        with self.guarded_structural_change(self.sidebar_section_title(key)), self.sidebar_change() as change:
+            if "list" in replacements:
+                self.lists = [replacements["list"].get(entry["id"], entry) for entry in self.lists]
+            if "folder" in replacements:
+                self.folders = [replacements["folder"].get(entry["id"], entry) for entry in self.folders]
+            change.mark()
+        return change.saved
+
+    def move_sidebar_roots(self, section, destination, rows=None):
+        roots = self.sidebar_section_roots(section)
+        selected = tuple(roots if rows is None else rows)
+        if (not selected or any(row not in roots for row in selected)
+                or destination not in self.sidebar_move_destinations(section, selected)):
+            return False
+        policy = self.sidebar_policy()
+        objects = [((policy.folders if kind == "folder" else policy.entries)[identity])
+                   for kind, identity in selected]
+        titles = "\n".join(str(obj.get("title", "")) for obj in objects[:12])
+        if len(objects) > 12:
+            titles += "\n…"
+        label = glide_i18n.t("sidebar.menu.move_all", "Alle Elemente verschieben")
+        question = glide_i18n.t("sidebar.menu.move_question",
+            "{count} Elemente aus „{source}“ nach „{destination}“ verschieben? Untergeordnete Inhalte bleiben in ihren Ordnern.\n\n{titles}",
+            count=len(objects), source=self.sidebar_section_title(section),
+            destination=self.sidebar_section_title(destination), titles=titles)
+        if not self.ask_yes_no(label, question) or not self.refresh_data_lock():
+            return False
+        current = self.sidebar_section_roots(section)
+        if (rows is None and current != roots) or any(row not in current for row in selected):
+            return False
+        if destination not in self.sidebar_move_destinations(section, selected):
+            return False
+        # Eine Navigationsverschiebung schreibt ausschließlich die vorhandene
+        # Einstellungsdatei. Ordnerbeziehungen und Inhalt bleiben unverändert.
+        locations = dict(self.settings.get("sidebar_locations", {}))
+        locations.update({f"{kind}:{identity}": destination for kind, identity in selected})
+        self.snapshot_undo(trim=False)
+        if not self.change_sidebar_preference("sidebar_locations", locations):
+            self.undo_stack.pop()
+            return False
+        self.trim_undo_stack()
+        self.redo_steps().note_write()
+        return True
+
+    def hide_sidebar_section(self, key):
+        visibility = glide_sidebar.normalize_visibility(self.settings.get("sidebar_sections_visible"))
+        visibility[key] = False
+        if self.change_sidebar_preference("sidebar_sections_visible", visibility):
+            self.show_info(self.sidebar_section_title(key), glide_i18n.t(
+                "sidebar.menu.restore_hint",
+                "Du kannst diesen Bereich in den Einstellungen unter „Bereiche der Seitenleiste“ wieder einblenden."))
+
+    def fold_sidebar_section(self, key, opened):
+        tree = self.sidebar_section_tree(key)
+        pending = list(tree.get_children(""))
+        while pending:
+            iid = pending.pop()
+            children = tree.get_children(iid)
+            if children:
+                tree.item(iid, open=opened)
+                row = self.sidebar_iid_to_row.get(iid)
+                if row and row[0] == "folder":
+                    self.sidebar_folder_open_states[row[1]] = opened
+                elif row and row[0] == "list":
+                    if not hasattr(self, "sidebar_chapter_open"):
+                        self.sidebar_chapter_open = {}
+                    self.sidebar_chapter_open[row[1]] = opened
+                pending.extend(children)
+        self.set_sidebar_section_open(key, opened)
+        self.sync_pages_sidebar_height()
+
+    def open_sidebar_list(self, list_id, tree):
+        section = self.sidebar_section_for_tree(tree)
+        if glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))[section] == "side":
+            entry = self.sidebar_policy().entries.get(list_id)
+            if entry and not getattr(self, "_compact", None):
+                state, _message = glide_side_view.availability(entry, list_id, self.trash)
+                if state != "unsupported":
+                    if (getattr(self, "_side_view", None) or {}).get("id") == list_id:
+                        return
+                    history = self.remember_side_history()
+                    location = next((visit for visit in reversed(history.entries) if visit.list_id == list_id), None)
+                    if self.open_side_view(list_id, item_id=location.item_id if location else None, location=location):
+                        if location:
+                            self._side_history = glide_side_view.visit_location(history, location)
+                        return
+        if list_id != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW):
+            self.set_active_list(list_id)
 
     def show_drawings_add_menu(self, event=None):
         menu = self._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), command=lambda: self.create_in_sidebar_section("drawing", None, "drawings"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog(
             "folder", sidebar_section="drawings"))
         self._popup_at_widget(menu, self.add_drawings_button)
         return "break"
@@ -39842,7 +41134,8 @@ class ListApp:
                          key=lambda e: str(e.get("title", "")).casefold())
         rows = [(None, e.get("title") or glide_i18n.t("ui.page_card_blocks.drawing", "Zeichnung"), lambda lid=e["id"]: self.set_active_list(lid),
                  self.drawing_summary(e)) for e in entries]
-        self.render_overview_sections(body, [(glide_i18n.t("ui.render_drawings_page.all_drawings", "Alle Zeichnungen"), rows, glide_i18n.t("ui.render_drawings_page.no_drawings_yet_new", "Noch keine Zeichnungen. „Neue Zeichnung“ legt eine an."))])
+        self.render_overview_sections(body, [(glide_i18n.t("ui.render_drawings_page.all_drawings", "Alle Zeichnungen"), rows, glide_i18n.t("ui.render_drawings_page.no_drawings_yet_new", "Noch keine Zeichnungen. „Neue Zeichnung“ legt eine an."),
+                                              self.overview_empty_action("drawings"))])
         self._bind_home_wheel(card)
 
     def build_sidebar_section(self, key, titel, oeffnen, titel_hinweis, plus_befehl, plus_hinweis, abstand):
@@ -39883,14 +41176,15 @@ class ListApp:
         for sequence in ("<Return>", "<space>"):
             beschriftung.bind(sequence, lambda _event: oeffnen())
         self.add_tooltip(beschriftung, titel_hinweis)
-        plus = self.make_button(zeile, text="+", command=plus_befehl, color_key="accent", width=42, height=32,
-                                radius=14, bg_key="card", font=app_font(13, "bold"), outline=False)
-        plus.pack(side="right")
+        self.bind_sidebar_section_menu(key, zeile, kopf, platz, pfeil, beschriftung)
+        plus = self.make_square_symbol_button(zeile, self.ICONS["plus"], plus_befehl, size=28,
+                                             color_key="accent", surface="card")
+        plus.pack(side="right", padx=(0, glide_design.SPACING[3]))
         self.add_tooltip(plus, plus_hinweis)
         baum = GlideTreeview(
             self.sidebar_frame, columns=("icon", "count", "count_margin"),
             displaycolumns=("count", "count_margin"), show="tree",
-            selectmode="browse", style="Sidebar.Treeview", takefocus=True, height=1)
+            selectmode="extended", style="Sidebar.Treeview", takefocus=True, height=1)
         baum.heading("#0", text="")
         baum.column("icon", anchor="center", stretch=False, width=28, minwidth=28)
         baum.column("#0", anchor="w", stretch=True, width=192)
@@ -39913,6 +41207,8 @@ class ListApp:
         baum.bind("<Configure>", self.refresh_sidebar_row_texts, add="+")
         baum.bind("<<TreeviewOpen>>", lambda _event: self.after_scope().after_idle(self.sync_pages_sidebar_height), add="+")
         baum.bind("<<TreeviewClose>>", lambda _event: self.after_scope().after_idle(self.sync_pages_sidebar_height), add="+")
+        baum.bind("<<TreeviewOpen>>", lambda _event, ziel=baum: self.remember_sidebar_chapter_open(ziel, True), add="+")
+        baum.bind("<<TreeviewClose>>", lambda _event, ziel=baum: self.remember_sidebar_chapter_open(ziel, False), add="+")
         self.bind_hover_highlight(baum)
         self.bind_mousewheel(baum)
         self.build_sidebar_quick_actions(baum)
@@ -39975,6 +41271,9 @@ class ListApp:
             return None
         try:
             hoehe = rahmen.winfo_height()
+            host = getattr(self, "workspace_host", None)
+            if host is not None and host.sidebar_canvas.winfo_height() > 1:
+                hoehe = min(hoehe, host.sidebar_canvas.winfo_height())
             if hoehe <= 1:
                 return None
             baeume = self.sidebar_trees()
@@ -40131,6 +41430,9 @@ class ListApp:
             plus = getattr(self, plus_name, None) if plus_name else None
             if plus is not None and plus_hinweis:
                 self.add_tooltip(plus, plus_hinweis)
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_language(t)
 
     def update_section_heading(self, key, hover=False):
         if key == "drawings":
@@ -40167,13 +41469,13 @@ class ListApp:
         menu = self._new_themed_popup_menu()
         menu.add_command(label=glide_i18n.t("menu.file.new_page", "Neue Seite"), command=lambda: self.create_in_sidebar_section("page", ordner, "pages"))
         menu.add_cascade(label=glide_i18n.t("ui.show_pages_add_menu.from_template", "Aus Vorlage"), menu=self.page_template_menu(menu, ordner))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog("folder", sidebar_section="pages"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog("folder", sidebar_section="pages"))
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_book", "Neues Buch"), command=lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="library", sidebar_section="pages"))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), command=self.new_page_from_clipboard)
-        menu.add_command(label=glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), command=self.import_markdown_page)
-        menu.add_command(label=glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren …"), command=self.import_glide_pages)
+        menu.add_command(label=glide_i18n.t("menu.file.import.page", "Seite aus Datei"), command=self.import_markdown_page)
+        menu.add_command(label=glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), command=self.import_glide_pages)
         self._popup_at_widget(menu, self.add_pages_button)
         return "break"
 
@@ -40231,8 +41533,8 @@ class ListApp:
             vorlagen.add_command(label=str(jahresordner.get("title") or glide_i18n.t("ui.show_notes_add_menu.notebook_year_folder", "Notizbuch – Jahresordner")),
                                  command=lambda: self.create_list_from_template("journal-folder"))
         menu.add_cascade(label=glide_i18n.t("ui.show_notes_add_menu.from_template", "Aus Vorlage"), menu=vorlagen)
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog("folder", sidebar_section="notes"))
-        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"), command=lambda: self.create_container_dialog(
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog("folder", sidebar_section="notes"))
+        menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"), command=lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="journal", sidebar_section="notes"))
         self._popup_at_widget(menu, self.add_notes_button)
         return "break"
@@ -40294,7 +41596,7 @@ class ListApp:
         leiste = ButtonFlow(innen, bg=theme["card"], gap=8)
         leiste.pack(fill="x", pady=(0, 12))
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("board.action.new_note", "Neue Notiz"), self.create_new_note, "confirm", width=128))
-        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch …"), lambda: self.create_container_dialog(
+        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.folder_quick_add_menu.new_notebook", "Neues Notizbuch"), lambda: self.create_container_dialog(
             "folder", parent_id=None, folder_kind="journal"), "muted", width=176))
         notizen = self.note_entries()
         zuletzt = sorted(notizen, key=lambda entry: str(entry.get("updated_at") or ""),
@@ -40320,9 +41622,11 @@ class ListApp:
         if len(notizen) > self.NOTES_RECENT_LIMIT:
             abschnitte.append((glide_i18n.t("ui.kachel_recent.recently_edited", "Zuletzt bearbeitet"), [notizzeile(entry) for entry in zuletzt], ""))
         abschnitte.append((glide_i18n.t("ui.render_notes_page.notebooks", "Notizbücher"), [buchzeile(folder) for folder in self.notebook_folders()],
-                           glide_i18n.t("ui.render_notes_page.no_notebook_yet_a", "Noch kein Notizbuch. Ein Notizbuch sammelt datierte Einträge – „Neues Notizbuch …“.")))
+                           glide_i18n.t("ui.render_notes_page.no_notebook_yet_a", "Noch kein Notizbuch. Ein Notizbuch sammelt datierte Einträge – „Neues Notizbuch …“."),
+                           self.overview_empty_action("notebooks")))
         abschnitte.append((glide_i18n.t("ui.render_notes_page.all_notes", "Alle Notizen"), [notizzeile(entry) for entry in alle],
-                           glide_i18n.t("ui.render_notes_page.no_notes_yet_new", "Noch keine Notizen. „Neue Notiz“ legt eine an.")))
+                           glide_i18n.t("ui.render_notes_page.no_notes_yet_new", "Noch keine Notizen. „Neue Notiz“ legt eine an."),
+                           self.overview_empty_action("notes")))
         self.render_overview_sections(innen, abschnitte)
         self._bind_home_wheel(karte)
 
@@ -40470,17 +41774,33 @@ class ListApp:
         if getattr(self, "_updating_sidebar", False) or self.is_sidebar_context_selection(baum):
             return
         auswahl = baum.selection()
-        if not auswahl:
+        if len(auswahl) != 1:
             return
         for anderer in [getattr(self, "system_listbox", None)] + self.sidebar_trees():
             if anderer is not None and anderer is not baum and anderer.selection():
                 anderer.selection_remove(*anderer.selection())
+        kapitel = getattr(self, "sidebar_chapter_rows", {}).get(auswahl[0])
+        if kapitel:
+            page_id, key = kapitel
+            section = self.sidebar_section_for_tree(baum)
+            entry = self.page_entry(page_id)
+            chapter = glide_chapters.find(self.chapter_outline(entry), key) if entry else None
+            targets = glide_sidebar.normalize_open_targets(self.settings.get("sidebar_open_targets"))
+            if chapter is not None and targets[section] == "side" and not getattr(self, "_compact", None):
+                if self.open_side_view(page_id):
+                    body = getattr(self, "_side_view_body", None)
+                    if isinstance(body, tk.Text):
+                        body.mark_set("insert", f"{chapter.line}.0")
+                        body.see("insert")
+                    return
+            self.open_chapter(page_id, key)
+            return
         row = self.sidebar_iid_to_row.get(auswahl[0])
         if not row:
             return
         art, kennung = row
-        if art == "list" and (kennung != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW)):
-            self.set_active_list(kennung)
+        if art == "list":
+            self.open_sidebar_list(kennung, baum)
         elif art == "folder" and (kennung != self.active_folder_id or self.view_mode != "folder"):
             self.set_active_folder(kennung)
 
@@ -40539,7 +41859,7 @@ class ListApp:
             # Struktur oben und der Inhalt darunter.
             self._insert_sidebar_folder_rows(folder_id, iid, depth + 1, tree=ziel)
             for entry in self.lists:
-                if entry.get("folder_id") == folder_id and not self.is_inbox_list(entry) and not entry.get("archived"):
+                if self.sidebar_parent(entry) == folder_id and not self.is_inbox_list(entry) and not entry.get("archived"):
                     self._insert_sidebar_list_row(entry, parent=iid, depth=depth + 1, tree=ziel)
 
     def _insert_sidebar_list_row(self, entry, parent="", tree=None, depth=None):
@@ -40571,6 +41891,193 @@ class ListApp:
                            image=image or "")
         self.sidebar_rows.append(("list", item_id))
         self.sidebar_iid_to_row[iid] = ("list", item_id)
+        self._insert_sidebar_chapter_rows(entry, iid, target_tree, depth)
+
+    # --- Kapitel (PAGE-02, Master-Serie Teil 03) ------------------------------------------------
+    # Kapitel sind die Überschriften einer Seite samt Abschnitt (`chapters.py`). Die Seitenleiste
+    # zeigt sie unter der Seite; jede Änderung ist eine Dokumenttransformation in einem
+    # `sidebar_change` (ein Rückgängig-Schritt, Speichern, Neuaufbau der Seitenleiste).
+
+    def chapter_outline(self, entry):
+        """Kapitel einer Seite; zwischengespeichert nach Änderungszeit und Dokumentgröße."""
+        dokument = entry.get("rich_note") or {}
+        signatur = (entry.get("updated_at"), len(dokument.get("text") or ""), len(dokument.get("spans") or []))
+        cache = getattr(self, "_chapter_outline_cache", None)
+        if cache is None:
+            cache = self._chapter_outline_cache = {}
+        treffer = cache.get(entry.get("id"))
+        if treffer is None or treffer[0] != signatur:
+            treffer = cache[entry.get("id")] = (signatur, glide_chapters.outline(dokument))
+        return treffer[1]
+
+    def _insert_sidebar_chapter_rows(self, entry, page_iid, tree, depth):
+        if not self.is_page_list(entry):
+            return
+        kapitel = self.chapter_outline(entry)
+        if not kapitel:
+            return
+        zeilen = getattr(self, "sidebar_chapter_rows", None)
+        if zeilen is None:
+            zeilen = self.sidebar_chapter_rows = {}
+        tree.tag_configure("chapter", foreground=self.theme.get("muted", self.theme["text"]))
+
+        def einfuegen(knoten, eltern, tiefe):
+            for chapter, kinder in knoten:
+                iid = f"chapter:{entry['id']}:{chapter.index}"
+                tree.insert(eltern, "end", iid=iid, text=self.sidebar_row_text(chapter.title, None, tree=tree, depth=tiefe),
+                            values=("", ""), tags=("chapter",))
+                zeilen[iid] = (entry["id"], chapter.key)
+                if kinder:
+                    einfuegen(kinder, iid, tiefe + 1)
+                    tree.item(iid, open=self.sidebar_chapter_open_state(f"{entry['id']}:{chapter.key}"))
+
+        einfuegen(glide_chapters.tree(kapitel), page_iid, depth + 1)
+        tree.item(page_iid, open=self.sidebar_chapter_open_state(entry["id"]))
+
+    def sidebar_chapter_open_state(self, key):
+        return bool((getattr(self, "sidebar_chapter_open", None) or {}).get(key, False))
+
+    def remember_sidebar_chapter_open(self, tree, open_state):
+        """Klappzustand einer Seite oder eines Kapitels in der Sitzung merken (nicht gespeichert)."""
+        iid = tree.focus()
+        offen = getattr(self, "sidebar_chapter_open", None)
+        if offen is None:
+            offen = self.sidebar_chapter_open = {}
+        if iid.startswith("list:"):
+            offen[iid[5:]] = open_state
+        elif iid in getattr(self, "sidebar_chapter_rows", {}):
+            seite, key = self.sidebar_chapter_rows[iid]
+            offen[f"{seite}:{key}"] = open_state
+
+    def open_chapter(self, page_id, key):
+        """Öffnet die Seite und springt zur Kapitelüberschrift; Vorrang vor gemerkter Position."""
+        was_replaying = self._nav_replaying
+        if page_id != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW):
+            self._nav_replaying = True
+            try:
+                self.set_active_list(page_id)
+            finally:
+                self._nav_replaying = was_replaying
+        editor = getattr(self, "rich_note_editor", None)
+        if editor is None or getattr(editor, "entry_id", None) != page_id:
+            return False
+
+        def springen():
+            if not editor.winfo_exists():
+                return
+            chapter = glide_chapters.find(glide_chapters.outline(editor.document()), key)
+            if chapter is not None:
+                editor.jump_to(f"{chapter.line}.0")
+                self._chapter_jump = (page_id, key)
+
+        springen()
+        self.after_scope().after_idle(springen)
+        if not was_replaying:
+            self._main_nav.visit(("chapter", page_id, key))
+        return True
+
+    def navigate_main_history(self, step):
+        """Wechselt im Sitzungsverlauf zwischen besuchten Aufgaben, Seiten, Kapiteln und Ordnern."""
+        target = self._main_nav.step(step)
+        if target is None:
+            self.play_celebration(glide_i18n.t("ui.nav.no_back" if step < 0 else "ui.nav.no_forward",
+                "Kein vorheriger Ort im Verlauf." if step < 0 else "Kein nächster Ort im Verlauf."))
+            return "break"
+        self._nav_replaying = True
+        try:
+            kind = target[0]
+            ok = False
+            if kind == "list" and any(e.get("id") == target[1] for e in self.lists): self.set_active_list(target[1]); ok = True
+            elif kind == "folder" and self.get_folder(target[1]) is not None: self.set_active_folder(target[1]); ok = True
+            elif kind == "item" and self.find_item_in_lists(target[2]): ok = self.open_task_in_source_list(target[1], target[2])
+            elif kind == "chapter" and self.page_entry(target[1]) is not None: ok = self.open_chapter_reference(target[1], target[2])
+            if not ok:
+                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.nav.target_missing", "Das vorherige Ziel ist nicht mehr vorhanden."))
+        finally:
+            self._nav_replaying = False
+        return "break"
+
+    def change_chapter(self, page_id, key, aktion, *argumente):
+        """Wendet eine Kapitelaktion (`rename`, `dissolve`, `set_level`, `move`) als ein Rückgängig-Schritt an."""
+        entry = self.page_entry(page_id)
+        if entry is None or getattr(self, "_data_read_only", False):
+            return False
+        editor = getattr(self, "rich_note_editor", None)
+        offen = editor is not None and getattr(editor, "entry_id", None) == page_id
+        if offen and editor.flush() is False:
+            return False
+        dokument = entry.get("rich_note") or {"text": "", "spans": [], "links": {}}
+        kapitel = glide_chapters.outline(dokument)
+        chapter = glide_chapters.find(kapitel, key)
+        if chapter is None:
+            return False
+        if aktion == "move":
+            neu = glide_chapters.move(dokument, kapitel, chapter, *argumente)
+        else:
+            neu = getattr(glide_chapters, aktion)(dokument, chapter, *argumente)
+        if neu is None or neu == dokument:
+            return False
+        neu = RichNoteEditor.normalize(neu)
+        if offen and editor.winfo_exists():
+            # Offene Seite: ein Schritt im Dokumentstapel des Editors, damit Strg/Cmd+Z
+            # im Text ihn zurücknimmt; Speichern läuft über `store_rich_note`.
+            editor.load(neu)
+            ergebnis = editor.flush()
+            editor.text.focus_set()
+            return ergebnis is not False
+        with self.sidebar_change(feedback=False) as change:
+            entry["rich_note"] = neu
+            entry["updated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            change.mark()
+        return change.saved is not False
+
+    def ask_chapter_title(self, page_id, key):
+        chapter = glide_chapters.find(glide_chapters.outline((self.page_entry(page_id) or {}).get("rich_note") or {}), key)
+        if chapter is None:
+            return False
+        titel = self.themed_input_dialog(glide_i18n.t("chapter.rename.title", "Kapitel umbenennen"),
+                                         glide_i18n.t("chapter.rename.prompt", "Neuer Name des Kapitels:"),
+                                         initial=chapter.title)
+        if titel is None or not titel.strip():
+            return False
+        return self.change_chapter(page_id, key, "rename", titel)
+
+    def build_chapter_menu(self, parent, page_id, key):
+        """Kapitelaktionen für Seitenleiste und Seitenmenü; nur verfügbare Schritte sind aktiv."""
+        menu = self._new_themed_popup_menu(parent)
+        entry = self.page_entry(page_id) or {}
+        kapitel = glide_chapters.outline(entry.get("rich_note") or {})
+        chapter = glide_chapters.find(kapitel, key)
+        if chapter is None:
+            return menu
+        schreibbar = not getattr(self, "_data_read_only", False)
+        zustand = lambda bedingung: "normal" if schreibbar and bedingung else "disabled"
+        menu.add_command(label=glide_i18n.t("chapter.open", "Zum Kapitel springen"),
+                         command=lambda: self.open_chapter(page_id, key))
+        menu.add_command(label=glide_i18n.t("chapter.rename", "Umbenennen"), state=zustand(True),
+                         command=lambda: self.ask_chapter_title(page_id, key))
+        menu.add_separator()
+        menu.add_command(label=glide_i18n.t("chapter.move_up", "Mit Inhalt nach oben"),
+                         state=zustand(glide_chapters.sibling(kapitel, chapter, -1) is not None),
+                         command=lambda: self.change_chapter(page_id, key, "move", -1))
+        menu.add_command(label=glide_i18n.t("chapter.move_down", "Mit Inhalt nach unten"),
+                         state=zustand(glide_chapters.sibling(kapitel, chapter, +1) is not None),
+                         command=lambda: self.change_chapter(page_id, key, "move", +1))
+        menu.add_command(label=glide_i18n.t("chapter.level_up", "Eine Ebene höher"), state=zustand(chapter.level > 1),
+                         command=lambda: self.change_chapter(page_id, key, "set_level", chapter.level - 1))
+        menu.add_command(label=glide_i18n.t("chapter.level_down", "Eine Ebene tiefer"), state=zustand(chapter.level < 4),
+                         command=lambda: self.change_chapter(page_id, key, "set_level", chapter.level + 1))
+        menu.add_separator()
+        menu.add_command(label=glide_i18n.t("chapter.dissolve", "Kapitel auflösen (Inhalt bleibt)"), state=zustand(True),
+                         command=lambda: self.change_chapter(page_id, key, "dissolve"))
+        return menu
+
+    def show_sidebar_chapter_menu(self, event, tree, iid):
+        page_id, key = self.sidebar_chapter_rows[iid]
+        tree.selection_set(iid)
+        menu = self.build_chapter_menu(tree, page_id, key)
+        menu.tk_popup(event.x_root, event.y_root)
+        return "break"
 
     def get_selected_sidebar_row(self):
         rows = self.get_selected_sidebar_rows()
@@ -40673,6 +42180,14 @@ class ListApp:
         selection = self.system_listbox.selection()
         if not selection:
             return
+        if selection[0] == "sidebar:secondary":
+            expanded = bool(self.settings.get("sidebar_secondary_expanded", False))
+            self.settings["sidebar_secondary_expanded"] = not expanded
+            if self.save_settings(show_error=True):
+                self.update_sidebar_list()
+            else:
+                self.settings["sidebar_secondary_expanded"] = expanded
+            return
         for baum in self.sidebar_trees():
             if baum.selection():
                 baum.selection_remove(*baum.selection())
@@ -40718,13 +42233,14 @@ class ListApp:
         # würde jede Bereichsauswahl ungewollt die Ansicht umschalten.
         if len(selection) > 1:
             return
+        if selection[0] in getattr(self, "sidebar_chapter_rows", {}):
+            return self.on_section_select(self.sidebar_listbox)
         row = self.get_selected_sidebar_row()
         if not row:
             return
         row_type, row_id = row
         if row_type == "list":
-            if row_id != self.active_list_id or self.view_mode not in ("list", self.TABLE_VIEW):
-                self.set_active_list(row_id)
+            self.open_sidebar_list(row_id, self.sidebar_listbox)
         elif row_type == "folder":
             if row_id != self.active_folder_id or self.view_mode != "folder":
                 self.set_active_folder(row_id)
@@ -40998,7 +42514,9 @@ class ListApp:
         # Listen und Ordnern nicht zur Auswahl.
         available = [label for label in self.labels if not self.is_system_label(label)]
         if not available:
-            label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.no_labels_created_yet", "Noch keine Labels angelegt"), state="disabled")
+            # UX-05: statt eines gesperrten Hinweises direkt zur Labelverwaltung.
+            leer = glide_empty.menu_state("labels")
+            label_menu.add_command(label=glide_i18n.t(leer.key, leer.fallback), command=self.open_label_manager)
         else:
             for label in available:
                 label_id = label.get("id")
@@ -41014,7 +42532,7 @@ class ListApp:
                 command=lambda: self.clear_page_labels(kind, holder_id),
             )
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return label_menu
 
@@ -41053,7 +42571,9 @@ class ListApp:
     def build_sidebar_context_menu(self, row, rows=None):
         """Vollständiges Kontextmenü für eine Liste, einen Ordner oder eine Systemzeile."""
         if rows and len(rows) > 1:
-            return self.build_sidebar_multi_menu(rows)
+            menu = self.build_sidebar_multi_menu(rows)
+            self.add_sidebar_root_move_menu(menu, tuple(rows))
+            return menu
         if not row:
             return None
         row_type, row_id = row
@@ -41065,10 +42585,31 @@ class ListApp:
                                  command=lambda: self.set_sidebar_section_open("views", False))
             return menu
         if row_type == "folder":
-            return self.build_folder_menu(row_id)
-        if row_type == "list":
-            return self.build_list_menu(row_id)
-        return None
+            menu = self.build_folder_menu(row_id)
+        elif row_type == "list":
+            menu = self.build_list_menu(row_id)
+            if menu is not None:
+                menu.add_command(label=glide_i18n.t("sidebar.menu.main", "In der Hauptansicht öffnen"),
+                                 command=lambda: self.set_active_list(row_id))
+        else:
+            return None
+        if menu is not None:
+            self.add_sidebar_root_move_menu(menu, (row,))
+        return menu
+
+    def add_sidebar_root_move_menu(self, menu, rows):
+        if not rows or getattr(self, "_data_read_only", False):
+            return
+        section = self.sidebar_section_for(*rows[0])
+        if any(row not in self.sidebar_section_roots(section) for row in rows):
+            return
+        destinations = self.sidebar_move_destinations(section, rows)
+        if destinations:
+            move = self._new_themed_popup_menu(menu)
+            for destination in destinations:
+                move.add_command(label=self.sidebar_section_title(destination),
+                                 command=lambda target=destination: self.move_sidebar_roots(section, target, rows))
+            menu.add_cascade(label=glide_i18n.t("sidebar.menu.move_selection", "In Bereich verschieben"), menu=move)
 
     def build_sidebar_multi_menu(self, rows):
         """Kontextmenü für eine Mehrfachauswahl aus Listen und Ordnern."""
@@ -41171,14 +42712,14 @@ class ListApp:
             state="disabled" if is_inbox else "normal",
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_list_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_list_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_list_details(list_id),
         )
         self._add_color_menu(menu, glide_i18n.t("ui.build_list_menu.list_color", "Listenfarbe"), entry.get("color"), self.set_list_color, list_id)
         self._add_page_label_menu(menu, entry, "list")
         menu.add_cascade(label=glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", "Verweise und Rückverweise"), menu=self.build_object_reference_menu(("list", list_id), menu))
         if self.is_page_list(entry):
-            menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten …'), command=lambda: self.choose_live_list(list_id))
+            menu.add_command(label=glide_i18n.t("ui.build_page_menu.embed_live_list", 'Live-Liste einbetten'), command=lambda: self.choose_live_list(list_id))
             menu.add_cascade(label=glide_i18n.t("ui.build_page_menu.cover_image", 'Titelbild'), menu=self.page_cover_menu(list_id, menu))
         if entry.get("list_kind", self.LIST_KIND_TASKS) == self.LIST_KIND_TASKS and not is_inbox:
             wiederkehrend = entry.get("recurring_checklist") is True
@@ -41197,15 +42738,15 @@ class ListApp:
             section = self.sidebar_section_for("list", list_id)
             for key, info in tr_table(self.LIST_KINDS).items():
                 if glide_sidebar.accepts(section, "list", key):
-                    create_menu.add_command(label=glide_i18n.t("ui.build_list_menu.new", 'Neue {label} …', label=info['label']), command=lambda k=key: self.create_container_dialog(
+                    create_menu.add_command(label=glide_i18n.t("ui.build_list_menu.new", 'Neue {label}', label=info['label']), command=lambda k=key: self.create_container_dialog(
                         "list", list_kind=k, sidebar_section=section))
-            create_menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner …"), command=lambda: self.create_container_dialog(
+            create_menu.add_command(label=glide_i18n.t("ui.folder_quick_add_menu.new_folder", "Neuer Ordner"), command=lambda: self.create_container_dialog(
                 "folder", sidebar_section=section))
         menu.add_cascade(label=glide_i18n.t("ui.build_list_menu.create_new", "Neu anlegen"), menu=create_menu)
 
         move_menu = self._new_themed_popup_menu(menu)
         move_menu.add_command(
-            label=glide_i18n.t("ui.build_list_menu.move_to_folder", "In Ordner verschieben …"),
+            label=glide_i18n.t("ui.build_list_menu.move_to_folder", "In Ordner verschieben"),
             command=lambda: self.move_list_to_folder_dialog(list_id),
             state="disabled" if is_inbox or not self.folders else "normal",
         )
@@ -41213,6 +42754,17 @@ class ListApp:
             label=glide_i18n.t("ui.build_list_menu.take_out_of_folder", "Aus Ordner herauslösen"),
             command=lambda: self.detach_list_from_folder(list_id),
             state="normal" if in_folder and not is_inbox else "disabled",
+        )
+        move_menu.add_separator()
+        move_menu.add_command(
+            label=glide_i18n.t("ui.build_list_menu.show_under_folder", "In der Seitenleiste anzeigen unter"),
+            command=lambda: self.show_list_under_folder_dialog(list_id),
+            state="disabled" if is_inbox or not self.folders or getattr(self, "_data_read_only", False) else "normal",
+        )
+        move_menu.add_command(
+            label=glide_i18n.t("ui.build_list_menu.show_at_home", "Wieder am Heimatort anzeigen"),
+            command=lambda: self.set_list_navigation(list_id, None),
+            state="normal" if entry.get("nav_parent_id") and not is_inbox else "disabled",
         )
         menu.add_cascade(label=glide_i18n.t("drawing.action.move", "Verschieben"), menu=move_menu, state="disabled" if is_inbox else "normal")
 
@@ -41223,20 +42775,20 @@ class ListApp:
         )
 
         export_menu = self._new_themed_popup_menu(menu)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_list_as(list_id, "txt"))
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_list_as(list_id, "md"))
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV …"), command=lambda: self.export_list_as(list_id, "csv"))
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([list_id], []))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_list_as(list_id, "txt"))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_list_as(list_id, "md"))
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV"), command=lambda: self.export_list_as(list_id, "csv"))
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([list_id], []))
         if self.is_page_list(entry):
-            export_menu.add_command(label=glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite …"), command=lambda: self.export_glide_pages([list_id], []))
-        export_menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), command=lambda: self.show_print_dialog(fmt="list"))
+            export_menu.add_command(label=glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite"), command=lambda: self.export_glide_pages([list_id], []))
+        export_menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), command=lambda: self.show_print_dialog(fmt="list"))
         # Import aus dem Listenmenü meint immer diese Liste: sie wird zuerst
         # geöffnet, damit das Ziel im Dialog dasselbe ist, das man angeklickt hat.
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren …"),
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren"),
                                 command=lambda: self.import_csv_into_list(list_id))
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"),
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"),
                                 command=lambda: self.calendar_export_for_list(list_id))
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"),
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"),
                                 command=lambda: self.ics_import_into_list(list_id))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=export_menu)
 
@@ -41250,11 +42802,11 @@ class ListApp:
                                          command=lambda value=key: self.set_list_group(value, list_id))
             menu.add_cascade(label=glide_i18n.t("saved_view.field.group", "Gruppieren nach"), menu=gruppen_menu)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol …"), command=lambda: self.page_icon_dialog("list", list_id),
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol"), command=lambda: self.page_icon_dialog("list", list_id),
                          state="disabled" if is_inbox else "normal")
         ordner = self.get_folder(entry.get("folder_id")) if entry.get("folder_id") else None
         if ordner is not None and ordner.get("folder_kind") == "journal":
-            menu.add_command(label=glide_i18n.t("ui.build_list_menu.moment_date", "Momentdatum …"), command=lambda: self.edit_moment_date(list_id))
+            menu.add_command(label=glide_i18n.t("ui.build_list_menu.moment_date", "Momentdatum"), command=lambda: self.edit_moment_date(list_id))
         pinned = self.is_pinned("list", list_id)
         menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.unpin", "Lösen") if pinned else glide_i18n.t("board.action.pin", "Anheften"),
                          command=lambda: self.set_pinned("list", list_id, not pinned),
@@ -41299,7 +42851,7 @@ class ListApp:
             command=lambda: self.begin_sidebar_rename(self.find_sidebar_iid(("folder", folder_id))),
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_folder_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_folder_details(folder_id),
         )
         self._add_color_menu(menu, glide_i18n.t("ui.build_folder_menu.folder_color", "Ordnerfarbe"), folder.get("color"), self.set_folder_color, folder_id)
@@ -41314,16 +42866,16 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.expand_all_lists", "Alle Listen aufklappen"), command=lambda: self.set_folder_open(folder_id, True))
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.collapse_folder", "Ordner zuklappen"), command=lambda: self.set_folder_open(folder_id, False))
         folder_export_menu = self._new_themed_popup_menu(menu)
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_folder_as(folder_id, "txt"))
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_folder_as(folder_id, "md"))
-        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([], [folder_id]))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_folder_as(folder_id, "txt"))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_folder_as(folder_id, "md"))
+        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([], [folder_id]))
         if (self.get_folder(folder_id) or {}).get("folder_kind") == "library":
-            folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_pages", "Als Glide-Seiten …"),
+            folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_menu.as_glide_pages", "Als Glide-Seiten"),
                                            command=lambda: self.export_glide_pages([], [folder_id]))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=folder_export_menu)
         menu.add_command(label=glide_i18n.t("ui.build_folder_menu.save_as_template", "Als Vorlage speichern"), command=lambda: self.save_folder_as_template(folder_id))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol …"), command=lambda: self.page_icon_dialog("folder", folder_id))
+        menu.add_command(label=glide_i18n.t("ui.build_page_menu.pixel_icon", "Pixelsymbol"), command=lambda: self.page_icon_dialog("folder", folder_id))
         folder_pinned = self.is_pinned("folder", folder_id)
         menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.unpin", "Lösen") if folder_pinned else glide_i18n.t("board.action.pin", "Anheften"),
                          command=lambda: self.set_pinned("folder", folder_id, not folder_pinned))
@@ -41382,10 +42934,10 @@ class ListApp:
             menu.add_command(label=f"{self.plan_day_title()} ({self.count_today_view()})", state="disabled")
             menu.add_separator()
             menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_today_view)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), command=self.start_day_review)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), command=self.start_day_close)
-            menu.add_command(label=glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), command=self.show_day_relief)
-            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), command=self.show_daily_hints)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), command=self.start_day_review)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), command=self.start_day_close)
+            menu.add_command(label=glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), command=self.show_day_relief)
+            menu.add_command(label=glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), command=self.show_daily_hints)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.previous_day", "Tag zurück"), command=self.plan_day_backward)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.next_day", "Tag vor"), command=self.plan_day_forward)
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.hour_grid", "Stundenraster"), command=self.toggle_plan_day_grid)
@@ -41400,7 +42952,7 @@ class ListApp:
             menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.late", 'Verspätet ({overdue_count})', overdue_count=overdue_count), state="disabled")
             menu.add_separator()
             menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_overdue_view)
-            menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen …"), command=self.open_calendar_view)
+            menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen"), command=self.open_calendar_view)
             menu.add_separator()
             menu.add_command(
                 label=glide_i18n.t("ui.build_smart_view_menu.overdue_and_not_yet", "Überfällig und noch nicht erledigt"),
@@ -41422,7 +42974,7 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), state="disabled")
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("saved_view.manager.open", "Öffnen"), command=self.set_in_progress_view)
-        menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen …"), command=self.open_calendar_view)
+        menu.add_command(label=glide_i18n.t("ui.build_smart_view_menu.open_calendar", "Kalender öffnen"), command=self.open_calendar_view)
         menu.add_separator()
         menu.add_command(
             label=glide_i18n.t("ui.build_smart_view_menu.generated_automatically_from_all", "Automatisch aus allen Listen erzeugt"),
@@ -41438,7 +42990,7 @@ class ListApp:
         menu.add_command(label=self.ellipsize_sidebar_title(title), state="disabled")
         menu.add_separator()
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_overview_menu.new_list_in_this", "Neue Liste in diesem Ordner …"),
+            label=glide_i18n.t("ui.build_folder_overview_menu.new_list_in_this", "Neue Liste in diesem Ordner"),
             command=lambda: self.create_list_in_folder(self.active_folder_id),
         )
         menu.add_command(
@@ -41446,7 +42998,7 @@ class ListApp:
             command=lambda: self.create_new_drawing(self.active_folder_id),
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_folder_overview_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext) …"),
+            label=glide_i18n.t("ui.build_folder_overview_menu.edit_title_description", "Bearbeiten (Titel, Beschreibungstext)"),
             command=lambda: self.edit_folder_details(self.active_folder_id),
         )
         if folder:
@@ -41456,9 +43008,9 @@ class ListApp:
             self._add_page_label_menu(menu, folder, "folder")
         menu.add_separator()
         folder_export_menu = self._new_themed_popup_menu(menu)
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=lambda: self.export_folder_as(self.active_folder_id, "txt"))
-        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=lambda: self.export_folder_as(self.active_folder_id, "md"))
-        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=lambda: self.export_partial_backup([], [self.active_folder_id]))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=lambda: self.export_folder_as(self.active_folder_id, "txt"))
+        folder_export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=lambda: self.export_folder_as(self.active_folder_id, "md"))
+        folder_export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=lambda: self.export_partial_backup([], [self.active_folder_id]))
         menu.add_cascade(label=glide_i18n.t("menu.file.export", "Exportieren"), menu=folder_export_menu, state="normal" if folder else "disabled")
         menu.add_separator()
         menu.add_command(
@@ -41525,12 +43077,15 @@ class ListApp:
         iid = tree.identify_row(event.y)
         if not iid:
             return "break"
+        if iid in getattr(self, "sidebar_chapter_rows", {}):
+            return self.show_sidebar_chapter_menu(event, tree, iid)
         self.cancel_sidebar_rename()
         for anderer in [getattr(self, "system_listbox", None)] + self.sidebar_trees():
             if anderer is not None and anderer is not tree and anderer.selection():
                 anderer.selection_remove(*anderer.selection())
         if tree is self.system_listbox or tree in bereiche:
-            tree.selection_set(iid)
+            if iid not in tree.selection():
+                tree.selection_set(iid)
         else:
             system_selection = self.system_listbox.selection()
             if system_selection:
@@ -41793,8 +43348,67 @@ class ListApp:
             return "break"
         with self.sidebar_change() as change:
             entry["folder_id"] = None
+            entry.pop("nav_parent_id", None)
             change.mark()
         return "break"
+
+    def show_list_under_folder_dialog(self, list_id):
+        """Navigationsort (Format 27): Liste in der Seitenleiste unter einem Ordner zeigen.
+
+        Anders als Verschieben bleiben Art, Heimatordner, Verweise, Favoriten,
+        Anhänge und Kapitel unverändert; es entsteht keine Kopie.
+        """
+        entry = next((item for item in self.lists if item.get("id") == list_id), None)
+        if entry is None or self.is_inbox_list(entry) or getattr(self, "_data_read_only", False):
+            return "break"
+        policy = self.sidebar_policy()
+        aktuell = policy.nav_parent(entry)
+        choices = [(folder["id"], " › ".join(self.folder_path_titles(folder["id"])) or str(folder.get("title") or ""))
+                   for folder in self.folders
+                   if isinstance(folder, dict) and folder.get("id") and folder["id"] != aktuell
+                   and glide_sidebar.nav_problem(policy, list_id, folder["id"]) is None]
+        if not choices:
+            self.show_info(glide_i18n.t("ui.show_list_under_folder.title", "Anzeigen unter"),
+                           glide_i18n.t("ui.move_list_to_folder_dialog.there_is_no_other", "Es gibt keinen anderen Ordner als Ziel."))
+            return "break"
+        folder_id = self.themed_choice_dialog(
+            glide_i18n.t("ui.show_list_under_folder.title", "Anzeigen unter"),
+            glide_i18n.t("ui.show_list_under_folder.prompt", "Unter welchem Ordner soll sie in der Seitenleiste stehen? Heimatordner und Inhalt bleiben unverändert."),
+            sorted(choices, key=lambda pair: pair[1].casefold()))
+        if not folder_id:
+            return "break"
+        return self.set_list_navigation(list_id, folder_id)
+
+    def set_list_navigation(self, list_id, folder_id):
+        """Setzt oder löscht (``None``) den Navigationsort als ein Rückgängig-Schritt."""
+        entry = next((item for item in self.lists if item.get("id") == list_id), None)
+        if entry is None or getattr(self, "_data_read_only", False):
+            return "break"
+        if folder_id is not None and glide_sidebar.nav_problem(self.sidebar_policy(), list_id, folder_id):
+            return "break"
+        with self.sidebar_change() as change:
+            if folder_id is None or folder_id == entry.get("folder_id"):
+                entry.pop("nav_parent_id", None)
+            else:
+                entry["nav_parent_id"] = folder_id
+                self.sidebar_folder_open_states[folder_id] = True
+            self.clear_render_cache()
+            change.mark()
+        return "break"
+
+    def renew_copied_anchors(self, entry):
+        """Kopie erhält neue Kapitelanker; Verweise der Kopie auf sich selbst folgen (Format 27)."""
+        dokument, zuordnung = glide_chapters.renew_anchors(entry.get("rich_note"))
+        if not zuordnung:
+            return
+        eigen = glide_objects.uri("list", entry["id"])
+        links = dict(dokument.get("links") or {})
+        for tag, value in links.items():
+            anker = glide_objects.anchor(value)
+            if anker in zuordnung and value.startswith(eigen + "#"):
+                links[tag] = eigen + "#" + zuordnung[anker]
+        dokument["links"] = links
+        entry["rich_note"] = dokument
 
     def duplicate_list(self, list_id):
         """Legt eine unabhängige Kopie einer Liste an."""
@@ -41830,9 +43444,11 @@ class ListApp:
                     cover=copy.deepcopy(entry.get("cover")),
                     icon=copy.deepcopy(entry.get("icon")),
                     animation=copy.deepcopy(entry.get("animation")),
+                    nav_parent_id=entry.get("nav_parent_id"),
                 )
                 self.remap_rich_note_items(new_entry, zuordnung)
                 glide_objects.remap_holder(new_entry, {list_id: new_entry["id"]}, zuordnung)
+                self.renew_copied_anchors(new_entry)
                 for item in self.walk_items(new_entry.get("items", [])):
                     glide_objects.remap_holder(item, {list_id: new_entry["id"]}, {})
                 index = next((i for i, item in enumerate(self.lists) if item.get("id") == list_id), len(self.lists) - 1)
@@ -43272,6 +44888,7 @@ class ListApp:
         """Gleiche Ziehbedienung für alle vier Inhaltsbereiche."""
         tree.bind("<ButtonPress-1>", self.on_sidebar_drag_start)
         tree.bind("<B1-Motion>", self.on_sidebar_drag_motion)
+        tree.bind("<Escape>", self.cancel_sidebar_drag, add="+")
         tree.bind("<ButtonRelease-1>", self.on_sidebar_drag_end)
 
     def sidebar_event_y(self, event, tree):
@@ -43327,41 +44944,178 @@ class ListApp:
             self.sidebar_drag_has_moved = True
         if not self.sidebar_drag_has_moved:
             return
-        target_iid, _target_row = self.identify_sidebar_drop_row(event)
-        self.clear_sidebar_drop_target_tags()
-        if target_iid and target_iid != self.sidebar_drag_start_iid:
-            try:
-                target_tree = self.get_sidebar_tree_for_iid(target_iid)
-                if target_tree is None:
-                    return "break"
-                tags = set(target_tree.item(target_iid, "tags"))
-                tags.add("drop_target")
-                target_tree.item(target_iid, tags=tuple(tags))
-            except tk.TclError:
-                pass
+        self.clear_sidebar_drop_target_tags(legacy=False)
+        tree, iid, target, heading = self.sidebar_drag_destination(event)
+        source = self.sidebar_iid_to_row.get(self.sidebar_drag_start_iid)
+        if tree is not None:
+            zone = self.sidebar_drop_placement(source, tree, iid, target, event)
+            surface = heading or tree
+            bounds = tree.bbox(iid) if iid else (0, 0, surface.winfo_width(), surface.winfo_height())
+            if bounds:
+                marker = getattr(surface, "_sidebar_drop_indicator", None)
+                if marker is None:
+                    marker = surface._sidebar_drop_indicator = DropIndicator(surface)
+                color = self.theme["ui_accent"] if zone else self.theme["flag"]
+                marker.show(bounds, zone or "invalid", color=color)
+                self._sidebar_drag_indicator = marker
+            self.show_sidebar_drop_hint(event, source, target, zone)
+            self.schedule_sidebar_drag_assist(event, tree, iid, zone)
+        else:
+            self.hide_sidebar_drop_hint()
+            self.cancel_sidebar_drag_assist()
+        return "break"
+
+    # NAV-04 (Teil 05B): Ziehen auf einen Ordner verschiebt; mit gehaltener
+    # Alt-/Wahltaste ändert es nur den Anzeigeort (Format 27, `nav_parent_id`).
+    NAV_MODIFIER_MASK = 0x0010 if IS_MACOS else (0x20000 if os.name == "nt" else 0x0008)
+
+    def sidebar_drop_is_navigation(self, event, source, target):
+        return bool(source and source[0] == "list" and target and target[0] == "folder"
+                    and int(getattr(event, "state", 0) or 0) & self.NAV_MODIFIER_MASK)
+
+    def sidebar_drop_hint_text(self, event, source, target, zone):
+        """Was das Loslassen tut – vor der Operation sichtbar."""
+        if not source or not target or target[0] != "folder":
+            return None
+        if not zone and not self.sidebar_drop_is_navigation(event, source, target):
+            return None
+        ordner = self.get_folder(target[1]) or {}
+        titel = str(ordner.get("title") or "").strip() or glide_i18n.t("ui.kachel_boards.folder", "Ordner")
+        if source[0] == "list" and self.sidebar_drop_is_navigation(event, source, target):
+            if glide_sidebar.nav_problem(self.sidebar_policy(), source[1], target[1]):
+                return glide_i18n.t("ui.sidebar_drop.nav_invalid", "Hier nicht anzeigbar")
+            return glide_i18n.t("ui.sidebar_drop.nav", "Nur anzeigen unter „{folder}“ · Heimat bleibt", folder=titel)
+        return glide_i18n.t("ui.sidebar_drop.move", "Verschieben nach „{folder}“ · Alt: nur anzeigen", folder=titel)
+
+    def show_sidebar_drop_hint(self, event, source, target, zone):
+        text = self.sidebar_drop_hint_text(event, source, target, zone)
+        if text is None:
+            return self.hide_sidebar_drop_hint()
+        hinweis = getattr(self, "_sidebar_drop_hint", None)
+        if hinweis is None or not hinweis.winfo_exists():
+            hinweis = self._sidebar_drop_hint = tk.Label(self.root, bd=0, padx=6, pady=2)
+        hinweis.configure(text=text, bg=self.theme["card"], fg=self.theme["text"], font=app_font(9),
+                          highlightthickness=1, highlightbackground=self.theme["line"])
+        x = getattr(event, "x_root", 0) - self.root.winfo_rootx() + 14
+        y = getattr(event, "y_root", 0) - self.root.winfo_rooty() + 12
+        hinweis.place(x=x, y=y)
+        hinweis.tk.call("raise", hinweis._w)
+
+    def hide_sidebar_drop_hint(self):
+        hinweis = getattr(self, "_sidebar_drop_hint", None)
+        if hinweis is not None and hinweis.winfo_exists():
+            hinweis.place_forget()
+
+    def sidebar_drag_destination(self, event):
+        for key in glide_sidebar.SECTIONS:
+            heading = self.sidebar_section_heading(key)
+            if heading is not None and heading.winfo_ismapped() and self.pointer_is_over_widget(heading, event):
+                return self.sidebar_section_tree(key), None, None, heading
+        iid, row = self.identify_sidebar_drop_row(event)
+        tree = next((tree for tree in self.sidebar_trees()
+                     if tree.winfo_ismapped() and self.pointer_is_over_widget(tree, event)), None)
+        return tree, iid, row, None
+
+    def sidebar_drop_placement(self, source, tree, iid, target, event):
+        if source is None or source == target or getattr(self, "_data_read_only", False):
+            return None
+        kind, identity = source
+        policy = self.sidebar_policy()
+        objects = policy.entries if kind == "list" else policy.folders
+        obj = objects.get(identity)
+        if not obj or self.is_inbox_list(obj):
+            return None
+        section = self.sidebar_section_for_tree(tree)
+        if not target:
+            return "after" if not iid and self.sidebar_accepts(kind, identity, section) else None
+        target_kind, target_id = target
+        if target_kind == "folder":
+            zone = "into" if kind == "list" else self.sidebar_drop_zone(iid, self.sidebar_event_y(event, tree))
+            folder_id = target_id if zone == "into" else self.folder_parent_id(target_id)
+        elif target_kind == "list":
+            target_entry = policy.entries.get(target_id)
+            if not target_entry or self.is_inbox_list(target_entry):
+                return None
+            folder_id = target_entry.get("folder_id")
+            if kind == "folder":
+                # Trees always render folders before lists, so a list is not
+                # an addressable insertion neighbor for a folder.
+                return None
+            _x, y, _width, height = tree.bbox(iid) or (0, 0, 0, 0)
+            zone = "before" if self.sidebar_event_y(event, tree) < y + height / 2 else "after"
+        else:
+            return None
+        if not self.sidebar_accepts(kind, identity, section, folder_id):
+            return None
+        if kind == "folder" and not self.can_move_folder_into(identity, folder_id):
+            return None
+        if kind == "list" and zone == "into":
+            selected = self.get_selected_sidebar_list_ids()
+            if identity in selected and any(not self.sidebar_accepts("list", item, section, folder_id)
+                                            for item in selected):
+                return None
+        return zone
+
+    def cancel_sidebar_drag_assist(self):
+        job = getattr(self, "_sidebar_drag_assist_job", None)
+        if job is not None:
+            self.after_scope().cancel(job)
+        self._sidebar_drag_assist_job = None
+        self._sidebar_drag_assist_key = None
+
+    def schedule_sidebar_drag_assist(self, event, tree, iid, zone):
+        y = self.sidebar_event_y(event, tree)
+        direction = (-1 if y < 12 else 1 if y > tree.winfo_height() - 12 else 0) if 0 <= y < tree.winfo_height() else 0
+        folder = iid if zone == "into" and tree.get_children(iid) and not tree.item(iid, "open") else None
+        key = (tree, direction, folder)
+        self._sidebar_drag_assist_event = event
+        if key == getattr(self, "_sidebar_drag_assist_key", None):
+            return
+        self.cancel_sidebar_drag_assist()
+        if not direction and not folder:
+            return
+        self._sidebar_drag_assist_key = key
+
+        def advance():
+            self._sidebar_drag_assist_job = None
+            self._sidebar_drag_assist_key = None
+            if direction:
+                tree.yview_scroll(direction, "units")
+            elif folder and tree.exists(folder):
+                tree.item(folder, open=True)
+                row = self.sidebar_iid_to_row.get(folder)
+                if row and row[0] == "folder":
+                    self.sidebar_folder_open_states[row[1]] = True
+            self.on_sidebar_drag_motion(self._sidebar_drag_assist_event)
+
+        self._sidebar_drag_assist_job = self.after_scope().after(100 if direction else 550, advance)
+
+    def cancel_sidebar_drag(self, _event=None):
+        if not getattr(self, "sidebar_drag_start_iid", None):
+            return None
+        self.sidebar_drag_start_iid = None
+        self.sidebar_drag_tree = None
+        self.sidebar_drag_has_moved = False
+        self._sidebar_board_drag = None
+        self._sidebar_release_moved = True
+        self.cancel_sidebar_drag_assist()
+        self.clear_sidebar_drop_target_tags(legacy=False)
         return "break"
 
     def on_sidebar_drag_end(self, event):
+        self.hide_sidebar_drop_hint()
         deferred_page = getattr(self, "_sidebar_board_drag", None)
         self._sidebar_board_drag = None
         source_iid = self.sidebar_drag_start_iid
-        target_iid, target_row = self.identify_sidebar_drop_row(event)
-        target_tree = (self.get_sidebar_tree_for_iid(target_iid) if target_iid else
-                       next((tree for tree in self.sidebar_trees()
-                             if self.pointer_is_over_widget(tree, event)), None))
-        heading_tree = next((getattr(self, name, None) for key, name in (
-            ("pages", "pages_listbox"), ("lists", "sidebar_listbox"), ("notes", "notes_listbox"),
-            ("drawings", "drawings_listbox")) if getattr(self, "sidebar_title_row" if key == "lists" else f"{key}_title_row", None) is not None
-            and self.pointer_is_over_widget(getattr(self, "sidebar_title_row" if key == "lists" else f"{key}_title_row"), event)), None)
-        if heading_tree is not None:
-            target_tree, target_iid, target_row = heading_tree, None, None
-        pointer_inside_sidebar = target_tree in self.sidebar_trees() and (heading_tree is not None or self.pointer_is_over_widget(target_tree, event))
+        target_tree, target_iid, target_row, _heading = self.sidebar_drag_destination(event)
+        pointer_inside_sidebar = target_tree is not None
+        self.cancel_sidebar_drag_assist()
         moved = self.sidebar_drag_has_moved
         self._sidebar_release_moved = moved
         self.sidebar_drag_start_iid = None
         self.sidebar_drag_tree = None
         self.sidebar_drag_has_moved = False
-        self.clear_sidebar_drop_target_tags()
+        self.clear_sidebar_drop_target_tags(legacy=False)
         if not source_iid or not moved:
             if source_iid and deferred_page:
                 self.set_active_list(deferred_page)
@@ -43376,10 +45130,40 @@ class ListApp:
                 self.update_sidebar_list()
             return "break"
         source_row = self.sidebar_iid_to_row.get(source_iid)
+        self.hide_sidebar_drop_hint()
         if not source_row:
             return "break"
         target_section = self.sidebar_section_for_tree(target_tree)
-        if not target_row and not self.sidebar_accepts(source_row[0], source_row[1], target_section):
+        # NAV-04: Anzeigeort statt Verschiebung (Modifikator), auch für Mehrfachauswahl.
+        # Zulässigkeit nach dem Navigationsvertrag, nicht nach den Verschiebungsregeln.
+        if self.sidebar_drop_is_navigation(event, source_row, target_row) and not getattr(self, "_data_read_only", False):
+            ids = self.get_selected_sidebar_list_ids()
+            ids = ids if len(ids) > 1 and source_row[1] in ids else [source_row[1]]
+            policy = self.sidebar_policy()
+            if any(glide_sidebar.nav_problem(policy, i, target_row[1]) for i in ids):
+                self.show_info(glide_i18n.t("ui.show_list_under_folder.title", "Anzeigen unter"),
+                               glide_i18n.t("ui.sidebar_drop.nav_invalid_long", "Mindestens ein Objekt passt nicht in diesen Ordner. Nichts wurde geändert."))
+                return "break"
+            with self.sidebar_change() as change:
+                for i in ids:
+                    eintrag = next((e for e in self.lists if e.get("id") == i), None)
+                    if eintrag is None:
+                        continue
+                    if target_row[1] == eintrag.get("folder_id"):
+                        eintrag.pop("nav_parent_id", None)
+                    else:
+                        eintrag["nav_parent_id"] = target_row[1]
+                    change.mark()
+                self.sidebar_folder_open_states[target_row[1]] = True
+                self.clear_render_cache()
+            return "break"
+        zone = self.sidebar_drop_placement(source_row, target_tree, target_iid, target_row, event)
+        if zone is None:
+            # Ein Ordner in sich selbst oder einen eigenen Unterordner: nicht still verwerfen,
+            # sondern wie vor Teil 04 sagen, warum nichts geschieht.
+            if (source_row and source_row[0] == "folder" and target_row and target_row[0] == "folder"
+                    and target_row[1] != source_row[1] and not self.can_move_folder_into(source_row[1], target_row[1])):
+                self.report_blocked_folder_move()
             return "break"
 
         # Mehrfachauswahl: alle markierten Listen gleiten gemeinsam in den Ordner.
@@ -43517,7 +45301,14 @@ class ListApp:
             return "after"
         return "into"
 
-    def clear_sidebar_drop_target_tags(self):
+    def clear_sidebar_drop_target_tags(self, *, legacy=True):
+        marker = getattr(self, "_sidebar_drag_indicator", None)
+        if marker is not None:
+            marker.clear()
+            self._sidebar_drag_indicator = None
+
+        if not legacy:
+            return
         for tree in [getattr(self, "system_listbox", None), *self.sidebar_trees()]:
             if tree is None:
                 continue
@@ -43561,6 +45352,7 @@ class ListApp:
         if not self.ensure_journal_moment(list_entry, folder_id):
             return False
         list_entry["folder_id"] = folder_id
+        list_entry.pop("nav_parent_id", None)  # Verschieben setzt Heimat und Anzeige gleich (Format 27)
         # In der internen Reihenfolge ans Ende setzen, damit die Sortierung innerhalb des Ordners nachvollziehbar ist.
         self.lists = [entry for entry in self.lists if entry.get("id") != list_id]
         self.lists.append(list_entry)
@@ -43583,6 +45375,7 @@ class ListApp:
         self.lists = [entry for entry in self.lists if entry.get("id") != source_id]
         target_index = next((idx for idx, entry in enumerate(self.lists) if entry.get("id") == target_id), len(self.lists))
         source["folder_id"] = target.get("folder_id")
+        source.pop("nav_parent_id", None)
         insert_index = target_index if place == "before" else target_index + 1
         self.lists.insert(insert_index, source)
         return True
@@ -43593,6 +45386,7 @@ class ListApp:
             return False
         self.lists = [entry for entry in self.lists if entry.get("id") != list_id]
         source["folder_id"] = None
+        source.pop("nav_parent_id", None)
         self.lists.append(source)
         return True
 
@@ -44035,6 +45829,7 @@ class ListApp:
                         live_lists=entry.get("live_lists"), cover=entry.get("cover"),
                         animation=copy.deepcopy(entry.get("animation")),
                         notion_source=entry.get("notion_source"),
+                        nav_parent_id=entry.get("nav_parent_id"),
                     )
                 )
 
@@ -44200,14 +45995,25 @@ class ListApp:
     # UI
     # -----------------------------
     def create_ui(self):
-        self.shell = self.register_theme_widget(tk.Frame(self.root, bg=self.theme["bg"]), "bg")
-        self.shell.pack(fill="both", expand=True, padx=self.WINDOW_PAD_X, pady=self.WINDOW_PAD_Y)
+        self.sidebar_controller = glide_sidebar_host.mount_listapp_workspace_host(self, translate=glide_i18n.t)
+        self.shell = self.workspace_host = self.sidebar_controller.host
+        self._workspace_pane = self._workspace_pane
+        self.sidebar_shell = self.shell.sidebar
+        self.sidebar_frame = self.sidebar_frame
+        self.sidebar_rail = self.sidebar_controller.adapter.compact_container
+        pane = self._workspace_pane
         self.storage_notice = self.make_button(self.shell, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), self.show_storage_status,
                                               "muted", height=32, font=app_font(9), bg_key="bg")
         self.refresh_storage_sizes()
 
-        # Der Kopf fluchtet mit dem Inhalt; die Seitenleiste belegt links die volle Höhe.
-        top_frame = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        # Kopfidentität und vorhandene Werkzeugzeile teilen dieselbe Kartenfläche.
+        self.header_card = GlideHeaderCard(
+            pane, self.theme, radius=self.HOME_CARD_RADIUS,
+            padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
+        self.header_card.set_glass(self.glass_enabled())
+        self.header_card.pack(fill="x")
+        top_frame = self.register_theme_widget(
+            tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
         top_frame.pack(fill="x")
         self.header_frame = top_frame
         top_frame.bind("<Configure>", self.update_header_title, add="+")
@@ -44228,12 +46034,12 @@ class ListApp:
         # Ansicht – die Kopfzeile steht beim Wechseln still. Ein Klick öffnet
         # „Über Glide“, wo das Logo groß steht.
         self.header_logo = self.register_theme_widget(
-            tk.Canvas(top_frame, bg=self.theme["bg"], highlightthickness=0, bd=0, width=1, height=1,
-                      cursor="hand2", takefocus=0), "bg")
+            tk.Canvas(top_frame, bg=self.theme["card"], highlightthickness=0, bd=0, width=1, height=1,
+                      cursor="hand2", takefocus=0), "card")
         self.header_logo.bind("<Button-1>", lambda _event: self.show_about_dialog())
         self.add_tooltip(self.header_logo, glide_i18n.t("menu.help.about", 'Über {app_name}', app_name=APP_NAME))
 
-        title_block = self.register_theme_widget(tk.Frame(top_frame, bg=self.theme["bg"]), "bg")
+        title_block = self.register_theme_widget(tk.Frame(top_frame, bg=self.theme["card"]), "card")
         self.title_block = title_block
         # Kennzahlen verschiedener Ansichten dürfen den Titelblock nicht
         # innerhalb der festen Kopfhöhe um einen Pixel neu zentrieren.
@@ -44243,34 +46049,34 @@ class ListApp:
         # Ansicht von Seiten in Ordnern nach unten; der Nutzer will feste
         # Bestandteile, die sich beim Wechseln nie verschieben. Geblieben ist
         # nur der Rückweg zur Pinnwand – in der Titelzeile, die es immer gibt.
-        title_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["bg"]), "bg")
+        title_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["card"]), "card")
         title_row.pack(anchor="w", fill="x")
         self.title_row = title_row
         # Rechte Kennzahlen können ihre Breite ändern, ohne dass der äußere
         # Kopf ein Configure meldet. Den Titel nach seiner echten Zuteilung
         # nachführen, damit er auch dann rechtzeitig gekürzt wird.
         title_row.bind("<Configure>", self.update_header_title, add="+")
-        self.path_row = self.register_theme_widget(tk.Frame(title_row, bg=self.theme["bg"]), "bg")
+        self.path_row = self.register_theme_widget(tk.Frame(title_row, bg=self.theme["card"]), "card")
 
         self.title_label = self.register_theme_widget(
             CanvasLabel(
                 title_row,
                 text=self.app_title,
                 font=self.header_title_font(), inset_y=0, pady=0, fit_ink=True,
-                bg=self.theme["bg"],
+                bg=self.theme["card"],
                 fg=self.theme.get("view_title", self.theme["text"]),
                 cursor="hand2",
             ),
-            "bg",
+            "card",
             "view_title",
         )
         self.title_label.pack(side="left", anchor="w")
         self.title_label.bind("<Double-Button-1>", lambda event: self.edit_title())
         # U10: alle Kennzahlen und Eigenschaften in der vorhandenen Unterzeile.
-        self.subtitle_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["bg"]), "bg")
+        self.subtitle_row = self.register_theme_widget(tk.Frame(title_block, bg=self.theme["card"]), "card")
         self.subtitle_row.pack(fill="x", anchor="w")
         self.subtitle_row.bind("<Configure>", self.fit_stats_text, add="+")
-        self.page_chip_row = self.register_theme_widget(tk.Frame(self.subtitle_row, bg=self.theme["bg"]), "bg")
+        self.page_chip_row = self.register_theme_widget(tk.Frame(self.subtitle_row, bg=self.theme["card"]), "card")
         self.page_chip_row.bind("<Configure>", self.fit_page_chips, add="+")
 
         # Bis 27.09.2026 stand darunter eine eigene Zeile für den
@@ -44285,15 +46091,11 @@ class ListApp:
         # Die Unterzeile behält die volle Breite.
         # Gemeinsamer Vorfahr erlaubt dieselben Knöpfe wahlweise in der
         # Titel- oder Eingabezeile, ohne eine zweite Instanz zu erzeugen.
-        self.header_controls = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
+        self.header_controls = self.register_theme_widget(tk.Frame(pane, bg=self.theme["card"]), "card")
         self.header_controls_slot = self.register_theme_widget(
-            tk.Frame(title_row, bg=self.theme["bg"], height=self.HEADER_CONTROL_HEIGHT), "bg")
+            tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
         self.create_menubar()
-        self.settings_button = self.make_button(self.header_controls, self.ICONS["settings"],
-                                                self.show_settings_dialog, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("settings", 16))
-        self.settings_button.pack(side="right")
-        self.add_tooltip(self.settings_button, glide_i18n.t("ui.create_ui.settings_design_profile_and", "Einstellungen · Design, Profil und Bedienung"))
         # Seit dem 27.09.2026 trägt die Kopfzeile nur Symbole: „Aktionen“ und
         # „Benachrichtigungen“ standen als Wörter zwischen Zeichen gleicher
         # Aufgabe (Aufräumen, Form folgt Funktion). Die Bedeutung steht im
@@ -44303,7 +46105,7 @@ class ListApp:
         self.notifications_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.capture_button = self.make_button(self.header_controls, self.ICONS["capture"], self.show_quick_capture,
                                                "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("capture", 16))
-        self.capture_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
+        self.capture_button.pack(side="right")
         self.add_tooltip(self.capture_button, glide_i18n.t("ui.create_ui.quick_capture", 'Schnellerfassung · {accel}', accel=self.accel("Alt", "N")))
         # Die Lupe öffnet die Suche über Seiten, Punkte und Aktionen – dieselbe
         # wie Strg/Cmd+O. Sie steht neben ⌘, der Suche nur über Aktionen.
@@ -44311,6 +46113,7 @@ class ListApp:
         # größere Schrift gleicht die Gewichte in der Reihe aus.
         self.search_button = self.make_button(self.header_controls, self.ICONS["search"], self.show_quick_open,
                                               "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
+        self.search_button.set_drawn_icon("search")
         self.add_tooltip(self.search_button, glide_i18n.t("ui.create_ui.search_pages_items_and", 'Suchen: Seiten, Punkte und Aktionen · {accel}', accel=self.accel("O")))
         self.search_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
         self.actions_button = self.make_button(self.header_controls, self.ICONS["actions"], self.show_actions_dialog,
@@ -44330,9 +46133,9 @@ class ListApp:
         # schaltet jetzt Einstellungen › Darstellung und Bedienung für alle
         # Ansichten gemeinsam.
         self.sidebar_toggle_button = self.make_button(self.header_controls, self.ICONS["sidebar"],
-                                                      self.toggle_sidebar, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
+                                                      self.sidebar_controller.toggle, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
         self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        self.add_tooltip(self.sidebar_toggle_button, glide_i18n.t("ui.create_ui.lists_and_folders_bar", "Listen- und Ordnerleiste"))
+        self.sidebar_controller._sync_toggle_button()
 
         # Die Druckausgabe gibt es seit 3.17, aber sie lag
         # ausschließlich im Menü „Datei" und hinter Strg+P. Wer beides nicht
@@ -44364,9 +46167,16 @@ class ListApp:
         # schmalem Fenster aus der Kopfzeile und den Aktionsreihen weicht.
         # Es erscheint nur dann – bei breitem Fenster wäre es ein Knopf ohne
         # Inhalt.
-        self.header_overflow_button = self.make_button(
-            self.header_controls, self.ICONS["overflow"], self.show_header_overflow_menu,
-            "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=app_font(16))
+        self.header_overflow_button = self.make_square_symbol_button(
+            self.header_controls,
+            self.ICONS["overflow"],
+            self.show_header_overflow_menu,
+            size=42,
+            color_key="muted",
+            surface="card",
+            outline=True,
+        )
+        self.header_overflow_button.pack(side="right")
         self.add_tooltip(self.header_overflow_button, glide_i18n.t("ui.create_ui.more_actions_in_this", "Weitere Aktionen dieser Ansicht"))
 
         # Kennzahlenzeile. Die Labels der geöffneten Seite stehen seit dem
@@ -44375,7 +46185,7 @@ class ListApp:
         # unter dem Titel neben dem Logo, nicht mehr rechts unter den Knöpfen;
         # sie werden nur gepackt, wenn sie Text tragen (`fit_stats_text`).
         self.header_meta = self.register_theme_widget(
-            tk.Frame(self.subtitle_row, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.subtitle_row, bg=self.theme["card"]), "card"
         )
 
 
@@ -44383,38 +46193,14 @@ class ListApp:
         # Liste. Eingabe- und Suchzeile liegen seit 3.0 beide im rechten
         # Bereich – dadurch beginnt die Übersicht der Listen und Ordner ganz
         # oben, auf Höhe der Eingabe.
-        self.reminder_status = self.register_theme_widget(CanvasLabel(self.shell,
+        self.reminder_status = self.register_theme_widget(CanvasLabel(pane,
             text="", bg=self.theme["bg"], fg=self.theme["muted"],
             font=app_font(10), anchor="w", justify="left", wraplength=600), "bg", "muted")
 
-        self.main_area = self.register_theme_widget(tk.Frame(self.shell, bg=self.theme["bg"]), "bg")
-        self.main_area.pack(fill="both", expand=True, pady=(2, 0))
+        self.main_area = self.register_theme_widget(tk.Frame(pane, bg=self.theme["bg"]), "bg")
+        self.main_area.pack(fill="both", expand=True)
 
-        self.sidebar_shell = self.make_rounded_container(
-            self.shell,
-            fill_key="card",
-            outline_key="line",
-            radius=18,
-            padding=glide_design.SPACING[10],
-            width=250,
-        )
-        # Oben bündig mit der Suchzeile des rechten Bereichs.
-        self.sidebar_shell.pack(side="left", fill="y", before=top_frame,
-                                padx=(glide_design.SPACING[0], glide_design.SPACING[18]),
-                                pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
-        self.sidebar_shell.pack_propagate(False)
-        self.sidebar_frame = self.register_theme_widget(tk.Frame(self.sidebar_shell.inner, bg=self.theme["card"]), "card")
-        self.sidebar_frame.pack(fill="both", expand=True)
         self.create_list_sidebar()
-        # OB05 (3.33.21): schmale Seitenleiste als dritter Zustand. Gepackt
-        # wird sie nur in `_apply_sidebar_visibility`.
-        self.sidebar_rail = self.make_rounded_container(
-            self.shell, fill_key="card", outline_key="line", radius=18,
-            padding=glide_design.SPACING[6], width=self.SIDEBAR_RAIL_WIDTH)
-        self.sidebar_rail.pack_propagate(False)
-        self.sidebar_rail_frame = self.register_theme_widget(
-            tk.Frame(self.sidebar_rail.inner, bg=self.theme["card"]), "card")
-        self.sidebar_rail_frame.pack(fill="both", expand=True)
 
         self.content_frame = self.register_theme_widget(tk.Frame(self.main_area, bg=self.theme["bg"]), "bg")
         self.content_frame.pack(side="left", fill="both", expand=True, pady=(glide_design.SPACING[0], self.PAGE_BOTTOM_GAP))
@@ -44423,20 +46209,18 @@ class ListApp:
         # Eingabe und Suche teilen bei ausreichender Breite eine Zeile.
         # Der Rahmen bleibt beim Ansichtswechsel erhalten; Seitenwerkzeuge
         # nutzen denselben Platz, statt zwei leere Zeilen zu reservieren.
-        self.content_toolbar = self.register_theme_widget(
-            tk.Frame(self.content_frame, bg=self.theme["bg"], height=40), "bg")
-        self.content_toolbar.pack(fill="x")
+        self.content_toolbar = self.header_card.tools
         self.content_toolbar.pack_propagate(False)
         self.content_toolbar.bind("<Configure>", self.schedule_fixed_layout_sync, add="+")
         self.header_action_fallback = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg")
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card")
 
         # Eingabezeile über der Liste. Sie stand bis 2.12.0 über die volle
         # Fensterbreite und schob damit die Listenübersicht nach unten. Jetzt
         # beginnt sie auf derselben Flucht wie das Suchfeld, und die
         # Seitenleiste startet auf ihrer Höhe.
         input_frame = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card"
         )
         self.input_frame = input_frame
         input_frame.pack(side="left", fill="both", expand=True, padx=(0, 8))
@@ -44458,7 +46242,7 @@ class ListApp:
 
         self.entry = tk.Entry(
             self.entry_inner,
-            font=app_font(12), width=12,
+            font=app_font(glide_design.FONT_SIZES["body"]), width=12,
             bg=self.theme["input"],
             fg=self.theme["text"],
             insertbackground=self.theme["text"],
@@ -44475,6 +46259,14 @@ class ListApp:
         self.entry.bind("<FocusIn>", self.clear_entry_placeholder)
         self.entry.bind("<FocusOut>", self.set_entry_placeholder)
         self.entry.bind("<FocusOut>", lambda e: self.hide_slash_hint(), add="+")
+        def _sync_entry_focus(active, b=self.entry_border):
+            if not b.winfo_exists():
+                return
+            b.outline_key = "ui_accent" if active else "input_border"
+            b.outline_color = self.theme.get(b.outline_key, self.theme["accent"])
+            b._draw()
+        self.entry.bind("<FocusIn>", lambda _e: _sync_entry_focus(True), add="+")
+        self.entry.bind("<FocusOut>", lambda _e: _sync_entry_focus(False), add="+")
         self.entry.bind("<KeyRelease>", self.update_slash_hint, add="+")
         self.entry.bind("<Tab>", self.complete_slash_command, add="+")
         self.entry.bind("<Escape>", lambda e: self.hide_slash_hint(), add="+")
@@ -44500,6 +46292,22 @@ class ListApp:
         self.add_button.pack(side="right")
         self.add_tooltip(self.add_button, glide_i18n.t("ui.create_ui.add_task_enter_extended", "Aufgabe hinzufügen (Enter) · erweiterte Eingabe mit Umschalt+Enter"))
         self.entry.bind("<Shift-Return>", lambda _event: (self.add_item_advanced(), "break")[1], add="+")
+        # UX-04 (27.11.2026): Die erweiterte Eingabe zusätzlich als kompakter
+        # Symbolknopf links vom „+“ – derselbe Einstieg wie Umschalt+Enter und
+        # Menü, kein zweiter Eingabeweg. Weicht bei zu schmaler Eingabezeile.
+        self.advanced_icon_button = self.make_button(
+            input_frame,
+            # ✎ wie „Bearbeiten“: dieselbe Maske. ☰ ist schon „Details“ rechts daneben.
+            text=self.ICONS["edit"],
+            command=self.add_item_advanced,
+            color_key="muted",
+            width=38, height=38,
+        )
+        self.advanced_icon_button._accessible_name = glide_i18n.t(
+            "ui.create_ui.extended_input", "Erweiterte Eingabe")
+        self.advanced_icon_button.pack(side="right", padx=(0, 6))
+        self.add_tooltip(self.advanced_icon_button, glide_i18n.t(
+            "ui.create_ui.extended_input_tooltip", "Erweiterte Eingabe mit allen Angaben (Umschalt+Enter)"))
         # Der frühere Textknopf bleibt als Objekt für bestehende Verweise,
         # wird aber nicht mehr eingeblendet (Menü, Palette und Kürzel führen hin).
         self.advanced_add_button = self.make_button(
@@ -44512,22 +46320,22 @@ class ListApp:
 
         # Suche und Filter über der Liste.
         self.search_frame = self.register_theme_widget(
-            tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg"
+            tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card"
         )
         self.search_frame.pack(side="left", fill="both", expand=True)
         # Gemeinsame kompakte Leiste: Eingabe und Suche teilen sich eine
         # Reihe. Ansichten ohne Eingabe/Suche tragen hier ihre Werkzeuge;
         # bei schmalen Fenstern wachsen nur die tatsächlich benötigten Reihen.
-        self.tool_band = self.register_theme_widget(tk.Frame(self.content_toolbar, bg=self.theme["bg"]), "bg")
+        self.tool_band = self.register_theme_widget(tk.Frame(self.content_toolbar, bg=self.theme["card"]), "card")
         self.tool_band.pack_propagate(False)
-        self.tool_band_inner = self.register_theme_widget(tk.Frame(self.tool_band, bg=self.theme["bg"]), "bg")
+        self.tool_band_inner = self.register_theme_widget(tk.Frame(self.tool_band, bg=self.theme["card"]), "card")
         self.tool_band_inner.pack(side="left", fill="both", expand=True)
         self.tool_band_inner.bind("<Configure>", self.schedule_fixed_layout_sync, add="+")
         # Kurzer Hinweis rechts neben den Werkzeugen; der vollständige Text
         # bleibt über den Tooltip erreichbar und beansprucht keine eigene Reihe.
         self.tool_band_hint = self.register_theme_widget(
-            CanvasLabel(self.tool_band, text="", font=app_font(9), bg=self.theme["bg"], fg=self.theme["muted"],
-                        justify="left", anchor="w"), "bg", "muted")
+            CanvasLabel(self.tool_band, text="", font=app_font(9), bg=self.theme["card"], fg=self.theme["muted"],
+                        justify="left", anchor="w"), "card", "muted")
         self.tool_band_hint.pack(side="right", anchor="center", padx=(8, 0))
         self.tool_band.bind("<Configure>", lambda _event: self.sync_tool_band_hint(), add="+")
         self.search_frame.bind("<Configure>", self.update_responsive_filter_visibility)
@@ -44542,12 +46350,15 @@ class ListApp:
             radius=12,
             font=app_font(9, "bold"),
         )
+        self.clear_search_button._accessible_name = glide_i18n.t(
+            "ui.create_ui.clear_search", "Suche löschen")
+        self.add_tooltip(self.clear_search_button, self.clear_search_button._accessible_name)
         self.clear_search_button.pack(side="right")
         # Liste, Tabelle und Pinnwand sind drei gleichwertige Darstellungen
         # derselben Punkte – ein fester Umschalter, die aktive hervorgehoben.
         # Bis 27.09.2026 standen hier je zwei wechselnde Knöpfe für die
         # jeweils anderen Ansichten; wo man war, zeigte keiner (Aufräumen).
-        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["bg"]), "bg")
+        self.view_switch = self.register_theme_widget(tk.Frame(self.search_frame, bg=self.theme["card"]), "card")
         self._view_switch_active = None
         for name, text, befehl, hinweis in (
                 ("list_view_button", glide_i18n.t("editor.toolbar.list", "Liste"), self.open_list_view, glide_i18n.t("ui.create_ui.items_as_a_list", "Punkte als Liste")),
@@ -44563,7 +46374,7 @@ class ListApp:
             self.add_tooltip(knopf, text + " – " + hinweis)
             setattr(self, name, knopf)
         self.table_columns_button = self.make_button(
-            self.search_frame, glide_i18n.t("ui.create_ui.columns", "Spalten …"), self.show_table_columns_dialog,
+            self.search_frame, glide_i18n.t("ui.create_ui.columns", "Spalten"), self.show_table_columns_dialog,
             "muted", width=90, height=38, font=app_font(9, "bold"),
         )
         # „Anzeige“ steuert, wie viel eine Zeile zeigt.
@@ -44590,10 +46401,14 @@ class ListApp:
             self.search_frame, "◂", self.plan_day_backward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_prev_button,
+                         glide_i18n.t("ui.menubar_structure.today_previous_day", "Heute: Tag zurück"))
         self.plan_day_next_button = self.make_button(
             self.search_frame, "▸", self.plan_day_forward,
             "muted", width=52, height=38, font=app_font(9, "bold"),
         )
+        self.add_tooltip(self.plan_day_next_button,
+                         glide_i18n.t("ui.menubar_structure.today_next_day", "Heute: Tag vor"))
         # Stundenraster (zweiter Ausbau 3.30): zuschaltbar neben dem Zeitplan.
         self.plan_day_grid_button = self.make_button(
             self.search_frame, glide_i18n.t("ui.plan_day.grid", "Raster"), self.toggle_plan_day_grid,
@@ -44601,7 +46416,7 @@ class ListApp:
         )
         # Tagesbeginn und Tagesabschluss sind seit 3.33.6 (D14) Modi von „Heute“.
         self.plan_day_mode_button = self.make_button(
-            self.search_frame, glide_i18n.t("ui.create_ui.day", "Tag …"), self.show_plan_day_mode_menu,
+            self.search_frame, glide_i18n.t("ui.create_ui.day", "Tag"), self.show_plan_day_mode_menu,
             "muted", width=72, height=38, font=app_font(9, "bold"),
         )
         self.add_tooltip(self.plan_day_mode_button, glide_i18n.t("ui.create_ui.day_start_or_day", "Tagesbeginn oder Tagesabschluss"))
@@ -44643,38 +46458,11 @@ class ListApp:
         )
         self.hide_done_check.pack(fill="both", expand=True, ipady=glide_design.SPACING[0], padx=(glide_design.SPACING[2], glide_design.SPACING[2]), pady=glide_design.SPACING[0])
 
-        self.search_border = self.make_rounded_container(
-            self.search_frame,
-            fill_key="input",
-            outline_key="input_border",
-            radius=16,
-            padding=glide_design.SPACING[1],
-            height=38,
-            inner_pad_x=glide_design.SPACING[10],
-            inner_pad_y=3,
-        )
-        self.search_border.pack(side="left", fill="x", expand=True, padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
-        self.search_border.pack_propagate(False)
+        self.search_border, self.search_entry = self.build_content_search_field(self.search_frame, self.search_var)
+        self.search_border.pack_configure(padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
         self.search_inner = self.search_border.inner
-
-        self.search_entry = tk.Entry(
-            self.search_inner,
-            textvariable=self.search_var,
-            font=app_font(12), width=12,
-            bg=self.theme["input"],
-            fg=self.theme["text"],
-            insertbackground=self.theme["text"],
-            relief="flat",
-            bd=0,
-            borderwidth=0,
-            highlightthickness=0,
-            highlightbackground=self.theme["input"],
-            highlightcolor=self.theme["input"],
-            selectborderwidth=0,
-        )
-        self.search_entry.pack(fill="both", expand=True, ipady=glide_design.SPACING[0], padx=(glide_design.SPACING[2], glide_design.SPACING[2]), pady=glide_design.SPACING[0])
-        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder)
-        self.search_entry.bind("<FocusOut>", self.set_search_placeholder)
+        self.search_entry.bind("<FocusIn>", self.clear_search_placeholder, add="+")
+        self.search_entry.bind("<FocusOut>", self.set_search_placeholder, add="+")
         self.search_var.trace_add("write", lambda *_: self.schedule_search_refresh())
         self.set_entry_placeholder()
         self.set_search_placeholder()
@@ -44782,6 +46570,7 @@ class ListApp:
         )
         self.tree.pack(side="left", fill="both", expand=True,
                        padx=(glide_design.SPACING[14], self.ROW_ACTION_WIDTH), pady=4)
+        self.build_inline_task_entry()
         self.tree.column("text_gap", anchor="w", stretch=False, minwidth=0,
                          width=self.TASK_METADATA_GAP)
         self.tree.heading("#0", text="")
@@ -44841,7 +46630,7 @@ class ListApp:
         self.tree.bind("<Double-Button-1>", self.activate_tree_row)
         self.tree.bind("<Return>", self.activate_tree_row)
         self.tree.bind("<<TreeviewSelect>>", self.sync_task_inspector_selection, add="+")
-        self.tree.bind("<<TreeviewSelect>>", lambda _event: self.show_quick_plan_row(), add="+")
+        self.tree.bind("<<TreeviewSelect>>", self.schedule_row_actions, add="+")
         self.tree.bind("<Button-3>", self.show_item_context_menu)
         if IS_MACOS:
             # Unter macOS meldet Tk den Rechtsklick als Knopf 2. Auf Windows
@@ -44923,9 +46712,13 @@ class ListApp:
         self.labels_button = self.make_button(leiste.inner, glide_i18n.t("ui.create_ui.labels", '{labels}  Labels', labels=self.ICONS['labels']),
                                               self.show_selection_labels_menu, "muted", **knopf)
         self.delete_button = self.make_button(leiste.inner, glide_i18n.t("button.delete", "Löschen"), self.delete_item, "delete", **knopf)
+        self.clear_selection_button = self.make_button(leiste.inner, glide_i18n.t("ui.quick_plan.clear", "Auswahl aufheben"),
+                                                       lambda: glide_selection.clear_selection(self), "muted", **knopf)
+        self.selection_overflow_button = self.make_button(leiste.inner, self.ICONS["overflow"],
+                                                          lambda: glide_selection.show_overflow(self), "muted", width=32)
         self.selection_buttons = (self.flag_button, self.due_button, self.plan_button,
                                   self.labels_button, self.delete_button)
-        self.tree.bind("<<TreeviewSelect>>", self.sync_selection_bar, add="+")
+        self.tree.bind("<<TreeviewSelect>>", lambda _event: glide_selection.schedule_sync(self), add="+")
         self.tree.bind("<Leave>", self.leave_quick_plan_row, add="+")
         self.tree.bind("<Configure>", self.schedule_row_actions, add="+")
 
@@ -44936,12 +46729,12 @@ class ListApp:
                 self.header_meta,
                 text="",
                 font=app_font(glide_design.FONT_SIZES["caption"], "bold"), inset_y=0, padx=0, pady=0, fit_ink=True,
-                bg=self.theme["bg"],
+                bg=self.theme["card"],
                 fg=self.theme["muted"],
                 anchor="w",
                 justify="left",
             ),
-            "bg",
+            "card",
             "muted",
         )
         self.stats_label.pack(side="left", anchor="w")
@@ -44954,6 +46747,7 @@ class ListApp:
         self.update_header_title()
         self.create_home_panel()
         self.workspace = SavedViewWorkspace(self)
+        self.sync_header_card_tools()
 
     # ------------------------------------------------------------------
     # Was bei schmalem Fenster zuerst weicht.
@@ -45062,14 +46856,13 @@ class ListApp:
         # Die Zahl offener Hinweise ist die eigentliche Information; das Wort
         # „Benachrichtigungen“ ist nur ihre Überschrift.
         self.apply_reminder_badge()
-        # Das Zahnrad ist die äußerste Schaltfläche der
-        # Kopfzeile und steht damit auf derselben rechten Flucht wie
-        # „Hinzufügen" und „Anzeige" darunter – also ohne rechten Abstand.
-        # Bis 3.23 packte diese Stelle es mit `padx=(0, 8)` neu, sobald die
-        # Dichtestufe einmal wechselte; danach stand es acht Pixel vor der
-        # Flucht, ohne dass am Aufbau etwas zu sehen gewesen wäre.
+        # Die äußerste rechte Schaltfläche der Kopfzeile steht auf derselben
+        # rechten Flucht wie „Hinzufügen" und „Anzeige" darunter – also ohne
+        # rechten Abstand (`pack_header_controls()` setzt ihn für den ersten
+        # sichtbaren Kopfknopf auf `(0, 0)`).
         self.pack_header_controls()
         self.sync_header_action_host()
+        self.sync_header_card_tools()
         self.sync_header_logo()
         self.sync_action_density()
         self.update_header_title()
@@ -45114,14 +46907,10 @@ class ListApp:
                     fallback.pack(fill="both", expand=True)
             elif fallback.winfo_manager():
                 fallback.pack_forget()
-            if overview:
-                if docked and target is fallback and not self.content_toolbar.winfo_manager():
-                    self.content_toolbar.pack(fill="x", before=home)
-                elif target is not fallback and self.content_toolbar.winfo_manager():
-                    self.content_toolbar.pack_forget()
             controls = self.header_controls
             if docked:
                 if controls.winfo_manager() == "pack" and str(controls.pack_info()["in"]) == str(target):
+                    self.sync_header_card_tools()
                     return
                 controls.place_forget()
                 self.header_controls_slot.pack_forget()
@@ -45129,7 +46918,7 @@ class ListApp:
                 others = target.pack_slaves()
                 # Feste Oberkante in jeder Trägerzeile (Entscheidung 27.09.2026).
                 options = {"in_": target, "side": "right", "padx": (8, 0),
-                           "anchor": "n", "pady": (1, 0)}
+                           "anchor": "n", "pady": (self.DOCKED_HEADER_CONTROL_TOP_PAD, 0)}
                 if others:
                     options["before"] = others[0]
                 controls.pack(**options)
@@ -45137,6 +46926,9 @@ class ListApp:
                     # Rechte Aktionen und Plus zuerst reservieren; ein langes
                     # Eingabefeld darf den Hinzufügen-Knopf nicht verdrängen.
                     self.add_button.pack_configure(before=self.entry_border)
+                    symbol = getattr(self, "advanced_icon_button", None)
+                    if symbol is not None and symbol.winfo_manager() == "pack":
+                        symbol.pack_configure(before=self.entry_border)
                 elif target is self.search_frame:
                     self.pin_view_switch_right()
             elif controls.winfo_manager() != "place":
@@ -45146,7 +46938,28 @@ class ListApp:
                 return
             controls.tkraise()
             self.update_header_title()
+            self.sync_header_card_tools()
         except (tk.TclError, AttributeError):
+            return
+
+    def sync_header_card_tools(self):
+        """Show the card's second row only while an existing tool row is active."""
+        card = getattr(self, "header_card", None)
+        if card is None:
+            return
+        try:
+            visible = any(
+                getattr(self, name, None) is not None
+                and getattr(self, name).winfo_manager() == "pack"
+                for name in ("overview_search_row", "input_frame", "search_frame",
+                             "tool_band", "header_action_fallback")
+            )
+            if visible and not card.tools.winfo_manager():
+                card.tools.pack(fill="x", pady=(glide_design.header_layout()["tools_gap"], 0))
+            elif not visible and card.tools.winfo_manager():
+                card.tools.pack_forget()
+            card.schedule_layout()
+        except tk.TclError:
             return
 
     def place_header_controls_in_title(self):
@@ -45160,11 +46973,9 @@ class ListApp:
     def pack_header_controls(self):
         """Packt die Kopfzeilenknöpfe in fester Reihenfolge von rechts nach links.
 
-        Bis 26.09.2026 packte der Dichtewechsel einzelne Knöpfe neu. Tk hängt
-        einen neu gepackten Knopf hinten an – bei `side="right"` also links.
-        Nach dem ersten Wechsel stand das Zahnrad ganz links statt auf der
-        rechten Flucht, und im Minimalzustand der Überlauf links außen. Jetzt
-        gilt eine Reihenfolge; gepackt wird nur, wenn sie sich ändert.
+        Der jeweils äußerste rechte sichtbare Kopfknopf (`soll[0]`) erhält
+        `padx=(0, 0)` und steht bündig auf der rechten Flucht (D113 Variante B
+        ohne redundantes Kopf-Zahnrad); alle weiteren folgen mit 8 px Abstand.
         """
         leiste = getattr(self, "header_controls", None)
         if leiste is None:
@@ -45173,7 +46984,6 @@ class ListApp:
         pending = bool(getattr(self, "_pending_reminder_count", 0))
         reihe = (
             ("header_overflow_button", minimal and not pending, (0, 0)),
-            ("settings_button", not minimal and not pending, (0, 0)),
             ("notifications_button", pending, (0, 0)),
             # Unter HEADER_CAPTURE_MIN_WIDTH weicht die Schnellerfassung ins
             # Überlaufmenü (Kürzel bleiben), damit der Titel lesbar bleibt.
@@ -45184,6 +46994,8 @@ class ListApp:
         )
         soll = [(getattr(self, name, None), rand) for name, sichtbar, rand in reihe
                 if sichtbar and getattr(self, name, None) is not None]
+        if soll:
+            soll[0] = (soll[0][0], (0, 0))
         try:
             bisher = leiste.pack_slaves()
             if [knopf for knopf, _rand in soll] != bisher:
@@ -45230,11 +47042,12 @@ class ListApp:
     def show_header_overflow_menu(self, event=None):
         """Die bei schmalem Fenster ausgeblendeten Aktionen als Menü."""
         menu = self._new_themed_popup_menu()
+        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen"), command=self.show_settings_dialog)
+        menu.add_separator()
         if not self.capture_button.winfo_manager():
-            menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung …"), command=self.show_quick_capture)
-        menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), command=self.show_print_dialog)
+            menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), command=self.show_quick_capture)
+        menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), command=self.show_print_dialog)
         menu.add_command(label=glide_i18n.t("ui.get_display_title.change_history", "Änderungsverlauf"), command=self.open_history_view)
-        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen …"), command=self.show_settings_dialog)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.delete_completed_items", "Erledigte Punkte löschen"), command=lambda: self.remove_done_items())
         menu.add_command(label=glide_i18n.t("ui.show_side_recent_searches.clear_list", "Liste leeren"), command=self.clear_list)
@@ -45243,7 +47056,7 @@ class ListApp:
         menu.add_command(label=glide_i18n.t("menu.edit.undo", "Rückgängig"), command=self.undo_last_change)
         menu.add_command(label=glide_i18n.t("menu.edit.redo", "Wiederholen"), command=self.redo_last_change)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.search_all_actions", "Alle Aktionen durchsuchen …"), command=self.show_actions_dialog)
+        menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.search_all_actions", "Alle Aktionen durchsuchen"), command=self.show_actions_dialog)
         knopf = getattr(self, "header_overflow_button", None)
         try:
             if knopf is not None and knopf.winfo_ismapped():
@@ -45255,51 +47068,7 @@ class ListApp:
         return "break"
 
     def sync_action_density(self, event=None):
-        """Ordnet die Auswahlleiste nach der Breite, ohne Knöpfe zu stauchen.
-
-        Breit: Anzahl und alle fünf Knöpfe. Darunter weicht zuerst die Anzahl,
-        bei Mindestbreite bleiben Wichtigkeit, Fällig, Einplanen und Löschen.
-        Abgeleitete Ansichten zeigen die gemeinsame Einplanen-Aktion; andere
-        Änderungen bleiben dort im Kontextmenü.
-        """
-        rahmen = getattr(self, "button_frame", None)
-        leiste = getattr(self, "selection_bar", None)
-        if rahmen is None or leiste is None:
-            return
-        try:
-            breite = int(rahmen.winfo_width())
-        except tk.TclError:
-            return
-        if breite <= 1:
-            return
-        stufe = 2 if breite >= self.SELECTION_BAR_FULL else 1 if breite >= self.SELECTION_BAR_COMPACT else 0
-        signature = (stufe, self.view_mode in self.DERIVED_ITEM_VIEWS)
-        if signature == getattr(self, "_action_density_columns", None):
-            return
-        self._action_density_columns = signature
-        sichtbar = list(self.selection_buttons) if stufe else [self.flag_button, self.due_button, self.plan_button, self.delete_button]
-        if self.view_mode in self.DERIVED_ITEM_VIEWS:
-            sichtbar = [self.plan_button]
-        try:
-            for widget in (self.selection_count_label, *self.selection_buttons):
-                widget.grid_forget()
-            for spalte in range(6):
-                leiste.inner.columnconfigure(spalte, weight=0, uniform="")
-            spalte = 0
-            if stufe == 2:
-                self.selection_count_label.grid(row=0, column=0, sticky="w", padx=(6, 12))
-                spalte = 1
-            for index, knopf in enumerate(sichtbar):
-                leiste.inner.columnconfigure(spalte + index, weight=1, uniform="auswahl")
-                knopf.grid(row=0, column=spalte + index, sticky="ew",
-                           padx=(0, 0 if index == len(sichtbar) - 1 else 6))
-        except tk.TclError:
-            pass
-
-    # Breite der Inhaltsspalte, ab der die Auswahlleiste mehr zeigt: fünf
-    # Knöpfe zu rund 110 Pixeln plus Abstände, mit Anzahl rund 120 mehr.
-    SELECTION_BAR_FULL = 720
-    SELECTION_BAR_COMPACT = 600
+        glide_selection.layout(self)
 
     def selection_bar_ids(self):
         """Markierte Punkte, an denen die Auswahlleiste wirkt."""
@@ -45308,7 +47077,7 @@ class ListApp:
         if self.view_mode in self.DERIVED_ITEM_VIEWS:
             return self.quick_plan_selection()
         try:
-            return list(self.get_selected_item_ids() or [])
+            return self.get_selected_item_ids()
         except (AttributeError, tk.TclError):
             return []
 
@@ -45321,13 +47090,17 @@ class ListApp:
         if getattr(self, "button_frame", None) is None or getattr(self, "selection_bar", None) is None:
             return
         ids = self.selection_bar_ids()
+        plannable = bool(self.quick_plan_selection()) if ids else False
         if ids:
             try:
                 self.selection_count_label.configure(
                     text=glide_i18n.t("ui.sync_selection_bar.1_item", "1 Punkt") if len(ids) == 1 else glide_i18n.t("ui.sync_selection_bar.items", '{len} Punkte', len=len(ids)))
             except tk.TclError:
                 pass
+        self.plan_button.configure(state="normal" if plannable and not self._data_read_only else "disabled",
+                                   takefocus=int(plannable and not self._data_read_only))
         self.sync_card_foot()
+        self.sync_action_density()
 
     def show_selection_labels_menu(self, event=None):
         """Labels der markierten Punkte zuweisen oder lösen."""
@@ -45448,6 +47221,11 @@ class ListApp:
             metrics = self.list_metrics(entry["id"])
             offen = metrics.total - metrics.done
             chips = [glide_i18n.t("ui.page_chips.open", '{offen} offen', offen=offen) if metrics.total else glide_i18n.t("ui.page_chips.no_tasks_yet", "Noch keine Aufgaben")]
+            # UX-03: „N Verknüpfungen“ vorn, damit der Chip bei schmaler Zeile nicht zuerst weicht.
+            self._link_chip_text = (self.page_link_chip_text(entry["id"])
+                                    if entry.get("list_kind") in ("note", self.LIST_KIND_PAGE) else None)
+            if self._link_chip_text:
+                chips.insert(0, self._link_chip_text)
             # Der Fortschritt stand bis 27.09.2026 nur rechts neben dem Titel.
             if metrics.done:
                 chips.append(glide_i18n.t("ui.kachel_stats.done", '{done} erledigt', done=metrics.done))
@@ -45487,7 +47265,7 @@ class ListApp:
         entry = self.current_list() if self.view_mode == "list" else None
         edit = (glide_pages.edit_time_text(entry.get("updated_at"))
                 if chips and self.is_page_list(entry) else None)
-        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("bg"), self.theme.get("muted"))
+        signatur = (tuple(chips), edit, notiz, bearbeitbar, kennzahlen, self.theme.get("card"), self.theme.get("muted"))
         sichtbar = bool(chips or notiz)
         if signatur == getattr(self, "_chip_signature", None) and sichtbar == bool(zeile.winfo_manager()):
             return
@@ -45501,15 +47279,17 @@ class ListApp:
         # Kennzahlen als Text mit Trennpunkt, ohne Kasten: Auf dem Verlauf stand
         # jede als eigenes Feld in der Eingabefarbe (Rückmeldung 26.09.2026).
         for index, text in enumerate(([edit[0]] if edit else []) + chips):
-            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["bg"], fg=self.theme["muted"],
+            chip = CanvasLabel(zeile, text=("·  " if index else "") + text, bg=self.theme["card"], fg=self.theme["muted"],
                                font=app_font(glide_design.FONT_SIZES["caption"], "bold"), inset_y=0, padx=0, pady=0, fit_ink=True)
             chip.pack(side="left", padx=(glide_design.SPACING[0], glide_design.SPACING[6]))
+            if text == getattr(self, "_link_chip_text", None) and not (edit and index == 0):
+                self.style_link_chip(chip, text)
             if edit and index == 0:
                 self.add_tooltip(chip, glide_i18n.t("page.edit_time.exact", "Letzte Bearbeitung: {stamp}", stamp=edit[1]))
                 glide_window_lifetime.scope_for(chip).after(60000, self.tick_page_edit_time, chip)
         if notiz:
             vorsatz = "·  " if chips or kennzahlen else ""
-            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["bg"], fg=self.theme["muted"],
+            etikett = CanvasLabel(zeile, text=vorsatz + notiz, bg=self.theme["card"], fg=self.theme["muted"],
                                   font=app_font(glide_design.FONT_SIZES["caption"], "italic"), inset_y=0, padx=0, pady=0, fit_ink=True,
                                   cursor="hand2" if bearbeitbar else "")
             etikett._header_note = (vorsatz, notiz)
@@ -45520,6 +47300,29 @@ class ListApp:
         if not zeile.winfo_manager():
             zeile.pack(side="left", anchor="w", fill="x", expand=True)
         self.fit_page_chips()
+
+    def style_link_chip(self, chip, text):
+        """Der Verknüpfungschip ist anklickbar und per Tastatur bedienbar (UX-03)."""
+        editor = getattr(self, "rich_note_editor", None)
+        offen = bool(getattr(editor, "_mentions_open", False))
+        farbe = self.theme.get("ui_accent", self.theme["accent"])
+        try:
+            chip.configure(cursor="hand2", takefocus=1)
+        except tk.TclError:
+            pass
+        if hasattr(chip, "set_colors"):
+            chip.set_colors(fg=farbe)
+        else:
+            try:
+                chip.configure(fg=farbe)
+            except tk.TclError:
+                pass
+        chip._accessible_name = text
+        chip._link_chip = True
+        for sequenz in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
+            chip.bind(sequenz, self.toggle_page_links)
+        self.add_tooltip(chip, glide_i18n.t("page.links.tooltip_open", "Verweise hierher und Erwähnungen ohne Verweis zuklappen")
+                         if offen else glide_i18n.t("page.links.tooltip", "Verweise hierher und Erwähnungen ohne Verweis anzeigen"))
 
     def tick_page_edit_time(self, chip):
         self.update_page_chips()
@@ -45692,10 +47495,19 @@ class ListApp:
                 widget.configure(**config)
             except tk.TclError:
                 pass
+        header_card = getattr(self, "header_card", None)
+        if header_card is not None:
+            header_card.set_theme(self.theme)
+            header_card.set_glass(self.glass_enabled())
+            header_card.schedule_layout()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.set_theme(self.theme)
         # Der Restzähler der Eingabe trägt bei Überschreitung die Warnfarbe (D67).
         self.update_entry_limit()
 
         self.entry.configure(
+            font=app_font(glide_design.FONT_SIZES["body"]),
             bg=self.theme["input"],
             fg=self.theme["placeholder"] if getattr(self, "entry_placeholder_active", False) else self.theme["text"],
             insertbackground=self.theme["text"],
@@ -45708,6 +47520,7 @@ class ListApp:
         )
         if hasattr(self, "search_entry"):
             self.search_entry.configure(
+                font=app_font(glide_design.FONT_SIZES["body"]),
                 bg=self.theme["input"],
                 fg=self.theme["placeholder"] if getattr(self, "search_placeholder_active", False) else self.theme["text"],
                 insertbackground=self.theme["text"],
@@ -45982,6 +47795,12 @@ class ListApp:
         self._schedule_windows_chrome_theme(self.root)
         self.rebuild_backdrop_menu()
         self.refresh_backdrop()
+        if (getattr(self, "view_mode", None) == self.HOME_VIEW
+                and hasattr(self, "home_content")):
+            # Startseiten-Kacheln können Host-Akzentfarben direkt in ihre
+            # inneren Widgets übernehmen; ein Themewechsel baut sie neu auf.
+            self._home_signature = None
+            self._refresh_home()
 
     def _on_windows_window_map(self, event=None):
         if event is None or event.widget is self.root:
@@ -46568,6 +48387,7 @@ class ListApp:
         # Speicherabfrage; das Beenden läuft im Leerlauf, weil es in der
         # Menüverfolgung von macOS eintrifft (30.09.2026).
         glide_app_host.install_close(self.root, self.on_close, self.host_platform(), scope=self.after_scope())
+        glide_app_host.install_signal_shutdown(self.root, self.on_close, scope=self.after_scope())
 
     def on_close(self):
         # Ein zweiter Aufruf – Cmd+Q während der Speicherabfrage oder ein von
@@ -46576,6 +48396,8 @@ class ListApp:
         # scheiterte, und der nächste Start verlor die Fensterposition.
         if getattr(self, "_closing", False):
             return
+        self.flush_inline_drafts()
+        self.remember_view_positions_on_close()
         try:
             if not self.root.winfo_exists():
                 return
@@ -46636,6 +48458,9 @@ class ListApp:
                 return False
         self.save_window_geometry()
         self.cancel_pending_callbacks()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.close()
         self.finish_recovery_session()
         glide_diagnostics.record_phase('closed')
         self.release_data_lock()
@@ -47007,7 +48832,11 @@ class ListApp:
         return self._advanced_min_width
 
     def update_advanced_button_visibility(self, event=None):
-        """Seit 3.33.20 (U04) bleibt „Erweitert“ ausgeblendet; Umschalt+Enter öffnet die Maske."""
+        """Seit 3.33.20 (U04) bleibt „Erweitert“ ausgeblendet; Umschalt+Enter öffnet die Maske.
+
+        UX-04 (27.11.2026): Der kompakte Symbolknopf steht, solange der
+        Schnelleingabe ihre Mindestbreite bleibt; sonst weicht er zuerst.
+        """
         self._advanced_button_visible = False
         button = getattr(self, "advanced_add_button", None)
         try:
@@ -47015,6 +48844,31 @@ class ListApp:
                 button.pack_forget()
         except tk.TclError:
             pass
+        symbol = getattr(self, "advanced_icon_button", None)
+        if symbol is None:
+            return
+        try:
+            breite = event.width if event is not None and getattr(event, "width", None) else self.input_frame.winfo_width()
+            if breite <= 1:
+                return
+            platz = (self.ENTRY_MIN_WIDTH + self.add_button.winfo_reqwidth() + symbol.winfo_reqwidth()
+                     + 2 * self.INPUT_ROW_GAP + self.advanced_icon_reserve())
+            if breite >= platz and not symbol.winfo_manager():
+                symbol.pack(side="right", padx=(0, 6), before=self.entry_border)
+            elif breite < platz and symbol.winfo_manager():
+                symbol.pack_forget()
+        except (tk.TclError, AttributeError):
+            pass
+
+    def advanced_icon_reserve(self):
+        """Breite der Kopfknöpfe, wenn sie in der Eingabezeile angedockt sind."""
+        try:
+            controls = self.header_controls
+            if controls.winfo_manager() == "pack" and str(controls.pack_info()["in"]) == str(self.input_frame):
+                return controls.winfo_reqwidth() + 8
+        except (AttributeError, tk.TclError, KeyError):
+            pass
+        return 0
 
     def update_hint_visibility(self, tree_width=None):
         """Merkt, ob die Liste breit genug für den Hinweis ist.
@@ -47989,9 +49843,118 @@ class ListApp:
         self.fit_tree_columns_to_content()
         self.schedule_scrollbar_refresh()
         self.schedule_row_actions()
+        self.sync_inline_task_entry()
         self.sync_empty_state_action()
+        self.sync_overdue_banner()
         if getattr(self, "_backdrop", None):
             self.schedule_backdrop_sync()
+
+    # -----------------------------
+    # Verstrichene Fristen ruhig behandeln (WA-53, 1.1.0)
+    # -----------------------------
+    def overdue_items_for_review(self):
+        """Offene Aufgaben mit verstrichener Frist im ganzen Bestand (ohne Ansichtsfilter)."""
+        return [entry[4] for entry in self.get_overdue_items(apply_filters=False)]
+
+    def sync_overdue_banner(self):
+        """Ein ruhiges Banner über „Verspätet“: Anzahl, Alter und zwei bewusste Wege.
+
+        Es erscheint nur in dieser Ansicht und nur, wenn es verstrichene
+        Fristen gibt; nichts wird automatisch verschoben.
+        """
+        banner = getattr(self, "overdue_banner", None)
+        aktiv = self.view_mode == "overdue" and not getattr(self, "_data_read_only", False)
+        zusammenfassung = glide_overdue.summarize(self.overdue_items_for_review(), date.today()) if aktiv else None
+        if not aktiv or not zusammenfassung.count:
+            if banner is not None and banner.winfo_exists() and banner.winfo_manager():
+                banner.pack_forget()
+            return
+        theme = self.theme
+        try:
+            if banner is None or not banner.winfo_exists():
+                banner = self.overdue_banner = tk.Frame(self.list_frame_outer.inner, bg=theme["card"])
+                self.overdue_banner_text = tk.Label(banner, bg=theme["card"], fg=theme["muted"], font=app_font(10),
+                                                    anchor="w", justify="left")
+                self.overdue_banner_text.pack(side="left", fill="x", expand=True,
+                                              padx=(glide_design.SPACING[14], glide_design.SPACING[8]))
+                # Umbruch an der tatsächlichen Breite, nur bei spürbarer Änderung.
+                self.overdue_banner_text.bind("<Configure>", lambda event: event.widget.configure(
+                    wraplength=event.width) if abs(int(event.widget.cget("wraplength") or 0) - event.width) > 8 else None)
+                self.overdue_shift_button = self._make_dialog_button(
+                    banner, glide_i18n.t("ui.overdue_banner.shift_due", "Fristen neu setzen"),
+                    self.shift_overdue_dues, "muted", width=176, height=34)
+                self.overdue_shift_button.pack(side="right", padx=(glide_design.SPACING[6], glide_design.SPACING[14]),
+                                               pady=glide_design.SPACING[8])
+                self.overdue_plan_button = self._make_dialog_button(
+                    banner, glide_i18n.t("ui.overdue_banner.plan_today", "Heute einplanen"),
+                    self.plan_overdue_today, "confirm", width=150, height=34)
+                self.overdue_plan_button.pack(side="right", pady=glide_design.SPACING[8])
+                self.add_tooltip(self.overdue_plan_button, glide_i18n.t(
+                    "ui.overdue_banner.plan_today_hint",
+                    "Setzt nur den Bearbeitungstag auf heute – die Fristen bleiben unverändert"))
+                self.add_tooltip(self.overdue_shift_button, glide_i18n.t(
+                    "ui.overdue_banner.shift_due_hint", "Neue Frist bewusst wählen; Serienaufgaben bleiben unverändert"))
+            banner.configure(bg=theme["card"])
+            self.overdue_banner_text.configure(text=glide_overdue.banner_text(zusammenfassung), bg=theme["card"],
+                                               fg=theme["muted"])
+            if zusammenfassung.to_plan:
+                # Hauptaktion vorn (links der Zweitaktion), wie in Glides Knopfreihen.
+                self.overdue_plan_button.pack(side="right", pady=glide_design.SPACING[8], after=self.overdue_shift_button)
+            else:
+                self.overdue_plan_button.pack_forget()
+            if banner.winfo_manager() != "pack":
+                banner.pack(fill="x", before=self.list_frame)
+        except tk.TclError:
+            return
+
+    def plan_overdue_today(self):
+        """Alle verstrichenen offenen Aufgaben heute einplanen – nur Bearbeitungstag, ein Undo-Schritt."""
+        if self.refresh_data_lock() is False or getattr(self, "_data_read_only", False):
+            return "break"
+        heute = date.today()
+        ids = glide_overdue.plan_today_ids(self.overdue_items_for_review(), heute)
+        if ids:
+            self.apply_quick_plan(ids, heute.isoformat())
+        self.sync_overdue_banner()
+        return "break"
+
+    def shift_overdue_dues(self):
+        """Neue Frist bewusst wählen und bestätigen; Serienaufgaben bleiben unverändert."""
+        if self.refresh_data_lock() is False or getattr(self, "_data_read_only", False):
+            return "break"
+        heute = date.today()
+        items = self.overdue_items_for_review()
+        if not items:
+            return "break"
+        wert = self.themed_due_dialog(heute.isoformat(), title=glide_i18n.t("ui.overdue_banner.shift_due_title", "Neue Frist"),
+                                      show_time=False)
+        if not wert or not wert[0]:
+            return "break"
+        try:
+            plan = glide_overdue.due_shift(items, wert[0], heute)
+        except ValueError as exc:
+            self.show_error(glide_i18n.t("ui.overdue_banner.shift_due_title", "Neue Frist"), str(exc))
+            return "break"
+        if not plan.change_ids:
+            self.show_info(glide_i18n.t("ui.overdue_banner.shift_due_title", "Neue Frist"),
+                           glide_overdue.shift_confirmation(plan, self.relative_day_text(plan.new_due)).split("\n\n")[1]
+                           if plan.skipped_recurring else glide_i18n.t("ui.overdue_banner.nothing", "Keine Frist zu ändern."))
+            return "break"
+        if not self.ask_yes_no(glide_i18n.t("ui.overdue_banner.shift_due_title", "Neue Frist"),
+                               glide_overdue.shift_confirmation(plan, self.relative_day_text(plan.new_due),
+                                                                self.accel("Z"))):
+            return "break"
+        with self.item_change(plan.change_ids, restore=False, local=True) as change:
+            for item_id in plan.change_ids:
+                gefunden = self.find_item_in_lists(item_id)
+                if gefunden:
+                    gefunden[0]["due"] = plan.new_due
+            change.mark()
+        if change.saved:
+            self.show_undo_toast(glide_i18n.t("ui.overdue_banner.shifted", "{n} Fristen auf {day} gesetzt",
+                                              n=len(plan.change_ids), day=self.relative_day_text(plan.new_due)))
+        self.sync_overdue_banner()
+        return "break"
 
     # -----------------------------
     # Leerzustände mit nächstem Schritt (3.30, MO-050)
@@ -48015,9 +49978,9 @@ class ListApp:
     def empty_state_action(self):
         """(Beschriftung, Befehl) der Hauptaktion des aktuellen Leerzustands – oder None.
 
-        Seit 3.33.20 (U20) gibt es je Leerzustand genau einen Anlegeweg: Steht
-        die Eingabezeile sichtbar darüber, entfällt der Anlegen-Knopf in der
-        Fläche. Zurücksetzende Aktionen (Suche, Zeitraum) bleiben.
+        U20 erlaubt die direkte Aufgabenzeile neben der Schnellerfassung.
+        Leere Ordner und Ansichten bieten eine passende Aktion ohne Doppelung.
+        Zurücksetzende Aktionen für Suche und Zeitraum bleiben erreichbar.
         """
         modus = self.view_mode
         anlegen_ueber_eingabe = self.entry_line_visible()
@@ -48041,11 +50004,120 @@ class ListApp:
         if modus in ("list", self.TABLE_VIEW) or modus in self.TASK_OVERVIEW_VIEWS:
             if self.has_active_filter():
                 return glide_i18n.t("ui.empty_state_action.reset_search", "Suche zurücksetzen"), self.reset_filters_for_empty_state
-            if modus in ("list", self.TABLE_VIEW):
-                eintrag = self.current_list()
-                if eintrag and self.list_accepts_items(eintrag) and not anlegen_ueber_eingabe:
-                    return glide_i18n.t("ui.empty_state_action.create_first_item", "Ersten Punkt anlegen"), self.focus_new_item_entry
+            if modus == self.PLAN_DAY_VIEW:
+                # WA-52: Ein leerer Tag schlägt den nächsten Schritt vor.
+                zustand = self.empty_state_for("today")
+                if zustand.primary:
+                    return zustand.primary[1], self.empty_state_command(zustand.primary[0])
         return None
+
+    def empty_inline_action(self):
+        """Was ein Klick auf den Leertext der Liste tut – oder None.
+
+        Kein zusätzlicher Knopf (U20): Der Text selbst führt in den Anlegeweg,
+        den die Ansicht ohnehin hat, bzw. setzt einen Filter zurück.
+        """
+        baum = getattr(self, "tree", None)
+        try:
+            if baum is None or tuple(baum.get_children("")) != (self.EMPTY_ROW_ID,):
+                return None
+        except tk.TclError:
+            return None
+        if self.view_mode == "folder":
+            # Derselbe eine Weg wie der Knopf darunter (U20) – sonst die Eingabezeile.
+            aktion = self.empty_state_action()
+            if aktion is not None:
+                return aktion[1]
+            return self.focus_new_item_entry if self.entry_line_visible() else None
+        if self.view_mode not in ("list", self.TABLE_VIEW):
+            return None
+        return self.reset_filters_for_empty_state if self.has_active_filter() else None
+
+    def run_empty_inline_action(self, _event=None):
+        aktion = self.empty_inline_action()
+        if aktion is not None:
+            aktion()
+        return "break"
+
+    def overview_empty_action(self, kind):
+        """(Text, Befehl) für den leeren Abschnitt „Alle …“ einer Übersicht (UX-05)."""
+        zustand = glide_empty.overview_state(kind, read_only=bool(getattr(self, "_data_read_only", False)))
+        if zustand is None:
+            return None
+        befehle = {
+            glide_empty.CREATE_PAGE: self.create_new_page,
+            glide_empty.CREATE_NOTE: self.create_new_note,
+            glide_empty.CREATE_DRAWING: lambda: self.create_in_sidebar_section("drawing", None, "drawings"),
+            glide_empty.CREATE_NOTEBOOK: lambda: self.create_container_dialog("folder", folder_kind="journal"),
+            glide_empty.CREATE_GALLERY: self.create_new_gallery,
+            glide_empty.OPEN_GLOBAL_BOARD: self.open_global_board,
+            glide_empty.MANAGE_LABELS: self.open_label_manager,
+            glide_empty.CREATE_LIST: lambda: self.create_container_dialog("list"),
+            glide_empty.IMPORT_TEMPLATES: self.import_templates_file,
+        }
+        return glide_i18n.t(zustand.key, zustand.fallback), befehle.get(zustand.action)
+
+    def make_inline_action_label(self, master, text, command, wraplength=640, bg_key="card"):
+        """Ein Leertext, der selbst die Handlung ist: Akzentfarbe, Handzeiger, Klick, Enter und Leertaste."""
+        theme = self.theme
+        if command is None:
+            return tk.Label(master, text=text, bg=theme[bg_key], fg=theme["muted"], font=app_font(10),
+                            anchor="w", justify="left", wraplength=wraplength)
+        label = tk.Label(master, text=text, bg=theme[bg_key], fg=theme.get("ui_accent", theme["accent"]),
+                         font=app_font(10, "bold"), anchor="w", justify="left", wraplength=wraplength,
+                         cursor="hand2", takefocus=1, highlightthickness=1,
+                         highlightbackground=theme[bg_key], highlightcolor=theme.get("ui_accent", theme["accent"]))
+        label._accessible_name = text
+        ausfuehren = lambda _event=None: (command(), "break")[1]  # noqa: E731
+        for sequenz in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
+            label.bind(sequenz, ausfuehren)
+        label._inline_command = command
+        return label
+
+    def task_list_empty_text(self):
+        state = glide_empty.list_state(accepts_items=self.inline_task_target() is not None,
+            filtered=self.has_active_filter(), read_only=getattr(self, "_data_read_only", False))
+        return glide_i18n.t(state.key, state.fallback) if state else ""
+
+    def empty_state_for(self, context):
+        """Inhalt des Leerzustands (WA-52) aus `empty_states.py` mit dem aktuellen Ansichtszustand."""
+        filtered = bool(self.has_active_filter()) if hasattr(self, "has_active_filter") else False
+        if context == "journal":
+            folder_id = getattr(self, "active_folder_id", None)
+            return glide_empty.empty_state("journal", filtered=bool(self.current_search_query()),
+                                           date_range=bool(folder_id and any(self.journal_filter_range(folder_id))),
+                                           hints=self.hints_shown())
+        if context == "today":
+            heute = self.plan_day() == date.today().isoformat()
+            offen = any(self.is_schedulable_item(item) and not item.get("done")
+                        for entry in self.lists for item in self.walk_items(entry.get("items", [])))
+            return glide_empty.empty_state("today", filtered=filtered, other_day=not heute, has_tasks=offen,
+                                           hints=self.hints_shown())
+        return glide_empty.empty_state(context, hints=self.hints_shown())
+
+    def empty_state_command(self, action_id):
+        """Vorhandener Befehl zu einer Leerzustandsaktion (WA-52); keine neuen Arbeitswege."""
+        befehle = {
+            "home_setup": self.show_home_tiles_dialog,
+            "home_restore": self.restore_home_tiles_default,
+            "use_template": self.set_template_view,
+            "plan_day": self.start_day_proposal,
+            "open_inbox": self.open_inbox_for_first_task,
+            "new_page": self.create_new_page,
+            "clear_filter": self.reset_filters_for_empty_state,
+        }
+        return befehle[action_id]
+
+    def open_inbox_for_first_task(self):
+        """Eingang öffnen und die direkte Eingabe der Zielliste fokussieren."""
+        ziel = next((entry.get("id") for entry in self.lists if self.is_inbox_list(entry)), None)
+        if ziel is None:
+            ziel = next((entry.get("id") for entry in self.lists
+                         if self.list_accepts_items(entry) and not self.is_page_list(entry)), None)
+        if ziel is not None:
+            self.set_active_list(ziel)
+            self.after_scope().after_idle(lambda: self.focus_inline_task_entry() or self.focus_new_item_entry())
+        return "break"
 
     def reset_filters_for_empty_state(self):
         self.search_placeholder_active = False
@@ -48089,7 +50161,8 @@ class ListApp:
         knopf = getattr(self, "empty_action_button", None)
         figur = getattr(self, "empty_state_figure", None)
         try:
-            leer = tuple(baum.get_children("")) == (self.EMPTY_ROW_ID,)
+            leer = (tuple(baum.get_children("")) == (self.EMPTY_ROW_ID,)
+                    and self.inline_task_target() is None)
         except tk.TclError:
             return
         aktion = self.empty_state_action() if leer else None
@@ -48182,6 +50255,11 @@ class ListApp:
                         lambda: self._follow_empty_text(b, h) if h.winfo_exists() and h.winfo_manager() == "place" else None),
                         add="+")
             hinweis.configure(text=text, bg=grund, fg=farbe, font=schrift, wraplength=breite - 48)
+            # UX-05: Führt der Leertext in eine Handlung, zeigt er das mit Handzeiger.
+            hinweis.configure(cursor="hand2" if self.empty_inline_action() is not None else "")
+            if not getattr(hinweis, "_inline_bound", False):
+                hinweis.bind("<Button-1>", self.run_empty_inline_action, add="+")
+                hinweis._inline_bound = True
             self._place_empty_text(baum, hinweis)
             # Die Zeile verschiebt sich, wenn die Liste ihre Höhe ändert (etwa
             # über der Notiz). Die Beschriftung folgt; vorher blieb sie stehen,
@@ -48991,6 +51069,7 @@ class ListApp:
             self.ensure_schema_backup(24)
             self.ensure_schema_backup(25)
             self.ensure_schema_backup(26)
+            self.ensure_schema_backup(27)
             # Der Verlauf entsteht vor dem Schreiben, damit die Datei den
             # Bestand und das dazu passende Protokoll gemeinsam enthält.
             # Nur geprüfte lokale Punktmutationen liefern eine ID-Menge.
@@ -50408,7 +52487,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.show_daily_hints, "accent", width=190, height=32)
         daily_actions.add(daily_button)
         daily_actions.add(self._make_dialog_button(
-            daily_actions, glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen …"), self.show_daily_hint_settings, "muted", width=240, height=32))
+            daily_actions, glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen"), self.show_daily_hint_settings, "muted", width=240, height=32))
         daily_actions.add(self._make_dialog_button(
             daily_actions, glide_i18n.t("ui.open_reminders.all_until_tomorrow", "Alle bis morgen"), lambda: (self.snooze_all_reminders(), refresh()),
             "muted", width=148, height=32))
@@ -50502,7 +52581,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         actions = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
         actions.pack(fill="x")
         for text, command, color in ((glide_i18n.t("ui.open_reminders.open_task", "Aufgabe öffnen"), open_task, "accent"),
-                (glide_i18n.t("ui.open_reminders.postpone", "Verschieben …"), snooze, "due_action"), (glide_i18n.t("ui.open_reminders.complete_task", "Aufgabe erledigen"), lambda: change("complete"), "confirm"),
+                (glide_i18n.t("ui.open_reminders.postpone", "Verschieben"), snooze, "due_action"), (glide_i18n.t("ui.open_reminders.complete_task", "Aufgabe erledigen"), lambda: change("complete"), "confirm"),
                 (glide_i18n.t("ui.open_reminders.confirm_hint", "Hinweis bestätigen"), lambda: change("acknowledge"), "muted"),
                 (glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted")):
             width = max(124, ui_font_object(font=app_font(10, "bold")).measure(text) + 32)
@@ -50892,22 +52971,33 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         knopf = getattr(self, "clear_search_button", None)
         if knopf is None:
             return
+        label = glide_i18n.t("ui.create_ui.clear_search", "Suche löschen")
+        compact = (getattr(self, "view_mode", None) == self.PLAN_DAY_VIEW
+                   and self.header_density() == "minimal")
+        text = self.ICONS["remove"] if compact else label
+        breite = 42 if compact else 126
+        if getattr(knopf, "text", None) != text:
+            knopf.set_text(text)
+        if int(knopf.cget("width")) != breite:
+            knopf.configure(width=breite)
+        knopf._accessible_name = label
         gesucht = bool(self.current_search_query())
         sichtbar = gesucht
-        if sichtbar == getattr(self, "_clear_search_visible", None):
-            return
-        self._clear_search_visible = sichtbar
-        try:
-            if sichtbar:
-                # Vor den übrigen rechten Knöpfen und vor dem Suchfeld – so
-                # bleibt es ganz außen und wird nie gequetscht.
-                vorne = next((kind for kind in self.search_frame.pack_slaves() if kind is not knopf), None)
-                self.pack_relative(knopf, vorne, side="right")
-            else:
-                knopf.pack_forget()
-        except tk.TclError:
-            pass
-        self.sync_search_row_spacing()
+        if sichtbar != getattr(self, "_clear_search_visible", None):
+            self._clear_search_visible = sichtbar
+            try:
+                if sichtbar:
+                    # Vor den übrigen rechten Knöpfen und vor dem Suchfeld – so
+                    # bleibt es ganz außen und wird nie gequetscht.
+                    vorne = next((kind for kind in self.search_frame.pack_slaves() if kind is not knopf), None)
+                    self.pack_relative(knopf, vorne, side="right")
+                else:
+                    knopf.pack_forget()
+            except tk.TclError:
+                pass
+            self.sync_search_row_spacing()
+        if getattr(self, "view_mode", None) == self.PLAN_DAY_VIEW:
+            self.sync_today_search_layout()
 
     def sync_today_search_layout(self):
         """Heute: schmale Suche ganz ausblenden, Tagesschalter bündig links halten."""
@@ -50932,7 +53022,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if hidden:
             field.pack_forget()
         elif was_hidden and field.winfo_manager() != "pack":
-            field.pack(side="left", fill="x", expand=True, padx=(0, 10))
+            field.pack(side="left", fill="x", expand=True, anchor="n", padx=(0, 10))
         if today:
             if hidden:
                 used = sum(needed_width(widget) for widget in controls)
@@ -51061,6 +53151,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if self.view_mode == self.HOME_VIEW:
             self.set_active_list(self.ensure_inbox_list()["id"])
         if hasattr(self, "search_entry"):
+            if not self.search_entry.winfo_ismapped():
+                return self.show_quick_open()
             self.search_entry.focus_set()
             self.clear_search_placeholder()
             self.search_entry.select_range(0, tk.END)
@@ -51435,9 +53527,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         editor_change = getattr(self, '_task_editor_change', None)
         if editor_change is not None:
             if entry.get('rich_note') != document:
+                vorher = [(k.level, k.title) for k in glide_chapters.outline(entry.get('rich_note') or {})]
                 entry['rich_note'] = copy.deepcopy(document)
                 entry['updated_at'] = datetime.now().astimezone().isoformat(timespec='seconds')
                 editor_change.mark()
+                if self.is_page_list(entry) and vorher != [(k.level, k.title) for k in glide_chapters.outline(document)]:
+                    self.after_scope().after_idle(self.update_sidebar_list)
             return True
         if entry.get("rich_note") != document:
             with self.sidebar_change(feedback=False) as change:
@@ -51535,8 +53630,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     def page_cover_menu(self, page_id, parent):
         menu = self._new_themed_popup_menu(parent)
-        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.choose_image_file", 'Bilddatei auswählen …'), command=lambda: self.choose_page_cover(page_id))
-        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.take_over_pixel_drawing", 'Pixelzeichnung übernehmen …'), command=lambda: self.choose_page_cover(page_id, drawing=True))
+        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.choose_image_file", 'Bilddatei auswählen'), command=lambda: self.choose_page_cover(page_id))
+        menu.add_command(label=glide_i18n.t("ui.page_cover_menu.take_over_pixel_drawing", 'Pixelzeichnung übernehmen'), command=lambda: self.choose_page_cover(page_id, drawing=True))
         entry = self.page_entry(page_id) or {}
         cover = entry.get('cover') or {}
         attachment = next((a for a in entry.get('attachments', []) if a.get('id') == cover.get('attachment')), None)
@@ -52246,23 +54341,29 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         Knöpfe und Hinweise fluchten über alle Abschnitte: Vorher stand jede
         Zeile für sich, und ein langer Hinweis machte ihren Knopf kürzer als die
-        übrigen. `abschnitte` ist eine Folge von (Titel, Zeilen, Leertext); eine
-        Zeile ist (Zusatz, Beschriftung, Befehl, Hinweis). `Zusatz` baut einen
-        Knopf davor – etwa den Stern der Seiten – oder ist None.
+        übrigen. `abschnitte` ist eine Folge von (Titel, Zeilen, Leertext) oder
+        (Titel, Zeilen, Leertext, Leeraktion); eine Zeile ist (Zusatz,
+        Beschriftung, Befehl, Hinweis). `Zusatz` baut einen Knopf davor – etwa
+        den Stern der Seiten – oder ist None. Eine Leeraktion (Text, Befehl)
+        ersetzt den Leertext durch eine anklickbare Aufforderung (UX-05).
         """
         theme = self.theme
         tabelle = tk.Frame(innen, bg=theme["card"])
         tabelle.pack(fill="x")
         tabelle.columnconfigure(1, weight=1)
         nummer = 0
-        for titel, zeilen, leer in abschnitte:
+        for abschnitt in abschnitte:
+            titel, zeilen, leer = abschnitt[:3]
+            leeraktion = abschnitt[3] if len(abschnitt) > 3 else None
             tk.Label(tabelle, text=titel, bg=theme["card"], fg=theme["text"], font=app_font(13, "bold"),
                      anchor="w").grid(row=nummer, column=0, columnspan=3, sticky="ew", pady=(10, 4))
             nummer += 1
             if not zeilen:
-                tk.Label(tabelle, text=leer, bg=theme["card"], fg=theme["muted"], font=app_font(10),
-                         anchor="w", justify="left", wraplength=640).grid(
-                    row=nummer, column=0, columnspan=3, sticky="ew", pady=(0, 4))
+                if leeraktion:
+                    hinweis = self.make_inline_action_label(tabelle, leeraktion[0], leeraktion[1])
+                else:
+                    hinweis = self.make_inline_action_label(tabelle, leer, None)
+                hinweis.grid(row=nummer, column=0, columnspan=3, sticky="ew", pady=(0, 4))
                 nummer += 1
                 continue
             for zusatz, beschriftung, befehl, hinweis in zeilen:
@@ -52292,7 +54393,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page, "confirm", width=128))
         leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_clipboard", "Aus Zwischenablage"), self.new_page_from_clipboard,
                                             "muted", width=168))
-        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_file", "Aus Datei …"), self.import_markdown_page, "muted",
+        leiste.add(self._make_dialog_button(leiste, glide_i18n.t("ui.render_pages_page.from_file", "Aus Datei"), self.import_markdown_page, "muted",
                                             width=152))
         alle = sorted(self.page_entries(), key=lambda entry: str(entry.get("updated_at") or ""), reverse=True)
         nach_id = {entry["id"]: entry for entry in alle}
@@ -52305,9 +54406,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 favorit = entry["id"] in (self.settings.get("page_favorites") or [])
 
                 def stern(master, lid=entry["id"], favorit=favorit):
-                    knopf = self._make_dialog_button(master, "★" if favorit else "☆",
-                                                     lambda: self.toggle_page_favorite(lid),
-                                                     "muted", width=40, height=34)
+                    knopf = self.make_square_symbol_button(master, self.ICONS["favorite_on" if favorit else "favorite_off"],
+                                                           lambda: self.toggle_page_favorite(lid), size=34,
+                                                           color_key="muted", surface="card", outline=True)
                     self.add_tooltip(knopf, glide_i18n.t("ui.build_page_menu.remove_from_favorites", "Aus Favoriten entfernen") if favorit else glide_i18n.t("ui.build_page_menu.add_to_favorites", "Zu Favoriten hinzufügen"))
                     return knopf
                 pfad = " › ".join(self.folder_path_titles(entry.get("folder_id"))) if entry.get("folder_id") else ""
@@ -52318,11 +54419,22 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                  lambda lid=entry["id"]: self.set_active_list(lid), hinweis))
             return ergebnis
 
+        if not alle:
+            # WA-52: ein Leerzustand statt dreier leerer Abschnitte.
+            zustand = self.empty_state_for("pages")
+            self._pages_empty_state = glide_bento.BentoEmptyState(
+                innen, context=self.glide_bento_context(), title=zustand.title, description=zustand.description,
+                action=(zustand.primary[1], self.empty_state_command(zustand.primary[0]), "confirm"),
+                secondary_action=(zustand.secondary[1], self.empty_state_command(zustand.secondary[0]), "muted"))
+            self._pages_empty_state.pack(fill="x", pady=(4, 4))
+            self._bind_home_wheel(karte)
+            return
+        self._pages_empty_state = None
         self.render_overview_sections(innen, (
             (glide_i18n.t("ui.render_pages_page.favorites", "Favoriten"), zeilen(favoriten), glide_i18n.t("ui.render_pages_page.no_favorites_yet_in", "Noch keine Favoriten – in einer Seite unter „Mehr“ oder hier mit ☆.")),
             (glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet"), zeilen(zuletzt), glide_i18n.t("ui.render_pages_page.no_page_opened_yet", "Noch keine Seite geöffnet.")),
             (glide_i18n.t("ui.render_pages_page.all_pages", "Alle Seiten"), zeilen(alle), glide_i18n.t("ui.render_pages_page.no_pages_yet_new", "Noch keine Seiten. „Neue Seite“ oder einen KI-Bericht "
-                                          "aus der Zwischenablage übernehmen."))))
+                                          "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))))
         self._bind_home_wheel(karte)
 
     def remember_recent_page(self, list_id):
@@ -52455,6 +54567,181 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     NOTE_TEXT_MIN_LINES = 5
 
+    # --- UX-03: Verknüpfungen als Chip im Seitenkopf -------------------------
+    def page_link_count(self, list_id):
+        """(Verweise hierher, Erwähnungen ohne Verweis) der Seite oder None, solange ungezählt."""
+        return getattr(self, "_link_counts", {}).get(list_id)
+
+    def remember_link_count(self, list_id, backlinks, mentions):
+        zaehlungen = getattr(self, "_link_counts", None)
+        if zaehlungen is None:
+            zaehlungen = self._link_counts = {}
+        neu = (int(backlinks), int(mentions))
+        if zaehlungen.get(list_id) != neu:
+            zaehlungen[list_id] = neu
+            if list_id == self.active_list_id:
+                self.update_page_chips()
+
+    def schedule_link_count(self, list_id):
+        """Verweise und Erwähnungen der geöffneten Seite einmal im Leerlauf zählen."""
+        if not list_id:
+            return
+
+        def zaehlen():
+            if self.active_list_id != list_id or self.view_mode != "list":
+                return
+            try:
+                index, _outgoing, incoming = self.object_graph()
+                treffer = glide_objects.unlinked_mentions(("list", list_id), index)
+            except Exception as exc:  # Zählen ist eine Anzeige; ein Fehler darf die Seite nicht stören.
+                self.log_error(f"Verknüpfungen zählen: {exc!r}")
+                return
+            self.remember_link_count(list_id, len(incoming.get(("list", list_id), set())), len(treffer))
+        self.after_scope().after_idle(zaehlen)
+
+    def page_link_chip_text(self, list_id):
+        zaehlung = self.page_link_count(list_id)
+        gesamt = sum(zaehlung) if zaehlung else 0
+        if not gesamt:
+            return None
+        return (glide_i18n.t("page.links.one", "1 Verknüpfung") if gesamt == 1
+                else glide_i18n.t("page.links.many", "{count} Verknüpfungen", count=gesamt))
+
+    def toggle_page_links(self, _event=None):
+        editor = getattr(self, "rich_note_editor", None)
+        if editor is not None and editor.winfo_exists() and hasattr(editor, "toggle_mentions"):
+            editor.toggle_mentions()
+        return "break"
+
+    # --- PAGE-06: zuletzt gesehene Stelle je Ansicht, seit Teil 05B über Neustarts ----
+    def view_positions_path(self):
+        return os.path.join(BASE_DIR, glide_view_positions.FILE_NAME)
+
+    def view_positions(self):
+        stellen = getattr(self, "_view_positions", None)
+        if stellen is None:
+            stellen = self._view_positions = glide_view_positions.ViewPositions()
+            zustand = self._view_positions_state = glide_local_store.read(
+                self.view_positions_path(), glide_view_positions.FORMAT, glide_view_positions.VERSION)
+            glide_view_positions.load_payload(stellen, zustand.payload, str(SAVE_FILE))
+        return stellen
+
+    def schedule_view_positions_flush(self, delay=1500):
+        """Gebündelt schreiben: nur nach Ansichtswechseln, nie je Cursorbewegung."""
+        self._view_positions_dirty = True
+        if getattr(self, "_view_positions_job", None) is not None:
+            return
+        try:
+            self._view_positions_job = self.after_scope().after(delay, self.flush_view_positions)
+        except tk.TclError:
+            self._view_positions_job = None
+
+    def flush_view_positions(self):
+        self._view_positions_job = None
+        if not getattr(self, "_view_positions_dirty", False):
+            return True
+        zustand = getattr(self, "_view_positions_state", None)
+        if zustand is None or not zustand.writable:
+            return False
+        nutzlast = glide_view_positions.to_payload(self.view_positions(), str(SAVE_FILE), zustand.payload)
+        try:
+            glide_local_store.write_atomic(self.view_positions_path(), nutzlast)
+        except OSError:
+            return False  # Lesepositionen sind Komfort; die Arbeit geht weiter.
+        zustand.payload = nutzlast
+        self._view_positions_dirty = False
+        return True
+
+    def remember_editor_position(self, editor):
+        """Oberste sichtbare Stelle und Schreibmarke einer Seite/Notiz als Zeichenversatz merken."""
+        try:
+            if not editor.winfo_exists() or not getattr(editor, "entry_id", None):
+                return
+            oben = editor.offset(editor.text.index("@0,0"))
+            marke = editor.offset(editor.text.index("insert"))
+            kapitel = glide_chapters.outline(editor.document())
+            anker, abstand = glide_view_positions.anchor_point(kapitel, oben)
+            marke_anker, marke_abstand = glide_view_positions.anchor_point(kapitel, marke)
+            stelle = {"top": oben, "insert": marke}
+            if anker:
+                stelle.update(anchor=anker, anchor_delta=abstand)
+            if marke_anker:
+                stelle.update(insert_anchor=marke_anker, insert_delta=marke_abstand)
+            self.view_positions().remember(("page", editor.entry_id), **stelle)
+            self.schedule_view_positions_flush()
+        except (tk.TclError, ValueError):
+            # Komfortfunktion: Ein ungültiger Editorinhalt (etwa über der
+            # Größengrenze) darf Wechsel und Beenden nie stören.
+            pass
+
+    def restore_editor_position(self, editor):
+        """Gemerkte Stelle einer Seite/Notiz wiederherstellen; fehlt Inhalt, die nächste mögliche."""
+        stelle = self.view_positions().recall(("page", getattr(editor, "entry_id", None)))
+        if not stelle:
+            return False
+        try:
+            laenge = len(editor.text.get("1.0", "end-1c"))
+            kapitel = glide_chapters.outline(editor.document())
+            oben = glide_view_positions.resolve_point(kapitel, stelle.get("anchor"), stelle.get("anchor_delta"),
+                                                      stelle.get("top"), laenge)
+            marke = glide_view_positions.resolve_point(kapitel, stelle.get("insert_anchor"), stelle.get("insert_delta"),
+                                                       stelle.get("insert"), laenge)
+            if marke is not None:
+                editor.text.mark_set("insert", f"1.0 +{marke}c")
+            if oben is not None:
+                editor.text.yview(f"1.0 +{oben}c")
+        except (tk.TclError, ValueError):
+            return False
+        return True
+
+    def remember_list_position(self):
+        """Oberste sichtbare Zeile und Bildlaufstand der offenen Liste merken."""
+        baum = getattr(self, "tree", None)
+        if (baum is None or not self.active_list_id
+                or self.view_mode not in ("list", self.TABLE_VIEW)):
+            return
+        try:
+            if not baum.winfo_ismapped():
+                return
+            zeile = baum.identify_row(8) or None
+            if zeile in (self.EMPTY_ROW_ID,) or (zeile and self.is_synthetic_row(zeile)):
+                zeile = None
+            self.view_positions().remember(("list", self.active_list_id, self.view_mode),
+                                           row=zeile, fraction=baum.yview()[0])
+            self.schedule_view_positions_flush()
+        except tk.TclError:
+            pass
+
+    def restore_list_position(self):
+        """Gemerkte Stelle der offenen Liste wiederherstellen (Zeile vor Bruchteil)."""
+        baum = getattr(self, "tree", None)
+        if baum is None or self.view_mode not in ("list", self.TABLE_VIEW):
+            return False
+        stelle = self.view_positions().recall(("list", self.active_list_id, self.view_mode))
+        if not stelle:
+            return False
+        try:
+            sichtbar = self.list_rows_in_view_order()
+            zeile, anteil = glide_view_positions.row_target(stelle.get("row"), sichtbar, stelle.get("fraction"))
+            if zeile is not None and sichtbar:
+                baum.yview_moveto(sichtbar.index(zeile) / len(sichtbar))
+            elif anteil is not None:
+                baum.yview_moveto(anteil)
+            else:
+                return False
+        except tk.TclError:
+            return False
+        return True
+
+    def list_rows_in_view_order(self, parent=""):
+        """Zeilen der Aufgabenliste in Anzeigereihenfolge, nur unter aufgeklappten Zeilen."""
+        zeilen = []
+        for kind in self.tree.get_children(parent):
+            zeilen.append(kind)
+            if self.tree.item(kind, "open"):
+                zeilen.extend(self.list_rows_in_view_order(kind))
+        return zeilen
+
     def sync_rich_note_view(self):
         self._sync_rich_note_view()
         # Seite oder nicht entscheidet, ob die Eckchips einen Freiraum oben
@@ -52481,6 +54768,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             # eingesetzt; dessen Referenz darf der äußere nicht verwerfen.
             if getattr(self, "rich_note_editor", None) is not editor:
                 return
+            self.remember_editor_position(editor)
             editor.destroy()
             self.rich_note_editor = editor = None
         if not visible:
@@ -52538,6 +54826,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 editor.pack(side="bottom", fill="both", expand=True, padx=self.CONTENT_INSET,
                             pady=(8, self.CONTENT_INSET[0]), **optionen)
             self.rich_note_editor = editor
+            # UX-03: einmal im Leerlauf nach dem Öffnen zählen – nicht beim Tippen
+            # und nicht bei jedem Neuaufbau der Liste (FP-05).
+            self.schedule_link_count(identity)
+            if not self.current_search_query():
+                # Ein Suchtreffer ist ein ausdrücklicher Sprung und hat Vorrang.
+                self.restore_editor_position(editor)
         elif editor._last != entry.get("rich_note"):
             editor.load(entry.get("rich_note"))
             editor._last = RichNoteEditor.normalize(entry.get("rich_note"))
@@ -52629,14 +54923,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             menu.add_radiobutton(label=label, value=value, variable=choice, command=choose)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("drawing.palette.save_menu",
-                                            "Farben dieser Zeichnung als Palette speichern …"),
+                                            "Farben dieser Zeichnung als Palette speichern"),
                          command=lambda: self.drawing_save_palette(editor))
-        menu.add_command(label=glide_i18n.t("drawing.palette.import_menu", "Palette importieren (.gpl, .hex, .ase) …"),
+        menu.add_command(label=glide_i18n.t("drawing.palette.import_menu", "Palette importieren (.gpl, .hex, .ase)"),
                          command=lambda: self.drawing_import_palette(editor))
-        menu.add_command(label=glide_i18n.t("drawing.palette.export_menu", "Gewählte Palette exportieren …"),
+        menu.add_command(label=glide_i18n.t("drawing.palette.export_menu", "Gewählte Palette exportieren"),
                          command=lambda: self.drawing_export_palette(editor))
         if tools["palette"].startswith("user-"):
-            menu.add_command(label=glide_i18n.t("drawing.palette.delete_menu", "Gewählte Palette löschen …"),
+            menu.add_command(label=glide_i18n.t("drawing.palette.delete_menu", "Gewählte Palette löschen"),
                              command=lambda: self.drawing_delete_palette(editor))
         try:
             menu.tk_popup(anchor.winfo_rootx(), anchor.winfo_rooty() + anchor.winfo_height())
@@ -52765,7 +55059,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return
         replacement = self.drawing_color_dialog(color, editor.model.palette,
                                                 title=glide_i18n.t("drawing.replace.dialog_title",
-                                                                   "{color} ersetzen durch …", color=color))
+                                                                   "{color} ersetzen durch", color=color))
         if not replacement or replacement == color:
             return
         model = editor.model
@@ -53092,7 +55386,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         footer = tk.Frame(body, bg=theme["bg"])
         footer.pack(fill="x", pady=(14, 0))
-        self._make_dialog_button(footer, glide_i18n.t("drawing.icon.export", "Exportieren …"), exportieren,
+        self._make_dialog_button(footer, glide_i18n.t("drawing.icon.export", "Exportieren"), exportieren,
                                  "muted").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy,
                                  "muted").pack(side="right", padx=(0, 8))
@@ -53377,14 +55671,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         for title, variable, name in ((glide_i18n.t("ui.drawing_animation_dialog.shared_frame_duration_ms", "Gemeinsame Bilddauer (ms)"), common, "animation_common_duration"),
                                        (glide_i18n.t("ui.drawing_animation_dialog.own_duration_of_this", "Eigene Dauer dieses Bildes (ms)"), own, "animation_frame_duration")):
             self._daily_label(body, title)
-            field = tk.Entry(body, textvariable=variable, name=name, font=app_font(self.ui_font_size()),
+            field = tk.Entry(body, textvariable=variable, name=name, font=self.ui_text_font(self.ui_font_size()),
                              bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"])
             field.pack(fill="x", pady=(2, 8))
         modes = ButtonFlow(body, self.theme["bg"], gap=8)
         modes.pack(fill="x")
         for label, value in ((glide_i18n.t("ui.drawing_animation_dialog.shared_duration", "Gemeinsame Dauer"), "common"), (glide_i18n.t("ui.drawing_animation_dialog.own_duration", "Eigene Dauer"), "own")):
             radio = GlideRadiobutton(modes, text=label, variable=own_mode, value=value,
-                                     font=app_font(self.ui_font_size()), bg=self.theme["bg"], fg=self.theme["text"],
+                                     font=self.ui_text_font(self.ui_font_size()), bg=self.theme["bg"], fg=self.theme["text"],
                                      selectcolor=self.theme["input"], activebackground=self.theme["bg"])
             modes.add(radio)
 
@@ -53777,7 +56071,19 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             except tk.TclError:
                 pfade = []
             if pfade:
-                callback(pfade, event)
+                # Befund 26.11.2026 (macOS, Bildschirmfoto auf eine Seite
+                # gezogen): Die Ablage lief im <<Drop>>-Handler selbst. Fragte
+                # sie dort modal nach einem kürzeren Anhangsnamen, kehrte der
+                # Drop nicht zurück; die Ziehsitzung des Systems blieb stehen
+                # und macOS meldete „Programm reagiert nicht“. Der Drop wird
+                # jetzt sofort quittiert, die Ablage folgt im Leerlauf.
+                def spaeter():
+                    try:
+                        if widget.winfo_exists():
+                            callback(pfade, event)
+                    except tk.TclError:
+                        pass
+                self.after_scope().after_idle(spaeter)
             return getattr(event, "action", "copy")
 
         widget.dnd_bind("<<Drop>>", ablegen)
@@ -53960,10 +56266,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                             activeforeground=self.theme["selection_text"], bd=0)
         menu = tk.Menu(self.root, **menu_options)
         self.add_journal_menu(menu)
-        menu.add_command(label=glide_i18n.t("drawing.menu.reference.load", "Referenzbild laden …"), command=lambda: self.drawing_load_reference(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.reference.load", "Referenzbild laden"), command=lambda: self.drawing_load_reference(editor))
         if has_reference:
-            menu.add_command(label=glide_i18n.t("drawing.menu.reference.reframe", "Referenz neu rahmen …"), command=lambda: self.drawing_reframe_reference(editor))
-            menu.add_command(label=glide_i18n.t("drawing.menu.reference.trace", "Referenz nachzeichnen …"), command=lambda: self.drawing_reframe_reference(editor, trace=True))
+            menu.add_command(label=glide_i18n.t("drawing.menu.reference.reframe", "Referenz neu rahmen"), command=lambda: self.drawing_reframe_reference(editor))
+            menu.add_command(label=glide_i18n.t("drawing.menu.reference.trace", "Referenz nachzeichnen"), command=lambda: self.drawing_reframe_reference(editor, trace=True))
             menu.add_command(label=glide_i18n.t("drawing.menu.reference.remove", "Referenz entfernen"), command=lambda: self.drawing_remove_reference(editor))
             opacity = tk.Menu(menu, **menu_options)
             editor._opacity_choice = tk.IntVar(value=editor.reference_opacity)
@@ -53974,18 +56280,23 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if editor.trace_backup is not None:
             menu.add_command(label=glide_i18n.t("drawing.menu.reference.reset_trace", "Nachzeichnung zurücksetzen"), command=lambda: self.drawing_reset_trace(editor))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.save", "Zwischenstand merken …"), command=lambda: self.drawing_snapshot_save(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.save", "Zwischenstand merken"), command=lambda: self.drawing_snapshot_save(editor))
         count = len(self.drawing_snapshots(entry))
-        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.list", "Zwischenstände … ({count})", count=count), command=lambda: self.drawing_snapshot_dialog(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.snapshot.list", "Zwischenstände ({count})", count=count), command=lambda: self.drawing_snapshot_dialog(editor))
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("drawing.menu.color.replace", "Vordergrundfarbe in der Zeichnung ersetzen …"),
+        menu.add_command(label=glide_i18n.t("drawing.menu.color.replace", "Vordergrundfarbe in der Zeichnung ersetzen"),
                          command=lambda: self.drawing_replace_color(editor))
         if editor.model.unused_palette_count():
-            menu.add_command(label=glide_i18n.t("drawing.menu.color.compact", "Unbenutzte Farben entfernen …"), command=lambda: self.drawing_compact_palette(editor))
+            menu.add_command(label=glide_i18n.t("drawing.menu.color.compact", "Unbenutzte Farben entfernen"), command=lambda: self.drawing_compact_palette(editor))
+        drehen = tk.Menu(menu, **menu_options)
+        for text, befehl in editor.transform_choices():
+            drehen.add_command(label=text, command=befehl)
+        menu.add_cascade(label=glide_i18n.t("drawing.menu.transform", "Drehen und spiegeln"), menu=drehen)
         view = tk.Menu(menu, **menu_options)
         editor._view_choices = {key: tk.BooleanVar(value=value) for key, value in (
             ("gray", editor.grayscale), ("tiled", editor.tiled_preview),
-            ("grid", editor.grid_visible), ("reference", editor.reference_visible))}
+            ("grid", editor.grid_visible), ("reference", editor.reference_visible),
+            ("checker", editor.checker))}
         view.add_checkbutton(label=glide_i18n.t("drawing.menu.view.grid", "Raster"), variable=editor._view_choices["grid"],
                              command=editor.toggle_grid)
         if has_reference:
@@ -53993,6 +56304,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                  command=editor.toggle_reference)
         view.add_checkbutton(label=glide_i18n.t("drawing.menu.view.grayscale", "Graustufen"), variable=editor._view_choices["gray"],
                              command=editor.toggle_grayscale)
+        view.add_checkbutton(label=glide_i18n.t("drawing.menu.view.checker", "Durchsicht als Schachbrett"),
+                             variable=editor._view_choices["checker"], command=editor.toggle_checker)
         view.add_checkbutton(label=glide_i18n.t("drawing.menu.view.tiled", "Kachelvorschau 3 × 3"), variable=editor._view_choices["tiled"],
                              command=editor.toggle_tiled)
         if "zoom" in editor.toolbar.hidden_keys:
@@ -54005,14 +56318,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if editor.animated:
             animation = tk.Menu(menu, **menu_options)
             if not editor.animation_toolbar.winfo_manager() or "frames" in editor.animation_toolbar.hidden_keys:
-                animation.add_command(label=glide_i18n.t("drawing.animation.frames", "Bilder …"), command=lambda: self.drawing_animation_dialog(editor))
+                animation.add_command(label=glide_i18n.t("drawing.animation.frames", "Bilder"), command=lambda: self.drawing_animation_dialog(editor))
             if not editor.animation_toolbar.winfo_manager() or "play" in editor.animation_toolbar.hidden_keys:
-                animation.add_command(label=glide_i18n.t("drawing.animation.play_dialog", "Abspielen …"), command=editor.show_animation_preview)
+                animation.add_command(label=glide_i18n.t("drawing.animation.play_dialog", "Abspielen"), command=editor.show_animation_preview)
             # Ein Untermenü statt eines zweiten Popups aus dem Menüeintrag:
-            # Einträge mit „…“ öffnen in Glide immer ein Fenster.
+            # Diese Exportaktionen öffnen ein Fenster; Beschriftungen bleiben ohne statisches Suffix.
             export = tk.Menu(animation, **menu_options)
-            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sheet", "PNG-Spritesheet …"), command=lambda: self.drawing_animation_export(editor))
-            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sequence", "PNG-Einzelbildfolge …"),
+            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sheet", "PNG-Spritesheet"), command=lambda: self.drawing_animation_export(editor))
+            export.add_command(label=glide_i18n.t("drawing.menu.animation.export_sequence", "PNG-Einzelbildfolge"),
                                command=lambda: self.drawing_animation_export(editor, sequence=True))
             animation.add_cascade(label=glide_i18n.t("drawing.menu.animation.export", "Bildfolge exportieren"), menu=export)
             menu.add_cascade(label=glide_i18n.t("drawing.menu.animation", "Bildfolge"), menu=animation)
@@ -54026,16 +56339,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                 command=lambda value=scale: self.drawing_export_png(editor, value))
         menu.add_cascade(label=glide_i18n.t("drawing.menu.export.png", "Als PNG exportieren"), menu=png)
         symbol = tk.Menu(menu, **menu_options)
-        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_transparent", "Grund durchsichtig …"), command=lambda: self.drawing_export_ico(editor, True))
-        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_white", "Grund weiß …"), command=lambda: self.drawing_export_ico(editor, False))
+        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_transparent", "Grund durchsichtig"), command=lambda: self.drawing_export_ico(editor, True))
+        symbol.add_command(label=glide_i18n.t("drawing.menu.export.ico_white", "Grund weiß"), command=lambda: self.drawing_export_ico(editor, False))
         menu.add_cascade(label=glide_i18n.t("drawing.menu.export.ico", "Als Symbol exportieren (ICO)"), menu=symbol)
-        menu.add_command(label=glide_i18n.t("drawing.menu.export.svg", "Als SVG exportieren …"), command=lambda: self.drawing_export(editor, "svg"))
-        menu.add_command(label=glide_i18n.t("drawing.menu.export.json", "Als JSON exportieren …"), command=lambda: self.drawing_export(editor, "json"))
-        menu.add_command(label=glide_i18n.t("drawing.menu.import.replace", "SVG/JSON importieren …"), command=lambda: self.drawing_import_replace(editor))
-        menu.add_command(label=glide_i18n.t("drawing.menu.import.clipboard", "Aus der Zwischenablage einfügen …"), command=lambda: self.drawing_paste_text(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.export.svg", "Als SVG exportieren"), command=lambda: self.drawing_export(editor, "svg"))
+        menu.add_command(label=glide_i18n.t("drawing.menu.export.json", "Als JSON exportieren"), command=lambda: self.drawing_export(editor, "json"))
+        menu.add_command(label=glide_i18n.t("drawing.menu.import.replace", "SVG/JSON importieren"), command=lambda: self.drawing_import_replace(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.import.clipboard", "Aus der Zwischenablage einfügen"), command=lambda: self.drawing_paste_text(editor))
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("drawing.menu.save_now", "Jetzt speichern"), command=editor.flush)
-        menu.add_command(label=glide_i18n.t("drawing.menu.clear", "Zeichnung leeren …"), command=lambda: self.drawing_clear(editor))
+        menu.add_command(label=glide_i18n.t("drawing.menu.clear", "Zeichnung leeren"), command=lambda: self.drawing_clear(editor))
         try:
             menu.tk_popup(anchor.winfo_rootx(), anchor.winfo_rooty() + anchor.winfo_height())
         finally:
@@ -54070,7 +56383,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                         "drawing.reference.convert_failed",
                         "Das Bild konnte nicht umgewandelt werden. Bitte erneut wählen oder als PNG speichern."))
         if glide_image_preview.extension(path) in glide_image_preview.CONVERTIBLE:
-            editor.update_status(glide_i18n.t("drawing.reference.loading", "Referenzbild wird geladen …"))
+            editor.update_status(glide_i18n.t("drawing.reference.loading", "Referenzbild wird geladen"))
             self.previews.request_conversion(editor, path, ready, retry=True)
             return
         self._drawing_load_reference_ready(editor, entry, path)
@@ -54478,7 +56791,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.reset", "Zurücksetzen"), reset, "muted",
                                  width=120).pack(side="left")
-        self._make_dialog_button(footer, glide_i18n.t("drawing.frame.trace", "Nachzeichnen …"), trace, "confirm",
+        self._make_dialog_button(footer, glide_i18n.t("drawing.frame.trace", "Nachzeichnen"), trace, "confirm",
                                  width=140).pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.reference_only", "Nur als Referenz"),
                                  as_reference, "accent", width=150).pack(side="right", padx=(0, 8))
@@ -54756,6 +57069,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sync_view_chrome()
         self.sync_tool_band()
         self.sync_card_foot()
+        self.sync_inline_task_entry()
 
     # --- Fuß der Inhaltskarte (29.09.2026) ---------------------------------
     # Hinweis und Auswahlleiste teilen sich unten in der Karte einen Streifen
@@ -55085,11 +57399,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.subtitle_row.pack_propagate(False)
             if int(self.subtitle_row.cget("height")) != chipzeile:
                 self.subtitle_row.configure(height=chipzeile)
-            # Die Glyphenmessung schützt bereits beide Textkanten. Ein Pixel
-            # zusätzlicher Abschluss genügt; die Werkzeugzeile hält darunter
-            # ihren eigenen Abstand und darf nicht um eine zweite Reserve wachsen.
+            # Die gemessenen Textzeilen enthalten bereits ihre vollständige
+            # Schrifthöhe. Der Werkzeugslot und die Kartenfläche führen ihre
+            # eigenen Abstände, daher braucht die Kopfzeile keinen Zuschlag.
             noetig = max(self.title_row.winfo_reqheight() + chipzeile,
-                         self.header_controls.winfo_reqheight() + 4) + 1
+                         self.header_controls.winfo_reqheight() + 4)
             hoehe = max(noetig, getattr(self, "_header_fixed_height", 0))
             self._header_fixed_height = hoehe
             if kopf.pack_propagate():
@@ -55107,6 +57421,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     # B07: Die Kopfsymbole behalten ihre Bedienfläche. Das Textmenü hat
     # weniger vertikalen Innenraum und bleibt mittig in der Titelzeile.
     HEADER_CONTROL_HEIGHT = 38
+    DOCKED_HEADER_CONTROL_TOP_PAD = 1
     # D85: „…“-Knöpfe höchstens 28 px. Der Kompaktkopf übernimmt dieses Maß
     # für alle vier Knöpfe, damit Höhe und Mittellinie gleich bleiben (B07).
     OVERFLOW_BUTTON_HEIGHT = 28
@@ -55233,9 +57548,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 if children.index(rows[0]) > children.index(rows[1]):
                     rows[0].pack_configure(before=rows[1])
             stacked = len(rows) == 2 and host.winfo_width() < 850
-            row_height = max([40] + [widget.winfo_reqheight() for widget in rows])
+            overview_row = getattr(self, "overview_search_row", None)
+            overview_height = (overview_row.winfo_reqheight()
+                               if overview_row is not None and overview_row.winfo_manager() == "pack" else 0)
+            row_height = max([40, overview_height] + [widget.winfo_reqheight() for widget in rows])
             if not rows:
                 row_height = max(row_height, self.tool_band_inner.winfo_reqheight())
+                # Die Werkzeugzeile hat keine Pack-Propagation. Ihre Höhe
+                # muss angedockte Kopfknöpfe mitsamt Oberabstand aufnehmen.
+                if self.header_controls in self.tool_band.pack_slaves():
+                    controls_height = self.header_controls.winfo_reqheight() + self.DOCKED_HEADER_CONTROL_TOP_PAD
+                    row_height = max(row_height, controls_height)
             row_gap = glide_design.SPACING[8] if stacked else 0
             height = row_height * (2 if stacked else 1) + row_gap
             if int(host.cget("height")) != height:
@@ -55261,6 +57584,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         except (tk.TclError, ValueError):
             return
         self.sync_tool_band_hint()
+        self.sync_header_card_tools()
 
     def restore_note_chrome(self):
         """Die Notiz nutzt den Platz der auch im Aktionen-Menü verfügbaren Leisten."""
@@ -55353,15 +57677,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         self.update_stats_label()
 
-        if selected_id is None:
-            selected_id = self.get_selected_item_id()
+        selection = (selected_id,) if selected_id else self.get_selected_item_ids()
+        focus = selected_id or self.tree.focus()
         self.remember_expanded_state()
 
         for row_id in self.tree.get_children(""):
             self.tree.delete(row_id)
 
         if not self.items:
-            self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, text=glide_i18n.t("ui.refresh_tree_contents.no_items_yet", "Noch keine Punkte vorhanden."), tags=("empty",))
+            self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, text=self.task_list_empty_text(), tags=("empty",))
             self.finish_tree_refresh()
             return
 
@@ -55371,15 +57695,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         else:
             inserted = self.insert_tree_items("", self.items, [])
         if inserted == 0:
-            self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, text=glide_i18n.t("ui.refresh_tree_contents.no_matches_for_the", "Keine Treffer für den aktuellen Filter."), tags=("empty",))
+            self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, text=self.task_list_empty_text(), tags=("empty",))
             self.finish_tree_refresh()
             return
 
-        if selected_id and self.tree.exists(selected_id):
-            self.tree.selection_set(selected_id)
-            self.tree.focus(selected_id)
-            self.see_unless_folded(selected_id)
-
+        glide_selection.restore_selection(self, selection, focus)
         self.finish_tree_refresh()
 
     def refresh_table_view(self, selected_id=None):
@@ -55418,12 +57738,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.tree.column(key, anchor="w", stretch=key == "title" and "title" not in stored_widths,
                              width=width, minwidth=self.TABLE_COLUMN_MIN_WIDTH)
         self.update_stats_label()
-        current_selection = selected_id or self.tree.focus()
+        selection = (selected_id,) if selected_id else self.get_selected_item_ids()
+        focus = selected_id or self.tree.focus()
         for row_id in self.tree.get_children(""):
             self.tree.delete(row_id)
         entries = self.table_entries(apply_filters=True)
         if not entries:
-            empty = glide_i18n.t("ui.refresh_table_view.no_tasks_match_the", "Keine Aufgaben passen zum aktuellen Filter.") if self.has_active_filter() else glide_i18n.t("ui.refresh_table_view.no_tasks_in_this", "Noch keine Aufgaben in dieser Liste.")
+            empty = self.task_list_empty_text()
             self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, text=empty, tags=("empty",))
             self.finish_tree_refresh()
             return
@@ -55432,10 +57753,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # und bleibt damit auch auf Tk-Versionen mit abweichender #0-Logik sichtbar.
         self.fill_table_rows(entries, columns)
         self.fit_table_columns()
-        if current_selection and self.tree.exists(current_selection):
-            self.tree.selection_set(current_selection)
-            self.tree.focus(current_selection)
-            self.see_unless_folded(current_selection)
+        glide_selection.restore_selection(self, selection, focus)
         self.finish_tree_refresh()
 
     def get_in_progress_items(self, apply_filters=True):
@@ -55727,8 +58045,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, tags=("empty",), text=(
                     glide_i18n.t("ui.refresh_task_overview.no_tasks_of_this", "Keine Aufgaben dieses Tages passen zu den aktuellen Filtern.")
                     if self.has_active_filter()
-                    else glide_i18n.t("ui.refresh_task_overview.nothing_is_planned_today", "Heute ist nichts eingeplant.") if self.plan_day() == date.today().isoformat()
-                    else glide_i18n.t("ui.refresh_task_overview.nothing_is_planned_on", "An diesem Tag ist nichts eingeplant.")))
+                    else self.empty_state_for("today").text))
             tagesplan(teile.plan, teile.naechste is not None or bool(teile.verspaetet or teile.liegen))
             if teile.faellig:
                 heute_gezeigt = self.plan_day() == date.today().isoformat()
@@ -56167,7 +58484,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             state="normal" if trash_ids else "disabled",
         )
         menu.add_command(
-            label=glide_i18n.t("ui.build_trash_context_menu.restore_to_folder", "In Ordner wiederherstellen …"),
+            label=glide_i18n.t("ui.build_trash_context_menu.restore_to_folder", "In Ordner wiederherstellen"),
             command=lambda: self.restore_selected_trash_entries(True),
             state="normal" if trash_ids and self.folders else "disabled",
         )
@@ -56260,9 +58577,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 else glide_i18n.t("ui.refresh_folder_overview.there_are_no_entries", "Im gewählten Zeitraum gibt es keine Einträge.")
                 if journal_view and any(self.journal_filter_range(self.active_folder_id))
                 else (
-                    glide_i18n.t("ui.refresh_folder_overview.no_entries_in_this", "Noch keine Einträge in diesem Notizbuch. Oben kann direkt der erste Eintrag angelegt werden.")
+                    # WA-52 für Notizbücher, UX-05-Aufforderung für gewöhnliche Ordner.
+                    self.empty_state_for("journal").text
                     if journal_view else
-                    glide_i18n.t("ui.refresh_folder_overview.no_lists_in_this", "Noch keine Listen in diesem Ordner. Oben kann direkt eine neue Liste angelegt werden.")
+                    (lambda leer: glide_i18n.t(leer.key, leer.fallback))(glide_empty.folder_state(
+                        "folder", read_only=bool(getattr(self, "_data_read_only", False))))
                 )
             )
             self.tree.insert(
@@ -56406,7 +58725,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         zeilen.sort(key=schluessel, reverse=absteigend)
         if not zeilen and not sub_folders:
             self.tree.insert("", "end", iid=self.EMPTY_ROW_ID, tags=("empty",),
-                             text=glide_i18n.t("ui.refresh_library_table.no_pages_in_this", "Noch keine Seiten in diesem Buch. Oben entsteht mit Enter eine neue Seite."))
+                             text=(lambda leer: glide_i18n.t(leer.key, leer.fallback))(glide_empty.folder_state(
+                                 "book", read_only=bool(getattr(self, "_data_read_only", False)))))
         for entry, werte in zeilen:
             farbe = entry.get("color") if entry.get("color") in self.LIST_COLOR_KEYS else None
             self.tree.insert("", "end", iid=f"folder-list:{entry.get('id')}", text=werte["title"],
@@ -56843,7 +59163,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             importance = 0 if is_group else self.clamp_importance(item.get("importance", 0))
             item["importance"] = importance
             flag_prefix = self.IMPORTANCE_MARKERS.get(importance, "")
-            done_prefix = "✓ " if item.get("done") and not is_group else ""
+            done_prefix = "" if is_group else ("✓ " if item.get("done") else "□ ")
+            grip_prefix = "" if self.row_actions_enabled() else f"{self.ICONS['block_handle']}  "
             due_state = "" if is_group else self.due_status(item)
             due_text = "" if is_group else self.format_due_column(item.get("due"), item.get("due_time"))
             due_value = "" if is_group else self.item_date_text(item)
@@ -56881,12 +59202,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 # es besser mit einem Wort.
                 group_suffix = f"   ({contained})" if contained else "   (leer)"
                 row_text = (
-                    f"{number_text}. {self.GROUP_MARKER}{self.item_display_text(item)}"
+                    f"{grip_prefix}{number_text}. {self.GROUP_MARKER}{self.item_display_text(item)}"
                     f"{group_suffix}{description_suffix}{attachment_suffix}{repeat_suffix}"
                 )
             else:
                 row_text = (
-                    f"{number_text}. {flag_prefix}{done_prefix}{self.item_display_text(item)}"
+                    f"{grip_prefix}{done_prefix}{number_text}. {flag_prefix}{self.item_display_text(item)}"
                     f"{description_suffix}{checklist_suffix}{attachment_suffix}{repeat_suffix}"
                 )
             item_id = item.get("id") or uuid.uuid4().hex
@@ -56931,7 +59252,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 # Der Langtext zeigt seinen vollständigen Text. Zahl und
                 # Symbole stehen in der ersten Zeile, die übrigen Zeilen
                 # beginnen bündig darunter.
-                prefix = f"{number_text}. {flag_prefix}{done_prefix}"
+                prefix = f"{grip_prefix}{done_prefix}{number_text}. {flag_prefix}"
                 lines = self.wrap_long_task_text(
                     # Bewusst der ungekürzte Text: nur hier dürfen die eigenen
                     # Zeilenumbrüche eines Langtexts wirken.
@@ -57041,6 +59362,61 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 except tk.TclError:
                     pass
         return zeilen
+
+    def move_checklist_row(self, iid, direction):
+        """Verschiebt einen Checklistenschritt um eine Stelle (ein Rückgängig-Schritt)."""
+        index = self.checklist_row_index(iid)
+        gefunden = self.find_item(self.owner_row_id(iid)) if index is not None else None
+        if not gefunden or getattr(self, "_data_read_only", False):
+            return False
+        item = gefunden[0]
+        eintraege = item.get("checklist") or []
+        ziel = index + direction
+        if not (0 <= index < len(eintraege) and 0 <= ziel < len(eintraege)):
+            return False
+        with self.item_change([item["id"]], local=True) as change:
+            eintraege[index], eintraege[ziel] = eintraege[ziel], eintraege[index]
+            change.mark()
+        if change.saved:
+            neu = f"{item['id']}{self.CHECKLIST_IID_MARKER}{ziel}"
+            if self.tree.exists(neu):
+                self.tree.selection_set(neu)
+                self.tree.focus(neu)
+        return bool(change.saved)
+
+    def build_checklist_step_menu(self, iid, master=None):
+        index = self.checklist_row_index(iid)
+        gefunden = self.find_item(self.owner_row_id(iid)) if index is not None else None
+        if not gefunden:
+            return None
+        item = gefunden[0]
+        eintraege = item.get("checklist") or []
+        if not 0 <= index < len(eintraege):
+            return None
+        nur_lesen = getattr(self, "_data_read_only", False)
+        menu = self._new_themed_popup_menu(master or self.tree)
+        erledigt = bool(eintraege[index].get("done"))
+        menu.add_command(label=glide_i18n.t("ui.checklist_step.reopen", "Schritt wieder öffnen") if erledigt
+                         else glide_i18n.t("ui.checklist_step.done", "Schritt abhaken"),
+                         command=lambda: self.toggle_checklist_row(iid), state="disabled" if nur_lesen else "normal")
+        menu.add_command(label=glide_i18n.t("ui.checklist_step.up", "Schritt nach oben"),
+                         command=lambda: self.move_checklist_row(iid, -1),
+                         state="disabled" if nur_lesen or index == 0 else "normal")
+        menu.add_command(label=glide_i18n.t("ui.checklist_step.down", "Schritt nach unten"),
+                         command=lambda: self.move_checklist_row(iid, 1),
+                         state="disabled" if nur_lesen or index >= len(eintraege) - 1 else "normal")
+        return menu
+
+    def show_checklist_step_menu(self, iid, button=None):
+        menu = self.build_checklist_step_menu(iid)
+        if menu is None:
+            return "break"
+        anker = button if button is not None else self.tree
+        try:
+            menu.tk_popup(anker.winfo_rootx(), anker.winfo_rooty() + anker.winfo_height())
+        finally:
+            menu.grab_release()
+        return "break"
 
     def toggle_checklist_row(self, iid):
         """Hakt einen Checklistenschritt direkt aus der Liste heraus ab."""
@@ -57338,10 +59714,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return None
         rows = self.get_visible_tree_iids()
         if not rows:
-            return "break"
+            return self.focus_inline_task_entry() if direction > 0 and self.inline_task_target() else "break"
         current = self.owner_row_id(tree.focus() or "")
         if current in rows:
             index = rows.index(current) + direction
+            if index == len(rows) and self.inline_task_target():
+                return self.focus_inline_task_entry()
             index = max(0, min(index, len(rows) - 1))
         else:
             index = 0 if direction > 0 else len(rows) - 1
@@ -57377,6 +59755,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if not hasattr(self, "tree"):
             return []
         selection = self.tree.selection()
+        if glide_selection.regular_view(self):
+            selection = glide_selection.visible_ids(self.tree, selection)
         index = ItemIndex(self.items) if len(selection) > 1 else None
         selected = []
         for item_id in selection:
@@ -57414,7 +59794,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return result
 
     def select_all_items(self, event=None):
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("select_all", event)) is not None:
+            return h
         focused = self.current_focus_widget()
+        if (event is not None and focused not in (getattr(self, "entry", None), getattr(self, "search_entry", None))
+                and self.keyboard_delete_belongs_to_text(event)):
+            # PAGE-04: Strg/Cmd+A markiert im Textfeld dessen Text (Klassenbindung).
+            return None
         if focused is not None and focused in (getattr(self, "entry", None), getattr(self, "search_entry", None)):
             try:
                 focused.selection_range(0, tk.END)
@@ -57434,7 +59820,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         target_id = self.tree_row_at(event.y)
         if not target_id or target_id == self.EMPTY_ROW_ID:
             return "break"
-        ids = self.iter_tree_ids()
+        ids = self.get_visible_tree_iids() if glide_selection.regular_view(self) else self.iter_tree_ids()
         if target_id not in ids:
             return "break"
         anchor_id = self.selection_anchor_id or self.get_selected_item_id() or target_id
@@ -57523,7 +59909,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     @contextlib.contextmanager
     def item_change(self, item_ids, focus="last", restore=True, update_sidebar=False, background=False,
-                    local=False, lists=None):
+                    local=False, lists=None, rollback_failed=False):
         """Rahmen um jede Änderung an vorhandenen Punkten.
 
         Legt vorher den Rückgängig-Punkt an und schließt hinterher ab:
@@ -57557,6 +59943,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         stehen: Ein halb ausgeführter Umbau muss rücknehmbar bleiben. Um den
         Bestand kümmert sich darüber `guarded_structural_change`.
         """
+        # Erfassung behält den Entwurf, wenn der Daten-Commit scheitert.
+        undo_depth = len(self.undo_stack) if rollback_failed else None
+        history_before = copy.deepcopy(self.history) if rollback_failed else None
+        dirty_before = self.dirty if rollback_failed else None
         change = ChangeRecord(item_ids)
         self.register_guarded_change(change)
         # Explizite Zusicherung geprüfter Aufrufer: nur diese Punkte/Teilbäume.
@@ -57579,16 +59969,25 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     self.undo_stack.pop()
                 return
             if not background:
-                self.trim_undo_stack()
+                if not rollback_failed:
+                    self.trim_undo_stack()
                 self.record_completions(done_before, item_ids)
             if local and affected_lists is not None:
                 after_lists = self.changed_item_lists(item_ids)
                 affected_lists = affected_lists | after_lists if after_lists is not None else None
             self._last_save_result = None
-            change.saved = self.save_items(show_error=not background, record_activity=not background,
+            change.saved = self.save_items(show_error=not background and not rollback_failed, record_activity=not background,
                                           changed_list_ids=affected_lists)
             change.save_result = getattr(self, '_last_save_result', None)
             change.changed_lists = set(affected_lists or ())
+            if rollback_failed and not change.saved:
+                change.rolled_back = glide_save_result.rollback(self, undo_depth, history_before, dirty_before)
+        if rollback_failed and change.saved:
+            self.trim_undo_stack()
+        if rollback_failed and not change.saved:
+            self.show_error(glide_i18n.t("ui.save_items_result.error_while_saving", "Fehler beim Speichern"),
+                            glide_save_result.failure_message(self, change.save_result, bool(change.rolled_back)))
+            return
         if change.save_result is not None:
             change.save_result = change.save_result.finish_settings(getattr(self, '_last_settings_batch_saved', None))
             self._last_save_result = change.save_result
@@ -58095,6 +60494,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return lines
 
     def copy_selected_to_clipboard(self, event=None):
+        # PAGE-04 (27.11.2026): Die fensterweite Bindung läuft nach der
+        # Klassenbindung des Textfelds. Im Seiteneditor, in Beschreibungen und
+        # jedem anderen Textfeld hat Tk die Markierung bereits kopiert; hier
+        # meldete Glide danach „Zuerst einen Punkt auswählen“ oder überschrieb
+        # die Zwischenablage mit dem markierten Listenpunkt.
+        if event is not None and self.keyboard_delete_belongs_to_text(event):
+            return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("copy", event)) is not None:
+            return h
         if self.current_focus_widget() in (getattr(self, "entry", None), getattr(self, "search_entry", None)):
             return None
         if not self.require_list_view():
@@ -58130,6 +60538,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         eingefügten Punkte direkt danach als gleichrangige Punkte eingefügt;
         ohne Auswahl werden sie am Ende der Hauptliste ergänzt.
         """
+        if event is not None and self.keyboard_delete_belongs_to_text(event):
+            # PAGE-04: In jedem Textfeld fügt Tk selbst ein; sonst entstünden
+            # zusätzlich neue Listenpunkte aus derselben Zwischenablage.
+            return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("paste", event)) is not None:
+            return h
         if self.current_focus_widget() in (getattr(self, "entry", None), getattr(self, "search_entry", None)):
             # In Textfeldern soll Strg+V die normale System-Einfügefunktion behalten.
             return None
@@ -58311,10 +60725,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return "break"
 
     # --- „/“-Befehle in der Eingabezeile (27.09.2026) -----------------------
-    def slash_word(self):
+    def slash_word(self, entry=None):
         """Das angefangene „/wort“ links der Schreibmarke oder None."""
+        entry = entry or self.entry
         try:
-            links = self.entry.get()[:self.entry.index("insert")]
+            links = entry.get()[:entry.index("insert")]
         except tk.TclError:
             return None
         wort = links.split(" ")[-1] if links else ""
@@ -58490,9 +60905,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     # Hinweis ohne Wirkung (KO03: Vorlauf ohne Fälligkeit): nichts zurückzunehmen.
                     continue
                 weg = tk.Label(chip, text=self.ICONS["remove"], bg=theme["input"], fg=theme["muted"],
-                               font=icon_font(10, "bold"), cursor="hand2", padx=4)
+                               font=icon_font(10, "bold"), cursor="hand2", padx=4, takefocus=True,
+                               highlightthickness=1, highlightbackground=theme["input"], highlightcolor=theme["ui_accent"])
                 weg.pack(side="left")
-                weg.bind("<Button-1>", lambda _event, key=teil.schluessel: zuruecknehmen(key))
+                for event in ("<Button-1>", "<Return>", "<space>"):
+                    weg.bind(event, lambda _event, key=teil.schluessel: zuruecknehmen(key) or "break")
                 self.add_tooltip(weg, glide_i18n.t("ui.fill_capture_chips.undo_detection_the_text", "Erkennung zurücknehmen – der Text bleibt im Titel"))
         if hinweis:
             tk.Label(leiste, text=hinweis, bg=leiste.cget("bg"), fg=theme["muted"], font=app_font(9),
@@ -58507,21 +60924,256 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 pass
         return None
 
-    def complete_slash_command(self, event=None):
+    def complete_slash_command(self, event=None, *, entry=None):
         """Tab vervollständigt das angefangene „/wort“ zum ersten passenden Befehl."""
-        wort = self.slash_word()
+        field = entry or self.entry
+        wort = self.slash_word(field)
         if wort is None:
             return None
         vorschlaege = slash_suggestions(wort, self.labels)
         if not vorschlaege:
             return "break"
-        ende = self.entry.index("insert")
-        self.entry.delete(ende - len(wort), ende)
-        self.entry.insert(ende - len(wort), vorschlaege[0] + " ")
-        self.update_slash_hint()
+        ende = field.index("insert")
+        field.delete(ende - len(wort), ende)
+        field.insert(ende - len(wort), vorschlaege[0] + " ")
+        if field is self.entry:
+            self.update_slash_hint()
         return "break"
 
-    def add_item(self):
+    def build_inline_task_entry(self):
+        # Teil 05: Entwürfe überstehen Neustart und Absturz in einer eigenen
+        # lokalen Datei neben den Einstellungen, nie in der Speicherdatei.
+        self._inline_draft_store = None
+        self._inline_draft_flush_job = None
+        try:
+            self._inline_draft_store = glide_input_drafts.DraftStore(
+                os.path.join(BASE_DIR, glide_input_drafts.FILE_NAME))
+        except Exception:
+            self._inline_draft_store = None
+        stored = self._inline_draft_store.items() if self._inline_draft_store else {}
+        self._inline_task_drafts = dict(stored)
+        self._inline_drafts_restored = set(stored)
+        self._inline_task_list = None
+        self._inline_task_submitting = False
+        self.inline_task_text = tk.StringVar(master=self.tree)
+        row = self.inline_task_row = tk.Frame(self.list_frame, name="inline_task_row", bd=0)
+        grip_slot = tk.Frame(row, width=self.ROW_GRIP_WIDTH, bd=0, bg=self.theme["card"])
+        grip_slot.pack(side="left", fill="y")
+        # Griffachse (Design Richtlinien): derselbe Griff wie in jeder Aufgabenzeile.
+        grip = self.inline_task_grip = self.make_row_grip(
+            grip_slot, lambda: self.submit_inline_task(advanced=True))
+        grip._accessible_name = glide_i18n.t("ui.inline_task.advanced", "Erweiterte Eingabe")
+        self.add_tooltip(grip, glide_i18n.t("ui.inline_task.advanced", "Erweiterte Eingabe"))
+        grip.place(x=0, rely=0.5, anchor="w", width=self.ROW_GRIP_WIDTH, height=self.ROW_ACTION_SIZE)
+        mark = self.inline_task_mark = tk.Label(row, text=self.ICONS["task_open"], bd=0, padx=0, pady=0)
+        mark.pack(side="left", padx=(0, 5))
+        field = self.inline_task_entry = tk.Entry(row, name="task", textvariable=self.inline_task_text,
+                                                  bd=0, relief="flat", highlightthickness=1)
+        field.pack(side="left", fill="both", expand=True)
+        placeholder = self.inline_task_placeholder = tk.Label(field, bd=0, padx=0, pady=0)
+        placeholder.bind("<Button-1>", lambda _event: field.focus_set() or "break")
+        self.inline_task_text.trace_add("write", self.remember_inline_task_text)
+        field.bind("<FocusIn>", self.update_inline_task_placeholder)
+        field.bind("<FocusOut>", self.update_inline_task_placeholder)
+        field.bind("<Escape>", self.clear_inline_task_entry)
+        field.bind("<Control-Return>", lambda _event: self.submit_inline_task(advanced=True))
+        for sequence in ("<Return>", "<KP_Enter>"):
+            field.bind(sequence, lambda _event: self.submit_inline_task())
+        self.tree.bind("<Configure>", self.place_inline_task_entry, add="+")
+        self.tree.bind("<Control-End>", self.focus_inline_task_entry)
+        self.bind_mousewheel(row)
+        self.bind_mousewheel(field)
+
+    def inline_task_target(self):
+        if (self.view_mode not in ("list", self.TABLE_VIEW) or not self.lists
+                or self.is_saved_table_view() or self.has_active_filter()
+                or getattr(self, "_data_read_only", False)):
+            return None
+        entry = self.current_list()
+        if not entry or self.is_archived_entry(entry) or not self.list_accepts_items(entry):
+            return None
+        return str(SAVE_FILE), entry["id"]
+
+    def remember_inline_task_text(self, *_args):
+        key = self._inline_task_list
+        value = self.inline_task_text.get()
+        if key is not None:
+            if value:
+                self._inline_task_drafts[key] = value
+            else:
+                self._inline_task_drafts.pop(key, None)
+                self._inline_drafts_restored.discard(key)
+            store = getattr(self, "_inline_draft_store", None)
+            if store is not None:
+                store.set(key[0], key[1], value)
+                self.schedule_inline_draft_flush()
+        self.update_inline_task_placeholder()
+
+    def schedule_inline_draft_flush(self, delay=800):
+        """Entwürfe gebündelt schreiben, nicht bei jedem Tastendruck."""
+        if getattr(self, "_inline_draft_flush_job", None) is not None:
+            return
+        try:
+            self._inline_draft_flush_job = self.after_scope().after(delay, self.flush_inline_drafts)
+        except tk.TclError:
+            self.flush_inline_drafts()
+
+    def remember_view_positions_on_close(self):
+        """Beim Beenden die aktuelle Stelle merken und schreiben (PAGE-06, Teil 05B)."""
+        try:
+            editor = getattr(self, "rich_note_editor", None)
+            if editor is not None and editor.winfo_exists():
+                self.remember_editor_position(editor)
+            self.remember_list_position()
+        except tk.TclError:
+            pass
+        self.flush_view_positions()
+
+    def flush_inline_drafts(self):
+        self._inline_draft_flush_job = None
+        store = getattr(self, "_inline_draft_store", None)
+        if store is None or not store.dirty:
+            return True
+        try:
+            return store.flush()
+        except OSError:
+            # Der Entwurf bleibt im Speicher und im Eingabefeld; der nächste
+            # Tastendruck oder das Beenden versucht es erneut.
+            return False
+
+    def clear_inline_task_entry(self, _event=None):
+        self.inline_task_text.set("")
+        return "break"
+
+    def update_inline_task_placeholder(self, _event=None):
+        if self.inline_task_text.get() or self.current_focus_widget() is self.inline_task_entry:
+            self.inline_task_placeholder.place_forget()
+        else:
+            self.inline_task_placeholder.place(x=3, rely=0.5, anchor="w")
+
+    def sync_inline_task_entry(self):
+        if not hasattr(self, "inline_task_row"):
+            return
+        target = self.inline_task_target()
+        if target != self._inline_task_list:
+            self._inline_task_list = target
+            self.inline_task_text.set(self._inline_task_drafts.get(target, ""))
+            if target in self._inline_drafts_restored:
+                self._inline_drafts_restored.discard(target)
+                self.show_undo_toast(glide_i18n.t(
+                    "ui.inline_task.draft_restored",
+                    "Nicht gespeicherter Entwurf wiederhergestellt – noch keine Aufgabe."))
+        if target is None:
+            self.inline_task_row.place_forget()
+            return
+        if not self.tree.exists(self.EMPTY_ROW_ID):
+            self.tree.insert("", "end", iid=self.EMPTY_ROW_ID)
+        self.tree.item(self.EMPTY_ROW_ID, text="", values=(), tags=())
+        style = str(self.tree.cget("style")) or "Treeview"
+        bg = self.style.lookup(style, "background") or self.theme["card"]
+        font = self.style.lookup(style, "font") or app_font(11)
+        label = glide_i18n.t("ui.inline_task.placeholder", "Neue Aufgabe schreiben")
+        self.inline_task_row.configure(bg=bg)
+        for widget in self.inline_task_row.winfo_children():
+            widget.configure(bg=bg)
+            if not isinstance(widget, tk.Frame):
+                widget.configure(fg=self.theme["muted"], font=font)
+        self.inline_task_grip.configure(bg=bg)
+        self.inline_task_entry.configure(fg=self.theme["text"], insertbackground=self.theme["text"],
+                                         highlightbackground=bg, highlightcolor=self.theme["ui_accent"])
+        self.inline_task_entry._accessible_name = label
+        self.inline_task_placeholder.configure(text=label, bg=bg, fg=self.theme["muted"], font=font)
+        self.update_inline_task_placeholder()
+        self.place_inline_task_entry()
+
+    def tree_text_inset(self, row_id):
+        """Abstand von der Baumkante bis zum Textbeginn einer Zeile, aus der Zeile selbst gemessen.
+
+        Polster und Indikatorfläche der ttk-Zeile hängen von Thema, Plattform und
+        Skalierung ab; deshalb keine feste Zahl. Zwischengespeichert je Stil.
+        """
+        box = self.tree.bbox(row_id) if self.tree.exists(row_id) else ()
+        if not box:
+            return 0
+        schluessel = (str(self.tree.cget("style")), self.style.lookup("App.Treeview", "rowheight"),
+                      str(self.style.lookup("App.Treeview", "font")), box[0])
+        cache = getattr(self, "_tree_text_inset", None)
+        if cache and cache[0] == schluessel:
+            return cache[1]
+        y = box[1] + box[3] // 2
+        wert = next((x for x in range(box[0], box[0] + 120)
+                     if self.tree.identify_element(x, y) == "text"), None)
+        if wert is None:
+            return box[0]
+        self._tree_text_inset = (schluessel, wert)
+        return wert
+
+    def place_inline_task_entry(self, _event=None):
+        if not hasattr(self, "inline_task_row"):
+            return
+        box = (self.tree.bbox(self.EMPTY_ROW_ID) if self._inline_task_list is not None
+               and self.tree.exists(self.EMPTY_ROW_ID) else ())
+        if box:
+            x, y, width, height = box
+            # Griffachse: Der Griff steht wie bei jeder Aufgabenzeile an der linken
+            # Listenkante (tree.x − Griffbreite), nicht an der Zellkante. Die
+            # Markierung beginnt dort, wo der Baum den Aufgabentext beginnt.
+            text_x = self.tree_text_inset(self.EMPTY_ROW_ID)
+            self.inline_task_mark.pack_configure(padx=(max(0, text_x), 5))
+            self.inline_task_row.place(x=self.tree.winfo_x() - self.ROW_GRIP_WIDTH,
+                                       y=self.tree.winfo_y() + y, width=x + width + self.ROW_GRIP_WIDTH, height=height)
+            self.inline_task_row.lift()
+        else:
+            self.inline_task_row.place_forget()
+
+    def focus_inline_task_entry(self, _event=None):
+        if self.inline_task_target() is None or not self.tree.exists(self.EMPTY_ROW_ID):
+            return None
+        self.tree.see(self.EMPTY_ROW_ID)
+        self.place_inline_task_entry()
+        self.inline_task_entry.focus_set()
+        return "break"
+
+    def submit_inline_task(self, *, advanced=False):
+        target = self._inline_task_list
+        if target is None or target != self.inline_task_target() or self._inline_task_submitting:
+            return "break"
+        draft = self.inline_task_text.get()
+        if not advanced and not draft.strip():
+            return "break"
+        def clear_saved_draft():
+            # Wird erst nach erfolgreichem Speichern der Aufgabe gerufen. Die
+            # Bereinigung geht sofort auf die Platte statt nach 800 ms: Ein
+            # Absturz dazwischen brächte sonst den Entwurf zurück und ein
+            # zweites Enter legte die Aufgabe doppelt an (Teil 05B).
+            self._inline_task_drafts.pop(target, None)
+            store = getattr(self, "_inline_draft_store", None)
+            if store is not None:
+                store.discard(target[0], target[1])
+            if self._inline_task_list == target:
+                self.clear_inline_task_entry()
+            job = getattr(self, "_inline_draft_flush_job", None)
+            if job is not None:
+                self.after_scope().cancel(job)
+                self._inline_draft_flush_job = None
+            self.flush_inline_drafts()
+
+        self._inline_task_submitting = True
+        try:
+            if advanced:
+                self.add_item_advanced(initial_text=draft, clear_text=clear_saved_draft)
+            else:
+                self.add_item(raw_text=draft, clear_text=clear_saved_draft)
+        finally:
+            self._inline_task_submitting = False
+        if self._inline_task_list == target and self.inline_task_target() == target:
+            if self.tree.exists(self.EMPTY_ROW_ID):
+                self.tree.see(self.EMPTY_ROW_ID)
+                self.place_inline_task_entry()
+                self.inline_task_entry.focus_set()
+        return "break"
+
+    def add_item(self, *, raw_text=None, clear_text=None):
         if self.view_mode in (self.HOME_VIEW, self.HISTORY_VIEW, self.PAGES_VIEW, self.NOTES_VIEW, self.DRAWINGS_VIEW, self.TEMPLATE_VIEW, self.LIBRARY_VIEW):
             self.focus_entry()
             return
@@ -58535,7 +61187,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if self.refresh_data_lock() is False or getattr(self, '_data_read_only', False):
             self.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", 'Neuer Punkt'), self.read_only_notice())
             return
-        text = self.get_entry_text()
+        text = self.get_entry_text() if raw_text is None else raw_text.strip()
         if not text:
             noun = glide_i18n.t("ui.add_item.list_title", "Listentitel") if self.view_mode == "folder" else glide_i18n.t("ui.add_item.item", "Punkt")
             self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.add_item.please_enter_a", 'Bitte einen {noun} eingeben.', noun=noun))
@@ -58567,7 +61219,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         target = glide_task_editing.creation_target(self.lists, self.active_list_id, kinds)
         if target is None:
             return
-        capture = parse_capture(text, self.labels, ignore=self.capture_ignored())
+        capture = parse_capture(text, self.labels, ignore=self.capture_ignored() if raw_text is None else ())
         title, fields = capture.titel, capture.felder
         recognized = [part.text for part in capture.teile if part.felder]
         if not title:
@@ -58583,12 +61235,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return
         entry = self.new_item(title, False, **fields)
         self.items = target.setdefault('items', [])
-        with self.item_change((), restore=False, update_sidebar=True, lists={target['id']}) as change:
+        with self.item_change((), restore=False, update_sidebar=True, lists={target['id']}, rollback_failed=True) as change:
             self.items.append(entry)
             change.mark(entry['id'])
         if change.saved:
-            operations = [(glide_i18n.t("ui.add_item.input", 'Eingabe'), self.clear_entry_text), (glide_i18n.t("ui.add_item.input_hint", 'Eingabehinweis'), self.hide_slash_hint),
+            operations = [(glide_i18n.t("ui.add_item.input", 'Eingabe'), clear_text or self.clear_entry_text),
                           (glide_i18n.t("ui.add_item.creation_feedback", 'Anlegerückmeldung'), lambda: self.feedback('item_created'))]
+            if clear_text is None:
+                operations.append((glide_i18n.t("ui.add_item.input_hint", 'Eingabehinweis'), self.hide_slash_hint))
             if recognized:
                 operations.append((glide_i18n.t("ui.add_item.detected_details", 'Erkannte Angaben'), lambda: self.show_undo_toast(
                     glide_i18n.t("toast.created_with_details", "Angelegt · {details}",
@@ -58679,15 +61333,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         erfassung = parse_capture(str(text or "").strip(), self.labels, ignore=ignore)
         text, felder = erfassung.titel, dict(erfassung.felder)
         if not text:
-            raise ValueError(glide_i18n.t("ui.capture_item.please_enter_a_task", "Bitte einen Aufgabentitel eingeben."))
+            raise CaptureFieldError("title", glide_i18n.t("ui.capture_item.please_enter_a_task", "Bitte einen Aufgabentitel eingeben."))
         if len(text) > self.CONTAINER_TITLE_MAX:
-            raise ValueError(glide_i18n.t("ui.capture_item.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Für längere Inhalte die Beschreibung nutzen."))
+            raise CaptureFieldError("title", glide_i18n.t("ui.capture_item.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Für längere Inhalte die Beschreibung nutzen."))
         target = next((entry for entry in self.lists if entry["id"] == list_id), None)
-        if target is None:
-            raise ValueError(glide_i18n.t("ui.capture_item.the_target_list_no", "Die Zielliste ist nicht mehr vorhanden. Bitte erneut auswählen."))
+        if target is None or self.is_archived_entry(target) or target.get("trash"):
+            raise CaptureFieldError("target", glide_i18n.t("ui.capture_item.the_target_list_no", "Die Zielliste ist nicht mehr vorhanden. Bitte erneut auswählen."))
         if not self.list_accepts_items(target):
-            raise ValueError(glide_i18n.t("ui.capture_item.a_drawing_does_not", "Eine Zeichnung nimmt keine Aufgaben auf. Bitte eine andere Liste wählen."))
-        due, due_time = parse_capture_due(due_text)
+            raise CaptureFieldError("target", glide_i18n.t("ui.capture_item.a_drawing_does_not", "Eine Zeichnung nimmt keine Aufgaben auf. Bitte eine andere Liste wählen."))
+        try:
+            due, due_time = parse_capture_due(due_text)
+        except ValueError as exc:
+            raise CaptureFieldError("due", str(exc)) from exc
         if due:
             felder["due"], felder["due_time"] = due, due_time
         felder = self.capture_item_fields(felder)
@@ -58713,21 +61370,132 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if existing is not None and existing.winfo_exists():
             existing.lift(); return "break"
         theme = self.theme
+        layout = glide_design.quick_capture_layout()
         dialog = self._quick_capture_dialog = glide_modal_session.create_dialog(
             self.root, glide_i18n.t("ui.show_quick_capture.quick_capture", "Schnellerfassung"), background=theme["bg"], minsize=(500, 400))
         actions = tk.Frame(dialog, bg=theme["bg"])
-        actions.pack(side="bottom", fill="x", padx=glide_design.SPACING[24], pady=glide_design.SPACING[16])
-        body = tk.Frame(dialog, bg=theme["bg"], padx=glide_design.SPACING[24], pady=glide_design.SPACING[18])
-        body.pack(fill="both", expand=True)
+        actions.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=layout["dialog_y"])
+        # Kleinster unterstützter Bedienbereich (minsize 500 × 400): Der Inhalt ist
+        # höher als das Fenster. Statt Felder und Meldungszeile abzuschneiden,
+        # liegt er in einem Bildlaufbereich; die Aktionsleiste bleibt sichtbar.
+        viewport = tk.Frame(dialog, bg=theme["bg"])
+        viewport.pack(fill="both", expand=True)
+        canvas = tk.Canvas(viewport, bg=theme["bg"], highlightthickness=0, bd=0, yscrollincrement=16)
+        scrollbar = ThemedAutoScrollbar(viewport, bg_color=theme["bg"], track_color=theme["bg"],
+                                        thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
+                                        width=10, radius=5)
+        scrollbar.set_command(canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        body = tk.Frame(canvas, bg=theme["bg"], padx=layout["dialog_x"], pady=layout["dialog_y"])
+        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+
+        def fit_viewport(_event=None):
+            if not dialog.winfo_exists():
+                return
+            width, need = max(240, canvas.winfo_width()), body.winfo_reqheight()
+            height = max(canvas.winfo_height(), need)
+            # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
+            if need > canvas.winfo_height() + 1:
+                if not scrollbar.winfo_manager():
+                    scrollbar.pack(side="right", fill="y", before=canvas)
+            elif scrollbar.winfo_manager():
+                scrollbar.pack_forget()
+            canvas.itemconfigure(body_window, width=width, height=height)
+            canvas.configure(scrollregion=(0, 0, width, height))
+            # Die natürliche Dialoggröße folgt weiter dem Inhalt (wie ohne Bildlauf).
+            if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != body.winfo_reqwidth():
+                canvas.configure(height=need, width=body.winfo_reqwidth())
+        body.bind("<Configure>", fit_viewport)
+        canvas.bind("<Configure>", fit_viewport)
+
+        step = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
+
+        def show_range(top, bottom):
+            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante."""
+            total = float(canvas.cget("scrollregion").split()[3])
+            wanted = glide_interaction.scroll_target(top, bottom, canvas.canvasy(0), canvas.winfo_height(), total, step)
+            if wanted is not None:
+                canvas.yview_moveto(wanted)
+
+        def extent(widget):
+            top = widget.winfo_rooty() - body.winfo_rooty()
+            return top, top + widget.winfo_height()
+
+        def reveal(widget):
+            if dialog.winfo_exists() and widget.winfo_exists():
+                show_range(*extent(widget))
+
+        # Eine einzige Bildlaufentscheidung je Ereignisrunde. Fokuswechsel und
+        # Meldungen lösen sie nur aus; sie liest danach den Endzustand. So
+        # überschreiben sich zwei zeitversetzte Befehle nicht gegenseitig.
+        # Priorität: Bei einem Fehler bleibt die Meldung vollständig sichtbar und
+        # nach Möglichkeit das fehlerhafte Feld mit; sonst folgt der Bildlauf dem
+        # Fokus. Der Fehlerzustand endet mit der nächsten Taste oder dem nächsten Klick.
+        view_state = {"queued": False, "error": False}
+
+        def settle():
+            view_state["queued"] = False
+            if not dialog.winfo_exists():
+                return
+            # Erst die neue Meldungshöhe anordnen, dann die Inhaltshöhe des Bildlaufbereichs
+            # nachziehen, dann die daraus folgende Anordnung abwarten: Erst danach
+            # stimmen Positionen und Scrollbereich (zwei Runden, belegt durch die Diagnose).
+            dialog.update_idletasks()
+            fit_viewport()
+            dialog.update_idletasks()
+            focused = dialog.focus_get()
+            if focused is not None and (focused is body or not glide_design.widget_within(str(focused), str(body))):
+                focused = None
+            if view_state["error"]:
+                bottom = extent(message)[1]
+                show_range(extent(focused)[0] if focused is not None else extent(message)[0], bottom)
+            elif focused is not None:
+                reveal(focused)
+
+        def queue_settle():
+            if not view_state["queued"]:
+                view_state["queued"] = True
+                self._daily_after(0, settle, owner=dialog)
+
+        def end_error_hold(_event=None):
+            view_state["error"] = False
+
+        def key_pressed(event):
+            """Jede weitere Bearbeitung beendet den Fehlerzustand und holt das Fokusfeld zurück.
+
+            Die Entscheidung trifft weiter `settle`; Tab und Umschalt-Tab bleiben
+            normale Fokusnavigation (das neue Feld wird sichtbar), ein Klick auf
+            ein nicht bearbeitendes Element ändert den Bildlauf nicht.
+            """
+            if glide_interaction.is_modifier_keysym(getattr(event, "keysym", "")):
+                return
+            end_error_hold()
+            queue_settle()
+
+        def follow_focus(event):
+            if event.widget is not body and glide_design.widget_within(str(event.widget), str(body)):
+                queue_settle()
+
+        def wheel(event):
+            step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+            if glide_interaction.inner_scroll_consumes(event.widget, (body, dialog), canvas, step, (tk.Text, tk.Listbox, tk.Canvas)):
+                return "break"
+            if canvas.yview() != (0.0, 1.0):
+                canvas.yview_scroll(step, "units")
+            return "break"
+        dialog.bind("<FocusIn>", follow_focus, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            dialog.bind(sequence, wheel, add="+")
         tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.quickly_capture_a_task", "Schnell eine Aufgabe festhalten"), bg=theme["bg"], fg=theme["text"],
-                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(glide_design.SPACING[0], glide_design.SPACING[4]))
+                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(0, layout["title_gap"]))
         title_var, due_var = tk.StringVar(), tk.StringVar()
-        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(glide_design.SPACING[0], glide_design.SPACING[5]))
+        entry = self._capture_text_field(body, glide_i18n.t("editor.toolbar.task", "Aufgabe"), title_var, pady=(0, layout["label_gap"]))
         # D67: Restzähler für den erkannten Titel, rechts im Feld wie in der
         # Eingabezeile (unabhängige Prüfung 07.11.2026, F5).
         titel_zaehler = tk.Label(entry.master, text="", font=app_font(9), bd=0, padx=0, pady=0,
                                  bg=theme["input"], fg=theme["muted"], anchor="e")
-        titel_zaehler.pack(side="right", before=entry, padx=(glide_design.SPACING[4], glide_design.SPACING[6]))
+        titel_zaehler.pack(side="right", before=entry, padx=(layout["counter_gap"], layout["counter_edge"]))
         self._quick_capture_counter = titel_zaehler
         # Dieselbe Erkennung wie in der Eingabezeile (G01): Chips mit ×.
         erkannt = tk.Frame(body, bg=theme["bg"])
@@ -58747,53 +61515,57 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 teile = tuple(teil._replace(text=glide_i18n.t("ui.zeige_erkannt.the_due_field_takes", '{text} – das Feld „Fällig“ hat Vorrang', text=teil.text))
                               if "due" in teil.felder else teil for teil in teile)
             self.fill_capture_chips(erkannt, teile, None, zuruecknehmen)
+            show_preview(erfassung.felder)
 
         def zuruecknehmen(schluessel):
             ignoriert.add(schluessel)
             zeige_erkannt()
             entry.focus_set()
-        titel_trace = title_var.trace_add("write", zeige_erkannt)
-        zeige_erkannt()
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
-        choices, colors = {}, {}
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.put_in_list", "In Liste ablegen")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         inbox_id = self.ensure_inbox_list()["id"]
-        default = ""
-        for index, source in enumerate(self.lists, 1):
-            name = self.list_path_title(source)
-            if name in choices:
-                name += f" ({index})"
-            choices[name] = source["id"]
-            colors[name] = self.inherited_list_color(source) or "text"
-            if source["id"] == inbox_id:
-                default = name
+        choices, colors, preferred = glide_task_editing.capture_targets(
+            (source for source in self.planning_lists() if not source.get("trash") and self.list_accepts_items(source)),
+            inbox_id, active_list=self.active_list_id if self.view_mode in ("list", self.TABLE_VIEW) else None,
+            active_folder=self.active_folder_id if self.view_mode == "folder" else None,
+            title=self.list_path_title, color=self.inherited_list_color)
+        drafts = self._quick_capture_drafts
+        draft_key = (str(SAVE_FILE), preferred)
+        draft_title, draft_due, draft_note, draft_list, draft_ignored = drafts.get(draft_key, ("", "", "", preferred, ()))
+        title_var.set(draft_title)
+        due_var.set(draft_due)
+        ignoriert.update(draft_ignored)
+        default = next((name for name, identity in choices.items()
+                       if identity == (draft_list if draft_list in choices.values() else preferred)), "")
         list_var = tk.StringVar(value=default)
-        border, _ = self._make_option_menu(body, list_var, list(choices), option_colors=colors)
+        border, target_menu = self._make_option_menu(body, list_var, list(choices), option_colors=colors)
         border.pack(fill="x")
         # Der Kalenderknopf sitzt direkt am Feld. Getippt
         # werden darf weiter – die Freitexteingabe „morgen um 14:30" bleibt
         # der schnellste Weg und ist der Grund, warum es diesen Dialog gibt.
         due_entry = self._capture_text_field(body, glide_i18n.t("ui.show_quick_capture.due_optional", "Fällig (optional)"), due_var,
                                              with_calendar=True, dialog_parent=dialog,
-                                             pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+                                             pady=(layout["group_gap"], layout["label_gap"]))
         hint = tk.Label(body, text=glide_i18n.t("ui.show_quick_capture.e_g_morgen_um", "z. B. morgen um 14:30, Montag, in 3 Tagen oder 24.09.2026 – "
                                    "oder über den Kalender daneben"),
                         bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        hint.pack(fill="x", pady=(glide_design.SPACING[5], glide_design.SPACING[0]))
+        hint.pack(fill="x", pady=(layout["hint_gap"], 0))
         preview = tk.Label(body, text="", bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left")
-        preview.pack(fill="x", pady=(glide_design.SPACING[6], glide_design.SPACING[0]))
+        preview.pack(fill="x", pady=(layout["preview_gap"], 0))
         # Eine Beschreibung gehört zum Festhalten dazu.
         # Wer eine Aufgabe im Vorbeigehen notiert, hat meist genau dann den
         # Zusammenhang im Kopf – und später nicht mehr. Drei Zeilen reichen
         # dafür und lassen den Dialog schmal.
-        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(glide_design.SPACING[12], glide_design.SPACING[5]))
+        self._make_field_label(body, glide_i18n.t("ui.show_quick_capture.description_optional", "Beschreibung (optional)")).pack(anchor="w", pady=(layout["group_gap"], layout["label_gap"]))
         note_border, note_field = self._make_field(body)
         note_border.pack(fill="x")
-        note_field.pack(fill="x", padx=glide_design.SPACING[1], pady=glide_design.SPACING[1])
-        note = tk.Text(note_field, height=3, wrap="word", font=app_font(11), relief="flat", bd=0,
+        note_field.pack(fill="x", padx=layout["field_border"], pady=layout["field_border"])
+        note = tk.Text(note_field, height=3, wrap="word", undo=True, font=app_font(11), relief="flat", bd=0,
                        highlightthickness=0, bg=theme["input"], fg=theme["text"],
                        insertbackground=theme["text"],
                        selectbackground=theme["selection"], selectforeground=theme["selection_text"])
         note.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
+        note.insert("1.0", draft_note)
+        note.edit_reset()
         note.bind("<FocusIn>", lambda e: note_border.configure(bg=theme["selection"]))
         note.bind("<FocusOut>", lambda e: note_border.configure(bg=theme["input_border"]))
         # Tab verlässt das Textfeld, statt einen Tabulator einzufügen: In
@@ -58805,30 +61577,90 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          bg=theme["bg"], fg=theme["text"], activebackground=theme["bg"],
                          activeforeground=theme["text"], selectcolor=theme["input"],
                          relief="flat", bd=0, highlightthickness=0, anchor="w",
-                         font=app_font(10)).pack(fill="x", pady=(glide_design.SPACING[12], glide_design.SPACING[0]))
+                         font=app_font(10)).pack(fill="x", pady=(layout["group_gap"], 0))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
-        message.pack(fill="x", pady=(glide_design.SPACING[8], glide_design.SPACING[0]))
-        def show_preview(*_args):
+        message.pack(fill="x", pady=(layout["message_gap"], 0))
+
+        # Erfolgsbestätigung im dauerhaft sichtbaren Aktionsbereich: links neben den
+        # Schaltflächen, soweit die Geometrie reicht (vollständig, sonst kurz),
+        # sonst als eine Zeile über ihnen. Fehler bleiben in der Meldungszeile.
+        status = tk.Label(actions, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_top = tk.Label(dialog, text="", bg=theme["bg"], fg=theme["confirm"], anchor="w", justify="left", font=app_font(10))
+        status_text = {"full": "", "short": ""}
+
+        def place_status(_event=None):
+            if not dialog.winfo_exists():
+                return
+            full, short = status_text["full"], status_text["short"]
+            buttons = [child for child in actions.winfo_children() if child is not status]
+            width = actions.winfo_width() if actions.winfo_width() > 1 else dialog.winfo_width()
+            free = width - sum(child.winfo_reqwidth() for child in buttons) - 3 * layout["action_gap"] - 8
+            fits = lambda text: bool(text) and status.tk.call("font", "measure", status.cget("font"), text) <= free
+            chosen = full if fits(full) else short if fits(short) else ""
+            if chosen:
+                status.configure(text=chosen)
+                if not status.winfo_manager():
+                    status.pack(side="left", fill="x", expand=True)
+            elif status.winfo_manager():
+                status.pack_forget()
+            if full and not chosen:
+                status_top.configure(text=full, wraplength=max(240, dialog.winfo_width() - 2 * layout["dialog_x"]))
+                if not status_top.winfo_manager():
+                    status_top.pack(side="bottom", fill="x", padx=layout["dialog_x"], pady=(layout["label_gap"], 0), before=viewport)
+            elif status_top.winfo_manager():
+                status_top.pack_forget()
+        actions.bind("<Configure>", place_status, add="+")
+
+        def say(text, color, error=False, short=""):
+            view_state["error"] = error
+            if error:
+                status_text.update(full="", short="")
+                message.configure(text=text, fg=color)
+            else:
+                status_text.update(full=text, short=short or text)
+                message.configure(text="")
+                status.configure(fg=color); status_top.configure(fg=color)
+            place_status()
+            queue_settle()
+        def show_preview(fields):
             try:
-                due, due_time = parse_capture_due(due_var.get())
+                due, due_time = (parse_capture_due(due_var.get()) if due_var.get().strip()
+                                 else (fields.get("due"), fields.get("due_time")))
                 preview.configure(text=glide_i18n.t("ui.show_preview.due_date", 'Fälligkeit: {wert}', wert=self.format_due_full(due, due_time) if due else glide_i18n.t("ui.show_preview.no_date", "Kein Termin")),
                                   fg=theme["muted"])
             except ValueError as exc:
                 preview.configure(text=str(exc), fg=theme["delete"])
-        trace = due_var.trace_add("write", show_preview)
+        titel_trace = title_var.trace_add("write", zeige_erkannt)
         due_trace = due_var.trace_add("write", zeige_erkannt)
+
+        def close_capture():
+            draft = (title_var.get(), due_var.get(), note.get("1.0", "end-1c"),
+                     choices.get(list_var.get()), tuple(ignoriert))
+            if any(value.strip() for value in draft[:3]):
+                drafts[draft_key] = draft
+            else:
+                drafts.pop(draft_key, None)
+            dialog.destroy()
+            return "break"
+
         def submit(open_source=False):
             try:
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                message.configure(text=str(exc), fg=theme["delete"]); return "break"
-            if item is None:
-                message.configure(text=glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), fg=theme["delete"])
+                say(str(exc), theme["delete"], error=True)
+                field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
+                if field is not None:
+                    field.focus_set()
                 return "break"
+            if item is None:
+                say(glide_i18n.t("ui.submit.not_saved_the_input", "Nicht gespeichert. Die Eingaben bleiben zum erneuten Versuch erhalten."), theme["delete"], error=True)
+                return "break"
+            drafts.pop(draft_key, None)
             if more.get() and not open_source:
                 title_var.set(""); due_var.set(""); note.delete("1.0", "end"); entry.focus_set()
-                message.configure(text=glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), fg=theme["confirm"])
+                say(glide_i18n.t("ui.submit.task_saved_in", 'Aufgabe gespeichert in: {get}', get=list_var.get()), theme["confirm"],
+                        short=glide_i18n.t("ui.submit.task_saved_short", "Aufgabe gespeichert"))
             else:
                 target_id = choices[list_var.get()]
                 dialog.destroy()
@@ -58838,20 +61670,23 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     self.refresh_tree(selected_id=item["id"])
             return "break"
         self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture", "Erfassen"), submit, "confirm", width=110).pack(side="right")
-        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=glide_design.SPACING[8])
-        self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=110).pack(side="right")
-        # Return speichert – außer im Beschreibungsfeld,
-        # wo eine neue Zeile das Erwartete ist. Strg+Return speichert auch von
-        # dort aus.
-        dialog.bind("<Return>", lambda e: submit())
-        note.bind("<Return>", lambda e: None)
-        note.bind("<Control-Return>", lambda e: submit())
-        dialog.bind("<Escape>", lambda e: dialog.destroy())
+        self._make_dialog_button(actions, glide_i18n.t("ui.show_quick_capture.capture_open", "Erfassen & öffnen"), lambda: submit(True), "accent", width=158).pack(side="right", padx=layout["action_gap"])
+        self._make_dialog_button(actions, glide_i18n.t("button.cancel", "Abbrechen"), close_capture, "muted", width=110).pack(side="right")
+        dialog.bind("<Return>", lambda event: None if event.widget is note else submit())
+        dialog.bind("<Control-Return>", lambda _event: submit())
+        if IS_MACOS:
+            dialog.bind("<Command-Return>", lambda _event: submit())
+        dialog.bind("<Escape>", lambda _event: close_capture())
+        dialog.bind("<Key>", key_pressed, add="+")
+        dialog.bind("<ButtonPress-1>", end_error_hold, add="+")
+        dialog.protocol("WM_DELETE_WINDOW", close_capture)
         def resize(event):
             for label in (hint, preview, message):
                 label.configure(wraplength=max(240, event.width-48))
-        body.bind("<Configure>", resize)
-        show_preview()
+        body.bind("<Configure>", resize, add="+")
+        zeige_erkannt()
+        dialog.update_idletasks()
+        canvas.configure(height=body.winfo_reqheight(), width=body.winfo_reqwidth())  # natürliche Größe = Inhalt
         self._center_dialog(dialog, min_width=620, min_height=560)
         # Die Fensterleiste folgt dem Design wie bei jedem
         # anderen Dialog. Sie fehlte hier als einzige und blieb unter Windows
@@ -58861,7 +61696,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         try:
             self.run_modal(dialog)
         finally:
-            due_var.trace_remove("write", trace)
             due_var.trace_remove("write", due_trace)
             title_var.trace_remove("write", titel_trace)
             self._quick_capture_dialog = None
@@ -58895,9 +61729,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     "sobald er fällig ist."), None, None)
         return (glide_i18n.t("ui.create_card_item.everything_except_the_title", "Alle Angaben außer dem Titel sind freiwillig und später änderbar."), None, None)
 
-    def add_item_advanced(self, event=None):
+    def add_item_advanced(self, event=None, *, initial_text=None, clear_text=None):
         """Vollständige Eingabemaske; Ziel und Schreibbesitz nach dem Dialog neu prüfen."""
-        if self.view_mode not in self.DERIVED_ITEM_VIEWS and not self.require_list_view():
+        if self.view_mode in (self.TEMPLATE_VIEW, "trash"):
+            self.show_warning(
+                glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"),
+                glide_i18n.t("ui.add_item_advanced.choose_task_list", "Vorlagen und Papierkorb sind keine Ablageorte für neue Aufgaben. Wähle eine reguläre Aufgabenliste."),
+            )
             return "break"
         if self.refresh_data_lock() is False or getattr(self, '_data_read_only', False):
             self.show_warning(glide_i18n.t("ui.new_item_dialog.new_item", 'Neuer Punkt'), self.read_only_notice())
@@ -58906,7 +61744,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.show_info(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"), glide_i18n.t("ui.add_item_advanced.create_a_list_first", "Lege zuerst eine Liste an – ein Punkt braucht eine Zielliste."))
             return "break"
         hint, planned, labels = self.advanced_entry_context()
-        prefilled = self.get_entry_text()
+        prefilled = self.get_entry_text() if initial_text is None else initial_text
         default_list_id = self.active_list_id
         details = self.new_item_dialog(glide_i18n.t("ui.new_item_dialog.new_item", "Neuer Punkt"), hint, allow_list_choice=True,
             default_list_id=default_list_id, default_planned=planned, default_labels=labels,
@@ -58930,12 +61768,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if target_id == self.active_list_id:
             self.items = target.setdefault('items', [])
         select = target_id == self.active_list_id and self.view_mode not in self.DERIVED_ITEM_VIEWS
-        with self.item_change((), restore=False, update_sidebar=True) as change:
+        with self.item_change((), restore=False, update_sidebar=True, lists={target_id}, rollback_failed=True) as change:
             target.setdefault('items', []).append(entry)
             change.mark(entry['id'] if select else None)
         if change.saved:
             operations = [(glide_i18n.t("ui.add_item_advanced.creation_feedback", 'Anlegerückmeldung'), lambda: self.feedback('item_created'))]
-            if prefilled and self.get_entry_text() == prefilled:
+            if clear_text is not None:
+                operations.insert(0, (glide_i18n.t("ui.add_item_advanced.input", 'Eingabe'), clear_text))
+            elif prefilled and self.get_entry_text() == prefilled:
                 operations.insert(0, (glide_i18n.t("ui.add_item_advanced.input", 'Eingabe'), self.clear_entry_text))
             self.finish_change_ui(change, operations)
         return "break"
@@ -58945,6 +61785,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Per Button darf Löschen unabhängig vom aktuellen Textfeld-Fokus funktionieren.
         if event is not None and self.keyboard_delete_belongs_to_text(event):
             return None
+        if (ed := getattr(self, "rich_note_editor", None)) and ed.winfo_exists() and ed.winfo_ismapped() and (h := ed.intercept_app_clipboard("delete", event)) is not None:
+            return h
         if not self.require_list_view():
             return "break"
 
@@ -59468,7 +62310,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         current_due = next(iter(due_values)) if len(due_values) == 1 else None
         today_iso = date.today().isoformat()
         tomorrow_iso = (date.today() + timedelta(days=1)).isoformat()
-        due_menu.add_command(label=glide_i18n.t("ui.add_due_cascade.choose_date", "Datum auswählen …"), command=self.set_due_date_selected)
+        due_menu.add_command(label=glide_i18n.t("ui.add_due_cascade.choose_date", "Datum auswählen"), command=self.set_due_date_selected)
         due_menu.add_separator()
         due_menu.add_command(
             label=glide_i18n.t("ui.add_due_cascade.today", '{wert}Heute', wert='✓ ' if current_due == today_iso else '    '),
@@ -59508,7 +62350,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """Labels zuweisen oder lösen – Häkchen zeigt die Zuweisung der Auswahl."""
         label_menu = self._new_themed_popup_menu(menu)
         if not self.labels:
-            label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.no_labels_created_yet", "Noch keine Labels angelegt"), state="disabled")
+            # UX-05: statt eines gesperrten Hinweises direkt zur Labelverwaltung.
+            leer = glide_empty.menu_state("labels")
+            label_menu.add_command(label=glide_i18n.t(leer.key, leer.fallback), command=self.open_label_manager)
         else:
             # Zuletzt benutzte Labels zuerst, abgetrennt (KO06); sonst gewohnte Reihenfolge.
             nach_id = {label.get("id"): label for label in self.labels}
@@ -59534,7 +62378,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             label_menu.add_separator()
             label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.remove_all_labels", "Alle Labels entfernen"), command=self.clear_labels_on_selected_items)
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return label_menu
 
@@ -59565,7 +62409,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         menu.add_command(
             label=(
-                glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge) …")
+                glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge)")
                 if single
                 else glide_i18n.t("ui.build_item_context_menu.edit_single_only", "Bearbeiten … (nur einzeln)")
             ),
@@ -59578,7 +62422,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             state="normal" if has_tasks else "disabled",
         )
         if single and self.task_text_sources(item_ids[0]):
-            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen …'), command=lambda: self.open_task_text_source(item_ids[0]))
+            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen'), command=lambda: self.open_task_text_source(item_ids[0]))
         if single and self.side_view_open():
             # Nachschlagen (3.50.0): nur mit offener Nebenansicht, lesend.
             titel = glide_side_view.lookup_query(self.normalize_item_text(selected_items[0].get("text", ""),
@@ -59602,15 +62446,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # --- Neu anlegen ---
         create_menu = self._new_themed_popup_menu(menu)
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.item_below", "Punkt darunter …"),
+            label=glide_i18n.t("ui.build_item_context_menu.item_below", "Punkt darunter"),
             command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK),
         )
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.group_below", "Gruppe darunter …"),
+            label=glide_i18n.t("ui.build_item_context_menu.group_below", "Gruppe darunter"),
             command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP),
         )
         create_menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.subitem", "Unterpunkt …"),
+            label=glide_i18n.t("ui.build_item_context_menu.subitem", "Unterpunkt"),
             command=self.add_child_item,
             state="normal" if single else "disabled",
         )
@@ -59650,7 +62494,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Gruppieren steht auf der obersten Ebene: Es ist der Weg, den man
         # sucht, wenn mehrere Punkte zusammengehören.
         menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren …"),
+            label=glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren"),
             accelerator=self.accel("G"),
             command=self.group_selected_items,
         )
@@ -59664,12 +62508,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         # Gruppen tragen bewusst keinen Status, keine Fälligkeit und keine Wichtigkeit.
         self._add_importance_cascade(menu, tasks or selected_items, enabled=has_tasks)
         self._add_due_cascade(menu, tasks or selected_items, enabled=has_tasks)
-        menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand …"), command=self.set_planning_selected,
+        menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand"), command=self.set_planning_selected,
                          state="normal" if has_tasks else "disabled")
         relations_menu = self._new_themed_popup_menu(menu)
-        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.link_with_items", "Mit Punkten verknüpfen …"), command=self.link_selected_items,
+        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.link_with_items", "Mit Punkten verknüpfen"), command=self.link_selected_items,
                                    state="normal" if single else "disabled")
-        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.waits_for", "Wartet auf …"), command=self.add_blockers_selected,
+        relations_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.waits_for", "Wartet auf"), command=self.add_blockers_selected,
                                    state="normal" if single and has_tasks else "disabled")
         running = self.running_timer()
         tracking_this = bool(single and running and running.get("item_id") == selected_items[0].get("id"))
@@ -59704,7 +62548,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         structure_menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.move_up", "Nach oben"), command=lambda: self.move_selected_items(-1))
         structure_menu.add_command(label=glide_i18n.t("ui.show_pinned_menu.move_down", "Nach unten"), command=lambda: self.move_selected_items(1))
         structure_menu.add_separator()
-        structure_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben …"), command=self.move_selected_to_list_dialog)
+        structure_menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben"), command=self.move_selected_to_list_dialog)
         menu.add_cascade(label=glide_i18n.t("ui.build_item_context_menu.structure", "Struktur"), menu=structure_menu)
 
         # --- Zwischenablage ---
@@ -59724,8 +62568,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_command(label=glide_i18n.t("editor.toolbar.list", "Liste"), state="disabled")
         menu.add_command(label=glide_i18n.t("board.menu.open", "Pinnwand öffnen"), command=self.open_board_view)
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_item", "Neuer Punkt …"), command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK, None))
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_group", "Neue Gruppe …"), command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP, None))
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_item", "Neuer Punkt"), command=lambda: self.add_sibling_item(self.ITEM_KIND_TASK, None))
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.new_group", "Neue Gruppe"), command=lambda: self.add_sibling_item(self.ITEM_KIND_GROUP, None))
         menu.add_command(label=glide_i18n.t("menu.edit.paste", "Einfügen"), command=self.paste_items_from_clipboard)
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.choose_cards.select_all", "Alle auswählen"), command=self.select_all_items)
@@ -59740,18 +62584,18 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_cascade(label=glide_i18n.t("ui.build_tree_background_menu.sort", "Sortieren"), menu=sort_menu)
 
         export_menu = self._new_themed_popup_menu(menu)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT …"), command=self.export_as_txt)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), command=self.export_as_markdown)
-        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV …"), command=self.export_as_csv)
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren …"), command=self.show_csv_import_dialog)
-        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"), command=self.show_calendar_export_dialog)
-        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"), command=self.show_ics_import_dialog)
-        export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup …"), command=self.export_partial_backup)
-        export_menu.add_command(label=glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), command=self.import_partial_backup)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.txt", "Als TXT"), command=self.export_as_txt)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.markdown", "Als Markdown"), command=self.export_as_markdown)
+        export_menu.add_command(label=glide_i18n.t("menu.file.export.csv", "Als CSV"), command=self.export_as_csv)
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.csv", "CSV importieren"), command=self.show_csv_import_dialog)
+        export_menu.add_command(label=glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), command=self.show_calendar_export_dialog)
+        export_menu.add_command(label=glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"), command=self.show_ics_import_dialog)
+        export_menu.add_command(label=glide_i18n.t("ui.build_folder_overview_menu.as_glide_partial_backup", "Als Glide-Teilbackup"), command=self.export_partial_backup)
+        export_menu.add_command(label=glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen"), command=self.import_partial_backup)
         menu.add_cascade(label=glide_i18n.t("ui.build_tree_background_menu.export_list", "Liste exportieren"), menu=export_menu)
 
         menu.add_separator()
-        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.description", "Beschreibungstext …"), command=self.edit_page_note)
+        menu.add_command(label=glide_i18n.t("ui.build_tree_background_menu.description", "Beschreibungstext"), command=self.edit_page_note)
         menu.add_command(label=glide_i18n.t("ui.show_header_overflow_menu.delete_completed_items", "Erledigte Punkte löschen"), command=lambda: self.remove_done_items())
         menu.add_command(label=glide_i18n.t("ui.show_side_recent_searches.clear_list", "Liste leeren"), command=self.clear_list, foreground=self.theme["delete"])
         return menu
@@ -59774,13 +62618,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         menu.add_separator()
         menu.add_command(label=glide_i18n.t("ui.show_card_context_menu.open_in_source_list", "In Quellliste öffnen"), command=self.open_in_progress_source_item)
         if self.view_mode == "saved_filter":
-            menu.add_command(label=glide_i18n.t("ui.build_in_progress_context_menu.why_is_this_here", "Warum steht das hier? …"),
+            menu.add_command(label=glide_i18n.t("ui.build_in_progress_context_menu.why_is_this_here", "Warum steht das hier?"),
                              command=lambda: self.explain_saved_filter_item(list_id, item_id))
         if self.task_text_sources(item_id):
-            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen …'), command=lambda: self.open_task_text_source(item_id))
+            menu.add_command(label=glide_i18n.t("ui.build_item_context_menu.open_text_source", 'Textquelle öffnen'), command=lambda: self.open_task_text_source(item_id))
         menu.add_command(label=glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), command=lambda: self.workspace.open_tab(item_id))
         menu.add_command(
-            label=glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge) …"),
+            label=glide_i18n.t("ui.build_item_context_menu.edit_title_description_attachments", "Bearbeiten (Titel, Beschreibung, Anhänge)"),
             command=lambda: self.edit_in_progress_item(item_id),
         )
         menu.add_command(
@@ -59841,7 +62685,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         label_menu = self._new_themed_popup_menu(menu)
         if not self.labels:
-            label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.no_labels_created_yet", "Noch keine Labels angelegt"), state="disabled")
+            # UX-05: statt eines gesperrten Hinweises direkt zur Labelverwaltung.
+            leer = glide_empty.menu_state("labels")
+            label_menu.add_command(label=glide_i18n.t(leer.key, leer.fallback), command=self.open_label_manager)
         else:
             assigned = item.get("labels") or []
             for label in self.labels:
@@ -59853,7 +62699,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     command=lambda selected=label_id: self.toggle_in_progress_label(item_id, selected),
                 )
         label_menu.add_separator()
-        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), command=self.open_label_manager)
+        label_menu.add_command(label=glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), command=self.open_label_manager)
         menu.add_cascade(label=glide_i18n.t("menu.view.labels", "Labels"), menu=label_menu)
         return menu
 
@@ -60531,7 +63377,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                    (glide_i18n.t("ui.sync_focus_panel.end_book", "Beenden & buchen"), self.stop_time_tracking_from_header),
                                    (glide_i18n.t("ui.sync_focus_panel.done_next", "Erledigt & weiter"), lambda: self.finish_focus(complete=True, next_task=True)),
                                    (glide_i18n.t("ui.refresh_task_overview.next_task", "Nächste Aufgabe"), lambda: self.finish_focus(next_task=True)),
-                                   (glide_i18n.t("ui.sync_focus_panel.switch_to", "Wechseln zu …"), self.show_focus_switch_menu)):
+                                   (glide_i18n.t("ui.sync_focus_panel.switch_to", "Wechseln zu"), self.show_focus_switch_menu)):
                 knopf = self._make_dialog_button(buttons, text, callback, "muted", height=32, width=150)
                 buttons.add(knopf)
                 if callback == self.show_focus_switch_menu:
@@ -61079,6 +63925,36 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.drag_start_id=None;self.drag_item_ids=[];self.drag_has_moved=False
             self.tree.selection_set(row);self.tree.focus(row)
             return self.edit_task_field(item_id,field,(event.x_root,event.y_root))
+        row_id = self.tree.identify_row(event.y)
+        if self.view_mode == "list" and row_id and row_id != self.EMPTY_ROW_ID:
+            found = self.find_item(row_id)
+            item = found[0] if found else None
+            # Nur der äußere Griff zieht; Checkbox folgt der tatsächlichen Textachse.
+            aussen = self.row_actions_enabled() and item is not None and (self.is_schedulable_item(item) or self.is_group_item(item))
+            element = str(self.tree.identify_element(event.x, event.y)).lower()
+            checkbox = not aussen and 28 <= event.x <= 58
+            if aussen and self.is_schedulable_item(item) and element == "text" and self.tree.identify_column(event.x) == "#0":
+                box = self.tree.bbox(row_id, "#0")
+                start = next((x for x in range(box[0], event.x + 1) if self.tree.identify_element(x, event.y) == "text"), None) if box else None
+                glyph = self.tree.item(row_id, "text")[:1]
+                checkbox = start is not None and glyph in ("□", "✓") and event.x < start + self.tree_cell_font(row_id, "#0").measure(glyph)
+            if item is not None and not self.is_group_item(item) and checkbox:
+                self.tree.selection_set(row_id); self.tree.focus(row_id)
+                self.drag_start_id, self.drag_item_ids = None, []
+                self.toggle_item_done_anywhere(row_id)
+                return "break"
+            if (aussen and "indicator" not in element) or (not aussen and event.x > 28):
+                self.drag_start_id, self.drag_item_ids, self.drag_has_moved = None, [], False
+                if event.state & 0x0001:
+                    self.select_range_from_click(event)
+                else:
+                    if self.selection_modifier_pressed(event):
+                        self.tree.selection_toggle(row_id)
+                    elif row_id not in self.tree.selection():
+                        self.tree.selection_set(row_id)
+                    self.tree.focus(row_id)
+                    self.selection_anchor_id = row_id
+                return "break"
         # Die eigene Drag-Auswahl beantwortet den Klick mit "break" und
         # unterdrückt damit die native Class-Bindung – einschließlich der Zeile,
         # die den Baum fokussiert. Ohne den folgenden Aufruf bliebe der Baum
@@ -61386,7 +64262,47 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 n=len(moved_items), target=target.get("title", glide_i18n.t("editor.toolbar.list", "Liste"))))
         return bool(moved_items)
 
+    def show_task_insert_hint(self, target_id, event):
+        """Zeigt eine durchgehende Einfügemarke vor oder nach der Zielzeile."""
+        hint = getattr(self, "_task_insert_hint", None)
+        try:
+            if hint is None or not hint.winfo_exists():
+                hint = tk.Frame(
+                    self.list_frame,
+                    bg=self.theme.get("ui_accent", self.theme["accent"]),
+                    height=3,
+                    bd=0,
+                    highlightthickness=0,
+                )
+                self._task_insert_hint = hint
+            bbox = self.tree.bbox(target_id)
+            if not bbox:
+                hint.place_forget()
+                return
+            _x, y, _width, height = bbox
+            before = event.y < y + height / 2
+            tree_x = self.tree.winfo_rootx() - self.list_frame.winfo_rootx()
+            hint_y = y - 2 if before else y + height - 1
+            hint.place(
+                x=max(0, tree_x),
+                y=max(0, hint_y),
+                width=max(1, self.tree.winfo_width()),
+                height=3,
+            )
+            hint.lift()
+        except tk.TclError:
+            pass
+
+    def clear_task_insert_hint(self):
+        hint = getattr(self, "_task_insert_hint", None)
+        if hint is not None:
+            try:
+                hint.place_forget()
+            except tk.TclError:
+                pass
+
     def on_drag_motion(self, event):
+        self.clear_task_insert_hint()
         if self.view_mode == "folder":
             return self.on_folder_overview_drag_motion(event)
         if self.view_mode == self.PLAN_DAY_VIEW:
@@ -61422,6 +64338,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         target_id = self.identify_tree_drop_row(event)
         if target_id and target_id not in (self.EMPTY_ROW_ID, self.drag_start_id):
+            self.show_task_insert_hint(target_id, event)
             try:
                 current_tags = set(self.tree.item(target_id, "tags"))
                 current_tags.add("drop_target")
@@ -61430,6 +64347,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 pass
 
     def on_drag_end(self, event):
+        self.clear_task_insert_hint()
         if self.tree.identify_region(event.x, event.y) in ("heading", "separator") and not self.drag_start_id:
             return
         if getattr(self, "_planning_drop_hint", False):
@@ -61832,13 +64750,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                   "trash": self.trash, "pinboards": self.settings.get("pinboards", {})})
         dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.export_all_markdown.everything_as_a_markdown", "Alles als Markdown-Ordner"), background=self.theme["bg"],
                                                  transient=False)
-        status = tk.Label(dialog, text=glide_i18n.t("ui.export_all_markdown.creating_full_export", "Gesamtausgabe wird erstellt …"), bg=self.theme["bg"], fg=self.theme["text"], font=app_font(11))
+        status = tk.Label(dialog, text=glide_i18n.t("ui.export_all_markdown.creating_full_export", "Gesamtausgabe wird erstellt"), bg=self.theme["bg"], fg=self.theme["text"], font=app_font(11))
         status.pack(padx=28, pady=24)
         cancel = threading.Event()
         result = {}
         def abort():
             cancel.set()
-            status.configure(text=glide_i18n.t("ui.abort.cancelling_export", "Ausgabe wird abgebrochen …"))
+            status.configure(text=glide_i18n.t("ui.abort.cancelling_export", "Ausgabe wird abgebrochen"))
         button = self._make_dialog_button(dialog, glide_i18n.t("button.cancel", "Abbrechen"), abort, "muted")
         button.pack(pady=(0, 20))
         dialog.protocol("WM_DELETE_WINDOW", abort)
@@ -63915,7 +66833,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 mode='create' if zweck.get() == zwecke[0][1] else 'patch')
             if recipe is not None:
                 refresh_recipes(recipe.get('id'))
-        self._make_dialog_button(aussen, glide_i18n.t("ui.show_exchange_export_dialog.edit_custom_task", 'Eigenen Auftrag bearbeiten …'), own_recipe, 'muted',
+        self._make_dialog_button(aussen, glide_i18n.t("ui.show_exchange_export_dialog.edit_custom_task", 'Eigenen Auftrag bearbeiten'), own_recipe, 'muted',
                                  width=265, height=28).pack(anchor='w', pady=(0, 6))
         self.dialog_label(aussen, glide_i18n.t("ui.show_exchange_export_dialog.glide_connects_to_no", 'Glide verbindet sich mit keiner KI. Datei oder Text nur bewusst an das gewählte Werkzeug weitergeben.'),
                           color='muted', pady=(0, 6))
@@ -64062,11 +66980,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=120))
-        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.preview", 'Vorschau …'), lambda: schreiben(preview=True),
+        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.preview", 'Vorschau'), lambda: schreiben(preview=True),
                                            'muted', width=120))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.copy_to_clipboard", 'In Zwischenablage kopieren'), lambda: schreiben(True),
                                            'muted', width=260))
-        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.save", "Speichern …"), schreiben, "confirm", width=140))
+        knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_export_dialog.save", "Speichern"), schreiben, "dialog_open", width=140))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         self._center_dialog(dialog, min_width=620, min_height=420)
         self._schedule_windows_chrome_theme(dialog)
@@ -64960,11 +67878,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self._make_dialog_button(search, glide_i18n.t("ui.show_backup_catalog.refresh", "Aktualisieren"), refresh, "muted", width=126).pack(
             side="left", padx=(8, 0))
         selection_buttons = []
-        footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_backup_catalog.file", "Datei …"), choose_file, "import", width=100))
+        footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_backup_catalog.file", "Datei"), choose_file, "import", width=100))
         for text, command, role, width in (
                 (glide_i18n.t("ui.show_backup_catalog.read", "Lesen"), read_selected, "muted", 90),
                 (glide_i18n.t("ui.show_backup_catalog.compare", "Vergleichen"), lambda: open_action("compare"), "export", 126),
-                (glide_i18n.t("ui.show_backup_catalog.restore", "Wiederherstellen …"), lambda: open_action("restore"), "muted", 170)):
+                (glide_i18n.t("ui.show_backup_catalog.restore", "Wiederherstellen"), lambda: open_action("restore"), "dialog_open", 170)):
             button = self._make_dialog_button(footer, text, command, role, width=width)
             selection_buttons.append(button)
             footer.add(button)
@@ -65107,7 +68025,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 variable.set(name)
                 return "break"
 
-            self._make_dialog_button(zeile, glide_i18n.t("ui.show_backup_compare_dialog.file", "Datei …"), datei, "muted", width=100).pack(side="left", padx=(8, 0))
+            self._make_dialog_button(zeile, glide_i18n.t("ui.show_backup_compare_dialog.file", "Datei"), datei, "muted", width=100).pack(side="left", padx=(8, 0))
         zusammenfassung = self.dialog_label(aussen, "", bold=True, pady=(12, 6))
         rahmen, feld = self._make_field(aussen)
         rahmen.pack(fill="both", expand=True)
@@ -65538,6 +68456,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         attachment_paths = self.collect_attachment_sources(
             payload.get("lists", []), payload.get("trash", []), payload.get("folders", [])
         )
+        # Dokumentdateien des KI-Arbeitsbereichs gehören zur vollständigen Sicherung (Teil 06).
+        for storage in glide_ai.Workspace(((payload.get("app_backup") or {}).get("ai_workspace"))).document_storages():
+            pfad = self.ai_data_path(self.validate_attachment_storage(storage))
+            if not os.path.isfile(pfad):
+                raise FileNotFoundError(glide_i18n.t("ai.app.backup_missing", "Das Dokument „{name}“ fehlt. Die Sicherung wurde nicht erstellt.",
+                                                     name=storage))
+            attachment_paths.setdefault(storage, pfad)
         data_bytes = json.dumps(payload, ensure_ascii=False, indent=4).encode("utf-8")
         if len(data_bytes) > self.MAX_BACKUP_DATA_BYTES:
             raise ValueError(glide_i18n.t("ui.write_complete_backup.the_glide_data_is", "Die Glide-Daten sind für ein einzelnes Backup zu groß."))
@@ -65676,15 +68601,28 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             candidate = f"{prefix}.dat"
         return candidate
 
-    def remap_import_attachments(self, lists, trash=None, folders=None):
-        """Gibt eingehenden Dateien neue Namen, damit Restore nie Bytes überschreibt."""
+    def remap_import_attachments(self, lists, trash=None, folders=None, preserve=False):
+        """Gibt eingehenden Dateien neue Namen, damit Restore nie Bytes überschreibt.
+
+        `preserve` (vollständiger Import, Teil 05B): Ablagename und Kennung
+        bleiben, solange das Ziel frei ist – stabile Anhangsidentitäten über
+        Sicherung und Wiederherstellung. Ein belegtes Ziel wird weiterhin
+        umbenannt; vorhandene Bytes werden nie überschrieben.
+        """
         storage_map = {}
         used_destinations = set()
+        behalten = set()
         for item in self.attachment_owners(lists, trash, folders):
             reference = item.get("drawing_reference") if isinstance(item.get("drawing_reference"), dict) else None
             for attachment in item.get("attachments", []):
                 previous_id = attachment.get("id")
                 old_storage = self.validate_attachment_storage(attachment.get("storage"))
+                if old_storage not in storage_map and preserve:
+                    ziel = self.resolve_attachment_path({"storage": old_storage})
+                    if old_storage not in used_destinations and ziel and not os.path.exists(ziel):
+                        storage_map[old_storage] = old_storage
+                        used_destinations.add(old_storage)
+                        behalten.add(old_storage)
                 if old_storage not in storage_map:
                     new_storage = None
                     # Begrenzte Versuche: ohne Obergrenze könnte ein Backup mit
@@ -65708,6 +68646,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     storage_map[old_storage] = new_storage
                     used_destinations.add(new_storage)
                 attachment["storage"] = storage_map[old_storage]
+                if old_storage in behalten and isinstance(previous_id, str) and previous_id:
+                    continue  # Kennung bleibt; abhängige Verweise stimmen bereits.
                 attachment["id"] = uuid.uuid4().hex
                 # Seitenbilder zeigen auf die Anhangskennung (27.09.2026).
                 dokument = item.get("rich_note") if isinstance(item.get("rich_note"), dict) else None
@@ -67112,6 +70052,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 "templates": self.normalize_template_records(getattr(self, "templates", [])),
             },
             "activity": activity,
+            # Teil 06: KI-Arbeitsbereich als Zusatzabschnitt; ältere Fassungen ignorieren ihn.
+            "ai_workspace": self.ai_workspace().to_payload(),
+            # Ecosystem E03: eigene Symbole als Zusatzabschnitt; ältere Fassungen ignorieren ihn.
+            "symbol_library": self.symbol_library().to_payload(),
         }
         return payload
 
@@ -67210,7 +70154,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sync_current_list_reference()
         default_filename = f"glide_app_{datetime.now().strftime('%Y-%m-%d_%H-%M')}"
         path = filedialog.asksaveasfilename(
-            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständiges App-Sicherung speichern"),
+            title=glide_i18n.t("ui.export_app_backup.save_full_app_backup", "Vollständige App-Sicherung speichern"),
             defaultextension=self.APP_BACKUP_EXTENSION,
             initialfile=default_filename,
             filetypes=[("Glide-App-Sicherung", "*" + self.APP_BACKUP_EXTENSION),
@@ -67229,7 +70173,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             )
             return True
         except Exception as exc:
-            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler beim App-Sicherung"), str(exc))
+            self.show_error(glide_i18n.t("ui.export_app_backup.error_in_the_app", "Fehler bei der App-Sicherung"), str(exc))
 
     def read_app_backup_file(self, path):
         """Liest Daten und Zusatzabschnitt eines Archivs ohne Änderung am Bestand."""
@@ -67340,6 +70284,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if gewaehlt["tasks"]:
             if not self.import_full_backup(path=path, show_success=False, confirm=False):
                 return
+            if isinstance((section or {}).get("ai_workspace"), dict):
+                # Vollständiger Ersatz: KI-Arbeitsbereich und Dokumentdateien wie gesichert.
+                self._ai_workspace = glide_ai.Workspace({})
+                self.ai_restore_from_backup(path=path)
+            symbole = (section or {}).get("symbol_library")
+            if isinstance(symbole, dict) and symbole.get("format") == glide_symbol_library.FORMAT:
+                self._symbol_library = glide_symbol_library.Library(symbole)
+                self._symbol_library_file = str(SAVE_FILE)
+                self.save_symbol_library()
             angewendet.append(glide_i18n.t("ui.restore_app_backup.task_s_in_list", '{tasks} Aufgabe(n) in {lists} Liste(n)', tasks=summary['tasks'], lists=summary['lists']))
         try:
             angewendet += self.restore_app_backup_extras(
@@ -67497,9 +70450,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 data = json.loads(raw_json.decode("utf-8-sig"))
 
             referenced = self.validate_backup_schema(data, portable=is_portable)
-            if is_portable and set(attachment_infos) != referenced:
+            # E01: Dokumentversionen des mitgesicherten KI-Arbeitsbereichs sind erwartete
+            # Archivmitglieder; sie stellt `ai_restore_from_backup` wieder her, nicht dieser
+            # Aufgabenimport. Andere unerwartete Dateien bleiben ein Ablehnungsgrund.
+            ki_dateien = set()
+            if is_portable and isinstance(data, dict):
+                for storage in glide_ai.Workspace((data.get("app_backup") or {}).get("ai_workspace")).document_storages():
+                    ki_dateien.add(self.validate_attachment_storage(storage))
+            if is_portable and set(attachment_infos) != referenced | (ki_dateien & set(attachment_infos)):
                 missing = sorted(referenced - set(attachment_infos))
-                extra = sorted(set(attachment_infos) - referenced)
+                extra = sorted(set(attachment_infos) - referenced - ki_dateien)
                 details = []
                 if missing:
                     details.append(glide_i18n.t("ui.import_full_backup.missing", 'fehlend: {join}', join=", ".join(missing[:5])))
@@ -67546,7 +70506,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if is_portable:
                 source_restore_before = (copy.deepcopy((new_lists, new_trash))
                     if not additive and glide_source_metadata.source_pages((new_lists, new_trash)) else None)
-                storage_map = self.remap_import_attachments(new_lists, new_trash, new_folders)
+                storage_map = self.remap_import_attachments(new_lists, new_trash, new_folders,
+                                                            preserve=not additive)
                 staging_dir = tempfile.TemporaryDirectory(prefix=".glide-import-", dir=BASE_DIR)
                 total_written = 0
                 for old_storage, new_storage in storage_map.items():
@@ -68273,43 +71234,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return bool(self.settings.get("sidebar_visible", True) and self.settings.get("sidebar_narrow", False))
 
     def _apply_sidebar_visibility(self):
-        visible = self.settings.get("sidebar_visible", True)
-        schmal = self.sidebar_narrow()
-        rail = getattr(self, "sidebar_rail", None)
-        if getattr(self, "_compact", None):
-            # Kompaktmodus (E-U1 A): nur der Inhalt; die Einstellung bleibt unberührt.
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                rail.pack_forget()
-            return
-        if visible and not schmal:
-            if rail is not None:
-                rail.pack_forget()
-            self.sidebar_shell.pack(side="left", fill="y", padx=(0, 18), pady=(0, self.PAGE_BOTTOM_GAP),
-                                    before=self.header_frame)
-        else:
-            self.sidebar_shell.pack_forget()
-            if rail is not None:
-                if schmal:
-                    rail.pack(side="left", fill="y", padx=(0, 12), pady=(0, self.PAGE_BOTTOM_GAP),
-                              before=self.header_frame)
-                    self.refresh_sidebar_rail()
-                else:
-                    rail.pack_forget()
-        if visible:
-            self.sidebar_toggle_button.set_active(None)
-        else:
-            self.sidebar_toggle_button.set_active(self.theme["active"], self.theme["active_text"])
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.sync_from_app()
 
     def toggle_sidebar_narrow(self, event=None):
         """Schmale Seitenleiste ein- oder ausschalten (OB05); blendet sie dabei ein."""
-        vorher = (self.settings.get("sidebar_visible", True), bool(self.settings.get("sidebar_narrow", False)))
-        self.settings["sidebar_narrow"] = not self.sidebar_narrow()
-        self.settings["sidebar_visible"] = True
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"], self.settings["sidebar_narrow"] = vorher
-            return "break"
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_narrow()
         return "break"
 
     def refresh_sidebar_rail(self):
@@ -68374,14 +71307,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.sidebar_rail_buttons = knoepfe
 
     def toggle_sidebar(self):
-        old = self.settings.get("sidebar_visible", True)
-        self.settings["sidebar_visible"] = not old
-        if not self.save_settings(show_error=True):
-            self.settings["sidebar_visible"] = old
-            return "break"
-        if old:
-            self.tree.focus_set()
-        self._apply_sidebar_visibility()
+        controller = getattr(self, "sidebar_controller", None)
+        if controller is not None:
+            controller.toggle_visibility()
         return "break"
 
     # -----------------------------
@@ -68445,10 +71373,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         self._compact = {"normal_geometry": normal, "zoomed": gezoomt, "header": kopf_info}
         self.hide_side_view_pane()
-        self.header_frame.pack_forget()
+        self.header_card.identity.pack_forget()
+        self.header_card.compact.pack(fill="x")
         kopf = self.build_compact_header()
-        kopf.pack(fill="x", pady=(0, glide_design.SPACING[6]), before=self.shell.pack_slaves()[0]
-                  if self.shell.pack_slaves() else None)
+        kopf.pack(fill="x")
         # Weniger Seitenrand im schmalen Fenster; den Platz bekommt der Inhalt.
         self.shell.pack_configure(padx=self.COMPACT_WINDOW_PAD_X)
         self._apply_sidebar_visibility()
@@ -68476,14 +71404,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kopf = getattr(self, "compact_header", None)
         if kopf is not None:
             kopf.pack_forget()
-        info = dict(state.get("header") or {})
-        slaves = self.shell.pack_slaves()
-        if slaves:
-            info["before"] = slaves[0]
-        try:
-            self.header_frame.pack(**info)
-        except tk.TclError:
-            self.header_frame.pack(fill="x", before=slaves[0] if slaves else None)
+        self.header_card.compact.pack_forget()
+        self.header_card.identity.pack(fill="x")
         self.shell.pack_configure(padx=self.WINDOW_PAD_X)
         self._apply_sidebar_visibility()
         self.root.minsize(*glide_compact.NORMAL_MIN)
@@ -68516,15 +71438,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return kopf
         theme = self.theme
         hoehe = self.COMPACT_HEADER_CONTROL_HEIGHT
-        kopf = self.register_theme_widget(tk.Frame(self.shell, bg=theme["bg"], name="compact_header",
-                                                   height=hoehe), "bg")
+        kopf = self.register_theme_widget(tk.Frame(self.header_card.compact, bg=theme["card"], name="compact_header",
+                                                   height=hoehe), "card")
         self.compact_header = kopf
-        rechts = self.register_theme_widget(tk.Frame(kopf, bg=theme["bg"]), "bg")
+        rechts = self.register_theme_widget(tk.Frame(kopf, bg=theme["card"]), "card")
         rechts.pack(side="right")
         beschriftung = glide_i18n.t("ui.build_compact_header.normal_view", "Normalansicht")
         self.compact_exit_button = self.make_button(
             rechts, beschriftung, self.leave_compact_mode, "muted",
-            width=ui_font_object(font=app_font(9, "bold")).measure(beschriftung) + 30, height=hoehe,
+            width=ui_font_object(font=app_font(9, "bold")).measure(beschriftung)
+            + 2 * glide_design.SPACING[8], height=hoehe,
             font=app_font(9, "bold"))
         self.compact_menu_button = self.make_button(rechts, self.ICONS["overflow"], self.show_compact_menu, "muted",
                                                     width=42, height=hoehe, font=app_font(16))
@@ -68534,8 +71457,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.compact_search_button = self.make_button(rechts, self.ICONS["search"], self.show_quick_open, "muted",
                                                       width=42, height=hoehe,
                                                       font=self.symbol_font("search", self.SEARCH_SYMBOL_SIZE))
-        for knopf, rand in ((self.compact_exit_button, (0, 0)), (self.compact_menu_button, (0, 8)),
-                            (self.compact_capture_button, (0, 8)), (self.compact_search_button, (0, 8))):
+        self.compact_search_button.set_drawn_icon("search")
+        kompakt_abstand = glide_design.SPACING[2]
+        for knopf, rand in ((self.compact_exit_button, (0, 0)),
+                            (self.compact_menu_button, (0, kompakt_abstand)),
+                            (self.compact_capture_button, (0, kompakt_abstand)),
+                            (self.compact_search_button, (0, kompakt_abstand))):
             knopf.pack(side="right", padx=rand)
         self.add_tooltip(self.compact_exit_button, glide_i18n.t("ui.build_compact_header.exit_compact_mode", 'Kompaktmodus beenden · {accel}', accel=self.accel("Shift", "K")))
         self.add_tooltip(self.compact_menu_button, glide_i18n.t("ui.build_compact_header.menu_search_all_commands", "Menü: alle Befehle durchsuchen"))
@@ -68546,10 +71473,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             knopf._accessible_name = name
             glide_core_accessibility.refresh(knopf)
         self.compact_title = self.register_theme_widget(
-            tk.Label(kopf, text="", bg=theme["bg"], fg=theme.get("view_title", theme["text"]), name="compact_title",
+            tk.Label(kopf, text="", bg=theme["card"], fg=theme.get("view_title", theme["text"]), name="compact_title",
                      font=app_font(glide_design.FONT_SIZES["section"], "bold"), anchor="w", padx=0, pady=0),
-            "bg", "view_title")
-        self.compact_title.pack(side="left", fill="x", expand=True, padx=(0, glide_design.SPACING[12]))
+            "card", "view_title")
+        # Der 4-px-Abstand hält Titel und Aktionsgruppe getrennt und bewahrt
+        # bei 18-px-Karteninnenrand mindestens 120 px Titelbreite.
+        self.compact_title.pack(side="left", fill="x", expand=True, padx=(0, glide_design.SPACING[4]))
         self.compact_title.bind("<Configure>", lambda _event: self.update_compact_title(), add="+")
         return kopf
 
@@ -68601,6 +71530,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                     "id": action_id,
                                     "label": label,
                                     "group": glide_actions.group_for(action_id),
+                                    "keywords": glide_i18n.t("actions.keywords." + str(action_id), ""),
                                     "shortcut": menu.entrycget(index, "accelerator"),
                                     "menu": menu, "index": index})
         for title, menu in self.action_menus:
@@ -68784,7 +71714,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             else:
                 dialog.destroy()
                 self._register_after(self.root.after_idle(self.show_backup_compare_dialog))
-        flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.show_history_dialog.compare_backups", "Sicherungen vergleichen …"), sicherungen, "muted", width=222))
+        flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.show_history_dialog.compare_backups", "Sicherungen vergleichen"), sicherungen, "muted", width=222))
         dialog.bind("<Escape>", lambda _event: self.set_home_view() if embedded else dialog.destroy())
         aktualisiere()
         if not embedded:
@@ -68863,102 +71793,36 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("menu.view.trash", "Papierkorb"), self.ICONS["trash"], self.set_trash_view),
         )
 
-    def quick_open_results(self, query):
-        """Treffer als Wörterbücher: Gruppe, Symbol, Titel, Pfad, Ziel.
-
-        Reihenfolge je Gruppe: Titel beginnt mit der Eingabe, dann ein Wort
-        beginnt damit, dann enthält der Titel sie irgendwo.
-        """
+    def quick_open_results(self, query, *, include_chapters=True):
+        """Treffer nach Gruppe sortiert; liest nur speicherresidenten Zustand (ohne PDF-I/O)."""
         query, actions_only = glide_interaction.palette_query(query)
         key = self.search_key(query)
+        action_group = glide_i18n.t("board.action.actions", "Aktionen")
         if actions_only:
-            return [{"group": action["group"], "symbol": self.ICONS["actions"],
-                     "title": action["label"], "path": action["path"],
-                     "shortcut": action.get("shortcut", ""), "target": ("action", action)}
-                    for action in self.app_action_entries()
-                    if not key or key in self.search_key(action["label"] + " " + action["path"])]
-
-        def rank(text):
-            return glide_search.title_rank(text, key)
-
-        results = []
+            return glide_search.action_hits(
+                self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group,
+                actions_only=True)
+        arch_tpl = glide_i18n.t("ui.quick_page_result.archived", "{wert}im Archiv")
+        def page_row(kind, holder, group):
+            sym = self.ICONS["folder"] if kind == "folder" else (self.ICONS["drawing"] if self.is_drawing_list(holder) else self.ICONS["pages"] if self.is_page_list(holder) else self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
+            ft = self.folder_path_titles(holder.get("parent_id" if kind == "folder" else "folder_id"))
+            return glide_search.format_quick_page_result(kind, holder, group, symbol=sym, folder_titles=ft, archived=bool(holder.get("archived") or (kind == "list" and self.is_archived_entry(holder))), archived_template=arch_tpl, icon=self.page_icon_image(holder))
         if not key:
-            for kind, holder in self.recent_pages()[:8]:
-                results.append(self._quick_page_result(kind, holder, glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet")))
-            for title, symbol, command in self.quick_open_views():
-                results.append({"group": glide_i18n.t("ui.home_more_actions.views", "Ansichten"), "symbol": symbol, "title": title, "path": "",
-                                "target": ("view", command)})
-            return results[:self.QUICK_OPEN_LIMIT]
-        pages = []
-        for entry in self.lists:
-            score, excerpt = glide_search.match_content(
-                entry.get("title", ""), glide_search.list_content(entry), key)
-            if score is not None:
-                result = self._quick_page_result("list", entry, glide_i18n.t("sidebar.pages", "Seiten"))
-                if excerpt:
-                    result["path"] = (result["path"] + " · " if result["path"] else "") + excerpt
-                    # G14h: Nach dem Öffnen werden die Fundstellen im Text markiert.
-                    result["highlight"] = key
-                pages.append((score, result))
-        for folder in self.folders:
-            score = rank(folder.get("title", ""))
-            if score is not None:
-                pages.append((score, self._quick_page_result("folder", folder, glide_i18n.t("sidebar.pages", "Seiten"))))
-        for title, symbol, command in self.quick_open_views():
-            score = rank(title)
-            if score is not None:
-                pages.append((score, {"group": glide_i18n.t("sidebar.pages", "Seiten"), "symbol": symbol, "title": title, "path": glide_i18n.t("menu.view", "Ansicht"),
-                                      "target": ("view", command)}))
-        for saved in self.settings.get("saved_filters", []):
-            score = rank(saved.get("name", ""))
-            if score is not None:
-                pages.append((score, {"group": glide_i18n.t("sidebar.pages", "Seiten"), "symbol": self.ICONS["labels"], "title": saved["name"],
-                                      "path": glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"), "target": ("filter", saved["id"])}))
-        pages.sort(key=lambda value: (value[0], self.search_key(value[1]["title"])))
-        results.extend(result for _score, result in pages[:30])
-        if len(key) >= 2:
-            items = []
-            for entry in self.lists:
-                if self.is_archived_entry(entry):
-                    continue
-                for item in self.walk_items(entry.get("items", [])):
-                    score, excerpt = glide_search.match_content(
-                        item.get("text", ""), (item.get("description", ""),), key)
-                    if score is None:
-                        continue
-                    items.append((score, {"group": glide_i18n.t("ui.quick_open_results.items", "Punkte"), "symbol": self.ICONS["check"] if item.get("done")
-                                          else self.ICONS["task_open"],
-                                          "title": self.normalize_item_text(item.get("text", ""), self.ITEM_KIND_TASK),
-                                          "path": self.list_path_title(entry) + (" · " + excerpt if excerpt else ""),
-                                          "target": ("item", entry.get("id"), item.get("id"))}))
-            items.sort(key=lambda value: value[0])
-            results.extend(result for _score, result in items[:15])
-        actions = []
-        for action in self.app_action_entries():
-            score = rank(action["label"])
-            if score is None:
-                score = 3 if key in self.search_key(action["path"] + " " + action["group"]) else None
-            if score is not None:
-                actions.append((score, {"group": glide_i18n.t("board.action.actions", "Aktionen"), "symbol": self.ICONS["actions"],
-                                        "title": action["label"], "path": action["path"],
-                                        "shortcut": action.get("shortcut", ""), "target": ("action", action)}))
-        actions.sort(key=lambda value: value[0])
-        results.extend(result for _score, result in actions[:15])
-        return results[:self.QUICK_OPEN_LIMIT]
-
-    def _quick_page_result(self, kind, holder, group):
-        if kind == "folder":
-            symbol = self.ICONS["folder"]
-            path = " › ".join(self.folder_path_titles(holder.get("parent_id"))) if holder.get("parent_id") else ""
-        else:
-            symbol = self.ICONS["drawing"] if self.is_drawing_list(holder) else (
-                self.ICONS["pages"] if self.is_page_list(holder) else
-                self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
-            path = " › ".join(self.folder_path_titles(holder.get("folder_id"))) if holder.get("folder_id") else ""
-        if holder.get("archived") or (kind == "list" and self.is_archived_entry(holder)):
-            path = glide_i18n.t("ui.quick_page_result.archived", '{wert}im Archiv', wert=path + " · " if path else "")
-        return {"group": group, "symbol": symbol, "title": str(holder.get("title") or ""), "path": path,
-                "target": (kind, holder.get("id")), "icon": self.page_icon_image(holder)}
+            rec = [page_row(k, h, glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet")) for k, h in self.recent_pages()[:8]]
+            views = [{"group": glide_i18n.t("ui.home_more_actions.views", "Ansichten"), "symbol": s, "title": t, "path": "", "target": ("view", c)} for t, s, c in self.quick_open_views()]
+            return (rec + views)[:self.QUICK_OPEN_LIMIT]
+        grp_p = glide_i18n.t("sidebar.pages", "Seiten")
+        ed = getattr(self, "rich_note_editor", None)
+        live_doc = ed.document() if isinstance(ed, PageEditor) and ed.winfo_exists() and (ed._job is not None or ed.text.edit_modified()) else None
+        pages, chapters = glide_search.quick_open_list_hits(self.lists, key, live_entry_id=getattr(ed, "entry_id", None), live_doc=live_doc, page_row_fn=page_row, include_chapters=include_chapters, path_fn=self.list_path_title, outline_fn=self.chapter_outline, page_group=grp_p, chapter_symbol=self.ICONS["pages"], chapter_tpl=glide_i18n.t("ui.quick_open_results.chapter_path", "Kapitel · {path}"))
+        pages += glide_search.quick_open_extra_pages(self.folders, self.quick_open_views(), self.settings.get("saved_filters", []), key, page_row_fn=page_row, page_group=grp_p, view_path=glide_i18n.t("menu.view", "Ansicht"), filter_symbol=self.ICONS["labels"], filter_path=glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"))
+        items = glide_search.item_hits(self.lists, key, is_archived_fn=self.is_archived_entry, walk_fn=self.walk_items, normalize_fn=lambda t: self.normalize_item_text(t, self.ITEM_KIND_TASK), path_fn=self.list_path_title, group=glide_i18n.t("ui.quick_open_results.items", "Punkte"), symbol_done=self.ICONS["check"], symbol_open=self.ICONS["task_open"])
+        ws_docs = self.ai_workspace().documents if include_chapters and len(key) >= 2 and hasattr(self, "ai_workspace") else {}
+        docs = glide_search.document_metadata_hits(ws_docs, key, glide_i18n.t("ui.quick_open_results.documents", "Dokumente"), lambda fid: " › ".join(self.folder_path_titles(fid)), self.ICONS["description"], glide_i18n.t("ui.quick_open_results.document_path", "Dokument · {path}"))
+        actions = glide_search.action_hits(
+            self.app_action_entries(), key, self.ICONS["actions"], global_group=action_group)
+        return glide_search.merge_quick_results(
+            pages, chapters, items, docs, actions, limit=self.QUICK_OPEN_LIMIT, key_fn=self.search_key)
 
     def open_quick_result(self, result, previous_focus=None):
         target = result.get("target") or ()
@@ -68971,6 +71835,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 editor = getattr(self, "rich_note_editor", None)
                 if isinstance(editor, PageEditor) and editor.winfo_exists():
                     editor.highlight_matches(result["highlight"])
+        elif kind == "chapter":
+            self.open_object_reference(glide_objects.chapter_uri(target[1], target[2]))
+        elif kind == "document":
+            self.show_document_library()
         elif kind == "folder":
             self.set_active_folder(target[1])
         elif kind == "view":
@@ -69003,6 +71871,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         if getattr(self, "_action_chooser", None):
             self.close_action_chooser(restore_focus=False)
+        self.flush_rich_note()
         previous_focus = getattr(self, "_actions_source_focus", None) or self.current_focus_widget()
         self._actions_source_focus = None
         theme = self.theme
@@ -69042,7 +71911,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         def refresh(*_args):
             tree.delete(*tree.get_children())
-            gefunden = self.quick_open_results(query.get())
+            gefunden = self.quick_open_results(query.get(), include_chapters=not side)
             if side:
                 gefunden = [value for value in gefunden if (value.get("target") or ("",))[0] == "list"]
             results[:] = gefunden
@@ -69065,31 +71934,22 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 tree.see(first)
 
         def move(step):
-            rows = [row for row in tree.get_children() if not row.startswith("group:")]
-            if not rows:
-                return "break"
-            current = tree.selection()[0] if tree.selection() else rows[0]
-            position = rows.index(current) if current in rows else 0
-            target = rows[max(0, min(len(rows) - 1, position + step))]
-            tree.selection_set(target)
-            tree.focus(target)
-            tree.see(target)
+            rows = [r for r in tree.get_children() if not r.startswith("group:")]
+            if (target := glide_search.next_quick_row(rows, tree.selection(), step)):
+                tree.selection_set(target); tree.focus(target); tree.see(target)
             return "break"
 
         def submit(_event=None, beside=False):
-            selected = [row for row in tree.selection() if not row.startswith("group:")]
-            if not selected:
-                return "break"
+            selected = [r for r in tree.selection() if not r.startswith("group:")]
+            if not selected: return "break"
             result = results[int(selected[0])]
             target = result.get("target") or ()
-            if (side or beside) and target and target[0] == "list":
+            if (side or beside) and target and target[0] in ("list", "chapter"):
                 self.close_quick_open()
-                self.open_side_view(target[1])
+                self.open_object_reference(glide_objects.chapter_uri(target[1], target[2]), side=True) if target[0] == "chapter" else self.open_side_view(target[1])
                 return "break"
-            if side:
-                return "break"
-            self.close_quick_open()
-            self.open_quick_result(result, previous_focus)
+            if not side:
+                self.close_quick_open(); self.open_quick_result(result, previous_focus)
             return "break"
 
         query.trace_add("write", refresh)
@@ -69598,10 +72458,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return (
             (glide_i18n.t("menu.file", "Datei"), (
                 (glide_i18n.t("menu.file.new", "Neu anlegen"), (
-                    (glide_i18n.t("menu.file.quick_capture", "Schnellerfassung …"), self.show_quick_capture, self.accel("Alt", "N")),
+                    (glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), self.show_quick_capture, self.accel("Alt", "N")),
                     # Seit 3.33.20 (U04) ohne Dauerknopf neben der Eingabezeile;
                     # in der Zeile selbst führt Umschalt+Enter hierher.
-                    (glide_i18n.t("menu.file.new_task_advanced", "Neuer Punkt mit allen Angaben …"), self.add_item_advanced),
+                    (glide_i18n.t("menu.file.new_task_advanced", "Neuer Punkt mit allen Angaben"), self.add_item_advanced),
                     (glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, self.accel("Shift", "N")),
                     (glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), self.create_new_drawing),
                     (glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page),
@@ -69610,61 +72470,81 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )),
                 None,
                 (glide_i18n.t("menu.file.import", "Importieren"), (
-                    (glide_i18n.t("menu.file.import.txt", "TXT importieren …"), self.import_from_txt, self.accel("I")),
-                    (glide_i18n.t("menu.file.import.txt_as_lists", "TXT als neue Liste(n) …"), self.import_txt_as_new_lists),
-                    (glide_i18n.t("menu.file.import.csv", "CSV importieren …"), self.show_csv_import_dialog),
-                    (glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren …"), self.show_ics_import_dialog),
-                    (glide_i18n.t("menu.file.import.drawing", "Zeichnung (SVG/JSON) importieren …"), self.import_drawing_as_new),
-                    (glide_i18n.t("menu.file.import.page", "Seite aus Datei …"), self.import_markdown_page),
-                    (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen …"), self.import_notion_archive),
+                    (glide_i18n.t("menu.file.import.txt", "TXT importieren"), self.import_from_txt, self.accel("I")),
+                    (glide_i18n.t("menu.file.import.txt_as_lists", "TXT als neue Liste(n)"), self.import_txt_as_new_lists),
+                    (glide_i18n.t("menu.file.import.csv", "CSV importieren"), self.show_csv_import_dialog),
+                    (glide_i18n.t("menu.file.import.ics", "Kalenderdatei (ICS) importieren"), self.show_ics_import_dialog),
+                    (glide_i18n.t("menu.file.import.drawing", "Zeichnung (SVG/JSON) importieren"), self.import_drawing_as_new),
+                    (glide_i18n.t("menu.file.import.page", "Seite aus Datei"), self.import_markdown_page),
+                    (glide_i18n.t("ui.show_library_import_menu.take_over_notion_export", "Notion-Export übernehmen"), self.import_notion_archive),
                     (glide_i18n.t("menu.file.import.clipboard_page", "Seite aus Zwischenablage"), self.new_page_from_clipboard),
-                    (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren …"), self.import_glide_pages),
+                    (glide_i18n.t("menu.file.import.glide_pages", "Glide-Seiten importieren"), self.import_glide_pages),
+                    # UX-02: Sicherungen dort, wo man Importe erwartet; dieselben Aktionen wie unter „Sicherungen“.
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                 )),
                 (glide_i18n.t("menu.file.export", "Exportieren"), (
-                    (glide_i18n.t("menu.file.export.txt", "Als TXT …"), self.export_as_txt, self.accel("E")),
-                    (glide_i18n.t("menu.file.export.markdown", "Als Markdown …"), self.export_as_markdown),
-                    (glide_i18n.t("ui.menubar_structure.everything_as_a_markdown", "Alles als Markdown-Ordner …"), self.export_all_markdown),
-                    (glide_i18n.t("menu.file.export.csv", "Als CSV …"), self.export_as_csv),
-                    (glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite …"), self.export_glide_pages),
-                    (glide_i18n.t("menu.file.export.board_canvas", "Pinnwand als JSON Canvas (.canvas) …"), self.export_board_json_canvas),
+                    (glide_i18n.t("menu.file.export.txt", "Als TXT"), self.export_as_txt, self.accel("E")),
+                    (glide_i18n.t("menu.file.export.markdown", "Als Markdown"), self.export_as_markdown),
+                    (glide_i18n.t("ui.menubar_structure.everything_as_a_markdown", "Alles als Markdown-Ordner"), self.export_all_markdown),
+                    (glide_i18n.t("menu.file.export.csv", "Als CSV"), self.export_as_csv),
+                    (glide_i18n.t("menu.file.export.glide_page", "Als Glide-Seite"), self.export_glide_pages),
+                    (glide_i18n.t("menu.file.export.board_canvas", "Pinnwand als JSON Canvas (.canvas)"), self.export_board_json_canvas),
                     None,
-                    (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS) …"), self.show_calendar_export_dialog),
-                    (glide_i18n.t("board.action.print_pdf", "Drucken und PDF …"), self.show_print_dialog, self.accel("P")),
+                    (glide_i18n.t("ui.build_list_menu.calendar_file_ics", "Kalenderdatei (ICS)"), self.show_calendar_export_dialog),
+                    (glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), self.show_print_dialog, self.accel("P")),
+                    None,
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
                 )),
                 # Der Austausch mit einem anderen
                 # System – einer KI, einem Umwandler, einer zweiten Ablage –
                 # ist dasselbe wie Import und Export und steht deshalb hier.
                 (glide_i18n.t("ui.menubar_structure.data_exchange", "Datenaustausch"), (
-                    (glide_i18n.t("ui.menubar_structure.provide_for_ai", "Für KI bereitstellen …"), self.show_exchange_export_dialog),
-                    (glide_i18n.t("ui.menubar_structure.import_ai_result", "KI-Ergebnis importieren …"), self.show_exchange_import_dialog),
-                    (glide_i18n.t("ui.menubar_structure.export_ai_skill", "KI-Skill exportieren …"), self.export_agent_skill),
-                    (glide_i18n.t("ui.menubar_structure.show_exchange_format", "Austauschformat anzeigen …"), self.show_exchange_spec_dialog),
+                    (glide_i18n.t("ui.menubar_structure.provide_for_ai", "Für KI bereitstellen"), self.show_exchange_export_dialog),
+                    (glide_i18n.t("ui.menubar_structure.import_ai_result", "KI-Ergebnis importieren"), self.show_exchange_import_dialog),
+                    (glide_i18n.t("ui.menubar_structure.export_ai_skill", "KI-Skill exportieren"), self.export_agent_skill),
+                    (glide_i18n.t("ui.menubar_structure.show_exchange_format", "Austauschformat anzeigen"), self.show_exchange_spec_dialog),
+                )),
+                # Teil 06: KI-Arbeitsbereich – lokal, ohne Anbieterverbindung.
+                (glide_i18n.t("ai.menu.title", "KI-Arbeitsbereich"), (
+                    (glide_i18n.t("ai.menu.library", "Prompt-Bibliothek"), self.show_prompt_library),
+                    (glide_i18n.t("ai.menu.new", "Neuer Prompt"), self.ai_new_prompt),
+                    (glide_i18n.t("ai.menu.template", "Prompt aus Vorlage"), self.ai_create_from_template),
+                    (glide_i18n.t("ai.menu.page", "Aktuelle Seite als Prompt"), self.edit_active_page_as_prompt),
+                    None,
+                    (glide_i18n.t("ai.menu.context", "Projekte, Agenten und Kontext"), self.show_context_library),
+                    (glide_i18n.t("ai.menu.documents", "Dokumentenbibliothek"), self.show_document_library),
+                    (glide_i18n.t("ai.menu.restore", "Prompts und Dokumente aus Sicherung"), self.ai_restore_from_backup),
                 )),
                 None,
                 (glide_i18n.t("menu.file.backup", "Sicherung"), (
-                    (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus …"), self.show_storage_status),
-                    (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht …"), self.show_backup_catalog),
+                    (glide_i18n.t("ui.data_safety.menu", "Daten und Sicherheit"), self.show_data_safety_overview),
+                    (glide_i18n.t("ui.menubar_structure.storage_status", "Speicherstatus"), self.show_storage_status),
+                    (glide_i18n.t("ui.menubar_structure.backup_overview", "Sicherungsübersicht"), self.show_backup_catalog),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Aufgabensicherung speichern …"), self.export_full_backup),
-                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Aufgabensicherung laden …"), self.import_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_task_backup", "Glide-Aufgabensicherung speichern (.glidebackup)"), self.export_full_backup),
+                    (glide_i18n.t("ui.menubar_structure.load_task_backup", "Glide-Aufgabensicherung laden, ersetzt alle Listen (.glidebackup)"), self.import_full_backup),
                     None,
-                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständiges App-Sicherung speichern …"), self.export_app_backup),
-                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "App-Sicherung wiederherstellen …"), self.restore_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.save_full_app_backup", "Vollständige Glide-App-Sicherung speichern (.glideapp)"), self.export_app_backup),
+                    (glide_i18n.t("ui.menubar_structure.restore_app_backup", "Vollständige Glide-App-Sicherung wiederherstellen (.glideapp)"), self.restore_app_backup),
                     None,
-                    (glide_i18n.t("ui.refresh_template_actions.add_lists_folders", "Listen/Ordner hinzufügen …"), self.import_partial_backup),
-                    (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen …"), self.show_backup_compare_dialog),
-                    (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen …"), self.restore_page_from_backup),
+                    (glide_i18n.t("menu.file.backup.partial_add", "Listen/Ordner aus Glide-Sicherung hinzufügen, ergänzt (.glidebackup)"), self.import_partial_backup),
+                    (glide_i18n.t("ui.menubar_structure.compare_backups", "Sicherungen vergleichen"), self.show_backup_compare_dialog),
+                    (glide_i18n.t("ui.menubar_structure.restore_single_page", "Einzelne Seite wiederherstellen"), self.restore_page_from_backup),
                     (glide_i18n.t("ui.menubar_structure.open_backup_folder", "Sicherungsordner öffnen"), self.open_backup_folder),
                 )),
                 (glide_i18n.t("menu.view.templates", "Vorlagen"), (
                     (glide_i18n.t("ui.menubar_structure.open_templates", "Vorlagen öffnen"), self.set_template_view),
-                    (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren …"), self.export_templates_file),
-                    (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen …"), self.import_templates_file),
+                    (glide_i18n.t("ui.refresh_template_actions.export_templates", "Vorlagen exportieren"), self.export_templates_file),
+                    (glide_i18n.t("ui.refresh_template_actions.add_templates", "Vorlagen hinzufügen"), self.import_templates_file),
                 )),
                 (glide_i18n.t("ui.menubar_structure.data_storage", "Datenablage"), (
                     (glide_i18n.t("ui.menubar_structure.where_is_my_data", "Wo liegen meine Daten?"),
                      lambda: self.show_info(glide_i18n.t("ui.use_default_data_folder.data_folder", "Datenordner"), glide_i18n.t("ui.menubar_structure.glide_stores_the_data", 'Glide speichert den Bestand hier:\n{base_dir}', base_dir=BASE_DIR)), "", 'data_directory.show'),
-                    (glide_i18n.t("settings.change_data_folder", "Datenordner wechseln …"), self.show_data_folder_dialog),
+                    (glide_i18n.t("settings.change_data_folder", "Datenordner wechseln"), self.show_data_folder_dialog),
                     (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder),
                 )),
                 None,
@@ -69680,43 +72560,46 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("menu.edit.select_all", "Alle auswählen"), self.select_all_items, self.accel("A")),
                 )),
                 None,
-                (glide_i18n.t("ui.menubar_structure.task_details", "Aufgabendetails …"), self.edit_item, "F2"),
+                (glide_i18n.t("ui.menubar_structure.task_details", "Aufgabendetails"), self.edit_item, "F2"),
                 (glide_i18n.t("ui.menubar_structure.change_task", "Aufgabe ändern"), (
-                    (glide_i18n.t("ui.menubar_structure.title_and_description", "Titel und Beschreibungstext …"), self.edit_page_note, self.accel("M")),
+                    (glide_i18n.t("ui.menubar_structure.title_and_description", "Titel und Beschreibungstext"), self.edit_page_note, self.accel("M")),
                     (glide_i18n.t("ui.menubar_structure.change_importance", "Wichtigkeit ändern"), self.cycle_importance_selected),
-                    (glide_i18n.t("ui.menubar_structure.due_date", "Fälligkeitsdatum …"), self.set_due_date_selected, self.accel("T")),
+                    (glide_i18n.t("ui.menubar_structure.due_date", "Fälligkeitsdatum"), self.set_due_date_selected, self.accel("T")),
                     (glide_i18n.t("ui.build_home_task_menu.schedule", "Einplanen"), self.show_quick_plan_menu, self.accel("Shift", "P")),
                     (glide_i18n.t("inspector.repeat.skip", "Diesen Termin überspringen"), self.skip_repeat_selected),
                     (glide_i18n.t("ui.add_repeat_skip_entries.skip_missed_occurrences", "Verpasste Termine überspringen"), self.skip_missed_repeats_selected),
-                    (glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand …"), self.set_planning_selected),
-                    (glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten …"), self.open_label_manager, self.accel("L")),
+                    (glide_i18n.t("ui.build_item_context_menu.work_day_and_effort", "Bearbeitungstag und Aufwand"), self.set_planning_selected),
+                    (glide_i18n.t("ui.add_page_label_menu.manage_labels", "Labels verwalten"), self.open_label_manager, self.accel("L")),
                 )),
                 (glide_i18n.t("ui.build_item_context_menu.structure", "Struktur"), (
-                    (glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren …"), self.group_selected_items, self.accel("G")),
+                    (glide_i18n.t("ui.build_item_context_menu.group_selection", "Auswahl gruppieren"), self.group_selected_items, self.accel("G")),
                     (glide_i18n.t("ui.menubar_structure.turn_into_group", "In Gruppe umwandeln"), lambda: self.convert_selected_kind(self.ITEM_KIND_GROUP), "", 'convert_selected_kind.group'),
                     (glide_i18n.t("ui.build_item_context_menu.turn_back_into_task", "In Aufgabe zurückwandeln"), lambda: self.convert_selected_kind(self.ITEM_KIND_TASK), "", 'convert_selected_kind.task'),
                     (glide_i18n.t("ui.menubar_structure.dissolve_group", "Gruppe auflösen"), self.dissolve_selected_group),
                     None,
                     (glide_i18n.t("menu.edit.duplicate", "Duplizieren"), self.duplicate_selected_items),
-                    (glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben …"), self.move_selected_to_list_dialog),
+                    (glide_i18n.t("ui.build_item_context_menu.move_to_list", "In Liste verschieben"), self.move_selected_to_list_dialog),
                 )),
                 (glide_i18n.t("menu.edit.delete", "Löschen"), self.delete_item, loeschen),
                 (glide_i18n.t("ui.menubar_structure.delete_completed_tasks", "Erledigte Aufgaben löschen"), lambda: self.remove_done_items(), "", 'remove_done_items'),
                 (glide_i18n.t("ui.empty_trash.empty_trash", "Papierkorb leeren"), self.empty_trash),
                 None,
-                (glide_i18n.t("menu.file.settings", "Einstellungen …"), self.show_settings_dialog),
+                (glide_i18n.t("menu.file.settings", "Einstellungen"), self.show_settings_dialog, self.accel(",")),
             )),
             (glide_i18n.t("menu.view", "Ansicht"), (
                 (glide_i18n.t("menu.view.compact_mode", "Kompaktmodus"), self.toggle_compact_mode, self.accel("Shift", "K")),
                 None,
                 (glide_i18n.t("ui.home_more_actions.views", "Ansichten"), (
-                    (glide_i18n.t("ui.menubar_structure.search_page_item_or", "Seite, Punkt oder Aktion suchen …"), self.show_quick_open, self.accel("O")),
+                    (glide_i18n.t("ui.menubar_structure.search_page_item_or", "Seite, Punkt oder Aktion suchen"), self.show_quick_open, self.accel("O")),
+                    (glide_i18n.t("action.nav.back", "Zurück navigieren"), lambda: self.navigate_main_history(-1), "Cmd+[" if IS_MACOS else "Ctrl+Alt+Left", "nav.back"),
+                    (glide_i18n.t("action.nav.forward", "Vorwärts navigieren"), lambda: self.navigate_main_history(1), "Cmd+]" if IS_MACOS else "Ctrl+Alt+Right", "nav.forward"),
                     None,
                     (glide_i18n.t("sidebar.home", "Startseite"), self.set_home_view),
                     (glide_i18n.t("sidebar.today", "Heute"), self.set_today_view),
                     (glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), self.set_in_progress_view),
                     (glide_i18n.t("ui.refresh_task_overview.next_task", "Nächste Aufgabe"), self.open_next_task),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn …"), self.start_day_review),
+                    (glide_i18n.t("ui.project_dashboard.menu", "Projektübersicht"), self.show_project_dashboard),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_start", "Tagesbeginn"), self.start_day_review),
                     (glide_i18n.t("ui.render_day_proposal.what_fits_today", "Was passt heute?"), self.start_day_proposal),
                     (glide_i18n.t("ui.build_home_task_menu.start_focus", "Fokus starten"), self.start_focus_selected, self.accel("Shift+F")),
                     # Dieselben Befehle wie im Fokusfeld, damit sie auch über Menü und
@@ -69725,16 +72608,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                      "", "focus_pause"),
                     (glide_i18n.t("ui.menubar_structure.extend_focus_by_5", "Fokus um 5 Minuten verlängern"), lambda: self.run_focus_command(self.extend_focus),
                      "", "focus_extend"),
-                    (glide_i18n.t("ui.menubar_structure.switch_focus_to", "Fokus wechseln zu …"), lambda: self.run_focus_command(self.show_focus_switch_menu),
+                    (glide_i18n.t("ui.menubar_structure.switch_focus_to", "Fokus wechseln zu"), lambda: self.run_focus_command(self.show_focus_switch_menu),
                      "", "focus_switch"),
                     (glide_i18n.t("ui.menubar_structure.end_focus_and_book", "Fokus beenden und Zeit buchen"), lambda: self.run_focus_command(self.stop_time_tracking_from_header),
                      "", "focus_finish"),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss …"), self.start_day_close),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.day_close", "Tagesabschluss"), self.start_day_close),
                     (glide_i18n.t("ui.render_calendar.week_review", "Wochenrückblick"), self.show_week_review),
-                    (glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten …"), self.show_day_relief),
-                    (glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise …"), self.show_daily_hints),
-                    (glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen …"), self.show_daily_hint_settings),
-                    (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", "Kalender als Belegzeiten …"), self.show_busy_calendar_dialog),
+                    (glide_i18n.t("ui.render_day_proposal.lighten_the_day", "Tag entlasten"), self.show_day_relief),
+                    (glide_i18n.t("ui.show_plan_day_mode_menu.daily_hints", "Tageshinweise"), self.show_daily_hints),
+                    (glide_i18n.t("ui.open_reminders.set_up_daily_hints", "Tageshinweise einstellen"), self.show_daily_hint_settings),
+                    (glide_i18n.t("ui.calendar_footer_actions.calendar_as_busy_times", "Kalender als Belegzeiten"), self.show_busy_calendar_dialog),
                     # „Verspätet“ und der Eingang
                     # haben keine eigene Seitenleistenzeile mehr. Eine Ansicht
                     # ohne Weg dorthin gibt es nicht.
@@ -69742,14 +72625,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     (glide_i18n.t("ui.menubar_structure.open_inbox", "Eingang öffnen"), self.open_inbox_list),
                     None,
                     (glide_i18n.t("sidebar.templates", "Vorlagen"), self.set_template_view),
-                    (glide_i18n.t("ui.menubar_structure.calendar", "Kalender …"), self.open_calendar_view, self.accel("K")),
+                    (glide_i18n.t("ui.menubar_structure.calendar", "Kalender"), self.open_calendar_view, self.accel("K")),
                     (glide_i18n.t("sidebar.trash", "Papierkorb"), self.set_trash_view),
                 )),
                 (glide_i18n.t("menu.view.today", "Heute"), (
                     (glide_i18n.t("ui.menubar_structure.today_previous_day", "Heute: Tag zurück"), self.plan_day_backward),
                     (glide_i18n.t("ui.menubar_structure.today_next_day", "Heute: Tag vor"), self.plan_day_forward),
                     (glide_i18n.t("ui.menubar_structure.today_hour_grid", "Heute: Stundenraster"), self.toggle_plan_day_grid),
-                    (glide_i18n.t("ui.menubar_structure.set_time_block", "Zeitblock festlegen …"), self.choose_time_block, self.accel("Shift+T")),
+                    (glide_i18n.t("ui.menubar_structure.set_time_block", "Zeitblock festlegen"), self.choose_time_block, self.accel("Shift+T")),
                 )),
                 None,
                 (glide_i18n.t("editor.toolbar.list", "Liste"), (
@@ -69758,7 +72641,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     # Liste geöffnet.
                     (glide_i18n.t("ui.menubar_structure.to_list_view", "Zur Listenansicht"), self.open_list_view),
                     (glide_i18n.t("ui.set_table_view.table_view", "Tabellenansicht"), self.set_table_view),
-                    (glide_i18n.t("ui.menubar_structure.table_columns", "Tabellenspalten …"), self.show_table_columns_dialog),
+                    (glide_i18n.t("ui.menubar_structure.table_columns", "Tabellenspalten"), self.show_table_columns_dialog),
                     (glide_i18n.t("saved_view.field.group", "Gruppieren nach"), self.group_menu_entries()),
                     (glide_i18n.t("ui.menubar_structure.detail_area", "Detailbereich"), self.toggle_detail_pane),
                     (glide_i18n.t("ui.menubar_structure.table_subitems_nested", "Tabelle: Unterpunkte verschachtelt"), lambda: self.set_table_nested(True), "", 'set_table_nested.true'),
@@ -69776,7 +72659,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.tab_overview.tabs", "Reiter"), (
                     (glide_i18n.t("board.action.open_tab", "Als Reiter öffnen"), lambda: self.workspace.open_tab(), self.accel("Shift", "O"), 'workspace.open_tab'),
                     (glide_i18n.t("ui.render_detail.close_tab", "Reiter schließen"), lambda: self.workspace.close_tab(), self.accel("Shift", "W"), 'workspace.close_tab'),
-                    (glide_i18n.t("ui.menubar_structure.open_tabs", "Offene Reiter …"), lambda: self.workspace.tab_overview(), "", 'workspace.tab_overview'),
+                    (glide_i18n.t("ui.menubar_structure.open_tabs", "Offene Reiter"), lambda: self.workspace.tab_overview(), "", 'workspace.tab_overview'),
                     None,
                     (glide_i18n.t("ui.menubar_structure.tab_to_the_left", "Reiter nach links"), lambda: self.workspace.reorder_tab(-1), "", 'workspace.reorder_tab.-1'),
                     (glide_i18n.t("ui.menubar_structure.tab_to_the_right", "Reiter nach rechts"), lambda: self.workspace.reorder_tab(1), "", 'workspace.reorder_tab.1'),
@@ -69792,26 +72675,28 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (glide_i18n.t("ui.menubar_structure.interface", "Oberfläche"), (
                     (glide_i18n.t("ui.followups.sidebar", "Seitenleiste"), self.toggle_sidebar),
                     (glide_i18n.t("ui.menubar_structure.narrow_sidebar", "Seitenleiste schmal"), self.toggle_sidebar_narrow),
-                    (glide_i18n.t("ui.menubar_structure.open_side_view", "Nebenansicht öffnen …"), self.choose_side_view),
+                    (glide_i18n.t("ui.menubar_structure.open_side_view", "Nebenansicht öffnen"), self.choose_side_view),
                     (glide_i18n.t("ui.render_side_view.close_side_view", "Nebenansicht schließen"), self.close_side_view),
                     (glide_i18n.t("ui.menubar_structure.switch_design_light_dark", "Design wechseln (Hell/Dunkel)"), self.toggle_theme, self.accel("D")),
                     (glide_i18n.t("ui.menubar_structure.background", "Hintergrund"), "backdrop_menu"),
                     None,
-                    (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten …"), self.show_home_tiles_dialog),
+                    (glide_i18n.t("ui.home_more_actions.set_up_home", "Startseite einrichten"), self.show_home_tiles_dialog),
                     (glide_i18n.t("saved_view.choice.source_pages", "Aus Seiten"), self.show_tasks_from_pages),
-                    (glide_i18n.t("menu.view.saved_filters", "Gespeicherte Filter …"), self.saved_filters.show_manager),
-                    (glide_i18n.t("menu.view.save_as_view", "Als Ansicht speichern …"), self.saved_filters.capture_current),
-                    (glide_i18n.t("menu.view.explain_filter", "Filter erklären …"), self.explain_saved_filter),
+                    (glide_i18n.t("menu.view.saved_filters", "Gespeicherte Filter"), self.saved_filters.show_manager),
+                    (glide_i18n.t("menu.view.save_as_view", "Als Ansicht speichern"), self.saved_filters.capture_current),
+                    (glide_i18n.t("menu.view.explain_filter", "Filter erklären"), self.explain_saved_filter),
                 )),
                 None,
-                (glide_i18n.t("ui.menubar_structure.notifications", "Benachrichtigungen …"), self.open_reminders),
+                (glide_i18n.t("ui.menubar_structure.notifications", "Benachrichtigungen"), self.open_reminders),
                 (glide_i18n.t("ui.get_display_title.change_history", "Änderungsverlauf"), self.open_history_view, self.accel("H")),
                 (glide_i18n.t("ui.add_object_reference_menu.references_and_backlinks", "Verweise und Rückverweise"), self.show_object_references, None),
-                (glide_i18n.t("ui.build_object_reference_menu.show_locations", "Fundorte anzeigen …"), self.show_usage_locations_dialog),
+                (glide_i18n.t("ui.build_object_reference_menu.show_locations", "Fundorte anzeigen"), self.show_usage_locations_dialog),
             )),
             (glide_i18n.t("menu.help", "Hilfe"), (
-                (glide_i18n.t("menu.help.manual", "Handbuch …"), self.show_manual_dialog, "F1"),
+                (glide_i18n.t("menu.help.manual", "Handbuch"), self.show_manual_dialog, "F1"),
                 (glide_i18n.t("menu.help.shortcuts", "Tastenkürzel anzeigen"), self.show_shortcuts_dialog),
+                (glide_i18n.t("menu.help.component_gallery", "Komponenten-Galerie"), self.show_component_gallery),
+                (glide_i18n.t("menu.help.more_programs", "Weitere Programme"), self.show_more_programs),
                 None,
                 (glide_i18n.t("menu.help.error_log", "Fehlerprotokoll öffnen"), self.open_error_log),
                 (glide_i18n.t("menu.help.about", f"Über {APP_NAME}", app_name=APP_NAME), self.show_about_dialog),
@@ -69837,7 +72722,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             # Die Menüs teilen nur die Titelzeile. Die Statuszeile darunter
             # behält die volle Breite für Tagesbilanz und Ziehrückmeldung.
             self.custom_menubar = self.register_theme_widget(
-                tk.Frame(self.title_row, bg=self.theme["bg"]), "bg"
+                tk.Frame(self.title_row, bg=self.theme["card"]), "card"
             )
             self.custom_menubar.pack(side="right", padx=(8, 0))
             self.title_label.pack_forget()
@@ -69854,7 +72739,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 width = ui_font_object(font=app_font(9)).measure(label) + 16
                 button = self.make_button(self.custom_menubar, label, None, "muted", width=width,
                                           height=self.HEADER_MENU_HEIGHT, radius=10, font=app_font(9),
-                                          outline=False)
+                                          outline=False, bg_key="card")
                 # Seit 3.50 teilt die Kopfzeile ihre Breite mit der durchgehenden
                 # Seitenleiste. Mit dem allgemeinen Textrand von 30 px wurde
                 # „Hilfe“ bei 860 × 700 und großer Schrift gestaucht
@@ -69874,6 +72759,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )
         else:
             glide_app_host.attach_menubar(self.root, menubar)
+            if IS_MACOS and not self.root.winfo_parent():
+                try:
+                    self.root.createcommand(
+                        "::tk::mac::ShowPreferences",
+                        lambda *_a: self.after_scope().after_idle(self.show_settings_dialog),
+                    )
+                except tk.TclError:
+                    pass
         self.menubar = menubar
 
     def _post_custom_menu(self, button, menu):
@@ -70031,28 +72924,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         except tk.TclError:
             pass
 
-    def about_text(self):
-        """Der Text von „Über Glide“ – eine Stelle für Fenster und Prüfung."""
-        return (
-            glide_i18n.t("ui.about_text.version_thank_you_for", '{app_name} – {description}\nVersion {app_version} · {app_release_name}\n\nDanke, dass du meine App benutzt.\nMit Glide kannst du Aufgaben planen und Ideen weiterentwickeln. Schön, dass es einen Platz in deinem Alltag gefunden hat.\n\nWarum mir Glide wichtig ist\nIch wollte Gedanken festhalten können, bevor sie im Alltag untergehen.\nAufgaben und Projekte sollten ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.\nGlide verbindet deine Tagesplanung mit Seiten, Pinnwänden und eigenen Zeichnungen.\n\n{brand} · {copyright}\nShaye.de – mailme@shaye.de\n\nSoftwarelizenz: Mozilla Public License 2.0 ({license_id}).\nQuellcode und Lizenztext: https://github.com/n05a-design/glide-to-do\nMitgelieferte Drittkomponenten behalten ihre eigenen Lizenzen.\n\nDeine Inhalte und Einstellungen werden in deinem gewählten Datenordner gespeichert. Automatische Sicherungen und Exporte helfen dir, deine Arbeit aufzubewahren.\nSpeicherort der Daten:\n{base_dir}', app_name=APP_NAME, description=glide_i18n.t("brand.description", glide_brand.DESCRIPTION), brand=glide_brand.BRAND_NAME, copyright=glide_brand.COPYRIGHT, app_version=APP_VERSION, app_release_name=APP_RELEASE_NAME, license_id=glide_brand.LICENSE_ID, base_dir=BASE_DIR)
-        )
-
-    def about_actions(self):
-        """Die zusätzlichen Schaltflächen von „Über Glide“.
-
-        Der Wechsel der Arbeitsdateien stand bis 3.24 nur im
-        Menü „Datei“. Gesucht wird er aber dort, wo der Speicherort genannt
-        wird: Wer den Pfad liest und ihn ändern will, steht in diesem Fenster
-        und fand keine Schaltfläche. Für den Cloudbetrieb – dieselbe Ablage auf
-        mehreren Geräten – ist genau das der Einstieg.
-        """
-        return (
-            (glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen …"), self.show_release_notes_dialog, "muted"),
-            (glide_i18n.t("ui.about_actions.move_working_files", "Arbeitsdateien verschieben …"), self.show_data_folder_dialog, "ui_accent"),
-            (glide_i18n.t("ui.use_default_data_folder.use_default_folder", "Standardordner benutzen"), self.use_default_data_folder, "muted"),
-            (glide_i18n.t("ui.about_actions.open_folder", "Ordner öffnen"), lambda: self.open_external_path(BASE_DIR), "muted"),
-        )
-
     ABOUT_LOGO_HEIGHT = 56
 
     def show_release_notes_dialog(self):
@@ -70064,11 +72935,651 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """
         return self.themed_message_dialog(glide_i18n.t("ui.show_release_notes_dialog.what_s_new", "Neuerungen"), glide_release.history_text(APP_VERSION), kind="info")
 
+    def settings_product_pages(self):
+        """Seiten „Über diese App“ und „Weitere Projekte“ für den gemeinsamen Einstellungsrahmen (G6.4).
+
+        Es gibt genau eine Darstellung der Produktinformationen: die der
+        Bento-Seiten `ProductAboutView` und `PortfolioView`. Die Seiten werden
+        erst beim Öffnen der Kategorie gebaut und lesen Sprache, Datenordner
+        und Version dann neu. Die laufende Anwendung zeigt ihre tatsächliche
+        App-Version; der Katalogstand anderer Produkte bleibt unverändert.
+        """
+        katalog = self.software_catalog()
+
+        def bauen(kategorie):
+            def seite(parent, context, language):
+                from glide_bento.settings_view import product_pages
+                laufender_katalog = glide_product_identity.running_catalog(katalog, self.PRODUCT_ID, APP_VERSION)
+                info = glide_product_identity.about_info(
+                    self.PRODUCT_ID, APP_NAME, APP_VERSION, data_format=self.DATA_SCHEMA_VERSION, data_folder=BASE_DIR,
+                    labels={"data_format": glide_i18n.t("about.data_format", "Aufgabenformat"),
+                            "data_folder": glide_i18n.t("about.data_folder", "Datenordner")})
+                seiten = product_pages(laufender_katalog, self.PRODUCT_ID, info, on_link=self.open_catalog_link,
+                                       about=glide_product_identity.about_options(glide_i18n.t, glide_brand.LICENSE_ID),
+                                       ecosystem=glide_product_identity.ecosystem_options(glide_i18n.t))
+                return self._product_page_frame(kategorie, seiten[kategorie], parent, context, language)
+            return seite
+
+        seiten = {"about": bauen("about")}
+        if katalog is not None and katalog.products():
+            seiten["ecosystem"] = bauen("ecosystem")
+        return seiten
+
+    def _product_page_frame(self, kategorie, fabrik, parent, context, language):
+        """Hostbeigaben um eine Produktseite: „Neuerungen“ unter „Über“, der Offline-Hinweis über „Weitere Projekte“."""
+        hintergrund = context.resolve_color("canvas_bg")
+        rahmen = tk.Frame(parent, bg=hintergrund, bd=0, highlightthickness=0)
+        abstand = context.tokens.gap_default
+        if kategorie == "ecosystem":
+            hinweis = tk.Label(
+                rahmen,
+                text=glide_i18n.t(
+                    "ui.more_programs.intro",
+                    "Alle freien Programme aus dem Glide Software-Ökosystem im Überblick. Die Übersicht arbeitet "
+                    "vollständig offline; Links öffnen sich erst nach deinem Klick im Browser.",
+                ),
+                bg=hintergrund, fg=context.resolve_color("text_muted"),
+                font=context.resolve_font(context.tokens.font_size_small), anchor="w", justify="left", wraplength=480)
+            hinweis.pack(fill="x", pady=(0, abstand))
+            rahmen.bind("<Configure>", lambda e: hinweis.configure(wraplength=max(260, e.width - 8)), add="+")
+        seite = fabrik(rahmen, context, language)
+        seite.pack(fill="x")
+        if kategorie == "about":
+            neuerungen = context.make_button(
+                rahmen, glide_i18n.t("ui.about_actions.what_s_new", "Neuerungen"), self.show_release_notes_dialog, "button_bg")
+            neuerungen.pack(anchor="w", pady=(abstand, 0))
+            rahmen.release_notes_button = neuerungen
+        rahmen.product_page = seite
+        return rahmen
+
     def show_about_dialog(self):
-        return self.themed_message_dialog(
-            glide_i18n.t("menu.help.about", 'Über {app_name}', app_name=APP_NAME), self.about_text(), kind="info",
-            extra_buttons=self.about_actions(), logo=True,
-        )
+        """„Über Glide“ ist die Kategorie „Über diese App“ im gemeinsamen Einstellungsrahmen (G6.4)."""
+        vorher = self.current_focus_widget()
+        self.show_settings_dialog("about")
+        self.restore_focus(vorher)
+        return "break"
+
+    # --- Weitere Programme (Ecosystem E03) ------------------------------------
+    PRODUCT_ID = "glide"
+
+    def software_catalog(self):
+        katalog = getattr(self, "_software_catalog", None)
+        if katalog is None:
+            katalog = self._software_catalog = glide_software_catalog.load_ecosystem()
+        return katalog
+
+    def open_catalog_link(self, url):
+        """Externer Link aus dem Softwarekatalog – nur nach Klick, nur https."""
+        if glide_software_catalog.validate_url(url):
+            import webbrowser
+            webbrowser.open(url)
+
+    def show_more_programs(self, event=None):
+        """„Weitere Programme“ ist die Kategorie „Weitere Projekte“ im gemeinsamen Einstellungsrahmen (G6.4)."""
+        vorher = self.current_focus_widget()
+        self.show_settings_dialog("ecosystem")
+        self.restore_focus(vorher)
+        return "break"
+
+    # --- Projektübersicht (Ecosystem E04) -------------------------------------
+    def project_dashboard_data(self, today=None):
+        return glide_project_dashboard.summary(
+            (entry for entry in self.lists if not self.is_archived_entry(entry)),
+            self.folders, today or date.today(),
+            no_project_title=glide_i18n.t("ui.project_dashboard.no_project", "Ohne Projekt"),
+            walk_items=self.walk_items, is_task=self.is_schedulable_item)
+
+    def show_project_dashboard(self, event=None):
+        """Projektübersicht mit Bento-Karten und Diagrammen aus den echten Aufgaben (ein Fenster, nicht modal)."""
+        vorhanden = getattr(self, "_project_dashboard_window", None)
+        try:
+            if vorhanden is not None and vorhanden.winfo_exists():
+                self.refresh_project_dashboard()
+                glide_modal_session.bring_to_front(vorhanden)
+                return vorhanden
+        except tk.TclError:
+            pass
+        fenster = self._new_dialog(glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"), minsize=(820, 620))
+        self._project_dashboard_window = fenster
+        kopf = tk.Frame(fenster, bg=self.theme["bg"])
+        kopf.pack(fill="x", padx=self.DIALOG_PAD_X, pady=(self.DIALOG_PAD_Y, 4))
+        tk.Label(kopf, text=glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"), bg=self.theme["bg"], fg=self.theme["text"],
+                 font=app_font(16, "bold"), anchor="w").pack(side="left")
+        self._make_dialog_button(kopf, glide_i18n.t("ui.project_dashboard.refresh", "Aktualisieren"), self.refresh_project_dashboard,
+                                 "muted").pack(side="right")
+        tk.Label(fenster, text=glide_i18n.t("ui.project_dashboard.basis",
+                 "Projekte sind deine obersten Ordner. Gezählt werden Aufgaben in Aufgabenlisten; Auslastung und Abhängigkeiten "
+                 "zeigt Glide nicht, weil dafür keine verlässlichen Angaben vorliegen."), bg=self.theme["bg"], fg=self.theme["muted"],
+                 font=app_font(9), anchor="w", justify="left", wraplength=780).pack(fill="x", padx=self.DIALOG_PAD_X)
+        flaeche = tk.Frame(fenster, bg=self.theme["bg"])
+        flaeche.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=(6, self.DIALOG_PAD_Y))
+        self._project_dashboard_area = flaeche
+        fenster.bind("<Escape>", lambda _e: fenster.destroy())
+        self.refresh_project_dashboard()
+        self._center_dialog(fenster, min_width=900, min_height=700)
+        self._schedule_windows_chrome_theme(fenster)
+        return fenster
+
+    def open_project_from_dashboard(self, project_id):
+        """Tabellenzeile -> Projektordner im Hauptfenster (vorhandene Navigation); die Übersicht bleibt als Rückweg offen."""
+        if not project_id or project_id == glide_project_dashboard.NO_PROJECT or not self.get_folder(project_id):
+            return False
+        self.set_active_folder(project_id)
+        return True
+
+    def refresh_project_dashboard(self):
+        flaeche = getattr(self, "_project_dashboard_area", None)
+        if flaeche is None or not flaeche.winfo_exists():
+            return None
+        import glide_bento.charts as glide_charts
+        import glide_bento.data as glide_chart_data
+        for kind in flaeche.winfo_children():
+            kind.destroy()
+        daten = self.project_dashboard_data()
+        self._project_dashboard_last = daten
+        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: self.theme))
+        raster = glide_bento.BentoGrid(flaeche, context=kontext)
+        raster.pack(fill="both", expand=True)
+        widgets = {}
+
+        def karte(key, titel, span=1):
+            k = glide_bento.BentoCard(raster, context=kontext, title=titel, spec=glide_bento.BentoCardSpec(key, span=span))
+            raster.add_card(k)
+            return k
+        gesamt, woche, wiss = daten["totals"], daten["week"], daten["knowledge_totals"]
+        projekte = [p for p in daten["projects"] if p["open"] + p["done"]]
+        if gesamt["open"] + gesamt["done"] == 0 and wiss["total"] == 0:
+            k = karte("pd-empty", glide_i18n.t("ui.project_dashboard.table", "Projekte"), span=3)
+            widgets["empty"] = glide_bento.BentoEmptyState(
+                k.body, kontext, title=glide_i18n.t("ui.project_dashboard.empty_title", "Noch keine Projektaufgaben"),
+                description=glide_i18n.t("ui.project_dashboard.empty_desc",
+                                         "Sobald du Ordner mit Aufgabenlisten oder Wissensseiten anlegst, erscheinen hier Fortschritt, Fristen und Projektlage."))
+            widgets["empty"].pack(fill="both", expand=True)
+            self._project_dashboard_widgets = widgets
+            return widgets
+        k = karte("pd-open", glide_i18n.t("ui.project_dashboard.open", "Offene Aufgaben"))
+        widgets["open"] = glide_charts.MetricTrend(k.body, kontext, glide_i18n.t("ui.project_dashboard.open_now", "jetzt offen"), gesamt["open"])
+        widgets["open"].pack(fill="x")
+        k = karte("pd-done", glide_i18n.t("ui.project_dashboard.done_week", "Erledigt (7 Tage)"))
+        widgets["week"] = glide_charts.MetricTrend(k.body, kontext, glide_i18n.t("ui.project_dashboard.vs_previous", "gegenüber den 7 Tagen davor"),
+                                                   woche["last_7"], previous=woche["previous_7"])
+        widgets["week"].pack(fill="x")
+        k = karte("pd-overdue", glide_i18n.t("ui.project_dashboard.overdue", "Überfällig"))
+        widgets["overdue"] = glide_charts.MetricTrend(k.body, kontext, glide_i18n.t("ui.project_dashboard.overdue_open", "offen und überfällig"),
+                                                      gesamt["overdue"], higher_is_better=False)
+        widgets["overdue"].pack(fill="x")
+        k = karte("pd-rate", glide_i18n.t("ui.project_dashboard.rate", "Abschlussquote"))
+        rate, aufgaben_gesamt = daten["completion_rate"], gesamt["open"] + gesamt["done"]
+        rate_sub = (glide_i18n.t("ui.project_dashboard.rate_counts", "{done} von {total} erledigt", done=gesamt["done"], total=aufgaben_gesamt)
+                    if rate is not None else glide_i18n.t("ui.project_dashboard.rate_none", "noch keine Aufgaben"))
+        widgets["rate"] = glide_charts.MetricTrend(k.body, kontext, rate_sub, rate, unit="%")
+        widgets["rate"].pack(fill="x")
+        status_labels = {
+            "completed": glide_i18n.t("ui.project_dashboard.status_completed", "Abgeschlossen"),
+            "at_risk": glide_i18n.t("ui.project_dashboard.status_at_risk", "Überfällig"),
+            "active": glide_i18n.t("ui.project_dashboard.status_active", "Aktiv"),
+            "empty": glide_i18n.t("ui.project_dashboard.status_empty", "Ohne Aufgaben"),
+        }
+        k = karte("pd-health", glide_i18n.t("ui.project_dashboard.health", "Projektlage"))
+        lage_reihe = glide_chart_data.Series("health", glide_i18n.t("ui.project_dashboard.health_unit", "Projekte"), [
+            glide_chart_data.Point(pid, name, count)
+            for pid, name, count in glide_project_dashboard.health_points(daten["projects"], status_labels)])
+        widgets["health"] = glide_charts.BarChart(k.body, [lage_reihe], context=kontext, height=170)
+        widgets["health"].pack(fill="x")
+        k = karte("pd-knowledge", glide_i18n.t("ui.project_dashboard.knowledge", "Wissensdokumente: %d") % wiss["total"])
+        wissen_reihe = glide_chart_data.Series("know", glide_i18n.t("ui.project_dashboard.knowledge_short", "Dokumente"), [
+            glide_chart_data.Point("know:pages", glide_i18n.t("ui.project_dashboard.k_pages", "Seiten"), wiss["pages"]),
+            glide_chart_data.Point("know:notes", glide_i18n.t("ui.project_dashboard.k_notes", "Notizen"), wiss["notes"]),
+            glide_chart_data.Point("know:drawings", glide_i18n.t("ui.project_dashboard.k_drawings", "Zeichnungen"), wiss["drawings"]),
+            glide_chart_data.Point("know:galleries", glide_i18n.t("ui.project_dashboard.k_galleries", "Galerien"), wiss["galleries"])])
+        widgets["knowledge"] = glide_charts.BarChart(k.body, [wissen_reihe], context=kontext, height=170)
+        widgets["knowledge"].pack(fill="x")
+        k = karte("pd-progress", glide_i18n.t("ui.project_dashboard.progress", "Projektfortschritt"), span=2)
+        widgets["progress"] = glide_charts.MultiProgress(k.body, [(p["id"], p["title"], p["done"], p["open"] + p["done"]) for p in projekte[:12]],
+                                                         context=kontext, height=max(64, 30 * max(1, len(projekte[:12])) + 24))
+        widgets["progress"].pack(fill="x")
+        k = karte("pd-next", glide_i18n.t("ui.project_dashboard.next_steps", "Nächste Projektschritte"))
+        naechste = glide_project_dashboard.next_actions(daten["projects"], limit=4)
+        if naechste:
+            widgets["next"] = []
+            for p in naechste:
+                zeile = tk.Frame(k.body, bg=self.theme["card"])
+                zeile.pack(fill="x", pady=(0, 6))
+                btn = self._make_dialog_button(zeile, glide_i18n.t("button.open", "Öffnen"), lambda pid=p["id"]: self.open_project_from_dashboard(pid),
+                                               "overdue" if p["overdue"] else "muted", width=84, height=28)
+                btn.pack(side="right", padx=(8, 0))
+                tk.Label(zeile, text=f"{p['title']}\n{p['next_action']['title']}", bg=self.theme["card"],
+                         fg=self.theme["overdue"] if p["overdue"] else self.theme["text"], font=app_font(9), anchor="w", justify="left", wraplength=210).pack(side="left", fill="x", expand=True)
+                widgets["next"].append(btn)
+        else:
+            widgets["next"] = tk.Label(k.body, text=glide_i18n.t("ui.project_dashboard.next_none", "Alle Projektaufgaben erledigt."),
+                                       bg=self.theme["card"], fg=self.theme["muted"], font=app_font(9), anchor="w")
+            widgets["next"].pack(fill="x")
+        k = karte("pd-status", glide_i18n.t("ui.project_dashboard.status", "Aufgabenstatus"))
+        status = glide_chart_data.Series("status", glide_i18n.t("ui.project_dashboard.status", "Aufgabenstatus"), [
+            glide_chart_data.Point("status:done", glide_i18n.t("ui.project_dashboard.status_done", "Erledigt"), gesamt["done"]),
+            glide_chart_data.Point("status:open", glide_i18n.t("ui.project_dashboard.status_open_in_time", "Offen, nicht überfällig"), gesamt["open"] - gesamt["overdue"]),
+            glide_chart_data.Point("status:overdue", glide_i18n.t("ui.project_dashboard.overdue", "Überfällig"), gesamt["overdue"])])
+        widgets["status"] = glide_charts.PieChart(k.body, status, donut=True, context=kontext, height=170)
+        widgets["status"].pack(fill="x")
+        k = karte("pd-importance", glide_i18n.t("ui.project_dashboard.importance", "Offen nach Wichtigkeit"))
+        stufen = (("high", glide_i18n.t("ui.project_dashboard.importance_high", "Hoch")), ("medium", glide_i18n.t("ui.project_dashboard.importance_medium", "Mittel")),
+                  ("low", glide_i18n.t("ui.project_dashboard.importance_low", "Niedrig")), ("none", glide_i18n.t("ui.project_dashboard.importance_none", "Ohne")))
+        reihe = glide_chart_data.Series("imp", glide_i18n.t("ui.project_dashboard.open_tasks", "offen"),
+                                        [glide_chart_data.Point(f"imp:{s}", name, daten["importance"].get(s, 0)) for s, name in stufen])
+        widgets["importance"] = glide_charts.BarChart(k.body, [reihe], context=kontext, height=170)
+        widgets["importance"].pack(fill="x")
+        k = karte("pd-activity", glide_i18n.t("ui.project_dashboard.activity", "Aktivität: Erledigungen je Tag (8 Wochen)"), span=2)
+        wochentage = tuple(glide_i18n.t(f"ui.project_dashboard.weekday.{i}", d) for i, d in enumerate(("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")))
+        widgets["activity"] = glide_charts.CalendarHeatmap(k.body, glide_project_dashboard.heatmap_days(daten["period"], daten["completions"]),
+                                                           context=kontext, height=150, weekdays=wochentage)
+        widgets["activity"].pack(fill="x")
+        k = karte("pd-due", glide_i18n.t("ui.project_dashboard.due", "Fristen der nächsten 30 Tage"), span=2)
+        titel = {p["id"]: p["title"] for p in daten["projects"]}
+        widgets["due"] = glide_charts.Timeline(k.body, [glide_chart_data.Span(f"due:{iid}", f"{text} · {tage_bis} d", tage_bis, None, titel.get(pid))
+                                                        for pid, iid, text, tage_bis in daten["due_soon"][:40]],
+                                               context=kontext, height=max(120, 26 * len({x[0] for x in daten["due_soon"]}) + 40),
+                                               axis_label=lambda v: f"+{int(v)} d")
+        widgets["due"].pack(fill="x")
+        k = karte("pd-table", glide_i18n.t("ui.project_dashboard.table", "Projekte"), span=3)
+        widgets["table"] = glide_charts.BentoTable(k.body, kontext, [
+            ("title", glide_i18n.t("ui.project_dashboard.col_project", "Projekt"), "text"), ("open", glide_i18n.t("ui.project_dashboard.col_open", "Offen"), "number"),
+            ("done", glide_i18n.t("ui.project_dashboard.col_done", "Erledigt"), "number"), ("overdue", glide_i18n.t("ui.project_dashboard.col_overdue", "Überfällig"), "number"),
+            ("next_due", glide_i18n.t("ui.project_dashboard.col_next_due", "Nächste Frist"), "text"),
+            ("rate_text", glide_i18n.t("ui.project_dashboard.col_rate", "Quote"), "text"),
+            ("knowledge_count", glide_i18n.t("ui.project_dashboard.col_knowledge", "Wissen"), "number"),
+            ("status_text", glide_i18n.t("ui.project_dashboard.col_status", "Status"), "text"),
+            ("next_action_text", glide_i18n.t("ui.project_dashboard.col_next_action", "Nächste Aktion"), "text")],
+            glide_project_dashboard.table_rows(projekte, status_labels), on_select=self.open_project_from_dashboard)
+        widgets["table"].pack(fill="x")
+        self._project_dashboard_widgets = widgets
+        return widgets
+
+    # --- Symbolbibliothek (Ecosystem E03) -------------------------------------
+    def symbol_library(self):
+        bib = getattr(self, "_symbol_library", None)
+        if bib is None or getattr(self, "_symbol_library_file", None) != str(SAVE_FILE):
+            bib, zustand = glide_symbol_library.load(os.path.join(BASE_DIR, glide_symbol_library.FILE_NAME))
+            self._symbol_library, self._symbol_library_state = bib, zustand
+            self._symbol_library_file = str(SAVE_FILE)
+            if zustand.problem:
+                self.show_warning(glide_i18n.t("ui.symbols.protected_title", "Symbolbibliothek schreibgeschützt"),
+                                  glide_i18n.t("ui.symbols.protected_text", "symbol_library.json ist unlesbar oder stammt aus einer "
+                                               "neueren Glide-Fassung. Glide ändert die Datei nicht."))
+        return bib
+
+    def save_symbol_library(self):
+        zustand = getattr(self, "_symbol_library_state", None)
+        if getattr(self, "_data_read_only", False) or (zustand is not None and not zustand.writable):
+            self.show_undo_toast(glide_i18n.t("ui.symbols.read_only", "Schreibgeschützt – Symbolbibliothek nicht gespeichert"))
+            return False
+        if self.refresh_data_lock() is False:
+            return False
+        try:
+            glide_symbol_library.save(os.path.join(BASE_DIR, glide_symbol_library.FILE_NAME), self.symbol_library())
+        except OSError as exc:
+            self.storage_failure("data", str(exc))
+            return False
+        return True
+
+    def symbol_registry(self, exclude=None):
+        """Anbieter der gemeinsamen Symbolauswahl: eigene Symbole und vorhandene Pixel-Zeichnungen."""
+        bib = self.symbol_library()
+        eigene = glide_i18n.t("ui.symbols.category.own", "Eigene Symbole")
+        zeichnungen = glide_i18n.t("ui.symbols.category.drawings", "Aus Zeichnungen")
+        seiten = glide_i18n.t("ui.symbols.category.pages", "Symbole deiner Seiten")
+
+        def benutzer():
+            return [glide_shell_symbols.Symbol(f"user:{sid}", e.get("label") or "Symbol", e.get("category") or eigene, "user", "pixel",
+                                         sizes=(16,), color="multicolor", resource=e.get("icon"))
+                    for sid, e in bib.symbols.items()]
+
+        def aus_zeichnungen():
+            ergebnis = []
+            for entry in self.lists:
+                if not self.is_drawing_list(entry) or entry.get("id") == exclude:
+                    continue
+                if isinstance(entry.get("drawing"), dict):
+                    ergebnis.append(glide_shell_symbols.Symbol(f"drawing:{entry['id']}", entry.get("title") or "Zeichnung", zeichnungen, "host",
+                                                         "pixel", sizes=(16,), color="multicolor", resource=entry.get("drawing")))
+            return ergebnis[:400]
+
+        def aus_seiten():
+            gesehen, ergebnis = set(), []
+            for holder in list(self.lists) + list(self.folders):
+                icon = holder.get("icon") if isinstance(holder, dict) else None
+                schluessel = glide_symbol_library.icon_key(icon)
+                if schluessel and schluessel not in gesehen and holder.get("id") != exclude:
+                    gesehen.add(schluessel)
+                    ergebnis.append(glide_shell_symbols.Symbol(f"page:{holder['id']}", holder.get("title") or "Symbol", seiten, "host", "pixel",
+                                                         sizes=(16,), color="multicolor", resource=icon))
+            return ergebnis[:400]
+        return glide_shell_symbols.SymbolRegistry({"user": benutzer, "page": aus_seiten, "drawing": aus_zeichnungen})
+
+    def symbol_icon_document(self, symbol):
+        """16-×-16-Pixeldokument eines Symbols (Zeichnungen werden verkleinert) oder None."""
+        dokument = symbol.resource if isinstance(symbol.resource, dict) else None
+        if dokument is None:
+            return None
+        try:
+            model = glide_drawing.DrawingModel.from_document(dokument)
+        except glide_drawing.DrawingFormatError:
+            return None
+        if model.width > self.PAGE_ICON_SIZE:
+            model = model.downscaled(self.PAGE_ICON_SIZE)
+        return model.to_document() if model.width == self.PAGE_ICON_SIZE else None
+
+    def render_symbol(self, symbol, size, roles):
+        """Bild eines Symbols in ganzzahliger DPI-Skalierung; None führt zum Textrückfall."""
+        dokument = self.symbol_icon_document(symbol)
+        if dokument is None:
+            return None
+        cache = getattr(self, "_symbol_render_cache", None)
+        if cache is None:
+            cache = self._symbol_render_cache = glide_resources.BoundedCache("symbol-render", max_entries=800)
+        faktor = max(1, int(size) // self.PAGE_ICON_SIZE)
+        schluessel = (glide_symbol_library.icon_key(dokument), faktor)
+
+        def erzeugen():
+            model = glide_drawing.DrawingModel.from_document(dokument)
+            return glide_drawing_image.model_to_photo(model, scale=faktor, master=self.root, transparent=True)
+        try:
+            return cache.get_or_create(schluessel, erzeugen)
+        except (glide_drawing.DrawingFormatError, tk.TclError):
+            return None
+
+    def import_symbol_files(self, paths=None, parent=None):
+        """PNG/SVG prüfen, auf 16 × 16 Zellen bringen und als eigenes Symbol ablegen. Rückgabe: Zahl neuer Symbole."""
+        if paths is None:
+            paths = filedialog.askopenfilenames(parent=parent, title=glide_i18n.t("ui.symbols.import_title", "Symbole importieren"),
+                                                filetypes=[(glide_i18n.t("ui.symbols.filetypes", "Bilder"), "*.png *.svg")])
+        bib = self.symbol_library()
+        neu, abgewiesen = 0, []
+        for pfad in list(paths or ()):
+            name = os.path.basename(str(pfad))
+            try:
+                with open(pfad, "rb") as quelle:
+                    daten = quelle.read(glide_shell_symbols.MAX_PNG_BYTES + 1)
+            except OSError as exc:
+                abgewiesen.append(f"{name}: {exc}")
+                continue
+            if str(pfad).lower().endswith(".svg"):
+                ok, probleme, _info = glide_shell_symbols.inspect_svg(daten)
+                art, fmt = "svg", "svg"
+            else:
+                ok, probleme, _info = glide_shell_symbols.inspect_png(daten)
+                art, fmt = "png", "png"
+            if not ok:
+                abgewiesen.append(f"{name}: {'; '.join(probleme)}")
+                continue
+            try:
+                import base64
+                foto = tk.PhotoImage(master=self.root, data=base64.b64encode(daten).decode("ascii") if art == "png" else daten, format=fmt)
+                rahmen = glide_drawing_image.render_framed_reference(foto, "fit", size=self.PAGE_ICON_SIZE)
+                model = glide_drawing_image.quantize_reference(rahmen, max_colors=32)
+            except (tk.TclError, glide_drawing.DrawingFormatError, ValueError) as exc:
+                hinweis = glide_i18n.t("ui.symbols.svg_unsupported", "SVG wird von dieser Tk-Fassung nicht gelesen") if art == "svg" else str(exc)
+                abgewiesen.append(f"{name}: {hinweis}")
+                continue
+            sid, angelegt = bib.add(os.path.splitext(name)[0], model.to_document(), art, hashlib.sha256(daten).hexdigest())
+            neu += int(angelegt)
+        if neu:
+            self.save_symbol_library()
+        if abgewiesen:
+            self.show_warning(glide_i18n.t("ui.symbols.import_title", "Symbole importieren"),
+                              glide_i18n.t("ui.symbols.rejected", "Nicht übernommen:\n{list}", list="\n".join(abgewiesen[:12])), parent=parent)
+        self._symbol_import_report = {"new": neu, "rejected": abgewiesen}
+        return neu
+
+    def choose_symbol(self, exclude=None, parent=None):
+        """Gemeinsame Symbolauswahl (Shell) über Glides Anbieter; Rückgabe: 16-×-16-Pixeldokument oder None."""
+        bib = self.symbol_library()
+        zustand = glide_shell_symbols.SymbolState(bib.favorites, bib.recent)
+        registry = self.symbol_registry(exclude=exclude)
+        texte = {"favorites": glide_i18n.t("ui.symbols.favorites", "Favoriten"), "recent": glide_i18n.t("ui.symbols.recent", "Zuletzt verwendet"),
+                 "all": glide_i18n.t("ui.symbols.all", "Alle Symbole"), "search": glide_i18n.t("ui.symbols.search", "Symbole suchen"),
+                 "choose": glide_i18n.t("button.apply", "Übernehmen"), "cancel": glide_i18n.t("button.cancel", "Abbrechen"),
+                 "favorite": glide_i18n.t("ui.symbols.favorite", "Als Favorit"), "unfavorite": glide_i18n.t("ui.symbols.unfavorite", "Kein Favorit mehr"),
+                 "empty": glide_i18n.t("ui.symbols.empty", "Hier gibt es noch keine Symbole."), "origin": glide_i18n.t("ui.symbols.origin", "Herkunft"),
+                 "license": glide_i18n.t("ui.symbols.license", "Lizenz"), "category": glide_i18n.t("ui.symbols.category", "Kategorie")}
+        auswahl = glide_symbol_picker.SymbolPicker(
+            parent or self.root, registry, self.theme, self.render_symbol, state=zustand,
+            title=glide_i18n.t("ui.symbols.title", "Symbolbibliothek"), texts=texte, size=32,
+            cache=getattr(self, "_symbol_picker_cache", None) or glide_resources.BoundedCache("symbol-picker", 600),
+            extra_actions=((glide_i18n.t("ui.symbols.import", "PNG/SVG importieren"),
+                            lambda: self.import_symbol_files(parent=auswahl.dialog) > 0),))
+        self._symbol_picker_cache = auswahl.cache
+        self._last_symbol_picker = auswahl
+        ergebnis = auswahl.run()
+        bib.favorites, bib.recent = zustand.favorites, zustand.recent
+        self.save_symbol_library()
+        symbol = registry.get(ergebnis) if ergebnis else None
+        return self.symbol_icon_document(symbol) if symbol else None
+
+    COMPONENT_GALLERY_MIN_SIZE = (760, 560)
+
+    def component_gallery_palette(self, choice):
+        """Farbtabelle der Galerievorschau: aktives Design oder Grunddesign hell/dunkel (nur Anzeige)."""
+        if choice in ("light", "dark") and choice in self.THEMES:
+            return self.legible_text_roles(dict(self.THEMES[choice]))
+        return dict(self.theme)
+
+    def show_component_gallery(self, event=None):
+        """Komponenten-Galerie (D105): echte Shell- und Bento-Bausteine mit künstlichen Beispieldaten.
+
+        Die Einträge stammen aus den Frameworks selbst (`glide_shell.showcase`,
+        `glide_bento.showcase`); Glide ergänzt nur die Einsatzorte
+        (`component_gallery.GLIDE_USAGE`). Design- und Breitenwahl bauen die
+        Vorführungen neu auf, ohne Einstellungen oder Nutzerdaten zu ändern.
+        """
+        previous_focus = self.current_focus_widget()
+        registry = glide_component_gallery.build_registry()
+        titel = glide_i18n.t("ui.component_gallery.title", "Komponenten-Galerie")
+        dialog = self._new_dialog(titel, minsize=self.COMPONENT_GALLERY_MIN_SIZE)
+        zustand = {"dialog": dialog, "registry": registry, "widgets": {}, "failures": {},
+                   "theme": tk.StringVar(master=dialog, value="current"),
+                   "width": tk.StringVar(master=dialog, value=glide_component_gallery.DEFAULT_WIDTH),
+                   "category": tk.StringVar(master=dialog, value=""), "generation": 0, "queue": []}
+        self._component_gallery = zustand
+        outer = tk.Frame(dialog, bg=self.theme["bg"])
+        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        tk.Label(outer, text=titel, bg=self.theme["bg"], fg=self.theme["text"], font=app_font(17, "bold"),
+                 anchor="w").pack(fill="x", pady=(0, 6))
+        tk.Label(outer, text=glide_i18n.t(
+            "ui.component_gallery.intro",
+            "Echte Bausteine aus Glide Shell {shell} und Glide Bento {bento} mit künstlichen Beispieldaten. "
+            "Die Beschreibungen stammen aus den Frameworks (Englisch); Nutzerdaten bleiben unberührt.",
+            shell=glide_shell.SHELL_VERSION, bento=glide_bento.BENTO_VERSION),
+            bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w", justify="left",
+            wraplength=700).pack(fill="x", pady=(0, 10))
+        footer = tk.Frame(outer, bg=self.theme["bg"])
+        footer.pack(side="bottom", fill="x", pady=(12, 0))
+        self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy,
+                                 "muted").pack(side="right")
+        wahl = tk.Frame(outer, bg=self.theme["bg"])
+        wahl.pack(fill="x", pady=(0, 10))
+        for key, beschriftung, optionen in glide_component_gallery.choice_groups(glide_i18n.t):
+            variable = zustand[key]
+            tk.Label(wahl, text=beschriftung, bg=self.theme["bg"], fg=self.theme["muted"],
+                     font=app_font(10, "bold")).pack(side="left", padx=(0, 6))
+            for wert, text in optionen:
+                GlideRadiobutton(wahl, text=text, variable=variable, value=wert, bg=self.theme["bg"],
+                                 fg=self.theme["text"], selectcolor=self.theme["input"], font=app_font(10),
+                                 command=self.render_component_gallery).pack(side="left", padx=(0, 8))
+            tk.Frame(wahl, bg=self.theme["bg"], width=18).pack(side="left")
+        # Ecosystem E04/E05: Suche (Shell-Suchfeld) und Kategorie über ~60 Bento-Kompositionen.
+        filter_zeile = tk.Frame(outer, bg=self.theme["bg"])
+        filter_zeile.pack(fill="x", pady=(0, 10))
+        suche = SearchField(filter_zeile, self.theme, placeholder=glide_i18n.t("ui.component_gallery.search", "Komponenten suchen"),
+                            on_change=lambda _text: self.render_component_gallery(), delay_ms=200, font=app_font(10))
+        suche.pack(side="left", fill="both", expand=True)
+        zustand["search"] = suche
+        alle = glide_i18n.t("ui.component_gallery.all_categories", "Alle Kategorien")
+        kategorien = [alle] + registry.categories()
+        kategorie_anzeige = tk.StringVar(master=dialog, value=alle)
+        zustand["category_display"] = kategorie_anzeige
+
+        def kategorie_gewaehlt(*_args):
+            wert = kategorie_anzeige.get()
+            zustand["category"].set("" if wert == alle else wert)
+            self.render_component_gallery()
+        kategorie_anzeige.trace_add("write", kategorie_gewaehlt)
+        feld, _knopf = self._make_option_menu(filter_zeile, kategorie_anzeige, kategorien, compact=True)
+        feld.pack(side="left", fill="y", padx=(10, 0))
+        zustand["count_label"] = tk.Label(filter_zeile, text="", bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9))
+        zustand["count_label"].pack(side="left", padx=(10, 0))
+        flaeche = tk.Frame(outer, bg=self.theme["bg"])
+        flaeche.pack(fill="both", expand=True)
+        canvas = tk.Canvas(flaeche, bg=self.theme["bg"], highlightthickness=0, bd=0, yscrollincrement=24,
+                           takefocus=True, height=420)
+        balken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
+                                     thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
+                                     width=10, radius=5)
+        querbalken = ThemedAutoScrollbar(flaeche, bg_color=self.theme["bg"], track_color=self.theme["bg"],
+                                         thumb_color=self.theme["input_border"], active_thumb_color=self.theme["muted"],
+                                         width=10, radius=5, orient="horizontal")
+        canvas.configure(yscrollcommand=balken.set, xscrollcommand=querbalken.set)
+        balken.set_command(canvas.yview)
+        querbalken.set_command(canvas.xview)
+        flaeche.columnconfigure(0, weight=1)
+        flaeche.rowconfigure(0, weight=1)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        balken.grid(row=0, column=1, sticky="ns")
+        querbalken.grid(row=1, column=0, sticky="ew")
+        inhalt = tk.Frame(canvas, bg=self.theme["bg"])
+        fenster = canvas.create_window(0, 0, window=inhalt, anchor="nw")
+
+        def vorschau_breite(_event=None):
+            breite = glide_component_gallery.viewport_width(zustand["width"].get(), canvas.winfo_width())
+            if int(float(canvas.itemcget(fenster, "width"))) != breite:
+                canvas.itemconfigure(fenster, width=breite)
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
+        inhalt.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", vorschau_breite)
+        self.bind_mousewheel(canvas)
+        self.bind_mousewheel(dialog, target=canvas)
+        zustand.update(canvas=canvas, content=inhalt, preview_width=vorschau_breite)
+        dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        dialog.bind("<Destroy>", lambda event: self._forget_component_gallery(event, dialog), add="+")
+        self.render_component_gallery()
+        self.run_modal(dialog)
+        self.restore_focus(previous_focus)
+        return "break"
+
+    def _forget_component_gallery(self, event, dialog):
+        if event.widget is dialog and getattr(self, "_component_gallery", {}).get("dialog") is dialog:
+            self._component_gallery = None
+
+    COMPONENT_GALLERY_FIRST_BATCH = 10
+    COMPONENT_GALLERY_BATCH = 6
+
+    def render_component_gallery(self):
+        """Vorführungen für Farbtabelle, Breite, Suche und Kategorie (neu) aufbauen.
+
+        E05: Die ersten Karten entstehen sofort, die übrigen in Stapeln im Leerlauf
+        (Zeitgeberbereich des Dialogs). Ein neuer Aufbau macht laufende Stapel ungültig
+        (Generation), Fokus und Tastatur bleiben bedienbar, `finish_component_gallery`
+        vervollständigt synchron.
+        """
+        zustand = getattr(self, "_component_gallery", None)
+        if not zustand or not zustand["content"].winfo_exists():
+            return None
+        inhalt = zustand["content"]
+        for kind in inhalt.winfo_children():
+            kind.destroy()
+        zustand["widgets"].clear()
+        zustand["failures"].clear()
+        zustand["generation"] = zustand.get("generation", 0) + 1
+        palette = self.component_gallery_palette(zustand["theme"].get())
+        breite = glide_component_gallery.width_for(zustand["width"].get())
+        kontext = glide_bento.BentoContext.for_host(**self.bento_host_providers(lambda: palette))
+        env = glide_shell_showcase.ShowcaseEnv(palette=palette, font=app_font, extra={"bento_context": kontext})
+        zustand.update(palette=palette, env=env, area_width=breite)
+        zustand["preview_width"]()
+        zustand["canvas"].xview_moveto(0)
+        suche = zustand.get("search")
+        treffer = zustand["registry"].search(suche.get() if suche is not None else "", zustand.get("category").get() if zustand.get("category") else None)
+        zustand["queue"] = glide_component_gallery.grouped_queue(zustand["registry"], treffer)
+        zustand["expected"] = [e.id for e in treffer]
+        if zustand.get("count_label") is not None:
+            zustand["count_label"].configure(text=glide_i18n.t("ui.component_gallery.count", "{n} Einträge", n=len(treffer)))
+        if not treffer:
+            tk.Label(inhalt, text=glide_i18n.t("ui.component_gallery.no_match", "Keine Komponente passt zu Suche und Kategorie."),
+                     bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(11)).pack(fill="x", pady=20)
+        self._component_gallery_batch(zustand["generation"], self.COMPONENT_GALLERY_FIRST_BATCH)
+        return zustand
+
+    def _component_gallery_batch(self, generation, anzahl=None):
+        zustand = getattr(self, "_component_gallery", None)
+        if not zustand or zustand.get("generation") != generation or not zustand["content"].winfo_exists():
+            return
+        anzahl = anzahl or self.COMPONENT_GALLERY_BATCH
+        gebaut = 0
+        while zustand["queue"] and gebaut < anzahl:
+            art, wert = zustand["queue"].pop(0)
+            if art == "heading":
+                tk.Label(zustand["content"], text=wert, bg=self.theme["bg"], fg=self.theme["text"], font=app_font(14, "bold"),
+                         anchor="w").pack(fill="x", pady=(10, 4))
+                continue
+            self._component_gallery_card(zustand, wert)
+            gebaut += 1
+        if zustand["queue"]:
+            # Zeitgeber statt after_idle: after_idle-Stapel liefen alle im selben Leerlauf durch und
+            # blockierten das erste Zeichnen (Messung E05); zwischen den Stapeln zeichnet Tk und nimmt Eingaben an.
+            glide_window_lifetime.scope_for(zustand["dialog"]).after(1, self._component_gallery_batch, generation)
+
+    def finish_component_gallery(self):
+        """Alle ausstehenden Vorführungen sofort bauen (Prüfungen, Druck); liefert die Zahl der Einträge."""
+        zustand = getattr(self, "_component_gallery", None)
+        if not zustand:
+            return 0
+        while zustand["queue"]:
+            self._component_gallery_batch(zustand["generation"], len(zustand["queue"]))
+        return len(zustand["widgets"]) + len(zustand["failures"])
+
+    def _component_gallery_card(self, zustand, entry):
+        palette, env, breite = zustand["palette"], zustand["env"], zustand["area_width"]
+        bg = self.theme["bg"]
+        inhalt = zustand["content"]
+        flaeche = palette.get("card", bg)
+        karte = tk.Frame(inhalt, bg=flaeche, highlightthickness=1,
+                         highlightbackground=palette.get("line", palette.get("input_border", bg)))
+        karte.pack(fill="x", pady=(0, 10))
+        kopf = tk.Frame(karte, bg=flaeche)
+        kopf.pack(fill="x", padx=14, pady=(10, 2))
+        tk.Label(kopf, text=entry.name, bg=flaeche, fg=palette.get("text"),
+                 font=app_font(12, "bold"), anchor="w").pack(side="left")
+        tk.Label(kopf, text=f"{entry.framework} {entry.version} · {entry.id}", bg=flaeche,
+                 fg=palette.get("muted"), font=app_font(9), anchor="e").pack(side="right")
+        zeilen = glide_component_gallery.description_lines(entry, glide_i18n.t)
+        tk.Label(karte, text="\n".join(zeilen), bg=flaeche, fg=palette.get("text"),
+                 font=app_font(10), anchor="w", justify="left", wraplength=680).pack(fill="x", padx=14)
+        # D105: Die Vorführbreite ist ein fester Hostvertrag, kein Mindestwert.
+        # Die natürliche Höhe bleibt dynamisch. Kindwidgets dürfen die Breite
+        # nicht zurückverhandeln (PortfolioView 1/2-Spalten-Livelock bei 360 px).
+        vorschau = tk.Canvas(karte, bg=flaeche, width=breite, height=1,
+                             bd=0, highlightthickness=0, takefocus=False)
+        vorschau.pack(anchor="w", padx=14, pady=(8, 12))
+        bereich = tk.Frame(vorschau, bg=flaeche, bd=0, highlightthickness=0)
+        vorschau.create_window(0, 0, window=bereich, anchor="nw", width=breite)
+
+        def vorschau_hoehe(event):
+            hoehe = max(1, event.height)
+            if int(float(vorschau.cget("height"))) != hoehe:
+                vorschau.configure(height=hoehe)
+
+        bereich.bind("<Configure>", vorschau_hoehe, add="+")
+        try:
+            widget = entry.build(bereich, env)
+            widget.pack(fill="x")
+            zustand["widgets"][entry.id] = widget
+        except Exception as fehler:  # eine Vorführung darf die Galerie nicht schließen
+            zustand["failures"][entry.id] = repr(fehler)
+            tk.Label(bereich, text=glide_i18n.t("ui.component_gallery.failed",
+                                                "Vorführung fehlgeschlagen: {error}", error=fehler),
+                     bg=flaeche, fg=palette.get("delete", "#C0392B"), font=app_font(10),
+                     anchor="w").pack(fill="x")
 
     def manual_html(self):
         from html import escape
@@ -70122,7 +73633,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         footer = tk.Frame(outer, bg=self.theme["bg"])
         footer.pack(side="bottom", fill="x", pady=(16, 0))
         self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted").pack(side="right")
-        self._make_dialog_button(footer, glide_i18n.t("ui.show_manual_dialog.keyboard_shortcuts", "Tastenkürzel …"),
+        self._make_dialog_button(footer, glide_i18n.t("ui.show_manual_dialog.keyboard_shortcuts", "Tastenkürzel"),
                                  lambda: (dialog.destroy(), self.show_shortcuts_dialog()),
                                  "muted").pack(side="right", padx=(0, 10))
 
@@ -70333,6 +73844,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 (self.accel("E"), glide_i18n.t("ui.show_shortcuts_dialog.export_active_list_as", "Aktive Liste als TXT exportieren")),
                 (self.accel("I"), glide_i18n.t("ui.show_shortcuts_dialog.import_txt", "TXT importieren")),
                 (self.accel("D"), glide_i18n.t("ui.show_shortcuts_dialog.switch_between_light_and", "Zwischen hellem und dunklem Design wechseln")),
+                (self.accel(","), glide_i18n.t("menu.file.settings", "Einstellungen")),
                 (self.accel("S"), glide_i18n.t("button.save", "Speichern")),
             ]),
             (glide_i18n.t("ui.show_shortcuts_dialog.context_menus", "Kontextmenüs"), [

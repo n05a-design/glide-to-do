@@ -2,7 +2,7 @@
 
 [English version](CONTRIBUTING.md).
 
-Stand 08.12.2026 · Glide 1.3.1
+Stand 20.12.2026 · Glide 1.4.0
 
 Du möchtest einen Fehler melden, eine Idee einbringen, die Dokumentation verbessern oder an Glide entwickeln? Hier findest du den Einstieg und die zuständigen Unterlagen.
 

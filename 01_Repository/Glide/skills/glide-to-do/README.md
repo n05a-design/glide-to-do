@@ -1,6 +1,6 @@
 # Glide-Agenten-Skill `glide-to-do`
 
-Stand 08.12.2026 · Glide 1.3.1 · Aufgabenformat 27
+Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27
 
 Skillversion `1.5` (Feld `metadata.version` in `SKILL.md`).
 
