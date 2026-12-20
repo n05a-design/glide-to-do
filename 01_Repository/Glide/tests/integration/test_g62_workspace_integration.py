@@ -25,6 +25,7 @@ from glide_shell import color_roles
 from glide_shell.workspaces import ScrollRouter, Workspace, WorkspaceHost, WorkspaceRegistry
 import i18n
 import sidebar_host
+import ui_design as glide_design
 
 
 def _pump(root, rounds=4):
@@ -780,6 +781,23 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertIs(app.sidebar_frame.master, app.workspace_host.navigation.expanded_container)
                     self.assertIs(app.sidebar_rail, app.workspace_host.navigation.compact_container)
                     self.assertIs(app.header_card.master, app._workspace_pane)
+                    # VIS-01 bis VIS-05 (Gestaltungsabnahme): Rollen statt Einzelwerte.
+                    _pump(app_root, 8)
+                    card_role = app.theme["card"]
+                    self.assertEqual(str(app.view_switch.cget("bg")), card_role)          # VIS-01
+                    self.assertEqual(str(app.header_card.cget("bg")), app.theme["bg"])
+                    self.assertEqual(app.header_card.glass, app.glass_enabled())          # VIS-02
+                    glass_items = [app.header_card.itemcget(i, "state") for i in
+                                   (app.header_card._glass_edge, app.header_card._glass_light)]
+                    self.assertEqual(glass_items, ["normal"] * 2 if app.glass_enabled() else ["hidden"] * 2)
+                    gap = app.workspace_host.sidebar_end_gap                              # VIS-03
+                    self.assertEqual(gap.winfo_height(), glide_design.header_layout()["sidebar_end_gap"])
+                    self.assertLessEqual(gap.winfo_rooty() + gap.winfo_height(),
+                                         app.workspace_host.sidebar_divider.winfo_rooty())
+                    if app.header_card.tools.winfo_manager():                             # VIS-05
+                        self.assertEqual(app.header_card.tools.pack_info()["pady"][0],
+                                         glide_design.header_layout()["tools_gap"])
+                    self.assertEqual(app.search_button.drawn_icon, "search")              # VIS-04
                     self.assertIs(app._workspace_pane, app.workspace_host.area)
                     self.assertIs(app.workspace_host.area.master, app.workspace_host)
                     self.assertEqual(app.sidebar_controller._build_counts, {"expanded": 1, "compact": 1})

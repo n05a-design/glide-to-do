@@ -292,6 +292,19 @@ def merge_quick_results(pages, chapters, items, documents, actions, *, limit=60,
     return merged[:limit]
 
 
+def action_matches(action, key):
+    """Aktion passt zur Anfrage: Bezeichnung, Pfad, Gruppe und lokalisierte Suchbegriffe (`keywords`).
+
+    Mehrere Wörter müssen alle vorkommen, in beliebiger Reihenfolge und auch verteilt auf
+    Bezeichnung und Suchbegriffe („Backup importieren“).
+    """
+    haystack = search_key(" ".join(str(action.get(name) or "") for name in ("label", "path", "group", "keywords")))
+    if key in haystack:
+        return True
+    words = key.split()
+    return len(words) > 1 and all(word in haystack for word in words)
+
+
 def action_hits(entries, key, symbol, *, global_group, actions_only=False):
     """Filtert und bewertet Aktionen für die Schnellsuche."""
     if actions_only:
@@ -300,13 +313,15 @@ def action_hits(entries, key, symbol, *, global_group, actions_only=False):
              "path": action["path"], "shortcut": action.get("shortcut", ""),
              "target": ("action", action)}
             for action in entries
-            if not key or key in search_key(action["label"] + " " + action["path"])
+            if not key or action_matches(action, key)
         ]
     scored = []
     for action in entries:
         score = title_rank(action["label"], key)
         if score is None and key in search_key(action["path"] + " " + action["group"]):
             score = 3
+        if score is None and action_matches(action, key):
+            score = 4
         if score is not None:
             scored.append((score, {
                 "group": global_group, "symbol": symbol, "title": action["label"],

@@ -100,8 +100,24 @@ with tempfile.TemporaryDirectory(prefix="glide-hintergrund-") as ordner:
             assert app.root in flaechen and sichtbar, "Rand des Hauptfensters"
             assert app.title_label not in flaechen
             assert app.title_label.cget("bg").lower() == app.theme["card"].lower()
-            knoepfe = [w for w in flaechen if isinstance(w, mod.RoundedButton)]
-            assert knoepfe and all(w.find_withtag("backdrop") for w in knoepfe)
+            # Seit VIS-01 stehen die Ansichtsumschalter auf der Kachelfläche (Rolle card) statt auf der Grundfläche:
+            # kein Streifen in Grundfarbe in der Kachel, und sie brauchen keinen eigenen Verlaufsausschnitt mehr.
+            umschalter = [w for w in app.view_switch.winfo_children() if isinstance(w, mod.RoundedButton)]
+            assert umschalter and all(w.cget("bg").lower() == app.theme["card"].lower() for w in umschalter)
+            assert not any(w in flaechen for w in umschalter)
+            # Das Verfahren bleibt abgedeckt: Ein Knopf auf der Grundfläche erhält seinen Verlaufsausschnitt.
+            sonde_rahmen = mod.tk.Frame(app.root, bg=app.theme["bg"])
+            sonde = mod.RoundedButton(sonde_rahmen, "Sonde", lambda: None, app.theme["input_border"], app.theme["card"],
+                                      app.theme["text"], bg_color=app.theme["bg"], height=30, width=80)
+            sonde.pack()
+            sonde_rahmen.place(x=40, y=40)
+            ruhe()
+            app.sync_backdrop_surfaces()
+            ruhe()
+            knoepfe = [w for w in app._backdrop_surfaces if isinstance(w, mod.RoundedButton)]
+            assert sonde in knoepfe and all(w.find_withtag("backdrop") for w in knoepfe), "Knopf auf der Grundfläche"
+            sonde_rahmen.destroy()
+            ruhe()
             # Jedes Stück eines Rahmens liegt innerhalb des Rahmens (bis auf die
             # Rundung auf ganze Rechenpunkte), und die Summe bleibt klein.
             faktor = verlauf["factor"]

@@ -542,7 +542,7 @@ class WorkspaceHost(tk.Frame):
     def __init__(self, master, registry, roles, on_change=None, on_error=None, font=None, *,
                  sidebar_state="expanded", on_sidebar_state=None, on_settings=None, labels=None,
                  compact_below=0, hide_below=0, sidebar_width=200, compact_width=56,
-                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2,
+                 toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2, sidebar_end_gap=0,
                  navigation_factory=None, show_actionbar=True, show_status=True):
         self.roles = color_roles.complete(roles)
         super().__init__(master, bg=self.roles["bg"])
@@ -577,6 +577,11 @@ class WorkspaceHost(tk.Frame):
         self.sidebar_divider = tk.Frame(self.sidebar, bg=self.roles["line"], height=1)
         self.sidebar_body = tk.Frame(self.sidebar, bg=self.roles["card"])
         self.sidebar_body.pack(side="top", fill="both", expand=True)
+        # Optional gap between the last navigation row and the divider above the footer
+        # (default 0 keeps the layout of existing hosts unchanged).
+        self.sidebar_end_gap = tk.Frame(self.sidebar_body, bg=self.roles["card"], height=max(0, int(sidebar_end_gap)))
+        if sidebar_end_gap:
+            self.sidebar_end_gap.pack(side="bottom", fill="x")
         self.sidebar_canvas = tk.Canvas(self.sidebar_body, bg=self.roles["card"], highlightthickness=0, bd=0,
                                         takefocus=0, yscrollincrement=12)
         self.sidebar_scrollbar = custom_controls.ThemedAutoScrollbar(
@@ -933,7 +938,7 @@ class WorkspaceHost(tk.Frame):
         for widget in (self, self.area, self.actionbar, self._right_container):
             widget.configure(bg=t["bg"])
         self.sidebar.set_surface(t["bg"], t["card"], t["line"], t.get("card_shadow"))
-        for widget in (self.sidebar_footer, self.sidebar_body, self.sidebar_canvas, self.sidebar_nav):
+        for widget in (self.sidebar_footer, self.sidebar_body, self.sidebar_end_gap, self.sidebar_canvas, self.sidebar_nav):
             widget.configure(bg=t["card"])
         self.sidebar_divider.configure(bg=t["line"])
         self.sidebar_scrollbar.set_theme(t["card"], t["line"], t["muted"], t["text"])

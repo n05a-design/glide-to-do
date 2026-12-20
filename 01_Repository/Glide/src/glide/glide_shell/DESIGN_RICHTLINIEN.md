@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 18.12.2026 · Glide 1.3.1 · Glide Shell 0.21.2 · Lizenz MPL-2.0
+Stand 18.12.2026 · Glide 1.3.1 · Glide Shell 0.22.1 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -61,6 +61,10 @@ Regular UI text is left-aligned with consistent leading text axes within related
 | Explicitly compact content cards, `card_compact_padding_x/y` | 12 × 10 |
 
 D112 padding is applied once, with a single 10-unit gap to the content card. D113 sidebar measurements retain their own roles. A responsive variant has its own documented role. The table records the agreed contract. The runtime token source and further roles are decided in M3.
+
+### D115 – Architecture decision on the token source (owner decision 19 Dec 2026)
+
+Variant A is binding: Glide Shell owns the neutral, Tk-free design contract `glide_shell/design_contract.py` as the canonical source of the roles products share (spacing, insets, type, component metrics, icon size, radii, borders, scaling rules, a reasoned exclusion list). Bento projects the roles onto its token names through `glide_bento/design_projection.py`. Limits: the Shell imports no Bento; the contract imports only the standard library, creates no widgets and knows no Glide domain logic or user data; there is no third separately distributed component and no competing definition of a role (drift test T409). Introducing the contract changes no surface by itself: hosts adopt roles explicitly, view by view, with before/after measurement. Zero spacings, canvas and board coordinates, native platform geometry and computed widths stay outside the contract.
 
 ### Kontrast & Typografie (WCAG 2.2 AA)
 - **Mindestkontrast:** Normaler Text muss ein Kontrastverhältnis von mindestens 4,5:1 zum Hintergrund aufweisen; große Schriften (ab 18 pt bzw. 14 pt fett) mindestens 3:1.
@@ -253,3 +257,17 @@ und Englisch in Glide, Chess & Chains und STEPS. Ein eigenständiges Mehr-Symbol
 semantische Auslassungen in Inhalten, Benutzerdaten und tatsächlich notwendige dynamische
 Textkürzung sind keine Aktionssuffixe und werden nicht pauschal ersetzt. Frühere Beispiele
 mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.
+
+### Inhaberabnahme M3.3 (19.12.2026)
+
+Persönliche Inhaberabnahme am 19.12.2026 (macOS, visuell): Der lokale Integrationskandidat `881ef70a` (damals System V1.140.9, Shell 0.22.1, Bento 0.11.0, App 1.3.1, Formate 27/2/2/2) wurde ohne weitere Beanstandung abgenommen und zur technischen Integration freigegeben; sie umfasst VIS-01 bis VIS-06, UX-01 bis UX-03, den 8-px-Abstand der Kopfkachel, den 12-px-Abstand über dem Einstellungsfuß, die Auffindbarkeit der Sicherungsaktionen, die zusammengeführte Herzzeile und die macOS-Symbolkorrektur. Übertragbarkeit: Die Neubasierung auf den gepushten Windows-Teststand `5d978254` (Versionsfolge V1.140.6 bis V1.140.10, dann V1.140.14 für diese Dokumentation) ändert gegenüber `881ef70a` ausschließlich Versionsdatei, Testdatei `test_eingabe3333.py` und Dokumente (geprüft mit `git diff --name-only`, kein Produktcode, keine Ressource); die visuelle Freigabe bleibt damit übertragbar. Nicht abgedeckt und weiter offen: persönliche Windows-DPI-Abnahme (A10), Screenreader-Abnahme, Windows-Vollprüfung, native macOS-Qualifizierung des zusammengeführten Trees, Paketierungen, CodeQL, Merge-Gate; die heutige Freigabe ersetzt keine davon.
+
+### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.14, Shell 0.22.1)
+
+Fünf Befunde aus dem macOS-Screenshot; jeder wird in der verantwortlichen Schicht gelöst und gilt für alle Verbraucher.
+
+- **VIS-01 Umschalter der Kopfkachel:** Rahmen und Flächen einer Werkzeuggruppe tragen die Rolle der umgebenden Fläche (`card`). Ein Frame mit Rolle `bg` in einer Kachel erzeugt einen grauen Streifen und färbt die Eckenfläche der Knöpfe falsch. Knopfränder, Radien und Zustände bleiben.
+- **VIS-02 Kopfkachel:** Die Kopfkachel (`HeaderCard`) behält ihre Rolle, trägt aber denselben Glasrand wie Inhaltskacheln (außen `glass_shadow`, innen `glass_highlight`, 2 px und 1 px), solange das Design Glas führt (`set_glass`). Rahmenfarbe, Radius und Innenabstände bleiben Rollenwerte des Vertrags.
+- **VIS-03 Seitenleistenende:** Die letzte Navigationsgruppe steht nicht am Trenner über dem Einstellungsfuß. `WorkspaceHost(sidebar_end_gap=…)` legt einen eigenen Endabstand fest (Rolle `space.group`, 12 px). Er ist weder Zeilenpolster (D112) noch Fußabstand (D113); der Fuß bleibt unten fest, die Navigation scrollt bei niedriger Höhe weiter.
+- **VIS-04 Lupe:** Das Suchsymbol wird nicht mehr als Systemglyphe gesetzt, sondern aus `symbol_policy.search_icon_geometry` gezeichnet: gleichmäßiger Ring, Griff im 45°-Winkel außen am Ring, gleiche Strichstärke, optisch zentrierte Hüllbox. Schriftglyphen unterscheiden sich je System (Apple Symbols mit eindringendem Griff, DejaVu zu schwer).
+- **VIS-05 Titelgruppe:** Titel und Unterzeile bilden eine Gruppe; zwischen ihr und der Eingabe-/Werkzeugzeile steht der Steuerabstand (`space.control`, 8 px, `ui_design.header_layout()["tools_gap"]`; Inhaberentscheidung 19.12.2026, Kartenhöhe 134 px, das globale `space.group` bleibt 12), nie eine leere Zeile oder ein freier Pixelwert.

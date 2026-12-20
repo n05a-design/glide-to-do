@@ -292,6 +292,18 @@ class KnowledgeSearchProjectionsTests(unittest.TestCase):
         self.assertEqual([text[a:b] for a, b in spans],
                          ["Design", "Design", "Konzept"])
 
+class ActionKeywordTests(unittest.TestCase):
+    def test_keywords_and_multiword_queries(self):
+        import content_search as cs
+        action = {"label": "Glide-Aufgabensicherung speichern", "path": "Datei › Exportieren", "group": "Export",
+                  "keywords": "backup datensicherung .glidebackup"}
+        for query in ("backup", "datensicherung", ".glidebackup", "backup speichern", "speichern backup", "glide backup"):
+            self.assertTrue(cs.action_matches(action, cs.search_key(query)), query)
+        self.assertFalse(cs.action_matches(action, cs.search_key("backup laden")))
+        self.assertFalse(cs.action_matches({"label": "Neue Liste", "path": "Datei", "group": "Neu"}, cs.search_key("backup")))
+        hits = cs.action_hits([action], cs.search_key("backup"), "S", global_group="Aktionen")
+        self.assertEqual(len(hits), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

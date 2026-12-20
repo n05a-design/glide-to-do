@@ -122,3 +122,39 @@ def face_options(description, platform=None):
             "weight": "bold" if "bold" in styles else "normal",
             "slant": "italic" if "italic" in styles else "roman",
             "underline": int("underline" in styles), "overstrike": int("overstrike" in styles)}
+
+
+def await_families(list_families, wanted, timeout=2.0, interval=0.05, clock=None, sleep=None, pump=None):
+    """Wartet, bis eine eben registrierte Schriftfamilie in der Familienliste sichtbar ist.
+
+    macOS reicht Registrierungen mit Prozessumfang (CoreText) asynchron an Tk weiter; gemessen
+    wurden rund 0,1 bis 0,4 s. Wer die Liste davor liest, sieht den Symbolbegleiter nicht und
+    fällt auf Kurzbuchstaben zurück. Liefert True, sobald alle `wanted` sichtbar sind, sonst
+    nach `timeout` False (die Anwendung bleibt dann bei den lesbaren Rückfällen). `pump` lässt die
+    Ereignisschleife laufen: ohne sie kommt die Meldung unter Last gar nicht an (gemessen: 2 s ohne Erfolg).
+    """
+    import time
+    clock = clock or time.monotonic
+    sleep = sleep or time.sleep
+    wanted = {str(name).casefold() for name in wanted}
+    deadline = clock() + timeout
+    while True:
+        if wanted <= {str(name).strip().casefold() for name in list_families()}:
+            return True
+        if clock() >= deadline:
+            return False
+        if pump is not None:
+            pump()
+        sleep(interval)
+
+
+def await_bundled_family(list_families, registered, family, pump=None, filename="DejaVuSans.ttf", **kwargs):
+    """Wartet auf die mitgelieferte Symbolfamilie, falls ihre Datei eben registriert wurde.
+
+    CoreText meldet die Registrierung asynchron an Tk; ohne Wartezeit fehlt der Symbolbegleiter.
+    Ohne registrierte Datei gibt es nichts abzuwarten (True).
+    """
+    if not any(str(path).endswith(filename) for path in registered):
+        return True
+    return await_families(list_families, [family], pump=pump, **kwargs)
+

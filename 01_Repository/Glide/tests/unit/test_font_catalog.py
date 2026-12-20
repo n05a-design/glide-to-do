@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import struct
 
-from font_catalog import DEFAULT, LABELS, STYLES, style_for, family_for_weight, actual_family, face_options
+from font_catalog import DEFAULT, LABELS, STYLES, style_for, family_for_weight, actual_family, face_options, await_families
 
 
 class CatalogTests(unittest.TestCase):
@@ -97,3 +97,44 @@ class CatalogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AwaitFamiliesTests(unittest.TestCase):
+    def test_waits_until_registered_family_appears(self):
+        calls = []
+
+        def families():
+            calls.append(1)
+            return ["Rubik"] if len(calls) < 4 else ["Rubik", "DejaVu Sans"]
+        zeit = [0.0]
+        self.assertTrue(await_families(families, ["dejavu sans"], 2.0, 0.05, lambda: zeit[0],
+                                       lambda sekunden: zeit.__setitem__(0, zeit[0] + sekunden)))
+        self.assertEqual(len(calls), 4)
+
+    def test_gives_up_after_timeout_and_never_blocks_longer(self):
+        zeit = [0.0]
+        self.assertFalse(await_families(lambda: ["Rubik"], ["DejaVu Sans"], 0.5, 0.1, lambda: zeit[0],
+                                        lambda sekunden: zeit.__setitem__(0, zeit[0] + sekunden)))
+        self.assertLessEqual(zeit[0], 0.7)
+
+    def test_visible_from_start_needs_no_wait(self):
+        self.assertTrue(await_families(lambda: ["DejaVu Sans"], ["DejaVu Sans"], 2.0, 0.05, lambda: 0.0,
+                                       lambda sekunden: self.fail("kein Warten nötig")))
+
+    def test_pump_runs_while_waiting(self):
+        pumped = []
+        zeit = [0.0]
+        sichtbar = []
+        self.assertTrue(await_families(lambda: ["DejaVu Sans"] if sichtbar else [], ["DejaVu Sans"], 2.0, 0.05,
+                                       lambda: zeit[0], lambda sekunden: zeit.__setitem__(0, zeit[0] + sekunden),
+                                       pump=lambda: (pumped.append(1), sichtbar.append(1) if len(pumped) >= 3 else None)))
+        self.assertEqual(len(pumped), 3)
+
+    def test_bundled_family_waits_only_for_registered_file(self):
+        from font_catalog import await_bundled_family
+        self.assertTrue(await_bundled_family(lambda: [], ["/x/Andere.ttf"], "DejaVu Sans"))
+        zeit = [0.0]
+        self.assertFalse(await_bundled_family(lambda: [], ["/x/DejaVuSans.ttf"], "DejaVu Sans", timeout=0.2, interval=0.1,
+                                              clock=lambda: zeit[0], sleep=lambda s: zeit.__setitem__(0, zeit[0] + s)))
+        self.assertTrue(await_bundled_family(lambda: ["DejaVu Sans"], ["/x/DejaVuSans.ttf"], "DejaVu Sans"))
+

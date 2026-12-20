@@ -54,8 +54,8 @@ def about_options(t, license_id):
             "Aufgaben und Projekte sollen ihren Platz finden, ohne selbst zur nächsten Aufgabe zu werden.",
         ),
         credits=(
-            ("♥ " + t("about.credit.code", "Mit Herz programmiert"), t("about.credit.code_detail", "KI-verstärkt")),
-            ("♥ " + t("about.credit.design", "Mit Herz gestaltet"), t("about.credit.design_detail", "Ohne KI")),
+            "♥ " + t("about.credit.combined",
+                     "Mit Herz programmiert (KI-verstärkt) und gestaltet (ohne KI)."),
         ),
         extra_links=(
             ("GitHub", "https://github.com/n05a-design"),

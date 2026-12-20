@@ -98,3 +98,71 @@ class InteractionTests(unittest.TestCase):
         self.assertEqual(geschuetzt.count('{'), geschuetzt.count('}'))
         self.assertEqual(policy.guard_emacs_script(geschuetzt), geschuetzt)
         self.assertEqual(policy.guard_emacs_script(''), '')
+
+
+class _Knoten:
+    """Minimales Bildlaufelement für `inner_scroll_consumes`."""
+
+    def __init__(self, name, parent=None, sicht=(0.0, 1.0)):
+        self.name, self.parent, self.sicht = name, parent, sicht
+
+    def winfo_parent(self):
+        return self.parent.name if self.parent else ''
+
+    def nametowidget(self, name):
+        knoten = self.parent
+        while knoten is not None and knoten.name != name:
+            knoten = knoten.parent
+        return knoten
+
+    def yview(self):
+        return self.sicht
+
+
+class _Liste(_Knoten):
+    pass
+
+
+class ScrollPolicyTests(unittest.TestCase):
+    def test_modifier_keysym(self):
+        for name in ('Shift_L', 'Control_R', 'Alt_L', 'Meta_L', 'Caps_Lock', 'ISO_Level3_Shift'):
+            self.assertTrue(policy.is_modifier_keysym(name), name)
+        for name in ('x', 'BackSpace', 'Tab', '', None, '??'):
+            self.assertFalse(policy.is_modifier_keysym(name), name)
+
+    def test_scroll_target_unchanged_when_visible(self):
+        self.assertIsNone(policy.scroll_target(100, 140, 64, 300, 1000, 16))
+
+    def test_scroll_target_reveals_bottom_on_grid(self):
+        wanted = policy.scroll_target(300, 360, 0, 200, 1000, 16)
+        self.assertEqual(wanted * 1000 % 16, 0)
+        self.assertGreaterEqual(wanted * 1000 + 200, 360 + 8)
+
+    def test_scroll_target_reveals_top_rounded_down(self):
+        wanted = policy.scroll_target(100, 140, 400, 300, 1000, 16)
+        self.assertEqual(wanted * 1000, (int(100 - 8) // 16) * 16)
+
+    def test_scroll_target_clipped_is_idempotent(self):
+        # Passt der Bereich nicht, entscheidet die Unterkante; ein zweiter Aufruf ändert nichts mehr.
+        view, total = 200, 1000
+        first = policy.scroll_target(50, 400, 0, view, total, 16)
+        current = first * total
+        self.assertIsNone(policy.scroll_target(50, 400, current, view, total, 16))
+
+    def test_scroll_target_is_clamped(self):
+        self.assertEqual(policy.scroll_target(990, 1000, 0, 200, 1000, 16), 800 / 1000)
+
+    def test_inner_scroll_consumes(self):
+        dialog = _Knoten('dialog')
+        body = _Knoten('body', dialog)
+        liste = _Liste('liste', body, sicht=(0.2, 0.9))
+        feld = _Knoten('feld', liste)
+        arten = (_Liste,)
+        self.assertTrue(policy.inner_scroll_consumes(feld, (body, dialog), None, 1, arten))
+        self.assertTrue(policy.inner_scroll_consumes(feld, (body, dialog), None, -1, arten))
+        liste.sicht = (0.0, 1.0)
+        self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), None, 1, arten))
+        liste.sicht = (0.0, 0.9)
+        self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), None, -1, arten))
+        self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), liste, 1, arten))
+
