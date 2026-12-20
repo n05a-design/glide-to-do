@@ -153,3 +153,60 @@ class DrawSearchIconTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class StandardSymbolTests(unittest.TestCase):
+    """D116/SYM-01: Standardsymbol je Objektart, Vorrang des eigenen Symbols, neutraler Rückfall."""
+    ICONS = {"list": "L", "description": "D", "drawing": "Z", "pages": "P", "gallery": "G", "folder": "F",
+             "library": "B", "journal": "N", "filter": "V", "templates": "T", "bullet": "•", "inbox": "I"}
+
+    def test_each_kind_has_its_own_symbol(self):
+        import standard_symbols as s
+        self.assertEqual(len(s.KINDS), 10)
+        self.assertEqual(len({s.glyph(kind, self.ICONS) for kind in s.KINDS}), 10)
+
+    def test_kinds_come_from_persistent_fields_without_changing_data(self):
+        import copy
+        import standard_symbols as s
+        holders = [({"items": []}, "tasks"), ({"items": [], "list_kind": "note"}, "note"),
+                   ({"items": [], "list_kind": "drawing"}, "drawing"), ({"items": [], "list_kind": "page"}, "page"),
+                   ({"items": [], "list_kind": "gallery"}, "gallery"), ({"items": [], "list_kind": "unbekannt"}, "tasks"),
+                   ({"id": "a"}, "folder"), ({"folder_kind": "standard"}, "folder"),
+                   ({"folder_kind": "library"}, "library"), ({"folder_kind": "journal"}, "journal"),
+                   ({"folder_kind": "neu"}, "folder")]
+        for holder, expected in holders:
+            before = copy.deepcopy(holder)
+            self.assertEqual(s.kind_of(holder), expected, holder)
+            self.assertEqual(holder, before)
+        self.assertIsNone(s.kind_of(None))
+        self.assertIsNone(s.kind_of("x"))
+
+    def test_book_and_notebook_differ_from_folder_and_each_other(self):
+        import standard_symbols as s
+        self.assertEqual(len({s.glyph(k, self.ICONS) for k in ("folder", "library", "journal")}), 3)
+
+    def test_images_are_square_distinct_and_never_fail(self):
+        import base64
+        import standard_symbols as s
+        for kind in s.KINDS:
+            art = s.art_for(kind)
+            self.assertEqual((len(art), {len(row) for row in art}), (12, {12}), kind)
+        self.assertEqual(len({s.art_for(kind) for kind in s.KINDS}), 10, "jede Art hat ein eigenes Bild")
+        self.assertIs(s.art_for("unbekannt"), s.NEUTRAL_ART)
+        self.assertIs(s.art_for(None), s.NEUTRAL_ART)
+        daten = base64.b64decode(s.photo_data("library", (10, 20, 30)))
+        self.assertTrue(daten.startswith(b"\x89PNG"))
+        self.assertNotEqual(s.photo_data("library", (10, 20, 30)), s.photo_data("journal", (10, 20, 30)))
+        self.assertNotEqual(s.photo_data("library", (10, 20, 30)), s.photo_data("library", (200, 20, 30)))
+
+    def test_missing_resource_falls_back_to_one_neutral_symbol_without_error(self):
+        import standard_symbols as s
+        for kind in s.KINDS + ("unbekannt", None):
+            self.assertEqual(s.glyph(kind, {"bullet": "•"}), "•")
+            self.assertEqual(s.glyph(kind, {}), "")
+            self.assertEqual(s.glyph(kind, None), "")
+
+    def test_new_symbols_keep_distinct_text_fallbacks_and_are_not_state_symbols(self):
+        for key in ("library", "journal", "filter"):
+            self.assertIn(key, TEXT_FALLBACKS)
+        names = [TEXT_FALLBACKS[k] for k in ("folder", "library", "journal", "filter", "templates", "labels")]
+        self.assertEqual(len(set(names)), len(names))
