@@ -228,6 +228,15 @@ Erzeugt mit `scripts/pflege/framework_checkpoint.py <Ziel> --commit 5fcdf1296625
 
 Kopie der Manifestdatei: [Checkpoints/Glide_Framework_Checkpoint_1.4.0.json](Checkpoints/Glide_Framework_Checkpoint_1.4.0.json). Der vollständige Ordner mit den Framework-Quellen liegt außerhalb des Repositories und ist mit dem genannten Befehl jederzeit bytegleich neu erzeugbar.
 
+### 6.1 Reproduzierbarkeit und Wiederherstellung (20.12.2026, isolierte Umgebung)
+
+Der Checkpoint `3508f1c50dd6014b…` bleibt der historische Wiederherstellungspunkt für Glide 1.4.0. Es entsteht kein weiterer. Nachweis in einem Wegwerf-Ordner außerhalb des Repositorys, ohne neue Klone:
+
+- **Erneute Erzeugung** aus dem Commit `5fcdf129…` (`framework_checkpoint.py --commit`): dieselbe Kennung `3508f1c50dd6014b`, alle 75 Dateien byte-gleich zum gespeicherten Checkpoint (`diff -r`). Einziger Unterschied ist der Zeitstempel `created`, der nicht in die Kennung eingeht. `--pruefen`: „unverändert“.
+- **Wiederherstellung als Framework-Quelle:** Die Quelldateien des Checkpoints wurden in ein isoliertes Folgeprojekt kopiert. `glide_shell` und `glide_bento` ließen sich importieren (Shell 0.22.1, Bento 0.11.0). 70 Quelldateien stimmen byte-gleich mit den Git-Blobs des Commits überein; drei erzeugte Dateien (Lizenztext und zwei Manifeste) stehen nicht als Blob im Commit und sind durch die Manifestprüfung abgedeckt.
+- **Abgrenzung der Artefaktarten:** *Framework-Checkpoint* (nur `glide_shell`, `glide_bento`, Verträge, Werkzeuge, Lizenz; keine Nutzerdaten) · *vollständiger Anwendungsquellstand* (Git-Commit des Repositorys) · *installierbare Pakete* (macOS-App, DMG, Windows-Paket; Abschnitt 8, A-59) · *Nutzerdatensicherung* (Aufgabensicherung und App-Sicherung des Anwenders, Format 27). Ein Framework-Checkpoint ersetzt keines der drei anderen.
+- Ein **neuer Checkpoint** entsteht erst auf dem Quellstand, mit dem die Unified Foundation abgeschlossen wird (A-58). Kein Consumer-Pin wird geändert.
+
 ## 7. Native Qualifizierung
 
 | Nachweis | Stand | Übernahme möglich? |
