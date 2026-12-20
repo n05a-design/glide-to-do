@@ -1,6 +1,6 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 20.12.2026 · Glide 1.4.0 · Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0) · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2. Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
 Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 

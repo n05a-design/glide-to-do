@@ -113,6 +113,18 @@ Neue Dokumente nur, wenn kein bestehendes das Thema trägt. Neue Fachquellen geh
 
 Die Standprüfung kontrolliert definierte Muster und Dateiziele. Beim fachlichen Abgleich zusätzlich Symbolnamen, Aufrufer und relevante Tests im Quellstand prüfen. Bei Markdown-Links mit Fragment auch die Zielüberschrift oder den expliziten HTML-Anker prüfen. Releaseaussagen mit dem tatsächlich getesteten Commit und den jeweiligen Jobs abgleichen.
 
+## Aktuelle Angaben und historische Nachweise (seit 20.12.2026)
+
+Der Versionswechsel schreibt nur fort, was fortgeschrieben werden darf. Drei Klassen bleiben getrennt:
+
+| Klasse | Inhalt | Behandlung beim Versionswechsel |
+|---|---|---|
+| A – aktuelle Standangabe | Standzeile eines fortgeschriebenen Dokuments (Datum, App-Version, aktuelle Komponentenstände) | `versionswechsel.py` schreibt Datum und App-Version fort. Aktuelle Komponentenstände (System, Shell, Bento) müssen der Quelle entsprechen (R16). |
+| B – historischer Nachweis | Zeile, die einen abgeschlossenen Stand belegt (Commit, Tree, damalige Versionen, Datum) | Endet auf die Marke `<!-- historisch -->`. Die Standprüfung zählt sie nicht als Standzeile, das Werkzeug fasst sie nie an. |
+| C – historisches Dokument | Dokument mit Datum oder Version im Namen, Pfad in einem Versionsordner oder „historisch“ im Titel | Festgeschrieben; wird nicht fortgeschrieben. |
+
+Eine aktuelle Standzeile, die einen älteren Komponentenstand mitführen muss, trennt ihn mit „Inhaltsstand damals (Datum): Glide 1.3.1, System V1.132.0 …“ ab. Alles ab diesem Stichwort bleibt unverändert, auch Datum und App-Version darin. Aktuelle App-Version mit altem System-, Shell- oder Bento-Stand ohne dieses Stichwort meldet R16. Das Werkzeug schreibt nur R1- und R2-Befunde um und endet mit Fehler, wenn die Standprüfung danach nicht grün ist; Widersprüche löst es nie durch Umschreiben, sondern meldet sie.
+
 ## Pflegevertrag und frühere Audits
 
 Seit D52–D54 führt jede Entwicklungsrunde den bestehenden Entwicklungsplan fort. Auftrag/Entscheidung, Implementierung, Prüfung, Lieferung und menschliche Abnahme getrennt ausweisen. Designvorgaben bleiben in den Design Richtlinien, externe Fakten im Marktbericht, technische Befunde in der Analyse und Ergebnisse im QA-Bericht. Keine parallele Roadmap und keine wiederholten Sitzungsberichte in Einstiegsdateien anlegen. Dort auf den aktuellen zuständigen Abschnitt verweisen, damit derselbe Status nicht an mehreren Stellen veraltet.

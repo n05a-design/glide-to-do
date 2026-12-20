@@ -4,6 +4,7 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 import tempfile
@@ -608,6 +609,124 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             app.apply_ui_font()
             idle()
         assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'R02 speichert nichts'
+
+        # --- M3.4.1: Formulardialoge behalten bei begrenzter Höhe ihre Aktionen und brechen lange Titel um ----
+        def formulardialog_pruefen(sprache, begrenzt, langer_titel, anteil=0.36):
+            mod.glide_i18n.set_language(sprache)
+            original_run_modal, original_anteil = app.run_modal, app.DIALOG_MAX_SCREEN_SHARE
+            wahr = mod.glide_i18n.t
+            aktionen = {wahr('button.cancel', 'Abbrechen'), wahr('button.apply', 'Übernehmen'), 'OK',
+                        wahr('ui.themed_choice_dialog.select', 'Auswählen'), wahr('button.save', 'Speichern'),
+                        wahr('button.close', 'Schließen'),
+                        wahr('ui.show_exchange_spec_dialog.to_the_clipboard', 'In die Zwischenablage')}
+            titel = ('Überlanger Dialogtitel ' * (8 if langer_titel is True else langer_titel)) if langer_titel else None
+            gesehen = []
+            breite_prueft = {'grenze': 620}
+
+            def messen(dialog, parent=None):
+                idle()
+                breite, hoehe = dialog.winfo_width(), dialog.winfo_height()
+                knoepfe = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text in aktionen]
+                assert len(knoepfe) >= 2, ('Aktionsschaltflächen fehlen', len(knoepfe), [w.text for w in descendants(dialog) if isinstance(w, mod.RoundedButton)])
+                for knopf in knoepfe:
+                    unten = knopf.winfo_rooty() + knopf.winfo_height() - dialog.winfo_rooty()
+                    assert knopf.winfo_ismapped() and 0 <= unten <= hoehe, ('Aktion unerreichbar', knopf.text, unten, hoehe, begrenzt)
+                leiste = [w for w in descendants(dialog) if isinstance(w, mod.ThemedAutoScrollbar) and w.winfo_ismapped()]
+                if begrenzt:
+                    assert hoehe <= max(360, int(dialog.winfo_screenheight() * 0.36), dialog.minsize()[1]) + 2, ('Höhe über Begrenzung', hoehe)
+                if langer_titel and breite_prueft['grenze']:
+                    assert breite <= breite_prueft['grenze'], ('Langer Titel dehnt den Dialog', breite)
+                if leiste:
+                    flaeche = next((w for w in descendants(dialog) if isinstance(w, mod.tk.Canvas) and str(w.cget('yscrollincrement')) == '16'), None)
+                    # Feldeigene Bildlaufleisten (Textfeld der Seitendetails) gehören nicht zum Formulargerüst.
+                    if flaeche is not None and flaeche.yview()[0] != 0.0:
+                        # Begrenzter Fall: Passt das fokussierte erste Feld am Ursprung nicht ins Sichtfeld, hat es Vorrang vor dem Formularkopf.
+                        name = dialog.tk.call('focus', '-lastfor', str(dialog))
+                        fokussiert = dialog.nametowidget(name) if name else None
+                        innen = next(iter(flaeche.winfo_children()), None)
+                        assert fokussiert is not None and innen is not None and \
+                            fokussiert.winfo_rooty() + fokussiert.winfo_height() <= flaeche.winfo_rooty() + flaeche.winfo_height() and \
+                            fokussiert.winfo_rooty() - innen.winfo_rooty() + fokussiert.winfo_height() > flaeche.winfo_height(), \
+                            ('Dialog beginnt nicht oben', flaeche.yview())
+                    felder = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry) and w.winfo_ismapped()]
+                    if flaeche is not None and felder and dialog.winfo_class() == 'Toplevel' and len(felder) >= 8:
+                        # Tab/Umschalt+Tab über die virtuellen Ereignisse: unabhängig von nativem Fokus und Wartezeiten.
+                        def sichtbar(widget):
+                            oben, unten = flaeche.winfo_rooty(), flaeche.winfo_rooty() + flaeche.winfo_height()
+                            return widget.winfo_rooty() >= oben - 1 and widget.winfo_rooty() + widget.winfo_height() <= unten + 1
+
+                        def fokus():
+                            name = dialog.tk.call('focus', '-lastfor', str(dialog))
+                            return dialog.nametowidget(name) if name else None
+                        felder = sorted(felder, key=lambda w: (w.winfo_rooty(), w.winfo_rootx()))  # Tab-Reihenfolge von oben nach unten
+                        felder[0].focus_set()
+                        idle()
+                        besucht = []
+                        for _ in range(80):
+                            dialog.event_generate('<<NextWindow>>')
+                            idle()
+                            aktuell = fokus()
+                            if isinstance(aktuell, mod.tk.Entry):
+                                assert sichtbar(aktuell), ('Tab: Feld nicht sichtbar', str(aktuell), aktuell.winfo_rooty(), flaeche.winfo_rooty(), flaeche.winfo_height(), flaeche.yview())
+                                besucht.append(str(aktuell))
+                            if aktuell is felder[-1]:
+                                break
+                        assert felder[-1] in [fokus()] + [w for w in felder if str(w) in besucht], ('letztes Feld nicht erreichbar', len(besucht), len(felder))
+                        assert len(set(besucht)) >= len(felder) - 1, ('nicht alle Felder per Tab erreicht', len(set(besucht)), len(felder), besucht[:3], str(fokus()), [str(f) for f in felder][:3])
+                        for _ in range(80):
+                            dialog.event_generate('<<PrevWindow>>')
+                            idle()
+                            aktuell = fokus()
+                            if isinstance(aktuell, mod.tk.Entry):
+                                assert sichtbar(aktuell), ('Umschalt+Tab: Feld nicht sichtbar', str(aktuell), flaeche.yview())
+                            if aktuell is felder[0]:
+                                break
+                        assert fokus() is felder[0], ('Rückwärts nicht am ersten Feld', str(fokus()))
+                        # Normalfall: erstes Feld passt am Ursprung ins Sichtfeld, dann steht der Dialog oben (Formularkopf sichtbar).
+                        # Begrenzter Fall: passt es nicht, hat das fokussierte Feld Vorrang (Sichtbarkeit wurde je Schritt geprüft).
+                        if felder[0].winfo_rooty() - flaeche.winfo_children()[0].winfo_rooty() + felder[0].winfo_height() <= flaeche.winfo_height():
+                            assert flaeche.yview()[0] == 0.0, ('Rückwärts nicht am Anfang', flaeche.yview())
+                        else:
+                            assert sichtbar(felder[0]), ('Erstes Feld unsichtbar', flaeche.yview())
+                gesehen.append((breite, hoehe, bool(leiste)))
+                dialog.destroy()
+            app.run_modal = messen
+            if begrenzt:
+                app.DIALOG_MAX_SCREEN_SHARE = anteil
+            try:
+                if anteil == 0.36:
+                    app.themed_input_dialog(titel or 'Umbenennen', prompt='Name', initial='x')
+                    app.themed_choice_dialog(titel or 'Auswahl', 'Bitte wählen', [(str(i), 'Eintrag %d' % i) for i in range(12)])
+                    app.themed_due_dialog(title=titel or 'Fälligkeit')
+                app.ask_template_fields(['Name', 'Kunde'] + (['Feld %d' % i for i in range(10)] if begrenzt else []), title=titel or 'Vorlage')
+                if anteil == 0.36:
+                    if any(entry['items'] for entry in app.lists):
+                        vorhandene = next(item for entry in app.lists for item in entry['items'])
+                        app.edit_task_field(vorhandene['id'], 'due')
+                    # Tabellenspalten, Austauschformat und Seitendetails (übrige Formulardialoge des Plans)
+                    breite_prueft['grenze'] = 0
+                    app.set_active_list(app.lists[0]['id'])
+                    idle()
+                    app.show_table_columns_dialog()
+                    app.show_exchange_spec_dialog()
+                    breite_prueft['grenze'] = 660
+                    app.themed_page_details_dialog(titel or 'Seitendetails', 'Titel', 'Notiz', title_label='Titel')
+            finally:
+                app.run_modal, app.DIALOG_MAX_SCREEN_SHARE = original_run_modal, original_anteil
+                mod.glide_i18n.set_language('de')
+            assert len(gesehen) >= (7 if anteil == 0.36 else 1), gesehen
+            return gesehen
+
+        for sprache in ('de', 'en'):
+            for begrenzt in (False, True):
+                for langer_titel in (False, True):
+                    gemessen = formulardialog_pruefen(sprache, begrenzt, langer_titel)
+                    if begrenzt and langer_titel:
+                        # Sehr niedrige Fenster (Titel plus Aktionsleiste füllen fast alles): das fokussierte Feld hat Vorrang vor dem Formularkopf.
+                        for knapp in (0.28, 0.22):
+                            formulardialog_pruefen(sprache, True, 60, knapp)
+                    if begrenzt:
+                        assert any(bild for _b, _h, bild in gemessen), ('Bildlauf fehlt bei begrenzter Höhe', gemessen)
 
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)
