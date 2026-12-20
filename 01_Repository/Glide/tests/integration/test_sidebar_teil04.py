@@ -215,10 +215,21 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         zeile = next(i for i in baum.get_children("") if baum.item(i, "image"))
         zustaende = baum.item(zeile, "image")
         assert len(zustaende) == 3 and str(zustaende[1]) == "selected" and str(zustaende[0]) != str(zustaende[2]), zustaende
-        for name, thema in list(app.THEMES.items()) + list(app.CONTRAST_THEMES.items()):
-            assert mod.contrast_ratio(thema["selection_text"], thema["selection"]) >= 3.0, ('Symbol in gewählter Zeile', name)
-            assert mod.contrast_ratio(thema["muted"], thema["card"]) >= 3.0, ('Symbol in Ruhezeile', name)
-            assert mod.contrast_ratio(thema["muted"], thema["hover"]) >= 3.0, ('Symbol in überfahrener Zeile', name)
+        # Produktive Farben (mit lesbaren Rollen und gewählter Akzentfarbe): jedes Design, jede Akzentfarbe.
+        urspruenglich = (app.settings.get("accent_color"), app.settings.get("design"))
+        kombinationen = 0
+        for entwurf in app.DESIGN_ORDER:
+            for _bezeichnung, akzent in app.ACCENT_COLOR_CHOICES:
+                app.settings["accent_color"] = akzent
+                app.set_design(entwurf, apply_now=True)
+                thema = app.theme
+                assert mod.contrast_ratio(thema["selection_text"], thema["selection"]) >= 3.0, ('Symbol in gewählter Zeile', entwurf, akzent)
+                assert mod.contrast_ratio(thema["muted"], thema["card"]) >= 3.0, ('Symbol in Ruhezeile', entwurf, akzent)
+                assert mod.contrast_ratio(thema["muted"], thema["hover"]) >= 3.0, ('Symbol in überfahrener Zeile', entwurf, akzent)
+                kombinationen += 1
+        assert kombinationen >= 40, kombinationen
+        app.settings["accent_color"] = urspruenglich[0] or "accent"
+        app.set_design(urspruenglich[1] or app.DESIGN_DEFAULT, apply_now=True)
         # Fehlt die Vorlage einer Art, entsteht ein einheitliches neutrales Bild statt eines Fehlers.
         assert mod.glide_standard_symbols.art_for("unbekannt") == mod.glide_standard_symbols.NEUTRAL_ART
         # Entfernen des eigenen Symbols stellt das Standardsymbol wieder her; gespeichert wird nichts Zusätzliches.
