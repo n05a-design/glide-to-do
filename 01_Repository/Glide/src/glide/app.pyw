@@ -28857,7 +28857,7 @@ class ListApp:
             fg = theme["selection_text" if selected else "text"]
             row = tk.Frame(frame, bg=bg, cursor="hand2")
             row.pack(fill="x")
-            image = self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["muted"], self.page_icon_scale())
+            image = self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["selection_text" if selected else "muted"], self.page_icon_scale())
             symbol = tk.Label(row, width=28 if image else 3, bg=bg, fg=fg, font=self.tree_font(),
                               image=image or "", text="" if image else glide_standard_symbols.glyph(
                                   glide_standard_symbols.kind_of(holder), self.ICONS))
@@ -41812,7 +41812,7 @@ class ListApp:
             # Der Zähler nennt Aufgaben aller enthaltenen Listen und Unterordner.
             child_count = self.folder_task_count(folder_id)
             iid = f"folder:{folder_id}"
-            image = self.page_icon_image(folder, right_padding=self.SIDEBAR_ICON_GAP) or glide_standard_symbols.photo(self.root, folder, self.theme["muted"], self.page_icon_scale(), self.SIDEBAR_ICON_GAP)
+            image = self.page_icon_image(folder, right_padding=self.SIDEBAR_ICON_GAP) or glide_standard_symbols.tree_image(self.root, folder, self.theme, self.page_icon_scale(), self.SIDEBAR_ICON_GAP)
             preview = self.sidebar_row_text(
                 folder_title, child_count, tree=ziel, depth=depth, image_width=image.width() if image else 0
             )
@@ -41852,7 +41852,7 @@ class ListApp:
         if depth is None:
             depth = 1 if parent else 0
         row_title = self.sidebar_display_title(("list", item_id), title)
-        image = self.page_icon_image(entry, right_padding=self.SIDEBAR_ICON_GAP) or (None if is_inbox else glide_standard_symbols.photo(self.root, entry, self.theme["muted"], self.page_icon_scale(), self.SIDEBAR_ICON_GAP))
+        image = self.page_icon_image(entry, right_padding=self.SIDEBAR_ICON_GAP) or (None if is_inbox else glide_standard_symbols.tree_image(self.root, entry, self.theme, self.page_icon_scale(), self.SIDEBAR_ICON_GAP))
         preview = self.sidebar_row_text(row_title, item_count, tree=target_tree, depth=depth,
                                         image_width=image.width() if image else 0)
         iid = f"list:{item_id}"
@@ -71269,7 +71269,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 symbol = glide_standard_symbols.glyph(glide_standard_symbols.kind_of(holder), self.ICONS)
                 titel = str(holder.get("title") or (glide_i18n.t("ui.kachel_boards.folder", "Ordner") if art == "folder" else glide_i18n.t("editor.toolbar.list", "Liste")))
                 eintrag(symbol, titel, lambda a=art, i=holder.get("id"): self.open_pinned_page(a, i),
-                        aktiv=offen == (art, holder.get("id")), bild=self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["muted"], self.page_icon_scale()))
+                        aktiv=offen == (art, holder.get("id")), bild=self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["selection_text" if offen == (art, holder.get("id")) else "muted"], self.page_icon_scale()))
         breit = eintrag("»", glide_i18n.t("ui.refresh_sidebar_rail.show_sidebar_wide_view", "Seitenleiste breit zeigen · Ansicht › Seitenleiste schmal"), self.toggle_sidebar_narrow)
         breit.pack_forget()
         breit.pack(side="bottom", fill="x", pady=(6, 0))

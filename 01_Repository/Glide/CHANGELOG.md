@@ -2,6 +2,8 @@
 
 ## D116 Standardsymbole je Objektart (20.12.2026)
 
+**Kontrast (Qualifizierung):** In gewählten Zeilen unterschritt `muted` 3:1 (1,0 bis 2,2). Die Seitenleiste zeigt dort das Bild in `selection_text` (Zustandsangabe des Baums), Angeheftet und Schiene folgen dem aktiven Zustand; der Test prüft Ruhe, überfahren und gewählt in allen Designs.
+
 System **V1.141.2**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Neues Host-Modul `standard_symbols.py` (Tk-frei bis auf `photo`): Jede Liste und jeder Ordner zeigt in der Seitenleiste und im Bereich „Angeheftet“ ein Standardsymbol seiner Art, wenn kein eigenes Pixelsymbol gesetzt ist. Zehn Arten: Aufgabenliste, Notiz, Zeichnung, Seite, Galerie, Ordner, Buch (`folder_kind` library), Notizbuch (journal), gespeicherter Filter und Vorlage. Die Art wird aus `list_kind` und `folder_kind` berechnet und nicht gespeichert: Aufgabenformat 27, das Feld `icon` und alle Sicherungen bleiben unverändert, und Altdaten verhalten sich wie zuvor.
 
 **Vorrang:** Ein eigenes Pixelsymbol hat Vorrang und bleibt unverändert; nach dem Entfernen erscheint wieder das Standardsymbol. Der Eingang behält sein Systemzeichen. Fehlt die Bildvorlage einer Art, erscheint ein einheitliches neutrales Bild statt eines Fehlers.

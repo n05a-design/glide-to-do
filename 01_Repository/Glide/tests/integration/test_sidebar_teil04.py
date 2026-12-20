@@ -209,7 +209,16 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         assert app.sidebar_row_icon(("list", eingang["id"])) == app.ICONS["inbox"]
         assert gefunden.get("list:" + eingang["id"]) is None, 'der Eingang behält sein Systemzeichen'
         # Standardbilder folgen dem Thema: Farbe, Maßstab und Abstand sind Teil des Zwischenspeichers.
-        assert {k[1] for k in app.root._standard_symbol_cache} == {app.theme["muted"]}
+        assert {k[1] for k in app.root._standard_symbol_cache} == {app.theme["muted"], app.theme["selection_text"]}
+        # Gewählte Zeile: eigenes Bild in selection_text (Kontrast der Zeichnung gegen die Auswahl >= 3:1, WCAG 1.4.11).
+        baum = app.sidebar_trees()[0]
+        zeile = next(i for i in baum.get_children("") if baum.item(i, "image"))
+        zustaende = baum.item(zeile, "image")
+        assert len(zustaende) == 3 and str(zustaende[1]) == "selected" and str(zustaende[0]) != str(zustaende[2]), zustaende
+        for name, thema in list(app.THEMES.items()) + list(app.CONTRAST_THEMES.items()):
+            assert mod.contrast_ratio(thema["selection_text"], thema["selection"]) >= 3.0, ('Symbol in gewählter Zeile', name)
+            assert mod.contrast_ratio(thema["muted"], thema["card"]) >= 3.0, ('Symbol in Ruhezeile', name)
+            assert mod.contrast_ratio(thema["muted"], thema["hover"]) >= 3.0, ('Symbol in überfahrener Zeile', name)
         # Fehlt die Vorlage einer Art, entsteht ein einheitliches neutrales Bild statt eines Fehlers.
         assert mod.glide_standard_symbols.art_for("unbekannt") == mod.glide_standard_symbols.NEUTRAL_ART
         # Entfernen des eigenen Symbols stellt das Standardsymbol wieder her; gespeichert wird nichts Zusätzliches.

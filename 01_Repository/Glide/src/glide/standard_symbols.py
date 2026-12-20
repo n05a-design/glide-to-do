@@ -179,3 +179,23 @@ def photo(master, holder, color, scale=1, right_padding=0):
             cache.clear()
         cache[key] = image
     return image
+
+
+class StateImage(tuple):
+    """Bildangabe `(normal, "selected", gewählt)` für `ttk.Treeview`; `width()` wie bei einem Bild."""
+
+    def width(self):
+        return self[0].width()
+
+
+def tree_image(master, holder, theme, scale=1, right_padding=0):
+    """Bildsymbol für eine Baumzeile: in `muted`, in der gewählten Zeile in `selection_text`.
+
+    Die gewählte Zeile hat einen anderen Grund; `muted` unterschritte dort 3:1 (WCAG 1.4.11). Der
+    Zustandswechsel gehört dem Baum (`-image {normal selected gewählt}`), kein Ereignis nötig.
+    """
+    normal = photo(master, holder, theme["muted"], scale, right_padding)
+    if normal is None:
+        return None
+    chosen = photo(master, holder, theme["selection_text"], scale, right_padding)
+    return StateImage((normal, "selected", chosen)) if chosen is not None and chosen is not normal else normal
