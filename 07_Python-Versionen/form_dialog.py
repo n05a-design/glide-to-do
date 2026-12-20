@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Gemeinsames Gerüst für Formulardialoge (M3.4.1, Referenz: Schnellerfassung).
+
+Ein Formulardialog besteht aus einem Bildlaufbereich für den Inhalt und einer
+festen Aktionsleiste am unteren Rand. Die natürliche Dialoggröße folgt dem
+Inhalt; erst wenn der Bildschirm sie begrenzt, erscheint der Bildlauf. Die
+Aktionsleiste wird zuerst gepackt und bleibt dadurch immer erreichbar. Vorher
+packten fünf Dialoge Inhalt und Schaltflächen in einen Rahmen: Bei begrenzter
+Höhe nahm Tk den unteren Bedienelementen den Platz und blendete sie aus.
+
+Das Modul kennt weder Daten noch Texte; Farben, Ränder und die Bildlaufleiste
+kommen vom Aufrufer. Lange Titel und Hinweise brechen um, statt den Dialog auf
+Bildschirmbreite zu dehnen.
+"""
+import tkinter as tk
+from types import SimpleNamespace
+
+import interaction_policy as glide_interaction
+from glide_shell.custom_controls import ThemedAutoScrollbar
+
+SCROLL_STEP = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
+TEXT_MARGIN = 8   # Abstand eines fokussierten Elements zum Rand des Sichtfelds
+INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
+
+
+def wrapped_label(parent, theme, text, font, *, color="text", width=460, **options):
+    """Beschriftung, die bei `width` umbricht (ein langer Titel dehnt den Dialog nicht)."""
+    label = tk.Label(parent, text=text, bg=theme["bg"], fg=theme[color], font=font, anchor="w",
+                     justify="left", wraplength=width, **options)
+    return label
+
+
+def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
+    """Baut Bildlaufbereich und feste Aktionsleiste in `dialog`.
+
+    Rückgabe: `.body` nimmt den Inhalt auf, `.footer` die Schaltflächen
+    (außerhalb des Bildlaufs).
+    """
+    background = theme["bg"]
+    footer = tk.Frame(dialog, bg=background)
+    footer.pack(side="bottom", fill="x", padx=pad_x, pady=(footer_gap, pad_y))
+    viewport = tk.Frame(dialog, bg=background)
+    viewport.pack(fill="both", expand=True)
+    canvas = tk.Canvas(viewport, bg=background, highlightthickness=0, bd=0, yscrollincrement=SCROLL_STEP)
+    scrollbar = ThemedAutoScrollbar(viewport, bg_color=background, track_color=background,
+                                    thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
+                                    width=10, radius=5)
+    scrollbar.set_command(canvas.yview)
+    canvas.configure(yscrollcommand=scrollbar.set)
+    canvas.pack(side="left", fill="both", expand=True)
+    outer = tk.Frame(canvas, bg=background, padx=pad_x)
+    window = canvas.create_window((0, 0), window=outer, anchor="nw")
+    body = tk.Frame(outer, bg=background)
+    body.pack(fill="both", expand=True, pady=(pad_y, 0))
+
+    def fit(_event=None):
+        if not dialog.winfo_exists():
+            return
+        need = outer.winfo_reqheight()
+        if canvas.winfo_width() <= 1:
+            # Noch nicht angezeigt (der Dialog wird vor der Platzierung verborgen): die
+            # natürliche Größe folgt dem Inhalt, bevor Tk Ereignisse liefert.
+            canvas.configure(height=need, width=outer.winfo_reqwidth())
+            return
+        width = max(240, canvas.winfo_width())
+        height = max(canvas.winfo_height(), need)
+        # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
+        if need > canvas.winfo_height() + 1:
+            if not scrollbar.winfo_manager():
+                scrollbar.pack(side="right", fill="y", before=canvas)
+        elif scrollbar.winfo_manager():
+            scrollbar.pack_forget()
+        canvas.itemconfigure(window, width=width, height=height)
+        canvas.configure(scrollregion=(0, 0, width, height))
+        # Die natürliche Dialoggröße folgt weiter dem Inhalt.
+        if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != outer.winfo_reqwidth():
+            canvas.configure(height=need, width=outer.winfo_reqwidth())
+
+    outer.bind("<Configure>", fit)
+    canvas.bind("<Configure>", fit)
+
+    def reveal(widget):
+        """Scrollt ein fokussiertes Element ins Sichtfeld (Unterkante gewinnt)."""
+        if not (dialog.winfo_exists() and widget.winfo_exists()) or not scrollbar.winfo_manager():
+            return
+        if canvas.winfo_height() <= 1 or not widget.winfo_viewable():
+            return  # noch nicht angeordnet: kein Bildlauf aus einem Zwischenzustand
+        top = widget.winfo_rooty() - outer.winfo_rooty()
+        total = float(canvas.cget("scrollregion").split()[3])
+        wanted = glide_interaction.scroll_target(top, top + widget.winfo_height(), canvas.canvasy(0),
+                                                 canvas.winfo_height(), total, SCROLL_STEP, TEXT_MARGIN)
+        if wanted is not None:
+            canvas.yview_moveto(wanted)
+
+    armed = {"on": False}
+    pending = set()
+
+    def later(delay, command):
+        """after-Aufruf, der mit dem Dialog endet (verwaiste Tk-Befehle würden sonst fremde Rückrufe treffen)."""
+        def run():
+            pending.discard(job)
+            command()
+        job = dialog.after(delay, run) if delay else dialog.after_idle(run)
+        pending.add(job)
+
+    def focus_in(event):
+        # Der Anfangsfokus liegt im ersten Feld und der Dialog beginnt oben: Erst nach dem
+        # Aufbau folgt der Bildlauf dem Fokus (sonst springt er durch Zwischenzustände).
+        widget = event.widget
+        if armed["on"] and widget is not dialog and str(widget).startswith(str(outer) + "."):
+            later(0, lambda: reveal(widget))
+
+    def mapped(event):
+        if event.widget is dialog:
+            later(200, lambda: armed.update(on=True))
+
+    def ended(event):
+        if event.widget is dialog:
+            for job in list(pending):
+                try:
+                    dialog.after_cancel(job)
+                except tk.TclError:
+                    pass
+            pending.clear()
+
+    dialog.bind("<Map>", mapped, add="+")
+    dialog.bind("<Destroy>", ended, add="+")
+
+    def wheel(event):
+        step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+        if not scrollbar.winfo_manager():
+            return None
+        if glide_interaction.inner_scroll_consumes(event.widget, (outer, dialog), canvas, step, INNER_SCROLLERS):
+            return None
+        canvas.yview_scroll(step, "units")
+        return "break"
+
+    dialog.bind("<FocusIn>", focus_in, add="+")
+    for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+        dialog.bind(sequence, wheel, add="+")
+    return SimpleNamespace(body=body, footer=footer, canvas=canvas, scrollbar=scrollbar, reveal=reveal, fit=fit)

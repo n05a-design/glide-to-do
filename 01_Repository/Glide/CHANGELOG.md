@@ -1,5 +1,13 @@
 ﻿# Änderungsverlauf
 
+## M3.4.1 Formulardialoge: feste Aktionsleiste, Bildlauf, Umbruch (20.12.2026)
+
+System **V1.141.1**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Neues Host-Modul `form_dialog.py` (Gerüst nach dem Muster der Schnellerfassung: Inhalt im Bildlaufbereich, Aktionsleiste fest am unteren Rand, Bildlaufleiste nur bei Bedarf, Fokusverfolgung, Mausrad nur dort, wo kein innerer Bildlauf zuständig ist). Migriert: `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`. `create_container_dialog` wurde geprüft (eigener Bildlauf, feste Aktionsleiste, kein Mangel gemessen) und bewusst nicht umgebaut.
+
+**Gemessene Mängel vor der Änderung** (Probe `dlg_probe.py`, Bildschirm 1710 × 1112, Höhenbegrenzung auf 36 % simuliert): Bei begrenzter Höhe verloren `themed_due_dialog`, `edit_task_field` (Fälligkeit, Bearbeitungstag) und `ask_template_fields` alle Aktionsschaltflächen (von Tk ausgeblendet, kein Bildlauf). Ein überlanger Titel dehnte `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog` und `ask_template_fields` auf 1431 bis 1504 px; der Titel von `ask_template_fields` wurde abgeschnitten.
+
+**Nach der Änderung:** natürliche Größen unverändert (216, 387, 496, 508/537, 227, 347 px Höhe), bei begrenzter Höhe alle Aktionen sichtbar mit Bildlauf, lange Titel brechen bei 460 px um (Breite höchstens 518 px). Rot-Grün: der neue Block in `test_eingabe3333` schlägt auf dem vorherigen `app.pyw` an der Dialogbreite (1504 px) fehl und besteht jetzt (DE/EN, begrenzt/normal, kurzer/langer Titel). Modulbudget WA-50/T322 nachgezogen: 74544 → 74525 Zeilen, ListApp 51967 → 51947, Methoden unverändert.
+
 ## 1.4.0 – Unveröffentlicht (Entwicklungskandidat, 20.12.2026)
 
 Integration des Gestaltungssystems.

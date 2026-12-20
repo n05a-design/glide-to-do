@@ -176,6 +176,7 @@ from calendar_service import CalendarService, View
 from zoneinfo import ZoneInfoNotFoundError
 
 import symbol_policy as glide_symbols
+import form_dialog as glide_form
 import glyph_metrics as glide_glyphs
 import render_retention as glide_retention  # noqa: E402
 import eisenhower as glide_eisenhower  # noqa: E402
@@ -28011,8 +28012,8 @@ class ListApp:
         baseline = self.item_details_snapshot(found[0])
         previous_focus = self.current_focus_widget()
         dialog = self._new_dialog(titles[field], withdrawn=True, resizable=(False, False))
-        body = tk.Frame(dialog, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=12)
+        body = form.body
         tk.Label(body, text=titles[field], font=app_font(13,"bold"),
                  bg=self.theme["bg"], fg=self.theme["text"], anchor="w").pack(fill="x",pady=(0,4))
         tk.Label(body,text=baseline["text"],font=app_font(10),wraplength=420,justify="left",anchor="w",
@@ -28089,8 +28090,7 @@ class ListApp:
         def cancel(_event=None):
             dialog.destroy()
             return "break"
-        footer=tk.Frame(body,bg=self.theme["bg"])
-        footer.pack(fill="x",pady=(12,0))
+        footer=form.footer
         self._make_dialog_button(footer,glide_i18n.t("button.apply", "Übernehmen"),submit,"confirm").pack(side="right")
         self._make_dialog_button(footer,glide_i18n.t("button.cancel", "Abbrechen"),cancel,"muted").pack(side="right",padx=(0,8))
         dialog.bind("<Escape>",cancel)
@@ -28099,6 +28099,7 @@ class ListApp:
         dialog._glide_task_field={"item_id":item_id,"field":field,"picker":picker if field!="importance" else None,
                                  "variable":variable if field=="importance" else None,
                                  "submit":submit,"cancel":cancel,"status":status}
+        form.fit()
         self._center_dialog(dialog,min_width=360)
         if anchor is not None:
             try:
@@ -33442,10 +33443,10 @@ class ListApp:
     def ask_template_fields(self, fields, title=""):
         """Ein Dialog für alle Platzhalter. Rückgabe: {Name: Text} oder None bei Abbruch."""
         dialog = self._new_dialog(glide_i18n.t("ui.ask_template_fields.fill_in_template", "Vorlage ausfüllen"), resizable=(False, False))
-        body = tk.Frame(dialog, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=16)
+        body = form.body
         tk.Label(body, text=glide_i18n.t("ui.ask_template_fields.fill_in", '„{title}“ ausfüllen', title=title) if title else glide_i18n.t("ui.ask_template_fields.fill_in_template", "Vorlage ausfüllen"), bg=self.theme["bg"],
-                 fg=self.theme["text"], font=app_font(15, "bold"), anchor="w").pack(fill="x")
+                 fg=self.theme["text"], font=app_font(15, "bold"), anchor="w", justify="left", wraplength=440).pack(fill="x")
         tk.Label(body, text=glide_i18n.t("ui.ask_template_fields.the_entries_replace_the", "Die Angaben ersetzen die Platzhalter in Titeln, Punkten, Beschreibungen und "
                             "Notizen. Leere Felder bleiben leer."), bg=self.theme["bg"], fg=self.theme["muted"],
                  font=app_font(10), wraplength=440, justify="left", anchor="w").pack(fill="x", pady=(4, 12))
@@ -33466,12 +33467,12 @@ class ListApp:
             dialog.destroy()
             return "break"
 
-        leiste = tk.Frame(body, bg=self.theme["bg"])
-        leiste.pack(fill="x", pady=(16, 0))
+        leiste = form.footer
         self._make_dialog_button(leiste, glide_i18n.t("button.apply", "Übernehmen"), uebernehmen, "confirm").pack(side="right")
         self._make_dialog_button(leiste, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted").pack(side="right", padx=(0, 8))
         dialog.bind("<Return>", uebernehmen)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        form.fit()
         self._center_dialog(dialog, min_width=480)
         self._schedule_windows_chrome_theme(dialog)
         if eingaben:
@@ -34577,20 +34578,9 @@ class ListApp:
         result = {"value": None}
 
         dialog = self._new_dialog(title, resizable=(False, False))
-
-        container = tk.Frame(dialog, bg=self.theme["bg"])
-        container.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-
-        heading = tk.Label(
-            container,
-            text=title,
-            bg=self.theme["bg"],
-            fg=self.theme["text"],
-            font=app_font(15, "bold"),
-            anchor="w",
-            justify="left",
-        )
-        heading.pack(anchor="w", pady=(0, 6))
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=20)
+        container = form.body
+        glide_form.wrapped_label(container, self.theme, title, app_font(15, "bold"), width=self.DIALOG_TEXT_WIDTH).pack(anchor="w", pady=(0, 6))
 
         if prompt:
             prompt_label = tk.Label(
@@ -34630,8 +34620,7 @@ class ListApp:
             self.limit_title_entry(entry)
         entry.select_range(0, "end")
 
-        button_row = tk.Frame(container, bg=self.theme["bg"])
-        button_row.pack(fill="x", pady=(20, 0))
+        button_row = form.footer
 
         def submit(event=None):
             if title_limit and entry.get() != initial and len(entry.get()) > self.CONTAINER_TITLE_MAX:
@@ -34655,6 +34644,7 @@ class ListApp:
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
 
+        form.fit()
         self._center_dialog(dialog)
         self._schedule_windows_chrome_theme(dialog)
         entry.focus_set()
@@ -35015,16 +35005,10 @@ class ListApp:
             return None
         result = {"value": None}
         dialog = self._new_dialog(title, resizable=(False, False))
-        container = tk.Frame(dialog, bg=self.theme["bg"])
-        container.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        tk.Label(
-            container, text=title, bg=self.theme["bg"], fg=self.theme["text"],
-            font=app_font(15, "bold"), anchor="w",
-        ).pack(anchor="w", pady=(0, 6))
-        tk.Label(
-            container, text=prompt, bg=self.theme["bg"], fg=self.theme["muted"],
-            font=app_font(10), anchor="w", justify="left",
-        ).pack(anchor="w", pady=(0, 12))
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=16)
+        container = form.body
+        glide_form.wrapped_label(container, self.theme, title, app_font(15, "bold"), width=self.DIALOG_TEXT_WIDTH).pack(anchor="w", pady=(0, 6))
+        glide_form.wrapped_label(container, self.theme, prompt, app_font(10), color="muted", width=self.DIALOG_TEXT_WIDTH).pack(anchor="w", pady=(0, 12))
         list_border, list_field = self._make_field(container)
         list_border.pack(fill="both", expand=True)
         list_field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
@@ -35062,8 +35046,7 @@ class ListApp:
         listbox.selection_set(0)
         listbox.activate(0)
 
-        footer = tk.Frame(container, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(16, 0))
+        footer = form.footer
 
         def submit(event=None):
             selection = listbox.curselection()
@@ -35082,6 +35065,7 @@ class ListApp:
         dialog.bind("<Return>", submit)
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
+        form.fit()
         self._center_dialog(dialog, min_width=520)
         self._schedule_windows_chrome_theme(dialog)
         listbox.focus_set()
@@ -63638,12 +63622,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                                  resizable=(False, False))
         dialog.transient(owner)
 
-        container = tk.Frame(dialog, bg=self.theme["bg"])
-        container.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        tk.Label(
-            container, text=title, bg=self.theme["bg"], fg=self.theme["text"],
-            font=app_font(15, "bold"), anchor="w",
-        ).pack(anchor="w", pady=(0, 6))
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=18)
+        container = form.body
+        glide_form.wrapped_label(container, self.theme, title, app_font(15, "bold"), width=460).pack(anchor="w", pady=(0, 6))
         tk.Label(
             container,
             text=(glide_i18n.t(
@@ -63677,8 +63658,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             field.date_entry.bind("<KeyRelease>", update_capacity, add="+")
             update_capacity()
 
-        footer = tk.Frame(container, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(18, 0))
+        footer = form.footer
 
         def submit(event=None):
             parsed, error = field.read()
@@ -63704,6 +63684,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         dialog.bind("<Return>", submit)
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
+        form.fit()
         self._center_dialog(dialog, min_width=460)
         self._schedule_windows_chrome_theme(dialog)
         field.date_entry.focus_set()

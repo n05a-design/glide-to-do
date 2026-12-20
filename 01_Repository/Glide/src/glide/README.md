@@ -1,7 +1,7 @@
-# Glide-System V1.141.0
+# Glide-System V1.141.1
 
-Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.0 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.0` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.1` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.0 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.1** | 20.12.2026 | D122 / M3.4.1 Formulardialoge: Gerüst `form_dialog.py`, fünf Dialoge migriert (feste Aktionsleiste, Bildlauf, Umbruch langer Titel) | System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
 | **V1.141.0** | 20.12.2026 | D121 / Glide 1.4.0: Anwendungsversion für den M3-Integrationsstand, Neuerungskarte, Versionswechsel | System V1.141.0 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
 | **V1.140.14** | 19.12.2026 | D120 / M3.3 D32-Referenzkante 120 auf 128 px (VIS-05: 8 px Abstand in der Kopfkachel, Inhaberfreigabe) | System V1.140.14 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.13** | 19.12.2026 | D119 / M3.3 Hintergrundtest an VIS-01 angepasst (Umschalter auf Kachelfläche; Verfahren mit Knopf auf der Grundfläche abgedeckt), nur Test | System V1.140.13 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
@@ -200,7 +201,7 @@ Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.0 · Aufgabenformat 27 ·
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 165 | 164 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 166 | 165 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
@@ -425,6 +426,7 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M162 | [`settings_dialog.py`](settings_dialog.py) | D114/G6.3: Einstellungen in Bento-Karten und Host-Renderer | Normaler App-Einstieg, fünf Host-Aktionen | Produktiv | Glide-spezifisch | T402 |
 | M163 | [`sidebar_host.py`](sidebar_host.py) | D113/G6.2 (Variante B): Glide-Navigationsadapter, Persistenzbrücke (`SidebarStateBridge`), produktiver `ListAppWorkspaceController` (`mount_listapp_workspace_host`) und `G62WorkspacePrototype` | Verlustfreie Abbildung von `sidebar_visible`/`sidebar_narrow` mit Erhalt von `sidebar_narrow` beim Ausblenden (`toggle_visibility_target`/`toggle_narrow_target`), transaktionaler Rückrufbindung (`host.on_sidebar_state`, `bind_shortcuts`), langlebigem `GlideNavigationAdapter` ohne Widget-Zerstörung, DE/EN Locale-Kopplung inkl. dynamischem Kopfschalter-Tooltip (`toggle_tooltip`, `sidebar.toggle.*`), `core_accessibility`-Bindung des Einstellungsfußes (`_sync_settings_button_accessibility`) und direkter `host.area`-Nutzung | Produktiv integriert (`app.pyw`, Variante B) | Glide-spezifisch; WA-50-Budget eingehalten | T406, T407 |
 | M164 | [`product_identity.py`](product_identity.py) | D114/G6.4: Produktidentität für „Über diese App“ und „Weitere Projekte“ | Tk- und netzfrei: `running_catalog` legt die tatsächliche App-Version als abgeleitete Ansicht über den gemeinsamen Katalog (Katalogdatei und fremde Produkte unverändert), `about_info` bildet die Technikzeilen des Hosts | Produktiv | Glide-spezifisch | T408, T402 |
+| M167 | [`form_dialog.py`](form_dialog.py) | M3.4.1: Gerüst der Formulardialoge nach der Schnellerfassung (Bildlaufbereich, feste Aktionsleiste, Umbruch langer Titel) | `build(dialog, theme, pad_x, pad_y)`, `wrapped_label` | Produktiv | Glide-spezifisch | T-Katalog: `test_eingabe3333` |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 

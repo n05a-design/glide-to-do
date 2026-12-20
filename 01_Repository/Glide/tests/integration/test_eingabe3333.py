@@ -4,6 +4,7 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 import tempfile
@@ -608,6 +609,69 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             app.apply_ui_font()
             idle()
         assert sum(len(entry['items']) for entry in app.lists) == n_vorher, 'R02 speichert nichts'
+
+        # --- M3.4.1: Formulardialoge behalten bei begrenzter Höhe ihre Aktionen und brechen lange Titel um ----
+        def formulardialog_pruefen(sprache, begrenzt, langer_titel):
+            mod.glide_i18n.set_language(sprache)
+            original_run_modal, original_anteil = app.run_modal, app.DIALOG_MAX_SCREEN_SHARE
+            wahr = mod.glide_i18n.t
+            aktionen = {wahr('button.cancel', 'Abbrechen'), wahr('button.apply', 'Übernehmen'), 'OK',
+                        wahr('ui.themed_choice_dialog.select', 'Auswählen')}
+            titel = ('Überlanger Dialogtitel ' * 8) if langer_titel else None
+            gesehen = []
+
+            def messen(dialog, parent=None):
+                idle()
+                breite, hoehe = dialog.winfo_width(), dialog.winfo_height()
+                knoepfe = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text in aktionen]
+                assert len(knoepfe) >= 2, ('Aktionsschaltflächen fehlen', len(knoepfe))
+                for knopf in knoepfe:
+                    unten = knopf.winfo_rooty() + knopf.winfo_height() - dialog.winfo_rooty()
+                    assert knopf.winfo_ismapped() and 0 <= unten <= hoehe, ('Aktion unerreichbar', knopf.text, unten, hoehe, begrenzt)
+                leiste = [w for w in descendants(dialog) if isinstance(w, mod.ThemedAutoScrollbar) and w.winfo_ismapped()]
+                if begrenzt:
+                    assert hoehe <= max(360, int(dialog.winfo_screenheight() * 0.36)) + 2, ('Höhe über Begrenzung', hoehe)
+                if langer_titel:
+                    assert breite <= 620, ('Langer Titel dehnt den Dialog', breite)
+                if leiste:
+                    flaeche = next(w for w in descendants(dialog) if isinstance(w, mod.tk.Canvas) and str(w.cget('yscrollincrement')) == '16')
+                    assert flaeche.yview()[0] == 0.0, ('Dialog beginnt nicht oben', flaeche.yview())
+                    felder = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry) and w.winfo_ismapped()]
+                    if felder and dialog.winfo_class() == 'Toplevel' and len(felder) >= 8:
+                        time.sleep(0.4)
+                        idle()
+                        letztes = felder[-1]
+                        letztes.focus_force()
+                        for _ in range(30):
+                            idle()
+                            if letztes.winfo_rooty() + letztes.winfo_height() <= flaeche.winfo_rooty() + flaeche.winfo_height():
+                                break
+                        assert letztes.winfo_rooty() + letztes.winfo_height() <= flaeche.winfo_rooty() + flaeche.winfo_height(), 'Fokus folgt nicht im Bildlauf'
+                gesehen.append((breite, hoehe, bool(leiste)))
+                dialog.destroy()
+            app.run_modal = messen
+            if begrenzt:
+                app.DIALOG_MAX_SCREEN_SHARE = 0.36
+            try:
+                app.themed_input_dialog(titel or 'Umbenennen', prompt='Name', initial='x')
+                app.themed_choice_dialog(titel or 'Auswahl', 'Bitte wählen', [(str(i), 'Eintrag %d' % i) for i in range(12)])
+                app.themed_due_dialog(title=titel or 'Fälligkeit')
+                app.ask_template_fields(['Name', 'Kunde'] + (['Feld %d' % i for i in range(10)] if begrenzt else []), title=titel or 'Vorlage')
+                if any(entry['items'] for entry in app.lists):
+                    vorhandene = next(item for entry in app.lists for item in entry['items'])
+                    app.edit_task_field(vorhandene['id'], 'due')
+            finally:
+                app.run_modal, app.DIALOG_MAX_SCREEN_SHARE = original_run_modal, original_anteil
+                mod.glide_i18n.set_language('de')
+            assert len(gesehen) >= 4, gesehen
+            return gesehen
+
+        for sprache in ('de', 'en'):
+            for begrenzt in (False, True):
+                for langer_titel in (False, True):
+                    gemessen = formulardialog_pruefen(sprache, begrenzt, langer_titel)
+                    if begrenzt:
+                        assert any(bild for _b, _h, bild in gemessen), ('Bildlauf fehlt bei begrenzter Höhe', gemessen)
 
         # --- Hilfe nennt die neue Bedeutung ------------------------------------
         hilfe = repr(app.MANUAL_SECTIONS)
