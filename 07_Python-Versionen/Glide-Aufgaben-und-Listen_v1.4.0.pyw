@@ -34872,8 +34872,7 @@ class ListApp:
         dialog = self._new_dialog(heading, minsize=(900 if page is not None else 600, 490))
         container = tk.Frame(dialog, bg=self.theme["bg"])
         container.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        tk.Label(container, text=heading, bg=self.theme["bg"], fg=self.theme["text"],
-                 font=app_font(16, "bold"), anchor="w").pack(fill="x", pady=(0, 16))
+        glide_form.wrapped_label(container, self.theme, heading, app_font(16, "bold"), width=820 if page is not None else 520).pack(fill="x", pady=(0, 16))
         footer = tk.Frame(container, bg=self.theme["bg"])
         footer.pack(side="bottom", fill="x", pady=(16, 0))
         body = tk.Frame(container, bg=self.theme["bg"])
@@ -39326,8 +39325,8 @@ class ListApp:
             if self.view_mode != self.TABLE_VIEW:
                 return "break"
         dialog = self._new_dialog(glide_i18n.t("ui.show_table_columns_dialog.table_columns", "Tabellenspalten"))
-        outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=24, pady=22)
+        form = glide_form.build(dialog, self.theme, pad_x=24, pad_y=22, footer_gap=18)
+        outer = form.body
         self.register_theme_widget(outer, "bg")
         self.dialog_label(outer, glide_i18n.t("ui.show_table_columns_dialog.table_columns", "Tabellenspalten"), bold=True, size=16)
         self.dialog_label(outer, glide_i18n.t("ui.show_table_columns_dialog.the_choice_applies_only", "Die Auswahl gilt nur für die aktuell geöffnete Liste. "
@@ -39349,8 +39348,8 @@ class ListApp:
             check.pack(fill="x", pady=3)
             if key == "title":
                 check.configure(state="disabled")
-        buttons = ButtonFlow(outer, bg=self.theme["bg"], align="e")
-        buttons.pack(fill="x", pady=(18, 0))
+        buttons = ButtonFlow(form.footer, bg=self.theme["bg"], align="e")
+        buttons.pack(fill="x")
         def submit():
             columns = [key for key in self.TABLE_COLUMN_KEYS if variables[key].get()]
             if "title" not in columns:
@@ -39370,6 +39369,7 @@ class ListApp:
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted"))
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("button.save", "Speichern"), submit, "confirm"))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        form.fit()
         self._center_dialog(dialog, min_width=520, min_height=320)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)
@@ -67077,15 +67077,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """Zeigt die Kurzbeschreibung des Austauschformats zum Kopieren."""
         text = self.exchange_prompt_text()
         dialog = self._new_dialog(glide_i18n.t("ui.show_exchange_spec_dialog.show_exchange_format", "Austauschformat anzeigen"))
-        aussen = tk.Frame(dialog, bg=self.theme["bg"])
-        aussen.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        self.dialog_label(aussen, glide_i18n.t("ui.show_exchange_spec_dialog.exchange_format", "Austauschformat"), bold=True, size=16)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=14)
+        self.dialog_label(form.body, glide_i18n.t("ui.show_exchange_spec_dialog.exchange_format", "Austauschformat"), bold=True, size=16)
         self.dialog_label(
-            aussen,
+            form.body,
             glide_i18n.t("ui.show_exchange_spec_dialog.this_text_describes_the", "Dieser Text beschreibt das Format so, dass eine KI danach eine gültige "
             "Glide-Datei erzeugen kann. Kopieren und der Anfrage voranstellen."),
             color="muted", pady=(4, 10))
-        rahmen, feld = self._make_field(aussen)
+        rahmen, feld = self._make_field(form.body)
         rahmen.pack(fill="both", expand=True)
         feld.pack(fill="both", expand=True, padx=1, pady=1)
         anzeige = tk.Text(feld, wrap="word", font=app_font(10), relief="flat", bd=0,
@@ -67094,8 +67093,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         anzeige.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         anzeige.insert("1.0", text)
         anzeige.configure(state="disabled")
-        knoepfe = ButtonFlow(aussen, bg=self.theme["bg"])
-        knoepfe.pack(fill="x", pady=(14, 0))
+        knoepfe = ButtonFlow(form.footer, bg=self.theme["bg"])
+        knoepfe.pack(fill="x")
 
         def kopieren():
             self.root.clipboard_clear()
@@ -67106,6 +67105,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                              "confirm", width=190))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted", width=120))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        form.fit()
         self._center_dialog(dialog, min_width=760, min_height=560)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)

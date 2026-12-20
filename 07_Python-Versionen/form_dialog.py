@@ -138,4 +138,17 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     dialog.bind("<FocusIn>", focus_in, add="+")
     for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
         dialog.bind(sequence, wheel, add="+")
-    return SimpleNamespace(body=body, footer=footer, canvas=canvas, scrollbar=scrollbar, reveal=reveal, fit=fit)
+    def settle():
+        """Natürliche Größe festlegen: Beschriftungen, die erst nach der Breite umbrechen
+        (`dialog_label`), ändern ihren Höhenbedarf erst nach der Anordnung."""
+        if not dialog.winfo_exists():
+            return
+        for _ in range(4):
+            dialog.update_idletasks()
+            vorher = (outer.winfo_reqwidth(), outer.winfo_reqheight())
+            fit()
+            dialog.update_idletasks()
+            if vorher == (outer.winfo_reqwidth(), outer.winfo_reqheight()):
+                break
+
+    return SimpleNamespace(body=body, footer=footer, canvas=canvas, scrollbar=scrollbar, reveal=reveal, fit=settle)

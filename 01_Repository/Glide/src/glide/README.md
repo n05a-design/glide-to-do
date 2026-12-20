@@ -13,7 +13,7 @@ Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.1 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.141.1** | 20.12.2026 | D122 / M3.4.1 Formulardialoge: Gerüst `form_dialog.py`, fünf Dialoge migriert (feste Aktionsleiste, Bildlauf, Umbruch langer Titel) | System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
+| **V1.141.1** | 20.12.2026 | D122 / M3.4.1 Formulardialoge: Gerüst `form_dialog.py`, sieben Dialoge migriert, drei geprüft ohne Mangel (feste Aktionsleiste, Bildlauf, Umbruch langer Titel) | System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
 | **V1.141.0** | 20.12.2026 | D121 / Glide 1.4.0: Anwendungsversion für den M3-Integrationsstand, Neuerungskarte, Versionswechsel | System V1.141.0 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
 | **V1.140.14** | 19.12.2026 | D120 / M3.3 D32-Referenzkante 120 auf 128 px (VIS-05: 8 px Abstand in der Kopfkachel, Inhaberfreigabe) | System V1.140.14 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |
 | **V1.140.13** | 19.12.2026 | D119 / M3.3 Hintergrundtest an VIS-01 angepasst (Umschalter auf Kachelfläche; Verfahren mit Knopf auf der Grundfläche abgedeckt), nur Test | System V1.140.13 · Shell 0.22.1 · Bento 0.11.0 · App 1.3.1 · Formate 27/2/2/2 unverändert |

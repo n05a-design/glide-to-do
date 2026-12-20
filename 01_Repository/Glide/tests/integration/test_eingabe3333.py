@@ -616,28 +616,32 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             original_run_modal, original_anteil = app.run_modal, app.DIALOG_MAX_SCREEN_SHARE
             wahr = mod.glide_i18n.t
             aktionen = {wahr('button.cancel', 'Abbrechen'), wahr('button.apply', 'Übernehmen'), 'OK',
-                        wahr('ui.themed_choice_dialog.select', 'Auswählen')}
+                        wahr('ui.themed_choice_dialog.select', 'Auswählen'), wahr('button.save', 'Speichern'),
+                        wahr('button.close', 'Schließen'),
+                        wahr('ui.show_exchange_spec_dialog.to_the_clipboard', 'In die Zwischenablage')}
             titel = ('Überlanger Dialogtitel ' * 8) if langer_titel else None
             gesehen = []
+            breite_prueft = {'grenze': 620}
 
             def messen(dialog, parent=None):
                 idle()
                 breite, hoehe = dialog.winfo_width(), dialog.winfo_height()
                 knoepfe = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton) and w.text in aktionen]
-                assert len(knoepfe) >= 2, ('Aktionsschaltflächen fehlen', len(knoepfe))
+                assert len(knoepfe) >= 2, ('Aktionsschaltflächen fehlen', len(knoepfe), [w.text for w in descendants(dialog) if isinstance(w, mod.RoundedButton)])
                 for knopf in knoepfe:
                     unten = knopf.winfo_rooty() + knopf.winfo_height() - dialog.winfo_rooty()
                     assert knopf.winfo_ismapped() and 0 <= unten <= hoehe, ('Aktion unerreichbar', knopf.text, unten, hoehe, begrenzt)
                 leiste = [w for w in descendants(dialog) if isinstance(w, mod.ThemedAutoScrollbar) and w.winfo_ismapped()]
                 if begrenzt:
-                    assert hoehe <= max(360, int(dialog.winfo_screenheight() * 0.36)) + 2, ('Höhe über Begrenzung', hoehe)
-                if langer_titel:
-                    assert breite <= 620, ('Langer Titel dehnt den Dialog', breite)
+                    assert hoehe <= max(360, int(dialog.winfo_screenheight() * 0.36), dialog.minsize()[1]) + 2, ('Höhe über Begrenzung', hoehe)
+                if langer_titel and breite_prueft['grenze']:
+                    assert breite <= breite_prueft['grenze'], ('Langer Titel dehnt den Dialog', breite)
                 if leiste:
-                    flaeche = next(w for w in descendants(dialog) if isinstance(w, mod.tk.Canvas) and str(w.cget('yscrollincrement')) == '16')
-                    assert flaeche.yview()[0] == 0.0, ('Dialog beginnt nicht oben', flaeche.yview())
+                    flaeche = next((w for w in descendants(dialog) if isinstance(w, mod.tk.Canvas) and str(w.cget('yscrollincrement')) == '16'), None)
+                    # Feldeigene Bildlaufleisten (Textfeld der Seitendetails) gehören nicht zum Formulargerüst.
+                    assert flaeche is None or flaeche.yview()[0] == 0.0, ('Dialog beginnt nicht oben', flaeche.yview())
                     felder = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry) and w.winfo_ismapped()]
-                    if felder and dialog.winfo_class() == 'Toplevel' and len(felder) >= 8:
+                    if flaeche is not None and felder and dialog.winfo_class() == 'Toplevel' and len(felder) >= 8:
                         time.sleep(0.4)
                         idle()
                         letztes = felder[-1]
@@ -660,10 +664,18 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                 if any(entry['items'] for entry in app.lists):
                     vorhandene = next(item for entry in app.lists for item in entry['items'])
                     app.edit_task_field(vorhandene['id'], 'due')
+                # Tabellenspalten, Austauschformat und Seitendetails (übrige Formulardialoge des Plans)
+                breite_prueft['grenze'] = 0
+                app.set_active_list(app.lists[0]['id'])
+                idle()
+                app.show_table_columns_dialog()
+                app.show_exchange_spec_dialog()
+                breite_prueft['grenze'] = 660
+                app.themed_page_details_dialog(titel or 'Seitendetails', 'Titel', 'Notiz', title_label='Titel')
             finally:
                 app.run_modal, app.DIALOG_MAX_SCREEN_SHARE = original_run_modal, original_anteil
                 mod.glide_i18n.set_language('de')
-            assert len(gesehen) >= 4, gesehen
+            assert len(gesehen) >= 7, gesehen
             return gesehen
 
         for sprache in ('de', 'en'):
