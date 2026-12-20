@@ -200,7 +200,7 @@ Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zähl
 
 | ID | Objekttyp | Persistente Kennung | Heute | Vorschlag Standardsymbol (bestehender `ICONS`-Schlüssel) | Anzeigeorte |
 |---|---|---|---|---|---|
-| SYM-T01 | Aufgabenliste | `list_kind = tasks` | nur individuelles Icon | `list` | Seitenleiste, Übersichten, Suche, Angeheftet, Seitenkopf |
+| SYM-T01 | Aufgabenliste | `list_kind = tasks` | nur individuelles Icon | `list` | Seitenleiste, Übersichten, Suche, Angeheftet (Seitenkopf bewusst ausgenommen) |
 | SYM-T02 | Notiz | `list_kind = note` | nur individuelles Icon, in einem Pfad `description` | `description` | wie SYM-T01 |
 | SYM-T03 | Zeichnung | `list_kind = drawing` | nur individuelles Icon | `drawing` | wie SYM-T01 |
 | SYM-T04 | Seite | `list_kind = page` | in einem Pfad `pages` | `pages` | wie SYM-T01 |
@@ -211,16 +211,18 @@ Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zähl
 | SYM-T09 | Gespeicherter Filter | `SavedFilters` | offen zu klären | zu entscheiden | Seitenleiste, Suche |
 | SYM-T10 | Vorlage | Vorlagenkatalog | `templates` als Systemglyphe | zu entscheiden, ob Objekttyp | Vorlagenauswahl |
 
-**Anzeigeortmatrix (umgesetzt, Stand PR #271).** B = Bildsymbol (16 px, DPI-skaliert, `muted`; in gewählter Zeile `selection_text`), T = Textzeichen der Art, E = nur individuelles Symbol (Standard fehlt bewusst), – = nicht anwendbar.
+**Anzeigeortmatrix (umgesetzt, Stand PR #271).** B = Bildsymbol (16 px, DPI-skaliert, `muted`; in gewählter Zeile `selection_text`), T = Textzeichen der Art, A = ausgenommen (nur individuelles Symbol, genehmigt), E = nur individuelles Symbol (Standard fehlt), – = nicht anwendbar.
 
 | Art | Seitenleiste | Angeheftet (Leiste, Schiene) | Schnellauswahl und globale Suche | Übersicht, Kachel | Objektkopf | Filterliste | Vorlagenauswahl |
 |---|---|---|---|---|---|---|---|
-| Aufgabenliste, Notiz, Zeichnung, Seite, Galerie | B | B | T | T | E | – | – |
-| Ordner, Buch, Notizbuch | B | B | T | T | E | – | – |
+| Aufgabenliste, Notiz, Zeichnung, Seite, Galerie | B | B | T | T | A | – | – |
+| Ordner, Buch, Notizbuch | B | B | T | T | A | – | – |
 | Gespeicherter Filter | – (kein Baumeintrag) | T (Kachel „Angeheftete Filter“) | T | T | – | T | – |
 | Vorlage | – | – | – | – | – | – | T (bestehendes Zeichen ▤) |
 
-Offene Lücken, nicht verdeckt: Objektkopf zeigt weiter nur das individuelle Symbol; die Bibliotheksübersicht zeigt Bilder nur bei individuellem Symbol; Filter und Vorlagen haben bewusst kein Bildsymbol und keine persistente Icon-Zuweisung.
+**Genehmigte Ausnahme (Inhaberentscheidung 20.12.2026, D116/D71):** Der Objektkopf zeigt weiterhin ausschließlich individuell zugewiesene Symbole. Ein Standardsymbol dort ist nicht erforderlich, die feste Textachse nach D71 und die Titelausrichtung bleiben unverändert. Der Objektkopf ist damit ein bewusst ausgenommener Anzeigeort (Spalte „Objektkopf“ = A), keine unvollständige Umsetzung. Verbindlich festgehalten in: Anzeigeortmatrix (hier), Standardsymbolmatrix (SYM-T01 bis T10, Anzeigeorte), A-40, Abnahmekriterien SYM-01 (Abschnitt 10) und `docs/20_FUNKTIONEN.md`, `docs/ARBEITSRICHTUNG.md` (D116).
+
+Offene Lücken, nicht verdeckt: die Bibliotheksübersicht zeigt Bilder nur bei individuellem Symbol (zur Entscheidung unten); Filter und Vorlagen haben bewusst kein Bildsymbol und keine persistente Icon-Zuweisung.
 
 **Kontrast (gemessen, `contrast_ratio`, alle Designs und Kontrastdesigns).** Ruhezeile `muted`/`card` 5,1 bis 12,0; überfahren `muted`/`hover` 4,1 bis 8,9 (jeweils ≥ 3:1, WCAG 1.4.11). Gewählte Zeile: `muted` auf `selection` erreichte nur 1,0 bis 2,2 und wurde deshalb durch `selection_text` ersetzt (3,1 bis 9,1). Die Seitenleiste nutzt dafür die Zustandsangabe des Baums (`-image {normal selected gewählt}`), Angeheftet und Schiene wählen die Farbe nach dem aktiven Zustand. Der Test prüft die **produktiven** Farben (nach `legible_text_roles`) in allen 10 Designs mit allen 8 Akzentfarben (80 Kombinationen): Auswahl mindestens 4,51:1, Ruhe mindestens 4,96:1, überfahren mindestens 3,57:1 (`glass_dark`). Die Rohwerte der Themenwörterbücher in der HTML-Übersicht (Dark gewählt 3,07) sind niedriger als die produktive Darstellung, weil die Lesbarkeitsrollen die Auswahlfarbe nachziehen.
 
@@ -314,7 +316,7 @@ Die Zuordnung ist ein Vorschlag. Ob und wann 1.4.x veröffentlicht wird, entsche
 | M3.4.3 (A-34) | Erst nach abgenommenem A-30/A-32. Standardwerte der Hilfen und Entfernen der Aufruferparameter in einem Paket. Bento `DEFAULT_TOKENS` unverändert. Vorab-Lauf aller Dialogserien. |
 | M3.4.4 (A-35) | Messkampagne je Ansicht. Nur belegte Inkonsistenzen. D112/D113-Regression. Zeilenhöhenverträge (`row.task`, `row.compact`) unverändert. |
 | M3.4.5 (A-36) | Tote Parameter entfernt, Rollenreferenz „genutzt von“, Entscheidung zur Host-Übernahme der Projektion, vollständige Plattformqualifizierung. Release nur auf Freigabe. |
-| SYM-01 (A-40) | Abschnitt 5, Punkt 5. |
+| SYM-01 (A-40) | Abschnitt 5, Punkt 5. Der Objektkopf ist als Anzeigeort genehmigt ausgenommen (nur individuelle Symbole, D71-Textachse); die Abnahme prüft dort nur, dass individuelle Symbole unverändert erscheinen. Persönliche Abnahme auf dem zusammengeführten Main-Stand, nicht erfolgt. |
 
 Für alle gilt: volle Grundstufe vor jedem Push, WA-50/T322 nur absenken, Lieferparität, DE/EN, hell/dunkel, Tastatur, native Fenstergeometrie, unveränderte Datenintegrität.
 
