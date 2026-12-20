@@ -53,6 +53,8 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     body = tk.Frame(outer, bg=background)
     body.pack(fill="both", expand=True, pady=(pad_y, 0))
 
+    armed = {"on": False}
+
     def fit(_event=None):
         if not dialog.winfo_exists():
             return
@@ -72,6 +74,8 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
             scrollbar.pack_forget()
         canvas.itemconfigure(window, width=width, height=height)
         canvas.configure(scrollregion=(0, 0, width, height))
+        # Erst mit angeordnetem Bildlaufbereich folgt der Bildlauf dem Fokus (kein Bildlauf aus einem Zwischenzustand).
+        armed["on"] = canvas.winfo_height() > 1 and dialog.winfo_viewable()
         # Die natürliche Dialoggröße folgt weiter dem Inhalt.
         if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != outer.winfo_reqwidth():
             canvas.configure(height=need, width=outer.winfo_reqwidth())
@@ -85,14 +89,25 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
             return
         if canvas.winfo_height() <= 1 or not widget.winfo_viewable():
             return  # noch nicht angeordnet: kein Bildlauf aus einem Zwischenzustand
+        first = dialog.tk_focusNext()
+        for _ in range(200):  # erstes Feld im Inhaltsbereich (die feste Aktionsleiste liegt davor in der Reihenfolge)
+            if first is None or str(first).startswith(str(outer) + "."):
+                break
+            first = first.tk_focusNext()
+        if widget is first:
+            canvas.yview_moveto(0)  # das erste Feld zeigt den Formularkopf mit
+            return
         top = widget.winfo_rooty() - outer.winfo_rooty()
         total = float(canvas.cget("scrollregion").split()[3])
         wanted = glide_interaction.scroll_target(top, top + widget.winfo_height(), canvas.canvasy(0),
                                                  canvas.winfo_height(), total, SCROLL_STEP, TEXT_MARGIN)
         if wanted is not None:
             canvas.yview_moveto(wanted)
+            canvas.update_idletasks()
+            # Die Schrittweite kann den letzten Rest verfehlen: dann bis zum Ende scrollen.
+            if widget.winfo_rooty() + widget.winfo_height() > canvas.winfo_rooty() + canvas.winfo_height():
+                canvas.yview_moveto(1.0)
 
-    armed = {"on": False}
     pending = set()
 
     def later(delay, command):
@@ -106,13 +121,27 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     def focus_in(event):
         # Der Anfangsfokus liegt im ersten Feld und der Dialog beginnt oben: Erst nach dem
         # Aufbau folgt der Bildlauf dem Fokus (sonst springt er durch Zwischenzustände).
+        # Tk meldet FocusIn auch an die Container des fokussierten Felds; nur das Feld selbst gilt.
         widget = event.widget
-        if armed["on"] and widget is not dialog and str(widget).startswith(str(outer) + "."):
+        if armed["on"] and widget is not dialog and str(widget) == str(dialog.tk.call("focus", "-lastfor", str(dialog))):
             later(0, lambda: reveal(widget))
 
-    def mapped(event):
-        if event.widget is dialog:
-            later(200, lambda: armed.update(on=True))
+    def step(delta):
+        """Tab und Umschalt+Tab: nächstes Feld fokussieren und sofort sichtbar machen.
+
+        Der Ablauf hängt weder von zugestellten Fokusereignissen noch von Wartezeiten ab: Das Fenster
+        muss keinen nativen Fokus haben (`focus -lastfor` liefert den Fokus dieses Fensters).
+        """
+        if not dialog.winfo_exists():
+            return None
+        name = dialog.tk.call("focus", "-lastfor", str(dialog))
+        current = dialog.nametowidget(name) if name else dialog
+        target = current.tk_focusPrev() if delta < 0 else current.tk_focusNext()
+        if target is None or not str(target).startswith(str(dialog)):
+            return None
+        target.focus_set()
+        reveal(target)
+        return "break"
 
     def ended(event):
         if event.widget is dialog:
@@ -123,7 +152,8 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
                     pass
             pending.clear()
 
-    dialog.bind("<Map>", mapped, add="+")
+    dialog.bind("<<NextWindow>>", lambda _event: step(1), add="+")
+    dialog.bind("<<PrevWindow>>", lambda _event: step(-1), add="+")
     dialog.bind("<Destroy>", ended, add="+")
 
     def wheel(event):

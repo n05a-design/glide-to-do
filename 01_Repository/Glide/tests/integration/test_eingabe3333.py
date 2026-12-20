@@ -642,15 +642,38 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                     assert flaeche is None or flaeche.yview()[0] == 0.0, ('Dialog beginnt nicht oben', flaeche.yview())
                     felder = [w for w in descendants(dialog) if isinstance(w, mod.tk.Entry) and w.winfo_ismapped()]
                     if flaeche is not None and felder and dialog.winfo_class() == 'Toplevel' and len(felder) >= 8:
-                        time.sleep(0.4)
+                        # Tab/Umschalt+Tab über die virtuellen Ereignisse: unabhängig von nativem Fokus und Wartezeiten.
+                        def sichtbar(widget):
+                            oben, unten = flaeche.winfo_rooty(), flaeche.winfo_rooty() + flaeche.winfo_height()
+                            return widget.winfo_rooty() >= oben - 1 and widget.winfo_rooty() + widget.winfo_height() <= unten + 1
+
+                        def fokus():
+                            name = dialog.tk.call('focus', '-lastfor', str(dialog))
+                            return dialog.nametowidget(name) if name else None
+                        felder = sorted(felder, key=lambda w: (w.winfo_rooty(), w.winfo_rootx()))  # Tab-Reihenfolge von oben nach unten
+                        felder[0].focus_set()
                         idle()
-                        letztes = felder[-1]
-                        letztes.focus_force()
-                        for _ in range(30):
+                        besucht = []
+                        for _ in range(80):
+                            dialog.event_generate('<<NextWindow>>')
                             idle()
-                            if letztes.winfo_rooty() + letztes.winfo_height() <= flaeche.winfo_rooty() + flaeche.winfo_height():
+                            aktuell = fokus()
+                            if isinstance(aktuell, mod.tk.Entry):
+                                assert sichtbar(aktuell), ('Tab: Feld nicht sichtbar', str(aktuell), aktuell.winfo_rooty(), flaeche.winfo_rooty(), flaeche.winfo_height(), flaeche.yview())
+                                besucht.append(str(aktuell))
+                            if aktuell is felder[-1]:
                                 break
-                        assert letztes.winfo_rooty() + letztes.winfo_height() <= flaeche.winfo_rooty() + flaeche.winfo_height(), 'Fokus folgt nicht im Bildlauf'
+                        assert felder[-1] in [fokus()] + [w for w in felder if str(w) in besucht], ('letztes Feld nicht erreichbar', len(besucht), len(felder))
+                        assert len(set(besucht)) >= len(felder) - 1, ('nicht alle Felder per Tab erreicht', len(set(besucht)), len(felder), besucht[:3], str(fokus()), [str(f) for f in felder][:3])
+                        for _ in range(80):
+                            dialog.event_generate('<<PrevWindow>>')
+                            idle()
+                            aktuell = fokus()
+                            if isinstance(aktuell, mod.tk.Entry):
+                                assert sichtbar(aktuell), ('Umschalt+Tab: Feld nicht sichtbar', str(aktuell), flaeche.yview())
+                            if aktuell is felder[0]:
+                                break
+                        assert fokus() is felder[0] and flaeche.yview()[0] == 0.0, ('Rückwärts nicht am Anfang', flaeche.yview())
                 gesehen.append((breite, hoehe, bool(leiste)))
                 dialog.destroy()
             app.run_modal = messen
