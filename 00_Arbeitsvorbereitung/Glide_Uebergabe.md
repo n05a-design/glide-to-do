@@ -1,8 +1,19 @@
 # Glide – Übergabe an eine neue Sitzung
 
+## Status Glide 1.4.0 (führend, 20.12.2026)
+
+- **Main:** `5fcdf129662565456712dff9ac352691109858cc`, Tree `086c60b24d464c4cff5d777510f40e6250327034` (Merge von PR #269, Tree identisch mit dem geprüften Kopf `6a34c633`).
+- **Versionen:** App 1.4.0 (unveröffentlichter Entwicklungskandidat), System V1.141.0, Shell 0.22.1, Bento 0.11.0, Formate 27/2/2/2. Der lokale Folgeschnitt M3.4.1 führt V1.141.1 und ist nicht gepusht.
+- **Abgeschlossen:** M0 bis M3.3 einschließlich G6.1 bis G6.4, D112 bis D115, VIS-01 bis VIS-05, Schnellerfassung als Referenzdialog (Inhaberabnahme 19.12.2026), Format-2-Checkpoint `3508f1c50dd6014b` für Main.
+- **Offen:** M3.4.1 bis M3.4.5 (M3.4.1 lokal umgesetzt, nicht integriert), D116/SYM-01 (nur Planung, Typmatrix im Audit), G6.6 (Abschluss je Host), M4 bis M7.
+- **Freigaben:** M2-Pin `d10a9200…` freigegeben; kein neuer Consumer-Pin. G6.5 zurückgestellt. Kein Release, kein Tag.
+- **Native Prüfgrenzen:** Linux und Windows Vollprüfung, Windows-Paket, macOS-Paket und CodeQL auf Main grün. Native macOS-Vollprüfung grün (Tree-gleich). Persönliche Abnahme macOS/Windows, Windows-DPI und Screenreader stehen aus und werden nicht simuliert.
+- **Veröffentlichungsstatus:** nicht veröffentlicht, keine automatische Veröffentlichung.
+- **Maßgeblicher Bericht:** [Glide_1_4_Vollstaendigkeitsaudit.md](Glide_1_4_Vollstaendigkeitsaudit.md).
+
 ## Nachtrag 19.12.2026: M3.1–M3.3 auf Entwurfs-PR #268, Schnellerfassung R01/R02
 
-System V1.141.1, Glide Shell 0.22.1, Glide Bento 0.11.0, App 1.3.1, Formate 27/2/2/2. Variante A (Gestaltungsvertrag in der Shell, Bento projiziert) ist Inhaberentscheidung. Der Stand liegt auf dem Branch `claude/glide-m3-design-system-pilot` und im **Entwurfs**-PR #268 (nicht gemergt; Main ist `4f7a3793ecc6e7ed28afca1f15f6b9abd3dbe50b`, PR #265–#267 sind integriert, die CodeQL-Umstellung ist durch PR #267 erledigt). Enthalten: Designinventar ([Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)), Vertragsentwurf ([Glide_M3_2_Gestaltungsvertrag.md](Glide_M3_2_Gestaltungsvertrag.md)), `design_contract`, `design_projection`, Pilot Schnellerfassung, Pilotmesswerkzeuge. R01 (`880512bb`, Windows-Befund: überschriebene Configure-Bindung, System V1.140.1) und R02 (Tastaturbearbeitung nach Fehlern, Speicherbestätigung im Aktionsbereich, System V1.141.1) betreffen nur `show_quick_capture`. M3.4 und Consumer-Pin bleiben gesperrt; die persönliche Abnahme steht aus.
+System V1.140.14, Glide Shell 0.22.1, Glide Bento 0.11.0, App 1.3.1, Formate 27/2/2/2. Variante A (Gestaltungsvertrag in der Shell, Bento projiziert) ist Inhaberentscheidung. Der Stand liegt auf dem Branch `claude/glide-m3-design-system-pilot` und im **Entwurfs**-PR #268 (nicht gemergt; Main ist `4f7a3793ecc6e7ed28afca1f15f6b9abd3dbe50b`, PR #265–#267 sind integriert, die CodeQL-Umstellung ist durch PR #267 erledigt). Enthalten: Designinventar ([Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)), Vertragsentwurf ([Glide_M3_2_Gestaltungsvertrag.md](Glide_M3_2_Gestaltungsvertrag.md)), `design_contract`, `design_projection`, Pilot Schnellerfassung, Pilotmesswerkzeuge. R01 (`880512bb`, Windows-Befund: überschriebene Configure-Bindung, System V1.140.1) und R02 (Tastaturbearbeitung nach Fehlern, Speicherbestätigung im Aktionsbereich, System V1.141.1) betreffen nur `show_quick_capture`. M3.4 und Consumer-Pin bleiben gesperrt; die persönliche Abnahme steht aus.
 
 ### Inhaberabnahme M3.3 (19.12.2026)
 
@@ -75,7 +86,7 @@ D104: Unterzeilentexte der gemeinsamen Kopfkarte verwenden die Kartenfarbe; synt
 
 Nächster Schritt: Lieferabgleich und Vollqualifizierung des neuen Kandidaten, danach gemeinsames Git-Tor und erst nach Freigabe Consumer-Übernahme. Die Rot-/Grün-Nachweise und offenen Gates stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
 
-Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.4.0 und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
+Glide Shell 0.19.1, Glide Bento 0.10.2 (Mindest-Shell 0.19.1), System V1.134.2, Softwarekatalog 2026.12.15. App 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) und persistente Formate 27/2/2/2 bleiben unverändert. Statische Aktionsbeschriftungen ohne Auslassungspunkte; funktionale Kürzung und Benutzerdaten bleiben geschützt. Fensterwegtest mit expliziter Menüinventur und direkter Ordneranlage; Bento-Lifecycle-Korrektur lokal gezielt qualifiziert. Neu versionierter Gesamtstand noch nicht vollqualifiziert. Entwicklungsstand, kein freigegebener Pin. Git-Blob-Checkpoint, volle CI, Owner-Freigabe und getrennte Host-Übernahmen bleiben erforderlich.
 
 D104 CI-Nachlauf (15.12.2026), PR #261: Grundstufe auf `556e7e2b` ([Push-Lauf 49529134743](https://github.com/n05a-design/glide-to-do/actions/runs/49529134743)) scheiterte in T352 an der alten Satzzeichenregel. Dialog-Aktionskennungen bleiben unverändert und werden unabhängig geprüft; letzter statischer Galerie-Leertext DE/EN und Lieferkopie angepasst. Lokale Rot-Gegenprobe reproduziert, gezielte Grünprüfung 15/15. Framework-Paketbytes, Schnittstellen, Produkt- und Formatversionen unverändert; Korrektur im noch ungeprüften D104-Entwicklungsschnitt. Erneute GitHub-Vollmatrix, neuer commitgebundener Checkpoint und Inhaberfreigabe offen.
 
@@ -109,7 +120,7 @@ D104: Entwicklungskandidat Shell 0.19.1, Bento 0.10.2, System V1.134.2; Bento be
 
 Historischer Auftrag FW07: Galeriefehler reproduzieren und korrigieren; durch FW09 lokal erfüllt. Weitere Konsolidierung und Freigaben siehe aktuellen Abschnitt. KI-unterstützte Umsetzung, menschliche Freigaben bleiben erforderlich.
 
-Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.139.0 · Glide Shell 0.21.2 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
+Stand 20.12.2026 · Glide 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) · Glide-System V1.139.0 · Glide Shell 0.21.2 · Glide Bento 0.10.2 · Entscheidungen D01–D116 · Formate 27/2/2/2
 
 Am 13.12.2026 auf den aktuellen Einstieg gekürzt. Die vollständigen Vorfassungen bleiben unter den historischen Nachweisen verlinkt.
 

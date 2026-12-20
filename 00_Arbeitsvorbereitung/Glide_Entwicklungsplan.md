@@ -194,9 +194,9 @@ Abnahme des späteren Schnitts je Typ und Ansicht umfasst Standard, individuelle
 
 **Analysefortschreibung 04.11.2026:** [§21.62](#2162-stand-roadmap-und-mehrwertanalyse-vom-04112026) ordnet den damaligen 3.50.2-Stand, laufende Abschlussarbeiten und neue Mehrwertvorschläge ein. Die drei möglichen Ausbaupakete sind nicht ausgewählt; bestehende IDs und Entscheidungen bleiben maßgeblich.
 
-Stand 20.12.2026 · Glide 1.4.0 (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
+Stand 20.12.2026 · Glide 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) (unveröffentlichter Kandidat) · Aufgabenformat 27 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0.
 
-Stand 20.12.2026 · Glide 1.4.0 (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.139.0 · Shell 0.21.2 · Bento 0.10.2.
+Stand 20.12.2026 · Glide 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) (unveröffentlichter lokaler Entwicklungskandidat) · Aufgabenformat 27 · Glide-System V1.139.0 · Shell 0.21.2 · Bento 0.10.2.
 
 **Integrationsabschluss (05.12.2026):** PR [#215](https://github.com/n05a-design/glide-to-do/pull/215) ist vom Inhaber gemergt (Main `287a3a14`). Windows-Vollprüfung bleibt rot, jetzt in `test_ki_arbeitsablauf` (Kontextpaket); die Prüfung meldet die Ursache künftig ausdrücklich. Repository-Schutzbefund, konsolidierte Owner-Entscheidungen A–F und Abnahmevorbereitung stehen in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026).
 

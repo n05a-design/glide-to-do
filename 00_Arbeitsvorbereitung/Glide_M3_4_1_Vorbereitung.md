@@ -2,6 +2,8 @@
 
 Stand: 20.12.2026 · Glide 1.4.0, System V1.141.1 · **Nur Planung.** M3.4.1 bleibt gesperrt bis zur persönlichen Pilotabnahme **und** zur gesonderten Freigabe. Datengrundlage: statische Auswertung von `app.pyw` (AST, 55 Dialogfunktionen, 612 Abstandsargumente). Es gibt **keine Nutzungstelemetrie**; „Aufrufstellen“ (Zahl der Verweise in `app.pyw`) ist nur ein Näherungswert für die Nutzungshäufigkeit.
 
+**Ausführungsstand (20.12.2026, Nachtrag):** Die sechs vorbereiteten Dialoge wurden gemessen und lokal umgesetzt (Commit `a31c84e4`, System V1.141.1, nicht gepusht). `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field` und `ask_template_fields` nutzen das Hostmodul `form_dialog.py` (feste Aktionsleiste, Bildlauf bei Bedarf, umbrechende Titel). `create_container_dialog` wurde geprüft und bewusst nicht migriert, weil er bereits eigenen Bildlauf und eine feste Aktionsleiste hat. Messwerte, Defekte und Nachweise stehen im [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) (A-30) und im CHANGELOG. Die übrigen sechs Dialoge des Plans bleiben offen (A-31).
+
 ## 1. Auswahlkriterien
 Häufigkeit (Aufrufstellen), Vergleichbarkeit mit der Schnellerfassung (Beschriftung + Feld + Hinweis + Aktionsleiste), belegte Inkonsistenz, mögliche Kleinfensterprobleme, wiederkehrende Formularrollen, geringes funktionales Risiko (kurze Funktion, keine Domänenlogik im Layout).
 

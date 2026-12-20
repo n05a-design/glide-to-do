@@ -1,6 +1,6 @@
 # M3.1 – Designinventar und Entscheidungsvorlage zu den Gestaltungsverträgen (D115)
 
-Stand 20.12.2026 · Quellstand Main `b6143008` · Glide 1.4.0 · Glide-System V1.139.0 · Shell 0.21.2 · Bento 0.10.2
+Stand 20.12.2026 · Quellstand Main `b6143008` · Glide 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) · Glide-System V1.139.0 · Shell 0.21.2 · Bento 0.10.2
 
 M3.1 ist eine **rein lesende Bestandsaufnahme**. Es wurde kein Produktcode, keine Token-Architektur und keine Geometrie geändert. M3.2–M3.4 sind nicht freigegeben. Die Zählungen stammen aus statischer Analyse (reproduzierbar mit `design_inventar.py`, siehe Abschnitt 9); sie zählen Ausdrücke, nicht Pixel auf dem Bildschirm.
 
