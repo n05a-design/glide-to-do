@@ -262,7 +262,7 @@ mit Aktionssuffix sind insoweit durch diese Owner-Klarstellung abgelöst.
 
 Persönliche Inhaberabnahme am 19.12.2026 (macOS, visuell): Der lokale Integrationskandidat `881ef70a` (damals System V1.140.9, Shell 0.22.1, Bento 0.11.0, App 1.3.1, Formate 27/2/2/2) wurde ohne weitere Beanstandung abgenommen und zur technischen Integration freigegeben; sie umfasst VIS-01 bis VIS-06, UX-01 bis UX-03, den 8-px-Abstand der Kopfkachel, den 12-px-Abstand über dem Einstellungsfuß, die Auffindbarkeit der Sicherungsaktionen, die zusammengeführte Herzzeile und die macOS-Symbolkorrektur. Übertragbarkeit: Die Neubasierung auf den gepushten Windows-Teststand `5d978254` (Versionsfolge V1.140.6 bis V1.140.10, dann V1.141.1 für diese Dokumentation) ändert gegenüber `881ef70a` ausschließlich Versionsdatei, Testdatei `test_eingabe3333.py` und Dokumente (geprüft mit `git diff --name-only`, kein Produktcode, keine Ressource); die visuelle Freigabe bleibt damit übertragbar. Nicht abgedeckt und weiter offen: persönliche Windows-DPI-Abnahme (A10), Screenreader-Abnahme, Windows-Vollprüfung, native macOS-Qualifizierung des zusammengeführten Trees, Paketierungen, CodeQL, Merge-Gate; die heutige Freigabe ersetzt keine davon.
 
-### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.141.1, Shell 0.22.1)
+### Visuelle Produktabnahme VIS-01 bis VIS-05 (Inhaberabnahme 19.12.2026, V1.140.14, Shell 0.22.1)
 
 Fünf Befunde aus dem macOS-Screenshot; jeder wird in der verantwortlichen Schicht gelöst und gilt für alle Verbraucher.
 

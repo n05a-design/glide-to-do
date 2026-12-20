@@ -1,6 +1,6 @@
 # M3.2 – Gemeinsamer semantischer Gestaltungsvertrag und M3.3-Pilotvorbereitung
 
-Stand 20.12.2026 · Basis Main `b6143008` (Tree `f1499e74`) · Glide 1.4.0 (Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben; aktuell siehe Übergabe, Abschnitt Status 1.4.0) · System V1.139.0 · Shell 0.21.2 · Bento 0.10.2 · Grundlage: [Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)
+Stand 20.12.2026 · Basis Main `b6143008` (Tree `f1499e74`) · Glide 1.4.0 · Inhaltsstand damals (19.12.2026): Glide 1.3.1, System V1.139.0 · Shell 0.21.2 · Bento 0.10.2 · Grundlage: [Glide_M3_1_Designinventar.md](Glide_M3_1_Designinventar.md)
 
 Dies ist ein **Entwurf zur Inhaberentscheidung**. Es wurde kein Produktcode geändert, keine Token-Architektur eingeführt, kein Consumer-Pin gewechselt und keine Version erhöht. Isolierte Machbarkeitsproben sind erlaubt, wurden aber nicht benötigt: Die Aussagen stützen sich auf Quellanalyse und vorhandene Prüfwerkzeuge. Nicht jeder Zahlenwert wird zum Token.
 

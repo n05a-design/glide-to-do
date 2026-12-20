@@ -8,6 +8,8 @@ System **V1.141.1**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/
 
 **Nach der Änderung:** natürliche Größen unverändert (216, 387, 496, 508/537, 227, 347 px Höhe), bei begrenzter Höhe alle Aktionen sichtbar mit Bildlauf, lange Titel brechen bei 460 px um (Breite höchstens 518 px). Rot-Grün: der neue Block in `test_eingabe3333` schlägt auf dem vorherigen `app.pyw` an der Dialogbreite (1504 px) fehl und besteht jetzt (DE/EN, begrenzt/normal, kurzer/langer Titel). Modulbudget WA-50/T322 nachgezogen: 74544 → 74525 Zeilen, ListApp 51967 → 51947, Methoden unverändert.
 
+**Versions- und Dokumentationsintegrität (20.12.2026, Werkzeug und Dokumente, kein Laufzeitcode):** `versionswechsel.py` schrieb bisher jede von der Standprüfung gemeldete Zeile pauschal um und verfälschte so beim Wechsel auf 1.4.0 historische Angaben, zudem ersetzte der Handschnitt V1.141.x ältere Systemnummern. Jetzt gilt: Klasse A (aktuelle Standzeile) wird fortgeschrieben, Klasse B (Beleg mit Marke `<!-- historisch -->`) nie, Klasse C (festgeschriebenes Dokument) nie. Das Werkzeug schreibt nur R1/R2-Befunde um, hält den Teil ab „Inhaltsstand damals“ unverändert und endet mit Fehler, wenn die Standprüfung danach nicht grün ist. Neue Regel R16 der Standprüfung: aktuelle App-Version nicht neben alten System-, Shell- oder Bento-Ständen. 28 Zeilen aus der Git-Historie wiederhergestellt oder getrennt. Regressionstests in `test_versionspflege` und `test_standpruefung`. Beschreibung in `docs/DOKUMENTENPFLEGE.md`.
+
 ## 1.4.0 – Unveröffentlicht (Entwicklungskandidat, 20.12.2026)
 
 Integration des Gestaltungssystems.

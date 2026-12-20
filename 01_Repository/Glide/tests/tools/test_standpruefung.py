@@ -464,5 +464,37 @@ class Einstiegspruefung(unittest.TestCase):
         self.assertGreater(stand.suite_anzahl(), 0)
 
 
+class Komponentenstand(unittest.TestCase):
+    AKTUELL = {"Glide-System": "1.141.1", "Glide Shell": "0.22.1", "Glide Bento": "0.11.0"}
+
+    def test_r16_meldet_alte_komponentenstaende_neben_aktueller_app_version(self):
+        satz = "Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0"
+        fehler = stand.komponentenfehler(satz, self.AKTUELL)
+        self.assertEqual(len(fehler), 3, fehler)
+
+    def test_r16_erlaubt_aktuelle_staende_und_den_vermerkten_inhaltsstand(self):
+        aktuell = "Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 (Mindest-Shell 0.19.1)"
+        self.assertEqual(stand.komponentenfehler(aktuell, self.AKTUELL), [])
+        damals = ("Stand 20.12.2026 · Glide 1.4.0 · Inhaltsstand damals (12.12.2026): "
+                  "Glide 1.3.1, Glide-System V1.132.0 · Shell 0.17.0 · Bento 0.8.0")
+        self.assertEqual(stand.komponentenfehler(damals, self.AKTUELL), [])
+
+    def test_beleg_mit_marke_zaehlt_nicht_als_standzeile(self):
+        text = ("# Titel\n\nStand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27\n\n"
+                "Stand 12.12.2026 · Glide 1.3.1 · Glide-System V1.132.0 <!-- historisch -->\n")
+        befund = stand.Befund("1.4.0", {}, None, self.AKTUELL)
+        stand.datei_pruefen(befund, "Pruefling.md", text)
+        self.assertEqual(befund.fehler, [])
+        ohne = text.replace(" <!-- historisch -->", "")
+        befund = stand.Befund("1.4.0", {}, None, self.AKTUELL)
+        stand.datei_pruefen(befund, "Pruefling.md", ohne)
+        self.assertTrue(any("(R2)" in f for f in befund.fehler), befund.fehler)
+
+    def test_die_ablage_nennt_keine_gemischten_staende(self):
+        befund = stand.lauf([stand.REPO.parents[1]], (stand.REPO / "VERSION").read_text().strip())
+        gemischt = [f for f in befund.fehler if "(R16)" in f]
+        self.assertEqual(gemischt, [])
+
+
 if __name__ == "__main__":
     unittest.main()

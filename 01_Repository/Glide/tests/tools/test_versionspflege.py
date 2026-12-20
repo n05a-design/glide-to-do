@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Atomarer Versionsschreibweg und begrenzte Aufbewahrung ohne Git-Indexänderung."""
 import ast
+import re
 import importlib.util
 import os
 from pathlib import Path
@@ -81,6 +82,39 @@ class Pflege(unittest.TestCase):
             self.assertEqual(list(Path(folder).iterdir()), [path])
             namespace['schreibe'](path, 'Neu\n')
             self.assertEqual(path.read_bytes(), b'Neu\n')
+
+    def fortschreiben_namensraum(self):
+        tree = ast.parse((REPO / 'scripts/pflege/versionswechsel.py').read_text('utf-8'))
+        namen = {'HISTORISCH_MARKE', 'STANDPRAEFIX', 'INHALTSSTAND_DAMALS'}
+        knoten = [n for n in tree.body if (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in namen for t in n.targets))
+                  or (isinstance(n, ast.FunctionDef) and n.name == 'fortschreiben')]
+        namespace = {'re': re}
+        exec(compile(ast.Module(body=knoten, type_ignores=[]), '<Fortschreibung>', 'exec'), namespace)
+        return namespace['fortschreiben']
+
+    def test_versionwechsel_schreibt_nur_kopfzeilen_fort_und_schont_belege(self):
+        f = self.fortschreiben_namensraum()
+        kopf = 'Stand 12.12.2026 · Glide 1.3.1 · Aufgabenformat 27'
+        self.assertEqual(f(kopf, '1.3.1', '1.4.0', '20.12.2026'), 'Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27')
+        # Klasse C: alter Inhaltsstand hinter „Inhaltsstand damals“ bleibt, auch Datum und Versionen darin
+        gemischt = 'Stand 12.12.2026 · Glide 1.3.1 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, System V1.132.0'
+        self.assertEqual(f(gemischt, '1.3.1', '1.4.0', '20.12.2026'),
+                         'Stand 20.12.2026 · Glide 1.4.0 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, System V1.132.0')
+        # Klasse B: Belege mit Marke nie anfassen
+        beleg = 'Stand 18.12.2026 · Glide 1.3.1 · Glide-System V1.139.0 <!-- historisch -->'
+        self.assertEqual(f(beleg, '1.3.1', '1.4.0', '20.12.2026'), beleg)
+        # Eine Zeile ohne Standkopf oder ohne alte Version wird nicht geraten
+        self.assertEqual(f('Status as of 18.12.2026 · Glide 1.3.1 · Task format 27', '1.3.1', '1.4.0', '20.12.2026'),
+                         'Status as of 20.12.2026 · Glide 1.4.0 · Task format 27')
+        # ohne alte Version im fortschreibbaren Teil wird nichts geraten
+        for zeile in ('**Stand 05.12.2026: umgesetzt** als Commit',
+                      'Stand 12.12.2026 · Inhaltsstand damals (12.12.2026): Glide 1.3.1'):
+            self.assertEqual(f(zeile, '1.3.1', '1.4.0', '20.12.2026'), zeile)
+
+    def test_versionswechsel_schreibt_nur_r1_und_r2_befunde_um(self):
+        source = (REPO / 'scripts/pflege/versionswechsel.py').read_text(encoding='utf-8')
+        self.assertIn('(R[12]\\)$', source)
+        self.assertNotIn('text[nummer - 1].replace(ALT, NEU)', source)
 
     def retention_module(self):
         spec = importlib.util.spec_from_file_location('pflege_retention_test', REPO / 'scripts/pflege/ablage_kuerzen.py')

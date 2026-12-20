@@ -59,6 +59,13 @@ R10 Jede Moduldatei neben `app.pyw` steht in allen Dokumenten und Skripten, die
     folgt seit 09.10.2026 den Modulen dieses Ordners, nicht dem Quellbaum.
 R11 Jeder relative Link eines aktiven Dokuments führt zu einer vorhandenen
     Datei. Anlass: das Aufräumen leerer Ordner am 29.09.2026.
+R16 Eine Standzeile eines fortgeschriebenen Dokuments, die die aktuelle App-
+    Version nennt, nennt Glide-System, Shell und Bento ebenfalls nur in ihrem
+    aktuellen Stand. Ältere Komponentenstände stehen im Satzteil „Inhaltsstand
+    damals (Datum): …“; dieser Teil bleibt beim Versionswechsel unverändert.
+    Eine Zeile mit der Marke `<!-- historisch -->` ist ein Nachweis (Klasse B):
+    Sie zählt nicht als Standzeile, die Regeln R1 bis R3 und R16 übergehen sie,
+    und `versionswechsel.py` schreibt sie nie fort.
 R12 Ein fortgeschriebener Titel behauptet keinen älteren Glide-Stand.
 R13 Der erste Vollprüfungsaufruf eines fortgeschriebenen Dokuments verwendet
     in seinem Protokollpfad die aktuelle Version oder einen Platzhalter.
@@ -262,6 +269,47 @@ def versionen(text: str) -> list[str]:
     return VERSION_MUSTER.findall(FREMDE_ANGABEN.sub(" ", aussage(text)))
 
 
+# Klasse B: Belegzeilen mit unveränderlichen Angaben (Version, Commit, Datum).
+HISTORISCH_MARKE = "<!-- historisch -->"
+# Klasse C (Teil einer Standzeile): Alter Inhaltsstand hinter diesem Stichwort.
+DAMALS = re.compile(r"Inhaltsstand\s+damals")
+KOMPONENTEN = (
+    ("Glide-System", re.compile(r"System\s+V(\d+\.\d+(?:\.\d+)?)")),
+    ("Glide Shell", re.compile(r"(?<!Mindest-)Shell\s+(\d+\.\d+\.\d+)")),
+    ("Glide Bento", re.compile(r"Bento\s+(\d+\.\d+\.\d+)")),
+)
+
+
+def komponenten_stand() -> dict[str, str]:
+    """Aktuelle Komponentenversionen aus den Quellen (nicht aus Dokumenten)."""
+    def lesen(pfad: Path, muster: str) -> str:
+        treffer = re.search(muster, pfad.read_text(encoding="utf-8"), re.M)
+        return treffer.group(1) if treffer else ""
+    return {
+        "Glide-System": (REPO / "GLIDE_SYSTEM_VERSION").read_text(encoding="utf-8").strip(),
+        "Glide Shell": lesen(REPO / "src/glide/glide_shell/__init__.py", r'^SHELL_VERSION = "([^"]+)"'),
+        "Glide Bento": lesen(REPO / "src/glide/glide_bento/__init__.py", r'^BENTO_VERSION = "([^"]+)"'),
+    }
+
+
+def aktueller_teil(satz: str) -> str:
+    """Der Teil einer Standzeile vor „Inhaltsstand damals“; nur er wird fortgeschrieben."""
+    treffer = DAMALS.search(satz)
+    return satz[:treffer.start()] if treffer else satz
+
+
+def komponentenfehler(satz: str, aktuell: dict[str, str]) -> list[str]:
+    """R16: Komponentenstände vor „Inhaltsstand damals“, die nicht der Quelle entsprechen."""
+    fehler = []
+    teil = aussage(aktueller_teil(satz))
+    for name, muster in KOMPONENTEN:
+        for wert in muster.findall(teil):
+            soll = aktuell.get(name)
+            if soll and als_tupel(wert) != als_tupel(soll):
+                fehler.append(f"{name} {wert} (Quelle: {soll})")
+    return fehler
+
+
 def lieferformat(kurz: str) -> int | None:
     """`DATA_SCHEMA_VERSION` der gelieferten startbaren Fassung neben dieser README."""
     ablage = ablagewurzel(REPO)
@@ -384,8 +432,9 @@ def dokumente(wurzel: Path):
 
 class Befund:
     def __init__(self, version: str, formate: dict[str, int] | None = None,
-                 suiten: int | None = None):
+                 suiten: int | None = None, komponenten: dict[str, str] | None = None):
         self.version = version
+        self.komponenten = komponenten or {}
         formate = formate or {}
         self.format_aktuell = formate.get("DATA_SCHEMA_VERSION")
         self.format_niedrigst = formate.get("MIN_PORTABLE_BACKUP_SCHEMA_VERSION")
@@ -431,6 +480,8 @@ def datei_pruefen(befund: Befund, kurz: str, text: str) -> None:
 
     standzeilen: list[tuple[int, str, list[str]]] = []
     for nr, zeile in enumerate(zeilen, 1):
+        if HISTORISCH_MARKE in zeile:
+            continue  # Klasse B: Nachweis, keine Standangabe und nie aktuell
         for satz in saetze(zeile):
             if STANDZEILE.search(satz):
                 standzeilen.append((nr, satz, versionen(satz)))
@@ -506,6 +557,7 @@ def datei_pruefen(befund: Befund, kurz: str, text: str) -> None:
     versionsreferenz = (datiert and not any(werte for _nr, _z, werte in standzeilen)
                        and any(re.search(r"\[[^\]]+\]\(" + re.escape(ziel) + r"\)", text)
                                for ziel in referenzziele))
+    komponenten_pruefen(befund, kurz, standzeilen)
     if not passend and not versionsreferenz:
         if not standzeilen:
             befund.melden(kurz, 1, f"keine Standangabe; erwartet wird eine Zeile mit "
@@ -527,6 +579,17 @@ def datei_pruefen(befund: Befund, kurz: str, text: str) -> None:
                 if int(zahl) != befund.suiten:
                     befund.melden(kurz, nr, f"Standzeile nennt {zahl} Suiten, "
                                             f"SUITEN enthält {befund.suiten} (R14)")
+
+
+def komponenten_pruefen(befund: Befund, kurz: str, standzeilen) -> None:
+    """R16: Keine Mischung aus aktueller App-Version und älteren Komponentenständen."""
+    for nr, satz, werte in standzeilen:
+        if not any(als_tupel(w) == als_tupel(befund.version) for w in werte):
+            continue
+        for text in komponentenfehler(satz, befund.komponenten):
+            befund.melden(kurz, nr, f"Standzeile nennt {befund.version} mit altem "
+                                    f"Komponentenstand {text}; älterer Stand gehört hinter "
+                                    f"„Inhaltsstand damals“ (R16)")
 
 
 def einstieg_pruefen(befund: Befund, kurz: str, titel: str, text: str) -> None:
@@ -675,7 +738,7 @@ def module_pruefen(befund: Befund, wurzeln: list[Path]) -> None:
 
 
 def lauf(wurzeln: list[Path], version: str) -> Befund:
-    befund = Befund(version, app_konstanten(), suite_anzahl())
+    befund = Befund(version, app_konstanten(), suite_anzahl(), komponenten_stand())
     gesehen: set[Path] = set()
     for wurzel in wurzeln:
         for pfad in dokumente(wurzel):

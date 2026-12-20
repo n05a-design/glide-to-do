@@ -1,6 +1,6 @@
 # Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.0 (Main) / V1.141.1 (lokaler Folgeschnitt M3.4.1, nicht gepusht) · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Versionsnummer gilt nicht als Abschlussnachweis. Maßgeblich ist je Anforderung, ob der Bestandteil vorhanden, belegt und freigegeben ist. Der Soll-Umfang wurde aus den vorhandenen Quellen übernommen und nicht nachträglich umdefiniert. Wo die Quellen eine Anforderung nur mittelbar enthalten, steht das in der Spalte „Quelle“.
 
