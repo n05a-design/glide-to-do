@@ -95,8 +95,12 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
                 break
             first = first.tk_focusNext()
         if widget is first:
-            canvas.yview_moveto(0)  # das erste Feld zeigt den Formularkopf mit
-            return
+            # Der Formularkopf bleibt sichtbar, wenn das erste Feld am Ursprung ganz hineinpasst;
+            # sonst hat das fokussierte Feld Vorrang und wird wie jedes andere eingeblendet.
+            canvas.yview_moveto(0)
+            canvas.update_idletasks()
+            if widget.winfo_rooty() + widget.winfo_height() <= canvas.winfo_rooty() + canvas.winfo_height():
+                return
         top = widget.winfo_rooty() - outer.winfo_rooty()
         total = float(canvas.cget("scrollregion").split()[3])
         wanted = glide_interaction.scroll_target(top, top + widget.winfo_height(), canvas.canvasy(0),
