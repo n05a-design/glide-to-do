@@ -92,7 +92,7 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
-| A-40 | D116 Standardsymbol je Objekttyp | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten | P271 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
 | A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-42 | Individuelles Icon je Liste/Ordner | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-43 | Systemglyphen `ICONS` | ✔ | M | ✔ | – | – | – | COMPLETE |
@@ -102,7 +102,7 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-53 | Altes UX-01 (D101): Gelb im Dunkelmodus | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
 | A-54 | Altes UX-02: Unterstreichung mit Aussparung (Skip Ink) | – | – | – | – | Tk bietet es nicht, technisch bewertet | – | DEFERRED_APPROVED (technisch) |
 | A-55 | Altes UX-03 (D103): Verknüpfungschip im Seitenkopf | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
-| A-56 | Symbolregistrierung: Standardsymbole in `SymbolRegistry`/Rollenreferenz, einheitlicher neutraler Fallback | ○ | – | ○ | ○ | ○ | – | MISSING (gehört zu A-40) |
+| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | P271 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
 | A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ◐ | M/P270 | ◐ | ○ | ○ | ○ | PARTIAL (Abschnitt 8, A-59) |
 | A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (erst nach Abschluss der Foundation) |
 | A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ◐ | ○ | ○ | ○ | PARTIAL (Teil von M3.4.5) |
@@ -169,9 +169,9 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | Zustand | Anzahl | IDs |
 |---|---|---|
 | COMPLETE | 23 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 3 | A-30, A-31, A-60 |
+| IMPLEMENTED_UNQUALIFIED | 5 | A-30, A-31, A-40, A-56, A-60 |
 | PARTIAL | 6 | A-09, A-17, A-57, A-58, A-59, A-61 |
-| MISSING | 7 | A-32 bis A-36, A-40, A-56 |
+| MISSING | 5 | A-32 bis A-36 |
 | DEFERRED_APPROVED | 4 | A-08, A-10, A-11, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |
@@ -181,6 +181,8 @@ Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zähl
 ## 5. D116 – Standardsymbolsystem: Bestand, Typ-/ID-Matrix, Plan
 
 **Bestand (aus dem Quellcode):** Fünf Seitenarten (`LIST_KINDS`: Aufgaben, Notiz, Zeichnung, Seite, Galerie), drei Ordnerarten (`FOLDER_KINDS`: standard, library, journal) und das Feld `icon` (Pixeldokument 16 × 16) an Liste und Ordner. `page_icon_image` rendert es. Ohne `icon` entsteht in der Seitenleiste kein Typsymbol. Ein Pfad (`app.pyw` um Zeile 8591) wählt je `list_kind` bereits `pages` oder `description` aus `ICONS`. Eine einheitliche Standardzuweisung, die Navigation, Übersichten und Suche gleich versorgt, gibt es nicht.
+
+**Umsetzungsstand (PR #271, System V1.141.2):** Die Typmatrix SYM-T01 bis T10 ist umgesetzt. Quelle der Art sind `list_kind` und `folder_kind`; nichts wird gespeichert. Seitenleiste und Angeheftet zeigen Bildsymbole, Schnellsuche, Startkachel und Übersicht Textzeichen (neu: Buch ◫, Notizbuch ▧, Filter ▽). Vorlage nutzt das bestehende Zeichen ▤. Seitenkopf zeigt weiter nur das eigene Symbol. Ein neutrales Bild bzw. Zeichen ist der Rückfall. Offen: native und persönliche Abnahme (Kontrast in der gewählten Zeile).
 
 **Rollen, die getrennt bleiben (D116):** Systemglyphen und Aktionen (`ICONS`), Status, Markenlogos, Fachgrafiken, individuelle Objekticons.
 
