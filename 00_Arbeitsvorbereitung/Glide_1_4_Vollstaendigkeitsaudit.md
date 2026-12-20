@@ -318,6 +318,18 @@ Die Zuordnung ist ein Vorschlag. Ob und wann 1.4.x veröffentlicht wird, entsche
 
 Für alle gilt: volle Grundstufe vor jedem Push, WA-50/T322 nur absenken, Lieferparität, DE/EN, hell/dunkel, Tastatur, native Fenstergeometrie, unveränderte Datenintegrität.
 
+### 10.1 M3.4.2 – Vorbereitung der Messkampagne (kein Produktcode)
+
+Reihenfolge nach dem Formularvertrag (`form_dialog.py`, Fokusvertrag nach 4.2a): Erst Messung je Dialog, dann nur belegte Mängel ändern; keine Umstellung auf dem Gerüst, solange der Windows-Neulauf von PR #270 aussteht. Kandidaten aus dem Quellcode (die endgültige Zählung gegen die 26 Dialoge des Plans erfolgt in der Messung):
+
+| Teilpaket | Dialoge (Funktionen) |
+|---|---|
+| Verwaltung | `show_data_folder_dialog`, `show_storage_status`, `open_label_manager`, `show_usage_locations_dialog`, `show_home_tiles_dialog`, `open_reminders`, `show_backup_catalog`, `show_backup_compare_dialog`, `show_busy_calendar_dialog`, `show_day_relief`, `show_actions_dialog`, `ask_app_backup_sections`, `show_list_under_folder_dialog` |
+| Austausch | `show_exchange_export_dialog`, `show_exchange_import_dialog`, `show_exchange_patch_dialog`, `show_csv_import_dialog`, `show_ics_import_dialog`, `show_calendar_export_dialog`, `show_print_dialog`, `open_print_html` |
+| Information | `show_manual_dialog`, `show_shortcuts_dialog`, `show_history_dialog`, `show_release_notes_dialog`, `show_about_dialog`, `show_component_gallery` |
+
+Messprotokoll je Dialog (Werkzeug: die Messskripte `dlg_probe*.py` des Pakets M3.4.1, synthetische Daten, isolierter `GLIDE_DATA_DIR`): natürliche Größe, begrenzte Höhe (36 % Bildschirmhöhe), überlanger Titel, DE und EN, hell und dunkel; erreichbare Aktionen, abgeschnittene Beschriftungen, eigener Bildlauf, Tab- und Umschalt+Tab-Reihenfolge samt Sichtbarkeit; Pixelvergleich des Normalfalls vor und nach der Änderung. Ausgenommen bleiben Tabellenbreiten (`computed_widths`); Import- und Exportabläufe der Suiten bleiben unverändert grün. Ein Dialog ohne belegten Mangel bleibt unverändert und wird mit Messwerten dokumentiert. Je Teilpaket ein PR.
+
 ## 11. Offene Entscheidungen des Inhabers
 
 1. Review und Merge des Draft-PR für M3.4.1 (Branch `claude/glide-m34-formulardialoge`).
