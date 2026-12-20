@@ -31,25 +31,83 @@ Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Version
 | B10 | Historische Versionsangaben wurden durch den Versionswechsel teilweise verändert | **Bestätigt, in begrenztem Umfang.** Abschnitt 3. |
 | B11 | Native Abschlussqualifizierung noch abzugleichen | **Abgeglichen.** Abschnitt 7. Offen bleiben nur persönliche Abnahmen und M3.4.5. |
 
-## 3. Dokumentationsintegrität (Versionswechsel PR #269)
+## 3. Dokumentations- und Versionsintegrität (dauerhaft behoben, Stand PR #270)
 
-Der Commit `6a34c633` ersetzte in rund 170 Dokumenten die App-Version 1.3.1 durch 1.4.0 und das Stand-Datum durch den 20.12.2026. Ich habe alle ersetzten Zeilen gegen den Vorgängerstand `c1ed57d0` geprüft. Als Verfälschung zählte eine Zeile, die einen datierten oder ausdrücklich historischen Zustand beschreibt („damals“, „vor Integration“, Stand vor dem 20.12.2026 mit Komponentenständen unter dem damaligen System). Ergebnis:
+**Befund (PR #269).** Der Versionswechsel auf 1.4.0 ersetzte in rund 170 Dokumenten App-Version und Stand-Datum. Ich habe jede ersetzte Zeile gegen den Vorgängerstand `c1ed57d0` geprüft. Als Verfälschung zählte eine Zeile, die einen datierten oder ausdrücklich historischen Zustand beschreibt und nun die aktuelle App-Version trug.
 
-| Art | Zahl | Behandlung |
+**Ursache.** `scripts/pflege/versionswechsel.py` schrieb jede Zeile um, die `standpruefung.py` meldete, per Ersetzung der ganzen Zeile samt Datumsmuster. Die Standprüfung kannte keinen Unterschied zwischen einer fortgeschriebenen Standzeile und einem historischen Beleg. Zusätzlich hatte mein Handschnitt für V1.141.x ältere Systemnummern in sechs historischen Verweisen überschrieben. Die Ursache lag also im Werkzeug und im Verfahren, nicht in einer einzelnen Zeile.
+
+**Dauerhafte Lösung (Commit `8a5cba02`).**
+
+| Klasse | Bedeutung | Behandlung |
 |---|---|---|
-| Titel- und Stand-Zeilen fortgeschriebener Dokumente (Stand-Datum und App-Version) | rund 120 | **Bewusst richtig.** Die Standprüfung (`standpruefung.py`, Regel R1) verlangt dort die aktuelle App-Version. Das ist keine Verfälschung. |
-| Zeile in `07_QA_BERICHT.md` („Stand der Entwicklung (vor Integration)“) | 1 | **Wiederhergestellt** (App 1.3.1, System V1.139.0 wie vor dem Wechsel). |
-| Stand-Zeilen, die 1.4.0 mit älteren Komponentenständen mischen (z. B. „Glide 1.4.0 · System V1.132.0 · Shell 0.17.0“) | 14 | **Gekennzeichnet.** Die Zeile bleibt konform zur Standprüfung und trägt den Zusatz „Komponentenstände dieser Angabe sind historisch dokumentiert und nicht fortgeschrieben“. Das Mischbild ist so nicht mehr als aktueller Stand lesbar. Betroffen: Entwicklungsplan (2), G6-Matrix, M3-Designinventar, M3-Gestaltungsvertrag, M3-Pilotbericht, Manuelle Prüfung, Meilenstein-v1-Plan, Phase-III-Register, Übergabe (2), 20_FUNKTIONEN (2), `.github/copilot-instructions.md`. |
-| Historische Systemnummer in der Übergabe (Nachtrag 19.12.2026) | 1 | **Wiederhergestellt** auf V1.140.14. Mein eigener Schnitt V1.141.1 hatte sie zwischenzeitlich überschrieben. |
-| Stand-Zeile der Abnahme-Anleitung | 1 | Wiederhergestellt und mit Kennzeichnung versehen. |
+| A | aktuelle Standzeile eines gepflegten Dokuments | wird beim Versionswechsel fortgeschrieben (Datum, App-Version) |
+| B | historischer Beleg, Zeile endet mit `<!-- historisch -->` | zählt nicht als Standzeile, wird nie angefasst |
+| C | festgeschriebenes Dokument (Version oder Datum im Namen, versionierter Ordner, „historisch“ im Titel) | unverändert; die Standprüfung verlangt dort keinen aktuellen Stand |
 
-Alle „damals System V1.140.9 … App 1.3.1“-Aussagen zur Inhaberabnahme vom 19.12.2026 stehen im aktuellen Stand korrekt. Die `CHANGELOG`-Einträge vor 1.4.0 blieben unverändert. `standpruefung.py` bestätigt: „Alle Standangaben passen zur Version; kein historisches Dokument behauptet einen aktuellen Stand.“
+Muss eine Standzeile ältere Komponentenstände nennen, trennt sie diese mit „Inhaltsstand damals (Datum): …“ ab. Alles ab diesem Stichwort bleibt unverändert. Neue Regel **R16** in `standpruefung.py`: Eine nicht historische Standzeile mit der aktuellen App-Version darf System, Shell und Bento nur in den aktuellen Werten nennen (Ausnahme: der Teil nach „Inhaltsstand damals“ und „Mindest-Shell“). `versionswechsel.py` schreibt nur Befunde der Regeln R1 und R2 um, ändert über die reine Funktion `fortschreiben(zeile, alt, neu, datum)` nur den Teil vor „Inhaltsstand damals“, lässt Marker-Zeilen unberührt und prüft danach erneut. Bleibt die Standprüfung rot, endet das Werkzeug mit Fehler. Eine grüne Standprüfung wird nicht mit widersprüchlichem Inhalt erkauft.
 
-**Grenze der Prüfung:** Die Unterscheidung „fortgeschrieben“ und „historisch“ habe ich anhand von Schlüsselwörtern, Datum und Komponentenständen getroffen und die Treffer einzeln geprüft. Eine Zeile ohne diese Merkmale kann ich so nicht als verfälscht erkennen. Der vollständige Diff der 173 Dateien liegt in Git (`git diff 5fcdf129~1 5fcdf129`).
+**Wiederhergestellt oder getrennt** (aus Git `c1ed57d0`): vier Belegzeilen in Entwicklungsplan, Übergabe, `20_FUNKTIONEN` und `07_QA_BERICHT` (Klasse B), dreizehn Standzeilen mit „Inhaltsstand damals“ (Klasse A) und sechs historische V1.140.14-Verweise in Entwicklungsplan, Abnahme-Anleitung, Architektur, Funktionsübersicht und beiden Designrichtlinien. Die Übergabe erhielt einen führenden Abschnitt „Status Glide 1.4.0“.
+
+**Regressionsnachweis.** `test_versionspflege.py` (Namensraum der reinen Funktion, Schonung der Belegzeilen, Beschränkung auf R1/R2) und `test_standpruefung.py` (Klasse `Komponentenstand`: R16 meldet alte Komponenten, erlaubt aktuelle und „Inhaltsstand damals“, Marker-Zeilen sind keine Standzeilen, das Repository hat keine R16-Befunde): 43 Tests grün. Eine Simulation des nächsten Wechsels 1.4.0 → 1.4.1 im Speicher schrieb 136 Zeilen in 134 Dateien fort und ließ alle „damals“-Teile unverändert.
+
+**Grenze der Prüfung.** Die Zuordnung zu A, B oder C habe ich anhand von Schlüsselwörtern, Datum und Komponentenständen getroffen und die Treffer einzeln geprüft. Eine Zeile ohne diese Merkmale lässt sich nicht automatisch als verfälscht erkennen. Der vollständige Diff liegt in Git.
 
 ## 4. Soll-/Ist-Matrix
 
 Zustände: COMPLETE · IMPLEMENTED_UNQUALIFIED · PARTIAL · MISSING · DEFERRED_APPROVED · BLOCKED · NOT_APPLICABLE. Spalte „Quelle“: Entwicklungsplan (EP), Inhaberauftrag Unified Foundation vom 13.12.2026 (IA), G6-Matrix (G6), Entscheidung Dxxx (Arbeitsrichtung), M3-Migrationsplan (M3P), VIS-/UX-Aufträge (VIS), Übergabe (ÜB), QA-Bericht (QA).
+
+### 4.0 Verbindliches Statusregister
+
+Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalte rechts) bezieht sich auf den tatsächlich definierten Umfang der Zeile**, nicht auf die Versionsnummer. Felder: *Impl* = Implementierung im Quellcode, *Integr* = in Main (M), im offenen PR #270 (P270) oder nicht integriert, *Auto* = automatisierte Qualifizierung (Grundstufe, Suiten, Red-Green), *Nativ* = native macOS-/Windows-Qualifizierung, *Persönl* = persönliche Abnahme des Inhabers, *Veröff* = Veröffentlichung (alle 1.4-Stände sind unveröffentlicht). Zeichen: ✔ erfüllt, ○ offen, – nicht anwendbar, ◐ teilweise.
+
+| ID | Anforderung (Kurzform) | Impl | Integr | Auto | Nativ | Persönl | Veröff | Gesamt |
+|---|---|---|---|---|---|---|---|---|
+| A-01 | M0 Ausgangsstände | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
+| A-02 | M1 Modulbasis, Übernahme, Rückkehr | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
+| A-03 | Format-2-Checkpoint 1.4.0 | ✔ | M | ✔ | – | ○ (Pin-Freigabe) | – | COMPLETE (Reproduzierbarkeit isoliert: A-58) |
+| A-04 | G6.1 Hostvertrag | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
+| A-05 | G6.2 Seitenleiste | ✔ | M | ✔ | ✔ macOS · ○ Windows-DPI | ○ | – | COMPLETE (technisch) |
+| A-06 | G6.3 Einstellungen | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
+| A-07 | G6.4 Produktidentität | ✔ | M | ✔ | ✔ macOS | ○ | – | COMPLETE (technisch) |
+| A-08 | G6.5 Lizenzdarstellung | – | – | – | – | Zurückstellung erteilt | – | DEFERRED_APPROVED |
+| A-09 | G6.6 Matrix, Glide-Anteil | ◐ | M | ✔ | – | – | – | PARTIAL (Schließung: A-61) |
+| A-10 | E07A STEPS-Pin | – | – | – | – | eigener Host-Auftrag | – | DEFERRED_APPROVED |
+| A-11 | E07B Chess & Chains-Pin | – | – | – | – | eigener Host-Auftrag | – | DEFERRED_APPROVED |
+| A-12 | D112 Unified Header Card | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
+| A-13 | M3.1 Designinventar | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
+| A-14 | M3.2 Gestaltungsvertrag | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
+| A-15 | M3.3 Pilot Schnellerfassung | ✔ | M | ✔ | ✔ macOS · ○ Windows | ✔ macOS | – | COMPLETE |
+| A-16 | VIS-01 bis VIS-05 | ✔ | M | ✔ | ✔ macOS | ✔ | – | COMPLETE |
+| A-17 | D115 Textachsen und Abstandsrollen produktweit | ◐ | M | ◐ | ○ | ○ | – | PARTIAL (A-30 bis A-36) |
+| A-20 | Persönliche Abnahme, Windows-DPI, Screenreader | – | – | – | ○ | ○ | – | BLOCKED (Inhaber) |
+| A-21 | Native Vollprüfung macOS | – | M | ✔ | ✔ übertragen (Baumgleichheit) | – | – | COMPLETE (Umfang siehe Abschnitt 7) |
+| A-22 | `kompakt_verlorenes_loslassen` | – | M | ✔ Vordergrund | ✔ | – | – | COMPLETE (Umgebungseffekt Fokus) |
+| A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
+| A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | P270 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED (Merge und Qualifizierung offen) |
+| A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | P270 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
+| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
+| A-40 | D116 Standardsymbol je Objekttyp | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
+| A-42 | Individuelles Icon je Liste/Ordner | ✔ | M | ✔ | – | – | – | COMPLETE |
+| A-43 | Systemglyphen `ICONS` | ✔ | M | ✔ | – | – | – | COMPLETE |
+| A-50 | VIS-06 „Über Glide“ Herzzeile | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
+| A-51 | Design Quality Review II UX-01: Aktionssuche findet Sicherungsbegriffe | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
+| A-52 | Design Quality Review II UX-02: Datei › Importieren/Exportieren | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
+| A-53 | Altes UX-01 (D101): Gelb im Dunkelmodus | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
+| A-54 | Altes UX-02: Unterstreichung mit Aussparung (Skip Ink) | – | – | – | – | Tk bietet es nicht, technisch bewertet | – | DEFERRED_APPROVED (technisch) |
+| A-55 | Altes UX-03 (D103): Verknüpfungschip im Seitenkopf | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
+| A-56 | Symbolregistrierung: Standardsymbole in `SymbolRegistry`/Rollenreferenz, einheitlicher neutraler Fallback | ○ | – | ○ | ○ | ○ | – | MISSING (gehört zu A-40) |
+| A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ◐ | M/P270 | ◐ | ○ | ○ | ○ | PARTIAL (Abschnitt 8, A-59) |
+| A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (erst nach Abschluss der Foundation) |
+| A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ◐ | ○ | ○ | ○ | PARTIAL (Teil von M3.4.5) |
+| A-60 | Version-/Dokumentationsintegrität dauerhaft | ✔ | P270 | ✔ | – | – | – | IMPLEMENTED_UNQUALIFIED (Merge offen) |
+| A-61 | G6.6 Glide-seitig (ausführbare Anforderungen) | ◐ | M | ◐ | – | – | – | PARTIAL; E07A/E07B bleiben getrennte Host-Aufträge |
 
 ### 4.1 Ursprünglich für 1.4 vorgesehen (M0 bis M3 des Inhaberauftrags)
 
@@ -79,8 +137,8 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 
 | ID | Paket | Soll | Ist | Nachweis | Freigabe | Rest | Prio | Nächste Maßnahme | Zustand |
 |---|---|---|---|---|---|---|---|---|---|
-| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` an die Referenzbasis der Schnellerfassung | **Lokal umgesetzt, nicht gepusht** (Commit `a31c84e4`, System V1.141.1). Fünf Dialoge nutzen das neue Hostmodul `form_dialog.py`. `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Defekt). Gemessene Defekte: bei begrenzter Höhe verlieren `themed_due_dialog`, `edit_task_field` (Fälligkeit/Geplant) und `ask_template_fields` alle Aktionsknöpfe; ein überlanger Titel dehnt vier Dialoge auf 84 % der Bildschirmbreite, beim Vorlagendialog wird der Titel abgeschnitten. Nachher: Aktionsleiste immer sichtbar, Bildlauf nach Bedarf, Titel brechen um. Die 40 Normalfall-Aufnahmen (10 Dialoge, DE/EN, hell/dunkel) sind pixelgleich zum Stand vor der Änderung | Rot-Grün in `test_eingabe3333` (Block `formulardialog_pruefen`: DE/EN × begrenzte/normale Höhe × kurzer/langer Titel), Suiten `test_fenster330`, `test_ui39`, `test_template_workflows`, `test_modalvertrag`, `test_befunde330` grün, volle Grundstufe grün, Lieferparität | Lokale Umsetzung mit Freigabe vom 20.12.2026; Push als Draft-PR, Merge durch den Inhaber | Windows-Nachweis, native Vollprüfung auf geschlossenem Kandidaten, Inhaberabnahme der Bildserie | P1 | Draft-PR prüfen und mergen (Inhaber) | IMPLEMENTED_UNQUALIFIED |
-| A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Nicht gemessen, nicht geändert | M3P | – | Messung je Dialog, dann Entscheidung | P2 | Probe-Skript `dlg_probe.py` auf diese sechs ausdehnen | MISSING |
+| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
+| A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
 | A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Nicht begonnen | M3P | – | 305 Argumente | P2 | Messkampagne je Teilpaket vor jeder Änderung | MISSING |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`, 72 Argumente) | Nicht begonnen | M3P | – | 150 Argumente, nur einzeln | P3 | Erst nach A-32; Zeichen- und Pixelwerkstatt bleiben ausgenommen | MISSING |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Nicht begonnen, bewusst hinter A-30/A-32 | M3P | – | Höchste Reichweite | P3 | Erst nach abgenommenen A-30 bis A-32 | MISSING |
@@ -110,13 +168,15 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 
 | Zustand | Anzahl | IDs |
 |---|---|---|
-| COMPLETE | 18 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 1 | A-30 |
-| PARTIAL | 2 | A-09, A-17 |
-| MISSING | 7 | A-31 bis A-36, A-40 |
-| DEFERRED_APPROVED | 3 | A-08, A-10, A-11 |
+| COMPLETE | 23 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55 (mit den genannten Hinweisen) |
+| IMPLEMENTED_UNQUALIFIED | 3 | A-30, A-31, A-60 |
+| PARTIAL | 6 | A-09, A-17, A-57, A-58, A-59, A-61 |
+| MISSING | 7 | A-32 bis A-36, A-40, A-56 |
+| DEFERRED_APPROVED | 4 | A-08, A-10, A-11, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |
+
+Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zählte A-31 als MISSING; A-31 ist jetzt bearbeitet. A-09 bleibt PARTIAL, bis die Glide-seitigen Teile geschlossen sind (A-61), ohne die Host-Aufträge E07A und E07B als erledigt auszugeben.
 
 ## 5. D116 – Standardsymbolsystem: Bestand, Typ-/ID-Matrix, Plan
 
