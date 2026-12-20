@@ -84,8 +84,8 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-21 | Native Vollprüfung macOS | – | M | ✔ | ✔ übertragen (Baumgleichheit) | – | – | COMPLETE (Umfang siehe Abschnitt 7) |
 | A-22 | `kompakt_verlorenes_loslassen` | – | M | ✔ Vordergrund | ✔ | – | – | COMPLETE (Umgebungseffekt Fokus) |
 | A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
-| A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | P270 | ✔ macOS, Fokusvertrag korrigiert (5530fb4d) | ✘ Windows-Lauf 50660317541 rot, Neulauf offen | ○ | – | IMPLEMENTED_UNQUALIFIED (Windows-Qualifizierung fehlgeschlagen, Korrektur nachgereicht, Neulauf und Merge offen) |
-| A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | P270 | ✔ macOS | ✘ wie A-30 (gleicher Test, `test_eingabe3333`) | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
+| A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
+| A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
 | A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
