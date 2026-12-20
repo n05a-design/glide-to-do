@@ -1,6 +1,6 @@
 ## Summary / Überblick
 
-Status as of / Stand: Glide 1.3.1
+Status as of / Stand: Glide 1.4.0
 
 <!-- What changes, and why? / Was ändert sich, und warum? -->
 

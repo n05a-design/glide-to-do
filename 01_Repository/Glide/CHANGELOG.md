@@ -1,5 +1,11 @@
 ﻿# Änderungsverlauf
 
+## 1.4.0 – Unveröffentlicht (Entwicklungskandidat, 20.12.2026)
+
+Integration des Gestaltungssystems.
+
+App **1.4.0**, System **V1.141.0**, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Der M3-Integrationskandidat (PR #268, Merge `c1ed57d0`) wird als Anwendungsversion 1.4.0 geführt: Gestaltungssystem M3 (Kopfkachel, Rollen, Tokens), D32-Referenzkante 128 px, macOS-Symbolfontwartezeit, Modulbudget-Auslagerungen. Keine Datenformat-Änderung. Versionswechsel mit `scripts/pflege/versionswechsel.py 1.4.0 20.12.2026 --ohne-ablagekuerzung`; die Neuerungskarte „Neu in 1.4.0“ nennt die Änderungen. Veröffentlichung (Tag, Release, Signierung) ist nicht Teil dieses Schnitts und bleibt eine Inhaberentscheidung.
+
 ## M3.3 D32-Referenzkante an VIS-05 angepasst (19.12.2026)
 
 System **V1.140.14**, Glide Shell 0.22.1, Bento 0.11.0, App 1.3.1 und Formate 27/2/2/2 unverändert. Befund der nativen Vollprüfung (`test_aufgaben3380`, 1280 × 800, Liste): Unterkante der Bedienfläche 127 px bei Grenze 120 px; auf Main 119 px. Die Differenz ist genau der vom Inhaber entschiedene 8-px-Abstand zwischen Titelgruppe und Werkzeugzeilen der Kopfkachel (VIS-05, `header_layout()["tools_gap"]`); die abgenommene Oberfläche bleibt unverändert. Entscheidung (Inhaberfreigabe vom 19.12.2026, Empfehlung 1): `D32_REFERENCE_EDGE` von 120 auf 128 px. Die Obergrenze von einem Fünftel der Fensterhöhe und die skalierungsabhängige Berechnung bleiben; die Prüfung bleibt scharf (127 ≤ 128, keine Aufweichung durch Streichen der Assertion). Die Messung bei Skalierung 1,3346 liegt damit 1 px unter der Grenze.

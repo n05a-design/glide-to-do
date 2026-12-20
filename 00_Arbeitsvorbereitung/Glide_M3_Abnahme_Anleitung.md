@@ -1,6 +1,6 @@
 # Glide M3 – persönliche Abnahme: Start und Prüfliste
 
-Stand: 19.12.2026 (Design Quality Review II, lokaler Kandidat, nur der Windows-Teststand V1.140.6 gepusht) · Glide 1.3.1, System V1.140.14 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand: 20.12.2026 (Design Quality Review II, lokaler Kandidat, nur der Windows-Teststand V1.140.6 gepusht) · Glide 1.4.0, System V1.141.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2
 
 | | Commit | Zweck |
 |---|---|---|
@@ -130,7 +130,7 @@ Bitte je Punkt ✔/=/✘ und bei ✘ einen Satz oder einen Screenshot (macOS: Cm
 
 ## Entwicklungskandidat Design Quality Review II (VIS-01 bis VIS-06, UX-01, UX-02)
 
-Der Kandidat liegt auf Branch `claude/glide-vis-ux-integration-v3`, aufgesetzt auf dem gepushten Windows-Teststand (V1.140.6, `5d978254`): V1.140.7 VIS, V1.140.8 Schnitt B, V1.140.9 Schnitt C, V1.140.10 Symbolstart-Korrektur, V1.140.14 Inhaberabnahme-Dokumentation.
+Der Kandidat liegt auf Branch `claude/glide-vis-ux-integration-v3`, aufgesetzt auf dem gepushten Windows-Teststand (V1.140.6, `5d978254`): V1.140.7 VIS, V1.140.8 Schnitt B, V1.140.9 Schnitt C, V1.140.10 Symbolstart-Korrektur, V1.141.0 Inhaberabnahme-Dokumentation.
 
 **Start exakt dieses Stands (ohne neuen Klon, ohne Ihre echten Daten):** Der vorhandene Abnahme-Worktree `$HOME/gq/glide-abnahme/m3` wird auf den Kandidaten gesetzt (nur ein Worktree-Wechsel, keine Kopie des Repositorys):
 

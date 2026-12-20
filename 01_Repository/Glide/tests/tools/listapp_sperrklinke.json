@@ -1,5 +1,5 @@
 {
-  "_hinweis": "WA-50-Sperrklinke (Stand 11.12.2026, WA-62): Obergrenzen für app.pyw/ListApp, nachgezogen nach Auslagerung von Auswahlleiste und gemeinsamer Einplanung in task_selection.py (vorher 75598/53078/208 auf Main c2cc6c12). Weiteres Wachstum verboten. Nachgezogen am 19.12.2026 (V1.140.14) nach Auslagerung der Bildlaufentscheidung, der Mausrad-Weitergabe und der Modifikatortasten in interaction_policy.py, der Symbolwartezeit in font_catalog.py und der Lupenzeichnung in symbol_policy.py (vorher 74585/52003/204 nach R02 und VIS).",
+  "_hinweis": "WA-50-Sperrklinke (Stand 11.12.2026, WA-62): Obergrenzen für app.pyw/ListApp, nachgezogen nach Auslagerung von Auswahlleiste und gemeinsamer Einplanung in task_selection.py (vorher 75598/53078/208 auf Main c2cc6c12). Weiteres Wachstum verboten. Nachgezogen am 19.12.2026 (V1.141.0) nach Auslagerung der Bildlaufentscheidung, der Mausrad-Weitergabe und der Modifikatortasten in interaction_policy.py, der Symbolwartezeit in font_catalog.py und der Lupenzeichnung in symbol_policy.py (vorher 74585/52003/204 nach R02 und VIS).",
   "app_zeilen": 74544,
   "listapp_methoden": 2055,
   "listapp_zeilen": 51967,
