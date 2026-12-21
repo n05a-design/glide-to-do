@@ -1,6 +1,6 @@
 # Glide: Laufzeit ohne pip-Abhängigkeiten; feste Bauabhängigkeiten
 # und GitHub Actions werden getrennt geprüft. Dependabot
-# schlägt deren Aktualisierungen wöchentlich als ein gebündelter Pull Request vor.
+# schlägt deren Aktualisierungen wöchentlich als je ein gebündelter Pull Request je Gruppe vor.
 # Der mitgelieferte Fremdcode (src/glide/vendor) wird nicht automatisch
 # aktualisiert: Eine neue Fassung braucht eine Entscheidung und eine geprüfte
 # Prüfsumme in vendor/provenance.json (CI-Schritt „Fremdcode“).
@@ -29,6 +29,12 @@ updates:
       timezone: "Europe/Berlin"
     commit-message:
       prefix: "Build"
+    # Gruppen (die erste passende gilt): pypdf wird in die Pakete aufgenommen und liest PDF-Dateien
+    # (ausgeliefert, eigene Prüfung der PDF-Regressionen); die Paketierungswerkzeuge sind nur Bau und
+    # eng gekoppelt. So bleibt ein Fehler einer Gruppe von der anderen getrennt, ohne mehr als zwei PRs
+    # je Woche zu erzeugen. Nach jeder Aktualisierung: scripts/pflege/pruefe_bauabhaengigkeiten.py.
     groups:
+      pdf-laufzeit:
+        patterns: ["pypdf"]
       build-tools:
         patterns: ["*"]

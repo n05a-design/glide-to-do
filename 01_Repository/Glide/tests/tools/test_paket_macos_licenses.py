@@ -106,13 +106,33 @@ class MacLicenseTests(unittest.TestCase):
         win_script = (TOOLS / 'lizenzen_vorbereiten_windows.py').read_text(encoding='utf-8')
         # Check Windows BUILD packages and PIN constant
         for pkg in ('pyinstaller', 'pyinstaller-hooks-contrib', 'altgraph', 'packaging',
-                    'setuptools', 'pefile', 'pywin32-ctypes'):
+                    'setuptools', 'pefile', 'pywin32-ctypes', 'pypdf'):
             self.assertIn(pkg, win_pinned, f'{pkg} missing in build-windows.txt')
         self.assertIn(f'PIN = "{win_pinned["pyinstaller"]}"', win_script)
         # Shared build dependencies must stay aligned across macOS and Windows
-        for shared in ('pyinstaller', 'pyinstaller-hooks-contrib', 'altgraph', 'packaging', 'setuptools'):
+        for shared in ('pyinstaller', 'pyinstaller-hooks-contrib', 'altgraph', 'packaging', 'setuptools', 'pypdf'):
             self.assertEqual(mac_pinned[shared], win_pinned[shared],
                              f'Version mismatch for {shared} between build-macos.txt and build-windows.txt')
+        # Jede auf beiden Plattformen gepinnte Bauabhängigkeit hat dieselbe Version und dieselben Hashes;
+        # die Liste wird aus den Requirements abgeleitet und nicht von Hand ergänzt.
+        pins = {}
+        for platform in ('macos', 'windows'):
+            text = (req_dir / f'build-{platform}.txt').read_text(encoding='utf-8')
+            self.assertIn('--require-hashes', text)
+            table, current = {}, None
+            for line in text.splitlines():
+                line = line.strip().rstrip('\\').strip()
+                if '==' in line and not line.startswith('#'):
+                    current = line.split('==')[0].lower()
+                    table[current] = (line.split('==')[1], set())
+                elif line.startswith('--hash=sha256:') and current:
+                    table[current][1].add(line.split(':', 1)[1])
+            for name, (version, hashes) in table.items():
+                self.assertTrue(hashes, f'{name}=={version} ohne Hash in build-{platform}.txt')
+            pins[platform] = table
+        for name in sorted(set(pins['macos']) & set(pins['windows'])):
+            self.assertEqual(pins['macos'][name], pins['windows'][name],
+                             f'{name}: gemeinsamer Pin oder Hashsatz weicht zwischen den Plattformen ab')
 
 
 if __name__ == '__main__':

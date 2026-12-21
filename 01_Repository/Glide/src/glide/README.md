@@ -206,7 +206,7 @@ Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.2 · Aufgabenformat 27 ·
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 411 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 412 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1222,6 +1222,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T412 | [`test_pilot_schnellerfassung_d115.py`](../../tests/unit/test_pilot_schnellerfassung_d115.py) | D115/M3.3 ohne Tk: `quick_capture_layout` entspricht den Vertragsrollen, `show_quick_capture` enthält keine Rohzahlen aus `SPACING`, übrige Ansichten behalten ihre Werte |
 | T410 | [`pilot_geometrie.py`](../../tests/tools/pilot_geometrie.py) | M3.3-Messwerkzeug (kein Test; `--zustaende`/`--skalierung` für Fokus-, Fehler-, Größenwechsel- und Skalierungsnachweise): öffnet die Schnellerfassung mit synthetischen Daten in isolierter Ablage und schreibt je Bedingung (DE/EN, hell/dunkel, Schriftstufe, Dialoggröße) Widget-Geometrien als JSON und optional PNG |
 | T411 | [`pilot_vergleich.py`](../../tests/tools/pilot_vergleich.py) | M3.3-Vergleichswerkzeug: Vorher-/Nachher-Abstände, Textachsen, Befunde zu Abschneiden und Widgetanzahl (nur lesend) |
+| T413 | [`test_pruefe_bauabhaengigkeiten.py`](../../tests/tools/test_pruefe_bauabhaengigkeiten.py) | Dependabot-Pflege: Pins, Hashes, Plattformparität, Manifest und Lizenzbelege (offline, mit simulierten PyPI-Antworten); Gegenproben für fehlende Hashes, Hash-Drift, geänderten Beleg, unveränderte Dateien ohne `--schreiben` |
 
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
