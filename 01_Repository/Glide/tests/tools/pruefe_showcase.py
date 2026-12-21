@@ -187,8 +187,16 @@ def check(fixture, images=None, restart_dir=None):
             assert app.settings["profile_name"] == "Vorhandenes Profil"
             integrity(app, before_count+len(manifest["dokumente"]), expected_boards=2)
             # Die Vollvariante setzt nur diesen temporären Arbeitsstand auf die Demo zurück.
-            assert app.restore_app_backup(str(fixture/"Glide-Showcase_App.glideapp"),
-                sections={"tasks":True,"settings":True,"templates":True,"activity":True}, show_success=False)
+            # HQA-001: Das stille Einspielen (Starter, show_success=False) öffnet keinen untergeordneten Dialog.
+            gemeldet = []
+            echt_info = app.show_info
+            app.show_info = lambda *args, **kw: gemeldet.append(args)
+            try:
+                assert app.restore_app_backup(str(fixture/"Glide-Showcase_App.glideapp"),
+                    sections={"tasks":True,"settings":True,"templates":True,"activity":True}, show_success=False)
+            finally:
+                app.show_info = echt_info
+            assert gemeldet == [], "Stilles Einspielen meldete einen Dialog: %r" % (gemeldet,)
             settle(root)
             integrity(app, manifest["listen"])
             lists = entries(app)
