@@ -1,5 +1,17 @@
 ﻿# Änderungsverlauf
 
+## D116 Standardsymbole je Objektart (20.12.2026)
+
+**Kontrast (Qualifizierung):** In gewählten Zeilen unterschritt `muted` 3:1 (1,0 bis 2,2). Die Seitenleiste zeigt dort das Bild in `selection_text` (Zustandsangabe des Baums), Angeheftet und Schiene folgen dem aktiven Zustand; der Test prüft Ruhe, überfahren und gewählt in allen Designs.
+
+System **V1.141.2**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Neues Host-Modul `standard_symbols.py` (Tk-frei bis auf `photo`): Jede Liste und jeder Ordner zeigt in der Seitenleiste und im Bereich „Angeheftet“ ein Standardsymbol seiner Art, wenn kein eigenes Pixelsymbol gesetzt ist. Zehn Arten: Aufgabenliste, Notiz, Zeichnung, Seite, Galerie, Ordner, Buch (`folder_kind` library), Notizbuch (journal), gespeicherter Filter und Vorlage. Die Art wird aus `list_kind` und `folder_kind` berechnet und nicht gespeichert: Aufgabenformat 27, das Feld `icon` und alle Sicherungen bleiben unverändert, und Altdaten verhalten sich wie zuvor.
+
+**Vorrang:** Ein eigenes Pixelsymbol hat Vorrang und bleibt unverändert; nach dem Entfernen erscheint wieder das Standardsymbol. Der Eingang behält sein Systemzeichen. Fehlt die Bildvorlage einer Art, erscheint ein einheitliches neutrales Bild statt eines Fehlers.
+
+**Anzeigeorte:** Seitenleiste (Listen und Ordner) und „Angeheftet“ in der Seitenleiste und im schmalen Modus zeigen 12 × 12 Bildpunkte in der Mutterfarbe des Themas, ganzzahlig auf DPI skaliert. Schnellsuche, Startseitenkachel „Angeheftet“ und Bibliotheksübersicht zeigen die Textzeichen derselben Arten; Buch (◫), Notizbuch (▧) und gespeicherter Filter (▽) sind neue Zeichen der Symboltabelle (DejaVu Sans, Textrückfälle „Bu“, „Nb“, „Fi“). Der gespeicherte Filter trug bisher das Labelzeichen ◈; die Rollen Aufgabenstatus, Prioritäten, Labels und Aktionssymbole bleiben getrennt. Seitenkopf und Bibliotheksübersicht (Bild) zeigen weiterhin nur das eigene Symbol.
+
+**Nachweise:** `test_symbol_policy` (zehn Arten mit eigenem Zeichen und Bild, Quellfelder, unveränderte Daten, neutraler Rückfall), `test_sidebar_teil04` (alle Arten in der echten Seitenleiste, Vorrang des eigenen Symbols, Eingang, Entfernen), `symbolpruefung` (Schrift der neuen Zeichen).
+
 ## M3.4.1 Formulardialoge: feste Aktionsleiste, Bildlauf, Umbruch (20.12.2026)
 
 System **V1.141.1**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Neues Host-Modul `form_dialog.py` (Gerüst nach dem Muster der Schnellerfassung: Inhalt im Bildlaufbereich, Aktionsleiste fest am unteren Rand, Bildlaufleiste nur bei Bedarf, Fokusverfolgung, Mausrad nur dort, wo kein innerer Bildlauf zuständig ist). Migriert: `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`; nach Messung der übrigen sechs Dialoge zusätzlich `show_table_columns_dialog` und `show_exchange_spec_dialog` (bei begrenzter Höhe fehlten alle Aktionen) sowie die Überschrift von `themed_page_details_dialog` (langer Titel dehnte das Fenster auf 1500 px). `show_journal_filter_dialog`, `show_daily_hint_settings` und `SavedFilters.edit_dialog` wurden gemessen und ohne Mangel unverändert belassen. `create_container_dialog` wurde geprüft (eigener Bildlauf, feste Aktionsleiste, kein Mangel gemessen) und bewusst nicht umgebaut.

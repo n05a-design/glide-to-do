@@ -172,6 +172,78 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         settle()
         assert app.get_folder(first["id"]).get("parent_id") is None
 
+        # --- D116: Standardsymbol je Objektart in der Seitenleiste, Vorrang des eigenen Symbols --------
+        symbols = mod.glide_standard_symbols
+        sprachen = {}
+        for art in ("tasks", "note", "drawing", "page", "gallery"):
+            sprachen[art] = app.new_list_object("Symbol " + art, [], list_kind=art)
+            app.lists.append(sprachen[art])
+        ordner = {art: app.new_folder_object("Symbol " + art, folder_kind=art) for art in ("standard", "library", "journal")}
+        app.folders.extend(ordner.values())
+        eigenes = app.new_list_object("Eigenes Symbol", [], list_kind="note")
+        eigenes["icon"] = mod.glide_drawing.DrawingModel.blank(16).to_document()
+        app.lists.append(eigenes)
+        assert app.save_items()
+        app.update_sidebar_list()
+        settle()
+        def arten():
+            """Standardsymbol-Art je Zeile der Seitenleistenbäume ('' = Bild fremder Art, None = ohne Bild)."""
+            namen = {str(bild): schluessel[0] for schluessel, bild in app.root._standard_symbol_cache.items()}
+            gefunden = {}
+            for baum in app.sidebar_trees():
+                stapel = list(baum.get_children(""))
+                while stapel:
+                    iid = stapel.pop()
+                    bild = baum.item(iid, "image")
+                    gefunden[iid] = (namen.get(str(bild[0]), "") if bild else None)
+                    stapel.extend(baum.get_children(iid))
+            return gefunden
+        gefunden = arten()
+        for art, eintrag in sprachen.items():
+            assert gefunden["list:" + eintrag["id"]] == art, (art, gefunden.get("list:" + eintrag["id"]))
+        for art, kind in (("standard", "folder"), ("library", "library"), ("journal", "journal")):
+            assert gefunden["folder:" + ordner[art]["id"]] == kind, (art, gefunden.get("folder:" + ordner[art]["id"]))
+        assert len({gefunden["folder:" + o["id"]] for o in ordner.values()}) == 3, 'Ordner, Buch und Notizbuch sind unterscheidbar'
+        assert gefunden["list:" + eigenes["id"]] == "", 'eigenes Symbol hat Vorrang und bleibt unverändert'
+        eingang = next(entry for entry in app.lists if app.is_inbox_list(entry))
+        assert app.sidebar_row_icon(("list", eingang["id"])) == app.ICONS["inbox"]
+        assert gefunden.get("list:" + eingang["id"]) is None, 'der Eingang behält sein Systemzeichen'
+        # Standardbilder folgen dem Thema: Farbe, Maßstab und Abstand sind Teil des Zwischenspeichers.
+        assert {k[1] for k in app.root._standard_symbol_cache} == {app.theme["muted"], app.theme["selection_text"]}
+        # Gewählte Zeile: eigenes Bild in selection_text (Kontrast der Zeichnung gegen die Auswahl >= 3:1, WCAG 1.4.11).
+        baum = app.sidebar_trees()[0]
+        zeile = next(i for i in baum.get_children("") if baum.item(i, "image"))
+        zustaende = baum.item(zeile, "image")
+        assert len(zustaende) == 3 and str(zustaende[1]) == "selected" and str(zustaende[0]) != str(zustaende[2]), zustaende
+        # Produktive Farben (mit lesbaren Rollen und gewählter Akzentfarbe): jedes Design, jede Akzentfarbe.
+        urspruenglich = (app.settings.get("accent_color"), app.settings.get("design"))
+        kombinationen = 0
+        for entwurf in app.DESIGN_ORDER:
+            for _bezeichnung, akzent in app.ACCENT_COLOR_CHOICES:
+                app.settings["accent_color"] = akzent
+                app.set_design(entwurf, apply_now=True)
+                thema = app.theme
+                assert mod.contrast_ratio(thema["selection_text"], thema["selection"]) >= 3.0, ('Symbol in gewählter Zeile', entwurf, akzent)
+                assert mod.contrast_ratio(thema["muted"], thema["card"]) >= 3.0, ('Symbol in Ruhezeile', entwurf, akzent)
+                assert mod.contrast_ratio(thema["muted"], thema["hover"]) >= 3.0, ('Symbol in überfahrener Zeile', entwurf, akzent)
+                kombinationen += 1
+        assert kombinationen >= 40, kombinationen
+        app.settings["accent_color"] = urspruenglich[0] or "accent"
+        app.set_design(urspruenglich[1] or app.DESIGN_DEFAULT, apply_now=True)
+        # Fehlt die Vorlage einer Art, entsteht ein einheitliches neutrales Bild statt eines Fehlers.
+        assert mod.glide_standard_symbols.art_for("unbekannt") == mod.glide_standard_symbols.NEUTRAL_ART
+        # Entfernen des eigenen Symbols stellt das Standardsymbol wieder her; gespeichert wird nichts Zusätzliches.
+        del eigenes["icon"]
+        app.update_sidebar_list()
+        settle()
+        assert arten()["list:" + eigenes["id"]] == "note"
+        assert "standard_symbol" not in eigenes and "symbol" not in eigenes
+        # Schnellsuche und Angeheftet verwenden dieselbe Auflösung wie die Seitenleiste.
+        treffer = app.quick_open_results("Symbol library") if hasattr(app, "quick_open_results") else None
+        if treffer:
+            zeilen = treffer[0] if isinstance(treffer, tuple) else treffer
+            assert any(app.ICONS["library"] == row.get("symbol") for row in zeilen), zeilen
+
         print(f"Sidebar and search geometry verified: {home}")
     finally:
         app.on_close()

@@ -1,6 +1,6 @@
 # Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.2 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Versionsnummer gilt nicht als Abschlussnachweis. Maßgeblich ist je Anforderung, ob der Bestandteil vorhanden, belegt und freigegeben ist. Der Soll-Umfang wurde aus den vorhandenen Quellen übernommen und nicht nachträglich umdefiniert. Wo die Quellen eine Anforderung nur mittelbar enthalten, steht das in der Spalte „Quelle“.
 
@@ -84,15 +84,15 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-21 | Native Vollprüfung macOS | – | M | ✔ | ✔ übertragen (Baumgleichheit) | – | – | COMPLETE (Umfang siehe Abschnitt 7) |
 | A-22 | `kompakt_verlorenes_loslassen` | – | M | ✔ Vordergrund | ✔ | – | – | COMPLETE (Umgebungseffekt Fokus) |
 | A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
-| A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | P270 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED (Merge und Qualifizierung offen) |
-| A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | P270 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
+| A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
+| A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
 | A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
-| A-40 | D116 Standardsymbol je Objekttyp | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | P271 | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
 | A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-42 | Individuelles Icon je Liste/Ordner | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-43 | Systemglyphen `ICONS` | ✔ | M | ✔ | – | – | – | COMPLETE |
@@ -102,7 +102,7 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-53 | Altes UX-01 (D101): Gelb im Dunkelmodus | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
 | A-54 | Altes UX-02: Unterstreichung mit Aussparung (Skip Ink) | – | – | – | – | Tk bietet es nicht, technisch bewertet | – | DEFERRED_APPROVED (technisch) |
 | A-55 | Altes UX-03 (D103): Verknüpfungschip im Seitenkopf | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
-| A-56 | Symbolregistrierung: Standardsymbole in `SymbolRegistry`/Rollenreferenz, einheitlicher neutraler Fallback | ○ | – | ○ | ○ | ○ | – | MISSING (gehört zu A-40) |
+| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | P271 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
 | A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ◐ | M/P270 | ◐ | ○ | ○ | ○ | PARTIAL (Abschnitt 8, A-59) |
 | A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (erst nach Abschluss der Foundation) |
 | A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ◐ | ○ | ○ | ○ | PARTIAL (Teil von M3.4.5) |
@@ -137,7 +137,7 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 
 | ID | Paket | Soll | Ist | Nachweis | Freigabe | Rest | Prio | Nächste Maßnahme | Zustand |
 |---|---|---|---|---|---|---|---|---|---|
-| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
+| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1; **Windows-Qualifizierung fehlgeschlagen**: `test_eingabe3333` Zeile 653, Lauf 50660317541, Fokus folgte im Bildlauf nicht; Ursache und Korrektur in Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
 | A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
 | A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Nicht begonnen | M3P | – | 305 Argumente | P2 | Messkampagne je Teilpaket vor jeder Änderung | MISSING |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`, 72 Argumente) | Nicht begonnen | M3P | – | 150 Argumente, nur einzeln | P3 | Erst nach A-32; Zeichen- und Pixelwerkstatt bleiben ausgenommen | MISSING |
@@ -146,11 +146,21 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | A-36 | M3.4.5 | Abschlussqualifizierung, tote Parameter, Host-Übernahme der Projektion, Plattformqualifizierung auf geschlossenem Kandidaten | Nicht begonnen | M3P | Version/Release nur auf ausdrückliche Freigabe | alles | P3 | nach A-30 bis A-35 | MISSING |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
 
+### 4.2a Windows-Fokusbefund und Korrektur (20.12.2026)
+
+Die Windows-Vollprüfung beider PRs scheiterte in `test_eingabe3333` (Zeile 653, `ask_template_fields` bei begrenzter Höhe, 12 Felder). Gemessen auf macOS (nicht nur vermutet):
+
+- **Produktfehler:** Tk meldet `FocusIn` auch an die Container des fokussierten Felds. Die Fokusverfolgung reagierte darauf und scrollte zu einem Container (Versatz bis 19 %). Die feste Aktivierung nach 200 ms verdeckte das nur, solange keine solchen Ereignisse eintrafen.
+- **Testfehler:** `focus_force()` auf einem Fenster ohne nativen Fokus setzte den Fokus nicht, wie ihn Tab setzt; die feste Wartezeit von 400 ms ersetzte keine Bedingung.
+- **Plattformabhängig:** Zustellung von `FocusIn` und `Map` zeitlich verschieden.
+
+Korrektur (PR #270, 5530fb4d, PR #271 aae57106): Nur das tatsächlich fokussierte Feld löst den Bildlauf aus (`focus -lastfor`); Aktivierung folgt dem angeordneten Bildlaufbereich statt einer Uhr; Tab und Umschalt+Tab (`<<NextWindow>>`, `<<PrevWindow>>`) setzen Fokus und Bildlauf selbst; das erste Feld zeigt den Formularkopf; ein verfehlter Rest am Ende wird nachgezogen. Der Test geht vorwärts und rückwärts durch alle zwölf Felder und prüft die Sichtbarkeit je Schritt (Rot-Grün: auf dem vorherigen Gerüst bleibt der Fokus stehen). Offen: Neulauf auf Windows.
+
 ### 4.3 Symbolsystem
 
 | ID | Quelle | Soll | Ist | Nachweis | Rest | Zustand |
 |---|---|---|---|---|---|---|
-| A-40 | D116 / SYM-01 | Standardsymbol je gewöhnlichem Objekttyp | Nicht vorhanden. Detail und Plan in Abschnitt 5 | Code-Befund Abschnitt 5 | gesamter Folgeauftrag | MISSING |
+| A-40 | D116 / SYM-01 | Standardsymbol je gewöhnlichem Objekttyp | Umgesetzt in PR #271 (`standard_symbols.py`, System V1.141.2); Anzeigeortmatrix in Abschnitt 5 | `test_symbol_policy`, `test_sidebar_teil04` (Rot-Grün), Kontrastmessung | native Vollprüfung, Windows-DPI, persönliche Abnahme | IMPLEMENTED_UNQUALIFIED |
 | A-41 | E03, `symbol_library.py` | Symbolbibliothek (eigene Symbole, Import PNG/SVG, Pixeldokument 16 × 16) | Vorhanden, Format `glide-symbol-library` Version 1 | Bibliothekssuiten der Gesamtprüfung | – | COMPLETE |
 | A-42 | `page_icon_dialog`, `page_icon_image` | Individuelles Icon je Liste und Ordner im Feld `icon` | Vorhanden | `app.pyw` `page_icon_*` | – | COMPLETE |
 | A-43 | `ICONS`, `symbol_policy.py` | Systemglyphen und Aktionssymbole | Vorhanden (über 80 Schlüssel, u. a. `folder`, `list`, `board`, `table`, `drawing`, `gallery`, `pages`) | `app.pyw` `ICONS` | Systemrollen sind nicht automatisch Objekttypsymbole | COMPLETE |
@@ -169,9 +179,9 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | Zustand | Anzahl | IDs |
 |---|---|---|
 | COMPLETE | 23 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 3 | A-30, A-31, A-60 |
+| IMPLEMENTED_UNQUALIFIED | 5 | A-30, A-31, A-40, A-56, A-60 |
 | PARTIAL | 6 | A-09, A-17, A-57, A-58, A-59, A-61 |
-| MISSING | 7 | A-32 bis A-36, A-40, A-56 |
+| MISSING | 5 | A-32 bis A-36 |
 | DEFERRED_APPROVED | 4 | A-08, A-10, A-11, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |
@@ -182,13 +192,15 @@ Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zähl
 
 **Bestand (aus dem Quellcode):** Fünf Seitenarten (`LIST_KINDS`: Aufgaben, Notiz, Zeichnung, Seite, Galerie), drei Ordnerarten (`FOLDER_KINDS`: standard, library, journal) und das Feld `icon` (Pixeldokument 16 × 16) an Liste und Ordner. `page_icon_image` rendert es. Ohne `icon` entsteht in der Seitenleiste kein Typsymbol. Ein Pfad (`app.pyw` um Zeile 8591) wählt je `list_kind` bereits `pages` oder `description` aus `ICONS`. Eine einheitliche Standardzuweisung, die Navigation, Übersichten und Suche gleich versorgt, gibt es nicht.
 
+**Umsetzungsstand (PR #271, System V1.141.2):** Die Typmatrix SYM-T01 bis T10 ist umgesetzt. Quelle der Art sind `list_kind` und `folder_kind`; nichts wird gespeichert. Seitenleiste und Angeheftet zeigen Bildsymbole, Schnellsuche, Startkachel und Übersicht Textzeichen (neu: Buch ◫, Notizbuch ▧, Filter ▽). Vorlage nutzt das bestehende Zeichen ▤. Seitenkopf zeigt weiter nur das eigene Symbol. Ein neutrales Bild bzw. Zeichen ist der Rückfall. Offen: native und persönliche Abnahme (Kontrast in der gewählten Zeile).
+
 **Rollen, die getrennt bleiben (D116):** Systemglyphen und Aktionen (`ICONS`), Status, Markenlogos, Fachgrafiken, individuelle Objekticons.
 
-**Typ-/ID-Matrix (Entwurf, vom Inhaber zu bestätigen):**
+**Typ-/ID-Matrix (bestätigt durch den Auftrag vom 20.12.2026: zehn Objektarten; umgesetzt, aber noch nicht vollständig qualifiziert):**
 
 | ID | Objekttyp | Persistente Kennung | Heute | Vorschlag Standardsymbol (bestehender `ICONS`-Schlüssel) | Anzeigeorte |
 |---|---|---|---|---|---|
-| SYM-T01 | Aufgabenliste | `list_kind = tasks` | nur individuelles Icon | `list` | Seitenleiste, Übersichten, Suche, Angeheftet, Seitenkopf |
+| SYM-T01 | Aufgabenliste | `list_kind = tasks` | nur individuelles Icon | `list` | Seitenleiste, Übersichten, Suche, Angeheftet (Seitenkopf bewusst ausgenommen) |
 | SYM-T02 | Notiz | `list_kind = note` | nur individuelles Icon, in einem Pfad `description` | `description` | wie SYM-T01 |
 | SYM-T03 | Zeichnung | `list_kind = drawing` | nur individuelles Icon | `drawing` | wie SYM-T01 |
 | SYM-T04 | Seite | `list_kind = page` | in einem Pfad `pages` | `pages` | wie SYM-T01 |
@@ -198,6 +210,21 @@ Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zähl
 | SYM-T08 | Notizbuch | `folder_kind = journal` | nur individuelles Icon | neues Symbol nötig | wie SYM-T06 |
 | SYM-T09 | Gespeicherter Filter | `SavedFilters` | offen zu klären | zu entscheiden | Seitenleiste, Suche |
 | SYM-T10 | Vorlage | Vorlagenkatalog | `templates` als Systemglyphe | zu entscheiden, ob Objekttyp | Vorlagenauswahl |
+
+**Anzeigeortmatrix (umgesetzt, Stand PR #271).** B = Bildsymbol (16 px, DPI-skaliert, `muted`; in gewählter Zeile `selection_text`), T = Textzeichen der Art, A = ausgenommen (nur individuelles Symbol, genehmigt), E = nur individuelles Symbol (Standard fehlt), – = nicht anwendbar.
+
+| Art | Seitenleiste | Angeheftet (Leiste, Schiene) | Schnellauswahl und globale Suche | Übersicht, Kachel | Objektkopf | Filterliste | Vorlagenauswahl |
+|---|---|---|---|---|---|---|---|
+| Aufgabenliste, Notiz, Zeichnung, Seite, Galerie | B | B | T | T | A | – | – |
+| Ordner, Buch, Notizbuch | B | B | T | T | A | – | – |
+| Gespeicherter Filter | – (kein Baumeintrag) | T (Kachel „Angeheftete Filter“) | T | T | – | T | – |
+| Vorlage | – | – | – | – | – | – | T (bestehendes Zeichen ▤) |
+
+**Genehmigte Ausnahme (Inhaberentscheidung 20.12.2026, D116/D71):** Der Objektkopf zeigt weiterhin ausschließlich individuell zugewiesene Symbole. Ein Standardsymbol dort ist nicht erforderlich, die feste Textachse nach D71 und die Titelausrichtung bleiben unverändert. Der Objektkopf ist damit ein bewusst ausgenommener Anzeigeort (Spalte „Objektkopf“ = A), keine unvollständige Umsetzung. Verbindlich festgehalten in: Anzeigeortmatrix (hier), Standardsymbolmatrix (SYM-T01 bis T10, Anzeigeorte), A-40, Abnahmekriterien SYM-01 (Abschnitt 10) und `docs/20_FUNKTIONEN.md`, `docs/ARBEITSRICHTUNG.md` (D116).
+
+Offene Lücken, nicht verdeckt: die Bibliotheksübersicht zeigt Bilder nur bei individuellem Symbol (zur Entscheidung unten); Filter und Vorlagen haben bewusst kein Bildsymbol und keine persistente Icon-Zuweisung.
+
+**Kontrast (gemessen, `contrast_ratio`, alle Designs und Kontrastdesigns).** Ruhezeile `muted`/`card` 5,1 bis 12,0; überfahren `muted`/`hover` 4,1 bis 8,9 (jeweils ≥ 3:1, WCAG 1.4.11). Gewählte Zeile: `muted` auf `selection` erreichte nur 1,0 bis 2,2 und wurde deshalb durch `selection_text` ersetzt (3,1 bis 9,1). Die Seitenleiste nutzt dafür die Zustandsangabe des Baums (`-image {normal selected gewählt}`), Angeheftet und Schiene wählen die Farbe nach dem aktiven Zustand. Der Test prüft die **produktiven** Farben (nach `legible_text_roles`) in allen 10 Designs mit allen 8 Akzentfarben (80 Kombinationen): Auswahl mindestens 4,51:1, Ruhe mindestens 4,96:1, überfahren mindestens 3,57:1 (`glass_dark`). Die Rohwerte der Themenwörterbücher in der HTML-Übersicht (Dark gewählt 3,07) sind niedriger als die produktive Darstellung, weil die Lesbarkeitsrollen die Auswahlfarbe nachziehen.
 
 Aufgaben (Punkte) und Labels gelten ausdrücklich nicht als „Objekt mit Symbol“, weil sie Zustandsanzeigen (`task_open`, `check`) und Farben tragen. Das ist eine Annahme zur Bestätigung durch den Inhaber, die D116 nicht ausschließt.
 
@@ -289,9 +316,21 @@ Die Zuordnung ist ein Vorschlag. Ob und wann 1.4.x veröffentlicht wird, entsche
 | M3.4.3 (A-34) | Erst nach abgenommenem A-30/A-32. Standardwerte der Hilfen und Entfernen der Aufruferparameter in einem Paket. Bento `DEFAULT_TOKENS` unverändert. Vorab-Lauf aller Dialogserien. |
 | M3.4.4 (A-35) | Messkampagne je Ansicht. Nur belegte Inkonsistenzen. D112/D113-Regression. Zeilenhöhenverträge (`row.task`, `row.compact`) unverändert. |
 | M3.4.5 (A-36) | Tote Parameter entfernt, Rollenreferenz „genutzt von“, Entscheidung zur Host-Übernahme der Projektion, vollständige Plattformqualifizierung. Release nur auf Freigabe. |
-| SYM-01 (A-40) | Abschnitt 5, Punkt 5. |
+| SYM-01 (A-40) | Abschnitt 5, Punkt 5. Der Objektkopf ist als Anzeigeort genehmigt ausgenommen (nur individuelle Symbole, D71-Textachse); die Abnahme prüft dort nur, dass individuelle Symbole unverändert erscheinen. Persönliche Abnahme auf dem zusammengeführten Main-Stand, nicht erfolgt. |
 
 Für alle gilt: volle Grundstufe vor jedem Push, WA-50/T322 nur absenken, Lieferparität, DE/EN, hell/dunkel, Tastatur, native Fenstergeometrie, unveränderte Datenintegrität.
+
+### 10.1 M3.4.2 – Vorbereitung der Messkampagne (kein Produktcode)
+
+Reihenfolge nach dem Formularvertrag (`form_dialog.py`, Fokusvertrag nach 4.2a): Erst Messung je Dialog, dann nur belegte Mängel ändern; keine Umstellung auf dem Gerüst, solange der Windows-Neulauf von PR #270 aussteht. Kandidaten aus dem Quellcode (die endgültige Zählung gegen die 26 Dialoge des Plans erfolgt in der Messung):
+
+| Teilpaket | Dialoge (Funktionen) |
+|---|---|
+| Verwaltung | `show_data_folder_dialog`, `show_storage_status`, `open_label_manager`, `show_usage_locations_dialog`, `show_home_tiles_dialog`, `open_reminders`, `show_backup_catalog`, `show_backup_compare_dialog`, `show_busy_calendar_dialog`, `show_day_relief`, `show_actions_dialog`, `ask_app_backup_sections`, `show_list_under_folder_dialog` |
+| Austausch | `show_exchange_export_dialog`, `show_exchange_import_dialog`, `show_exchange_patch_dialog`, `show_csv_import_dialog`, `show_ics_import_dialog`, `show_calendar_export_dialog`, `show_print_dialog`, `open_print_html` |
+| Information | `show_manual_dialog`, `show_shortcuts_dialog`, `show_history_dialog`, `show_release_notes_dialog`, `show_about_dialog`, `show_component_gallery` |
+
+Messprotokoll je Dialog (Werkzeug: die Messskripte `dlg_probe*.py` des Pakets M3.4.1, synthetische Daten, isolierter `GLIDE_DATA_DIR`): natürliche Größe, begrenzte Höhe (36 % Bildschirmhöhe), überlanger Titel, DE und EN, hell und dunkel; erreichbare Aktionen, abgeschnittene Beschriftungen, eigener Bildlauf, Tab- und Umschalt+Tab-Reihenfolge samt Sichtbarkeit; Pixelvergleich des Normalfalls vor und nach der Änderung. Ausgenommen bleiben Tabellenbreiten (`computed_widths`); Import- und Exportabläufe der Suiten bleiben unverändert grün. Ein Dialog ohne belegten Mangel bleibt unverändert und wird mit Messwerten dokumentiert. Je Teilpaket ein PR.
 
 ## 11. Offene Entscheidungen des Inhabers
 

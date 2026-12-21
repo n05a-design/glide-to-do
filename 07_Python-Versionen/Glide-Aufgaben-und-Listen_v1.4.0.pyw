@@ -177,6 +177,7 @@ from zoneinfo import ZoneInfoNotFoundError
 
 import symbol_policy as glide_symbols
 import form_dialog as glide_form
+import standard_symbols as glide_standard_symbols
 import glyph_metrics as glide_glyphs
 import render_retention as glide_retention  # noqa: E402
 import eisenhower as glide_eisenhower  # noqa: E402
@@ -18275,6 +18276,7 @@ class ListApp:
         "check": "✓",
         "task_open": "□",
         "templates": "▤",
+        "library": "◫", "journal": "▧", "filter": "▽",
         "inbox": "⊔",
         "in_progress": "◒",
         # 3.4.0 zeigte hier ‼. Das doppelte Ausrufezeichen ist ein Satzzeichen
@@ -28855,11 +28857,10 @@ class ListApp:
             fg = theme["selection_text" if selected else "text"]
             row = tk.Frame(frame, bg=bg, cursor="hand2")
             row.pack(fill="x")
-            image = self.page_icon_image(holder)
+            image = self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["selection_text" if selected else "muted"], self.page_icon_scale())
             symbol = tk.Label(row, width=28 if image else 3, bg=bg, fg=fg, font=self.tree_font(),
-                              image=image or "", text="" if image else self.ICONS[
-                                  "folder" if kind == "folder" else "drawing" if self.is_drawing_list(holder)
-                                  else "list"])
+                              image=image or "", text="" if image else glide_standard_symbols.glyph(
+                                  glide_standard_symbols.kind_of(holder), self.ICONS))
             symbol.pack(side="left")
             label = tk.Label(row, text=str(holder.get("title") or (glide_i18n.t("ui.render_pinned_sidebar.folder", "Ordner") if kind == "folder" else glide_i18n.t("editor.toolbar.list", "Liste"))),
                              bg=bg, fg=fg, font=self.tree_font(), anchor="w")
@@ -32124,7 +32125,7 @@ class ListApp:
 
         def kachel_filters(parent):
             """Angeheftete gespeicherte Filter mit ihren ersten Treffern (ST-020)."""
-            tile = card(parent, glide_i18n.t("ui.kachel_filters.pinned_filters", '{labels}  Angeheftete Filter', labels=self.ICONS['labels']))
+            tile = card(parent, glide_i18n.t("ui.kachel_filters.pinned_filters", '{labels}  Angeheftete Filter', labels=glide_standard_symbols.glyph("filter", self.ICONS)))
             angeheftet = [value for value in self.settings.get("home_filter_tiles", [])
                           if any(saved["id"] == value for saved in self.settings.get("saved_filters", []))]
             if not angeheftet:
@@ -32163,10 +32164,9 @@ class ListApp:
             for kind, holder in seiten:
                 if kind == "folder":
                     befehl = lambda value=holder["id"]: self.set_active_folder(value)
-                    symbol = self.ICONS["folder"]
                 else:
                     befehl = lambda value=holder["id"]: self.set_active_list(value)
-                    symbol = self.ICONS["drawing"] if self.is_drawing_list(holder) else self.ICONS["list"]
+                symbol = glide_standard_symbols.glyph(glide_standard_symbols.kind_of(holder), self.ICONS)
                 knopf = action(tile, f"{symbol}  {holder.get('title', '')}", befehl,
                                list_color(holder) if kind == "list" else "import")
                 self.add_tooltip(knopf, self.list_path_title(holder) if kind == "list" else
@@ -32788,8 +32788,7 @@ class ListApp:
 
             if entry.get('cover'):
                 _ui.pack(_ui.make(self.make_page_cover, panel, entry, height=100, retention_key="cover"), fill='x', pady=(glide_design.SPACING[0], glide_design.SPACING[8]))
-            is_drawing = kind == "list" and self.is_drawing_list(entry)
-            symbol = self.ICONS["drawing"] if is_drawing else self.ICONS[kind]
+            symbol = glide_standard_symbols.glyph(glide_standard_symbols.kind_of(entry), self.ICONS)
             heading = label(f"{symbol}  {entry.get('title') or (glide_i18n.t("ui.kachel_boards.folder", 'Ordner') if kind == 'folder' else glide_i18n.t("editor.toolbar.list", 'Liste'))}",
                             11, True, color, key="heading")
             icon_image = self.page_icon_image(entry)
@@ -40281,9 +40280,9 @@ class ListApp:
     def sidebar_row_icon(self, row):
         """Symbol einer Seitenleistenzeile.
 
-        Die Systemansichten tragen eines, unter den Listen nur der Eingang.
-        Gewöhnliche Listen und Ordner bleiben ohne: Ein Symbol, das jede Zeile
-        trägt, unterscheidet nichts mehr.
+        Die Systemansichten tragen eines, unter den Listen nur der Eingang. Das
+        Standardsymbol einer Liste oder eines Ordners (D116) steht im Titel, siehe
+        `sidebar_display_title`.
         """
         if not row:
             return ""
@@ -40300,15 +40299,7 @@ class ListApp:
         return ""
 
     def sidebar_display_title(self, row, title):
-        """Titel einer Seitenleistenzeile samt Symbol.
-
-        Eine Stelle für beide Wege – den vollständigen Neuaufbau und die
-        Textanpassung bei geänderter Breite. Trüge nur der Neuaufbau die
-        Symbole, verschwänden sie beim ersten Ziehen am Fensterrand.
-
-        Das Symbol steht ausschließlich in der Anzeige, nie im gespeicherten
-        Titel: Exporte, Fenstertitel und Suche sollen es nicht mitschleppen.
-        """
+        """Titel einer Seitenleistenzeile; ein Symbol steht nur in der Anzeige, nie im gespeicherten Titel (Standardsymbole: `standard_symbols`)."""
         return str(title or "").strip()
 
     def refresh_sidebar_row_texts(self, event=None):
@@ -41821,7 +41812,7 @@ class ListApp:
             # Der Zähler nennt Aufgaben aller enthaltenen Listen und Unterordner.
             child_count = self.folder_task_count(folder_id)
             iid = f"folder:{folder_id}"
-            image = self.page_icon_image(folder, right_padding=self.SIDEBAR_ICON_GAP)
+            image = self.page_icon_image(folder, right_padding=self.SIDEBAR_ICON_GAP) or glide_standard_symbols.tree_image(self.root, folder, self.theme, self.page_icon_scale(), self.SIDEBAR_ICON_GAP)
             preview = self.sidebar_row_text(
                 folder_title, child_count, tree=ziel, depth=depth, image_width=image.width() if image else 0
             )
@@ -41861,7 +41852,7 @@ class ListApp:
         if depth is None:
             depth = 1 if parent else 0
         row_title = self.sidebar_display_title(("list", item_id), title)
-        image = self.page_icon_image(entry, right_padding=self.SIDEBAR_ICON_GAP)
+        image = self.page_icon_image(entry, right_padding=self.SIDEBAR_ICON_GAP) or (None if is_inbox else glide_standard_symbols.tree_image(self.root, entry, self.theme, self.page_icon_scale(), self.SIDEBAR_ICON_GAP))
         preview = self.sidebar_row_text(row_title, item_count, tree=target_tree, depth=depth,
                                         image_width=image.width() if image else 0)
         iid = f"list:{item_id}"
@@ -71275,10 +71266,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             offen = ("folder", self.active_folder_id) if self.view_mode == "folder" else (
                 ("list", self.active_list_id) if self.view_mode in ("list", self.TABLE_VIEW) else None)
             for art, holder in seiten:
-                symbol = self.ICONS["folder" if art == "folder" else "drawing" if self.is_drawing_list(holder) else "list"]
+                symbol = glide_standard_symbols.glyph(glide_standard_symbols.kind_of(holder), self.ICONS)
                 titel = str(holder.get("title") or (glide_i18n.t("ui.kachel_boards.folder", "Ordner") if art == "folder" else glide_i18n.t("editor.toolbar.list", "Liste")))
                 eintrag(symbol, titel, lambda a=art, i=holder.get("id"): self.open_pinned_page(a, i),
-                        aktiv=offen == (art, holder.get("id")), bild=self.page_icon_image(holder))
+                        aktiv=offen == (art, holder.get("id")), bild=self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["selection_text" if offen == (art, holder.get("id")) else "muted"], self.page_icon_scale()))
         breit = eintrag("»", glide_i18n.t("ui.refresh_sidebar_rail.show_sidebar_wide_view", "Seitenleiste breit zeigen · Ansicht › Seitenleiste schmal"), self.toggle_sidebar_narrow)
         breit.pack_forget()
         breit.pack(side="bottom", fill="x", pady=(6, 0))
@@ -71785,7 +71776,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 actions_only=True)
         arch_tpl = glide_i18n.t("ui.quick_page_result.archived", "{wert}im Archiv")
         def page_row(kind, holder, group):
-            sym = self.ICONS["folder"] if kind == "folder" else (self.ICONS["drawing"] if self.is_drawing_list(holder) else self.ICONS["pages"] if self.is_page_list(holder) else self.ICONS["description"] if holder.get("list_kind") == self.LIST_KIND_NOTE else self.ICONS["list"])
+            sym = glide_standard_symbols.glyph(glide_standard_symbols.kind_of(holder), self.ICONS)
             ft = self.folder_path_titles(holder.get("parent_id" if kind == "folder" else "folder_id"))
             return glide_search.format_quick_page_result(kind, holder, group, symbol=sym, folder_titles=ft, archived=bool(holder.get("archived") or (kind == "list" and self.is_archived_entry(holder))), archived_template=arch_tpl, icon=self.page_icon_image(holder))
         if not key:
@@ -71796,7 +71787,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         ed = getattr(self, "rich_note_editor", None)
         live_doc = ed.document() if isinstance(ed, PageEditor) and ed.winfo_exists() and (ed._job is not None or ed.text.edit_modified()) else None
         pages, chapters = glide_search.quick_open_list_hits(self.lists, key, live_entry_id=getattr(ed, "entry_id", None), live_doc=live_doc, page_row_fn=page_row, include_chapters=include_chapters, path_fn=self.list_path_title, outline_fn=self.chapter_outline, page_group=grp_p, chapter_symbol=self.ICONS["pages"], chapter_tpl=glide_i18n.t("ui.quick_open_results.chapter_path", "Kapitel · {path}"))
-        pages += glide_search.quick_open_extra_pages(self.folders, self.quick_open_views(), self.settings.get("saved_filters", []), key, page_row_fn=page_row, page_group=grp_p, view_path=glide_i18n.t("menu.view", "Ansicht"), filter_symbol=self.ICONS["labels"], filter_path=glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"))
+        pages += glide_search.quick_open_extra_pages(self.folders, self.quick_open_views(), self.settings.get("saved_filters", []), key, page_row_fn=page_row, page_group=grp_p, view_path=glide_i18n.t("menu.view", "Ansicht"), filter_symbol=glide_standard_symbols.glyph("filter", self.ICONS), filter_path=glide_i18n.t("ui.quick_open_results.saved_filter", "Gespeicherter Filter"))
         items = glide_search.item_hits(self.lists, key, is_archived_fn=self.is_archived_entry, walk_fn=self.walk_items, normalize_fn=lambda t: self.normalize_item_text(t, self.ITEM_KIND_TASK), path_fn=self.list_path_title, group=glide_i18n.t("ui.quick_open_results.items", "Punkte"), symbol_done=self.ICONS["check"], symbol_open=self.ICONS["task_open"])
         ws_docs = self.ai_workspace().documents if include_chapters and len(key) >= 2 and hasattr(self, "ai_workspace") else {}
         docs = glide_search.document_metadata_hits(ws_docs, key, glide_i18n.t("ui.quick_open_results.documents", "Dokumente"), lambda fid: " › ".join(self.folder_path_titles(fid)), self.ICONS["description"], glide_i18n.t("ui.quick_open_results.document_path", "Dokument · {path}"))
