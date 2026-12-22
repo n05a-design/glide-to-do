@@ -1,3 +1,7 @@
+## Persönliche macOS-Teilabnahme auf `7a48df88` (22.12.2026)
+
+Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und Tk 9.1 Aqua. Seitenverlauf vom Überblick zu Wuppertal, zurück und vorwärts einschließlich korrekter Seitenleistenmarkierung bestanden. Galerievorschau ohne Verzerrung, Blättern mit gemeinsamem Wechsel von Bild und Titel sowie Rückkehr ins Kachelraster mit Esc bestätigt. Einzelnachweise zu den Menü- und Einstellungsbefunden stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md).
+
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
 Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
