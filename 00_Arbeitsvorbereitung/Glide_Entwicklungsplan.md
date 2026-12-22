@@ -1,5 +1,9 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
+## HQA – lokale Produktabnahme 1.4.0
+
+Befunde und Qualifizierung stehen im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md). HQA-002 ist ein eigener P2-Korrekturschnitt zur Auffindbarkeit der Vorlagenauswahl.
+
 ## D104 Runtime-Integration (16.12.2026)
 
 M1: Lokaler CPython-3.14.11-/Aqua-Runtime-Nachweis,

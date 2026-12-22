@@ -1,5 +1,7 @@
 # Glide – Übergabe an eine neue Sitzung
 
+Die laufende macOS-Abnahme verwendet den getrennten Main-Worktree auf `adc7b316`. Der Entwicklungsschnitt zur Vorlagenauswahl ist im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md) geführt.
+
 ## Status Glide 1.4.0 (führend, 20.12.2026)
 
 Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.4 · Glide Shell 0.22.1 · Glide Bento 0.11.0 · Entscheidungen D01–D116 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0

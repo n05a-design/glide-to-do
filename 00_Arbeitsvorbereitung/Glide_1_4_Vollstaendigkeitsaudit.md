@@ -2,6 +2,8 @@
 
 Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.4 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
+Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
+
 Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Versionsnummer gilt nicht als Abschlussnachweis. Maßgeblich ist je Anforderung, ob der Bestandteil vorhanden, belegt und freigegeben ist. Der Soll-Umfang wurde aus den vorhandenen Quellen übernommen und nicht nachträglich umdefiniert. Wo die Quellen eine Anforderung nur mittelbar enthalten, steht das in der Spalte „Quelle“.
 
 ## 1. Verbindlicher Ausgangsstand und Prüfgrundlage

@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
+
+**Datei → Neu anlegen → Aus Vorlage** öffnet die vorhandene Vorlagenauswahl direkt aus dem Hauptmenü.
+
 ## HQA-001 Showcase-Hinweisdialog (21.12.2026)
 
 System **V1.141.3**, App 1.4.0, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. `restore_app_backup(..., show_success=False)` rief über `ai_restore_from_backup` die Rückmeldung „Aus Sicherung übernehmen“ auf. Im unsichtbaren Fenster der Showcase-Starter blockierte dieser modale Dialog das Einspielen unbemerkt. `ai_restore_from_backup` hat jetzt `show_result` (Vorgabe `True`); die Gesamtwiederherstellung reicht `show_success` durch. Der manuelle Weg „Prompts und Dokumente aus Sicherung“ behält seine Rückmeldung, Lesefehler bleiben sichtbar, Datensperre und Speicherintegrität sind unverändert. **Nachweise:** `test_features316` (kein Dialog bei `show_result=False`, Rückmeldung im manuellen Weg, Lesefehler sichtbar), `pruefe_showcase` (stilles Einspielen des Showcase ohne Dialog; gegen den alten Quelltext rot), offizielle Starter `de` und `en` mit `--nur-wiederherstellen` ohne Blockade (3 s, 25 Listen).

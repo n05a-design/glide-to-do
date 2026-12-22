@@ -1,3 +1,7 @@
+## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
+
+Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
+
 ## M3.3 Modulbudget WA-50/T322 und Push-Preflight (19.12.2026)
 
 Befund der Grundstufe zu `d6bcebda` (Workflow 50496949054, Job 155811708834): `app_zeilen` 74585 statt 74545, `listapp_zeilen` 52003 statt 51986. Behoben durch verhaltensgleiche Auslagerung (V1.140.12, siehe CHANGELOG); Budget 74544 / 51967 Zeilen, Grenzen nicht erhöht. Nachweise: vollständige lokale Grundstufe bestanden; 200000 Zufallsproben der Bildlaufentscheidung identisch zur bisherigen Inline-Logik; Pixelvergleich vorher/nachher der Fensteransichten (Kopfkachel hell/dunkel, DE/EN, Schriftgrößen, 860×700, kompakte Seitenleiste) ohne einen abweichenden Pixel; der Über-Glide-Dialog schwankt auch zwischen zwei Läufen desselben Stands in einem Bereich von etwa 160×180 Pixeln und ist daher nicht vergleichbar.
