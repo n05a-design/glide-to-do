@@ -96,6 +96,23 @@ def inspektor(app_path, report, *, gross=False, tempo=False):
             assert pane.winfo_x() >= 0 and pane.winfo_x() + pane.winfo_width() <= host.winfo_width() + 1
             assert pane.winfo_y() >= 0 and pane.winfo_y() + pane.winfo_height() <= host.winfo_height() + 1
             assert app.sidebar_listbox.winfo_ismapped()
+            fields = app._detail_state['fields']
+            importance = next(widget for widget in app.iter_descendants(pane)
+                              if isinstance(widget, m.AppOptionMenu) and widget.variable is fields['importance'])
+            priority_frame = importance.master.master
+            completion = next(widget for widget in priority_frame.master.winfo_children()
+                              if isinstance(widget, m.RoundedButton))
+            assert completion.winfo_height() == priority_frame.winfo_height()
+            assert completion.winfo_y() == priority_frame.winfo_y()
+            assert completion.winfo_width() > 1 and priority_frame.winfo_width() > 1
+            for key in ('estimated_minutes', 'time_spent_minutes'):
+                entry = fields[key]
+                frame = entry.field_frame
+                assert frame.winfo_height() == priority_frame.winfo_height(), key
+                assert frame.winfo_x() == fields['text'].field_frame.winfo_x(), key
+                assert frame.winfo_width() == fields['text'].field_frame.winfo_width(), key
+                assert entry.winfo_x() == m.FIELD_TEXT_INSET + 1, key
+            checks.append('860×700: Erledigen und Wichtigkeit fluchten, Minutenfelder folgen dem Formularmaß')
             app.close_task_inspector()
             idle()
             assert app.tree.winfo_ismapped()

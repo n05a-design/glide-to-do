@@ -1,7 +1,7 @@
-# Glide-System V1.141.5
+# Glide-System V1.141.6
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.5 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.5` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.6 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.6` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.5 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.6** | 23.12.2026 | HQA-004: Standardfeld für einzeilige Aufgabeninspektor-Eingaben und gemeinsame Höhe für Erledigen und Wichtigkeit. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.5** | 22.12.2026 | HQA-003: Native macOS-Einstellungsaktion und Command + Komma teilen einen Leerlaufauftrag. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.4** | 22.12.2026 | HQA-002: Datei → Neu anlegen → Aus Vorlage nutzt dieselbe Vorlagenauswahl wie die Bibliothek. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.3** | 21.12.2026 | HQA-001: Der KI-Rückruf `ai_restore_from_backup` öffnet bei `show_success=False` keinen untergeordneten Hinweisdialog mehr (`show_result`); manuelle Wege und Fehlermeldungen unverändert | System V1.141.3 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · App 1.4.0 unverändert |

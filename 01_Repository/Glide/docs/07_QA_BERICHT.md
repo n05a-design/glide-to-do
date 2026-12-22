@@ -10,6 +10,12 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Bildfolge nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Reisestempel · Lichtwechsel“ zeigte vier Bilder. Farbwechsel, Pause, Rücksprung zum ersten Bild und Schließen der Vorschau funktionierten. Die Pixel-Werkstatt war danach wieder bedienbar. Der manuelle Export lieferte vier PNGs mit je 32 × 32 Pixeln und `animation.json`. PNG-CRC, dekodierte Pixel gegen das gespeicherte Pixelmodell, Dateinamen, Bildkennungen, Reihenfolge und Dauern stimmen. Jedes Bild dauert 400 ms, die Folge insgesamt 1.600 ms. Die wiederhergestellte Bildfolge entspricht dem Sicherungsarchiv.
 
+**Tagesplanung und Kalender nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte „Einplanen → Heute“. „Ansprechpartner und Entscheidungswege …“ erschien unter „Heute“ und in der Kalenderwoche 21.–27.12. als „Geplant · Fällig“ am Mittwoch, 23.12.2026. Die Bildschirmfotos zeigen Planung und Fälligkeit auf demselben Tag. Rückgängig und getrennte Kalendertage bleiben für diesen Ablauf offen.
+
+## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
+
+Befund und Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-004--feldmaße-und-gliederung-im-aufgabeninspektor).
+
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
 Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).

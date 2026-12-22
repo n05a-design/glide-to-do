@@ -161,7 +161,7 @@ from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 from glide_shell.color_roles import card_action_colors  # noqa: E402
-from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, single_line_height  # noqa: E402
+from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -27061,16 +27061,16 @@ class ListApp:
         glide_core_accessibility.refresh(close)
         glide_core_accessibility.refresh(save)
 
-        def ueberschrift(text):
+        def ueberschrift(text, abstand=10):
             tk.Label(inhalt, text=text, bg=theme["card"], fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"], "bold"),
-                     anchor="w").pack(fill="x", pady=(10, 2))
+                     anchor="w").pack(fill="x", pady=(abstand, self.FIELD_LABEL_GAP))
 
         def eingabe(parent, wert, schrift=app_font(glide_design.FONT_SIZES["body"])):
-            feld = tk.Entry(parent, font=schrift, bg=theme["input"], fg=theme["text"],
-                            insertbackground=theme["text"], relief="flat", highlightthickness=1,
-                            highlightbackground=theme["input_border"], highlightcolor=theme["selection"])
+            feld = padded_entry(parent, font=schrift, bg=theme["input"], fg=theme["text"],
+                                insertbackground=theme["text"], highlightbackground=theme["input_border"],
+                                highlightcolor=theme["selection"])
             feld.insert(0, "" if wert is None else str(wert))
-            feld.bind("<FocusOut>", lambda _event: self.commit_detail_pane())
+            feld.bind("<FocusOut>", lambda _event: self.commit_detail_pane(), add="+")
             feld.bind("<Return>", lambda _event: self.commit_detail_pane() or "break")
             return feld
 
@@ -27079,28 +27079,29 @@ class ListApp:
                      justify="left", wraplength=breite).pack(fill="x", pady=(2, 0))
 
         if self.item_kind(item) == self.ITEM_KIND_LONG:
-            # Ein Langtext darf eigene Zeilenumbrüche tragen – wie in der Maske.
             titel = tk.Text(inhalt, height=3, wrap="word", font=app_font(glide_design.FONT_SIZES["section"], "bold"), bg=theme["input"],
                             fg=theme["text"], insertbackground=theme["text"], relief="flat",
                             highlightthickness=1, highlightbackground=theme["input_border"],
                             highlightcolor=theme["selection"], padx=6, pady=4)
             titel.insert("1.0", item.get("text", ""))
             titel.bind("<FocusOut>", lambda _event: self.commit_detail_pane())
+            titel.pack(fill="x")
         else:
             titel = eingabe(inhalt, item.get("text", ""), app_font(glide_design.FONT_SIZES["section"], "bold"))
-        if isinstance(titel, tk.Entry):
-            self.limit_title_entry(titel)
-        titel.pack(fill="x")
+            titel.field_frame.pack(fill="x")
+            zaehler = tk.Label(inhalt, font=app_font(9), bg=theme["card"], bd=0, padx=0, pady=0)
+            self.limit_title_entry(titel, counter=zaehler)
+            zaehler.pack(anchor="e", pady=(2, 0))
         state["fields"]["text"] = titel
         zeile = tk.Frame(inhalt, bg=theme["card"])
-        zeile.pack(fill="x", pady=(8, 0))
+        zeile.pack(fill="x", pady=(12, 0))
         erledigt = self._make_dialog_button(
             zeile, f"{self.ICONS['check']} " + glide_i18n.t("inspector.done", "Erledigt")
             if item.get("done") else glide_i18n.t("inspector.mark_done", "Erledigen"),
             lambda value=item["id"]: self.toggle_detail_pane_done(value),
-            "confirm" if not item.get("done") else "muted", width=120, height=32)
+            "confirm" if not item.get("done") else "muted", width=120, height=single_line_height(zeile, app_font(12)))
         glide_core_accessibility.bind_task_completion(erledigt, self, item["id"])
-        erledigt.pack(side="left")
+        erledigt.pack(side="left", fill="y")
         importance_names = {
             value: glide_i18n.t(
                 f"inspector.importance.{value}",
@@ -27150,7 +27151,7 @@ class ListApp:
         state["fields"]["kind"] = (art, art_namen)
         state["fields"]["color"] = (farbe, farb_namen)
 
-        ueberschrift(glide_i18n.t("inspector.due", "FÄLLIG"))
+        ueberschrift(glide_i18n.t("inspector.due", "FÄLLIG"), abstand=16)
         faellig = DueField(inhalt, self, due=item.get("due"), due_time=item.get("due_time"), compact=True)
         faellig.pack(fill="x")
         state["fields"]["due"] = faellig
@@ -27176,7 +27177,7 @@ class ListApp:
                      n=self.REPEAT_MAX_INTERVAL), wraplength=260, bg=theme["card"],
                  fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"]), anchor="w").pack(fill="x")
         abstand = eingabe(abstand_zeile, repeat_form.get("abstand", 2))
-        abstand.pack(fill="x")
+        abstand.field_frame.pack(fill="x")
         glide_core_accessibility.bind_entry(
             abstand, glide_i18n.t("inspector.repeat.interval_accessible", "Wiederholung: Abstand in Tagen"))
         tage_zeile = tk.Frame(zusatz, bg=theme["card"])
@@ -27205,7 +27206,7 @@ class ListApp:
             "inspector.repeat.ends", "Endet am (leer: kein Ende)"), bg=theme["card"], fg=theme["muted"],
                  font=app_font(glide_design.FONT_SIZES["caption"]), anchor="w").pack(fill="x")
         ende = eingabe(ende_zeile, self.format_due_display(regel.get("ende") or ""))
-        ende.pack(fill="x")
+        ende.field_frame.pack(fill="x")
         glide_core_accessibility.bind_entry(
             ende, glide_i18n.t("inspector.repeat.end_date_accessible", "Wiederholung: Enddatum"))
         # KO02 (3.33.20): derselbe Weg wie im Kontextmenü, nur für eine
@@ -27266,20 +27267,20 @@ class ListApp:
         erinnerung.mode_var.trace_add("write", lambda *_: self.commit_detail_pane())
         state["fields"]["reminder"] = lies_erinnerung
 
-        ueberschrift(glide_i18n.t("inspector.planned", "BEARBEITUNGSTAG"))
+        ueberschrift(glide_i18n.t("inspector.planned", "BEARBEITUNGSTAG"), abstand=16)
         geplant = DueField(inhalt, self, due=item.get("planned_date"), due_time=item.get("planned_time"),
                            compact=True, purpose="planned")
         geplant.pack(fill="x")
         state["fields"]["planned"] = geplant
         ueberschrift(glide_i18n.t("inspector.estimated_minutes", "AUFWAND IN MINUTEN"))
         aufwand = eingabe(inhalt, item.get("estimated_minutes") or "")
-        aufwand.pack(fill="x")
+        aufwand.field_frame.pack(fill="x")
         state["fields"]["estimated_minutes"] = aufwand
         ueberschrift(glide_i18n.t("inspector.time_spent_minutes", "ERFASSTE ZEIT IN MINUTEN"))
         erfasst = eingabe(inhalt, item.get("time_spent_minutes") or "")
-        erfasst.pack(fill="x")
+        erfasst.field_frame.pack(fill="x")
         state["fields"]["time_spent_minutes"] = erfasst
-        ueberschrift(glide_i18n.t("inspector.labels", "LABELS"))
+        ueberschrift(glide_i18n.t("inspector.labels", "LABELS"), abstand=16)
         labels = LabelDropdown(inhalt, self, list(self.labels), selected_ids=list(item.get("labels") or []),
                                allow_create=not getattr(self,"_data_read_only",False),
                                on_change=lambda *_args: self.commit_detail_pane())
@@ -27338,7 +27339,6 @@ class ListApp:
             help=glide_i18n.t("inspector.checklist.new_step_hint", "Text eingeben und mit Enter hinzufügen."))
         hinweis(glide_i18n.t("inspector.checklist.enter_hint", "Schritt eintippen, Enter fügt ihn an."))
 
-        # Anhänge (zweiter Ausbau): damit braucht der Bereich die Maske nicht mehr.
         anhaenge = list(item.get("attachments") or [])
         state["fields"]["attachments"] = [copy.deepcopy(anhang) for anhang in anhaenge]
         ueberschrift(glide_i18n.t(

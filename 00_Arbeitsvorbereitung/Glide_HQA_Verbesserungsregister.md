@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.5
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.6
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -27,3 +27,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.5
 - **Korrektur und Commit.** `5e4b2484` auf `codex/glide-hqa-003-einstellungsdialog`. Beide Pfade nutzen denselben Leerlaufauftrag. Ein weiterer Aufruf während der Planung oder der offenen modalen Sitzung löst keinen zusätzlichen Öffnungsvorgang aus. Der Mausklick über die Seitenleiste und der Strg-Komma-Pfad behalten ihren bisherigen Einstieg.
 - **Rot–Grün und Qualifizierung.** Die fensterlose Regression in `test_settings_host.py` scheitert vor der Korrektur an der direkten Ausführung. Danach bestätigt sie einen einzigen Leerlaufauftrag, die Sperre gegen einen verschachtelten Aufruf und die erneute Öffnung nach Abschluss. Der erweiterte Tk-Integrationstest übt beide Einstiegspunkte im selben Zyklus aus. Der automatisierte Tk-Integrationstest, die vollständige lokale Grundstufe und die Remote-Qualifizierung stehen aus.
 - **Persönliche macOS-Gegenprobe bestanden.** Inhaberprüfung am 22.12.2026 auf `7a48df88` mit System V1.141.5 und dem getrennten deutschen Stadtlicht-Showcase. Drei Umläufe aus „Reiseführer · Überblick“: ⌘ + Komma öffnete jeweils genau einen Einstellungsdialog, die Suche nahm Eingaben an und „Abbrechen“ gab die Bedienung an den Reiseführer zurück. Esc funktionierte ebenfalls.
+
+## HQA-004 – Feldmaße und Gliederung im Aufgabeninspektor
+
+**P2 · Aufgabenbearbeitung · lokal korrigiert auf `codex/glide-hqa-004-aufgabeninspektor`.**
+
+- **Ist und Reproduktion.** In der schmalen macOS-Ansicht „Briefing und Anforderungen“ den Inspektor für „Ansprechpartner und Entscheidungswege …“ öffnen. „Erledigen“ ist sichtbar niedriger als die Wichtigkeitsauswahl. „Aufwand in Minuten“ und „Erfasste Zeit in Minuten“ stehen in flachen Eingabefeldern mit engem Textinnenrand. Die Rückmeldung vom 23.12.2026 nennt außerdem die schwer erkennbare Gliederung.
+- **Ursache und Korrektur.** Der Inspektor mischte ungepolsterte Tk-Entries, einen 32-px-Aktionsknopf und die Standard-Auswahlfelder. „Erledigen“ und Wichtigkeit teilen jetzt die schriftabhängige Standardhöhe. Einzeilige Titel-, Minuten- und Wiederholungsfelder verwenden den vorhandenen Feldrahmen mit mindestens 42 px Höhe und 12 px Textinnenrand. Zusätzlicher Abstand trennt Fälligkeit, Bearbeitungstag und Labels von den jeweils vorigen Feldern. Der Titel bleibt hervorgehoben, der Restzähler steht darunter.
+- **Qualifizierung.** 113 fensterlose Tests für Planung, Aufgabenbearbeitung, Barrierefreiheitsbindungen, Modulbudget und Systemregister bestanden. Syntax, Dokumentationslinks, Shell-Konformität, App-Import und bytegleiche Python-Lieferfassung geprüft. Die ergänzte Tk-Geometrieprobe im bestehenden Inspektortest prüft Höhe und Flucht bei 860 × 700. Ihr nativer Lauf und die persönliche macOS-Sichtabnahme stehen aus.

@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
+
+„Erledigen“ und die Wichtigkeitsauswahl fluchten. Einzeilige Text- und Minutenfelder verwenden das Standardmaß mit Textinnenrand und Fokusrahmen. Größere Abstände vor Fälligkeit, Bearbeitungstag und Labels gliedern das Formular.
+
 ## HQA-003 Einstellungsaufruf auf macOS (22.12.2026)
 
 Command + Komma und der native Einstellungsbefehl verwenden einen gemeinsamen Leerlaufauftrag. Gleichzeitige Aufrufe öffnen nur einen Dialog.
