@@ -8,7 +8,7 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Live-Liste nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Rechnung vom Hotel in Bilbao anfordern“ wurde im Reiseführer abgehakt und war in der Quellliste erledigt. Nach Rückgängig war die Aufgabe im Reiseführer wieder offen und behielt ihre Fälligkeit.
 
-**Bildfolge nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Reisestempel · Lichtwechsel“ zeigte vier Bilder. Farbwechsel, Pause, Rücksprung zum ersten Bild und Schließen der Vorschau funktionierten. Die Pixel-Werkstatt war danach wieder bedienbar.
+**Bildfolge nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Reisestempel · Lichtwechsel“ zeigte vier Bilder. Farbwechsel, Pause, Rücksprung zum ersten Bild und Schließen der Vorschau funktionierten. Die Pixel-Werkstatt war danach wieder bedienbar. Der manuelle Export lieferte vier PNGs mit je 32 × 32 Pixeln und `animation.json`. PNG-CRC, dekodierte Pixel gegen das gespeicherte Pixelmodell, Dateinamen, Bildkennungen, Reihenfolge und Dauern stimmen. Jedes Bild dauert 400 ms, die Folge insgesamt 1.600 ms. Die wiederhergestellte Bildfolge entspricht dem Sicherungsarchiv.
 
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
