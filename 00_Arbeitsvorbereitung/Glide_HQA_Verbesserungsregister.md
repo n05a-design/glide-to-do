@@ -1,5 +1,7 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.5
+
 ## HQA-001 – Showcase-Hinweisdialog
 
 **P1 · Start und Wiederherstellung · integriert mit PR #274 auf Main `adc7b316`.** Ein untergeordneter Erfolgshinweis blockierte den stillen Erstimport. Behebung und technischer Rot-Grün-Nachweis stehen im [CHANGELOG](../01_Repository/Glide/CHANGELOG.md#hqa-001-showcase-hinweisdialog-21122026). Beim persönlichen deutschen Showcase-Erststart auf `adc7b316` erschien kein zusätzlicher Dialog.
