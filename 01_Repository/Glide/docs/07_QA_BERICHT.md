@@ -2,6 +2,8 @@
 
 Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und Tk 9.1 Aqua. Seitenverlauf vom Überblick zu Wuppertal, zurück und vorwärts einschließlich korrekter Seitenleistenmarkierung bestanden. Galerievorschau ohne Verzerrung, Blättern mit gemeinsamem Wechsel von Bild und Titel sowie Rückkehr ins Kachelraster mit Esc bestätigt. Einzelnachweise zu den Menü- und Einstellungsbefunden stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md).
 
+**App-Sicherung des deutschen Showcase.** Der manuelle Export auf `7a48df88` am 22.12.2026 bestätigte die Erstellung. Das 10.379.789 Byte große Archiv bestand die ZIP-CRC-Prüfung sowie den Glide-Archivleser. Aufgabenformat 27 mit 66 Aufgaben in 29 Listen und 5 Ordnern, 25 Vorlagen, Einstellungen und Aktivitätstage bestätigt. Alle 33 Anhangsverweise sind durch 26 physische Dateien abgedeckt, einschließlich aller 14 Galeriebilder. Alle Anhangsdateien stimmen bytegleich mit dem isolierten Showcase überein. 23 PNG-Dateien und ein ICO wurden dekodiert. TXT und CSV sind lesbar. SHA-256 `ab513f820e1c75c94dc50e585c62aafb44b2cbe4fa935f7752ab914437d0155a`. Dieser Archivnachweis umfasst keine Wiederherstellung.
+
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
 Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
