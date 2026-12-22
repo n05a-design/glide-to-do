@@ -21712,7 +21712,7 @@ class ListApp:
                 ws.documents.get(did, {}).get("versions", []).remove(version) if add_version_to else ws.documents.pop(did, None)
         return ergebnis
 
-    def ai_restore_from_backup(self, path=None, documents=True, prompts=True):
+    def ai_restore_from_backup(self, path=None, documents=True, prompts=True, show_result=True):
         """Selektiv aus einer App-Sicherung: Dokumente (mit Dateien) und Prompt-Daten.
 
         Keine stille Überschreibung: Ein vorhandenes Dokument wird als Kopie mit
@@ -21767,9 +21767,9 @@ class ListApp:
                     for k, v in getattr(quelle, sammlung).items():
                         getattr(ws, sammlung).setdefault(k, v)
         self.save_ai_workspace()
-        self.show_info(glide_i18n.t("ai.app.restore", "Aus Sicherung übernehmen"),
-                       glide_i18n.t("ai.app.restore_done", "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}",
-                                    d=bericht["documents"], c=bericht["copies"], p=bericht["prompts"], s=bericht["skipped"]))
+        if show_result:  # untergeordneter Aufruf (show_success=False) meldet selbst und öffnet keinen modalen Dialog
+            self.show_info(glide_i18n.t("ai.app.restore", "Aus Sicherung übernehmen"), glide_i18n.t("ai.app.restore_done",
+                "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}", d=bericht["documents"], c=bericht["copies"], p=bericht["prompts"], s=bericht["skipped"]))
         return bericht
 
     def ai_new_prompt(self, event=None):
@@ -70259,7 +70259,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if isinstance((section or {}).get("ai_workspace"), dict):
                 # Vollständiger Ersatz: KI-Arbeitsbereich und Dokumentdateien wie gesichert.
                 self._ai_workspace = glide_ai.Workspace({})
-                self.ai_restore_from_backup(path=path)
+                self.ai_restore_from_backup(path=path, show_result=bool(show_success))
             symbole = (section or {}).get("symbol_library")
             if isinstance(symbole, dict) and symbole.get("format") == glide_symbol_library.FORMAT:
                 self._symbol_library = glide_symbol_library.Library(symbole)

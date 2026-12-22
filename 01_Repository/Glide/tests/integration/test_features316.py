@@ -149,6 +149,25 @@ with tempfile.TemporaryDirectory(prefix="glide-features316-") as folder:
         assert app.daily_capacity_minutes() == 0, "Ohne Auswahl darf keine Einstellung wandern."
         assert app.data_payload()["lists"] == vor_restore["lists"]
 
+        # HQA-001: Ein untergeordneter KI-Rückruf öffnet bei show_success=False keinen modalen Dialog;
+        # der manuelle Weg behält seine Rückmeldung, Fehler bleiben sichtbar.
+        gemeldet = []
+        echt_info, echt_fehler = app.show_info, app.show_error
+        app.show_info = lambda *args, **kw: gemeldet.append(("info", args))
+        app.show_error = lambda *args, **kw: gemeldet.append(("fehler", args))
+        try:
+            assert app.ai_restore_from_backup(path=archiv, show_result=False) is not None
+            assert gemeldet == [], "show_result=False darf keine Meldung öffnen: %r" % (gemeldet,)
+            assert app.ai_restore_from_backup(path=archiv) is not None
+            assert [art for art, _ in gemeldet] == ["info"], "Der manuelle Weg behält seine Rückmeldung."
+            del gemeldet[:]
+            assert app.ai_restore_from_backup(path=klartext, show_result=False) is None
+            assert [art for art, _ in gemeldet] == ["fehler"], "Lesefehler bleiben sichtbar."
+        finally:
+            app.show_info, app.show_error = echt_info, echt_fehler
+        quelltext = (REPO / "src" / "glide" / "app.pyw").read_text(encoding="utf-8")
+        assert "self.ai_restore_from_backup(path=path, show_result=bool(show_success))" in quelltext
+
         # Nur Aktivitätsdaten.
         assert app.restore_app_backup(path=archiv, sections={"activity": True}, show_success=False)
         assert app.settings["completion_history"] == {"2026-09-11": 2, "2026-09-12": 3}

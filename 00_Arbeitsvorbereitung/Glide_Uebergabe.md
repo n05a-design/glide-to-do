@@ -2,7 +2,7 @@
 
 ## Status Glide 1.4.0 (führend, 20.12.2026)
 
-Stand 20.12.2026 · Glide 1.4.0 · Glide-System V1.141.2 · Glide Shell 0.22.1 · Glide Bento 0.11.0 · Entscheidungen D01–D116 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 21.12.2026 · Glide 1.4.0 · Glide-System V1.141.3 · Glide Shell 0.22.1 · Glide Bento 0.11.0 · Entscheidungen D01–D116 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 - **Main:** `5fcdf129662565456712dff9ac352691109858cc`, Tree `086c60b24d464c4cff5d777510f40e6250327034` (Merge von PR #269, Tree identisch mit dem geprüften Kopf `6a34c633`).
 - **Versionen:** App 1.4.0 (unveröffentlichter Entwicklungskandidat), System V1.141.0, Shell 0.22.1, Bento 0.11.0, Formate 27/2/2/2. Der lokale Folgeschnitt M3.4.1 führt V1.141.1 und ist nicht gepusht.
