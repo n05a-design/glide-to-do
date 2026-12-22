@@ -6,6 +6,8 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Pinnwand nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. Die globale Pinnwand zeigte fünf Karten und vier Verbindungen einschließlich „Route ansehen“ und „Fragen klären“. Doppelklick auf „Reiseführer · Überblick“ öffnete die Originalseite. Rückkehr zur Pinnwand, Verschieben der Karte und Rückgängig mit Erhalt der Verbindung wurden bestätigt.
 
+**Live-Liste nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Rechnung vom Hotel in Bilbao anfordern“ wurde im Reiseführer abgehakt und war in der Quellliste erledigt. Nach Rückgängig war die Aufgabe im Reiseführer wieder offen und behielt ihre Fälligkeit.
+
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
 Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
