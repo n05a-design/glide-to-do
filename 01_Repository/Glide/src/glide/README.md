@@ -1,7 +1,7 @@
-# Glide-System V1.141.3
+# Glide-System V1.141.4
 
-Stand 21.12.2026 · Glide 1.4.0 · Glide-System V1.141.3 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.1` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.4 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.4` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 21.12.2026 · Glide 1.4.0 · Glide-System V1.141.3 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.4** | 22.12.2026 | HQA-002: Datei → Neu anlegen → Aus Vorlage nutzt dieselbe Vorlagenauswahl wie die Bibliothek. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.3** | 21.12.2026 | HQA-001: Der KI-Rückruf `ai_restore_from_backup` öffnet bei `show_success=False` keinen untergeordneten Hinweisdialog mehr (`show_result`); manuelle Wege und Fehlermeldungen unverändert | System V1.141.3 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 · App 1.4.0 unverändert |
 | **V1.141.2** | 20.12.2026 | D116 / SYM-01 Standardsymbole je Objektart: Modul `standard_symbols.py`, drei neue Typzeichen, Bildsymbole in Seitenleiste und Angeheftet | System V1.141.2 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |
 | **V1.141.1** | 20.12.2026 | D122 / M3.4.1 Formulardialoge: Gerüst `form_dialog.py`, `standard_symbols.py`, sieben Dialoge migriert, drei geprüft ohne Mangel (feste Aktionsleiste, Bildlauf, Umbruch langer Titel) | System V1.141.1 · Shell 0.22.1 · Bento 0.11.0 · App 1.4.0 · Formate 27/2/2/2 |

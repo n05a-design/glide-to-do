@@ -153,6 +153,9 @@ with tempfile.TemporaryDirectory(prefix='glide-bedienung-') as data:
                     assert frozenset(rollen) in duplicate_roles, rollen
             actions = app.app_action_entries()
             assert not [a for a in actions if a['group'] == 'Weitere Aktionen']
+            template_action = next(a for a in actions if a['id'] == 'choose_creation_template')
+            assert template_action['path'] == 'Datei › Neu anlegen'
+            assert template_action['label'] == 'Aus Vorlage'
             app.apply_reminder_badge(1); idle()
             assert app.notifications_button.winfo_ismapped() and len(app.header_controls.pack_slaves()) <= 4
             app.apply_reminder_badge(0); idle()

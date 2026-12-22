@@ -72431,14 +72431,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("menu.file", "Datei"), (
                 (glide_i18n.t("menu.file.new", "Neu anlegen"), (
                     (glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), self.show_quick_capture, self.accel("Alt", "N")),
-                    # Seit 3.33.20 (U04) ohne Dauerknopf neben der Eingabezeile;
-                    # in der Zeile selbst führt Umschalt+Enter hierher.
+                    # U04: Umschalt+Enter in der Eingabezeile ersetzt den Dauerknopf.
                     (glide_i18n.t("menu.file.new_task_advanced", "Neuer Punkt mit allen Angaben"), self.add_item_advanced),
                     (glide_i18n.t("menu.file.new_list", "Neue Liste"), self.create_new_list, self.accel("Shift", "N")),
                     (glide_i18n.t("menu.file.new_drawing", "Neue Zeichnung"), self.create_new_drawing),
                     (glide_i18n.t("menu.file.new_page", "Neue Seite"), self.create_new_page),
                     (glide_i18n.t("menu.file.new_gallery", "Neue Galerie"), self.create_new_gallery),
                     (glide_i18n.t("menu.file.new_folder", "Neuer Ordner"), self.create_new_folder),
+                    (glide_i18n.t("ui.folder_quick_add_menu.from_template", "Aus Vorlage"), self.choose_creation_template),
                 )),
                 None,
                 (glide_i18n.t("menu.file.import", "Importieren"), (
