@@ -1435,6 +1435,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                         with mock.patch.object(app, "run_modal", _record_modal("cmd_comma")):
                             app.tree.focus_set()
                             _pump(r, 2)
+                            r.tk.call("::tk::mac::ShowPreferences")
                             r.event_generate("<Command-comma>")
                             _pump(r, 5)
 

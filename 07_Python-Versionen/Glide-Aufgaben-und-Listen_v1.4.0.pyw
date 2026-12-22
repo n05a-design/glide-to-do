@@ -18900,11 +18900,9 @@ class ListApp:
     def keyboard_shortcuts(self):
         """Globale Kürzel des Hauptfensters als Tabelle (Sequenz, Handler, Plattform).
 
-        Reihenfolge wie bisher: Eine spätere Bindung derselben Sequenz ersetzt
-        eine frühere. Enter behandelt das Eingabefeld selbst, damit `add_item`
-        nicht doppelt läuft. Command gilt nur unter macOS; unter Windows ordnet
-        Tk ihn Num-Lock zu, normale Buchstaben würden sonst zu Kürzeln. Kleine
-        z/k decken eine eingerastete Feststelltaste ab.
+        Spätere Bindungen ersetzen frühere. Enter bleibt beim Eingabefeld.
+        Command gilt nur unter macOS, da Tk es unter Windows Num-Lock zuordnet.
+        Kleine z/k decken eine eingerastete Feststelltaste ab.
         """
         alle, mac, win = glide_app_host.ALL, glide_app_host.MACOS, glide_app_host.WINDOWS
         save = lambda e: self.save_items()  # noqa: E731
@@ -18994,7 +18992,7 @@ class ListApp:
             ("<Command-Shift-F>", self.start_focus_selected, mac),
             ("<Command-h>", self.open_history_view, mac),
             ("<Control-comma>", settings_open, alle),
-            ("<Command-comma>", settings_open, mac),
+            ("<Command-comma>", lambda e: (self.show_settings_dialog(defer=True), "break")[1], mac),
         ]
 
     def guard_x11_emacs_navigation(self, force=False):
@@ -33626,9 +33624,10 @@ class ListApp:
         self.save_settings()
         return entry if change.saved else None
 
-    def show_settings_dialog(self, page=None):
-        from settings_dialog import open_settings_dialog
-
+    def show_settings_dialog(self, page=None, *, defer=False):
+        from settings_dialog import open_settings_dialog, schedule_settings_shortcut
+        if defer:
+            return schedule_settings_shortcut(self)
         open_settings_dialog(self, MonogramTile, initial=page)
 
     def save_theme_setting(self):
@@ -72735,7 +72734,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 try:
                     self.root.createcommand(
                         "::tk::mac::ShowPreferences",
-                        lambda *_a: self.after_scope().after_idle(self.show_settings_dialog),
+                        lambda *_a: self.show_settings_dialog(defer=True),
                     )
                 except tk.TclError:
                     pass

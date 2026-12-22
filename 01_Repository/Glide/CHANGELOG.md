@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-003 Einstellungsaufruf auf macOS (22.12.2026)
+
+Command + Komma und der native Einstellungsbefehl verwenden einen gemeinsamen Leerlaufauftrag. Gleichzeitige Aufrufe öffnen nur einen Dialog.
+
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
 **Datei → Neu anlegen → Aus Vorlage** öffnet die vorhandene Vorlagenauswahl direkt aus dem Hauptmenü.

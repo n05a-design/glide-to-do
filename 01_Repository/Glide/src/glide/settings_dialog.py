@@ -40,6 +40,25 @@ def settings_context(app):
     ))
 
 
+def schedule_settings_shortcut(app):
+    """Run the Aqua shortcut and native menu request as one modal opening."""
+    controller = getattr(app, "_settings_controller", None)
+    if getattr(app, "_settings_open_pending", False) or (
+        controller is not None and getattr(controller.dialog, "_glide_modal_active", False)
+    ):
+        return
+
+    def open_once():
+        try:
+            app.show_settings_dialog()
+        finally:
+            app._settings_open_pending = False
+
+    app._settings_open_pending = True
+    if app.after_scope().after_idle(open_once) is None:
+        app._settings_open_pending = False
+
+
 def open_settings_dialog(app, monogram_factory, initial=None):
     current = getattr(app, "_settings_controller", None)
     if current is not None and getattr(current.dialog, "_glide_modal_active", False):
