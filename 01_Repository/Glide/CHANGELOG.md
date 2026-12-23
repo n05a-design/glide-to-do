@@ -4,6 +4,10 @@
 
 Kein Produktcode, keine Versionsänderung. Push- und Pull-Request-Lauf der „Glide-Prüfung“ meldeten am selben PR-Head beide den Pflichtcheck „Merge-Tor (Vollmatrix)“. Der Push-Lauf baut das macOS-Paket nicht; sein grünes Ergebnis blieb stehen, als der rote PR-Lauf von PR 278 neu gestartet wurde, und der Auto-Merge integrierte sechs Sekunden später, ohne abgeschlossenes macOS-Paket. Den Pflichtnamen meldet jetzt nur der Pull-Request-Lauf; Push- und manuelle Läufe heißen „Vollmatrix-Nachweis (ohne Merge-Freigabe)“. Das Ruleset bleibt unverändert. Regression in `.github/scripts/test_merge_tor.py` (gegen den alten Workflow rot).
 
+## Prüfung: Windows-Installer wird installiert, aktualisiert und deinstalliert (23.12.2026)
+
+Kein Produktcode, keine Versionsänderung. Der Windows-Paketlauf installiert auf dem Runner den veröffentlichten 1.2.1-Installer (feste SHA-256), aktualisiert mit dem neuen Installer, vergleicht die installierten Dateien mit dem Paket, prüft Startmenü, Versionseintrag und Selbsttest der installierten Anwendung und deinstalliert. Künstliche Benutzerdaten müssen dabei bytegleich bleiben.
+
 ## Prüfung: SIGTERM-Test der ListApp liefert Diagnose statt stummer Zeitüberschreitung (23.12.2026)
 
 Kein Produktcode, keine Versionsänderung. `test_app_host_sigterm` (ListApp, externes SIGTERM) lief auf der Linux-Vollprüfung zweimal in die 15-Sekunden-Zeitüberschreitung (21.12. und 23.12.2026, jeweils ohne Befund im nächsten Lauf mit demselben Quellstand; lokal unter Aqua 12 von 12 grün), ohne dass die Ursache sichtbar war. Der Test erfasst jetzt bei einem ausbleibenden Ende den Stack aller Threads des hängenden Prozesses (`faulthandler` über SIGUSR1) und meldet jede unerwartete Rückfrage (`ask_yes_no`, `ask_yes_no_cancel`) mit Titel, statt sie als Dialog zu öffnen. Nachweis: Bei simuliertem Ausbleiben des Signals schlägt der Test mit dem Stack im Fehlertext fehl (vorher nur `TimeoutExpired`).
