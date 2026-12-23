@@ -10,6 +10,10 @@ Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Glide Shell 0.23.1 
 - **Offen:** Windows-Sicht-/DPI-Abnahme, abschließende Main-Prüfung, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
 - **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.
 
+## Marketing und Launch (23.12.2026)
+
+Führend ist die [Marketingstrategie](Glide_Marketing_und_Launch.md) nach D123, Einstieg über die [Marketing-Übersicht](Marketing/README.md). Der [Codex-Master-Prompt](Marketing/Glide_Marketing_Master-Prompt.md) ist übergabefähig; die Produktion hat nicht begonnen. Offen ist die Hero-Auswahl des Inhabers nach den drei Piloten. Entscheidungen D01–D123; D117–D122 sind nur Schnittbezeichnungen im Systemregister. Keine App-Änderung, keine Veröffentlichung.
+
 ## Historischer Ausgangsstand Glide 1.4.0 vom 20.12.2026
 
 - **Main:** `5fcdf129662565456712dff9ac352691109858cc`, Tree `086c60b24d464c4cff5d777510f40e6250327034` (Merge von PR #269, Tree identisch mit dem geprüften Kopf `6a34c633`).

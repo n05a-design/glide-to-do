@@ -73,6 +73,21 @@ py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing
 
 Das Werkzeug öffnet echte Ansichten und Dialoge aus einer separaten Kopie des Showcase. Das README verlinkt die aktuelle Galerie. Vor dem Ersetzen Motiv, Auflösung, Titelleiste, Schattenfarbe, Beschriftungen und Inhalt der jeweiligen Ansicht prüfen.
 
+Neue Marketingaufnahmen entstehen nicht mit diesem Standardaufruf, weil er vorhandene Dateien überschreibt. Sie folgen dem [Master-Prompt](../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Master-Prompt.md) mit eigenem Zielordner und Präfix.
+
+## Freigegebene Marketingpalette (D123)
+
+Die Palette ergänzt die Bildwelt außerhalb der Anwendung. Sie ändert weder `brand.py` noch die Farben der App. Wie sie eingesetzt wird, regelt die [Art Direction der Marketingstrategie](../00_Arbeitsvorbereitung/Glide_Marketing_und_Launch.md#5-art-direction).
+
+| Name | Wert | Herkunft und Rolle |
+|---|---|---|
+| Glide Violett | `#9E4AC8` | Logo und Oberfläche |
+| Gelb | `#FFDC0B` | Logo; Signal und Verbindungselement, auf hellen Gründen nur mit Träger in Nachtblau |
+| Nachtblau | `#15243C`, tiefer `#0E1728` | Schattenfarbe des Logos; dunkle Gründe und Text |
+| Nebelblau | `#AABAD3`, aufgehellt `#DDE4EF` | helle Logoschattenfarbe; helle Gründe |
+
+Schriften im Marketing sind Rubik und DM Mono aus den vorhandenen Originalen. Logos werden unverändert verwendet. Große Rohdaten, Videos und editierbare Master liegen außerhalb dieses Repositorys.
+
 ## Weitere Grafikquellen
 
 `05_Inspiration` enthält nur noch eigene Entwurfsbelege (Logo- und Oberflächenvergleiche). Sie sind keine aktuelle Logo-Quelle. Fremdbilder wurden am 21.11.2026 entfernt und werden nicht mehr eingecheckt.

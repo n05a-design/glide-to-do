@@ -18,6 +18,8 @@ Am 04.11.2026 zusammengeführt und gekürzt: historische Sitzungs- und Lieferzus
 | [Glide 1.4.0 Release-Readiness](Glide_1_4_Release_Readiness.md) | Aktuelles Release-Gate-Register, Referenzstand, Distributions- und Updateprüfungen, GO/NO-GO. |
 | [Analyse](Glide_Analyse.md) | Datierte technische und fachliche Befunde mit Quellenstand und Prüfgrenzen |
 | [Markt und Vorbilder](Glide_Markt_und_Vorbilder.md) | Herstellerquellen, Vergleiche und eingeordnete Vorschläge |
+| [Marketing und Launch](Glide_Marketing_und_Launch.md) | Führende Marketingstrategie: Positionierung, Botschaften, Art Direction, Pakete, Webseite und Launch (D123) |
+| [Marketing-Übersicht](Marketing/README.md) | Einstieg mit Dokumenten- und Entscheidungsübersicht, Codex-Master-Prompt und datiertem Recherchebeleg |
 | [Manuelle Prüfung](Glide_Manuelle_Pruefung.md) | Native Bedienung, Sicht, DPI/Mehrmonitor und plattformspezifische Abnahme |
 | [UI-/UX-Ausführungsprompt](Featurepaket_UI_UX/PROMPT.md) | Ausführbarer Nutzerauftrag vom 15.10.2026 mit Originalauftrag, Bildzuordnung und Abnahmekriterien; Status ausschließlich im Entwicklungsplan |
 
@@ -25,6 +27,6 @@ Am 04.11.2026 zusammengeführt und gekürzt: historische Sitzungs- und Lieferzus
 
 Für Änderungen gilt die [zentrale Pflegematrix](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge). Sie ordnet Roadmap, Funktionen, Architektur, [Glide-System](../01_Repository/Glide/src/glide/README.md), [Shell-Konzept](../01_Repository/Glide/docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md) und weitere Fachquellen ihren Änderungsfolgen zu; diese Übersicht führt keine zweite Statusliste.
 
-[Arbeitsregeln](../01_Repository/Glide/AGENTS.md), [Arbeitsrichtung und Entscheidungen D01–D99](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md), [Design Richtlinien](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md), [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und [vollständiger Dokumentationsindex](../01_Repository/Glide/docs/00_INDEX.md) ergänzen diese Planung nach Gegenstand. Neue Produktentscheidungen beginnen bei D79; Vorschläge sind keine Beauftragung.
+[Arbeitsregeln](../01_Repository/Glide/AGENTS.md), [Arbeitsrichtung und Entscheidungen](../01_Repository/Glide/docs/ARBEITSRICHTUNG.md), [Design Richtlinien](../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md), [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md) und [vollständiger Dokumentationsindex](../01_Repository/Glide/docs/00_INDEX.md) ergänzen diese Planung nach Gegenstand. Die nächste freie Entscheidungsnummer steht dort; Vorschläge sind keine Beauftragung.
 
 Die 28 Originalbilder im UI-/UX-Paket enthalten teilweise Kontoangaben und bleiben lokal; bei Rechner-/Agentenwechsel ausdrücklich mitgeben. Originalauftrag, Ausführungsprompt und Bildzuordnung haben unterschiedliche Funktionen und bleiben gemeinsam erhalten. Vorfassungen anderer Dokumente trägt Git. Pflege und Aufbewahrung regelt [Dokumentenpflege](../01_Repository/Glide/docs/DOKUMENTENPFLEGE.md).

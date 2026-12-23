@@ -1,5 +1,7 @@
 # Glide – Markt und Vorbilder
 
+**Visuelle Referenzen 23.12.2026:** [§19](#19-visuelle-referenzen-für-die-produktkommunikation-23122026) ergänzt Milanote, Trello, FigJam, Miro, AFFiNE, OneNote und Aseprite sowie ausgewählte Videos und Social-Media-Auftritte. Führend für Positionierung und Botschaften ist die [Marketingstrategie](Glide_Marketing_und_Launch.md).
+
 **Agenten-Skills 16.11.2026:** [§17](#17-agenten-skills-und-dokumentbasierter-ki-austausch-16112026) erfasst den offenen Skill-Standard (`SKILL.md`), `AGENTS.md` und die Unterstützung in gängigen KI-Agenten als Grundlage für den Glide-Agenten-Skill (WA-61). Abdeckung, Befunde und Aufwand stehen in der [Analyse §13.39](Glide_Analyse.md#1339-glide-agenten-skill-abdeckung-befunde-und-aufwand-16112026), Pakete und Entscheidungsvorlagen im [Plan §21.102](Glide_Entwicklungsplan.md#21102-glide-agenten-skill-glide-to-do-recherche-und-pflegeeinbindung-16112026).
 
 **Nachrecherche 12. und 14.11.2026:** [§16](#16-nachrecherche-vom-12-und-14112026) ergänzt acht Marktbewegungen seit dem 06.11. und markiert, was Glide aus §13/§14 inzwischen umgesetzt hat. Die Schlüsse von §14 tragen weiter.
@@ -892,6 +894,8 @@ Auftrag des Inhabers vom 16.11.2026: Recherche, wie aufwendig ein Glide-Skill f�
 
 ## 18. Post-Release Wettbewerbsabgleich und strategische Marktpositionierung (Glide 1.0.2, 24.11.2026)
 
+> **Datierter Marktbeleg.** Positionierung, Zielgruppen und Nutzenargumente führt seit D123 (23.12.2026) die [Marketingstrategie](Glide_Marketing_und_Launch.md). Am 23.12.2026 wurden hier unbelegte Alleinstellungs-, Ruhe- und Offline-Aussagen berichtigt. Preise und Funktionen der Mitbewerber gelten für den 24.11.2026.
+
 Der erfolgreiche erste öffentliche Prerelease von Glide 1.0.2 erfordert eine sachliche Schärfung der Marktpositionierung und eine systematische Einordnung gegenüber den vier wichtigsten Referenzprodukten der aktuellen Produktivitätslandschaft:
 
 ### 18.1 Vertiefte Analyse der vier Kern-Wettbewerber
@@ -901,28 +905,28 @@ Der erfolgreiche erste öffentliche Prerelease von Glide 1.0.2 erfordert eine sa
 - **Profil:** Open-Source-Desktop-Anwendung (Electron/Angular) für Aufgabenverwaltung, Timeboxing, Zeiterfassung und Integration in Entwicklerwerkzeuge (Jira, GitHub, GitLab). Komplett offline ohne Konto.
 - **Stärken:** Transparente Zeiterfassung, Pomodoro-Timer, Soll-Ist-Zeitvergleich, keine Registrierung, Synchronisation über WebDAV/Dropbox.
 - **Grenzen gegenüber Glide:** Hohe Bedien- und Konfigurationskomplexität, stark technisch-tabellarische Benutzeroberfläche, keine formatierten Notizseiten/Dokumente, keine visuellen Pinnwände (Canvas), keine kreative Pixel-Werkstatt.
-- **Lehren für Glide:** Transparente Zeiterfassung und der Soll-Ist-Schätzvergleich (WA-08) sind starke Treiber für Entwickler und Freelancer. Glides fokussierte Typografie und integrierte Wissensseiten bieten eine ruhige Arbeitsumgebung ohne konfigurative Reizüberflutung.
+- **Lehren für Glide:** Transparente Zeiterfassung und der Soll-Ist-Schätzvergleich (WA-08) sind starke Treiber für Entwickler und Freelancer. Glide ergänzt Aufgaben um formatierte Seiten und Pinnwände.
 
 #### 2. Things 3 (Cultured Code, Reduktion & Klarheit)
 - **Offizielle Quelle:** <https://culturedcode.com/things/> (Abruf 24.11.2026)
 - **Profil:** Proprietäre macOS-/iOS-Aufgabenverwaltung mit kompromissloser visueller Reduktion und eleganter Interaktionshierarchie.
 - **Stärken:** Gestalterische Ruhe, klare Trennung von Arbeitsdatum (Heute) und Fälligkeit (Deadline), reibungslose Schnellerfassung, natürliche Datumseingaben, geringe kognitive Belastung.
 - **Grenzen gegenüber Glide:** Ausschließlich Apple-Ökosystem (kein Windows/Linux), proprietäres Datenformat ohne offenen Dateizugriff, keine formatierten Dokumente jenseits kurzer Notizfelder, keine visuellen Boards, kein offener Datenaustausch via Markdown/JSON Canvas, keine Agent-Skills.
-- **Lehren für Glide:** Reduktion und Informationshierarchie sind Glides Vorbild für P1–P6. Die mit Glide 1.0.2 eingeführten natürlichen Datumswörter und der adaptive Titelbildzuschnitt folgen genau dieser Schule, jedoch plattformübergreifend und mit voller Datenhoheit.
+- **Lehren für Glide:** Reduktion und Informationshierarchie sind Glides Vorbild für P1–P6. Die mit Glide 1.0.2 eingeführten natürlichen Datumswörter und der adaptive Titelbildzuschnitt folgen dieser Schule, jedoch plattformübergreifend.
 
 #### 3. Sunsama (Geführte Tagesplanung & Achtsamkeit)
 - **Offizielle Quellen:** <https://www.sunsama.com/> (Abruf 24.11.2026), <https://help.sunsama.com/> (Abruf 24.11.2026)
 - **Profil:** Premium-Planer (Abonnement ~20 $/Monat) für Wissensarbeiter mit täglichem geführten Planungs- und Reflexionsritual.
 - **Stärken:** Realistische Arbeitszeitplanung mit Pufferzeiten, Überlastungswarnungen, Frage „Morgen planen oder heute verlängern?“, Zusammenführung von Kalenderterminen und Aufgaben.
 - **Grenzen gegenüber Glide:** Teures Abonnementmodell, zwingender Cloud-Account, proprietäre Plattform, keine lokalen Notizbücher/Dokumente, keine visuellen Pinnwände, keine kreativen Werkzeuge, keine Offline-Datenhoheit.
-- **Lehren für Glide:** Glides Tageskapazität (WA-12) und Entlastungsdialog bieten bereits die Grundsteine dieses Ablaufs. Mit dem WA-12-Rest (Pufferzeiten, Spätstart-Frage) kann Glide denselben kognitiven Schutz bieten – quelloffen unter MPL-2.0, lokal und ohne Kontozwang.
+- **Lehren für Glide:** Glides Tageskapazität (WA-12) und Entlastungsdialog bieten bereits die Grundsteine dieses Ablaufs. Mit dem WA-12-Rest (Pufferzeiten, Spätstart-Frage) kann Glide einen vergleichbaren Ablauf anbieten, quelloffen unter MPL-2.0 und ohne Benutzerkonto.
 
 #### 4. Obsidian (Personal Knowledge Management & Canvas)
 - **Offizielle Quellen:** <https://obsidian.md/> (Abruf 24.11.2026), <https://help.obsidian.md/> (Abruf 24.11.2026), <https://jsoncanvas.org/> (Spezifikation 1.0, Abruf 24.11.2026)
 - **Profil:** Lokale Markdown-Wissensdatenbank mit Canvas-Leinwand, Plugin-Ökosystem und bidirektionalen Verknüpfungen.
 - **Stärken:** Reines Dateiformat (Markdown), offener Canvas-Standard, riesiges Ökosystem, tiefe Wissensorganisation.
 - **Grenzen gegenüber Glide:** Reine Textdateien erfordern Plugins (Dataview, Tasks) für Aufgaben- und Tagesplanung; keine integrierte Kapazitätsplanung, kein nativer Kalendertagesablauf ohne Skripting, keine Zeichenwerkzeuge ohne Drittanbieter-Plugins, hohe Einstiegshürde.
-- **Lehren für Glide:** Glide bietet JSON Canvas 1.0 Export (WA-07) und Fundortübersichten (WA-21), um sich nahtlos in diesen Denkstil einzuklinken. Glide ist jedoch sofort ohne Plugin-Bastelei einsatzbereit („out-of-the-box calmness“).
+- **Lehren für Glide:** Glide bietet JSON Canvas 1.0 Export (WA-07) und Fundortübersichten (WA-21), um sich nahtlos in diesen Denkstil einzuklinken. Aufgaben- und Tagesplanung sind in Glide ohne Plugins enthalten.
 
 ---
 
@@ -934,29 +938,29 @@ Der erfolgreiche erste öffentliche Prerelease von Glide 1.0.2 erfordert eine sa
 | **Aufgaben- & Tagesplanung** | **Hoch** (Kapazität, Heute, Entlastung) | **Hoch** (Zeiterfassung, Timeboxing) | **Sehr hoch** (Heute, Geplant, Deadlines) | **Sehr hoch** (Geführter Ablauf, Puffer) | Gering (benötigt Plugins) |
 | **Wissens- & Dokumentorganisation** | **Mittel–Hoch** (Seiten, Notizen, Bücher) | Sehr gering (nur Aufgabennotizen) | Gering (einfache Notizen) | Gering (Aufgabenkontext) | **Sehr hoch** (Verknüpfte Markdown-Vaults) |
 | **Visuelle Arbeitsfläche (Canvas)** | **Mittel–Hoch** (Pinnwand, JSON Canvas 1.0) | Keine | Keine | Keine | **Sehr hoch** (JSON Canvas) |
-| **Kreativwerkzeuge** | **Einzigartig** (Pixel-Werkstatt, Sprites) | Keine | Keine | Keine | Keine (nur über Plugins) |
+| **Kreativwerkzeuge** | **Vorhanden** (Pixel-Werkstatt, Bildfolgen) | Keine | Keine | Keine | Keine (nur über Plugins) |
 | **KI-Zusammenarbeit** | **Dokumentbasiert** (Agent-Skill, Safe Import) | Keine | Keine | Cloud-KI | Community-Plugins / MCP |
 | **Plattformen** | Windows, macOS, Linux (Quellstart) | Windows, macOS, Linux, Web, Mobile | macOS, iOS, iPadOS, watchOS | Web, Desktop, Mobile | Windows, macOS, Linux, Mobile |
 | **Kosten & Lizenz** | **Kostenlos, Open Source (MPL-2.0)** | Kostenlos, Open Source (MIT) | Einmalkauf (~80 $ gesamt) | Abonnement (~240 $/Jahr) | Kostenlos für privat (proprietär) |
-| **Kognitive Ruhe & Einfachheit** | **Sehr hoch** (P1–P6, keine Telemetrie) | Mittel (viele Metriken/Knöpfe) | **Sehr hoch** (Maßstab für Ruhe) | Hoch (aber ständige Erinnerungen) | Gering (Konfigurationsaufwand) |
+| **Einfachheit im Einstieg** (eigene Einschätzung, nicht gemessen) | Noch nicht mit Nutzern geprüft | Mittel (viele Metriken/Knöpfe) | Hoch | Hoch | Gering (Konfigurationsaufwand) |
 
 ---
 
 ### 18.3 Strategische Zielgruppen & Nutzenargumentation
 
 1. **Kreative, Designer & Illustratoren (Priorität: Sehr hoch):**
-   - *Problem:* Zerrissenheit zwischen gestalterischen Notizen, Aufgaben und Moodboards; Tools wie Notion sind oft überladen und träge.
+   - *Problem:* Zerrissenheit zwischen gestalterischen Notizen, Aufgaben und Moodboards; Material und nächste Schritte liegen in getrennten Programmen.
    - *Nutzenversprechen:* Aufgaben, visuelle Pinnwände, Notizseiten und die integrierte Pixel-Werkstatt an einem Ort. Eigene Cover und Eckstempel visualisieren den Arbeitsstand.
    - *Hürden:* Gatekeeper/SmartScreen-Warnungen bei der Erstinstallation; fehlende Stiftunterstützung auf Tablets.
 
 2. **Freelancer & Selbstständige (Priorität: Sehr hoch):**
    - *Problem:* Unklare Tageskapazitäten, Überbuchung durch Kundentermine, Zersplitterung über mehrere Tools.
-   - *Nutzenversprechen:* Realistische Tagesplanung, Entlastungsdialog, Projekt-Notizbücher und lückenlose Fundortübersicht ohne monatliche Abokosten.
+   - *Nutzenversprechen:* Realistische Tagesplanung, Entlastungsdialog, Projekt-Notizbücher und Fundortübersicht.
    - *Hürden:* Fehlender direkter Zeiterfassungs-Soll-Ist-Export (Adressiert durch WA-08).
 
-3. **Persönliche Produktivitätsnutzer & Minimalisten (Priorität: Hoch):**
-   - *Problem:* Zwang zu Benutzerkonten, Cloud-Lock-in und datenhungriger Telemetrie bei kommerziellen Planern.
-   - *Nutzenversprechen:* 100% offline, kein Konto, portable Installation auf USB-Stick oder Netzlaufwerk, lokal-first Datenhaltung ohne Cloudübertragung.
+3. **Privatpersonen mit eigenen Vorhaben (Priorität: Hoch):**
+   - *Problem:* Haushalt, Termine, Reisen und längere Vorhaben verteilen sich auf mehrere Orte.
+   - *Nutzenversprechen:* Aufgaben, Tagesplanung und Notizen in einem Desktop-Planer; sachlich ergänzend: kein Benutzerkonto, wählbarer Datenordner, automatische Sicherung.
    - *Hürden:* Keine mobile Begleit-App (Synchrone Nutzung erfordert Disziplin beim Schließen und Ordnersynchronisieren).
 
 4. **Entwickler & Power-User (Priorität: Hoch):**
@@ -966,5 +970,52 @@ Der erfolgreiche erste öffentliche Prerelease von Glide 1.0.2 erfordert eine sa
 
 5. **Studierende & Wissensarbeiter (Priorität: Mittel):**
    - *Problem:* Trennung von Vorlesungsnotizen, Hausarbeiten und täglichen Abgabefristen.
-   - *Nutzenversprechen:* Strukturierte Notizbücher mit Bearbeitungszeiten, Checklisten und Fundortübersichten in einem ruhigen Fenster.
+   - *Nutzenversprechen:* Strukturierte Notizbücher mit Bearbeitungszeiten, Checklisten und Fundortübersichten.
    - *Hürden:* Keine hierarchischen Unterseiten (D05 bleibt bewusste Grenze).
+
+## 19. Visuelle Referenzen für die Produktkommunikation (23.12.2026)
+
+Gezielte Ergänzung auf Inhaberauftrag (D123). Betrachtet wurden Auftritte, Bildsprache und Erzählweise, keine erneute Funktions- oder Preisanalyse. Abruf der Quellen am 23.12.2026. Aussagen zur Wirkung sind eigene Einschätzungen.
+
+### 19.1 Funktional vergleichbar oder visuell anregend
+
+| Produkt | Funktional vergleichbar mit | Visuell anregend für | Grenze |
+|---|---|---|---|
+| Milanote | Projektpinnwand | gefüllte Moodboards, Vorgehen nach Projektart | Grund und Erzählung sehr nah; Glide zeigt zusätzlich Tagesplanung und dieselbe Aufgabe |
+| Trello | Aufgaben, Eingang, Planer | Reihenfolge Erfassen, Ordnen, Planen | Mobil und Team im Vordergrund |
+| FigJam | freie Fläche | angeschnittenes Board, kräftige Einzelfläche, kurzer Satz | Workshop und Team |
+| Miro | freie Fläche | kurze Abläufe direkt auf der Leinwand | „Von der Idee zur Innovation“ belegt ein ähnliches Satzmuster |
+| AFFiNE | Seiten und Leinwand, größte inhaltliche Nähe | Schrift als Bild | Dreiklang „Write, Draw, Plan“ nicht nachbilden |
+| OneNote | Notizen und Projekte | konkrete Inhalte statt Platzhalter | Stift und Geräte tragen die Bilder |
+| Aseprite | Pixel-Werkstatt | fertige Zeichnungen groß zeigen, echtes Werkzeug im Einsatz | Pixel-Ästhetik als ganze Marke; bei Glide nur ein Bereich |
+
+### 19.2 Beobachtungen je Auftritt
+
+- **[Milanote](https://milanote.com):** dunkler Schiefergrund, „Get organized. Stay creative.“, großes Board mit echtem Moodboard. Die [Produktseite](https://milanote.com/product/moodboarding) ordnet nach Board-Arten, die [Anleitung](https://milanote.com/guide/moodboard) führt durch zehn Schritte.
+- **[Trello](https://trello.com):** Einstieg über Erfassen, danach Eingang, Boards und Planer. Freigestelltes Telefon mit gezeichneten Pfeilen, statische Bilder.
+- **[FigJam](https://www.figma.com/figjam/):** weißer Grund, kräftige Farbblöcke, eine gezeichnete Linie verbindet Überschrift und Board.
+- **[Miro](https://miro.com):** Punktraster, große Überschrift, gelbe Akzente, kurze Clips einzelner Leinwandschritte.
+- **[AFFiNE](https://affine.pro):** „Write, Draw, Plan, All at Once. With AI.“ als typografisches Bild in Weiß und Blau.
+- **[OneNote](https://www.microsoft.com/en-us/microsoft-365/onenote/digital-note-taking-app):** Geräteaufnahmen mit konkreten Skizzen und Notizen (gespeicherte Fassung vom 24.10.2026).
+- **[Aseprite](https://www.aseprite.org):** Pixelwelt als Markenbild, Trailer direkt unter dem Kaufbereich.
+
+### 19.3 Ausgewählte Videos und Social-Media-Auftritte
+
+| Quelle | Angaben | Beobachtung | Übernahme für Glide |
+|---|---|---|---|
+| [Milanote – Get Organized. Stay Creative.](https://www.youtube.com/watch?v=f2LceAgagfs) | 44 s, 01.09.2021 | Arbeitssituation, Zoom über das Board, danach Plan mit Checkliste | Vom Material zur Aufgabe erzählen (V1) |
+| [Aseprite v1.3 Trailer](https://www.youtube.com/watch?v=4emFL4aV9WM) | 116 s, 26.05.2021, rund 961.700 Aufrufe | nur das echte Werkzeug und fertige Arbeiten, Mitwirkende genannt | Zeichnung zuerst fertig zeigen, dann den Weg dorthin (V3) |
+| [Things – Meet the all-new Things](https://www.youtube.com/watch?v=2R6o5t0VK_A) | 71 s, 18.05.2017, rund 79.900 Aufrufe | ein einziges Vorhaben, räumlich gestellte Fenster auf einfarbigem Grund, starke Nahaufnahmen | räumliche Lage ist in Ebene C sinnvoll, wenn sie eine Geschichte trägt |
+| Instagram `@milanoteapp` | 265 Beiträge, rund 29.400 Follower | Kreative und fertige Arbeiten, wenig Oberfläche, Karussells | Ergebnis und Situation vor Funktionsliste |
+| Instagram `@figma` | Profilansicht | ein stark vergrößertes Bedienelement auf Farbfläche, ein kurzer Satz | Vorbild für K6 im Hochformat |
+
+Zahlen sind Momentaufnahmen. Das Trello-Profil auf Instagram zeigte beim Abruf keine Beiträge. Einführungsvideos Dritter zu FigJam und AFFiNE wurden nicht als Herstellerreferenz gewertet.
+
+### 19.4 Folgerungen
+
+1. Pinnwandbilder allein unterscheiden Glide nicht von Milanote. Die Aufgabe und ihr Platz im Tag müssen sichtbar sein; das spricht für einen gleichwertigen Test von H-C.
+2. Glide setzt auf Nebelblau als hellen Hauptgrund und vermeidet einen dunklen Schiefergrund als Standard.
+3. „Vom Impuls zum Plan“ führt. „Von der Idee zur Präsentation“ bleibt eine Nebenbotschaft.
+4. Videos erzählen genau ein Vorhaben mit denselben Objekten.
+5. In Social Media genügt ein großer Ausschnitt mit einem Satz.
+6. Logos, Bilder, Layouts und Texte der genannten Produkte werden nicht übernommen.

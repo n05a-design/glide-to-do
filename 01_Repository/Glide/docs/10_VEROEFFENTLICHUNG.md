@@ -267,12 +267,13 @@ Nach der Bestätigung: Produktregister mit Datum nachführen, Sicherheitskontakt
 |---|---|
 | Produktname / Kategorie | **Glide – Desktop-Planer** |
 | Hauptbeschreibung | **Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen.** |
-| Kurze Unterzeile | Aufgaben planen. Ideen verbinden. Selbst gestalten. |
-| Ein Satz | Glide verbindet deine Aufgaben und Tagesplanung mit Seiten, Pinnwänden und eigenen Pixel-Zeichnungen. |
+| Kurze Unterzeile / dauerhafter Marken-Claim (D123) | Aufgaben planen. Ideen verbinden. Selbst gestalten. / Plan tasks. Connect ideas. Shape your world. |
+| Kampagnenleitidee (D123) | Vom Impuls zum Plan. / From spark to plan. Ergänzt den Claim in Kampagnen und ersetzt ihn nicht. Vollständige Textarchitektur in [Marketingstrategie §4](../../../00_Arbeitsvorbereitung/Glide_Marketing_und_Launch.md#4-marken--und-textarchitektur). |
+| Ein Satz | Organisiere deine Projekte, plane deinen Tag und verbinde Aufgaben mit Notizen, Pinnwänden und eigenen Zeichnungen. |
 | GitHub-Beschreibung, freigegeben und gesetzt | Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Verbinde Aufgaben mit Seiten und Notizen und gestalte deine Ideen. |
-| Englische Kurzfassung | Desktop planner for tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and create your own visual material. |
-| Ausführliche Beschreibung | Glide verbindet Aufgaben und Tagesplanung mit Seiten, Notizen und Pinnwänden. Du kannst denselben Aufgabenbestand in verschiedenen Ansichten bearbeiten, Aufwand und verfügbare Zeit gegenüberstellen und Vorschläge vor dem Übernehmen prüfen. In der Pixel-Werkstatt entstehen eigene Zeichnungen, Symbole und Bildfolgen. Deine Inhalte werden in deinem gewählten Datenordner gespeichert; automatische Sicherungen und lesbare Exporte unterstützen die Weiterarbeit. |
-| Nutzen und Priorität | 1. Aufgaben im Kontext bearbeiten. 2. Den eigenen Tag planen. 3. Ideen sichtbar verbinden. 4. Eigene Zeichnungen weiterverwenden. 5. Arbeit aufbewahren und exportieren. |
+| Englische Kurzfassung | Desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Connect tasks with pages and notes and create your own visual material. |
+| Ausführliche Beschreibung | Glide verbindet Projekte, Aufgaben und Tagesplanung mit Seiten, Notizen und Pinnwänden. Du kannst denselben Aufgabenbestand in verschiedenen Ansichten bearbeiten, Aufwand und verfügbare Zeit gegenüberstellen und Vorschläge vor dem Übernehmen prüfen. In der Pixel-Werkstatt entstehen eigene Zeichnungen, Symbole und Bildfolgen. Deine Inhalte werden in deinem gewählten Datenordner gespeichert; automatische Sicherungen und lesbare Exporte unterstützen die Weiterarbeit. |
+| Nutzen und Priorität (D123) | 1. Aufgaben und Projekte organisieren. 2. Den eigenen Tag gestalten. 3. Wissen und Ideen verbinden. 4. Kreativ arbeiten. 5. Den persönlichen Arbeitsplatz gestalten. Speicherung, Sicherung, Export, Open Source und Agenten-Skill werden ergänzend und je Kanal sachlich erklärt. |
 | Zielgruppenhypothese | Menschen mit eigenen Desktop-Projekten, besonders Gestaltung, Schreiben, Lernen und Entwicklung; keine belegte Nutzer- oder Nachfragezahl |
 | Differenzierung | Kombination aus fertiger Tagesplanung, Aufgaben in Seiten/Pinnwänden und integrierter Pixel-Werkstatt; kein weltweit belegtes Alleinstellungsmerkmal |
 | GitHub-Topics, freigegeben und gesetzt | `desktop-app`, `daily-planner`, `task-management`, `productivity`, `kanban`, `note-taking`, `pinboard`, `pixel-art`, `pomodoro`, `time-management`, `python`, `tkinter`, `cross-platform`, `open-source`, `mpl-2-0` |
@@ -282,7 +283,7 @@ Beschreibung und die hier genannten 15 Topics wurden am 07.11.2026 nach konkrete
 
 **Technischer Name:** `APP_PRODUCT_NAME` („Glide – Aufgaben und Listen“) bleibt für Fenster, Druck/Export und Paketmetadaten stabil. Der öffentliche Beschreibungstext steht in `brand.DESCRIPTION` und „Über Glide“. Bundle-ID, AppUserModelID, Datenordner, Paketnamen und vorhandene Startdateinamen ändern sich nicht durch Marketing.
 
-**Funktions- und Qualitätsgrenzen:** Der [Funktionsvertrag](20_FUNKTIONEN.md) beschreibt tatsächliche Bedienung. [QA](07_QA_BERICHT.md) trennt nachgewiesene Prüfbereiche, implementierte Korrekturen ohne vollständige Abnahme, native Pakete und menschliche Tore. Vorschläge und Teilumfänge aus dem Plan werden nicht als neue verfügbare Funktion beworben. Die existierenden Bilder sind ausdrücklich Aufnahmen von 3.50.5 und werden nicht als 3.50.6 umetikettiert.
+**Funktions- und Qualitätsgrenzen:** Der [Funktionsvertrag](20_FUNKTIONEN.md) beschreibt tatsächliche Bedienung. [QA](07_QA_BERICHT.md) trennt nachgewiesene Prüfbereiche, implementierte Korrekturen ohne vollständige Abnahme, native Pakete und menschliche Tore. Vorschläge und Teilumfänge aus dem Plan werden nicht als neue verfügbare Funktion beworben. Die vorhandenen Marketingbilder `glide-1.0-*` zeigen Glide 1.0.2 und werden nicht als neuerer Stand umetikettiert. Material für 1.4.0 erscheint erst mit dem veröffentlichten Stand oder deutlich als Vorschau gekennzeichnet (D123).
 
 <a id="produktdatenblatt-entwurf"></a>
 
@@ -332,7 +333,7 @@ Diese Rechte betreffen die Fontkomponenten. Glides eigene Nutzungs-/Vertriebsliz
 
 ## Linux-Distributionsstrategie
 
-**Planungsnotiz vom 04.12.2026 (Glide 1.3.0):** Linux-Anwender schätzen Glides schlanke Architektur ohne Electron-Ballast (< 80 MB RAM). Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
+**Planungsnotiz vom 04.12.2026 (Glide 1.3.0):** Glide startet unter Linux aus dem Quellcode mit Python und Tk. Aussagen zum Speicherbedarf brauchen eine aktuelle Messung und entfallen bis dahin. Die Distribution gliedert sich in eine dreistufige Einführungsstrategie:
 
 ### Vergleich der Distributionswege für Linux
 

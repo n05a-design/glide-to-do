@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## Dokumentation: Marketingstrategie konsolidiert, D123 (23.12.2026)
+
+Kein Produktcode, keine Versionsänderung. `Glide_Marketing_und_Launch.md` ist als führende Marketingstrategie neu gefasst; überholte und unbelegte Aussagen zu Local-First, Ruhe, ADHS, Offline, Speicherbedarf und Alleinstellung sind entfernt. Neu sind die Marketing-Übersicht, der Codex-Master-Prompt und der datierte Recherchebeleg unter `00_Arbeitsvorbereitung/Marketing/` sowie visuelle Referenzen in `Glide_Markt_und_Vorbilder.md` §19. Produktkommunikation, READMEs, Pflegematrix, Grafik-Master und Entwicklungsplan sind abgeglichen.
+
 ## Freigabetor: Pflichtcheck nur noch aus dem Pull-Request-Lauf (23.12.2026)
 
 Kein Produktcode, keine Versionsänderung. Push- und Pull-Request-Lauf der „Glide-Prüfung“ meldeten am selben PR-Head beide den Pflichtcheck „Merge-Tor (Vollmatrix)“. Der Push-Lauf baut das macOS-Paket nicht; sein grünes Ergebnis blieb stehen, als der rote PR-Lauf von PR 278 neu gestartet wurde, und der Auto-Merge integrierte sechs Sekunden später, ohne abgeschlossenes macOS-Paket. Den Pflichtnamen meldet jetzt nur der Pull-Request-Lauf; Push- und manuelle Läufe heißen „Vollmatrix-Nachweis (ohne Merge-Freigabe)“. Das Ruleset bleibt unverändert. Regression in `.github/scripts/test_merge_tor.py` (gegen den alten Workflow rot).
