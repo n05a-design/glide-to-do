@@ -464,9 +464,11 @@ root.mainloop()
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             code = """
-import importlib.machinery, importlib.util, json, sys, threading
+import faulthandler, importlib.machinery, importlib.util, json, signal, sys, threading
 from pathlib import Path
 
+if hasattr(signal, "SIGUSR1"):
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
 app_path = Path(sys.argv[1])
 info_path = Path(sys.argv[2])
 mode = sys.argv[3]
@@ -483,6 +485,11 @@ app = mod.ListApp(root)
 app.show_error = lambda *a, **k: None
 app.show_warning = lambda *a, **k: None
 app.show_info = lambda *a, **k: None
+for _ask in ("ask_yes_no", "ask_yes_no_cancel"):
+    def _blocked(*a, _ask=_ask, **k):
+        print("UNEXPECTED_MODAL " + _ask + " " + repr(a[:1]), file=sys.stderr, flush=True)
+        return None
+    setattr(app, _ask, _blocked)
 if mode == "restart":
     assert app._data_read_only and app._read_only_reason == "recovery"
     assert app._recovery_assessment.needs_recovery
@@ -534,7 +541,15 @@ root.mainloop()
                 if mode == "forced":
                     _wait_for_line(proc, "CLEANUP_STARTED")
                     proc.send_signal(signal.SIGTERM)
-                rc = proc.wait(timeout=15)
+                try:
+                    rc = proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    # Diagnose statt stummer Zeitüberschreitung: Stack des hängenden Prozesses und Rückfragen erfassen.
+                    if hasattr(signal, "SIGUSR1"):
+                        proc.send_signal(signal.SIGUSR1)
+                        time.sleep(1.0)
+                    stderr = _close_proc(proc)
+                    self.fail(f"ListApp {mode}: kein Ende nach SIGTERM innerhalb 15 s; stderr={stderr[-3000:]!r}")
             finally:
                 stderr = _close_proc(proc)
             forced = mode == "forced"
