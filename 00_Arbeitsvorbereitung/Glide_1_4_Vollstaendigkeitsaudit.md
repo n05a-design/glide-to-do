@@ -1,6 +1,6 @@
 # Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.13 · Shell 0.23.0 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.14 · Shell 0.23.0 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 

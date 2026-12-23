@@ -431,29 +431,31 @@ class TriangleLabel(tk.Label):
     config = configure
 
     def _paint_triangle(self):
-        text = str(self.cget("text"))
+        image = self.marker_image(self, str(self.cget("text")), self.cget("font"), self.cget("fg"))
+        if image is not None and str(image) != str(self.cget("image")):
+            super().configure(image=image, compound="none")
+
+    @staticmethod
+    def marker_image(owner, text, font, ink):
         if text not in ("▾", "▸", "▴", "◂"):
-            return
-        font = tkfont.Font(root=self, font=self.cget("font"))
-        size = float(font.actual("size"))
-        em = -size if size < 0 else size * float(self.tk.call("tk", "scaling"))
+            return None
+        size = float(tkfont.Font(root=owner, font=font).actual("size"))
+        em = -size if size < 0 else size * float(owner.tk.call("tk", "scaling"))
         width = max(5, round(em * .48))
         height = max(3, round(width * .625))
         vertical = text in ("▾", "▴")
         w, h = (width, height) if vertical else (height, width)
-        key = (text, w, h, str(self.cget("fg")))
-        if getattr(self, "_triangle_key", None) == key:
-            return
-        self._triangle_key = key
-        image = tk.PhotoImage(master=self, width=w, height=h)
-        color = "#%02x%02x%02x" % tuple(v // 256 for v in self.winfo_rgb(self.cget("fg")))
+        key = (text, w, h, str(ink))
+        if getattr(owner, "_triangle_key", None) == key:
+            return owner._triangle_image
+        image = tk.PhotoImage(master=owner, width=w, height=h)
+        color = "#%02x%02x%02x" % tuple(v // 256 for v in owner.winfo_rgb(ink))
         for x, y in glide_symbols.triangle_pixels(width, height, vertical):
             if text in ("▴", "◂"):
                 x, y = w - 1 - x, h - 1 - y
             image.put(color, to=(x, y))
-        self._triangle_image = image
-        super().configure(image=image, compound="none")
-
+        owner._triangle_key, owner._triangle_image = key, image
+        return image
 
 
 class GlideTreeview(ttk.Treeview):
@@ -4837,10 +4839,14 @@ class SystemNavigation(GlideTreeview):
             foreground = theme["selection_text"] if iid in selected else theme["text"]
             canvas.create_rectangle(0, y, width, y + height, fill=fill, outline=fill)
             symbol = self.set(iid, "icon")
-            # B09: abweichende Glyphenformen (♲) auf die Mitte der Bezugsformen.
-            canvas.create_text(width / 2, y + height / 2 - self.ICON_RISE + self.app.symbol_row_shift(symbol),
-                               text=symbol, fill=foreground,
-                               font=self.app.sidebar_symbol_font())
+            cx, cy = width / 2, y + height / 2 - self.ICON_RISE
+            if iid == "sidebar:secondary":
+                direction = "▾" if self.app.settings.get("sidebar_secondary_expanded") else "▸"
+                marker = TriangleLabel.marker_image(canvas, direction, self.app.sidebar_section_font(), foreground)
+                canvas.create_image(cx, cy, image=marker, tags=("disclosure",))
+            else:
+                canvas.create_text(cx, cy + self.app.symbol_row_shift(symbol), text=symbol,
+                                   fill=foreground, font=self.app.sidebar_symbol_font(), tags=(iid,))
 
 
 class ItemWorkspace:
@@ -28831,11 +28837,13 @@ class ListApp:
         is_open = self.sidebar_section_open("pinned")
         kopf = tk.Frame(frame, bg=theme["card"], cursor="hand2")
         kopf.pack(fill="x")
-        pfeil = TriangleLabel(kopf, text=self.ICONS["dropdown_closed" if is_open else "group"], width=2,
-                         bg=theme["card"], fg=theme["muted"], font=self.tree_font(), cursor="hand2", takefocus=True)
-        pfeil.pack(side="left", padx=(6, 2))
-        titel = tk.Label(kopf, text=glide_i18n.t("ui.render_pinned_sidebar.pinned", 'Angeheftet ({len})', len=len(pages)), bg=theme["card"], fg=theme["text"],
-                         font=self.sidebar_section_font(), anchor="w", cursor="hand2")
+        font, ink = self.sidebar_row_font(), theme["muted"]
+        pfeil = TriangleLabel(kopf, text="▾" if is_open else "▸", bg=theme["card"], fg=ink,
+                              font=font, cursor="hand2", takefocus=True, bd=0, padx=0, highlightthickness=0)
+        pfeil.configure(width=glide_sidebar_host.SYSTEM_ICON_WIDTH)
+        pfeil.pack(side="left")
+        titel = tk.Label(kopf, text=glide_i18n.t("ui.render_pinned_sidebar.pinned", 'Angeheftet ({len})', len=len(pages)),
+                         bg=theme["card"], fg=ink, font=font, anchor="w", cursor="hand2")
         titel.pack(side="left", fill="x", expand=True)
         for widget in (kopf, pfeil, titel):
             widget.bind("<Button-1>", lambda _event: self.toggle_pinned_sidebar())
@@ -28853,14 +28861,14 @@ class ListApp:
             fg = theme["selection_text" if selected else "text"]
             row = tk.Frame(frame, bg=bg, cursor="hand2")
             row.pack(fill="x")
-            image = self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, theme["selection_text" if selected else "muted"], self.page_icon_scale())
-            symbol = tk.Label(row, width=28 if image else 3, bg=bg, fg=fg, font=self.tree_font(),
+            image = self.page_icon_image(holder) or glide_standard_symbols.photo(self.root, holder, fg, self.page_icon_scale())
+            symbol = tk.Label(row, bg=bg, fg=fg, font=self.tree_font(),
                               image=image or "", text="" if image else glide_standard_symbols.glyph(
                                   glide_standard_symbols.kind_of(holder), self.ICONS))
-            symbol.pack(side="left")
+            symbol.place(x=0, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, relheight=1)
             label = tk.Label(row, text=str(holder.get("title") or (glide_i18n.t("ui.render_pinned_sidebar.folder", "Ordner") if kind == "folder" else glide_i18n.t("editor.toolbar.list", "Liste"))),
                              bg=bg, fg=fg, font=self.tree_font(), anchor="w")
-            label.pack(side="left", fill="x", expand=True, pady=2)
+            label.pack(side="left", fill="x", expand=True, padx=(glide_sidebar_host.SYSTEM_ICON_WIDTH, 0), pady=2)
             widgets = (row, symbol, label)
 
             def hover(on, widgets=widgets, selected=selected):

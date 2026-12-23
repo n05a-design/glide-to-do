@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-009 Angeheftet und Klapppfeile (23.12.2026)
+
+„Angeheftet“ ist ruhiger gesetzt und teilt die Symbol- und Textachsen der Systemnavigation. „Mehr Ansichten“ und die übrigen Abschnitte verwenden dieselbe gefüllte Dreiecksform. Unterstützende Symbole übernehmen die Farbe ihrer Beschriftung.
+
 ## HQA-008 Einstellungsfuß in der Seitenleiste (23.12.2026)
 
 „Einstellungen“ übernimmt Schrift, Zeilenhöhe sowie Symbol- und Textachsen von „Startseite“ und „Heute“. Der feste Fuß behält die Trennlinie und sitzt mit kleineren Abständen näher am Inhalt.

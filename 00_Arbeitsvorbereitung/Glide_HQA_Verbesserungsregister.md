@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.13
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.14
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -76,3 +76,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.13
 - **Befund (23.12.2026).** „Einstellungen“ wirkte durch kleinere Schrift, ein kleines Zahnrad, eigene Einrückung und größere Fußabstände vom übrigen Seitenleisteninhalt abgesetzt.
 - **Korrektur.** Der Fuß übernimmt die Schrift und Zeilenhöhe sowie die Symbol- und Textachsen der Systemnavigation. Die Trennlinie bleibt sichtbar. Der Abstand ober- und unterhalb der Schaltfläche beträgt je 4 px. Die schmale Leiste zeigt das mittige Zahnrad mit Tooltip.
 - **Native Prüfung.** Die separate Aqua-Prüfung bestand bei 860 und 1280 px Fensterbreite, normaler und großer Schrift, Hell/Dunkel, Deutsch/Englisch sowie für Klick, Enter, Leertaste, Fokus und alle drei Zustände der Seitenleiste. Die T407-Einzelprobe 17 endete auf der Basis und auf dem Kandidaten vor den Assertions während der Tk-Ereignisverarbeitung. Der separate Prüflauf nutzte den produktiven App-Einstieg. Persönliche Sichtabnahme und Windows-Prüfung stehen aus.
+
+## HQA-009 – Angeheftet und Klapppfeile
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-009-seitenleistenpfeile`.**
+
+- **Befund (23.12.2026).** „Angeheftet“ war optisch zu dominant. Der Klapppfeil hatte eine andere Farbe als seine Beschriftung. „Mehr Ansichten“ verwendete ein Schriftzeichen mit abweichender Form.
+- **Korrektur.** Überschrift und Einträge von „Angeheftet“ fluchten mit der Symbol- und Textspalte der Systemnavigation. Die Überschrift verwendet die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Pfeil und Text. „Mehr Ansichten“ verwendet das gleiche gefüllte Dreieck wie die übrigen Bereiche.
+- **Native Prüfung.** Unter macOS bestanden die Klappmechanismen per Maus und Tastatur sowie die Prüfung der Systemnavigation bei 860 und 1280 px in Hell/Dunkel. Dreiecksrichtung und gemeinsame Vordergrundfarbe sind im Ruhe- und Auswahlzustand geprüft. Die 860-px-Vorschau enthält den bisherigen Prüfbestand. Persönliche Sichtabnahme und plattformübergreifende Prüfung stehen aus.
