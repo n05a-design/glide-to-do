@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.15
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.16
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -92,3 +92,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.15
 - **Befund (23.12.2026).** Beim Überfahren ragte „Einstellungen“ durch eine gerundete Fläche mit eigenen Innenrändern und einen doppelten Tooltip aus dem Zeilenraster heraus. Ober- und unterhalb der Fläche blieben unterschiedliche sichtbare Abstände.
 - **Korrektur.** Der Hover-Hintergrund füllt die Einstellungszeile bis zu den Kanten der Systemnavigation. Die breite Leiste berücksichtigt den Platzbedarf der Scrollleiste und verteilt den vertikalen Freiraum um die Zeile unter Berücksichtigung des Karteninnenrands. Der Tooltip erscheint bei gekürzter Beschriftung sowie in der schmalen Leiste.
 - **Native Prüfung.** Unter macOS bestanden Kantenabgleich mit und ohne Scrollleiste, Hover und Rückkehr zur Ruhefarbe in Hell/Dunkel, Tooltip in breiter und schmaler Leiste, Tastaturfokus, Enter und der Wechsel der Leistenmodi. Die Prüfkopie verwendet eine getrennte Kopie der bisherigen Prüfdaten.
+
+## HQA-011 – Fokus nach dem Schließen der Einstellungen
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-011-einstellungsfokus`.**
+
+- **Befund (23.12.2026).** Nach dem Schließen des per Maus geöffneten Dialogs wurde der Fokusrahmen um „Einstellungen“ sichtbar. Der Mausklick hatte vor dem Öffnen das Rücksprungziel für den Fokus gewechselt.
+- **Korrektur.** Der Einstellungszugang in beiden Leistenbreiten erhält den bisherigen Fokus bei Mausbedienung. Nach Aktivierung per Tastatur kehrt der Fokus mit sichtbarer Markierung zur Einstellungszeile zurück.
+- **Native Rot–Grün-Prüfung.** Der erweiterte Einstellungstest reproduzierte nach Mausklick und Schließen über die Fensteraktion den falschen Fokus in der breiten und schmalen Leiste auf HQA-010. Auf HQA-011 bestanden beide Fälle mit Rückkehr zum vorherigen Element und ohne Fokusrahmen auf der Einstellungszeile. Öffnen per Enter und sichtbare Fokusrückgabe zur Einstellungszeile bestanden ebenfalls.

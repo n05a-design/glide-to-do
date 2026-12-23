@@ -540,7 +540,16 @@ def _build_listapp_nav_factory(app, counts, holder):
     return nav_factory
 
 
-class _SettingsNavigationButton(ShellButton):
+class _SettingsButton(ShellButton):
+    """Keep the original focus target when settings are opened by mouse."""
+
+    def _press(self, _event=None):
+        if self.enabled:
+            self.pressed = True
+            self._draw()
+
+
+class _SettingsNavigationButton(_SettingsButton):
     """Align the settings icon and caption with the expanded navigation."""
 
     def __init__(self, parent, app, host):
@@ -582,7 +591,7 @@ def _build_settings_button(parent, app, host):
     row_height = max(app.SYSTEM_ROW_HEIGHT, app.sidebar_row_font().metrics("linespace") + 8)
     gap = glide_design.SPACING[4]
     if host.sidebar_state == "compact":
-        button = ShellButton(parent, SETTINGS_GLYPH, host.on_settings, host.roles, variant="quiet",
+        button = _SettingsButton(parent, SETTINGS_GLYPH, host.on_settings, host.roles, variant="quiet",
                              size="small", icon=True, font=app.sidebar_symbol_font(), width=row_height)
         button.pack(pady=gap)
     else:

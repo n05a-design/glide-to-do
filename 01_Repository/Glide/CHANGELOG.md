@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-011 Fokus nach dem Schließen der Einstellungen (23.12.2026)
+
+Beim Öffnen der Einstellungen per Mausklick kehrt der Fokus nach dem Schließen zum vorherigen Bedienelement zurück. Bei Tastaturbedienung bleibt die sichtbare Fokusrückgabe auf „Einstellungen“ erhalten.
+
 ## HQA-010 Hover in der Seitenleiste (23.12.2026)
 
 Die Hover-Fläche von „Einstellungen“ füllt die Navigationszeile und folgt ihrer Breite bei sichtbarer Scrollleiste. Die breite Leiste zeigt einen Tooltip nur bei gekürzter Beschriftung.
