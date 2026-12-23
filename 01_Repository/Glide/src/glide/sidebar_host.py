@@ -16,7 +16,9 @@ import tkinter as tk
 
 import core_accessibility as glide_core_accessibility
 import ui_design as glide_design
+from glide_shell.controls import ShellButton
 from glide_shell.workspaces import (
+    SETTINGS_GLYPH,
     SIDEBAR_STATES,
     ScrollRouter,
     Workspace,
@@ -27,6 +29,8 @@ from glide_shell.workspaces import (
     sidebar_toggle_action,
 )
 
+SYSTEM_ICON_WIDTH = 28
+SYSTEM_ICON_RISE = 2
 _MISSING = object()
 _DEFAULT_LABELS = {
     "collapse": "Leiste verschmälern",
@@ -537,6 +541,39 @@ def _build_listapp_nav_factory(app, counts, holder):
     return nav_factory
 
 
+class _SettingsNavigationButton(ShellButton):
+    """Align the settings icon and caption with the expanded navigation."""
+
+    def __init__(self, parent, app, host):
+        self.symbol_font = app.sidebar_symbol_font()
+        self.symbol_shift = app.symbol_row_shift(SETTINGS_GLYPH) - SYSTEM_ICON_RISE
+        super().__init__(parent, host.labels["settings"], host.on_settings, host.roles, variant="quiet",
+                         size="small", font=app.sidebar_section_font(), text_anchor="w",
+                         text_inset=SYSTEM_ICON_WIDTH + 3)
+
+    def _draw(self):
+        super()._draw()
+        height = max(self.winfo_height(), int(self.cget("height")))
+        self.create_text(SYSTEM_ICON_WIDTH // 2, height // 2 + self.symbol_shift + int(self.pressed),
+                         text=SETTINGS_GLYPH, fill=self.colours()[2], font=self.symbol_font,
+                         tags=("settings_symbol",))
+
+
+def _build_settings_button(parent, app, host):
+    row_height = max(app.SYSTEM_ROW_HEIGHT, app.sidebar_row_font().metrics("linespace") + 8)
+    gap = glide_design.SPACING[4]
+    if host.sidebar_state == "compact":
+        button = ShellButton(parent, SETTINGS_GLYPH, host.on_settings, host.roles, variant="quiet",
+                             size="small", icon=True, font=app.sidebar_symbol_font(), width=row_height)
+        button.pack(pady=gap)
+    else:
+        button = _SettingsNavigationButton(parent, app, host)
+        pad_lr = max(0, int(host.sidebar.cget("pady")) - int(host.sidebar.cget("padx")))
+        button.pack(fill="x", padx=pad_lr, pady=gap)
+    button.configure(height=row_height)
+    return button
+
+
 def mount_listapp_workspace_host(app, *, translate=None):
     """Hängt ListApp-Navigation und Inhaltsfläche in den gemeinsamen WorkspaceHost."""
     holder = {}
@@ -552,6 +589,7 @@ def mount_listapp_workspace_host(app, *, translate=None):
         app.theme,
         sidebar_state=SidebarStateBridge.state_from_settings(app.settings),
         on_settings=app.show_settings_dialog,
+        settings_button_factory=lambda parent, host: _build_settings_button(parent, app, host),
         labels=sidebar_labels(translate),
         sidebar_width=250,
         compact_width=app.SIDEBAR_RAIL_WIDTH,

@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.12
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.13
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -68,3 +68,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.12
 - **Befund (23.12.2026).** Die Zeile zum Ein- und Ausklappen von Labels, Vorlagen und Papierkorb erschien leer. Zwischen Systemnavigation, „Angeheftet“ und den Inhaltsbereichen blieb auffällig viel Platz.
 - **Korrektur.** Der Umschalter trägt „Mehr Ansichten“ beziehungsweise „Weniger zeigen“ in der sichtbaren Titelspalte und nutzt die bestehenden Klapppfeile. Die Navigation reserviert genau die sichtbaren Zeilen. Einklappen funktioniert auch bei einer geöffneten sekundären Ansicht. „Angeheftet“ verwendet dieselbe Überschriftenschrift wie die übrigen Gruppen und steht 6 px unter dem vorigen Block. Vor Seiten bleiben 12 px, zwischen den weiteren Inhaltsbereichen 8 px.
 - **Native Rot–Grün-Prüfung.** Auf der Basis blieb die Titelspalte leer. Der erweiterte UI-Test bestand unter macOS für sichtbare Titel und Klappmarker, passende Zeilenzahl und Einklappen bei geöffneter Vorlagenansicht. Die übrigen UI-Regressionen einschließlich 860/1280 px und Hell/Dunkel liefen mit.
+
+## HQA-008 – Einstellungsfuß in der Seitenleiste
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-008-einstellungsfuss`.**
+
+- **Befund (23.12.2026).** „Einstellungen“ wirkte durch kleinere Schrift, ein kleines Zahnrad, eigene Einrückung und größere Fußabstände vom übrigen Seitenleisteninhalt abgesetzt.
+- **Korrektur.** Der Fuß übernimmt die Schrift und Zeilenhöhe sowie die Symbol- und Textachsen der Systemnavigation. Die Trennlinie bleibt sichtbar. Der Abstand ober- und unterhalb der Schaltfläche beträgt je 4 px. Die schmale Leiste zeigt das mittige Zahnrad mit Tooltip.
+- **Native Prüfung.** Die separate Aqua-Prüfung bestand bei 860 und 1280 px Fensterbreite, normaler und großer Schrift, Hell/Dunkel, Deutsch/Englisch sowie für Klick, Enter, Leertaste, Fokus und alle drei Zustände der Seitenleiste. Die T407-Einzelprobe 17 endete auf der Basis und auf dem Kandidaten vor den Assertions während der Tk-Ereignisverarbeitung. Der separate Prüflauf nutzte den produktiven App-Einstieg. Persönliche Sichtabnahme und Windows-Prüfung stehen aus.

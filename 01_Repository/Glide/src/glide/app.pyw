@@ -4781,16 +4781,16 @@ class SavedFilters:
 class SystemNavigation(GlideTreeview):
     """Native Navigation mit separat um zwei Pixel angehobenen Textsymbolen."""
 
-    ICON_RISE = 2
+    ICON_RISE = glide_sidebar_host.SYSTEM_ICON_RISE
 
     def __init__(self, master, app, **kwargs):
         super().__init__(master, **kwargs)
         self.app = app
         self._icon_job = None
         self.icon_canvas = app.register_theme_widget(
-            tk.Canvas(self, width=28, bd=0, highlightthickness=0,
+            tk.Canvas(self, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, bd=0, highlightthickness=0,
                       bg=app.theme["card"], takefocus=0), "card")
-        self.icon_canvas.place(x=0, y=0, width=28, relheight=1)
+        self.icon_canvas.place(x=0, y=0, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, relheight=1)
         for sequence in ("<Configure>", "<Expose>", "<<TreeviewSelect>>", "<Motion>", "<Leave>"):
             self.bind(sequence, self.schedule_icons, add="+")
         for sequence in ("<ButtonPress-1>", "<ButtonRelease-1>", "<ButtonPress-2>", "<ButtonPress-3>", "<Motion>"):
@@ -39886,7 +39886,8 @@ class ListApp:
             tk.Frame(self.sidebar_frame, bg=self.theme["card"]), "card")
         self.system_listbox.heading("#0", text="")
         self.system_listbox.heading("icon", text="")
-        self.system_listbox.column("icon", anchor="center", stretch=False, width=28, minwidth=28)
+        self.system_listbox.column("icon", anchor="center", stretch=False,
+                                   width=glide_sidebar_host.SYSTEM_ICON_WIDTH, minwidth=glide_sidebar_host.SYSTEM_ICON_WIDTH)
         self.system_listbox.column("#0", width=0, minwidth=0, stretch=False)
         self.system_listbox.column("title", anchor="w", stretch=True, width=192, minwidth=30)
         self.style.layout("System.Treeview.Heading", [])

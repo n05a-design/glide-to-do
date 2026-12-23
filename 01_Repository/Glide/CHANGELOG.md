@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-008 Einstellungsfuß in der Seitenleiste (23.12.2026)
+
+„Einstellungen“ übernimmt Schrift, Zeilenhöhe sowie Symbol- und Textachsen von „Startseite“ und „Heute“. Der feste Fuß behält die Trennlinie und sitzt mit kleineren Abständen näher am Inhalt.
+
 ## HQA-007 Sichtbare und kompakte Seitenleistennavigation (23.12.2026)
 
 „Mehr Ansichten“ mit Klapppfeil blendet Labels, Vorlagen und Papierkorb ein. Die Seitenleiste reserviert genau die sichtbaren Systemzeilen und rückt „Angeheftet“ näher an die Navigation.

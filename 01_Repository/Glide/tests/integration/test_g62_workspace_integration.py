@@ -1029,7 +1029,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     mod.glide_i18n.set_language("en")
                     app1.refresh_sidebar_locale()
                     _pump(r1, 4)
-                    self.assertEqual(app1.workspace_host.settings_button.text, "⚙  Settings")
+                    self.assertEqual(app1.workspace_host.settings_button.text, "Settings")
                     opened_settings = []
                     from unittest import mock
                     with mock.patch.object(
@@ -1376,7 +1376,17 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertEqual(app.workspace_host.sidebar_state, "expanded")
                     btn_exp = app.workspace_host.settings_button
                     self.assertTrue(btn_exp.winfo_ismapped())
-                    self.assertEqual(btn_exp.text, "⚙  Einstellungen")
+                    self.assertEqual(btn_exp.text, "Einstellungen")
+                    nav = app.system_listbox
+                    icon_width = int(nav.column("icon", "width"))
+                    self.assertEqual(btn_exp.winfo_rootx(), nav.winfo_rootx())
+                    self.assertEqual(btn_exp.winfo_height(), nav.bbox(nav.get_children()[0])[3])
+                    self.assertEqual(btn_exp.font, app.sidebar_section_font())
+                    icon = btn_exp.find_withtag("settings_symbol")
+                    self.assertEqual(btn_exp.itemcget(icon, "text"), "⚙")
+                    self.assertEqual(btn_exp.coords(icon)[0], icon_width / 2)
+                    self.assertEqual(btn_exp.text_inset, icon_width + 3)
+                    self.assertEqual(btn_exp.pack_info()["pady"], glide_design.SPACING[4])
                     self.assertEqual(int(btn_exp.cget("takefocus")), 1)
                     self.assertIsNotNone(getattr(btn_exp, "_glide_accessibility", None))
                     self.assertEqual(getattr(btn_exp, "_accessible_name", None), "Einstellungen")
@@ -1395,6 +1405,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertTrue(btn_cmp.winfo_ismapped())
                     self.assertEqual(btn_cmp.text, "⚙")
                     self.assertTrue(btn_cmp.icon)
+                    self.assertEqual(btn_cmp.font, app.sidebar_symbol_font())
+                    self.assertEqual(btn_cmp.winfo_width(), btn_cmp.winfo_height())
                     self.assertEqual(int(btn_cmp.cget("takefocus")), 1)
                     self.assertIsNotNone(getattr(btn_cmp, "_glide_accessibility", None))
                     self.assertEqual(getattr(btn_cmp, "_accessible_name", None), "Einstellungen")
@@ -1482,7 +1494,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     mod.glide_i18n.set_language("en")
                     app.refresh_sidebar_locale()
                     _pump(r, 4)
-                    self.assertEqual(app.workspace_host.settings_button.text, "⚙  Settings")
+                    self.assertEqual(app.workspace_host.settings_button.text, "Settings")
                     self.assertEqual(app.workspace_host.settings_button._accessible_name, "Settings")
                     self.assertEqual(_tip_text(app.sidebar_toggle_button), "Narrow sidebar")
                     _click_widget(app.sidebar_toggle_button, r)  # -> compact
