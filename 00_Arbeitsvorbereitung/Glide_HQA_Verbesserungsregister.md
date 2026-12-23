@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.17
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -108,3 +108,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.17
 - **Befund (23.12.2026).** „Mehr Ansichten“ und „Weniger zeigen“ hatten dieselbe auffällige Schrift wie die primären Systemansichten.
 - **Korrektur.** Beide Zustände verwenden wie „Angeheftet“ die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Text und Klappdreieck.
 - **Native Prüfung.** Der macOS-Oberflächentest prüfte beide Zustände, Typografie, Pfeilrichtung, Vordergrund sowie die Auswahlfarbe und das Umschalten. Die übrigen Prüfungen der Oberfläche bei 860 und 1280 px in Hell/Dunkel liefen mit.
+
+- **Beschriftung (HQA-013, 23.12.2026).** Der Inhaber präzisierte den Wortlaut zu „Mehr anzeigen“ und „Weniger anzeigen“. Beide Beschriftungen sind im macOS-Oberflächentest geprüft.

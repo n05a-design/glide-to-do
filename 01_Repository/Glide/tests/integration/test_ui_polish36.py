@@ -234,7 +234,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.settings["sidebar_secondary_expanded"] = False
         app.update_sidebar_list()
         root.update()
-        assert tree.set(disclosure, "title") == "Mehr Ansichten"
+        assert tree.set(disclosure, "title") == "Mehr anzeigen"
         assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[False]
         tree.draw_icons()
         (marker,) = tree.icon_canvas.find_withtag("disclosure")
@@ -253,7 +253,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["selection_text"]))
         app.on_system_select()
         root.update()
-        assert tree.set(disclosure, "title") == "Weniger zeigen"
+        assert tree.set(disclosure, "title") == "Weniger anzeigen"
         assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[True]
         tree.draw_icons()
         image = tree.icon_canvas._triangle_image
@@ -281,7 +281,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.on_system_select()
         root.update()
         assert app.view_mode == app.TEMPLATE_VIEW and not tree.exists(target)
-        assert tree.set(disclosure, "title") == "Mehr Ansichten"
+        assert tree.set(disclosure, "title") == "Mehr anzeigen"
         assert int(tree.cget("height")) == len(tree.get_children()) == 3
         assert app.SIDEBAR_SECTION_GAP == 12 and app.SIDEBAR_LISTS_GAP == 8
 

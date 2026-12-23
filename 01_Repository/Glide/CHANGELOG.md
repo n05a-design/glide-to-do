@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-013 Beschriftung für weitere Ansichten (23.12.2026)
+
+Der Umschalter heißt „Mehr anzeigen“ beziehungsweise „Weniger anzeigen“.
+
 ## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
 
 „Mehr Ansichten“ und „Weniger zeigen“ übernehmen Schrift, Pfeilgröße und gedeckte Vordergrundfarbe von „Angeheftet“.
