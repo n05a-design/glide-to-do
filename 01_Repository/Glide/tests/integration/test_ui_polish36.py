@@ -226,13 +226,13 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.settings["sidebar_secondary_expanded"] = False
         app.update_sidebar_list()
         root.update()
-        assert tree.set(disclosure, "title") == "Weitere Ansichten"
+        assert tree.set(disclosure, "title") == "Mehr Ansichten"
         assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[False]
         assert int(tree.cget("height")) == len(tree.get_children())
         tree.selection_set(disclosure)
         app.on_system_select()
         root.update()
-        assert tree.set(disclosure, "title") == "Ansichten einklappen"
+        assert tree.set(disclosure, "title") == "Weniger zeigen"
         assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[True]
         assert int(tree.cget("height")) == len(tree.get_children())
         target = next(i for i in tree.get_children() if tree.set(i, 'title').strip() == 'Vorlagen')
@@ -261,7 +261,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.on_system_select()
         root.update()
         assert app.view_mode == app.TEMPLATE_VIEW and not tree.exists(target)
-        assert tree.set(disclosure, "title") == "Weitere Ansichten"
+        assert tree.set(disclosure, "title") == "Mehr Ansichten"
         assert int(tree.cget("height")) == len(tree.get_children()) == 3
         assert app.SIDEBAR_SECTION_GAP == 12 and app.SIDEBAR_LISTS_GAP == 8
 

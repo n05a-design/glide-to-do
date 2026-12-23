@@ -40471,8 +40471,8 @@ class ListApp:
             self.sidebar_iid_to_row[self.PLAN_DAY_ROW_ID] = ("view", self.PLAN_DAY_VIEW)
 
             secondary_expanded = bool(self.settings.get("sidebar_secondary_expanded", False))
-            more_text = (glide_i18n.t("sidebar.show_less", "Ansichten einklappen") if secondary_expanded
-                         else glide_i18n.t("sidebar.show_more", "Weitere Ansichten"))
+            more_text = (glide_i18n.t("sidebar.show_less", "Weniger zeigen") if secondary_expanded
+                         else glide_i18n.t("sidebar.show_more", "Mehr Ansichten"))
             more_iid = "sidebar:secondary"
             self.system_listbox.insert("", "end", iid=more_iid, text=more_text,
                 values=(self.SIDEBAR_SECTION_ARROWS[secondary_expanded], "", more_text), tags=("system",))

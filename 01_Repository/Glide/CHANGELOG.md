@@ -2,7 +2,7 @@
 
 ## HQA-007 Sichtbare und kompakte Seitenleistennavigation (23.12.2026)
 
-„Weitere Ansichten“ mit Klapppfeil blendet Labels, Vorlagen und Papierkorb ein. Die Seitenleiste reserviert genau die sichtbaren Systemzeilen und rückt „Angeheftet“ näher an die Navigation.
+„Mehr Ansichten“ mit Klapppfeil blendet Labels, Vorlagen und Papierkorb ein. Die Seitenleiste reserviert genau die sichtbaren Systemzeilen und rückt „Angeheftet“ näher an die Navigation.
 
 ## HQA-006 Aus Archiv zurückholen (23.12.2026)
 
