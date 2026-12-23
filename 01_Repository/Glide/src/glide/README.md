@@ -1,7 +1,7 @@
-# Glide-System V1.141.18
+# Glide-System V1.141.19
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.18` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.19` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.19** | 23.12.2026 | Agenten-Skill 1.6 mit Glide 1.4.0 abgeglichen. Der Dateiname des Skill-Exports folgt dem Manifest. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.18** | 23.12.2026 | HQA-013: Einheitliche Beschriftung „Mehr anzeigen“ und „Weniger anzeigen“. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.17** | 23.12.2026 | HQA-012: Mehr Ansichten und Weniger zeigen folgen der dezenten Gestaltung von Angeheftet. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.16** | 23.12.2026 | HQA-011: Einstellungsdialog gibt den Fokus nach Schließen an das bisherige Bedienelement zurück. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |

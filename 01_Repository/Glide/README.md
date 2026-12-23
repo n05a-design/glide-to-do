@@ -1,6 +1,6 @@
 # Glide – Desktop-Planer
 
-Stand 22.12.2026 · Quellstand 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.18 · Glide Bento 0.11.0 · Glide Shell 0.23.1
+Stand 23.12.2026 · Quellstand 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.19 · Glide Bento 0.11.0 · Glide Shell 0.23.1
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
@@ -32,7 +32,7 @@ Die isolierte Bedienprobe der Zeichenfläche (2026-09-24) startet mit `python3 s
 
 ## KI-Agenten-Skill `glide-to-do`
 
-Für KI-Agenten (Claude Code/Apps, OpenAI Codex/ChatGPT, Google Antigravity und Gemini CLI) liegt unter [`skills/glide-to-do/`](skills/glide-to-do/README.md) ein zentrierter Skill nach dem offenen Agent-Skills-Standard bereit (WA-61, D91/D92). Damit legen Agenten Recherchen, Berichte, Notizen, Pixelzeichnungen und Aufgabenlisten direkt als Glide-Importdateien an (`.glideexchange`, `.md`). Der Skill ist über `abdeckung.json` strikt an das Aufgabenformat 27 gekoppelt (`glide-version: 1.0.2` benennt den letzten veröffentlichten Referenzstand); Ausgaben lassen sich mit `python3 -B tests/tools/ki_ausgabe.py DATEI [--oberflaeche]` automatisiert gegen Glide prüfen.
+Für KI-Agenten (Claude Code/Apps, OpenAI Codex/ChatGPT, Google Antigravity und Gemini CLI) liegt unter [`skills/glide-to-do/`](skills/glide-to-do/README.md) ein zentrierter Skill nach dem offenen Agent-Skills-Standard bereit (WA-61, D91/D92). Damit legen Agenten Recherchen, Berichte, Notizen, Pixelzeichnungen und Aufgabenlisten direkt als Glide-Importdateien an (`.glideexchange`, `.md`). Der Skill ist über `abdeckung.json` strikt an das Aufgabenformat 27 gekoppelt (Skill 1.6 führt Glide 1.4.0 als Referenzstand); Ausgaben lassen sich mit `python3 -B tests/tools/ki_ausgabe.py DATEI [--oberflaeche]` automatisiert gegen Glide prüfen.
 
 ## Daten und Datenschutz
 

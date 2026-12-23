@@ -1,10 +1,16 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Die laufende macOS-Abnahme verwendet den getrennten Main-Worktree auf `adc7b316`. Die lokalen Korrekturschnitte einschließlich der Feldmaße im Aufgabeninspektor sind im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md) geführt.
+## Aktueller Stand Glide 1.4.0 (23.12.2026)
 
-## Status Glide 1.4.0 (führend, 20.12.2026)
+Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Glide Shell 0.23.1 · Glide Bento 0.11.0 · Formate 27/2/2/2
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18 · Glide Shell 0.23.1 · Glide Bento 0.11.0 · Entscheidungen D01–D116 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+- **Quelle:** GitHub-Main `22a38de1` enthält den abgenommenen HQA-Stand aus PR #278. App 1.4.0 ist ein Entwicklungskandidat. Die zuletzt veröffentlichte Vorabversion ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2.
+- **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.19 und den Agenten-Skill `glide-to-do` 1.6. Produktquelle und Python-Lieferfassung werden bytegleich gehalten.
+- **Abgeschlossen:** Persönliche macOS-Abnahmerunde HQA-013, lokale Grundstufe und nativer macOS-Volllauf des Kandidaten `893d7036`. Die Plattform- und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
+- **Offen:** Windows-Sicht-/DPI-Abnahme, Installer-Nachprüfung und Merge-Tor-Korrektur, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
+- **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.
+
+## Historischer Ausgangsstand Glide 1.4.0 vom 20.12.2026
 
 - **Main:** `5fcdf129662565456712dff9ac352691109858cc`, Tree `086c60b24d464c4cff5d777510f40e6250327034` (Merge von PR #269, Tree identisch mit dem geprüften Kopf `6a34c633`).
 - **Versionen:** App 1.4.0 (unveröffentlichter Entwicklungskandidat), System V1.141.0, Shell 0.22.1, Bento 0.11.0, Formate 27/2/2/2. Der lokale Folgeschnitt M3.4.1 führt V1.141.1 und ist nicht gepusht.

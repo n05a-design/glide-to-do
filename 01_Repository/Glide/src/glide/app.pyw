@@ -66082,9 +66082,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.show_error(glide_i18n.t("ui.export_agent_skill.export_ai_skill", "KI-Skill exportieren"), glide_i18n.t("ui.export_agent_skill.the_skill_folder_skills", "Der Skill-Ordner 'skills/glide-to-do' konnte nicht gefunden werden."))
             return "break"
         if not target_path:
+            version = ""
+            try:
+                with open(os.path.join(skill_dir, "MANIFEST.json"), encoding="utf-8") as manifest:
+                    version = str(json.load(manifest).get("version", ""))
+            except (OSError, ValueError, AttributeError):
+                pass
+            suffix = f"-v{version}" if re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version) else ""
             target_path = filedialog.asksaveasfilename(
                 title=glide_i18n.t("ui.export_agent_skill.export_ai_skill", "KI-Skill exportieren"),
-                initialfile="glide-to-do-skill-v1.4.zip",
+                initialfile=f"glide-to-do-skill{suffix}.zip",
                 defaultextension=".zip",
                 filetypes=[("ZIP-Archiv", "*.zip"), (glide_i18n.t("drawing.filetype.all", "Alle Dateien"), "*.*")],
                 parent=getattr(self, "root", None),

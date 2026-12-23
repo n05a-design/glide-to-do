@@ -1,10 +1,14 @@
 # Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 
 Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Versionsnummer gilt nicht als Abschlussnachweis. Maßgeblich ist je Anforderung, ob der Bestandteil vorhanden, belegt und freigegeben ist. Der Soll-Umfang wurde aus den vorhandenen Quellen übernommen und nicht nachträglich umdefiniert. Wo die Quellen eine Anforderung nur mittelbar enthalten, steht das in der Spalte „Quelle“.
+
+## Aktueller Abgleich vom 23.12.2026
+
+Der [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140) führt den aktuellen Arbeitsstatus. Maßgeblich für konkrete Prüfergebnisse ist der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die folgenden datierten Auswertungen dokumentieren den damaligen Stand. Insbesondere sind M3.4.1, D116 und die HQA-Korrekturen inzwischen in Main `22a38de1` integriert. Die persönliche macOS-Runde ist abgeschlossen. Die persönliche Windows-/DPI-Abnahme und die Veröffentlichungsentscheidung sind offen.
 
 ## 1. Verbindlicher Ausgangsstand und Prüfgrundlage
 
