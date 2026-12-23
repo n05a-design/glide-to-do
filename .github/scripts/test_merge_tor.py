@@ -101,14 +101,23 @@ class Workflowbindung(unittest.TestCase):
     def test_gate_needs_exactly_the_required_jobs_and_always_runs(self):
         zeile = re.search(r"(?m)^    needs: \[(.*)\]$", self.tor).group(1)
         self.assertEqual(tuple(n.strip() for n in zeile.split(",")), merge_tor.PFLICHTJOBS)
-        self.assertIn("    name: Merge-Tor (Vollmatrix)\n", self.tor)
-        self.assertNotIn("${{", re.search(r"(?m)^    name: .*$", self.tor).group(0))
         self.assertRegex(self.tor, r"(?m)^    if: always\(\) && ")
         self.assertNotIn("!cancelled()", self.tor)
         self.assertNotIn("continue-on-error", self.tor)
         self.assertIn("NEEDS_JSON: ${{ toJSON(needs) }}", self.tor)
         self.assertIn("persist-credentials: false", self.tor)
         self.assertNotIn("secrets.", self.app)
+
+    def test_only_a_pull_request_run_reports_the_required_check(self):
+        """PR 278: Push- und PR-Lauf meldeten denselben Pflichtcheck am selben Head; der grüne
+        Push-Lauf (ohne macOS-Paket) gab den Auto-Merge frei, während der PR-Lauf neu startete."""
+        zeile = re.search(r"(?m)^    name: (.*)$", self.tor).group(1)
+        self.assertEqual(zeile, "${{ github.event_name == 'pull_request' && 'Merge-Tor (Vollmatrix)' || "
+                                "'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}")
+        fundstellen = [(p.name, z) for p in sorted(WORKFLOWS.glob("*.yml"))
+                       for z in p.read_text(encoding="utf-8").splitlines()
+                       if "Merge-Tor (Vollmatrix)" in z and z.lstrip().startswith(("name:", "- name:"))]
+        self.assertEqual(fundstellen, [("python-app.yml", "    name: " + zeile)])
 
     def test_every_required_job_exists_and_pull_request_is_not_path_filtered(self):
         for name in merge_tor.PFLICHTJOBS:
