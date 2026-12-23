@@ -509,8 +509,10 @@ jobs:
     # Sammelcheck für main (Ruleset aktiviert der Inhaber
     # separat). Läuft mit always(), damit ein übersprungener oder abgebrochener
     # Pflichtjob nicht als erfüllt gilt. Bewertung: .github/scripts/merge_tor.py.
-    # Name ohne Ausdrücke halten: Das Ruleset referenziert ihn wörtlich.
-    name: Merge-Tor (Vollmatrix)
+    # Das Ruleset verlangt wörtlich „Merge-Tor (Vollmatrix)“. Diesen Namen meldet
+    # nur der Pull-Request-Lauf: Push- und manuelle Läufe am selben Head dürfen den
+    # Pflichtcheck nicht erfüllen (PR 278 wurde sonst vor dem macOS-Paket gemergt).
+    name: ${{ github.event_name == 'pull_request' && 'Merge-Tor (Vollmatrix)' || 'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}
     needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos]
     if: always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
     runs-on: ubuntu-24.04
