@@ -11,11 +11,11 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | M3.4.2 Verwaltungsdialoge | Messkampagne vorbereitet. Implementierung offen. | Bestandsmessung je Teilpaket. |
 | M3.4.2b, M3.4.3 und M3.4.4 | Folgearbeiten eingeplant. | Komplexe Masken, gemeinsame Komponenten und Hauptansichten nach der geplanten Reihenfolge abarbeiten. |
 | M3.4.5 und Glide-1.4.0-Freigabeprüfung | Technische Prüfung begonnen. Lokale macOS-Prüfung abgeschlossen. | Die Prüfung der Distribution und die Veröffentlichungsentscheidung sind offen. Die M3.4-Gesamtmigration läuft getrennt weiter. |
-| CI-Merge-Tor und Windows-Installer | Begonnen. Merge-Tor-Korrektur in [PR #279](https://github.com/n05a-design/glide-to-do/pull/279), Installer-Nachprüfung in [Entwurfs-PR #280](https://github.com/n05a-design/glide-to-do/pull/280). | Ergebnisse und Integration bestätigen. |
+| CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | Prüfergebnisse des finalen Main-Stands bestätigen. |
 | Checkpoint, G6.6 und Folgeprodukte | Historischer Wiederherstellungspunkt und freigegebener M2-Pin vorhanden. | Neuen Stand nach Abschluss der Unified Foundation belegen. STEPS und Chess & Chains je Host qualifizieren und freigeben. |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 
-Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Der Release-Readiness-Entwurf liegt in [Entwurfs-PR #281](https://github.com/n05a-design/glide-to-do/pull/281). Seine Integration ist offen.
+Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Das [Freigaberegister](Glide_1_4_Release_Readiness.md) wurde mit PR #282 integriert.
 
 
 ## D104 Runtime-Integration (16.12.2026)
