@@ -18488,9 +18488,7 @@ class ListApp:
     SIDEBAR_COUNT_MIN_WIDTH = 36
     SIDEBAR_COUNT_RIGHT_MARGIN = 3
     SYSTEM_ITEM_LEFT_PADDING = 10
-    # Trennung zwischen Systembereich und Listenbereich: ausschließlich Abstand.
-    # Weder Linie noch Band – die Ruhe zwischen den Blöcken trägt die Trennung.
-    SIDEBAR_SECTION_GAP = 30
+    SIDEBAR_SECTION_GAP = glide_design.SPACING[12]
     # Sicherheitsbereich rechts in der Seitenleiste: der Zähler einer Zeile darf
     # die Kante nicht berühren. Der Titel wird notfalls weiter gekürzt.
     SIDEBAR_ROW_RIGHT_PADDING = 8
@@ -28549,10 +28547,7 @@ class ListApp:
             speicher[schluessel[0]] = (glide_glyphs.relative_shift(metrics, schluessel[0], self.SYMBOL_REFERENCE_GLYPH,
                                                                    pixel) if schluessel[0] and pixel else 0)
         return speicher[schluessel[0]]
-    # Abstand zwischen den Abteilungen (Seiten, Listen, Notizen, Zeichnungen) –
-    # enger als zum Systembereich. Inhaberwunsch 07.11.2026: von 10 auf 18 px
-    # vergrößert, dafür unter der Abteilungsüberschrift kein Zusatzabstand.
-    SIDEBAR_LISTS_GAP = 18
+    SIDEBAR_LISTS_GAP = glide_design.SPACING[8]
     SIDEBAR_HEADER_BOTTOM_GAP = 0
     # Zeilenhöhe der Seitenleistenbäume (vorher 34 px für beide).
     SIDEBAR_ROW_HEIGHT = 30
@@ -28831,15 +28826,16 @@ class ListApp:
             return
         theme = self.theme
         if not frame.winfo_manager():
-            frame.pack(fill="x", pady=(self.SIDEBAR_SECTION_GAP // 2, 0), after=self.system_listbox)
+            anchor = self.system_listbox if self.system_listbox.winfo_manager() else self.views_collapsed_header
+            frame.pack(fill="x", pady=(glide_design.SPACING[6], 0), after=anchor)
         is_open = self.sidebar_section_open("pinned")
         kopf = tk.Frame(frame, bg=theme["card"], cursor="hand2")
         kopf.pack(fill="x")
         pfeil = TriangleLabel(kopf, text=self.ICONS["dropdown_closed" if is_open else "group"], width=2,
                          bg=theme["card"], fg=theme["muted"], font=self.tree_font(), cursor="hand2", takefocus=True)
         pfeil.pack(side="left", padx=(6, 2))
-        titel = tk.Label(kopf, text=glide_i18n.t("ui.render_pinned_sidebar.pinned", 'Angeheftet ({len})', len=len(pages)), bg=theme["card"], fg=theme["muted"],
-                         font=app_font(9, "bold"), anchor="w", cursor="hand2")
+        titel = tk.Label(kopf, text=glide_i18n.t("ui.render_pinned_sidebar.pinned", 'Angeheftet ({len})', len=len(pages)), bg=theme["card"], fg=theme["text"],
+                         font=self.sidebar_section_font(), anchor="w", cursor="hand2")
         titel.pack(side="left", fill="x", expand=True)
         for widget in (kopf, pfeil, titel):
             widget.bind("<Button-1>", lambda _event: self.toggle_pinned_sidebar())
@@ -40474,22 +40470,12 @@ class ListApp:
             self.sidebar_rows.append(("view", self.PLAN_DAY_VIEW))
             self.sidebar_iid_to_row[self.PLAN_DAY_ROW_ID] = ("view", self.PLAN_DAY_VIEW)
 
-            secondary_expanded = bool(self.settings.get("sidebar_secondary_expanded", False)) or self.view_mode in (
-                self.LABELS_VIEW, self.TEMPLATE_VIEW, "trash"
-            )
-            more_text = (
-                glide_i18n.t("sidebar.show_less", "Weniger anzeigen")
-                if secondary_expanded
-                else glide_i18n.t("sidebar.show_more", "Mehr anzeigen")
-            )
-            more_marker = "▾ " if secondary_expanded else "▸ "
+            secondary_expanded = bool(self.settings.get("sidebar_secondary_expanded", False))
+            more_text = (glide_i18n.t("sidebar.show_less", "Ansichten einklappen") if secondary_expanded
+                         else glide_i18n.t("sidebar.show_more", "Weitere Ansichten"))
             more_iid = "sidebar:secondary"
-            self.system_listbox.insert(
-                "", "end", iid=more_iid,
-                text=more_marker + more_text,
-                values=("", ""),
-                tags=("system",),
-            )
+            self.system_listbox.insert("", "end", iid=more_iid, text=more_text,
+                values=(self.SIDEBAR_SECTION_ARROWS[secondary_expanded], "", more_text), tags=("system",))
             self.sidebar_rows.append(("view", "secondary"))
             self.sidebar_iid_to_row[more_iid] = ("view", "secondary")
 
@@ -40567,10 +40553,7 @@ class ListApp:
                     if self.system_listbox.exists(iid):
                         self.system_listbox.delete(iid)
 
-            visible_secondary = 3 if secondary_expanded else 0
-            self.system_listbox.configure(
-                height=3 + int(inbox_visible) + int(bool(secondary_expanded)) * 1 + visible_secondary
-            )
+            self.system_listbox.configure(height=len(self.system_listbox.get_children()))
 
             # Seitenbereich: Seiten ohne Ordner, dann Bibliotheken mit Inhalt.
             # Notizbereich (29.09.2026): Notizen ohne Ordner, dann Notizbücher.

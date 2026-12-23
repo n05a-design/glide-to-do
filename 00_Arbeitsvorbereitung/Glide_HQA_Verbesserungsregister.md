@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.11
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.12
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -60,3 +60,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.11
 - **Native Rot–Grün-Prüfung.** Der erweiterte Bibliothekstest meldete auf `27b20bce` die fehlende Schaltfläche. Auf dem korrigierten Stand bestanden unter macOS das Zurückholen einer gefüllten Liste per Klick und eines Ordners per Tastatur, die Fensterbreite 860, der Erhalt von Zuordnung und Aufgaben sowie die einmalige Aktualisierung der Ansicht. Systemregister, Modulbudget, Syntax, Dokumentation und Python-Lieferparität bestanden. Die korrigierte Vorschau zeigt „Archivprobe“ in einer separaten Kopie. Die persönliche Klickprobe steht aus.
 - **Persönliche macOS-Abnahme und Nachprüfung (23.12.2026).** Der Inhaber bestätigte das Zurückholen mit dem neuen Button. Der vermisste Text „Test“ lag als Inline-Entwurf in der vorigen Prüfkopie. Beim Anlegen der Archivvorschau fehlte die Übernahme der Entwurfsdatei. Der Originaltext wurde in einer isolierten Fortsetzung über Glides Inline-Erfassung gespeichert. Archivieren und Zurückholen per Kachelbutton erhielten dieselbe Aufgabenkennung, genau einen Eintrag und den ursprünglichen Ordner. Der zwischenzeitliche Fehlerdialog stammte von einer zu strengen Dateivergleichsprüfung im lokalen Prüfskript. Die erneute Probe prüfte den gespeicherten Zustand und den sichtbaren Eintrag.
 - **Persönliche Wiederholungsprobe mit Inhalt (23.12.2026).** Der Inhaber archivierte „Archivprobe“ mit „Test“ erneut und holte sie zurück. Der gespeicherte Stand bestätigt eine aktive Liste im ursprünglichen Ordner mit genau einer Aufgabe und derselben Aufgabenkennung.
+
+## HQA-007 – Seitenleistenabstände und weitere Ansichten
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-007-seitenleiste`.**
+
+- **Befund (23.12.2026).** Die Zeile zum Ein- und Ausklappen von Labels, Vorlagen und Papierkorb erschien leer. Zwischen Systemnavigation, „Angeheftet“ und den Inhaltsbereichen blieb auffällig viel Platz.
+- **Korrektur.** Der Umschalter trägt „Weitere Ansichten“ beziehungsweise „Ansichten einklappen“ in der sichtbaren Titelspalte und nutzt die bestehenden Klapppfeile. Die Navigation reserviert genau die sichtbaren Zeilen. Einklappen funktioniert auch bei einer geöffneten sekundären Ansicht. „Angeheftet“ verwendet dieselbe Überschriftenschrift wie die übrigen Gruppen und steht 6 px unter dem vorigen Block. Vor Seiten bleiben 12 px, zwischen den weiteren Inhaltsbereichen 8 px.
+- **Native Rot–Grün-Prüfung.** Auf der Basis blieb die Titelspalte leer. Der erweiterte UI-Test bestand unter macOS für sichtbare Titel und Klappmarker, passende Zeilenzahl und Einklappen bei geöffneter Vorlagenansicht. Die übrigen UI-Regressionen einschließlich 860/1280 px und Hell/Dunkel liefen mit.

@@ -222,9 +222,19 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.set_home_view()
         root.update()
         tree = app.system_listbox
-        tree.selection_set("sidebar:secondary")
+        disclosure = "sidebar:secondary"
+        app.settings["sidebar_secondary_expanded"] = False
+        app.update_sidebar_list()
+        root.update()
+        assert tree.set(disclosure, "title") == "Weitere Ansichten"
+        assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[False]
+        assert int(tree.cget("height")) == len(tree.get_children())
+        tree.selection_set(disclosure)
         app.on_system_select()
         root.update()
+        assert tree.set(disclosure, "title") == "Ansichten einklappen"
+        assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[True]
+        assert int(tree.cget("height")) == len(tree.get_children())
         target = next(i for i in tree.get_children() if tree.set(i, 'title').strip() == 'Vorlagen')
         x, y, width, height = tree.bbox(target, 'icon')
         tree.icon_canvas.event_generate('<ButtonPress-1>', x=10, y=y+height//2)
@@ -247,6 +257,13 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         assert sample.is_hovered and sample.itemcget(sample.find_all()[0], 'fill') == sample.hover_fill
         capture(root, 'vorlagen-hover')
         sample.event_generate('<Leave>')
+        tree.selection_set(disclosure)
+        app.on_system_select()
+        root.update()
+        assert app.view_mode == app.TEMPLATE_VIEW and not tree.exists(target)
+        assert tree.set(disclosure, "title") == "Weitere Ansichten"
+        assert int(tree.cget("height")) == len(tree.get_children()) == 3
+        assert app.SIDEBAR_SECTION_GAP == 12 and app.SIDEBAR_LISTS_GAP == 8
 
         # Unabhängige 50 USNO-Referenzereignisse, offline lesbares Original-JSON.
         reference = json.loads((ROOT/'tests/fixtures/mondphasen-usno-2026.json').read_text(encoding='utf-8'))

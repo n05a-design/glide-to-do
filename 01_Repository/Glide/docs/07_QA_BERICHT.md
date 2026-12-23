@@ -12,6 +12,12 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Tagesplanung und Kalender nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte „Einplanen → Heute“. „Ansprechpartner und Entscheidungswege …“ erschien unter „Heute“ und in der Kalenderwoche 21.–27.12. als „Geplant · Fällig“ am Mittwoch, 23.12.2026. In der Folgeprobe bestätigte der Inhaber auch das Verschieben der Planung auf den 24.12. und Rückgängig auf den 23.12. bei unveränderter Fälligkeit am 23.12. Der gespeicherte Endstand der Prüfkopie zeigte beide Felder wieder am 23.12.
 
+**Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
+
+## HQA-007 Seitenleistenabstände und weitere Ansichten (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-007--seitenleistenabstände-und-weitere-ansichten).
+
 ## HQA-006 Direktes Zurückholen aus dem Archiv (23.12.2026)
 
 Befund und native Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-006--direktes-zurückholen-aus-dem-archiv).

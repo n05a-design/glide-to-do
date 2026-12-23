@@ -202,7 +202,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert not app.system_listbox.exists(app.OVERDUE_ROW_ID)
     assert not app.system_listbox.item(app.PLAN_DAY_ROW_ID, "text").startswith(" ")
     assert not app.sidebar_listbox.exists(inbox_iid)
-    assert int(app.system_listbox.cget("height")) == 7
+    assert int(app.system_listbox.cget("height")) == 6
     assert not hasattr(app, "sidebar_divider")
     # Seit 3.0 traegt jede Systemzeile ein Symbol aus app.ICONS. Der Test
     # liest es von dort, damit ein Wechsel des Zeichens nur eine Stelle trifft.
