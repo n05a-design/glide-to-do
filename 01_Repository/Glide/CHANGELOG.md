@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## Prüfung: Windows-Installer wird installiert, aktualisiert und deinstalliert (23.12.2026)
+
+Kein Produktcode, keine Versionsänderung. Der Windows-Paketlauf installiert auf dem Runner den veröffentlichten 1.2.1-Installer (feste SHA-256), aktualisiert mit dem neuen Installer, vergleicht die installierten Dateien mit dem Paket, prüft Startmenü, Versionseintrag und Selbsttest der installierten Anwendung und deinstalliert. Künstliche Benutzerdaten müssen dabei bytegleich bleiben.
+
 ## Prüfung: SIGTERM-Test der ListApp liefert Diagnose statt stummer Zeitüberschreitung (23.12.2026)
 
 Kein Produktcode, keine Versionsänderung. `test_app_host_sigterm` (ListApp, externes SIGTERM) lief auf der Linux-Vollprüfung zweimal in die 15-Sekunden-Zeitüberschreitung (21.12. und 23.12.2026, jeweils ohne Befund im nächsten Lauf mit demselben Quellstand; lokal unter Aqua 12 von 12 grün), ohne dass die Ursache sichtbar war. Der Test erfasst jetzt bei einem ausbleibenden Ende den Stack aller Threads des hängenden Prozesses (`faulthandler` über SIGUSR1) und meldet jede unerwartete Rückfrage (`ask_yes_no`, `ask_yes_no_cancel`) mit Titel, statt sie als Dialog zu öffnen. Nachweis: Bei simuliertem Ausbleiben des Signals schlägt der Test mit dem Stack im Fehlertext fehl (vorher nur `TimeoutExpired`).
