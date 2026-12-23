@@ -1903,8 +1903,10 @@ class RoundedButton(DeferredDrawCanvas):
         # Mit Hintergrundverlauf stand sonst eine flache Fläche in der
         # Fensterfarbe über dem Verlauf – etwa graue Kästen hinter den
         # Windows-Menüs. Überfahren, Fokus und aktiver Zustand bleiben sichtbar.
-        if not self.outline and not self.is_hovered and not self.active_fill:
+        solid = bool(palette or self.is_hovered or self.active_fill)
+        if not self.outline and not solid:
             fill = ""
+        outline = fill if solid else self.border_color if self.outline or focused else ""
         self._rounded_rect(
             pad,
             pad,
@@ -1912,13 +1914,12 @@ class RoundedButton(DeferredDrawCanvas):
             h - pad,
             self.radius,
             fill=fill,
-            outline=fill if palette else (self.border_color if (focused or self.active_fill) else fill) if not self.outline
-                    else (self.border_color if (focused or self.active_fill) else (fill if self.is_hovered else self.border_color)),
+            outline=outline,
             width=border_width if self.outline or focused or self.active_fill else 0,
         )
-        if palette and focused:
+        if solid and focused and min(w, h) > 12:
             self._rounded_rect(5, 5, w - 5, h - 5, max(2, self.radius - 3),
-                               fill="", outline=palette.focus, width=2)
+                               fill="", outline=palette.focus if palette else text_color, width=2)
         if self.drawn_icon == "search":
             return self._draw_search_icon(w, h, text_color)
         measure = lambda text: int(self.tk.call("font", "measure", self.font, text))

@@ -1,7 +1,7 @@
-# Glide-System V1.141.9
+# Glide-System V1.141.10
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.9 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.9` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.10 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.10` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.9 · Aufgabenformat 27 ·
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.10** | 23.12.2026 | HQA-005: Gefüllte Glide-Schaltflächen verwenden dieselbe Farbe für Fläche und Außenkontur, der Tastaturfokus liegt innen. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.9** | 23.12.2026 | HQA-005: Der aktive Umschalter Liste, Tabelle oder Pinnwand nutzt die Auswahlfarbe der Seitenleiste. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.8** | 23.12.2026 | HQA-004: Aufgabeninspektor reicht Bildlauf an Texträndern weiter und berechnet die Geometrie nur bei Größenänderungen. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.7** | 23.12.2026 | HQA-004: Aufgabeninspektor mit Standardfeld für Checklistenpunkte und responsiven Spalten für Zusatzbereiche und Abschlussaktionen. | App 1.4.0 · Shell 0.22.1 · Bento 0.11.0 · Formate 27/2/2/2 |

@@ -175,9 +175,18 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
             button.event_generate("<Enter>")
             ruhe(0.05)
             expected = app.theme["selection"].lower()
-            assert any(button.type(part) == "polygon" and button.itemcget(part, "fill").lower() == expected
-                       for part in button.find_all()), mode
+            shapes = [part for part in button.find_all() if button.type(part) == "polygon"]
+            surface = next(part for part in shapes if button.itemcget(part, "fill").lower() == expected)
+            assert button.itemcget(surface, "outline").lower() == expected, mode
             button.event_generate("<Leave>")
+            button.focus_force()
+            ruhe(0.05)
+            shapes = [part for part in button.find_all() if button.type(part) == "polygon"]
+            surface = next(part for part in shapes if button.itemcget(part, "fill").lower() == expected)
+            assert button.itemcget(surface, "outline").lower() == expected, mode
+            assert any(not button.itemcget(part, "fill")
+                       and mod.contrast_ratio(button.itemcget(part, "outline"), expected) >= 3
+                       for part in shapes if part != surface), mode
         pruefungen.append("Liste, Tabelle und Pinnwand: Themenfarbe und lesbares Symbol auch beim Überfahren")
 
         # --- U05r: Gismo-Kachel in Ruhe ohne Knöpfe ----------------------------

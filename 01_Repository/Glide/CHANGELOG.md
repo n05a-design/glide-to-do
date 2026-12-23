@@ -4,6 +4,8 @@
 
 Der ausgewählte Umschalter für Liste, Tabelle oder Pinnwand bleibt in der Themenfarbe hinterlegt, auch beim Überfahren mit dem Zeiger.
 
+Die Außenkontur einer gefüllten Schaltfläche übernimmt die Füllfarbe. Bei Tastaturfokus erscheint innen eine kontrastierende Markierung.
+
 ## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
 
 „Erledigen“ und die Wichtigkeitsauswahl fluchten. Einzeilige Text- und Minutenfelder verwenden das Standardmaß mit Textinnenrand und Fokusrahmen. Größere Abstände vor Fälligkeit, Bearbeitungstag und Labels gliedern das Formular.

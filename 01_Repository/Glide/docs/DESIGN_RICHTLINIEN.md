@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.9 · Glide Shell 0.22.1 · Glide Bento 0.11.0
+Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.10 · Glide Shell 0.22.1 · Glide Bento 0.11.0
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -107,6 +107,8 @@ Hervorhebung folgt der Information. In „Nächste Aufgabe“ ist nur die Titelz
 ### Ruhige, zusammenhängende Flächen (B17, B19)
 
 Unbeabsichtigte Hintergrundrechtecke um Aktionsgruppen und Editorfelder vermeiden. Echte Eingabeflächen, Konturen, Fokus, Auswahl, Hover und deaktivierter Zustand bleiben verständlich. Alle Designs und Verläufe prüfen.
+
+**Gefüllte Felder und Schaltflächen (Inhaberregel, 23.12.2026):** Jede gezeichnete Außenkontur verwendet exakt die aktuelle Füllfarbe. Das gilt auch bei Auswahl, Hover und gedrücktem Zustand. Der Tastaturfokus erhält bei gefüllten Bedienelementen eine separate, kontrastreiche Markierung innerhalb der Fläche.
 
 **Umsetzungsregel „Trägerfläche“:** Ein Element übernimmt die Farbe der Fläche, auf der es tatsächlich liegt (`surface_key`, `DueField.surface`, `blend_embedded_editor`) – nicht pauschal die Fensterfarbe. Mit Hintergrundverlauf zeichnet Glide den Verlauf in jede Fläche in Fensterfarbe; ein falsch eingefärbtes Element erschien deshalb als Verlaufsstück. Ein Knopf ohne Kontur ist in Ruhe durchsichtig; Überfahren, Fokus und aktiver Zustand bleiben sichtbar.
 

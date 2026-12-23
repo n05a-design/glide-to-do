@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.9
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.10
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -48,3 +48,4 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.9
 - **Befund und Entscheidung (23.12.2026).** Die Auswahl von Liste, Tabelle und Pinnwand wechselte zwischen neutralem Grau und grauem Hover. Der Inhaber möchte für die ausgewählte Darstellung dieselbe Themenfarbe wie in der Seitenleiste.
 - **Korrektur.** Der vorhandene Ansichtsumschalter verwendet für genau die aktive Darstellung die Rollen `selection` und `selection_text`. Die Füllung bleibt beim Überfahren sichtbar und wird bei Themenwechsel neu gesetzt. Die neutralen Zustände der übrigen Werkzeuge bleiben im bestehenden U15-Vertrag.
 - **Native Rot–Grün-Prüfung.** Die Erweiterung von `test_oberflaeche33321.py` scheitert auf `c0c308bd` an der grauen Listenwahl. Unter Aqua 9.1 prüft sie auf dem korrigierten Stand alle Designs beim Öffnen, den Wechsel Liste/Tabelle/Pinnwand, die tatsächlich gezeichnete Füllung beim Überfahren und den Symbolkontrast.
+- **Außenkontur (Inhaberregel, 23.12.2026).** Bei gefüllten Feldern und Schaltflächen entspricht jede gezeichnete Außenkontur der aktuellen Füllfarbe. Der gemeinsame Glide-Schaltflächenrenderer setzt die Farbe für Auswahl und Hover; der Tastaturfokus erscheint innen mit Kontrast. Der erweiterte Aqua-Test liest die gezeichnete Kontur für Liste, Tabelle und Pinnwand bei Hover und Fokus aus. Er scheitert vor der Korrektur an der andersfarbigen Kontur und besteht danach einschließlich des inneren Fokuskontrasts.
