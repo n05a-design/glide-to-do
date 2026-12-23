@@ -28,6 +28,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "src" / "glide"
@@ -494,7 +495,7 @@ class AgentenSkillTests(unittest.TestCase):
         manifest_pfad = SKILL / "MANIFEST.json"
         self.assertTrue(manifest_pfad.is_file(), "MANIFEST.json fehlt im Skill-Ordner")
         manifest = json.loads(manifest_pfad.read_text(encoding="utf-8"))
-        self.assertEqual(manifest.get("version"), "1.5")
+        self.assertEqual(manifest.get("version"), kopf((SKILL / "SKILL.md").read_text(encoding="utf-8"))["metadata"]["version"])
         self.assertEqual(manifest.get("exchange_format"), 2)
         self.assertEqual(manifest.get("data_schema"), self.app.ListApp.DATA_SCHEMA_VERSION)
         for datei_info in manifest.get("files", []):
@@ -516,6 +517,9 @@ class AgentenSkillTests(unittest.TestCase):
         app = self.kopfloses_glide()
         skill_dir = app.find_agent_skill_dir()
         self.assertIsNotNone(skill_dir, "find_agent_skill_dir konnte den Skill-Ordner nicht ermitteln")
+        with patch.object(self.app.filedialog, "asksaveasfilename", return_value="") as dialog:
+            app.export_agent_skill()
+        self.assertEqual(dialog.call_args.kwargs["initialfile"], "glide-to-do-skill-v1.6.zip")
         with tempfile.TemporaryDirectory() as temp_dir:
             ziel_zip = os.path.join(temp_dir, "skill_export.zip")
             erfolg = app.export_agent_skill(target_path=ziel_zip)

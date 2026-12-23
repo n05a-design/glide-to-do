@@ -100,6 +100,8 @@ App, System, Shell, Bento und Formate unverändert (kein Versionsschnitt durch B
 
 ## 1.4.0 – Unveröffentlicht (Entwicklungskandidat, 20.12.2026)
 
+- Agenten-Skill 1.6 ist mit Glide 1.4.0 abgeglichen. Der Export übernimmt die Skillversion aus dem Manifest.
+
 Integration des Gestaltungssystems.
 
 App **1.4.0**, System **V1.141.0**, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Der M3-Integrationskandidat (PR #268, Merge `c1ed57d0`) wird als Anwendungsversion 1.4.0 geführt: Gestaltungssystem M3 (Kopfkachel, Rollen, Tokens), D32-Referenzkante 128 px, macOS-Symbolfontwartezeit, Modulbudget-Auslagerungen. Keine Datenformat-Änderung. Versionswechsel mit `scripts/pflege/versionswechsel.py 1.4.0 20.12.2026 --ohne-ablagekuerzung`; die Neuerungskarte „Neu in 1.4.0“ nennt die Änderungen. Veröffentlichung (Tag, Release, Signierung) ist nicht Teil dieses Schnitts und bleibt eine Inhaberentscheidung.
