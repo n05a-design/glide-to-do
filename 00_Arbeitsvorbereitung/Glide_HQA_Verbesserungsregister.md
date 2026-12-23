@@ -113,3 +113,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 - **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die Seitenleiste auf der Prüfkopie HQA-013.
 
 **Listenübergreifendes Verschieben und Rückgängig (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in „Briefing und Anforderungen“ genau einmal angezeigt wurde und nach ⌘Z genau einmal in „Archivprobe“ zurückkehrte. Der gespeicherte Bestand nach ⌘Z enthält „Test“ einmal in „Archivprobe“ und keinen Eintrag dieses Namens in „Briefing und Anforderungen“.
+
+**Wiederholen nach listenübergreifendem Verschieben (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass ⌘⇧Z „Test“ erneut genau einmal nach „Briefing und Anforderungen“ verschob und ⌘Z den Punkt wieder nach „Archivprobe“ zurückbrachte. Der gespeicherte Bestand nach dem zweiten ⌘Z enthält „Test“ einmal am ursprünglichen Ort.
