@@ -119,3 +119,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 **Labelzuweisung und Übersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Übersicht „Labels“ genau einmal in „Freigabe“ erscheint. Der gespeicherte Bestand enthält „Test“ genau einmal in „Archivprobe“ mit der zugehörigen Labelkennung.
 
 **Quellnavigation aus der Labelübersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ aus „Labels → Freigabe“ per Doppelklick und Enter die Quellliste „Archivprobe“ öffnet und dort sichtbar markiert wird.
+
+**Labelwechsel per Ziehen (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Labelübersicht beim Ziehen von „Freigabe“ nach „Warten“ genau einmal in der Zielgruppe erscheint. ⌘Z stellt „Freigabe“ wieder her. Die Aufgabe bleibt in „Archivprobe“.
