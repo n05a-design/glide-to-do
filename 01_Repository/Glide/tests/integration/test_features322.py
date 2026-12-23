@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features322-") as folder:
         # hervorgehoben statt ausgeblendet.
         assert app.view_switch.winfo_manager() == "pack" and app.list_view_button.text == app.ICONS['list']
         assert app.list_view_button._accessible_name == "Liste"
-        assert app.table_button.active_fill == app.theme["active"]  # U15: neutral statt Lila
+        assert app.table_button.active_fill == app.theme["selection"]
         assert app.list_view_button.active_fill is None and app.board_button.active_fill is None
         app.toggle_table_view()
         root.update()

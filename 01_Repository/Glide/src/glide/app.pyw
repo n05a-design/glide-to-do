@@ -1721,6 +1721,7 @@ class RoundedButton(DeferredDrawCanvas):
         # anzeigen – etwa der gewählte Kalendermodus. None bedeutet: nur beim
         # Überfahren gefüllt, wie bisher.
         self.active_fill = None
+        self.active_on_hover = False
         self.active_text_color = None
         self.text_anchor = "center"
         self.wrap_text = False
@@ -1763,9 +1764,10 @@ class RoundedButton(DeferredDrawCanvas):
         self.configure(bg=bg_color)
         self._draw()
 
-    def set_active(self, fill=None, text_color=None):
+    def set_active(self, fill=None, text_color=None, *, keep_on_hover=False):
         """Markiert die Schaltfläche dauerhaft als aktiv (oder hebt das auf)."""
         self.active_fill = fill
+        self.active_on_hover = keep_on_hover
         self.active_text_color = text_color
         self._draw()
 
@@ -1807,9 +1809,9 @@ class RoundedButton(DeferredDrawCanvas):
         if palette:
             fill = palette.pressed if state == "pressed" else (palette.hover if state == "hover" else palette.fill)
             return fill, palette.text
-        if state == "hover":
+        if state == "hover" and not (self.active_fill and self.active_on_hover):
             return self.hover_fill, self.legible_text(self.hover_text_color, self.hover_fill)
-        if state == "aktiv" and self.active_fill:
+        if self.active_fill and state in ("aktiv", "hover"):
             schrift = self.active_text_color or self.hover_text_color
             return self.active_fill, self.legible_text(schrift, self.active_fill)
         return self.bg_color, self.legible_text(self.border_color, self.bg_color)
@@ -1880,7 +1882,7 @@ class RoundedButton(DeferredDrawCanvas):
         if palette:
             fill = palette.pressed if self.is_pressed else (palette.hover if self.is_hovered else palette.fill)
             text_color = palette.text
-        elif self.is_hovered:
+        elif self.is_hovered and not (self.active_fill and self.active_on_hover):
             fill = self.hover_fill
             text_color = self.hover_text_color
         elif self.active_fill:
@@ -38940,8 +38942,8 @@ class ListApp:
         for ziel in ("list", "table", "board"):
             knopf = getattr(self, f"{ziel}_view_button" if ziel == "list" else f"{ziel}_button", None)
             if knopf is not None:
-                knopf.set_active(self.theme["active"] if ziel == aktiv else None,
-                                 self.theme["active_text"] if ziel == aktiv else None)
+                knopf.set_active(self.theme["selection"] if ziel == aktiv else None,
+                                 self.theme["selection_text"] if ziel == aktiv else None, keep_on_hover=True)
 
     def list_detail_mode(self):
         """Der gewählte Informationsumfang der Listenansicht."""
@@ -47757,6 +47759,7 @@ class ListApp:
                 )
             except tk.TclError:
                 pass
+        self.sync_view_switch_buttons()
         self.refresh_tree()
         navigation = getattr(self, "system_listbox", None)
         if isinstance(navigation, SystemNavigation):

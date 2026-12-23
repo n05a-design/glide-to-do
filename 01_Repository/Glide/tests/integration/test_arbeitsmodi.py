@@ -4176,9 +4176,9 @@ def fall_ansichtssymbole(lauf):
                 else:
                     assert button._on_keyboard_activate(None) == 'break'
                 idle(lauf)
-                assert app._view_switch_active == mode and button.active_fill == app.theme['active'], (
+                assert app._view_switch_active == mode and button.active_fill == app.theme['selection'], (
                     mode, app._view_switch_active, app.view_mode,
-                    getattr(app.workspace, "mode", None), button.active_fill, app.theme['active'],
+                    getattr(app.workspace, "mode", None), button.active_fill, app.theme['selection'],
                     str(lauf.root.focus_get()))
                 assert button.winfo_ismapped() and button.winfo_width() >= 38
                 for part in button.find_all():

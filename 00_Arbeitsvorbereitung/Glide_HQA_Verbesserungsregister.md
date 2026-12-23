@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.8
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.9
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -40,3 +40,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.8
 - **Bildlauf-Nachschärfung (23.12.2026).** Ein Mausradschritt über der kurzen Beschreibung bewegte den Inspektor auf `8c10b96f` nicht. Ein mehrzeiliges Feld behält seinen eigenen Bildlauf, solange es sich in Bewegungsrichtung weiterbewegen kann. Danach scrollt der Inspektor. Er bündelt die äußeren Schritte pixelgenau und aktualisiert seine Geometrie bei Größenänderungen.
 - **Rot–Grün unter Aqua 9.1.** Die native Inspektorprobe blieb zuvor beim Mausradschritt über der kurzen Beschreibung stehen. Mit der Korrektur bewegt ein Mausradschritt die äußere Ansicht um 24 px, drei kleine Trackpad-Ereignisse zusätzlich um 15 px. Eine lange Beschreibung scrollt zunächst intern. Von ihrer Unterkante aus erreicht dieselbe Geste das Formularende. Alle 26 Inspektor-Prüfschritte, die ergänzende Vorlagen-/Startseitenregression und die strenge Python-Lieferparität sind grün.
 - **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte auf `07a29f1d` beide Spalten im schmalen Fenster und den durchgängigen Trackpad-Bildlauf bis zum Formularende.
+
+## HQA-005 – Themenfarbe für die aktive Ansicht
+
+**P2 · Ansichtsumschalter · lokal korrigiert auf `codex/glide-hqa-005-ansichtsfarbe`.**
+
+- **Befund und Entscheidung (23.12.2026).** Die Auswahl von Liste, Tabelle und Pinnwand wechselte zwischen neutralem Grau und grauem Hover. Der Inhaber möchte für die ausgewählte Darstellung dieselbe Themenfarbe wie in der Seitenleiste.
+- **Korrektur.** Der vorhandene Ansichtsumschalter verwendet für genau die aktive Darstellung die Rollen `selection` und `selection_text`. Die Füllung bleibt beim Überfahren sichtbar und wird bei Themenwechsel neu gesetzt. Die neutralen Zustände der übrigen Werkzeuge bleiben im bestehenden U15-Vertrag.
+- **Native Rot–Grün-Prüfung.** Die Erweiterung von `test_oberflaeche33321.py` scheitert auf `c0c308bd` an der grauen Listenwahl. Unter Aqua 9.1 prüft sie auf dem korrigierten Stand alle Designs beim Öffnen, den Wechsel Liste/Tabelle/Pinnwand, die tatsächlich gezeichnete Füllung beim Überfahren und den Symbolkontrast.
