@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from test_einstellungsinventar import load_app
 from settings_host import SettingsHost
@@ -33,6 +33,26 @@ class SettingsHostTests(unittest.TestCase):
         app.storage_success = lambda *_: None
         app.storage_failure = app.storage_health().fail
         self.host = SettingsHost(app)
+
+    def test_mac_settings_shortcut_coalesces_pending_and_reentrant_requests(self):
+        shortcut = next(handler for sequence, handler, _platform in self.app.keyboard_shortcuts()
+                        if sequence == "<Command-comma>")
+        callbacks = []
+        scope = Mock()
+        scope.after_idle.side_effect = lambda callback: callbacks.append(callback) or "test-job"
+        with patch.object(self.app, "after_scope", return_value=scope), \
+                patch("settings_dialog.open_settings_dialog") as open_dialog:
+            self.assertEqual(shortcut(None), "break")
+            shortcut(None)
+            self.assertEqual(len(callbacks), 1)
+            open_dialog.assert_not_called()
+            open_dialog.side_effect = lambda *_args, **_kwargs: shortcut(None)
+            callbacks.pop()()
+            open_dialog.assert_called_once()
+            self.assertFalse(callbacks)
+            shortcut(None)
+            callbacks.pop()()
+            self.assertEqual(open_dialog.call_count, 2)
 
     def test_inventory_and_types(self):
         self.assertEqual(self.host.registry.keys(), [field.key for field in DIALOG_FIELDS])

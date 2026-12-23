@@ -1,8 +1,66 @@
 ﻿# Änderungsverlauf
 
+## Prüfung: SIGTERM-Test der ListApp liefert Diagnose statt stummer Zeitüberschreitung (23.12.2026)
+
+Kein Produktcode, keine Versionsänderung. `test_app_host_sigterm` (ListApp, externes SIGTERM) lief auf der Linux-Vollprüfung zweimal in die 15-Sekunden-Zeitüberschreitung (21.12. und 23.12.2026, jeweils ohne Befund im nächsten Lauf mit demselben Quellstand; lokal unter Aqua 12 von 12 grün), ohne dass die Ursache sichtbar war. Der Test erfasst jetzt bei einem ausbleibenden Ende den Stack aller Threads des hängenden Prozesses (`faulthandler` über SIGUSR1) und meldet jede unerwartete Rückfrage (`ask_yes_no`, `ask_yes_no_cancel`) mit Titel, statt sie als Dialog zu öffnen. Nachweis: Bei simuliertem Ausbleiben des Signals schlägt der Test mit dem Stack im Fehlertext fehl (vorher nur `TimeoutExpired`).
+
+## HQA-013 Beschriftung für weitere Ansichten (23.12.2026)
+
+Der Umschalter heißt „Mehr anzeigen“ beziehungsweise „Weniger anzeigen“.
+
+## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
+
+„Mehr Ansichten“ und „Weniger zeigen“ übernehmen Schrift, Pfeilgröße und gedeckte Vordergrundfarbe von „Angeheftet“.
+
+## HQA-011 Fokus nach dem Schließen der Einstellungen (23.12.2026)
+
+Beim Öffnen der Einstellungen per Mausklick kehrt der Fokus nach dem Schließen zum vorherigen Bedienelement zurück. Bei Tastaturbedienung bleibt die sichtbare Fokusrückgabe auf „Einstellungen“ erhalten.
+
+## HQA-010 Hover in der Seitenleiste (23.12.2026)
+
+Die Hover-Fläche von „Einstellungen“ füllt die Navigationszeile und folgt ihrer Breite bei sichtbarer Scrollleiste. Die breite Leiste zeigt einen Tooltip nur bei gekürzter Beschriftung.
+
+## HQA-009 Angeheftet und Klapppfeile (23.12.2026)
+
+„Angeheftet“ ist ruhiger gesetzt und teilt die Symbol- und Textachsen der Systemnavigation. „Mehr Ansichten“ und die übrigen Abschnitte verwenden dieselbe gefüllte Dreiecksform. Unterstützende Symbole übernehmen die Farbe ihrer Beschriftung.
+
+## HQA-008 Einstellungsfuß in der Seitenleiste (23.12.2026)
+
+„Einstellungen“ übernimmt Schrift, Zeilenhöhe sowie Symbol- und Textachsen von „Startseite“ und „Heute“. Der feste Fuß behält die Trennlinie und sitzt mit kleineren Abständen näher am Inhalt.
+
+## HQA-007 Sichtbare und kompakte Seitenleistennavigation (23.12.2026)
+
+„Mehr Ansichten“ mit Klapppfeil blendet Labels, Vorlagen und Papierkorb ein. Die Seitenleiste reserviert genau die sichtbaren Systemzeilen und rückt „Angeheftet“ näher an die Navigation.
+
+## HQA-006 Aus Archiv zurückholen (23.12.2026)
+
+Archivierte Listen und Ordner haben in ihrer Kachel einen eigenen Button „Aus Archiv zurückholen“. Er ist mit Klick, Tab und Enter erreichbar.
+
+## HQA-005 Themenfarbe für die aktive Ansicht (23.12.2026)
+
+Der ausgewählte Umschalter für Liste, Tabelle oder Pinnwand bleibt in der Themenfarbe hinterlegt, auch beim Überfahren mit dem Zeiger.
+
+Die Außenkontur einer gefüllten Schaltfläche übernimmt die Füllfarbe. Bei Tastaturfokus erscheint innen eine kontrastierende Markierung.
+
+## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
+
+„Erledigen“ und die Wichtigkeitsauswahl fluchten. Einzeilige Text- und Minutenfelder verwenden das Standardmaß mit Textinnenrand und Fokusrahmen. Größere Abstände vor Fälligkeit, Bearbeitungstag und Labels gliedern das Formular.
+
+Die Checkliste nutzt das Standard-Eingabefeld. Checkliste und Anhänge stehen bei ausreichender Breite neben Verknüpfungen, Voraussetzungen und Fundorten. Auch die beiden Abschlussaktionen stehen dann nebeneinander.
+
+Beim Scrollen über der Beschreibung übernimmt der Aufgabeninspektor an der Textgrenze. Trackpad-Schritte werden pixelgenau gebündelt. Die Layoutberechnung reagiert auf Größenänderungen.
+
+## HQA-003 Einstellungsaufruf auf macOS (22.12.2026)
+
+Command + Komma und der native Einstellungsbefehl verwenden einen gemeinsamen Leerlaufauftrag. Gleichzeitige Aufrufe öffnen nur einen Dialog.
+
+## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
+
+**Datei → Neu anlegen → Aus Vorlage** öffnet die vorhandene Vorlagenauswahl direkt aus dem Hauptmenü.
+
 ## Wartungswerkzeug Bauabhängigkeiten: Endzustand und Schreiben alles-oder-nichts (23.12.2026)
 
-Kein Produktcode, daher keine Versionsänderung von App, System, Shell, Bento und Formaten. `pruefe_bauabhaengigkeiten.py` ermittelte den Exitcode aus den Offline-Befunden vor dem Schreiben: `--artefakte --schreiben` gab nach einer erfolgreichen Synchronisierung trotzdem 1 zurück. Jetzt wird nach dem Schreiben erneut offline geprüft, und der Exitcode beschreibt den Endzustand. Das Manifest wird nicht mehr je Paket geschrieben, sondern einmal und atomar, und nur wenn alle Pakete fehlerfrei geprüft sind (ein Fehler bei einem späteren Paket lässt alles unverändert). `--schreiben` ohne `--artefakte` wird abgelehnt (Exitcode 2). Der Lizenzvergleich prüft die Mengen: eingecheckte Belege müssen unverändert im Wheel liegen, bei einem Versionswechsel ist jede gegenüber der Vorversion neue Lizenzdatei ein Fehler; auch die Hashes der nur unter Windows gepinnten Pakete werden mit PyPI verglichen; Netzwerk-, JSON- und Archivfehler werden als Befund gemeldet. Neu: `--wurzel` und `--spiegel` für Prüfungen ohne Netzwerk. **Nachweise:** `test_pruefe_bauabhaengigkeiten` mit echten Befehlszeilenaufrufen gegen synthetische Bestände (Dependabot-Stand rot, Synchronisierung grün und idempotent, Fehler bei einem späteren Paket ohne Teilaktualisierung, manipulierte Prüfsumme/Lizenz/neue Lizenzdatei, abweichender Windows-Pin); beide Fehlerbilder sind gegen den alten Ablauf rot.
+Kein Produktcode, daher keine Versionsänderung von App, System, Shell, Bento und Formaten. `pruefe_bauabhaengigkeiten.py` ermittelte den Exitcode aus den Offline-Befunden vor dem Schreiben: `--artefakte --schreiben` gab nach einer erfolgreichen Synchronisierung trotzdem 1 zurück. Jetzt wird nach dem Schreiben erneut offline geprüft, und der Exitcode beschreibt den Endzustand. Das Manifest wird nicht mehr je Paket geschrieben, sondern einmal und atomar, und nur wenn alle Pakete fehlerfrei geprüft sind (ein Fehler bei einem späteren Paket lässt alles unverändert). `--schreiben` ohne `--artefakte` wird abgelehnt (Exitcode 2). Der Lizenzvergleich prüft die Mengen: eingecheckte Belege müssen unverändert im Wheel liegen, bei einem Versionswechsel ist jede gegenüber der Vorversion neue Lizenzdatei ein Fehler; auch die Hashes der nur unter Windows gepinnten Pakete werden mit PyPI verglichen; Netzwerk-, JSON- und Archivfehler werden als Befund gemeldet. Neu: `--wurzel` und `--spiegel` für Prüfungen ohne Netzwerk. Die im setuptools-Wheel gebündelten Lizenzen vendorierter Drittpakete stehen nicht im Manifest; das ist belegt unkritisch (setuptools ist in `package_spec.py` ausgeschlossen, der Lizenzvertrag lehnt Module ohne belegte Herkunft ab) und wird vom Lauf als bestehender Stand gemeldet. **Nachweise:** `test_pruefe_bauabhaengigkeiten` mit echten Befehlszeilenaufrufen gegen synthetische Bestände (Dependabot-Stand rot, Synchronisierung grün und idempotent, Fehler bei einem späteren Paket ohne Teilaktualisierung, manipulierte Prüfsumme/Lizenz/neue Lizenzdatei, abweichender Windows-Pin); beide Fehlerbilder sind gegen den alten Ablauf rot.
 
 ## HQA-001 Showcase-Hinweisdialog (21.12.2026)
 

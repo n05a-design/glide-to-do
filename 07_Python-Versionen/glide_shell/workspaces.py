@@ -543,7 +543,7 @@ class WorkspaceHost(tk.Frame):
                  sidebar_state="expanded", on_sidebar_state=None, on_settings=None, labels=None,
                  compact_below=0, hide_below=0, sidebar_width=200, compact_width=56,
                  toggle_in_actionbar=True, sidebar_radius=12, sidebar_minimum_pad_y=2, sidebar_end_gap=0,
-                 navigation_factory=None, show_actionbar=True, show_status=True):
+                 navigation_factory=None, show_actionbar=True, show_status=True, settings_button_factory=None):
         self.roles = color_roles.complete(roles)
         super().__init__(master, bg=self.roles["bg"])
         self.registry, self.on_change, self.on_error = registry, on_change, on_error
@@ -553,6 +553,7 @@ class WorkspaceHost(tk.Frame):
         self._closed = False
         self.labels = dict(SIDEBAR_LABELS, **(labels or {}))
         self.on_settings, self.on_sidebar_state = on_settings, on_sidebar_state
+        self._settings_button_factory = settings_button_factory
         self.compact_below, self.hide_below = int(compact_below), int(hide_below)
         self.sidebar_width, self.compact_width = int(sidebar_width), int(compact_width)
         self.sidebar_user_state = migrate_sidebar_state(stored=sidebar_state)
@@ -789,17 +790,19 @@ class WorkspaceHost(tk.Frame):
             self.sidebar_divider.pack_forget()
             return
         self.sidebar_divider.pack(side="bottom", fill="x", after=self.sidebar_footer)
-        if self.sidebar_state == "compact":
+        if self._settings_button_factory is not None:
+            knopf = self._settings_button_factory(self.sidebar_footer, self)
+        elif self.sidebar_state == "compact":
             knopf = ShellButton(self.sidebar_footer, SETTINGS_GLYPH, self.on_settings, self.roles, variant="quiet",
                                 icon=True, font=self.font)
             knopf.pack(pady=8)
-            self._tooltips.append(Tooltip(knopf, lambda: self.labels["settings"], self.roles))
         else:
             knopf = ShellButton(self.sidebar_footer, f"{SETTINGS_GLYPH}  {self.labels['settings']}",
                                 self.on_settings, self.roles, variant="quiet",
                                 width=self.sidebar_width - 16, font=self.font, text_anchor="w")
             knopf.pack(fill="x", padx=8, pady=8, anchor="w")
-            self._tooltips.append(Tooltip(knopf, lambda: self.labels["settings"], self.roles))
+        tooltip_text = getattr(knopf, "tooltip_text", lambda: self.labels["settings"])
+        self._tooltips.append(Tooltip(knopf, tooltip_text, self.roles))
         self.settings_button = knopf
 
     # --- Navigation ------------------------------------------------------------

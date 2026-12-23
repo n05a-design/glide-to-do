@@ -323,7 +323,7 @@ SHELL_MODULE = {
                                    "sidebar_state", "on_sidebar_state", "on_settings", "labels",
                                    "compact_below", "hide_below", "sidebar_width", "compact_width",
                                    "toggle_in_actionbar", "sidebar_radius", "sidebar_minimum_pad_y",
-                                   "sidebar_end_gap", "navigation_factory", "show_actionbar", "show_status"],
+                                   "sidebar_end_gap", "navigation_factory", "show_actionbar", "show_status", "settings_button_factory"],
         "WorkspaceHost.set_sidebar_radius": ["radius"],
         "WorkspaceHost.set_labels": ["labels"],
         "WorkspaceHost.make_sidebar_toggle": ["master"],
@@ -576,7 +576,8 @@ class Schnittstelle(unittest.TestCase):
                                   "on_settings": None, "labels": None, "compact_below": 0, "hide_below": 0,
                                   "sidebar_width": 200, "compact_width": 56, "toggle_in_actionbar": True,
                                   "sidebar_radius": 12, "sidebar_minimum_pad_y": 2,
-                                  "sidebar_end_gap": 0, "navigation_factory": None, "show_actionbar": True, "show_status": True}),
+                                  "sidebar_end_gap": 0, "navigation_factory": None, "show_actionbar": True,
+                                  "show_status": True, "settings_button_factory": None}),
         )
         for modul, name, positional, defaults, keywords in vertrag:
             with self.subTest(modul=modul, name=name):

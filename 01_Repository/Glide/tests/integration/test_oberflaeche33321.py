@@ -157,15 +157,37 @@ with tempfile.TemporaryDirectory(prefix="glide-oberflaeche-") as ordner:
             if app.design_info()["layer"] != "minimal":
                 # In den Minimaldesigns ist alles grau; sonst unterscheiden sich die Rollen.
                 assert theme["active"] not in (theme["add"], theme["selection"]), design
-            assert app.list_view_button.active_fill == theme["active"], design
-            assert app.table_button.active_fill is None, design
+            assert app.list_view_button.active_fill == theme["selection"], design
+            assert app.table_button.active_fill is None and app.board_button.active_fill is None, design
             plus = app.add_button
             assert app.button_color_key(plus.color_key if hasattr(plus, "color_key") else "add", "+") == "add"
         app.set_design("glass_dark")
-        app.set_table_view()
-        ruhe()
-        assert app.table_button.active_fill == app.theme["active"] and app.list_view_button.active_fill is None
-        pruefungen.append("Offene Ansicht neutral und lesbar, Plus in der gewählten Themenfarbe")
+        switches = (app.list_view_button, app.table_button, app.board_button)
+        for button, mode in zip(switches[1:] + switches[:1], ("table", "board", "list")):
+            button.command()
+            ruhe()
+            assert app._view_switch_active == mode
+            assert [switch for switch in switches if switch.active_fill is not None] == [button]
+            for state in ("aktiv", "hover"):
+                fill, foreground = button.state_colors(state)
+                assert fill == app.theme["selection"]
+                assert mod.contrast_ratio(foreground, fill) >= 4.5
+            button.event_generate("<Enter>")
+            ruhe(0.05)
+            expected = app.theme["selection"].lower()
+            shapes = [part for part in button.find_all() if button.type(part) == "polygon"]
+            surface = next(part for part in shapes if button.itemcget(part, "fill").lower() == expected)
+            assert button.itemcget(surface, "outline").lower() == expected, mode
+            button.event_generate("<Leave>")
+            button.focus_force()
+            ruhe(0.05)
+            shapes = [part for part in button.find_all() if button.type(part) == "polygon"]
+            surface = next(part for part in shapes if button.itemcget(part, "fill").lower() == expected)
+            assert button.itemcget(surface, "outline").lower() == expected, mode
+            assert any(not button.itemcget(part, "fill")
+                       and mod.contrast_ratio(button.itemcget(part, "outline"), expected) >= 3
+                       for part in shapes if part != surface), mode
+        pruefungen.append("Liste, Tabelle und Pinnwand: Themenfarbe und lesbares Symbol auch beim Überfahren")
 
         # --- U05r: Gismo-Kachel in Ruhe ohne Knöpfe ----------------------------
         # Gismo gehört nicht zum frischen Standard. Das Szenario prüft

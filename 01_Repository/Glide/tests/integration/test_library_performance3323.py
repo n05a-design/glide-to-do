@@ -341,22 +341,53 @@ with tempfile.TemporaryDirectory(prefix="glide-library-cards-") as folder:
             app.toggle_library_archive()
             idle()
             assert ("list", "list-0") in cards()
-            # U13: Rückholen über denselben Kontextbefehl, keine zweite Knopfleiste.
+            root.geometry("860x700+0+30")
+            idle()
+            restore_label = "Aus Archiv zurückholen"
+
+            def restore_button(kind, identity):
+                panel = cards()[(kind, identity)].surface.inner
+                button = next((w for w in panel.winfo_children()
+                               if isinstance(w, mod.RoundedButton) and w.text == restore_label), None)
+                assert button is not None, "Archivkachel ohne Zurückholen-Schaltfläche"
+                assert button.winfo_ismapped() and int(button.cget("takefocus"))
+                assert button.winfo_width() <= panel.winfo_width()
+                assert button.display_text == restore_label
+                return button
+
+            restore = restore_button("list", "list-0")
+            app.refresh_library_page()
+            idle()
+            assert restore_button("list", "list-0") is restore
             refresh_calls = [0]
             original_refresh = app.refresh_library_page
             def count_refresh(*a, **k):
                 refresh_calls[0] += 1
                 return original_refresh(*a, **k)
             app.refresh_library_page = count_refresh
-            menu = app.build_list_menu("list-0")
-            index = next(i for i in range(menu.index("end") + 1)
-                         if menu.type(i) == "command" and menu.entrycget(i, "label") == "Aus Archiv zurückholen")
-            menu.invoke(index)
+            original_list = copy.deepcopy(next(e for e in app.lists if e["id"] == "list-0"))
+            restore.event_generate("<ButtonPress-1>", x=10, y=10)
+            restore.event_generate("<ButtonRelease-1>", x=10, y=10)
             idle()
             app.refresh_library_page = original_refresh
             assert refresh_calls[0] == 1, "Zurückholen zeichnet doppelt oder nicht"
-            assert not next(e for e in app.lists if e["id"] == "list-0").get("archived")
-            assert not cards(), "Archiv nach Rückholen nicht leer"
+            restored = [e for e in app.lists if e["id"] == "list-0"]
+            assert len(restored) == 1 and restored[0]["archived"] is False
+            assert restored[0]["folder_id"] == original_list["folder_id"]
+            assert restored[0]["items"] == original_list["items"]
+            assert app.view_mode == app.LIBRARY_VIEW and not cards(), "Archiv nach Rückholen nicht leer"
+            assert app.set_archived("folder", folder_entry["id"], True)
+            idle()
+            restore_folder = restore_button("folder", folder_entry["id"])
+            restore_folder.focus_force()
+            idle()
+            if root.focus_get() is restore_folder:
+                restore_folder.event_generate("<Return>")
+            else:
+                assert restore_folder.bind("<Return>")
+                restore_folder._on_keyboard_activate(None)
+            idle()
+            assert not app.get_folder(folder_entry["id"])["archived"] and not cards()
             hint = app._library_card_cache["empty_hint"]
             app.refresh_library_page()
             idle()

@@ -1,3 +1,61 @@
+## Persönliche macOS-Teilabnahme auf `7a48df88` (22.12.2026)
+
+Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und Tk 9.1 Aqua. Seitenverlauf vom Überblick zu Wuppertal, zurück und vorwärts einschließlich korrekter Seitenleistenmarkierung bestanden. Galerievorschau ohne Verzerrung, Blättern mit gemeinsamem Wechsel von Bild und Titel sowie Rückkehr ins Kachelraster mit Esc bestätigt. Einzelnachweise zu den Menü- und Einstellungsbefunden stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md).
+
+**App-Sicherung des deutschen Showcase.** Der manuelle Export auf `7a48df88` am 22.12.2026 bestätigte die Erstellung. Das 10.379.789 Byte große Archiv bestand die ZIP-CRC-Prüfung sowie den Glide-Archivleser. Aufgabenformat 27 mit 66 Aufgaben in 29 Listen und 5 Ordnern, 25 Vorlagen, Einstellungen und Aktivitätstage bestätigt. Alle 33 Anhangsverweise sind durch 26 physische Dateien abgedeckt, einschließlich aller 14 Galeriebilder. Alle Anhangsdateien stimmen bytegleich mit dem isolierten Showcase überein. 23 PNG-Dateien und ein ICO wurden dekodiert. TXT und CSV sind lesbar. SHA-256 `ab513f820e1c75c94dc50e585c62aafb44b2cbe4fa935f7752ab914437d0155a`. Die anschließende persönliche Vollwiederherstellung auf `13028a9d` in einem separaten, zuvor leeren Prüfbestand war erfolgreich. Alle 26 Anhangsdateien stimmen bytegleich mit dem Archiv überein. Aufgaben, Fälligkeiten, Listen, Ordner, Labels, Vorlagen, Einstellungen, Aktivitätswerte, KI-Arbeitsbereich und Symbolbibliothek wurden abgeglichen. Der Glide-Leser rekonstruiert aus den kompatibel getrennt gespeicherten Pinnwanddaten alle drei Pinnwände mit 19 Karten und 12 Verbindungen einschließlich Reihenfolge. Die Aufgabendatei weicht durch die vorgesehene Bereinigung von drei verwaisten Label-Verweisen ab. Im Änderungsverlauf kommen zwei Importereignisse hinzu, wodurch bei der Grenze von 15 Einträgen die beiden ältesten aus der Anzeige fallen.
+
+**Globale Pinnwand nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. Die globale Pinnwand zeigte fünf Karten und vier Verbindungen einschließlich „Route ansehen“ und „Fragen klären“. Doppelklick auf „Reiseführer · Überblick“ öffnete die Originalseite. Rückkehr zur Pinnwand, Verschieben der Karte und Rückgängig mit Erhalt der Verbindung wurden bestätigt.
+
+**Live-Liste nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Rechnung vom Hotel in Bilbao anfordern“ wurde im Reiseführer abgehakt und war in der Quellliste erledigt. Nach Rückgängig war die Aufgabe im Reiseführer wieder offen und behielt ihre Fälligkeit.
+
+**Bildfolge nach Wiederherstellung.** Persönliche macOS-Probe auf `13028a9d` bestanden. „Reisestempel · Lichtwechsel“ zeigte vier Bilder. Farbwechsel, Pause, Rücksprung zum ersten Bild und Schließen der Vorschau funktionierten. Die Pixel-Werkstatt war danach wieder bedienbar. Der manuelle Export lieferte vier PNGs mit je 32 × 32 Pixeln und `animation.json`. PNG-CRC, dekodierte Pixel gegen das gespeicherte Pixelmodell, Dateinamen, Bildkennungen, Reihenfolge und Dauern stimmen. Jedes Bild dauert 400 ms, die Folge insgesamt 1.600 ms. Die wiederhergestellte Bildfolge entspricht dem Sicherungsarchiv.
+
+**Tagesplanung und Kalender nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte „Einplanen → Heute“. „Ansprechpartner und Entscheidungswege …“ erschien unter „Heute“ und in der Kalenderwoche 21.–27.12. als „Geplant · Fällig“ am Mittwoch, 23.12.2026. In der Folgeprobe bestätigte der Inhaber auch das Verschieben der Planung auf den 24.12. und Rückgängig auf den 23.12. bei unveränderter Fälligkeit am 23.12. Der gespeicherte Endstand der Prüfkopie zeigte beide Felder wieder am 23.12.
+
+**Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
+
+## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-012--dezenter-umschalter-für-weitere-ansichten).
+
+## HQA-011 Fokus nach dem Schließen der Einstellungen (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-011--fokus-nach-dem-schließen-der-einstellungen).
+
+## HQA-010 Hover in der Seitenleiste (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-010--hover-in-der-seitenleiste).
+
+## HQA-009 Angeheftet und Klapppfeile (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-009--angeheftet-und-klapppfeile).
+
+## HQA-008 Einstellungsfuß in der Seitenleiste (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-008--einstellungsfuß-in-der-seitenleiste).
+
+## HQA-007 Seitenleistenabstände und weitere Ansichten (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-007--seitenleistenabstände-und-weitere-ansichten).
+
+## HQA-006 Direktes Zurückholen aus dem Archiv (23.12.2026)
+
+Befund und native Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-006--direktes-zurückholen-aus-dem-archiv).
+
+## HQA-005 Themenfarbe für die aktive Ansicht (23.12.2026)
+
+Die einfarbige Außenkontur wurde auf `a64c8b8b` persönlich bestätigt. Prüfung der Auswahlfarbe, des Symbolkontrasts und des Wechsels zwischen Liste, Tabelle und Pinnwand siehe [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-005--themenfarbe-für-die-aktive-ansicht).
+
+**Papierkorb und Wiederherstellung (23.12.2026).** In der getrennten macOS-Prüfablage erschien „Ablageprobe Papierkorb“ nach dem Verschieben im Papierkorb und nach dem Wiederherstellen genau einmal in „Briefing und Anforderungen“. Der gespeicherte Bestand enthält die Aufgabe einmal und der Papierkorb enthält keinen zugehörigen Eintrag mehr. Die Sichtprüfung nach einem Neustart steht aus.
+
+## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
+
+Zwei Spalten im schmalen Fenster und Trackpad-Bildlauf bis zum Formularende auf `07a29f1d` persönlich bestätigt. Befund und Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-004--feldmaße-und-gliederung-im-aufgabeninspektor).
+
+## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
+
+Gezielte Rot-Grün-Probe, Regression und Qualifizierungsgrenzen stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
+
 ## M3.3 Modulbudget WA-50/T322 und Push-Preflight (19.12.2026)
 
 Befund der Grundstufe zu `d6bcebda` (Workflow 50496949054, Job 155811708834): `app_zeilen` 74585 statt 74545, `listapp_zeilen` 52003 statt 51986. Behoben durch verhaltensgleiche Auslagerung (V1.140.12, siehe CHANGELOG); Budget 74544 / 51967 Zeilen, Grenzen nicht erhöht. Nachweise: vollständige lokale Grundstufe bestanden; 200000 Zufallsproben der Bildlaufentscheidung identisch zur bisherigen Inline-Logik; Pixelvergleich vorher/nachher der Fensteransichten (Kopfkachel hell/dunkel, DE/EN, Schriftgrößen, 860×700, kompakte Seitenleiste) ohne einen abweichenden Pixel; der Über-Glide-Dialog schwankt auch zwischen zwei Läufen desselben Stands in einem Bereich von etwa 160×180 Pixeln und ist daher nicht vergleichbar.

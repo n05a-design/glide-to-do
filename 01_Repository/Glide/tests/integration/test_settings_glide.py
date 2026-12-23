@@ -434,6 +434,52 @@ class ProductSettingsTests(unittest.TestCase):
         self.root.update()
         self.assertIs(app.current_focus_widget(), before)
 
+    def test_sidebar_settings_restores_focus_by_activation(self):
+        app, root = self.app, self.root
+        app.set_drawings_view()
+        root.update()
+        anchor = app.search_button
+        run_modal = app.run_modal
+
+        def run_and_close(dialog, parent=None):
+            def close():
+                if not getattr(dialog, "_glide_modal_active", False):
+                    root.after(10, close)
+                    return
+                closed.append(dialog.winfo_ismapped())
+                dialog.tk.call(dialog.protocol("WM_DELETE_WINDOW"))
+
+            root.after(10, close)
+            run_modal(dialog, parent)
+
+        with patch.object(app, "run_modal", run_and_close):
+            for state in ("expanded", "compact"):
+                app.workspace_host.set_sidebar_state(state, persist=False)
+                root.update()
+                button = app.workspace_host.settings_button
+                with self.subTest(state=state):
+                    self.assertEqual(app.workspace_host.sidebar_state, state)
+                    self.assertTrue(button.winfo_ismapped())
+                    closed = []
+                    anchor.focus_force()
+                    root.update()
+                    button.event_generate("<ButtonPress-1>", x=8, y=8)
+                    button.event_generate("<ButtonRelease-1>", x=8, y=8)
+                    root.update()
+                    self.assertEqual(closed, [True])
+                    self.assertIs(root.focus_get(), anchor)
+                    self.assertFalse(button.find_withtag("focus"))
+
+                    button.focus_force()
+                    root.update()
+                    self.assertTrue(button.find_withtag("focus"))
+                    button.event_generate("<Return>")
+                    root.update()
+                    self.assertEqual(closed, [True, True])
+                    self.assertIs(root.focus_get(), button)
+                    self.assertTrue(button.find_withtag("focus"))
+        self.assertEqual(self.errors, [])
+
 
 def _exercise_scroll_region_lifetime(root, bind_region):
     """Inspect real Tcl bgerror, sibling bindings, scrolling and destruction."""

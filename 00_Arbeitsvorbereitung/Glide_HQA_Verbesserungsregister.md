@@ -1,0 +1,125 @@
+# Glide 1.4.0 – HQA-Verbesserungsregister
+
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
+
+## HQA-001 – Showcase-Hinweisdialog
+
+**P1 · Start und Wiederherstellung · integriert mit PR #274 auf Main `adc7b316`.** Ein untergeordneter Erfolgshinweis blockierte den stillen Erstimport. Behebung und technischer Rot-Grün-Nachweis stehen im [CHANGELOG](../01_Repository/Glide/CHANGELOG.md#hqa-001-showcase-hinweisdialog-21122026). Beim persönlichen deutschen Showcase-Erststart auf `adc7b316` erschien kein zusätzlicher Dialog.
+
+## HQA-002 – Vorlagenauswahl im Dateimenü
+
+**P2 · Vorlagen und Hauptmenü · Korrekturcommit `304c5847` auf `codex/glide-hqa-002-vorlagenmenue`.**
+
+- **Ist und Reproduktion.** In Glide 1.4.0 auf Main `adc7b316` unter macOS **Datei → Neu anlegen** öffnen. „Aus Vorlage“ fehlt. Der Einstieg in der Bibliothek funktioniert einschließlich Formular, gefüllter Vorschau und Abbruch.
+- **Soll und Auswirkung.** **Datei → Neu anlegen → Aus Vorlage** öffnet dieselbe Vorlagenauswahl wie die Bibliothek. Der Einstieg soll beim Anlegen eines neuen Objekts direkt auffindbar sein.
+- **Ursache und Korrektur.** Der gemeinsame Menübaum führte `ListApp.choose_creation_template` in diesem Untermenü nicht auf. Der neue Eintrag bindet denselben Rückruf und dieselbe DE/EN-Beschriftung. Der Aktionskatalog ordnet den Eintrag unter „Neu anlegen“ ein. Die Python-Lieferfassung übernimmt beide Quelländerungen bytegleich.
+- **Rot–Grün.** Eine fensterlose Probe ruft den produktiven Menübaum auf. Auf der Basis fehlt der Eintrag. Auf dem Korrekturschnitt sind der Menüpfad und die Einmaligkeit in DE/EN sowie der vorhandene Rückruf, der Abbruch ohne Neuanlage und die Zuordnung im Aktionskatalog geprüft. `test_bedienung33316.py` sichert zusätzlich die Kennung, Beschriftung und den Pfad im Tk-Aktionsmenü ab.
+- **Qualifizierung.** Fachtests für Aktionsmenü und Suche (38), Systemregister (15), WA-50/T322 (10), Shell-Konformität, Dokumentationsprüfung und strenge Lieferparität sind lokal bestanden. Persönliche macOS-Menüprobe am 22.12.2026 auf dem kombinierten Korrekturstand `7a48df88` bestanden. „Datei → Neu anlegen → Aus Vorlage“ öffnete die Auswahl, der Testkunde erschien in der Vorschau und Esc brach ohne Neuanlage ab. Vollständige lokale Grundstufe und Remote-Qualifizierung stehen aus.
+
+## HQA-003 – Einstellungsdialog blockiert die Bedienung
+
+**P1 · Einstellungen und modale Fenster · in persönlicher macOS-Abnahme am 22.12.2026 beobachtet.** Glide 1.4.0, System V1.141.3, Main `adc7b316`, CPython 3.14.11 und Tk 9.1 Aqua, deutscher Stadtlicht-Showcase.
+
+- **Ist und beobachteter Ablauf.** Nach vorherigen Einstellungen- und Seitenleistenproben öffnete ⌘ + Komma aus „Phasen und Meilensteine“ das Fenster „Einstellungen“ auf „Allgemein“. Der Dialog nahm laut Inhaber keine Eingaben an und ließ sich nicht schließen. Auch nach App-Wechsel mit ⌘ + Tab reagierte „Abbrechen“ nicht. Gezielte Gegenprobe nach dem Neustart: Heute und Eingang waren per Maus erreichbar. Öffnen und Bedienen der Einstellungen über die Seitenleiste funktionierte. Nach Öffnen mit ⌘ + Komma wirkte der Dialog doppelt ausgelöst. Beim erneuten Öffnen und Schließen wurde die Blockade erneut beobachtet. Weitere Gegenprobe auf `adc7b316`: Nach dem ersten Klick auf „Abbrechen“ erschien die Einstellungsansicht ohne neuen Tastendruck erneut. Dieses Fenster ließ sich abbrechen. Beim nächsten ⌘ + Komma blieb „Abbrechen“ dunkel hinterlegt und reagierte nicht. Die vier lokalen Aufnahmen zeigen außerdem ein zunächst leeres Einstellungsfenster.
+- **Soll und Auswirkung.** Die Einstellungen nehmen Maus- und Tastatureingaben an. Bei leerer Suche schließen Esc, „Abbrechen“ und das Fensterkreuz den Dialog. Danach ist die vorherige Ansicht wieder bedienbar und erhält den Fokus zurück. Im beobachteten Zustand konnte die Abnahme erst nach einem Neustart weitergehen.
+- **Technische Eingrenzung.** Die lokale Prozessprobe zeigte die Tcl/Tk-Ereignisschleife mit Timerereignissen. Der Aqua-Quellstand belegt ein natives Komma-Key-Equivalent, das `::tk::mac::ShowPreferences` aufruft. Glide hatte gleichzeitig einen direkten Tk-Rückruf für `<Command-comma>`. Wie beide Auslöser bei einem physischen Tastendruck zusammenspielen, ist noch nativ zu bestätigen. Die Prozessprobe und das Bildschirmfoto bleiben lokal.
+- **Wiederanlauf.** Vor dem Beenden wurden 48 Dateien des synthetischen Showcase-Bestands kopiert und anhand von SHA-256 verifiziert. Der alte Prozess endete nach SIGTERM mit Status 139. Der offizielle DE-Starter öffnete denselben Arbeitsordner erneut. Die Aufgabendatei war bytegleich zur Sicherung und der neue Prozess hielt die Datensperre. Der Status 139 wird bei der Reproduktion getrennt vom ursprünglichen Dialogproblem geprüft.
+- **Korrektur und Commit.** `5e4b2484` auf `codex/glide-hqa-003-einstellungsdialog`. Beide Pfade nutzen denselben Leerlaufauftrag. Ein weiterer Aufruf während der Planung oder der offenen modalen Sitzung löst keinen zusätzlichen Öffnungsvorgang aus. Der Mausklick über die Seitenleiste und der Strg-Komma-Pfad behalten ihren bisherigen Einstieg.
+- **Rot–Grün und Qualifizierung.** Die fensterlose Regression in `test_settings_host.py` scheitert vor der Korrektur an der direkten Ausführung. Danach bestätigt sie einen einzigen Leerlaufauftrag, die Sperre gegen einen verschachtelten Aufruf und die erneute Öffnung nach Abschluss. Der erweiterte Tk-Integrationstest übt beide Einstiegspunkte im selben Zyklus aus. Der automatisierte Tk-Integrationstest, die vollständige lokale Grundstufe und die Remote-Qualifizierung stehen aus.
+- **Persönliche macOS-Gegenprobe bestanden.** Inhaberprüfung am 22.12.2026 auf `7a48df88` mit System V1.141.5 und dem getrennten deutschen Stadtlicht-Showcase. Drei Umläufe aus „Reiseführer · Überblick“: ⌘ + Komma öffnete jeweils genau einen Einstellungsdialog, die Suche nahm Eingaben an und „Abbrechen“ gab die Bedienung an den Reiseführer zurück. Esc funktionierte ebenfalls.
+
+## HQA-004 – Feldmaße und Gliederung im Aufgabeninspektor
+
+**P2 · Aufgabenbearbeitung · lokal korrigiert auf `codex/glide-hqa-004-aufgabeninspektor`.**
+
+- **Ist und Reproduktion.** In der schmalen macOS-Ansicht „Briefing und Anforderungen“ den Inspektor für „Ansprechpartner und Entscheidungswege …“ öffnen. „Erledigen“ ist sichtbar niedriger als die Wichtigkeitsauswahl. „Aufwand in Minuten“ und „Erfasste Zeit in Minuten“ stehen in flachen Eingabefeldern mit engem Textinnenrand. Die Rückmeldung vom 23.12.2026 nennt außerdem die schwer erkennbare Gliederung.
+- **Ursache und Korrektur.** Der Inspektor mischte ungepolsterte Tk-Entries, einen 32-px-Aktionsknopf und die Standard-Auswahlfelder. „Erledigen“ und Wichtigkeit teilen jetzt die schriftabhängige Standardhöhe. Einzeilige Titel-, Minuten- und Wiederholungsfelder verwenden den vorhandenen Feldrahmen mit mindestens 42 px Höhe und 12 px Textinnenrand. Zusätzlicher Abstand trennt Fälligkeit, Bearbeitungstag und Labels von den jeweils vorigen Feldern. Der Titel bleibt hervorgehoben, der Restzähler steht darunter.
+- **Qualifizierung.** 113 fensterlose Tests für Planung, Aufgabenbearbeitung, Barrierefreiheitsbindungen, Modulbudget und Systemregister bestanden. Syntax, Dokumentationslinks, Shell-Konformität, App-Import und bytegleiche Python-Lieferfassung geprüft. Die ergänzte Tk-Geometrieprobe im bestehenden Inspektortest prüft Höhe und Flucht bei 860 × 700. Die nachfolgenden Absätze dokumentieren die native Gegenprobe und die persönliche Sichtprüfung.
+- **Nachschärfung nach Sichtprobe (23.12.2026).** Das Checklistenfeld übernimmt die Standardhöhe und den Textinnenrand. Checkliste und Anhänge bilden die linke Spalte. Verknüpfungen, Voraussetzungen und Fundorte stehen rechts. Die Abschlussaktionen fluchten in einer eigenen Zeile. Unter 432 px verfügbarer Inhaltsbreite wechseln beide Bereiche in eine Spalte.
+- **Native Gegenprobe.** Der erweiterte Tk-Inspektortest unter Aqua 9.1 bestand alle 25 Prüfschritte, einschließlich 860 × 700 mit zwei gleich breiten Spalten und 360 px Seiteninspektor mit einer Spalte. Speichern, Rückgängig, Verwerfen, Checklistenaktionen nach einem Schreibfehler und Wiederöffnung blieben funktionsfähig. Die korrigierte Vorschau läuft mit einer eigenen Kopie des Stadtlicht-Bestands.
+- **Bildlauf-Nachschärfung (23.12.2026).** Ein Mausradschritt über der kurzen Beschreibung bewegte den Inspektor auf `8c10b96f` nicht. Ein mehrzeiliges Feld behält seinen eigenen Bildlauf, solange es sich in Bewegungsrichtung weiterbewegen kann. Danach scrollt der Inspektor. Er bündelt die äußeren Schritte pixelgenau und aktualisiert seine Geometrie bei Größenänderungen.
+- **Rot–Grün unter Aqua 9.1.** Die native Inspektorprobe blieb zuvor beim Mausradschritt über der kurzen Beschreibung stehen. Mit der Korrektur bewegt ein Mausradschritt die äußere Ansicht um 24 px, drei kleine Trackpad-Ereignisse zusätzlich um 15 px. Eine lange Beschreibung scrollt zunächst intern. Von ihrer Unterkante aus erreicht dieselbe Geste das Formularende. Alle 26 Inspektor-Prüfschritte, die ergänzende Vorlagen-/Startseitenregression und die strenge Python-Lieferparität sind grün.
+- **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte auf `07a29f1d` beide Spalten im schmalen Fenster und den durchgängigen Trackpad-Bildlauf bis zum Formularende.
+
+## HQA-005 – Themenfarbe für die aktive Ansicht
+
+**P2 · Ansichtsumschalter · lokal korrigiert auf `codex/glide-hqa-005-ansichtsfarbe`.**
+
+- **Befund und Entscheidung (23.12.2026).** Die Auswahl von Liste, Tabelle und Pinnwand wechselte zwischen neutralem Grau und grauem Hover. Der Inhaber möchte für die ausgewählte Darstellung dieselbe Themenfarbe wie in der Seitenleiste.
+- **Korrektur.** Der vorhandene Ansichtsumschalter verwendet für genau die aktive Darstellung die Rollen `selection` und `selection_text`. Die Füllung bleibt beim Überfahren sichtbar und wird bei Themenwechsel neu gesetzt. Die neutralen Zustände der übrigen Werkzeuge bleiben im bestehenden U15-Vertrag.
+- **Native Rot–Grün-Prüfung.** Die Erweiterung von `test_oberflaeche33321.py` scheitert auf `c0c308bd` an der grauen Listenwahl. Unter Aqua 9.1 prüft sie auf dem korrigierten Stand alle Designs beim Öffnen, den Wechsel Liste/Tabelle/Pinnwand, die tatsächlich gezeichnete Füllung beim Überfahren und den Symbolkontrast.
+- **Außenkontur (Inhaberregel, 23.12.2026).** Bei gefüllten Feldern und Schaltflächen entspricht jede gezeichnete Außenkontur der aktuellen Füllfarbe. Der gemeinsame Glide-Schaltflächenrenderer setzt die Farbe für Auswahl und Hover; der Tastaturfokus erscheint innen mit Kontrast. Der erweiterte Aqua-Test liest die gezeichnete Kontur für Liste, Tabelle und Pinnwand bei Hover und Fokus aus. Er scheitert vor der Korrektur an der andersfarbigen Kontur und besteht danach einschließlich des inneren Fokuskontrasts.
+- **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die korrigierte Kontur auf `a64c8b8b`.
+
+## HQA-006 – Direktes Zurückholen aus dem Archiv
+
+**P2 · Listen und Ordner · lokal korrigiert auf `codex/glide-hqa-006-archivaktion`.**
+
+- **Befund (23.12.2026).** Im Archiv öffnete der Linksklick auf „Archivprobe“ die Liste. Der Rechtsklick öffnete beim Inhaber kein Menü. Der Inhaber verlangt eine direkte Schaltfläche auf der Kachel.
+- **Korrektur.** Im Archiv gibt es pro Listen- oder Ordnerkachel „Aus Archiv zurückholen“. Die Aktion nutzt denselben Rückholweg wie das Kontextmenü. Die normale Kachelfläche öffnet weiterhin die Liste oder den Ordner. Der Button erhält beim Tastaturfokus eine sichtbare Markierung und wird bei Bedarf in den sichtbaren Bereich gescrollt.
+- **Native Rot–Grün-Prüfung.** Der erweiterte Bibliothekstest meldete auf `27b20bce` die fehlende Schaltfläche. Auf dem korrigierten Stand bestanden unter macOS das Zurückholen einer gefüllten Liste per Klick und eines Ordners per Tastatur, die Fensterbreite 860, der Erhalt von Zuordnung und Aufgaben sowie die einmalige Aktualisierung der Ansicht. Systemregister, Modulbudget, Syntax, Dokumentation und Python-Lieferparität bestanden. Die korrigierte Vorschau zeigt „Archivprobe“ in einer separaten Kopie. Die persönliche Klickprobe steht aus.
+- **Persönliche macOS-Abnahme und Nachprüfung (23.12.2026).** Der Inhaber bestätigte das Zurückholen mit dem neuen Button. Der vermisste Text „Test“ lag als Inline-Entwurf in der vorigen Prüfkopie. Beim Anlegen der Archivvorschau fehlte die Übernahme der Entwurfsdatei. Der Originaltext wurde in einer isolierten Fortsetzung über Glides Inline-Erfassung gespeichert. Archivieren und Zurückholen per Kachelbutton erhielten dieselbe Aufgabenkennung, genau einen Eintrag und den ursprünglichen Ordner. Der zwischenzeitliche Fehlerdialog stammte von einer zu strengen Dateivergleichsprüfung im lokalen Prüfskript. Die erneute Probe prüfte den gespeicherten Zustand und den sichtbaren Eintrag.
+- **Persönliche Wiederholungsprobe mit Inhalt (23.12.2026).** Der Inhaber archivierte „Archivprobe“ mit „Test“ erneut und holte sie zurück. Der gespeicherte Stand bestätigt eine aktive Liste im ursprünglichen Ordner mit genau einer Aufgabe und derselben Aufgabenkennung.
+
+## HQA-007 – Seitenleistenabstände und weitere Ansichten
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-007-seitenleiste`.**
+
+- **Befund (23.12.2026).** Die Zeile zum Ein- und Ausklappen von Labels, Vorlagen und Papierkorb erschien leer. Zwischen Systemnavigation, „Angeheftet“ und den Inhaltsbereichen blieb auffällig viel Platz.
+- **Korrektur.** Der Umschalter trägt „Mehr Ansichten“ beziehungsweise „Weniger zeigen“ in der sichtbaren Titelspalte und nutzt die bestehenden Klapppfeile. Die Navigation reserviert genau die sichtbaren Zeilen. Einklappen funktioniert auch bei einer geöffneten sekundären Ansicht. „Angeheftet“ verwendet dieselbe Überschriftenschrift wie die übrigen Gruppen und steht 6 px unter dem vorigen Block. Vor Seiten bleiben 12 px, zwischen den weiteren Inhaltsbereichen 8 px.
+- **Native Rot–Grün-Prüfung.** Auf der Basis blieb die Titelspalte leer. Der erweiterte UI-Test bestand unter macOS für sichtbare Titel und Klappmarker, passende Zeilenzahl und Einklappen bei geöffneter Vorlagenansicht. Die übrigen UI-Regressionen einschließlich 860/1280 px und Hell/Dunkel liefen mit.
+
+## HQA-008 – Einstellungsfuß in der Seitenleiste
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-008-einstellungsfuss`.**
+
+- **Befund (23.12.2026).** „Einstellungen“ wirkte durch kleinere Schrift, ein kleines Zahnrad, eigene Einrückung und größere Fußabstände vom übrigen Seitenleisteninhalt abgesetzt.
+- **Korrektur.** Der Fuß übernimmt die Schrift und Zeilenhöhe sowie die Symbol- und Textachsen der Systemnavigation. Die Trennlinie bleibt sichtbar. Der Abstand ober- und unterhalb der Schaltfläche beträgt je 4 px. Die schmale Leiste zeigt das mittige Zahnrad mit Tooltip.
+- **Native Prüfung.** Die separate Aqua-Prüfung bestand bei 860 und 1280 px Fensterbreite, normaler und großer Schrift, Hell/Dunkel, Deutsch/Englisch sowie für Klick, Enter, Leertaste, Fokus und alle drei Zustände der Seitenleiste. Die T407-Einzelprobe 17 endete auf der Basis und auf dem Kandidaten vor den Assertions während der Tk-Ereignisverarbeitung. Der separate Prüflauf nutzte den produktiven App-Einstieg. Persönliche Sichtabnahme und Windows-Prüfung stehen aus.
+
+## HQA-009 – Angeheftet und Klapppfeile
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-009-seitenleistenpfeile`.**
+
+- **Befund (23.12.2026).** „Angeheftet“ war optisch zu dominant. Der Klapppfeil hatte eine andere Farbe als seine Beschriftung. „Mehr Ansichten“ verwendete ein Schriftzeichen mit abweichender Form.
+- **Korrektur.** Überschrift und Einträge von „Angeheftet“ fluchten mit der Symbol- und Textspalte der Systemnavigation. Die Überschrift verwendet die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Pfeil und Text. „Mehr Ansichten“ verwendet das gleiche gefüllte Dreieck wie die übrigen Bereiche.
+- **Native Prüfung.** Unter macOS bestanden die Klappmechanismen per Maus und Tastatur sowie die Prüfung der Systemnavigation bei 860 und 1280 px in Hell/Dunkel. Dreiecksrichtung und gemeinsame Vordergrundfarbe sind im Ruhe- und Auswahlzustand geprüft. Die 860-px-Vorschau enthält den bisherigen Prüfbestand. Persönliche Sichtabnahme und plattformübergreifende Prüfung stehen aus.
+
+## HQA-010 – Hover in der Seitenleiste
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-010-seitenleisten-hover`.**
+
+- **Befund (23.12.2026).** Beim Überfahren ragte „Einstellungen“ durch eine gerundete Fläche mit eigenen Innenrändern und einen doppelten Tooltip aus dem Zeilenraster heraus. Ober- und unterhalb der Fläche blieben unterschiedliche sichtbare Abstände.
+- **Korrektur.** Der Hover-Hintergrund füllt die Einstellungszeile bis zu den Kanten der Systemnavigation. Die breite Leiste berücksichtigt den Platzbedarf der Scrollleiste und verteilt den vertikalen Freiraum um die Zeile unter Berücksichtigung des Karteninnenrands. Der Tooltip erscheint bei gekürzter Beschriftung sowie in der schmalen Leiste.
+- **Native Prüfung.** Unter macOS bestanden Kantenabgleich mit und ohne Scrollleiste, Hover und Rückkehr zur Ruhefarbe in Hell/Dunkel, Tooltip in breiter und schmaler Leiste, Tastaturfokus, Enter und der Wechsel der Leistenmodi. Die Prüfkopie verwendet eine getrennte Kopie der bisherigen Prüfdaten.
+
+## HQA-011 – Fokus nach dem Schließen der Einstellungen
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-011-einstellungsfokus`.**
+
+- **Befund (23.12.2026).** Nach dem Schließen des per Maus geöffneten Dialogs wurde der Fokusrahmen um „Einstellungen“ sichtbar. Der Mausklick hatte vor dem Öffnen das Rücksprungziel für den Fokus gewechselt.
+- **Korrektur.** Der Einstellungszugang in beiden Leistenbreiten erhält den bisherigen Fokus bei Mausbedienung. Nach Aktivierung per Tastatur kehrt der Fokus mit sichtbarer Markierung zur Einstellungszeile zurück.
+- **Native Rot–Grün-Prüfung.** Der erweiterte Einstellungstest reproduzierte nach Mausklick und Schließen über die Fensteraktion den falschen Fokus in der breiten und schmalen Leiste auf HQA-010. Auf HQA-011 bestanden beide Fälle mit Rückkehr zum vorherigen Element und ohne Fokusrahmen auf der Einstellungszeile. Öffnen per Enter und sichtbare Fokusrückgabe zur Einstellungszeile bestanden ebenfalls.
+
+## HQA-012 – Dezenter Umschalter für weitere Ansichten
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-012-dezente-ansichten`.**
+
+- **Befund (23.12.2026).** „Mehr Ansichten“ und „Weniger zeigen“ hatten dieselbe auffällige Schrift wie die primären Systemansichten.
+- **Korrektur.** Beide Zustände verwenden wie „Angeheftet“ die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Text und Klappdreieck.
+- **Native Prüfung.** Der macOS-Oberflächentest prüfte beide Zustände, Typografie, Pfeilrichtung, Vordergrund sowie die Auswahlfarbe und das Umschalten. Die übrigen Prüfungen der Oberfläche bei 860 und 1280 px in Hell/Dunkel liefen mit.
+
+- **Beschriftung (HQA-013, 23.12.2026).** Der Inhaber präzisierte den Wortlaut zu „Mehr anzeigen“ und „Weniger anzeigen“. Beide Beschriftungen sind im macOS-Oberflächentest geprüft.
+- **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die Seitenleiste auf der Prüfkopie HQA-013.
+
+**Listenübergreifendes Verschieben und Rückgängig (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in „Briefing und Anforderungen“ genau einmal angezeigt wurde und nach ⌘Z genau einmal in „Archivprobe“ zurückkehrte. Der gespeicherte Bestand nach ⌘Z enthält „Test“ einmal in „Archivprobe“ und keinen Eintrag dieses Namens in „Briefing und Anforderungen“.
+
+**Wiederholen nach listenübergreifendem Verschieben (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass ⌘⇧Z „Test“ erneut genau einmal nach „Briefing und Anforderungen“ verschob und ⌘Z den Punkt wieder nach „Archivprobe“ zurückbrachte. Der gespeicherte Bestand nach dem zweiten ⌘Z enthält „Test“ einmal am ursprünglichen Ort.
+
+**Labelzuweisung und Übersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Übersicht „Labels“ genau einmal in „Freigabe“ erscheint. Der gespeicherte Bestand enthält „Test“ genau einmal in „Archivprobe“ mit der zugehörigen Labelkennung.
+
+**Quellnavigation aus der Labelübersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ aus „Labels → Freigabe“ per Doppelklick und Enter die Quellliste „Archivprobe“ öffnet und dort sichtbar markiert wird.
+
+**Labelwechsel per Ziehen (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Labelübersicht beim Ziehen von „Freigabe“ nach „Warten“ genau einmal in der Zielgruppe erscheint. ⌘Z stellt „Freigabe“ wieder her. Die Aufgabe bleibt in „Archivprobe“.
+
+**Abschluss der persönlichen macOS-Abnahmerunde (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Als erledigt markieren“ aus der Labelübersicht direkt in „Archivprobe“ wirkte. ⌘Z stellte den offenen Zustand mit „Freigabe“ wieder her. Der gespeicherte Endstand enthält „Test“ einmal in „Archivprobe“, offen und mit „Freigabe“. Damit ist diese persönliche Runde abgeschlossen. Die vollständige Veröffentlichungsvorbereitung bleibt eine eigene Prüfung.

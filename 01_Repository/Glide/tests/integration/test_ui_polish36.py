@@ -222,31 +222,68 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.set_home_view()
         root.update()
         tree = app.system_listbox
-        tree.selection_set("sidebar:secondary")
+        footer = app.workspace_host.settings_button
+        assert (footer.winfo_rootx(), footer.winfo_width()) == (tree.winfo_rootx(), tree.winfo_width())
+        tooltip = next(tip for tip in app.workspace_host._tooltips if tip.widget is footer)
+        footer.event_generate("<Enter>")
+        assert footer.cget("bg") == app.theme["hover"]
+        assert tooltip.current_text() == "" and tooltip.show() is None
+        footer.event_generate("<Leave>")
+        assert footer.cget("bg") == app.theme["card"]
+        disclosure = "sidebar:secondary"
+        app.settings["sidebar_secondary_expanded"] = False
+        app.update_sidebar_list()
+        root.update()
+        assert tree.set(disclosure, "title") == "Mehr anzeigen"
+        assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[False]
+        tree.draw_icons()
+        (marker,) = tree.icon_canvas.find_withtag("disclosure")
+        assert tree.icon_canvas.type(marker) == "image"
+        image = tree.icon_canvas._triangle_image
+        assert image.height() > image.width()
+        assert "system" not in tree.item(disclosure, "tags")
+        assert "disclosure" in tree.item(disclosure, "tags")
+        assert str(tree.tag_configure("disclosure", "foreground")) == app.theme["muted"]
+        assert str(app.style.lookup(tree.cget("style"), "font")) == str(app.sidebar_row_font())
+        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["muted"]))
+        assert int(tree.cget("height")) == len(tree.get_children())
+        tree.selection_set(disclosure)
+        tree.draw_icons()
+        image = tree.icon_canvas._triangle_image
+        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["selection_text"]))
         app.on_system_select()
         root.update()
+        assert tree.set(disclosure, "title") == "Weniger anzeigen"
+        assert tree.set(disclosure, "icon") == app.SIDEBAR_SECTION_ARROWS[True]
+        tree.draw_icons()
+        image = tree.icon_canvas._triangle_image
+        assert image.width() > image.height()
+        assert "disclosure" in tree.item(disclosure, "tags")
+        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["muted"]))
+        assert int(tree.cget("height")) == len(tree.get_children())
         target = next(i for i in tree.get_children() if tree.set(i, 'title').strip() == 'Vorlagen')
         x, y, width, height = tree.bbox(target, 'icon')
         tree.icon_canvas.event_generate('<ButtonPress-1>', x=10, y=y+height//2)
         tree.icon_canvas.event_generate('<ButtonRelease-1>', x=10, y=y+height//2)
         root.update()
         assert app.view_mode == app.TEMPLATE_VIEW
-        drawn = [item for item in tree.icon_canvas.find_all() if tree.icon_canvas.type(item) == 'text']
-        # Startseite, Mein Tag, Mehr anzeigen, Labels, Vorlagen, Papierkorb –
-        # „In Bearbeitung“ ist ein Abschnitt in „Mein Tag“, der Verlauf ein
-        # Knopf in der Kopfzeile; „Seiten“ hat einen eigenen Bereich über den Listen.
-        assert len(drawn) == 6
-        # Das Symbol der angeklickten Zeile sitzt auf deren Zeilenmitte; der
-        # Index folgt der Baumreihenfolge, damit eine Umsortierung der
-        # Navigation den Test nicht zufällig richtig oder falsch macht.
-        stelle = tree.get_children().index(target)
-        assert tree.icon_canvas.coords(drawn[stelle])[1] == y+height/2-2
+        drawn = [item for item in tree.icon_canvas.find_all() if tree.icon_canvas.type(item) == "text"]
+        assert len(drawn) == 5
+        (target_icon,) = tree.icon_canvas.find_withtag(target)
+        assert tree.icon_canvas.coords(target_icon)[1] == y+height/2-2
         sample = next(w for w in descendants(app.template_actions) if isinstance(w, mod.RoundedButton))
         sample.event_generate('<Enter>')
         root.update()
         assert sample.is_hovered and sample.itemcget(sample.find_all()[0], 'fill') == sample.hover_fill
         capture(root, 'vorlagen-hover')
         sample.event_generate('<Leave>')
+        tree.selection_set(disclosure)
+        app.on_system_select()
+        root.update()
+        assert app.view_mode == app.TEMPLATE_VIEW and not tree.exists(target)
+        assert tree.set(disclosure, "title") == "Mehr anzeigen"
+        assert int(tree.cget("height")) == len(tree.get_children()) == 3
+        assert app.SIDEBAR_SECTION_GAP == 12 and app.SIDEBAR_LISTS_GAP == 8
 
         # Unabhängige 50 USNO-Referenzereignisse, offline lesbares Original-JSON.
         reference = json.loads((ROOT/'tests/fixtures/mondphasen-usno-2026.json').read_text(encoding='utf-8'))

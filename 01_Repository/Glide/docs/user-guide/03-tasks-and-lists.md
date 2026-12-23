@@ -2,6 +2,8 @@
 
 Status as of 08.12.2026 · Glide 1.4.0 · Task format 27
 
+**File → New → From template** opens the template picker. Fill in any requested fields, then review the preview before creating the item.
+
 **Deutsch:** [Funktionen §3 Erfassen](../20_FUNKTIONEN.md#3-erfassen), [§5 Liste, Tabelle, Gruppierung](../20_FUNKTIONEN.md#5-liste-tabelle-gruppierung), [Erweiterte Wiederholungsrhythmen](../20_FUNKTIONEN.md#erweiterte-wiederholungsrhythmen-fp-02-3440) · [Guide contents](README.md) · Previous: [Installation](02-installation.md) · Next: [Day planning](04-day-planning.md)
 
 > Controlled translation of the German function reference. If the texts differ, the German text applies. Quick capture recognizes English and German words; both are listed below.

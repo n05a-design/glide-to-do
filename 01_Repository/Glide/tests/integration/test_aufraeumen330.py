@@ -217,12 +217,11 @@ with tempfile.TemporaryDirectory(prefix="glide-aufraeumen-") as ordner:
         app.tree.selection_set(())
         ruhe()
         assert not app.selection_bar.winfo_ismapped()
-        # Seit 3.33.21 (U15) trägt die offene Ansicht die neutrale Rolle „active“.
-        assert app.list_view_button.active_fill == app.theme["active"]
+        assert app.list_view_button.active_fill == app.theme["selection"]
         assert app.table_button.active_fill is None and app.board_button.active_fill is None
         app.set_table_view()
         ruhe()
-        assert app.table_button.active_fill == app.theme["active"]
+        assert app.table_button.active_fill == app.theme["selection"]
         app.set_trash_view()
         ruhe()
         # B06 (15.10.2026): Der Hinweisschalter gilt für alle Ansichten.

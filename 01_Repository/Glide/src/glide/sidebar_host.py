@@ -13,10 +13,13 @@ Trennt die fachliche Seitenleistensteuerung von der neutralen Shell-Mechanik:
 from __future__ import annotations
 
 import tkinter as tk
+from tkinter import font as tkfont
 
 import core_accessibility as glide_core_accessibility
 import ui_design as glide_design
+from glide_shell.controls import ShellButton
 from glide_shell.workspaces import (
+    SETTINGS_GLYPH,
     SIDEBAR_STATES,
     ScrollRouter,
     Workspace,
@@ -27,6 +30,8 @@ from glide_shell.workspaces import (
     sidebar_toggle_action,
 )
 
+SYSTEM_ICON_WIDTH = 28
+SYSTEM_ICON_RISE = 2
 _MISSING = object()
 _DEFAULT_LABELS = {
     "collapse": "Leiste verschmälern",
@@ -351,17 +356,15 @@ class ListAppWorkspaceController:
 
     def _sync_insets(self):
         try:
-            pad_y = int(self.host.sidebar.cget("pady"))
-            pad_x = int(self.host.sidebar.cget("padx"))
-        except (tk.TclError, ValueError, TypeError):
-            return
-        pad_lr = max(0, pad_y - pad_x)
-        try:
+            pad_lr = _expanded_sidebar_padding(self.host)
             if self.adapter.expanded_container.winfo_manager() == "pack":
                 self.adapter.expanded_container.pack_configure(padx=pad_lr)
             if self.adapter.compact_container.winfo_manager() == "pack":
                 self.adapter.compact_container.pack_configure(padx=4)
-        except tk.TclError:
+            button = self.host.settings_button
+            if isinstance(button, _SettingsNavigationButton):
+                button.pack_configure(**_settings_row_padding(self.host, pad_lr))
+        except (tk.TclError, ValueError, TypeError):
             pass
 
     def toggle_tooltip(self):
@@ -537,6 +540,67 @@ def _build_listapp_nav_factory(app, counts, holder):
     return nav_factory
 
 
+class _SettingsButton(ShellButton):
+    """Keep the original focus target when settings are opened by mouse."""
+
+    def _press(self, _event=None):
+        if self.enabled:
+            self.pressed = True
+            self._draw()
+
+
+class _SettingsNavigationButton(_SettingsButton):
+    """Align the settings icon and caption with the expanded navigation."""
+
+    def __init__(self, parent, app, host):
+        self.symbol_font = app.sidebar_symbol_font()
+        self.symbol_shift = app.symbol_row_shift(SETTINGS_GLYPH) - SYSTEM_ICON_RISE
+        super().__init__(parent, host.labels["settings"], host.on_settings, host.roles, variant="quiet",
+                         size="small", font=app.sidebar_section_font(), text_anchor="w",
+                         text_inset=SYSTEM_ICON_WIDTH + 3)
+
+    def _surface(self, parent):
+        if getattr(self, "enabled", False) and (self.hovered or self.pressed):
+            return self.roles["hover"]
+        return super()._surface(parent)
+
+    def tooltip_text(self):
+        available = self.winfo_width() - 2 * self.text_inset
+        measured = tkfont.Font(root=self, font=self.font).measure(self.text)
+        return self.text if measured > available else ""
+
+    def _draw(self):
+        super()._draw()
+        height = max(self.winfo_height(), int(self.cget("height")))
+        self.create_text(SYSTEM_ICON_WIDTH // 2, height // 2 + self.symbol_shift + int(self.pressed),
+                         text=SETTINGS_GLYPH, fill=self.colours()[2], font=self.symbol_font,
+                         tags=("settings_symbol",))
+
+
+def _expanded_sidebar_padding(host):
+    return max(0, int(host.sidebar.cget("pady")) - int(host.sidebar.cget("padx")))
+
+
+def _settings_row_padding(host, inset):
+    scrollbar = host.sidebar_scrollbar
+    gutter = scrollbar.winfo_reqwidth() if scrollbar.winfo_manager() else 0
+    return {"padx": (inset, inset + gutter), "pady": (inset, 0)}
+
+
+def _build_settings_button(parent, app, host):
+    row_height = max(app.SYSTEM_ROW_HEIGHT, app.sidebar_row_font().metrics("linespace") + 8)
+    gap = glide_design.SPACING[4]
+    if host.sidebar_state == "compact":
+        button = _SettingsButton(parent, SETTINGS_GLYPH, host.on_settings, host.roles, variant="quiet",
+                             size="small", icon=True, font=app.sidebar_symbol_font(), width=row_height)
+        button.pack(pady=gap)
+    else:
+        button = _SettingsNavigationButton(parent, app, host)
+        button.pack(fill="x", **_settings_row_padding(host, _expanded_sidebar_padding(host)))
+    button.configure(height=row_height)
+    return button
+
+
 def mount_listapp_workspace_host(app, *, translate=None):
     """Hängt ListApp-Navigation und Inhaltsfläche in den gemeinsamen WorkspaceHost."""
     holder = {}
@@ -552,6 +616,7 @@ def mount_listapp_workspace_host(app, *, translate=None):
         app.theme,
         sidebar_state=SidebarStateBridge.state_from_settings(app.settings),
         on_settings=app.show_settings_dialog,
+        settings_button_factory=lambda parent, host: _build_settings_button(parent, app, host),
         labels=sidebar_labels(translate),
         sidebar_width=250,
         compact_width=app.SIDEBAR_RAIL_WIDTH,
@@ -574,6 +639,7 @@ def mount_listapp_workspace_host(app, *, translate=None):
     app.sidebar_rail = adapter.compact_container
     host.show("glide_main")
     host.sidebar_canvas.bind("<Configure>", controller.sync_nav_height, add="+")
+    host.sidebar_canvas.bind("<Configure>", lambda _event: controller._sync_insets(), add="+")
     adapter.compact_container.bind("<Configure>", controller.sync_nav_height, add="+")
     controller._on_adapter_state(host.sidebar_state)
     return controller

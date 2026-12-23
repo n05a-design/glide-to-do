@@ -284,7 +284,11 @@ with tempfile.TemporaryDirectory(prefix="glide-klappkontrolle-") as folder:
         idle()
         for closed in (True, False):
             header = app.pinned_sidebar_header
-            control = header.winfo_children()[0]
+            control, caption = header.winfo_children()
+            assert control.cget("fg") == caption.cget("fg") == app.theme["muted"]
+            assert control.cget("font") == caption.cget("font")
+            assert control.cget("width") == mod.glide_sidebar_host.SYSTEM_ICON_WIDTH
+            assert caption.winfo_rootx() == header.winfo_rootx() + control.winfo_width()
             if closed:
                 click(control, 3, 3)
             else:

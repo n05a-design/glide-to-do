@@ -96,14 +96,78 @@ def inspektor(app_path, report, *, gross=False, tempo=False):
             assert pane.winfo_x() >= 0 and pane.winfo_x() + pane.winfo_width() <= host.winfo_width() + 1
             assert pane.winfo_y() >= 0 and pane.winfo_y() + pane.winfo_height() <= host.winfo_height() + 1
             assert app.sidebar_listbox.winfo_ismapped()
+            fields = app._detail_state['fields']
+            importance = next(widget for widget in app.iter_descendants(pane)
+                              if isinstance(widget, m.AppOptionMenu) and widget.variable is fields['importance'])
+            priority_frame = importance.master.master
+            completion = next(widget for widget in priority_frame.master.winfo_children()
+                              if isinstance(widget, m.RoundedButton))
+            assert completion.winfo_height() == priority_frame.winfo_height()
+            assert completion.winfo_y() == priority_frame.winfo_y()
+            assert completion.winfo_width() > 1 and priority_frame.winfo_width() > 1
+            for key in ('estimated_minutes', 'time_spent_minutes'):
+                entry = fields[key]
+                frame = entry.field_frame
+                assert frame.winfo_height() == priority_frame.winfo_height(), key
+                assert frame.winfo_x() == fields['text'].field_frame.winfo_x(), key
+                assert frame.winfo_width() == fields['text'].field_frame.winfo_width(), key
+                assert entry.winfo_x() == m.FIELD_TEXT_INSET + 1, key
+            checks.append('860×700: Erledigen und Wichtigkeit fluchten, Minutenfelder folgen dem Formularmaß')
+            columns, footer = reversed([widget for widget in app.iter_descendants(pane)
+                                        if isinstance(widget, m.ResponsiveColumns)])
+            for group in (columns, footer):
+                assert group.left.winfo_y() == group.right.winfo_y()
+                assert abs(group.left.winfo_width() - group.right.winfo_width()) <= 1
+                assert group.right.winfo_x() > group.left.winfo_x()
+            checklist_entry = next(widget for widget in app.iter_descendants(columns.left)
+                                   if isinstance(widget, m.tk.Entry))
+            assert checklist_entry.field_frame.winfo_height() == priority_frame.winfo_height()
+            assert checklist_entry.field_frame.winfo_width() == columns.left.winfo_width()
+            checks.append('860×700: Checkliste und Zusatzaktionen in zwei fluchtenden Spalten')
+            canvas = app._detail_state['canvas']
+            description = fields['description']
+            assert description.yview() == (0.0, 1.0)
+            description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert canvas.canvasy(0) == 24, ('Mausrad über kurzer Beschreibung', canvas.yview())
+            if int(root.tk.call('info', 'patchlevel').split('.')[0]) >= 9:
+                for _ in range(3):
+                    description.event_generate('<TouchpadScroll>', delta=(-5 & 0xFFFF))
+                idle()
+                assert canvas.canvasy(0) == 39, ('Trackpad-Schritte über Beschreibung', canvas.yview())
+            original = description.get('1.0', 'end-1c')
+            description.insert('end', '\nWeitere Zeile' * 24)
+            idle()
+            description.yview_moveto(0)
+            old_top = canvas.canvasy(0)
+            description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert description.yview()[0] > 0 and canvas.canvasy(0) == old_top
+            description.yview_moveto(1)
+            for _ in range(100):
+                description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert canvas.yview()[1] == 1.0, ('Bildlaufende über langer Beschreibung', canvas.yview())
+            description.delete('1.0', 'end')
+            description.insert('1.0', original)
+            checks.append('Mausrad und Trackpad scrollen über der Beschreibung bis zum Formularende')
             app.close_task_inspector()
             idle()
             assert app.tree.winfo_ismapped()
             checks.append('860×700: Inhaltsinspektor, Navigation bleibt bedienbar, Schließen stellt Inhalt her')
             root.geometry('1280x800+20+20')
+            app.settings['detail_pane_width'] = 360
             idle()
             assert app.open_task_inspector(tid)
             idle()
+            groups = [widget for widget in app.iter_descendants(pane)
+                      if isinstance(widget, m.ResponsiveColumns)]
+            assert len(groups) == 2 and not app._inspector_narrow
+            for group in groups:
+                assert group.left.winfo_x() == group.right.winfo_x()
+                assert group.left.winfo_width() == group.right.winfo_width()
+                assert group.right.winfo_y() > group.left.winfo_y()
+            checks.append('360 px Seiteninspektor: Zusatzbereiche wechseln auf eine Spalte')
             title = app._detail_state['fields']['text']
             title.delete(0, 'end')
             before = copy.deepcopy(item())

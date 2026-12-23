@@ -4176,9 +4176,9 @@ def fall_ansichtssymbole(lauf):
                 else:
                     assert button._on_keyboard_activate(None) == 'break'
                 idle(lauf)
-                assert app._view_switch_active == mode and button.active_fill == app.theme['active'], (
+                assert app._view_switch_active == mode and button.active_fill == app.theme['selection'], (
                     mode, app._view_switch_active, app.view_mode,
-                    getattr(app.workspace, "mode", None), button.active_fill, app.theme['active'],
+                    getattr(app.workspace, "mode", None), button.active_fill, app.theme['selection'],
                     str(lauf.root.focus_get()))
                 assert button.winfo_ismapped() and button.winfo_width() >= 38
                 for part in button.find_all():
@@ -4577,7 +4577,7 @@ def fall_seitenleistenzeilen3507(lauf):
                             assert label.cget("fg") == app.theme[text_role], (
                                 context, label.cget("text"), label.cget("fg"), app.theme[text_role])
                     assert app.SIDEBAR_ROW_HEIGHT == 30 and app.SYSTEM_ROW_HEIGHT == 28
-                    assert app.SIDEBAR_LISTS_GAP == 18 and app.SIDEBAR_HEADER_BOTTOM_GAP == 0
+                    assert app.SIDEBAR_LISTS_GAP == 8 and app.SIDEBAR_HEADER_BOTTOM_GAP == 0
                     if lauf.capture and size == "gross" and geometry == "860x700":
                         sys.path.insert(0, str(REPO / "tests/tools"))
                         from releasedaten import save_windows_screenshot
@@ -4691,12 +4691,12 @@ def fall_seitenleistenabstand3504(lauf):
     hoehe = lambda stil: int(app.style.lookup(stil, "rowheight"))
     assert hoehe("System.Treeview") >= 28 and hoehe("Sidebar.Treeview") >= 30
     assert hoehe("System.Treeview") < hoehe("Sidebar.Treeview"), (hoehe("System.Treeview"), hoehe("Sidebar.Treeview"))
-    assert getattr(app, "SIDEBAR_LISTS_GAP", 0) >= 18 and getattr(app, "SIDEBAR_HEADER_BOTTOM_GAP", 2) == 0
+    assert app.SIDEBAR_LISTS_GAP == 8 and getattr(app, "SIDEBAR_HEADER_BOTTOM_GAP", 2) == 0
     for name in ("lists_title_row", "notes_title_row", "drawings_title_row"):
         zeile = getattr(app, name, None)
         if zeile is not None and zeile.winfo_manager() == "pack":
             oben, unten = zeile.pack_info()["pady"] if isinstance(zeile.pack_info()["pady"], tuple) else (zeile.pack_info()["pady"],) * 2
-            assert int(oben) >= 18 and int(unten) == 0, (name, zeile.pack_info()["pady"])
+            assert int(oben) == app.SIDEBAR_LISTS_GAP and int(unten) == 0, (name, zeile.pack_info()["pady"])
     return f"{checks} Hover-Geometrieprüfungen gegen die äußere Seitenleistenkarte: oben/links/rechts gleich, vier Design-/Schriftkombinationen, Mindestbreite/breit, Rückkehr aus schmal/ausgeblendet; Symbolhintergrund und Hover-Ende"
 
 

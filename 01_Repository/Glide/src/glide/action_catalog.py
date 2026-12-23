@@ -41,6 +41,7 @@ GROUPS = {
 'focus_switch': 'Planen und einordnen',
 'focus_finish': 'Planen und einordnen',
 'choose_time_block': 'Planen und einordnen',
+ 'choose_creation_template': 'Neu anlegen',
 'collapse_all': 'Struktur und Gliederung',
  'convert_selected_kind.group': 'Struktur und Gliederung',
  'convert_selected_kind.task': 'Struktur und Gliederung',
