@@ -111,3 +111,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 
 - **Beschriftung (HQA-013, 23.12.2026).** Der Inhaber präzisierte den Wortlaut zu „Mehr anzeigen“ und „Weniger anzeigen“. Beide Beschriftungen sind im macOS-Oberflächentest geprüft.
 - **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die Seitenleiste auf der Prüfkopie HQA-013.
+
+**Listenübergreifendes Verschieben und Rückgängig (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in „Briefing und Anforderungen“ genau einmal angezeigt wurde und nach ⌘Z genau einmal in „Archivprobe“ zurückkehrte. Der gespeicherte Bestand nach ⌘Z enthält „Test“ einmal in „Archivprobe“ und keinen Eintrag dieses Namens in „Briefing und Anforderungen“.
