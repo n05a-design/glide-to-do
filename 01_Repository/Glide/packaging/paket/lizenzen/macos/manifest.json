@@ -63,8 +63,8 @@
     },
     {
       "name": "pypdf",
-      "version": "7.4.1",
-      "source": "https://pypi.org/project/pypdf/7.4.1/",
+      "version": "7.4.2",
+      "source": "https://pypi.org/project/pypdf/7.4.2/",
       "files": {
         "pypdf-LICENSE.txt": "a97ac230e5f33ef10a5367a850eb01f91f1a0b064e34742c7794d2294557f524"
       }
