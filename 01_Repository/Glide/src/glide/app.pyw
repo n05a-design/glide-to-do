@@ -32797,9 +32797,8 @@ class ListApp:
             if icon_image is not None:
                 heading.configure(text=f"  {entry.get('title') or glide_i18n.t("editor.toolbar.list", 'Liste')}", image=icon_image, compound="left")
                 self._library_images.append(icon_image)
-            parent_id = entry.get("parent_id" if kind == "folder" else "folder_id")
-            if parent_id:
-                label(" › ".join(self.folder_path_titles(parent_id)), 9)
+            if path:
+                label(" › ".join(path), 9)
             command = (lambda value=entry["id"]: self.set_active_folder(value)) if kind == "folder" else (
                 lambda value=entry["id"]: self.set_active_list(value))
             if is_drawing:
@@ -32833,7 +32832,6 @@ class ListApp:
             note = " ".join(str(entry.get("note") or "").split())
             if note:
                 label(note[:100] + ("…" if len(note) > 100 else ""), 9)
-            assigned = [self.label_display_name(self.get_label(value) or {}) for value in entry.get("labels", [])]
             if assigned:
                 label(" · ".join(assigned[:3]) + (f" +{len(assigned)-3}" if len(assigned) > 3 else ""),
                       8, foreground=color, pady=(glide_design.SPACING[0], glide_design.SPACING[8]))
@@ -32862,15 +32860,21 @@ class ListApp:
                 finally:
                     menu.grab_release()
                 return "break"
-            for child in (surface, panel, *panel.winfo_children()):
-                _ui.bind(child, "<Button-2>" if sys.platform == "darwin" else "<Button-3>", context)
-            self.library_open_buttons[(kind, entry["id"])] = button
-            # Die ganze Vorschau öffnet den Inhalt; der explizite Button ist
-            # zusätzlich per Tab und Enter erreichbar.
+            restore = None
+            if showing_archive:
+                restore = _ui.make(self.make_button, panel, retention_key="restore",
+                    text=glide_i18n.t("ui.build_list_menu.restore_from_archive", "Aus Archiv zurückholen"),
+                    command=functools.partial(self.set_archived, kind, entry["id"], False),
+                    color_key="accent", width=204, height=38, bg_key="card")
+                _ui.pack(restore, fill="x", pady=(glide_design.SPACING[8], 0))
+                _ui.bind(restore, "<FocusIn>", reveal_focused_button, add="+")
+            self.library_open_buttons[key] = button
             for widget in (surface, panel, *panel.winfo_children()):
                 self._bind_home_wheel(widget)
-                widget.configure(cursor="hand2")
-                _ui.bind(widget, "<Button-1>", lambda _event, open_page=command: open_page())
+                if widget is not restore:
+                    widget.configure(cursor="hand2")
+                    _ui.bind(widget, "<Button-2>" if IS_MACOS else "<Button-3>", context)
+                    _ui.bind(widget, "<Button-1>", lambda _event, open_page=command: open_page())
 
             cache["cards"][key] = (signature, surface, button, self._library_images[image_start:])
 

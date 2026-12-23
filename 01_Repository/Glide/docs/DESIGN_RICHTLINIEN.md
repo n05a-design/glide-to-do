@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.10 · Glide Shell 0.22.1 · Glide Bento 0.11.0
+Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.11 · Glide Shell 0.22.1 · Glide Bento 0.11.0
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -422,7 +422,7 @@ Vorschauen zu Import, KI, Restore und Export zeigen gewählten Umfang, wirksame 
 | Vorlagen / Auftragsdialog | Verwendungszweck vor technischem Detail, effektiven Inhalt lesen | lange eigene Vorlage, leere Auswahl, Musterantwort, Kopieren/Dateiausgabe |
 | Import / Export / Restore / Vergleich | Vorschau, Umfang, Verlust und eindeutiger Rückweg | Abbruch, kaputte Quelle, fehlender Anhang, Pfadlänge, Schreibschutz |
 | Einstellungen / Hilfe / Neuerungen | klare Abschnitte und Fluchten, erreichbarer Abschluss | Umfang/Scroll, große Schrift, Modal-/Tabfokus, Neustart, Hinweise |
-| Papierkorb / Archiv / Fehlermeldungen | kurze Zustandsaussage, Wiederherstellen von Löschen unterscheiden | leer/voll, Umbruch, fehlerhafter Rückweg, keine überdeckten Knöpfe |
+| Papierkorb / Archiv / Fehlermeldungen | kurze Zustandsaussage, Wiederherstellen von Löschen unterscheiden, archivierte Kacheln zeigen „Aus Archiv zurückholen“ als eigene Aktion | leer/voll, Umbruch, fehlerhafter Rückweg, keine überdeckten Knöpfe |
 | P8 / Reader / Betrieb | semantischer Name/Zustand, sichtbarer Fokus und Tastaturalternative | echte Reader-/native Tests; Screenshot/Attribute ersetzen diese nicht |
 | Optionale Integrationen | Quelle/Cachealter/Übertragung/Zustimmung verständlich | offline, fehlende Rechte, Ablauf/Retry/Abbruch, volle Datenvorschau |
 

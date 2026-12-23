@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.10
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.11
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -50,3 +50,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.10
 - **Native Rot–Grün-Prüfung.** Die Erweiterung von `test_oberflaeche33321.py` scheitert auf `c0c308bd` an der grauen Listenwahl. Unter Aqua 9.1 prüft sie auf dem korrigierten Stand alle Designs beim Öffnen, den Wechsel Liste/Tabelle/Pinnwand, die tatsächlich gezeichnete Füllung beim Überfahren und den Symbolkontrast.
 - **Außenkontur (Inhaberregel, 23.12.2026).** Bei gefüllten Feldern und Schaltflächen entspricht jede gezeichnete Außenkontur der aktuellen Füllfarbe. Der gemeinsame Glide-Schaltflächenrenderer setzt die Farbe für Auswahl und Hover; der Tastaturfokus erscheint innen mit Kontrast. Der erweiterte Aqua-Test liest die gezeichnete Kontur für Liste, Tabelle und Pinnwand bei Hover und Fokus aus. Er scheitert vor der Korrektur an der andersfarbigen Kontur und besteht danach einschließlich des inneren Fokuskontrasts.
 - **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die korrigierte Kontur auf `a64c8b8b`.
+
+## HQA-006 – Direktes Zurückholen aus dem Archiv
+
+**P2 · Listen und Ordner · lokal korrigiert auf `codex/glide-hqa-006-archivaktion`.**
+
+- **Befund (23.12.2026).** Im Archiv öffnete der Linksklick auf „Archivprobe“ die Liste. Der Rechtsklick öffnete beim Inhaber kein Menü. Der Inhaber verlangt eine direkte Schaltfläche auf der Kachel.
+- **Korrektur.** Im Archiv gibt es pro Listen- oder Ordnerkachel „Aus Archiv zurückholen“. Die Aktion nutzt denselben Rückholweg wie das Kontextmenü. Die normale Kachelfläche öffnet weiterhin die Liste oder den Ordner. Der Button erhält beim Tastaturfokus eine sichtbare Markierung und wird bei Bedarf in den sichtbaren Bereich gescrollt.
+- **Native Rot–Grün-Prüfung.** Der erweiterte Bibliothekstest meldete auf `27b20bce` die fehlende Schaltfläche. Auf dem korrigierten Stand bestanden unter macOS das Zurückholen einer gefüllten Liste per Klick und eines Ordners per Tastatur, die Fensterbreite 860, der Erhalt von Zuordnung und Aufgaben sowie die einmalige Aktualisierung der Ansicht. Systemregister, Modulbudget, Syntax, Dokumentation und Python-Lieferparität bestanden. Die korrigierte Vorschau zeigt „Archivprobe“ in einer separaten Kopie. Die persönliche Klickprobe steht aus.

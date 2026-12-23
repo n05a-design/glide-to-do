@@ -12,6 +12,10 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Tagesplanung und Kalender nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte „Einplanen → Heute“. „Ansprechpartner und Entscheidungswege …“ erschien unter „Heute“ und in der Kalenderwoche 21.–27.12. als „Geplant · Fällig“ am Mittwoch, 23.12.2026. In der Folgeprobe bestätigte der Inhaber auch das Verschieben der Planung auf den 24.12. und Rückgängig auf den 23.12. bei unveränderter Fälligkeit am 23.12. Der gespeicherte Endstand der Prüfkopie zeigte beide Felder wieder am 23.12.
 
+## HQA-006 Direktes Zurückholen aus dem Archiv (23.12.2026)
+
+Befund und native Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-006--direktes-zurückholen-aus-dem-archiv).
+
 ## HQA-005 Themenfarbe für die aktive Ansicht (23.12.2026)
 
 Die einfarbige Außenkontur wurde auf `a64c8b8b` persönlich bestätigt. Prüfung der Auswahlfarbe, des Symbolkontrasts und des Wechsels zwischen Liste, Tabelle und Pinnwand siehe [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-005--themenfarbe-für-die-aktive-ansicht).

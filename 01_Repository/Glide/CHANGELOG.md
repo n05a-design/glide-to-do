@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-006 Aus Archiv zurückholen (23.12.2026)
+
+Archivierte Listen und Ordner haben in ihrer Kachel einen eigenen Button „Aus Archiv zurückholen“. Er ist mit Klick, Tab und Enter erreichbar.
+
 ## HQA-005 Themenfarbe für die aktive Ansicht (23.12.2026)
 
 Der ausgewählte Umschalter für Liste, Tabelle oder Pinnwand bleibt in der Themenfarbe hinterlegt, auch beim Überfahren mit dem Zeiger.
