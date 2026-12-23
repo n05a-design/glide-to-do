@@ -22,7 +22,9 @@ VORGAENGER = "1.2.1"
 VORGAENGER_URL = ("https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/"
                   "Glide-1.2.1-windows-x64-setup.exe")
 VORGAENGER_SHA256 = "059ba48f87afacbe5ce6030f057106ac1fb3fd546410874b645f738b0850141d"
-APP_ID = "{0A756FC5-5DDB-4B0F-9EC8-B4AA85753597}_is1"
+# `AppId={{GUID}}` in glide_setup.iss ergibt in Inno Setup eine doppelte schließende
+# Klammer. Der Schlüssel darf sich nicht ändern, sonst erkennt ein Update 1.2.1 nicht.
+APP_ID = "{0A756FC5-5DDB-4B0F-9EC8-B4AA85753597}}_is1"
 
 
 def sha(path):
