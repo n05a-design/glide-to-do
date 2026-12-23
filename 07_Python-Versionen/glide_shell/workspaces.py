@@ -801,7 +801,8 @@ class WorkspaceHost(tk.Frame):
                                 self.on_settings, self.roles, variant="quiet",
                                 width=self.sidebar_width - 16, font=self.font, text_anchor="w")
             knopf.pack(fill="x", padx=8, pady=8, anchor="w")
-        self._tooltips.append(Tooltip(knopf, lambda: self.labels["settings"], self.roles))
+        tooltip_text = getattr(knopf, "tooltip_text", lambda: self.labels["settings"])
+        self._tooltips.append(Tooltip(knopf, tooltip_text, self.roles))
         self.settings_button = knopf
 
     # --- Navigation ------------------------------------------------------------

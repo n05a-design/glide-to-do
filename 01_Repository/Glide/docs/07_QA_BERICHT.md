@@ -14,6 +14,10 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## HQA-010 Hover in der Seitenleiste (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-010--hover-in-der-seitenleiste).
+
 ## HQA-009 Angeheftet und Klapppfeile (23.12.2026)
 
 Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-009--angeheftet-und-klapppfeile).

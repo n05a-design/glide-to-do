@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-010 Hover in der Seitenleiste (23.12.2026)
+
+Die Hover-Fläche von „Einstellungen“ füllt die Navigationszeile und folgt ihrer Breite bei sichtbarer Scrollleiste. Die breite Leiste zeigt einen Tooltip nur bei gekürzter Beschriftung.
+
 ## HQA-009 Angeheftet und Klapppfeile (23.12.2026)
 
 „Angeheftet“ ist ruhiger gesetzt und teilt die Symbol- und Textachsen der Systemnavigation. „Mehr Ansichten“ und die übrigen Abschnitte verwenden dieselbe gefüllte Dreiecksform. Unterstützende Symbole übernehmen die Farbe ihrer Beschriftung.

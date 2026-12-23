@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.14
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.15
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -84,3 +84,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.14
 - **Befund (23.12.2026).** „Angeheftet“ war optisch zu dominant. Der Klapppfeil hatte eine andere Farbe als seine Beschriftung. „Mehr Ansichten“ verwendete ein Schriftzeichen mit abweichender Form.
 - **Korrektur.** Überschrift und Einträge von „Angeheftet“ fluchten mit der Symbol- und Textspalte der Systemnavigation. Die Überschrift verwendet die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Pfeil und Text. „Mehr Ansichten“ verwendet das gleiche gefüllte Dreieck wie die übrigen Bereiche.
 - **Native Prüfung.** Unter macOS bestanden die Klappmechanismen per Maus und Tastatur sowie die Prüfung der Systemnavigation bei 860 und 1280 px in Hell/Dunkel. Dreiecksrichtung und gemeinsame Vordergrundfarbe sind im Ruhe- und Auswahlzustand geprüft. Die 860-px-Vorschau enthält den bisherigen Prüfbestand. Persönliche Sichtabnahme und plattformübergreifende Prüfung stehen aus.
+
+## HQA-010 – Hover in der Seitenleiste
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-010-seitenleisten-hover`.**
+
+- **Befund (23.12.2026).** Beim Überfahren ragte „Einstellungen“ durch eine gerundete Fläche mit eigenen Innenrändern und einen doppelten Tooltip aus dem Zeilenraster heraus. Ober- und unterhalb der Fläche blieben unterschiedliche sichtbare Abstände.
+- **Korrektur.** Der Hover-Hintergrund füllt die Einstellungszeile bis zu den Kanten der Systemnavigation. Die breite Leiste berücksichtigt den Platzbedarf der Scrollleiste und verteilt den vertikalen Freiraum um die Zeile unter Berücksichtigung des Karteninnenrands. Der Tooltip erscheint bei gekürzter Beschriftung sowie in der schmalen Leiste.
+- **Native Prüfung.** Unter macOS bestanden Kantenabgleich mit und ohne Scrollleiste, Hover und Rückkehr zur Ruhefarbe in Hell/Dunkel, Tooltip in breiter und schmaler Leiste, Tastaturfokus, Enter und der Wechsel der Leistenmodi. Die Prüfkopie verwendet eine getrennte Kopie der bisherigen Prüfdaten.

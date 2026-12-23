@@ -222,6 +222,14 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         app.set_home_view()
         root.update()
         tree = app.system_listbox
+        footer = app.workspace_host.settings_button
+        assert (footer.winfo_rootx(), footer.winfo_width()) == (tree.winfo_rootx(), tree.winfo_width())
+        tooltip = next(tip for tip in app.workspace_host._tooltips if tip.widget is footer)
+        footer.event_generate("<Enter>")
+        assert footer.cget("bg") == app.theme["hover"]
+        assert tooltip.current_text() == "" and tooltip.show() is None
+        footer.event_generate("<Leave>")
+        assert footer.cget("bg") == app.theme["card"]
         disclosure = "sidebar:secondary"
         app.settings["sidebar_secondary_expanded"] = False
         app.update_sidebar_list()

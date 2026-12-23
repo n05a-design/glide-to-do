@@ -13,6 +13,7 @@ Trennt die fachliche Seitenleistensteuerung von der neutralen Shell-Mechanik:
 from __future__ import annotations
 
 import tkinter as tk
+from tkinter import font as tkfont
 
 import core_accessibility as glide_core_accessibility
 import ui_design as glide_design
@@ -355,17 +356,15 @@ class ListAppWorkspaceController:
 
     def _sync_insets(self):
         try:
-            pad_y = int(self.host.sidebar.cget("pady"))
-            pad_x = int(self.host.sidebar.cget("padx"))
-        except (tk.TclError, ValueError, TypeError):
-            return
-        pad_lr = max(0, pad_y - pad_x)
-        try:
+            pad_lr = _expanded_sidebar_padding(self.host)
             if self.adapter.expanded_container.winfo_manager() == "pack":
                 self.adapter.expanded_container.pack_configure(padx=pad_lr)
             if self.adapter.compact_container.winfo_manager() == "pack":
                 self.adapter.compact_container.pack_configure(padx=4)
-        except tk.TclError:
+            button = self.host.settings_button
+            if isinstance(button, _SettingsNavigationButton):
+                button.pack_configure(**_settings_row_padding(self.host, pad_lr))
+        except (tk.TclError, ValueError, TypeError):
             pass
 
     def toggle_tooltip(self):
@@ -551,12 +550,32 @@ class _SettingsNavigationButton(ShellButton):
                          size="small", font=app.sidebar_section_font(), text_anchor="w",
                          text_inset=SYSTEM_ICON_WIDTH + 3)
 
+    def _surface(self, parent):
+        if getattr(self, "enabled", False) and (self.hovered or self.pressed):
+            return self.roles["hover"]
+        return super()._surface(parent)
+
+    def tooltip_text(self):
+        available = self.winfo_width() - 2 * self.text_inset
+        measured = tkfont.Font(root=self, font=self.font).measure(self.text)
+        return self.text if measured > available else ""
+
     def _draw(self):
         super()._draw()
         height = max(self.winfo_height(), int(self.cget("height")))
         self.create_text(SYSTEM_ICON_WIDTH // 2, height // 2 + self.symbol_shift + int(self.pressed),
                          text=SETTINGS_GLYPH, fill=self.colours()[2], font=self.symbol_font,
                          tags=("settings_symbol",))
+
+
+def _expanded_sidebar_padding(host):
+    return max(0, int(host.sidebar.cget("pady")) - int(host.sidebar.cget("padx")))
+
+
+def _settings_row_padding(host, inset):
+    scrollbar = host.sidebar_scrollbar
+    gutter = scrollbar.winfo_reqwidth() if scrollbar.winfo_manager() else 0
+    return {"padx": (inset, inset + gutter), "pady": (inset, 0)}
 
 
 def _build_settings_button(parent, app, host):
@@ -568,8 +587,7 @@ def _build_settings_button(parent, app, host):
         button.pack(pady=gap)
     else:
         button = _SettingsNavigationButton(parent, app, host)
-        pad_lr = max(0, int(host.sidebar.cget("pady")) - int(host.sidebar.cget("padx")))
-        button.pack(fill="x", padx=pad_lr, pady=gap)
+        button.pack(fill="x", **_settings_row_padding(host, _expanded_sidebar_padding(host)))
     button.configure(height=row_height)
     return button
 
@@ -612,6 +630,7 @@ def mount_listapp_workspace_host(app, *, translate=None):
     app.sidebar_rail = adapter.compact_container
     host.show("glide_main")
     host.sidebar_canvas.bind("<Configure>", controller.sync_nav_height, add="+")
+    host.sidebar_canvas.bind("<Configure>", lambda _event: controller._sync_insets(), add="+")
     adapter.compact_container.bind("<Configure>", controller.sync_nav_height, add="+")
     controller._on_adapter_state(host.sidebar_state)
     return controller
