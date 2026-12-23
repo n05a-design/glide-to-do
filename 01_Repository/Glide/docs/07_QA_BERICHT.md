@@ -14,7 +14,7 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 ## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
 
-Befund und Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-004--feldmaße-und-gliederung-im-aufgabeninspektor).
+Zwei Spalten im schmalen Fenster und Trackpad-Bildlauf bis zum Formularende auf `07a29f1d` persönlich bestätigt. Befund und Gegenprobe stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-004--feldmaße-und-gliederung-im-aufgabeninspektor).
 
 ## HQA-002 Vorlagenauswahl im Dateimenü (22.12.2026)
 
