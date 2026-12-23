@@ -2238,8 +2238,8 @@ class ResponsiveColumns(tk.Frame):
         if breit:
             self.columnconfigure(0, weight=1, uniform="spalte")
             self.columnconfigure(1, weight=1, uniform="spalte")
-            self.left.grid(row=0, column=0, sticky="new")
-            self.right.grid(row=0, column=1, sticky="new", padx=(self.gap, 0))
+            self.left.grid(row=0, column=0, sticky="new", padx=(0, self.gap // 2))
+            self.right.grid(row=0, column=1, sticky="new", padx=(self.gap - self.gap // 2, 0))
         else:
             self.columnconfigure(0, weight=1, uniform="")
             self.columnconfigure(1, weight=0, uniform="")
@@ -27061,8 +27061,8 @@ class ListApp:
         glide_core_accessibility.refresh(close)
         glide_core_accessibility.refresh(save)
 
-        def ueberschrift(text, abstand=10):
-            tk.Label(inhalt, text=text, bg=theme["card"], fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"], "bold"),
+        def ueberschrift(text, abstand=10, *, parent=inhalt):
+            tk.Label(parent, text=text, bg=theme["card"], fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"], "bold"),
                      anchor="w").pack(fill="x", pady=(abstand, self.FIELD_LABEL_GAP))
 
         def eingabe(parent, wert, schrift=app_font(glide_design.FONT_SIZES["body"])):
@@ -27074,9 +27074,20 @@ class ListApp:
             feld.bind("<Return>", lambda _event: self.commit_detail_pane() or "break")
             return feld
 
-        def hinweis(text):
-            tk.Label(inhalt, text=text, bg=theme["card"], fg=theme["muted"], font=app_font(glide_design.FONT_SIZES["caption"]), anchor="w",
-                     justify="left", wraplength=breite).pack(fill="x", pady=(2, 0))
+        def umbruch(widget, platz=0):
+            bind_resize(widget, lambda event: widget.configure(wraplength=max(1, event.width - platz)))
+
+        def hinweis(parent, text):
+            label = tk.Label(parent, text=text, bg=theme["card"], fg=theme["muted"],
+                             font=app_font(glide_design.FONT_SIZES["caption"]), anchor="w", justify="left")
+            label.pack(fill="x", pady=(2, 0))
+            umbruch(label)
+
+        def entfernen_knopf(reihe, aktion, name):
+            knopf = self._make_dialog_button(reihe, "×", aktion, "muted", width=30, height=24)
+            knopf._accessible_name = name
+            glide_core_accessibility.refresh(knopf)
+            knopf.pack(side="right")
 
         if self.item_kind(item) == self.ITEM_KIND_LONG:
             titel = tk.Text(inhalt, height=3, wrap="word", font=app_font(glide_design.FONT_SIZES["section"], "bold"), bg=theme["input"],
@@ -27295,16 +27306,18 @@ class ListApp:
         beschreibung.bind("<FocusOut>", lambda _event: self.commit_detail_pane())
         beschreibung.pack(fill="x")
         state["fields"]["description"] = beschreibung
-
+        zusatzspalten = ResponsiveColumns(inhalt, theme["card"], gap=12, min_column_width=210)
+        zusatzspalten.pack(fill="x", pady=(6, 0))
+        links, bezuege = zusatzspalten.left, zusatzspalten.right
         schritte = item.get("checklist") or []
         fortschritt = self.checklist_progress(item)
         checklist_heading = glide_i18n.t(
             "inspector.checklist.progress", "CHECKLISTE · {done} VON {total}",
             done=fortschritt["done"], total=fortschritt["total"]) if schritte else glide_i18n.t(
                 "inspector.checklist", "CHECKLISTE")
-        ueberschrift(checklist_heading)
+        ueberschrift(checklist_heading, parent=links)
         for index, eintrag in enumerate(schritte):
-            reihe = tk.Frame(inhalt, bg=theme["card"])
+            reihe = tk.Frame(links, bg=theme["card"])
             reihe.pack(fill="x")
             variable = tk.BooleanVar(value=bool(eintrag.get("done")))
             schritt = GlideCheckbutton(reihe, text=eintrag.get("text", ""), variable=variable,
@@ -27317,19 +27330,15 @@ class ListApp:
                                     highlightbackground=theme["card"], highlightcolor=theme["selection"])
             schritt._accessible_variable = variable
             glide_core_accessibility.bind_checklist(schritt, self, item["id"], index)
+            entfernen_knopf(reihe, lambda value=index, iid=item["id"]: self.remove_detail_pane_step(iid, value),
+                            glide_i18n.t("inspector.checklist.remove_accessible", "Checklistenpunkt entfernen: {text}",
+                                         text=eintrag.get("text", "")))
             schritt.pack(side="left", fill="x", expand=True)
-            entfernen = self._make_dialog_button(reihe, "×", lambda value=index, iid=item["id"]:
-                                                  self.remove_detail_pane_step(iid, value), "muted", width=30, height=24)
-            entfernen._accessible_name = glide_i18n.t(
-                "inspector.checklist.remove_accessible", "Checklistenpunkt entfernen: {text}",
-                text=eintrag.get("text", ""))
-            glide_core_accessibility.refresh(entfernen)
-            entfernen.pack(side="right")
-        neuer_schritt = tk.Entry(inhalt, font=app_font(glide_design.FONT_SIZES["body"]), bg=theme["input"], fg=theme["text"],
-                                 insertbackground=theme["text"], relief="flat", highlightthickness=1,
-                                 highlightbackground=theme["input_border"], highlightcolor=theme["selection"])
-        neuer_schritt.pack(fill="x", pady=(4, 0))
-
+            umbruch(schritt, 4)
+        neuer_schritt = padded_entry(links, font=app_font(glide_design.FONT_SIZES["body"]), bg=theme["input"],
+                                     fg=theme["text"], insertbackground=theme["text"],
+                                     highlightbackground=theme["input_border"], highlightcolor=theme["selection"])
+        neuer_schritt.field_frame.pack(fill="x")
         def schritt_anfuegen(_event=None, iid=item["id"]):
             self.add_detail_pane_step(iid, neuer_schritt.get())
             return "break"
@@ -27337,18 +27346,17 @@ class ListApp:
         glide_core_accessibility.bind_entry(
             neuer_schritt, glide_i18n.t("inspector.checklist.new_step", "Neuer Checklistenpunkt"),
             help=glide_i18n.t("inspector.checklist.new_step_hint", "Text eingeben und mit Enter hinzufügen."))
-        hinweis(glide_i18n.t("inspector.checklist.enter_hint", "Schritt eintippen, Enter fügt ihn an."))
-
+        hinweis(links, glide_i18n.t("inspector.checklist.enter_hint", "Schritt eintippen, Enter fügt ihn an."))
         anhaenge = list(item.get("attachments") or [])
         state["fields"]["attachments"] = [copy.deepcopy(anhang) for anhang in anhaenge]
         ueberschrift(glide_i18n.t(
             "inspector.attachments.count", "ANHÄNGE · {n}", n=len(anhaenge)) if anhaenge else glide_i18n.t(
-                "inspector.attachments", "ANHÄNGE"))
+                "inspector.attachments", "ANHÄNGE"), parent=links)
         for index, anhang in enumerate(anhaenge):
             pfad = self.resolve_attachment_path(anhang)
             vorhanden = bool(pfad) and os.path.isfile(pfad)
             groesse = os.path.getsize(pfad) if vorhanden else anhang.get("size", 0)
-            reihe = tk.Frame(inhalt, bg=theme["card"])
+            reihe = tk.Frame(links, bg=theme["card"])
             reihe.pack(fill="x")
             eintrag = tk.Label(reihe, text=f"{self.ICONS['attachment']}  {anhang.get('name', glide_i18n.t("ui.insert_detail_rows.attachment", 'Anhang'))}  ·  "
                                            f"{self.format_file_size(groesse)}"
@@ -27357,22 +27365,16 @@ class ListApp:
                                bg=theme["card"], fg=theme["text"] if vorhanden else theme["muted"],
                                font=app_font(glide_design.FONT_SIZES["body"]), anchor="w", justify="left", cursor="hand2",
                                wraplength=breite - 36)
-            eintrag.pack(side="left", fill="x", expand=True)
             eintrag.bind("<Button-1>", lambda _event, value=index: self.open_detail_pane_attachment(value))
             eintrag.configure(highlightthickness=1, highlightbackground=theme["card"], highlightcolor=theme["selection"])
             glide_core_accessibility.bind_attachment(eintrag, self, item["id"], index)
-            entfernen = self._make_dialog_button(reihe, "×", lambda value=index: self.remove_detail_pane_attachment(value),
-                                                 "muted", width=30, height=24)
-            entfernen._accessible_name = glide_i18n.t(
-                "inspector.attachments.remove_accessible", "Anhang entfernen: {name}",
-                name=anhang.get("name", glide_i18n.t("inspector.attachments", "Anhang")))
-            glide_core_accessibility.refresh(entfernen)
-            entfernen.pack(side="right")
-        self._make_dialog_button(
-            inhalt, glide_i18n.t("inspector.attachments.add", "+ Datei"),
-            self.add_detail_pane_attachments, "muted",
-                                 width=170, height=30).pack(anchor="w", pady=(4, 0))
-
+            entfernen_knopf(reihe, lambda value=index, iid=item["id"]: self.remove_detail_pane_attachment(iid, value),
+                            glide_i18n.t("inspector.attachments.remove_accessible", "Anhang entfernen: {name}",
+                                         name=anhang.get("name", "")))
+            eintrag.pack(side="left", fill="x", expand=True)
+            umbruch(eintrag, 4)
+        self._make_dialog_button(links, glide_i18n.t("inspector.attachments.add", "+ Datei"),
+                                 self.add_detail_pane_attachments, "muted", width=170, height=36).pack(fill="x")
         eigene_id = item["id"]
         index_aller = self.relation_index()
         state["fields"]["links"] = list(item.get("links") or [])
@@ -27385,46 +27387,45 @@ class ListApp:
             kopf = glide_i18n.t(f"inspector.relation.{feld}", kopf)
             knopf = glide_i18n.t(f"inspector.relation.add.{feld}", knopf)
             rueck_titel = glide_i18n.t(f"inspector.relation.backlink.{feld}", rueck_titel)
-            ueberschrift(kopf)
+            ueberschrift(kopf, parent=bezuege)
             for ziel in state["fields"][feld]:
                 paar = index_aller.get(ziel)
                 text = self.relation_label(paar[1], index_aller) if paar else glide_i18n.t(
                     "inspector.relation.in_trash", "(im Papierkorb)")
                 if paar and feld == "blocked_by" and paar[1].get("done"):
                     text = f"{self.ICONS['check']} {text}"
-                reihe = tk.Frame(inhalt, bg=theme["card"])
+                reihe = tk.Frame(bezuege, bg=theme["card"])
                 reihe.pack(fill="x")
-                tk.Label(reihe, text=text, bg=theme["card"], fg=theme["text"], font=app_font(glide_design.FONT_SIZES["body"]), anchor="w",
-                         justify="left", wraplength=breite - 36).pack(side="left", fill="x", expand=True)
-                entfernen = self._make_dialog_button(reihe, "×", lambda f=feld, z=ziel: self.remove_detail_pane_relation(f, z),
-                                                     "muted", width=30, height=24)
-                entfernen._accessible_name = glide_i18n.t(
-                    "inspector.relation.remove.blocked_by" if feld == "blocked_by"
-                    else "inspector.relation.remove.links",
-                    "Voraussetzung entfernen: {text}" if feld == "blocked_by"
-                    else "Verknüpfung entfernen: {text}", text=text)
-                glide_core_accessibility.refresh(entfernen)
-                entfernen.pack(side="right")
-            self._make_dialog_button(inhalt, f"+ {knopf}",
+                eintrag = tk.Label(reihe, text=text, bg=theme["card"], fg=theme["text"],
+                                   font=app_font(glide_design.FONT_SIZES["body"]), anchor="w", justify="left")
+                entfernen_knopf(reihe, lambda f=feld, z=ziel: self.remove_detail_pane_relation(f, z),
+                                glide_i18n.t("inspector.relation.remove.blocked_by" if feld == "blocked_by"
+                                             else "inspector.relation.remove.links",
+                                             "Voraussetzung entfernen: {text}" if feld == "blocked_by"
+                                             else "Verknüpfung entfernen: {text}", text=text))
+                eintrag.pack(side="left", fill="x", expand=True)
+                umbruch(eintrag, 4)
+            self._make_dialog_button(bezuege, f"+ {knopf}",
                                      lambda f=feld, t=nur_aufgaben, k=knopf, h=kopf.capitalize():
                                      self.add_detail_pane_relation(f, t, k, h),
-                                     "muted", width=170, height=30).pack(anchor="w", pady=(4, 0))
+                                     "muted", width=170, height=36).pack(fill="x")
             if rueck:
-                hinweis(rueck_titel + ": " + "; ".join(self.relation_label(punkt, index_aller)
-                                                       for _eintrag, punkt in rueck[:6]))
-        self._make_dialog_button(inhalt, glide_i18n.t("inspector.locations", "Fundorte"),
+                hinweis(bezuege, rueck_titel + ": " + "; ".join(self.relation_label(punkt, index_aller)
+                                                                for _eintrag, punkt in rueck[:6]))
+        self._make_dialog_button(bezuege, glide_i18n.t("inspector.locations", "Fundorte"),
                                  lambda iid=item["id"]: self.show_usage_locations_dialog(("item", iid)),
-                                 "muted", width=170, height=30).pack(anchor="w", pady=(6, 0))
-
+                                 "muted", width=170, height=36).pack(fill="x", pady=(8, 0))
         self.detail_status = tk.Label(inhalt, text="", bg=theme["card"], fg=theme["delete"], font=app_font(glide_design.FONT_SIZES["caption"]),
                                       anchor="w", wraplength=breite, justify="left")
         self.detail_status.pack(fill="x", pady=(8, 0))
-        self._make_dialog_button(inhalt, glide_i18n.t("inspector.discard", "Eingabe verwerfen"),
-                                 lambda:self.close_task_inspector(discard=True),
-                                 "muted",width=180,height=32).pack(anchor="w",pady=(6,0))
-        self._make_dialog_button(inhalt, glide_i18n.t("inspector.reload", "Aktuellen Stand laden"),
-                                 lambda:self.reload_task_inspector(),
-                                 "muted",width=200,height=32).pack(anchor="w",pady=(6,0))
+        abschluss = ResponsiveColumns(inhalt, theme["card"], gap=12, min_column_width=210)
+        abschluss.pack(fill="x", pady=(6, 0))
+        self._make_dialog_button(abschluss.left, glide_i18n.t("inspector.discard", "Eingabe verwerfen"),
+                                 lambda: self.close_task_inspector(discard=True),
+                                 "muted", width=180, height=36).pack(fill="x")
+        self._make_dialog_button(abschluss.right, glide_i18n.t("inspector.reload", "Aktuellen Stand laden"),
+                                 self.reload_task_inspector,
+                                 "muted", width=200, height=36).pack(fill="x")
         for widget in (pane, *self.iter_descendants(pane)):
             for modifier in ("Control", "Command") if IS_MACOS else ("Control",):
                 widget.bind(f"<{modifier}-s>", self.save_task_inspector)

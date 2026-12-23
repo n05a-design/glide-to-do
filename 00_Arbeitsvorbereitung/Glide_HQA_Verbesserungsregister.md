@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.6
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.7
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -35,3 +35,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.6
 - **Ist und Reproduktion.** In der schmalen macOS-Ansicht „Briefing und Anforderungen“ den Inspektor für „Ansprechpartner und Entscheidungswege …“ öffnen. „Erledigen“ ist sichtbar niedriger als die Wichtigkeitsauswahl. „Aufwand in Minuten“ und „Erfasste Zeit in Minuten“ stehen in flachen Eingabefeldern mit engem Textinnenrand. Die Rückmeldung vom 23.12.2026 nennt außerdem die schwer erkennbare Gliederung.
 - **Ursache und Korrektur.** Der Inspektor mischte ungepolsterte Tk-Entries, einen 32-px-Aktionsknopf und die Standard-Auswahlfelder. „Erledigen“ und Wichtigkeit teilen jetzt die schriftabhängige Standardhöhe. Einzeilige Titel-, Minuten- und Wiederholungsfelder verwenden den vorhandenen Feldrahmen mit mindestens 42 px Höhe und 12 px Textinnenrand. Zusätzlicher Abstand trennt Fälligkeit, Bearbeitungstag und Labels von den jeweils vorigen Feldern. Der Titel bleibt hervorgehoben, der Restzähler steht darunter.
 - **Qualifizierung.** 113 fensterlose Tests für Planung, Aufgabenbearbeitung, Barrierefreiheitsbindungen, Modulbudget und Systemregister bestanden. Syntax, Dokumentationslinks, Shell-Konformität, App-Import und bytegleiche Python-Lieferfassung geprüft. Die ergänzte Tk-Geometrieprobe im bestehenden Inspektortest prüft Höhe und Flucht bei 860 × 700. Ihr nativer Lauf und die persönliche macOS-Sichtabnahme stehen aus.
+- **Nachschärfung nach Sichtprobe (23.12.2026).** Das Checklistenfeld übernimmt die Standardhöhe und den Textinnenrand. Checkliste und Anhänge bilden die linke Spalte. Verknüpfungen, Voraussetzungen und Fundorte stehen rechts. Die Abschlussaktionen fluchten in einer eigenen Zeile. Unter 432 px verfügbarer Inhaltsbreite wechseln beide Bereiche in eine Spalte.
+- **Native Gegenprobe.** Der erweiterte Tk-Inspektortest unter Aqua 9.1 bestand alle 25 Prüfschritte, einschließlich 860 × 700 mit zwei gleich breiten Spalten und 360 px Seiteninspektor mit einer Spalte. Speichern, Rückgängig, Verwerfen, Checklistenaktionen nach einem Schreibfehler und Wiederöffnung blieben funktionsfähig. Die korrigierte Vorschau läuft mit einer eigenen Kopie des Stadtlicht-Bestands.

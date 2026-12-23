@@ -4,6 +4,8 @@
 
 „Erledigen“ und die Wichtigkeitsauswahl fluchten. Einzeilige Text- und Minutenfelder verwenden das Standardmaß mit Textinnenrand und Fokusrahmen. Größere Abstände vor Fälligkeit, Bearbeitungstag und Labels gliedern das Formular.
 
+Die Checkliste nutzt das Standard-Eingabefeld. Checkliste und Anhänge stehen bei ausreichender Breite neben Verknüpfungen, Voraussetzungen und Fundorten. Auch die beiden Abschlussaktionen stehen dann nebeneinander.
+
 ## HQA-003 Einstellungsaufruf auf macOS (22.12.2026)
 
 Command + Komma und der native Einstellungsbefehl verwenden einen gemeinsamen Leerlaufauftrag. Gleichzeitige Aufrufe öffnen nur einen Dialog.

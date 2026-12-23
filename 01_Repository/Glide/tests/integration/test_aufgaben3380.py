@@ -113,14 +113,34 @@ def inspektor(app_path, report, *, gross=False, tempo=False):
                 assert frame.winfo_width() == fields['text'].field_frame.winfo_width(), key
                 assert entry.winfo_x() == m.FIELD_TEXT_INSET + 1, key
             checks.append('860×700: Erledigen und Wichtigkeit fluchten, Minutenfelder folgen dem Formularmaß')
+            columns, footer = reversed([widget for widget in app.iter_descendants(pane)
+                                        if isinstance(widget, m.ResponsiveColumns)])
+            for group in (columns, footer):
+                assert group.left.winfo_y() == group.right.winfo_y()
+                assert abs(group.left.winfo_width() - group.right.winfo_width()) <= 1
+                assert group.right.winfo_x() > group.left.winfo_x()
+            checklist_entry = next(widget for widget in app.iter_descendants(columns.left)
+                                   if isinstance(widget, m.tk.Entry))
+            assert checklist_entry.field_frame.winfo_height() == priority_frame.winfo_height()
+            assert checklist_entry.field_frame.winfo_width() == columns.left.winfo_width()
+            checks.append('860×700: Checkliste und Zusatzaktionen in zwei fluchtenden Spalten')
             app.close_task_inspector()
             idle()
             assert app.tree.winfo_ismapped()
             checks.append('860×700: Inhaltsinspektor, Navigation bleibt bedienbar, Schließen stellt Inhalt her')
             root.geometry('1280x800+20+20')
+            app.settings['detail_pane_width'] = 360
             idle()
             assert app.open_task_inspector(tid)
             idle()
+            groups = [widget for widget in app.iter_descendants(pane)
+                      if isinstance(widget, m.ResponsiveColumns)]
+            assert len(groups) == 2 and not app._inspector_narrow
+            for group in groups:
+                assert group.left.winfo_x() == group.right.winfo_x()
+                assert group.left.winfo_width() == group.right.winfo_width()
+                assert group.right.winfo_y() > group.left.winfo_y()
+            checks.append('360 px Seiteninspektor: Zusatzbereiche wechseln auf eine Spalte')
             title = app._detail_state['fields']['text']
             title.delete(0, 'end')
             before = copy.deepcopy(item())
