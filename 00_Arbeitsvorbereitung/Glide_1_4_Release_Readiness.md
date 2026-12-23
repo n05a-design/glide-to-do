@@ -1,12 +1,12 @@
 # Glide 1.4.0 – Release-Readiness und Release-Gate-Register
 
-Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 24.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
 
-Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Eine Veröffentlichung braucht eine gesonderte Inhaberfreigabe.
+Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
 ## Ergebnis
 
-**NO-GO für eine Veröffentlichung**, bis die unter „Release-blockierend“ genannten Punkte erledigt sind. Am Programmcode ist kein blockierender Befund nachgewiesen.
+**Freigegeben als unsignierte Vorabversion, sobald die unter „Release-blockierend“ genannten Punkte erledigt sind.** Bis dahin wird kein Tag gesetzt. Am Programmcode ist kein blockierender Befund nachgewiesen.
 
 ## Konsolidierung (23.12.2026, nach der Erstprüfung)
 
@@ -73,13 +73,15 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 ## Release-Gate-Register
 
 ### Release-blockierend
-Die [Main-Vollmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/51460850019) und der [macOS-Paketbau](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) müssen für den Freigabestand erfolgreich abschließen.
+Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.0` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
 
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
+Blockiert die gekennzeichnete Vorabversion nicht, bleibt aber offen und darf nicht als erfolgt gelten.
+
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
 
 ### Distribution und Paketierung (A-57, A-59)
-Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt heißt noch „1.4.0 – Unveröffentlicht (Entwicklungskandidat)“ und wird erst mit der Freigabe finalisiert. A-60 ist erfüllt (Stand integriert).
+Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. A-60 ist erfüllt (Stand integriert).
 
 ### Geplante Unified-Foundation-Weiterentwicklung
 A-09/A-61 (G6.6 Glide-Anteil), A-17, A-32 bis A-36 (M3.4.2 bis M3.4.5), A-58 (abschließender Checkpoint der Foundation).
@@ -115,11 +117,11 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 
 - **Signierung (23.12.2026):** vorerst weiter unsigniert beziehungsweise ad-hoc signiert. Zertifikate oder Abonnements bestehen nicht. Die SmartScreen- und Gatekeeper-Hinweise bleiben als bekannte Einschränkung in den Release Notes und Installationshinweisen.
 
+- **Veröffentlichung (24.12.2026):** 1.4.0 erscheint als unsignierte Vorabversion. Die Freigabe umfasst den Merge der Release-Angaben bei grünen Prüfungen, den Tag `v1.4.0` auf grünem Main und die Veröffentlichung des geprüften Entwurfs. Paketmanager-Einreichungen und ein reguläres Release sind nicht enthalten.
+
 ## Offene Inhaberentscheidungen
 
-1. Version und Zeitpunkt der Veröffentlichung; Vorabversion oder reguläres Release.
-2. Tag `v1.4.0` setzen (startet den Entwurf).
-3. Automatischer Neustart abgebrochener macOS-Jobs (eigener Workflow mit `actions: write`).
+1. Automatischer Neustart abgebrochener macOS-Jobs (eigener Workflow mit `actions: write`).
 
 ## Nach 1.4.0
 

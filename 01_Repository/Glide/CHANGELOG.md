@@ -110,13 +110,22 @@ Keine Versionsänderung von App, System, Shell, Bento oder Formaten. **pypdf 7.4
 
 App, System, Shell, Bento und Formate unverändert (kein Versionsschnitt durch Bauabhängigkeiten). **CodeQL-Action 4.39.7** (PR 272, Commit-Pin `536ab0cf…` bestätigt als Tag v4.39.7): schließt GHSA-r4rr-x8p7-qv2x (Registry-Tokens aus `init` konnten in späteren Schritten, Debug-Artefakten oder dem Actions-Cache sichtbar werden); `codeql.yml` setzt `tools` nicht und behält `contents: read` (Analyse zusätzlich `security-events: write`). **pypdf 7.4.1** (PR 273, Sicherheit: Speicherbegrenzung für den ASCII85-Filter, keine Weiterreichung dekodierter XObject-/XMP-Ströme): Pins und Hashes beider Plattformen gegen die PyPI-Originaldateien geprüft (Wheel `0704ea47…`, Quellpaket `b4bea2fa…`, selbst berechnet), Lizenzbeleg byteidentisch zu 7.3.1 (SHA-256 `a97ac230…` unverändert), Manifest auf Version und Quelle 7.4.1 nachgeführt. pypdf ist nicht nur Bauabhängigkeit: `ai_workspace.extract_pdf_worker` liest damit optional PDF-Text und `package_spec` nimmt es als verstecktes Import in die Pakete auf; Rückfall ohne Modul bleibt `backend_missing`. Gleichheit mit 7.3.1 an synthetischen PDF (Text, verschlüsselt, beschädigt, abgeschnitten) und `test_ai_workspace` belegt. **Neu:** `scripts/pflege/pruefe_bauabhaengigkeiten.py` (prüft Pins, Hashes, Plattformparität, BUILD-Listen, Manifest und Lizenzbelege; `--artefakte` vergleicht mit PyPI, `--schreiben` führt nur Version/Quelle bei byteidentischem Beleg nach); die Paritätsprüfung in `test_paket_macos_licenses` umfasst jetzt pypdf und alle gemeinsam gepinnten Pakete samt Hashes. `dependabot.yml`: pypdf (ausgeliefert) und die Paketierungswerkzeuge (nur Bau) bilden getrennte Gruppen.
 
-## 1.4.0 – Unveröffentlicht (Entwicklungskandidat, 20.12.2026)
+## 1.4.0 – 24.12.2026
 
-- Agenten-Skill 1.6 ist mit Glide 1.4.0 abgeglichen. Der Export übernimmt die Skillversion aus dem Manifest.
+Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0 und 1.3.1, die nicht veröffentlicht wurden.
 
-Integration des Gestaltungssystems.
+- Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.
+- Listen und Ordner ohne eigenes Pixelsymbol zeigen in der Seitenleiste und unter „Angeheftet“ ein Standardsymbol ihrer Art.
+- Seitenleiste: „Mehr anzeigen“ blendet Labels, Vorlagen und Papierkorb ein; „Einstellungen“ sitzt fest am unteren Rand.
+- Aufgabeninspektor: einheitliche Feldmaße, klarere Abschnitte und bei ausreichender Breite zwei Spalten.
+- Archivierte Listen und Ordner lassen sich direkt in ihrer Kachel mit „Aus Archiv zurückholen“ wiederherstellen.
+- Datei › Neu anlegen › Aus Vorlage öffnet die Vorlagenauswahl direkt aus dem Hauptmenü.
+- Formulardialoge behalten ihre Schaltflächen auch bei wenig Platz sichtbar, scrollen den Inhalt und brechen lange Titel um.
+- Behoben (macOS): Symbole erscheinen beim ersten Start zuverlässig, und gleichzeitige Aufrufe der Einstellungen öffnen nur einen Dialog.
+- Der Agenten-Skill 1.6 ist mit Glide 1.4.0 abgeglichen.
+- Die PDF-Bibliothek pypdf 7.4.2 enthält Sicherheitskorrekturen.
 
-App **1.4.0**, System **V1.141.0**, Glide Shell 0.22.1, Bento 0.11.0 und Formate 27/2/2/2 unverändert. Der M3-Integrationskandidat (PR #268, Merge `c1ed57d0`) wird als Anwendungsversion 1.4.0 geführt: Gestaltungssystem M3 (Kopfkachel, Rollen, Tokens), D32-Referenzkante 128 px, macOS-Symbolfontwartezeit, Modulbudget-Auslagerungen. Keine Datenformat-Änderung. Versionswechsel mit `scripts/pflege/versionswechsel.py 1.4.0 20.12.2026 --ohne-ablagekuerzung`; die Neuerungskarte „Neu in 1.4.0“ nennt die Änderungen. Veröffentlichung (Tag, Release, Signierung) ist nicht Teil dieses Schnitts und bleibt eine Inhaberentscheidung.
+Technischer Stand: App 1.4.0, Glide-System V1.141.19, Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
 
 ## M3.3 D32-Referenzkante an VIS-05 angepasst (19.12.2026)
 
