@@ -1,6 +1,6 @@
 # Glide – Übergabe an eine neue Sitzung
 
-Die laufende macOS-Abnahme verwendet den getrennten Main-Worktree auf `adc7b316`. Die lokalen Korrekturschnitte einschließlich der Feldmaße im Aufgabeninspektor sind im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md) geführt.
+Die persönliche macOS-Abnahme auf HQA-013 ist abgeschlossen. Auf dem zusammengeführten Freigabekandidaten `893d7036` sind die lokale Grundstufe und der native macOS-Volllauf bestanden. Umfang und Grenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die persönliche Abnahme und Korrekturschnitte stehen im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md).
 
 ## Status Glide 1.4.0 (führend, 20.12.2026)
 
