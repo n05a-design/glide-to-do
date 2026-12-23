@@ -124,6 +124,33 @@ def inspektor(app_path, report, *, gross=False, tempo=False):
             assert checklist_entry.field_frame.winfo_height() == priority_frame.winfo_height()
             assert checklist_entry.field_frame.winfo_width() == columns.left.winfo_width()
             checks.append('860×700: Checkliste und Zusatzaktionen in zwei fluchtenden Spalten')
+            canvas = app._detail_state['canvas']
+            description = fields['description']
+            assert description.yview() == (0.0, 1.0)
+            description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert canvas.canvasy(0) == 24, ('Mausrad über kurzer Beschreibung', canvas.yview())
+            if int(root.tk.call('info', 'patchlevel').split('.')[0]) >= 9:
+                for _ in range(3):
+                    description.event_generate('<TouchpadScroll>', delta=(-5 & 0xFFFF))
+                idle()
+                assert canvas.canvasy(0) == 39, ('Trackpad-Schritte über Beschreibung', canvas.yview())
+            original = description.get('1.0', 'end-1c')
+            description.insert('end', '\nWeitere Zeile' * 24)
+            idle()
+            description.yview_moveto(0)
+            old_top = canvas.canvasy(0)
+            description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert description.yview()[0] > 0 and canvas.canvasy(0) == old_top
+            description.yview_moveto(1)
+            for _ in range(100):
+                description.event_generate('<MouseWheel>', delta=-120)
+            idle()
+            assert canvas.yview()[1] == 1.0, ('Bildlaufende über langer Beschreibung', canvas.yview())
+            description.delete('1.0', 'end')
+            description.insert('1.0', original)
+            checks.append('Mausrad und Trackpad scrollen über der Beschreibung bis zum Formularende')
             app.close_task_inspector()
             idle()
             assert app.tree.winfo_ismapped()

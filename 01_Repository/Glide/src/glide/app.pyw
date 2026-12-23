@@ -162,6 +162,7 @@ import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 from glide_shell.color_roles import card_action_colors  # noqa: E402
 from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
+from glide_shell.workspaces import touchpad_vertical  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
 import daily_hints
@@ -27019,7 +27020,7 @@ class ListApp:
                      justify="left", anchor="w").pack(fill="x")
             return
 
-        leinwand = tk.Canvas(pane, bg=theme["card"], highlightthickness=0, bd=0)
+        leinwand = tk.Canvas(pane, bg=theme["card"], highlightthickness=0, bd=0, yscrollincrement=1)
         leiste = ThemedAutoScrollbar(pane, bg_color=theme["card"], track_color=theme["card"],
                                      thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
                                      width=10, radius=5)
@@ -27037,8 +27038,8 @@ class ListApp:
                 leinwand.itemconfigure(fenster, width=leinwand.winfo_width())
             except tk.TclError:
                 pass
-        huelle.bind("<Configure>", anpassen)
-        leinwand.bind("<Configure>", anpassen)
+        bind_resize(huelle, anpassen)
+        bind_resize(leinwand, anpassen)
         state["canvas"] = leinwand
         inhalt = tk.Frame(huelle, bg=theme["card"])
         inhalt.pack(fill="both", expand=True, padx=14, pady=12)
@@ -27442,11 +27443,8 @@ class ListApp:
         for widget in self.iter_descendants(inhalt):
             if isinstance(widget, (AppOptionMenu, LabelDropdown)):
                 widget._inspector_readonly = lambda: getattr(self, "_data_read_only", False)
-        # Mausrad über dem ganzen Bereich; Textfelder behalten ihr eigenes.
-        self.bind_mousewheel(leinwand)
-        for kind in self.iter_descendants(huelle):
-            if not isinstance(kind, tk.Text):
-                self.bind_mousewheel(kind, leinwand)
+        for kind in (leinwand, leiste, *self.iter_descendants(huelle)):
+            self.bind_mousewheel(kind, leinwand)
         if getattr(self,"_data_read_only",False):
             self.detail_status.configure(text=glide_i18n.t(
                 "inspector.read_only", "Schreibgeschützter Bestand · Angaben nur ansehen."))
@@ -70931,10 +70929,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def bind_mousewheel(self, widget, target=None):
         """Tk 8-Mausrad und Tk 9-Trackpad; Bindungen bleiben am jeweiligen Widget."""
         target = target if target is not None else widget
+        inner = widget if isinstance(widget, tk.Text) and widget is not target else None
         for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            self.bind_optional(widget, sequence, lambda event=None: self._on_mousewheel(event, target))
+            self.bind_optional(widget, sequence, lambda event=None: self._on_mousewheel(event, target, inner=inner))
         self.bind_optional(widget, "<TouchpadScroll>",
-                           lambda event=None: self._on_mousewheel(event, target, precise=True))
+                           lambda event=None: self._on_mousewheel(event, target, precise=True, inner=inner))
 
     def _scroll_text_like_class(self, widget, delta, precise=False):
         """Scrollt ein Textfeld genau wie seine eigene Tk-Klassenbindung – in Pixeln (B16).
@@ -70955,34 +70954,26 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         except tk.TclError:
             return False
 
-    def _on_mousewheel(self, event, widget, precise=False):
+    def _on_mousewheel(self, event, widget, precise=False, inner=None):
         if event is None:
             return "break"
         self.note_scrolling()
         try:
-            if isinstance(widget, tk.Text):
-                if precise:
-                    packed = int(getattr(event, "delta", 0))
-                    vertical = packed & 0xffff
-                    if vertical >= 0x8000:
-                        vertical -= 0x10000
-                    if vertical and self._scroll_text_like_class(widget, -vertical, precise=True):
-                        return "break"
-                else:
-                    delta = (120 if event.num == 4 else -120) if getattr(event, "num", None) in (4, 5) else \
-                        int(getattr(event, "delta", 0) or 0)
-                    if delta and self._scroll_text_like_class(widget, delta):
-                        return "break"
+            num = getattr(event, "num", None)
+            delta = int(getattr(event, "delta", 0) or 0)
+            vertical = touchpad_vertical(delta) if precise else {4: 120, 5: -120}.get(num, delta)
+            if inner is not None:
+                first, last = inner.yview()
+                if (vertical > 0 and first > 0) or (vertical < 0 and last < 1):
+                    return None  # Das Textfeld bewegt sich noch in dieser Richtung.
+            if isinstance(widget, tk.Text) and vertical:
+                if self._scroll_text_like_class(widget, -vertical if precise else vertical, precise=precise):
+                    return "break"
             if precise:
-                # Tk 9 kodiert X/Y als zwei vorzeichenbehaftete 16-Bit-Werte.
-                packed = int(getattr(event, "delta", 0))
-                vertical = packed & 0xffff
-                if vertical >= 0x8000:
-                    vertical -= 0x10000
                 # Der waagrechte Anteil steht in den oberen 16 Bit (TIP 684).
                 # Bis 29.09.2026 ging er verloren: Die Pinnwand ließ sich mit
                 # zwei Fingern nicht nach links und rechts schieben (R2).
-                horizontal = (packed >> 16) & 0xffff
+                horizontal = (delta >> 16) & 0xffff
                 if horizontal >= 0x8000:
                     horizontal -= 0x10000
                 if horizontal and abs(horizontal) >= abs(vertical):
@@ -70997,10 +70988,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 remainder = getattr(widget, "_glide_wheel_remainder", 0) - vertical
                 steps = int(remainder / 16)
                 widget._glide_wheel_remainder = remainder - steps * 16
-            elif getattr(event, "num", None) in (4, 5):
-                steps = -1 if event.num == 4 else 1
+            elif num in (4, 5):
+                steps = -1 if num == 4 else 1
             else:
-                delta = getattr(event, "delta", 0)
                 if not delta:
                     return "break"
                 # Tk 9 liefert auch auf dem Mac normierte 120er-Mausraddeltas;

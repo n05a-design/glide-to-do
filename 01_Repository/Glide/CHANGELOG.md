@@ -6,6 +6,8 @@
 
 Die Checkliste nutzt das Standard-Eingabefeld. Checkliste und Anhänge stehen bei ausreichender Breite neben Verknüpfungen, Voraussetzungen und Fundorten. Auch die beiden Abschlussaktionen stehen dann nebeneinander.
 
+Beim Scrollen über der Beschreibung übernimmt der Aufgabeninspektor an der Textgrenze. Trackpad-Schritte werden pixelgenau gebündelt. Die Layoutberechnung reagiert auf Größenänderungen.
+
 ## HQA-003 Einstellungsaufruf auf macOS (22.12.2026)
 
 Command + Komma und der native Einstellungsbefehl verwenden einen gemeinsamen Leerlaufauftrag. Gleichzeitige Aufrufe öffnen nur einen Dialog.

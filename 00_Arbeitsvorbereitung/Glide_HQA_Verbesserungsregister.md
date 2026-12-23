@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.7
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.8
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -37,3 +37,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.7
 - **Qualifizierung.** 113 fensterlose Tests für Planung, Aufgabenbearbeitung, Barrierefreiheitsbindungen, Modulbudget und Systemregister bestanden. Syntax, Dokumentationslinks, Shell-Konformität, App-Import und bytegleiche Python-Lieferfassung geprüft. Die ergänzte Tk-Geometrieprobe im bestehenden Inspektortest prüft Höhe und Flucht bei 860 × 700. Ihr nativer Lauf und die persönliche macOS-Sichtabnahme stehen aus.
 - **Nachschärfung nach Sichtprobe (23.12.2026).** Das Checklistenfeld übernimmt die Standardhöhe und den Textinnenrand. Checkliste und Anhänge bilden die linke Spalte. Verknüpfungen, Voraussetzungen und Fundorte stehen rechts. Die Abschlussaktionen fluchten in einer eigenen Zeile. Unter 432 px verfügbarer Inhaltsbreite wechseln beide Bereiche in eine Spalte.
 - **Native Gegenprobe.** Der erweiterte Tk-Inspektortest unter Aqua 9.1 bestand alle 25 Prüfschritte, einschließlich 860 × 700 mit zwei gleich breiten Spalten und 360 px Seiteninspektor mit einer Spalte. Speichern, Rückgängig, Verwerfen, Checklistenaktionen nach einem Schreibfehler und Wiederöffnung blieben funktionsfähig. Die korrigierte Vorschau läuft mit einer eigenen Kopie des Stadtlicht-Bestands.
+- **Bildlauf-Nachschärfung (23.12.2026).** Ein Mausradschritt über der kurzen Beschreibung bewegte den Inspektor auf `8c10b96f` nicht. Ein mehrzeiliges Feld behält seinen eigenen Bildlauf, solange es sich in Bewegungsrichtung weiterbewegen kann. Danach scrollt der Inspektor. Er bündelt die äußeren Schritte pixelgenau und aktualisiert seine Geometrie bei Größenänderungen.
+- **Rot–Grün unter Aqua 9.1.** Die native Inspektorprobe blieb zuvor beim Mausradschritt über der kurzen Beschreibung stehen. Mit der Korrektur bewegt ein Mausradschritt die äußere Ansicht um 24 px, drei kleine Trackpad-Ereignisse zusätzlich um 15 px. Eine lange Beschreibung scrollt zunächst intern. Von ihrer Unterkante aus erreicht dieselbe Geste das Formularende. Alle 26 Inspektor-Prüfschritte, die ergänzende Vorlagen-/Startseitenregression und die strenge Python-Lieferparität sind grün. Die persönliche Probe am Trackpad steht aus.
