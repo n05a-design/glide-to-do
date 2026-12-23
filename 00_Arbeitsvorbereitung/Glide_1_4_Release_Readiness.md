@@ -1,12 +1,16 @@
 # Glide 1.4.0 – Release-Readiness und Release-Gate-Register
 
-Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.18 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Eine Veröffentlichung braucht eine gesonderte Inhaberfreigabe.
 
 ## Ergebnis
 
 **NO-GO für eine Veröffentlichung**, bis die unter „Release-blockierend“ genannten Punkte erledigt sind. Am Programmcode ist kein blockierender Befund nachgewiesen.
+
+## Konsolidierung (23.12.2026, nach der Erstprüfung)
+
+Die Branches zu PR 279, 280, 281 und `codex/glide-140-ablageabgleich` werden gemeinsam integriert. Damit ändert sich der Release-Kandidat gegenüber `22a38de1`: Der Export des Agenten-Skills benennt die Datei nach der Version im Manifest (`app.pyw` und Python-Lieferung), System V1.141.19, Skill 1.6, Dokumentabgleich. Für diese Änderung gelten Grundstufe und CI-Vollmatrix; die persönliche Abnahme und die lokale macOS-Vollprüfung wurden auf `893d7036` durchgeführt und nicht wiederholt. Die Angaben unten zu Paketen, Prüfsummen und Checkpoint beschreiben `22a38de1`.
 
 ## Referenzstand
 
