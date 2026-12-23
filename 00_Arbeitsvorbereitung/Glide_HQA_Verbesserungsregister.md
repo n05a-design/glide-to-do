@@ -110,3 +110,4 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 - **Native Prüfung.** Der macOS-Oberflächentest prüfte beide Zustände, Typografie, Pfeilrichtung, Vordergrund sowie die Auswahlfarbe und das Umschalten. Die übrigen Prüfungen der Oberfläche bei 860 und 1280 px in Hell/Dunkel liefen mit.
 
 - **Beschriftung (HQA-013, 23.12.2026).** Der Inhaber präzisierte den Wortlaut zu „Mehr anzeigen“ und „Weniger anzeigen“. Beide Beschriftungen sind im macOS-Oberflächentest geprüft.
+- **Persönliche macOS-Abnahme (23.12.2026).** Der Inhaber bestätigte die Seitenleiste auf der Prüfkopie HQA-013.
