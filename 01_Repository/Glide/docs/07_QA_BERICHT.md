@@ -14,7 +14,9 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 ## HQA-005 Themenfarbe für die aktive Ansicht (23.12.2026)
 
-Prüfung der Auswahlfarbe, des Symbolkontrasts und des Wechsels zwischen Liste, Tabelle und Pinnwand siehe [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-005--themenfarbe-für-die-aktive-ansicht).
+Die einfarbige Außenkontur wurde auf `a64c8b8b` persönlich bestätigt. Prüfung der Auswahlfarbe, des Symbolkontrasts und des Wechsels zwischen Liste, Tabelle und Pinnwand siehe [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-005--themenfarbe-für-die-aktive-ansicht).
+
+**Papierkorb und Wiederherstellung (23.12.2026).** In der getrennten macOS-Prüfablage erschien „Ablageprobe Papierkorb“ nach dem Verschieben im Papierkorb und nach dem Wiederherstellen genau einmal in „Briefing und Anforderungen“. Der gespeicherte Bestand enthält die Aufgabe einmal und der Papierkorb enthält keinen zugehörigen Eintrag mehr. Die Sichtprüfung nach einem Neustart steht aus.
 
 ## HQA-004 Feldmaße im Aufgabeninspektor (23.12.2026)
 
