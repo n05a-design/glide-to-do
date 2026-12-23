@@ -117,3 +117,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 **Wiederholen nach listenübergreifendem Verschieben (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass ⌘⇧Z „Test“ erneut genau einmal nach „Briefing und Anforderungen“ verschob und ⌘Z den Punkt wieder nach „Archivprobe“ zurückbrachte. Der gespeicherte Bestand nach dem zweiten ⌘Z enthält „Test“ einmal am ursprünglichen Ort.
 
 **Labelzuweisung und Übersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Übersicht „Labels“ genau einmal in „Freigabe“ erscheint. Der gespeicherte Bestand enthält „Test“ genau einmal in „Archivprobe“ mit der zugehörigen Labelkennung.
+
+**Quellnavigation aus der Labelübersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ aus „Labels → Freigabe“ per Doppelklick und Enter die Quellliste „Archivprobe“ öffnet und dort sichtbar markiert wird.
