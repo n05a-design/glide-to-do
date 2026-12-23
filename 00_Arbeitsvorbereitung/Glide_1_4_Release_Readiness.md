@@ -71,7 +71,6 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 ### Release-blockierend
 1. PR 279 (Merge-Tor) mit grüner PR-Vollmatrix integrieren.
 2. Main-Vollmatrix des Release-Commits vollständig grün, einschließlich macOS-Paket.
-3. Inhaberentscheidung zur Signierung: unsignierte Vorabversion wie bisher, oder Developer ID und Code-Signing-Zertifikat vor der Veröffentlichung.
 
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
@@ -109,13 +108,16 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 - Ein sporadischer Linux-Zeitüberlauf beim Beenden per SIGTERM ist ungeklärt (zweimal beobachtet). Die Diagnose im Test bleibt aktiv; Speichern und Datensperre waren in den grünen Läufen korrekt.
 - GitHub vergibt macOS-Runner zeitweise nicht („capacity constraints“).
 
+## Getroffene Inhaberentscheidungen
+
+- **Signierung (23.12.2026):** vorerst weiter unsigniert beziehungsweise ad-hoc signiert. Zertifikate oder Abonnements bestehen nicht. Die SmartScreen- und Gatekeeper-Hinweise bleiben als bekannte Einschränkung in den Release Notes und Installationshinweisen.
+
 ## Offene Inhaberentscheidungen
 
-1. Signierung (siehe oben).
-2. Version und Zeitpunkt der Veröffentlichung; Vorabversion oder reguläres Release.
-3. Tag `v1.4.0` setzen (startet den Entwurf).
-4. Automatischer Neustart abgebrochener macOS-Jobs (eigener Workflow mit `actions: write`).
-5. Branch-Aufräumen nach den Merges.
+1. Version und Zeitpunkt der Veröffentlichung; Vorabversion oder reguläres Release.
+2. Tag `v1.4.0` setzen (startet den Entwurf).
+3. Automatischer Neustart abgebrochener macOS-Jobs (eigener Workflow mit `actions: write`).
+4. Branch-Aufräumen nach den Merges.
 
 ## Nach 1.4.0
 
