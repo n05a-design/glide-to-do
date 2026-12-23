@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "glide-to-do",
-  "version": "1.5",
+  "version": "1.6",
   "description": "Lokaler KI-Skill für Glide – Aufgaben, Listen, Seiten, Zeichnungen und Anhänge",
   "application": "Glide",
   "min_glide_version": "1.0.0",
@@ -10,23 +10,23 @@
   "files": [
     {
       "path": "README.md",
-      "size": 6775,
-      "sha256": "c7db7de5e2545b626b4c01685cf7ae1e7bf1a70b2872c8efe09b762fe7e76128"
+      "size": 6826,
+      "sha256": "9ffe7179e994c08a348d32c6daa067024df94ac6af0a2811f0130241753ac68b"
     },
     {
       "path": "SKILL.md",
       "size": 8937,
-      "sha256": "5766b994b47eb1245613cb069001fbce25caa4dfd817831e21d32fd086e57b10"
+      "sha256": "4ad13b014afa13f052d8b04b2d24b1622ffebd5af874cf83f4243395944044c9"
     },
     {
       "path": "VERTEILUNG.md",
-      "size": 4379,
-      "sha256": "5a731ee093e428b7cce5db077b94c866b72c2a2f28d40c10ca27c61aa8c9076e"
+      "size": 4454,
+      "sha256": "23caa62399708e78ee266c7f7bd4e60ad6d34cdb504c08146d07bdda67814e96"
     },
     {
       "path": "abdeckung.json",
       "size": 7624,
-      "sha256": "88b337dce6a376f4447582e2d78725640d20496cd66be99933adf72a789b4e0a"
+      "sha256": "b28f474170101acd98c0d881e5de5347fa7cfd61b80420c64a5e30b530f29f20"
     },
     {
       "path": "assets/beispiele/aenderungsvorschlag.glideexchange",
@@ -41,7 +41,7 @@
     {
       "path": "assets/beispiele/kontextpaket.glidecontext",
       "size": 1686,
-      "sha256": "1ec700ef5bd8a2fca372cf16f74ad61d24f289e07cc76cb43121d3d7ecee944c"
+      "sha256": "3bd7856d3bcd51d800c796b3afc5929feb177f2ca9289dfe423266310d0abc6b"
     },
     {
       "path": "assets/beispiele/notiz.glideexchange",
@@ -96,7 +96,7 @@
     {
       "path": "scripts/glide_datei.py",
       "size": 38996,
-      "sha256": "9bb8fc4cb13b42b89f4a1bd610fef30d2167ba012b0f8ad3b05b271ca24c4276"
+      "sha256": "afac82666c1f4eda635f99b2b861e3e18e5289dda514e2660a8e93ea1eacab78"
     }
   ]
 }

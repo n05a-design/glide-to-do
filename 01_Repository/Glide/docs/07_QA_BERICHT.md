@@ -1,3 +1,24 @@
+## Lokale Freigabeprüfung für Glide 1.4.0 (23.12.2026)
+
+Geprüfter Kandidat `893d7036934ff294ffc13b6306fab65dc09489c8`, Tree `0499dfd4732cb85e3d664f8576ec7185db6b1fa7`. Der Stand verbindet die persönlich abgenommene HQA-013-Fassung mit Main `bf8e8c99` und der Anpassung zweier Scroll-Gegenproben. App 1.4.0, System V1.141.18, Shell 0.23.1, Bento 0.11.0 und Formate 27/2/2/2.
+
+| Lokale Prüfung | Ergebnis |
+|---|---|
+| Strenge CI-Grundstufe | 19 von 19 Schritten bestanden. Enthält Versions-, Dokumentations-, Werkzeug- und Fachlogikprüfungen, die Tk-Startprobe und den bytegleichen Abgleich der Python-Lieferfassung. |
+| Native macOS-Vollprüfung | Exitcode 0 auf arm64 mit Python 3.14.11 und Tk 9.1.0 Aqua. 158 Schritte ausgeführt und bestanden. Dazu zählen die nativen Tcl-Zugangsprüfungen, Einstellungen und Seitenleiste, Showcase sowie Erzeugung und Inhaltsabgleich der Beispiel- und Releasedaten. |
+| Ausgenommene Schritte | Zwei Schritte wurden übersprungen. Die automatische Screenshot-Sammlung unterstützt macOS in diesem Prüfschritt nicht. Die menschliche Sichtprüfung ist separat dokumentiert. |
+| Scroll-Gegenproben | Beide positiven Suiten liefen grün. Das absichtliche Unterdrücken des Scrollens und der Rückfall beim Scrollen über Seitenbilder wurden jeweils mit der erwarteten Fehlermeldung erkannt. |
+
+Die persönliche macOS-Runde auf HQA-013 ist im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md) abgeschlossen. Der lokale Volllauf belegt den Quellstand. Native Distributionspakete, Plattform-CI und die Veröffentlichungsfreigabe haben eigene Nachweise.
+
+## Plattformnachweise und Stand der Ablage (23.12.2026)
+
+- Auf `893d7036` bestanden die automatisierte Linux- und Windows-Vollprüfung samt eigenständigem Windows-Paket, Dokumentation und CodeQL. Die beiden macOS-GitHub-Läufe dieses Commits wurden ohne begonnenen Bau abgebrochen. Der lokale native macOS-Volllauf ist oben belegt. [Linux, Windows und Paket](https://github.com/n05a-design/glide-to-do/actions/runs/51355149759) · [CodeQL](https://github.com/n05a-design/glide-to-do/actions/runs/51355667708)
+- Auf Main `22a38de1` bestanden der native Paketbau für macOS arm64 mit isolierter Startprobe, Dokumentation und CodeQL. Die Linux-Vollprüfung für diesen Commit ist bestanden. Die Windows-Vollprüfung war beim Abgleich noch aktiv. Gegenüber `893d7036` änderten sich der SIGTERM-Test und die Dokumentation. [Mac-Paket](https://github.com/n05a-design/glide-to-do/actions/runs/51419127071) · [Main-Plattformmatrix](https://github.com/n05a-design/glide-to-do/actions/runs/51419126996)
+- Versionen, Abgleich und Freigabegrenzen gelten für den jeweils genannten Stand. Der Agenten-Skill-Abgleich ist ein Folgeschnitt. Die Artefakte des früheren Main-Stands belegen daher dessen Lieferstand.
+- Für den Skill-Abgleich bestanden die 18 Prüfungen zu Manifest, Datenvertrag, Beispielen und Exportdateiname sowie 13 Prüfungen der Shell-Importregeln. Die beiden projektlokalen Skill-Kopien sind identisch.
+- Für den Ablage- und Skill-Abgleich auf Basis von `22a38de1` bestand die lokale strenge Grundstufe mit 19 von 19 Schritten einschließlich Versionsprüfung, Tk-Start und bytegleicher Lieferfassung. Die native KI-Darstellungsprüfung (T325) bestand mit Beispielen, Vollprobe und Gegenproben. Plattform-Vollmatrix und Distributionspakete sind für diesen Folgeschnitt gesondert nachzuweisen.
+
 ## Persönliche macOS-Teilabnahme auf `7a48df88` (22.12.2026)
 
 Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und Tk 9.1 Aqua. Seitenverlauf vom Überblick zu Wuppertal, zurück und vorwärts einschließlich korrekter Seitenleistenmarkierung bestanden. Galerievorschau ohne Verzerrung, Blättern mit gemeinsamem Wechsel von Bild und Titel sowie Rückkehr ins Kachelraster mit Esc bestätigt. Einzelnachweise zu den Menü- und Einstellungsbefunden stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md).
