@@ -241,7 +241,11 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         assert tree.icon_canvas.type(marker) == "image"
         image = tree.icon_canvas._triangle_image
         assert image.height() > image.width()
-        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["text"]))
+        assert "system" not in tree.item(disclosure, "tags")
+        assert "disclosure" in tree.item(disclosure, "tags")
+        assert str(tree.tag_configure("disclosure", "foreground")) == app.theme["muted"]
+        assert str(app.style.lookup(tree.cget("style"), "font")) == str(app.sidebar_row_font())
+        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["muted"]))
         assert int(tree.cget("height")) == len(tree.get_children())
         tree.selection_set(disclosure)
         tree.draw_icons()
@@ -254,6 +258,8 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
         tree.draw_icons()
         image = tree.icon_canvas._triangle_image
         assert image.width() > image.height()
+        assert "disclosure" in tree.item(disclosure, "tags")
+        assert image.get(0, 0) == tuple(v // 256 for v in tree.winfo_rgb(app.theme["muted"]))
         assert int(tree.cget("height")) == len(tree.get_children())
         target = next(i for i in tree.get_children() if tree.set(i, 'title').strip() == 'Vorlagen')
         x, y, width, height = tree.bbox(target, 'icon')

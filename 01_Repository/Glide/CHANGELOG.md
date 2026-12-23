@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
+
+„Mehr Ansichten“ und „Weniger zeigen“ übernehmen Schrift, Pfeilgröße und gedeckte Vordergrundfarbe von „Angeheftet“.
+
 ## HQA-011 Fokus nach dem Schließen der Einstellungen (23.12.2026)
 
 Beim Öffnen der Einstellungen per Mausklick kehrt der Fokus nach dem Schließen zum vorherigen Bedienelement zurück. Bei Tastaturbedienung bleibt die sichtbare Fokusrückgabe auf „Einstellungen“ erhalten.

@@ -14,6 +14,10 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
+
+Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-012--dezenter-umschalter-für-weitere-ansichten).
+
 ## HQA-011 Fokus nach dem Schließen der Einstellungen (23.12.2026)
 
 Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-011--fokus-nach-dem-schließen-der-einstellungen).

@@ -1,7 +1,7 @@
-# Glide-System V1.141.16
+# Glide-System V1.141.17
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.16 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.16` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.17 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.17` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.16 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.17** | 23.12.2026 | HQA-012: Mehr Ansichten und Weniger zeigen folgen der dezenten Gestaltung von Angeheftet. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.16** | 23.12.2026 | HQA-011: Einstellungsdialog gibt den Fokus nach Schließen an das bisherige Bedienelement zurück. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.15** | 23.12.2026 | HQA-010: Bündige Hover-Fläche und bedarfsgerechter Tooltip für Einstellungen. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.14** | 23.12.2026 | HQA-009: Einheitliche Klappdreiecke sowie ruhigere, bündige Zeilen für Angeheftet. | App 1.4.0 · Shell 0.23.0 · Bento 0.11.0 · Formate 27/2/2/2 |

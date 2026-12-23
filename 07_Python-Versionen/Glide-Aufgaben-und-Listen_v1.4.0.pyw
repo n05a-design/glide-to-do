@@ -4836,13 +4836,14 @@ class SystemNavigation(GlideTreeview):
             x, y, width, height = bounds
             tags = self.item(iid, "tags")
             fill = theme["selection"] if iid in selected else theme["hover"] if "hover" in tags else grund
-            foreground = theme["selection_text"] if iid in selected else theme["text"]
+            ink = "muted" if "disclosure" in tags else "text"
+            foreground = theme["selection_text" if iid in selected else ink]
             canvas.create_rectangle(0, y, width, y + height, fill=fill, outline=fill)
             symbol = self.set(iid, "icon")
             cx, cy = width / 2, y + height / 2 - self.ICON_RISE
             if iid == "sidebar:secondary":
                 direction = "▾" if self.app.settings.get("sidebar_secondary_expanded") else "▸"
-                marker = TriangleLabel.marker_image(canvas, direction, self.app.sidebar_section_font(), foreground)
+                marker = TriangleLabel.marker_image(canvas, direction, self.app.sidebar_row_font(), foreground)
                 canvas.create_image(cx, cy, image=marker, tags=("disclosure",))
             else:
                 canvas.create_text(cx, cy + self.app.symbol_row_shift(symbol), text=symbol,
@@ -40484,7 +40485,7 @@ class ListApp:
                          else glide_i18n.t("sidebar.show_more", "Mehr Ansichten"))
             more_iid = "sidebar:secondary"
             self.system_listbox.insert("", "end", iid=more_iid, text=more_text,
-                values=(self.SIDEBAR_SECTION_ARROWS[secondary_expanded], "", more_text), tags=("system",))
+                values=(self.SIDEBAR_SECTION_ARROWS[secondary_expanded], "", more_text), tags=("disclosure",))
             self.sidebar_rows.append(("view", "secondary"))
             self.sidebar_iid_to_row[more_iid] = ("view", "secondary")
 
@@ -47578,6 +47579,7 @@ class ListApp:
                 )
             except tk.TclError:
                 pass
+            self.system_listbox.tag_configure("disclosure", foreground=self.theme["muted"])
             for sidebar_tree_name in ("system_listbox", "sidebar_listbox", "pages_listbox", "notes_listbox", "drawings_listbox"):
                 sidebar_tree = getattr(self, sidebar_tree_name, None)
                 if sidebar_tree is None:

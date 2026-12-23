@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.16
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.17
 
 ## HQA-001 – Showcase-Hinweisdialog
 
@@ -100,3 +100,11 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.16
 - **Befund (23.12.2026).** Nach dem Schließen des per Maus geöffneten Dialogs wurde der Fokusrahmen um „Einstellungen“ sichtbar. Der Mausklick hatte vor dem Öffnen das Rücksprungziel für den Fokus gewechselt.
 - **Korrektur.** Der Einstellungszugang in beiden Leistenbreiten erhält den bisherigen Fokus bei Mausbedienung. Nach Aktivierung per Tastatur kehrt der Fokus mit sichtbarer Markierung zur Einstellungszeile zurück.
 - **Native Rot–Grün-Prüfung.** Der erweiterte Einstellungstest reproduzierte nach Mausklick und Schließen über die Fensteraktion den falschen Fokus in der breiten und schmalen Leiste auf HQA-010. Auf HQA-011 bestanden beide Fälle mit Rückkehr zum vorherigen Element und ohne Fokusrahmen auf der Einstellungszeile. Öffnen per Enter und sichtbare Fokusrückgabe zur Einstellungszeile bestanden ebenfalls.
+
+## HQA-012 – Dezenter Umschalter für weitere Ansichten
+
+**P2 · Seitenleiste · lokal korrigiert auf `codex/glide-hqa-012-dezente-ansichten`.**
+
+- **Befund (23.12.2026).** „Mehr Ansichten“ und „Weniger zeigen“ hatten dieselbe auffällige Schrift wie die primären Systemansichten.
+- **Korrektur.** Beide Zustände verwenden wie „Angeheftet“ die Schrift normaler Seitenleistenzeilen und dieselbe gedeckte Farbe für Text und Klappdreieck.
+- **Native Prüfung.** Der macOS-Oberflächentest prüfte beide Zustände, Typografie, Pfeilrichtung, Vordergrund sowie die Auswahlfarbe und das Umschalten. Die übrigen Prüfungen der Oberfläche bei 860 und 1280 px in Hell/Dunkel liefen mit.
