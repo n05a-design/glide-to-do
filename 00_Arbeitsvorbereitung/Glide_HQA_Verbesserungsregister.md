@@ -121,3 +121,5 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.18
 **Quellnavigation aus der Labelübersicht (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ aus „Labels → Freigabe“ per Doppelklick und Enter die Quellliste „Archivprobe“ öffnet und dort sichtbar markiert wird.
 
 **Labelwechsel per Ziehen (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Labelübersicht beim Ziehen von „Freigabe“ nach „Warten“ genau einmal in der Zielgruppe erscheint. ⌘Z stellt „Freigabe“ wieder her. Die Aufgabe bleibt in „Archivprobe“.
+
+**Abschluss der persönlichen macOS-Abnahmerunde (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Als erledigt markieren“ aus der Labelübersicht direkt in „Archivprobe“ wirkte. ⌘Z stellte den offenen Zustand mit „Freigabe“ wieder her. Der gespeicherte Endstand enthält „Test“ einmal in „Archivprobe“, offen und mit „Freigabe“. Damit ist diese persönliche Runde abgeschlossen. Die vollständige Veröffentlichungsvorbereitung bleibt eine eigene Prüfung.
