@@ -12,10 +12,12 @@ Das Modul kennt weder Daten noch Texte; Farben, Ränder und die Bildlaufleiste
 kommen vom Aufrufer. Lange Titel und Hinweise brechen um, statt den Dialog auf
 Bildschirmbreite zu dehnen.
 """
+import sys
 import tkinter as tk
 from types import SimpleNamespace
 
 import interaction_policy as glide_interaction
+from glide_shell import window_geometry
 from glide_shell.custom_controls import ThemedAutoScrollbar
 
 SCROLL_STEP = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
@@ -23,6 +25,10 @@ TEXT_MARGIN = 8   # Abstand eines fokussierten Elements zum Rand des Sichtfelds
 BAR_WIDTH = 10
 CONTENT_MIN_HEIGHT = 96   # Resthöhe von Liste, Tabelle oder Textfeld in der Mindestgröße
 MIN_SCREEN_SHARE = 0.88   # wie ListApp.DIALOG_MAX_SCREEN_SHARE
+MIN_DIALOG_SIDE = 360     # kleiner begrenzt der Bildschirmanteil keinen Dialog
+TASKBAR_RESERVE = 40      # untere Systemleiste, wo das System die nutzbare Fläche nicht nennt
+MENU_BAR_RESERVE = 40     # Menüleiste von macOS: Höher gelegene Fenster schiebt das System darunter
+MAX_TITLE_HEIGHT = 60     # größerer Abstand zwischen Rahmen und Inhalt ist keine Titelleiste
 INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
 
 
@@ -52,6 +58,95 @@ def settle(dialog):
     for action in getattr(dialog, "_glide_settle", ()):
         action()
     dialog.update_idletasks()
+
+
+def _windows_monitor(window):
+    """(nutzbare Fläche des Bildschirms unter `window`, Höhe einer Titelleiste) laut Windows."""
+    import ctypes
+    from ctypes import wintypes
+
+    class MonitorInfo(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT), ("work", wintypes.RECT),
+                    ("flags", wintypes.DWORD)]
+
+    user32 = ctypes.WinDLL("user32")
+    user32.MonitorFromWindow.argtypes = (wintypes.HWND, wintypes.DWORD)
+    user32.MonitorFromWindow.restype = wintypes.HMONITOR
+    user32.GetMonitorInfoW.argtypes = (wintypes.HMONITOR, ctypes.POINTER(MonitorInfo))
+    info = MonitorInfo(size=ctypes.sizeof(MonitorInfo))
+    nearest = 2
+    if not user32.GetMonitorInfoW(user32.MonitorFromWindow(window.winfo_id(), nearest), ctypes.byref(info)):
+        return None
+    work = info.work
+    # SM_CYCAPTION, SM_CYSIZEFRAME und SM_CXPADDEDBORDER ergeben den Rahmen über dem Inhalt.
+    title = sum(user32.GetSystemMetrics(index) for index in (4, 33, 92))
+    return (work.left, work.top, work.right - work.left, work.bottom - work.top), title
+
+
+def usable_area(parent):
+    """((links, oben, Breite, Höhe), Titelhöhe): Platz für einen Dialog über `parent`.
+
+    Windows nennt die Fläche ohne Taskleiste für den Bildschirm, auf dem
+    `parent` steht. Sonst gilt Tks Bildschirm abzüglich der Systemleisten.
+    Steht `parent` mit der Mitte daneben, also auf einem weiteren Bildschirm,
+    den Tk nicht meldet, reicht die Fläche bis an dessen Ränder; der Dialog
+    spränge sonst auf den Hauptbildschirm.
+    """
+    if sys.platform == "win32":
+        try:
+            monitor = _windows_monitor(parent)
+            if monitor is not None:
+                return monitor
+        except (AttributeError, OSError, ValueError):
+            pass
+    title = max(0, min(parent.winfo_rooty() - parent.winfo_y(), MAX_TITLE_HEIGHT))
+    x, y, width, height = _rectangle(parent)
+    screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
+    if 0 <= x + width // 2 < screen_width and 0 <= y + height // 2 < screen_height:
+        top = MENU_BAR_RESERVE if sys.platform == "darwin" else 0
+        return (0, top, screen_width, screen_height - TASKBAR_RESERVE - top), title
+    left, top = min(0, x), min(0, y - title)
+    return (left, top, max(screen_width, x + width) - left, max(screen_height, y + height) - top), title
+
+
+def _rectangle(window):
+    return window.winfo_rootx(), window.winfo_rooty(), window.winfo_width(), window.winfo_height()
+
+
+def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE):
+    """Größe und Lage eines Dialogs: vollständig auf der nutzbaren Fläche des Bildschirms.
+
+    Der eine Weg für alle Dialoge, mit und ohne eigene Größenvorgabe. Eine
+    Mindestgröße, die nicht auf den Bildschirm passt, wird verkleinert: Der
+    Inhalt hat Bildlauf, unerreichbare Schaltflächen haben keinen Ausweg.
+    """
+    area, title = usable_area(parent)
+    width = min(max(width, dialog.winfo_reqwidth()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
+    height = min(max(height, dialog.winfo_reqheight()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
+    least = limit_minsize(dialog, area, title)
+    placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), _rectangle(parent), area, title,
+                                        anchor)
+    dialog.geometry(window_geometry.format_geometry(*placed))
+    dialog._glide_layout_measured = True
+
+
+def limit_minsize(dialog, area, title):
+    """Begrenzt die Mindestgröße auf die nutzbare Fläche und liefert sie."""
+    least = dialog.minsize()
+    fitting = min(least[0], area[2]), min(least[1], area[3] - title)
+    if fitting != tuple(least):
+        dialog.minsize(*fitting)
+    return fitting
+
+
+def prepare(dialog, parent):
+    """Letzter Schritt vor dem Anzeigen: Dialoge ohne eigenen Aufruf von `place` und spätere Mindestgrößen."""
+    if getattr(dialog, "_glide_layout_measured", False):
+        limit_minsize(dialog, *usable_area(parent))
+        return
+    settle(dialog)
+    requested = window_geometry.parse(dialog.geometry()) or (0, 0)
+    place(dialog, parent, *requested[:2])
 
 
 def keep_below(content):

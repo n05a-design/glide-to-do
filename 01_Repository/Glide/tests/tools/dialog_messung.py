@@ -182,6 +182,14 @@ def bestand(app, mod, ordner):
     }
 
 
+def bildschirm_vorgeben(mod, breite, hoehe):
+    """Tk meldet einen kleineren Bildschirm; die Monitorabfrage von Windows entfällt dafür."""
+    mod.tk.Misc.winfo_screenwidth = lambda _fenster: breite
+    mod.tk.Misc.winfo_screenheight = lambda _fenster: hoehe
+    if hasattr(mod.glide_form, "_windows_monitor"):
+        mod.glide_form._windows_monitor = lambda _fenster: None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
@@ -192,6 +200,7 @@ def main():
     parser.add_argument("--design", choices=("light", "dark"), default="light")
     parser.add_argument("--fenster", default="1280x800")
     parser.add_argument("--leiste", type=int, default=40, help="Höhe der Taskleiste bei 100 %%")
+    parser.add_argument("--bildschirm", help="kleineren Bildschirm vorgeben, etwa 1280x720 (Full HD bei 150 %%)")
     parser.add_argument("--dialog", action="append")
     parser.add_argument("--bild", action="store_true", help="PNG je Dialog (ImageMagick `import`)")
     args = parser.parse_args()
@@ -201,6 +210,8 @@ def main():
         os.environ["GLIDE_DATA_DIR"] = str(Path(ordner) / "daten")
         mod = lade_app(args.app.resolve())
         mod.glide_i18n.set_language(args.sprache)
+        if args.bildschirm:
+            bildschirm_vorgeben(mod, *map(int, args.bildschirm.split("x")))
         root = mod.tk.Tk()
         root.tk.call("tk", "scaling", float(root.tk.call("tk", "scaling")) * args.skalierung)
         fehler = []
@@ -227,8 +238,10 @@ def main():
             dialog.lift()
             idle(dialog, 8)
             unten = dialog.winfo_rooty() + dialog.winfo_height()
+            rechts = dialog.winfo_rootx() + dialog.winfo_width()
             aktuell["natuerlich"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()],
-                                         schirm=max(0, unten - nutzbar), **befunde(dialog), **achsen(dialog))
+                                         schirm=max(0, unten - nutzbar, rechts - root.winfo_screenwidth(),
+                                                    -dialog.winfo_rootx(), -dialog.winfo_rooty()), **befunde(dialog), **achsen(dialog))
             if args.bild:
                 import subprocess
                 subprocess.run(["import", "-window", str(dialog.winfo_id()), str(args.out / (aktuell["name"] + ".png"))],

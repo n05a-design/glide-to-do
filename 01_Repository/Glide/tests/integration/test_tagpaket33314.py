@@ -453,12 +453,20 @@ app.on_close()
 
         def cancel_dialog(attempt=0):
             windows = [w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and w.title()=="Zeitblock"]
-            if windows:
+            # Tk leitet Tasten an das Fenster mit Fokus. Der Dialog bekommt ihn erst nach
+            # dem Anzeigen (HQA-018); ein früheres Escape ginge am Dialog vorbei.
+            focus = root.focus_get() if windows else None
+            if focus is not None and focus.winfo_toplevel() is windows[0]:
+                escaped.append(True)
                 windows[0].event_generate("<Escape>")
-            elif attempt < 40:
+            elif attempt < 200:
                 root.after(25, lambda: cancel_dialog(attempt+1))
+            elif windows:
+                windows[0].destroy()
+        escaped = []
         root.after(25, cancel_dialog)
         press(app.tree, "<Control-Shift-T>")
+        assert escaped, "Zeitblockdialog bekam binnen 5 s keinen Fokus"
         assert app.lists == before and len(app.undo_stack) == depth
         checks.append("Echter Zeitblockdialog: Escape lässt Bestand und Undo unverändert")
 

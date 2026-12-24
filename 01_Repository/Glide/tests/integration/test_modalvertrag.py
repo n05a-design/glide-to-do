@@ -652,12 +652,26 @@ def fall_fokus_drittes_ausstehend(u):
     drittes.geometry("240x100+200+200")
     drittes.focus_force()
     u.pruefe(not drittes.winfo_ismapped(), "Vorbedingung: drittes Fenster ist schon angezeigt")
-    modal_session._settle_focus(d, modal_session.FOCUS_WAITS_MS, True)
+    # macOS gibt dem dritten Fenster den Fokus beim Anzeigen ohnehin zurück; der
+    # verfrühte Zugriff des Dialogs zählt deshalb unabhängig vom Endstand.
+    verfrueht = []
+    original = d.focus_force
+
+    def focus_force():
+        if not drittes.winfo_ismapped():
+            verfrueht.append(True)
+        original()
+
+    d.focus_force = focus_force
+    # Ältere Fassungen kennen `settled` nicht: Rot soll dort der Produktfehler sein, kein TypeError.
+    argumente = (d, modal_session.FOCUS_WAITS_MS, True)
+    modal_session._settle_focus(*argumente[:len(inspect.signature(modal_session._settle_focus).parameters)])
     ende = time.monotonic() + .6
     while time.monotonic() < ende:
         u.root.update()
         time.sleep(.005)
     fokus = u.fokus()
+    u.pruefe(not verfrueht, "Dialog nahm den Fokus, bevor das dritte Fenster angezeigt war")
     u.pruefe(fokus is not None and fokus.winfo_toplevel() is drittes, f"drittes Fenster verlor den Fokus an {fokus!r}")
 
 

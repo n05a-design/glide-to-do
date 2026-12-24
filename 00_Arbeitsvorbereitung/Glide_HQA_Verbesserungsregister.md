@@ -189,6 +189,16 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 - **Korrektur.** Der Paketbau nimmt den Skill auf, die Suche findet ihn im Paket.
 - **Nachweis.** Unit-Tests grün. Maßgeblich sind die Paketjobs der CI und die Startprobe auf beiden Plattformen.
 
+## HQA-021 – Dialoge auf kleinen Bildschirmen
+
+**P2 · alle Dialoge · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Windows, simulierter Bildschirm).** Bei 1280 × 720 (Full HD bei 150 %) ragen 24 von 26 Dialogen unter die Taskleiste, bei 960 × 540 (200 %) 25 von 26. Betroffen sind die Schaltflächen am unteren Rand.
+- **Ursache.** Dialoge standen über dem Hauptfenster und durften so weit reichen wie dieses. Das Hauptfenster startet mit 1280 × 860 und ist mindestens 700 px hoch, auf diesen Bildschirmen also immer höher als die nutzbare Fläche. Taskleiste und Titelleiste zählten nicht mit, feste Mindestgrößen bis 660 px passten nicht. Der Fall tritt im normalen Betrieb ein.
+- **Korrektur.** `form_dialog.place` setzt Größe und Lage aller Dialoge auf der nutzbaren Fläche des Bildschirms, auf dem das Hauptfenster steht; Windows nennt sie ohne Taskleiste. Zu große Mindestgrößen werden verkleinert. Speicherstatus, Sicherungsübersicht und Komponenten-Galerie stehen jetzt ebenfalls über dem Hauptfenster. Sicherungsübersicht und Verlauf behalten auch in der Mindestgröße ihre Liste.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_dialoge_m342.py` prüft zusätzlich die Lage auf 1280 × 720 und 960 × 540: vorher 41 Überstände, nachher keiner. Dazu Unit-Tests für `window_geometry.place_over`.
+- **Offen.** Gegentest unter Windows und macOS, Ansicht mit echter Skalierung und zweitem Bildschirm. Die Mindestgröße des Hauptfensters (860 × 700) passt weiterhin nicht auf diese Bildschirme und ist nicht Teil dieser Korrektur.
+
 ## M3.4.2 – Verwaltungs-, Austausch- und Informationsdialoge
 
 - **Messung (24.12.2026, Linux/Tk 8.6, künstliche Daten).** 26 Dialoge bei 100, 150 und 200 %. Vor der Änderung bei 100 % Befunde in 12 Dialogen, bei 150 % 14 Befunde.
