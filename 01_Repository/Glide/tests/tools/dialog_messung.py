@@ -24,8 +24,10 @@ import json
 import os
 import sys
 import tempfile
+import tkinter.font as tkfont
 import traceback
 from pathlib import Path
+from tkinter import ttk
 from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
@@ -66,14 +68,39 @@ def name_von(widget):
     return f"{widget.winfo_class()}:{' '.join(text.split())[:44]}"
 
 
+def nicht_angeordnet(widget):
+    """Eingabefeld in einem Rahmen, den niemand angeordnet hat: Tk meldet das nicht, das Feld fehlt still."""
+    if widget.winfo_class() not in ("Frame", "Entry", "Text", "Listbox"):
+        return False
+    kinder = [kind for kind in widget.winfo_children() if kind.winfo_manager()]
+    return widget.winfo_class() != "Frame" or any(kind.winfo_class() in ("Entry", "Text", "Listbox") for kind in kinder)
+
+
+def tabellenbefund(tabelle):
+    """Tabelle ohne Glide-Stil (Zeilenhöhe des Systems, unter Windows zu flach) oder mit zu flachen Zeilen."""
+    stil = ttk.Style(tabelle)
+    name = str(tabelle.cget("style"))
+    if not name:
+        return "ohne Stil"
+    zeile = int(stil.lookup(name, "rowheight") or 20)
+    schrift = tkfont.Font(root=tabelle, font=stil.lookup(name, "font") or "TkDefaultFont").metrics("linespace")
+    return f"Zeile {zeile} px, Schrift {schrift} px" if zeile < schrift + 2 else None
+
+
 def befunde(dialog):
     """Unerreichbare und beschnittene Bestandteile des angezeigten Dialogs."""
     weg, rand, text = [], [], []
 
     def gehe(widget, sicht, rollt):
         for kind in widget.winfo_children():
-            if kind.winfo_class() in ("Toplevel", "Menu") or not kind.winfo_manager():
+            if kind.winfo_class() in ("Toplevel", "Menu"):
                 continue
+            if not kind.winfo_manager():
+                if nicht_angeordnet(kind):
+                    weg.append(f"nicht angeordnet: {name_von(kind)} {kind}")
+                continue
+            if kind.winfo_class() == "Treeview" and tabellenbefund(kind):
+                weg.append(f"Tabelle {tabellenbefund(kind)}: {kind}")
             if not kind.winfo_ismapped():
                 if not (rollt or widget.winfo_class() in ROLLT) and kind.winfo_reqwidth() > 1:
                     weg.append(name_von(kind))

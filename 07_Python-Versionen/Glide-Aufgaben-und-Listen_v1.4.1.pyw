@@ -67720,6 +67720,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         query = tk.StringVar(dialog)
         frame, field = self._make_field(search)
         frame.pack(side="left", fill="x", expand=True)
+        field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         entry = tk.Entry(field, name="backup_filter", textvariable=query, font=app_font(10),
                          bg=theme["input"], fg=theme["text"], insertbackground=theme["text"],
                          relief="flat", bd=0, highlightthickness=0)
@@ -67728,7 +67729,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         area.pack(fill="both", expand=True)
         glide_form.keep_below(area)
         tree = GlideTreeview(area, name="backup_files", columns=("date", "size", "kind"),
-                            show="tree headings", selectmode="browse", height=7)
+                            show="tree headings", selectmode="browse", height=7, style="Dialog.Treeview")
         tree.heading("#0", text=glide_i18n.t("menu.file", "Datei"))
         tree.column("#0", width=260, minwidth=110, stretch=True)
         for key, title, width in (("date", glide_i18n.t("ui.show_backup_catalog.changed", "Geändert"), 128), ("size", glide_i18n.t("drawing.frame.size", "Größe"), 86),

@@ -17,6 +17,7 @@ Vorabversion, unsigniert. Entwicklungskandidat, noch nicht veröffentlicht. Sie 
 - Schnellerfassung und andere Dialoge öffnen mit dem Cursor im ersten Eingabefeld. Vorher ging sofort getippter Text verloren.
 - Druck, Kalenderexport, KI-Import, App-Sicherung, „Daten und Sicherheit“ und die Verwaltungsdialoge halten ihre Schaltflächen auch in kleinen Fenstern und bei großer Skalierung erreichbar.
 - Dialoge bleiben auf kleinen Bildschirmen vollständig sichtbar, etwa bei Full HD mit 150 oder 200 % Skalierung. Vorher konnten Schaltflächen unter der Taskleiste liegen.
+- Sicherungsübersicht: Das Suchfeld ist wieder sichtbar, die Tabellenzeilen sind nicht mehr abgeschnitten.
 - Kompaktmodus: Der Knopf „More“ ist in der englischen Oberfläche wieder sichtbar, lange Aufgabentitel enden mit „…“.
 - Die Überschrift des Stundenrasters erscheint in der englischen Oberfläche auf Englisch.
 - „KI-Skill exportieren“ findet den Skill jetzt auch im fertigen Paket.

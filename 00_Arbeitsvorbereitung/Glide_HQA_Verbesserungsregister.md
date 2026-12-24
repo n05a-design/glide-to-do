@@ -199,6 +199,22 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_dialoge_m342.py` prüft zusätzlich die Lage auf 1280 × 720 und 960 × 540: vorher 41 Überstände, nachher keiner. Dazu Unit-Tests für `window_geometry.place_over`.
 - **Offen.** Gegentest unter Windows und macOS, Ansicht mit echter Skalierung und zweitem Bildschirm. Die Mindestgröße des Hauptfensters (860 × 700) passt weiterhin nicht auf diese Bildschirme und ist nicht Teil dieser Korrektur.
 
+## HQA-022 – Suchfeld der Sicherungsübersicht
+
+**P2 · Sicherungsübersicht · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Vom Suchfeld ist nur ein Strich zu sehen, die Tabelle schneidet Zeilen ab.
+- **Ursache.** Der innere Feldrahmen aus `_make_field` war nie angeordnet. Der Tabelle fehlte der Stil `Dialog.Treeview`, unter Windows galten deshalb 17 px Zeilenhöhe.
+- **Korrektur.** Feldrahmen angeordnet, Tabelle nutzt den Dialogstil. Alle übrigen Aufrufe von `_make_field` und alle Tabellen in Dialogen sind im Code geprüft und nicht betroffen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `dialog_messung.py` meldet jetzt nicht angeordnete Eingabefelder und Tabellen ohne Stil; `test_dialoge_m342.py` ist auf dem vorherigen Stand rot. Gegentest unter Windows und macOS offen.
+
+## HQA-023 – Einstellungen öffnen an der alten Stelle
+
+**P3 · Einstellungen · nach 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
+- **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen.
+
 ## M3.4.2 – Verwaltungs-, Austausch- und Informationsdialoge
 
 - **Messung (24.12.2026, Linux/Tk 8.6, künstliche Daten).** 26 Dialoge bei 100, 150 und 200 %. Vor der Änderung bei 100 % Befunde in 12 Dialogen, bei 150 % 14 Befunde.
