@@ -7,6 +7,7 @@ import re
 
 TARGETS = {"macos-arm64": ("darwin", "arm64", "osx-arm64-tcl9"),
            "windows-x64": ("win32", "x86_64", "win-x64-tcl9")}
+SKILL_FOLDER = "skills/glide-to-do"
 CONSTANTS = frozenset(("APP_NAME", "APP_VERSION", "APP_BUNDLE_ID", "APP_USER_MODEL_ID"))
 
 
@@ -79,6 +80,27 @@ def manifest(source, target):
         raise ValueError("Schriftressourcen fehlen")
     if not any(p.startswith("resources/logo/") for p in files):
         raise ValueError("Logoressourcen fehlen")
+    return files
+
+
+def skill_manifest(repository):
+    """Dateien des KI-Skills als {Paketpfad: SHA-256} für „KI-Skill exportieren“ (HQA-020).
+
+    Der Skill liegt neben `src`, nicht darunter; im Paket steht er unter
+    `skills/glide-to-do` neben der App (`find_agent_skill_dir`).
+    """
+    repository = Path(repository)
+    files = {}
+    for path in sorted((repository / SKILL_FOLDER).rglob("*")):
+        relative = path.relative_to(repository)
+        if path.suffix == ".pyc" or any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
+            continue
+        if path.is_symlink():
+            raise ValueError("Skill-Symlink ist kein nachvollziehbarer Paketbestand: " + relative.as_posix())
+        if path.is_file():
+            files[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if not {SKILL_FOLDER + "/SKILL.md", SKILL_FOLDER + "/MANIFEST.json"} <= set(files):
+        raise ValueError("Unvollständiger KI-Skill")
     return files
 
 

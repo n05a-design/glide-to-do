@@ -200,6 +200,19 @@ def settings_probe(app, settle):
     return opened
 
 
+def skill_probe(app, folder, extraction, digests):
+    """„KI-Skill exportieren“ mit dem mitgelieferten Skill ausführen (HQA-020)."""
+    import zipfile
+    assert Path(app.find_agent_skill_dir()).resolve() == (extraction / "skills/glide-to-do").resolve()
+    target = Path(folder) / "ki-skill.zip"
+    assert app.export_agent_skill(target_path=str(target)) is True, "KI-Skill-Export im Paket gescheitert."
+    with zipfile.ZipFile(target) as archive:
+        exported = {"skills/" + name.replace("\\", "/"): hashlib.sha256(archive.read(name)).hexdigest()
+                    for name in archive.namelist()}
+    assert exported == digests, "Der exportierte KI-Skill weicht vom Quellstand ab."
+    return len(exported)
+
+
 def smoke(report_path):
     result = {"eigenstaendiger_pruefstart": True, "exitcode": 1}
     root = app = None
@@ -268,6 +281,7 @@ def smoke(report_path):
                 license_file = (extraction / name).resolve()
                 assert license_file.is_relative_to(bundle) and license_file.is_file(), name
                 assert hashlib.sha256(license_file.read_bytes()).hexdigest() == digest, name
+            skill_files = skill_probe(app, folder, extraction, inputs["skill_sha256"])
             assert inputs["version"] == mod.APP_VERSION
             families = {str(value).casefold() for value in mod.tkfont.families(root=root)}
             required_families = tuple(dict.fromkeys(mod.glide_fonts.actual_family(family)
@@ -334,7 +348,7 @@ def smoke(report_path):
                           native_anbieter={key:Path(value).resolve().relative_to(bundle).as_posix()
                                            for key,value in providers.items()},
                           windows_geladene_bibliotheken=loaded_proof,
-                          ressourcen_sha256_geprueft=len(resources),
+                          ressourcen_sha256_geprueft=len(resources), ki_skill_dateien_exportiert=skill_files,
                           lizenzdateien_sha256_geprueft=len(inputs["licenses_sha256"]), logo_geladen=True,
                           gebuendelte_schriften_verfuegbar=list(required_families),
                           dnd_version=dnd_version, native_dnd_bibliotheken=dnd_libraries,

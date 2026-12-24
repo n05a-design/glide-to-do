@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Inhaltsstand damals (08.12.2026): Glide 1.3.1, Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Inhaltsstand damals (08.12.2026): Glide 1.3.1, Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
 > **Inhaberbestätigung M1 (17.12.2026):** Die persönliche macOS-Abnahme (alle sechs vorgesehenen Bereiche) sowie die persönliche Windows-A10-Abnahme des qualifizierten `main`-Commits `e7705836` wurden am 17.12.2026 durch den Inhaber als bestanden bestätigt und als Freigabe für die produktive lokale G6.2-Integration auf `735bf214` (System `V1.138`) hinterlegt. Diese Bestätigung gilt ausschließlich für den `main`-Stand `e7705836`; für den neuen produktiv integrierten G6.2-Kandidaten (einschließlich Screenreader-/Sichtprüfung aller drei Seitenleistenzustände in `ListApp`) bleibt eine erneute Abnahme offen.
 

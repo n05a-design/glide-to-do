@@ -36,6 +36,10 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
             root.update_idletasks()
             root.update()
 
+    def fokus_in(dialog):
+        """Escape geht an das Fenster mit Fokus; ein Mensch drückt es erst bei sichtbarem Dialog."""
+        return str(root.focus_get() or "").startswith(str(dialog))
+
     pump()
     schritte = []
     # Über (seit G6.4 Kategorie des gemeinsamen Einstellungsrahmens): Framework- und Laufzeitangaben aus dem
@@ -247,7 +251,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
         app.WINDOWS_CHROME_RETRY_DELAYS_MS = (60_000,) * len(chrome_delays)
     def inspect_settings():
         dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "settings_view")), None)
-        if dlg is None:
+        if dlg is None or not fokus_in(dlg):
             root.after(40, inspect_settings)
             return
         view = dlg.settings_view
@@ -280,7 +284,7 @@ with tempfile.TemporaryDirectory(prefix="glide-eco-qa-", ignore_cleanup_errors=T
     form_check = {}
     def inspect_form():
         dlg = next((w for w in root.winfo_children() if isinstance(w, mod.tk.Toplevel) and hasattr(w, "_item_form_tabs")), None)
-        if dlg is None:
+        if dlg is None or not fokus_in(dlg):
             root.after(40, inspect_form)
             return
         tabs = dlg._item_form_tabs

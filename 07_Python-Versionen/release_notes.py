@@ -21,10 +21,11 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
-    "1.4.0": (
+    "1.4.1": (
         "Ein einheitliches Gestaltungssystem prägt Kopfkachel, Karten, Schaltflächen und Dialoge.",
         "Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.",
         "Symbole erscheinen auf dem Mac schon beim ersten Start; das Mausrad scrollt auch in Dialogen.",
+        "Dialoge öffnen mit dem Cursor im ersten Feld und halten ihre Schaltflächen auch bei wenig Platz erreichbar.",
         "Aufgaben, Listen und Einstellungen bleiben beim Versionswechsel unverändert.",
     ),
     "1.3.1": (

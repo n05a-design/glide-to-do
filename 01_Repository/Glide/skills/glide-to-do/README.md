@@ -1,8 +1,8 @@
 # Glide-Agenten-Skill `glide-to-do`
 
-Stand 23.12.2026 · Glide 1.4.0 · Aufgabenformat 27
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27
 
-Skillversion `1.6` (Feld `metadata.version` in `SKILL.md`), abgeglichen mit Glide 1.4.0 und Austauschformat 2.
+Skillversion `1.6` (Feld `metadata.version` in `SKILL.md`), abgeglichen mit Glide 1.4.1 und Austauschformat 2.
 
 Mit diesem Skill legen KI-Agenten ihre Ergebnisse direkt als Dateien an, die Glide importiert: Recherchen und Berichte als Seite, Aufgaben-, Einkaufs- und Projektlisten mit Ordnern, Terminen, Aufwand und Labels, Notizen, Pixelzeichnungen und Änderungsvorschläge zu vorhandenen Aufgaben. Glide prüft jede Datei, zeigt eine Vorschau und übernimmt sie mit einem einzigen Rückgängig-Schritt. Der Skill braucht weder Netz noch Schlüssel und schreibt nie in den Glide-Datenordner.
 
