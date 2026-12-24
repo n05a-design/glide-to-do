@@ -8,7 +8,7 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 |---|---|---|
 | HQA-001 bis HQA-013 und persönliche macOS-Runde | In `main` integriert. Persönliche Runde abgeschlossen. | Prüfung der fertigen Distribution bleibt ein eigener Schritt. |
 | M3.4.1 Formulardialoge und D116 Standardsymbole | Implementiert und in `main` integriert. | Persönliche Sichtprüfung der noch offenen Plattformfälle, insbesondere Windows und DPI. |
-| M3.4.2 Verwaltungsdialoge | Messkampagne vorbereitet. Implementierung offen. | Bestandsmessung je Teilpaket. |
+| M3.4.2 Verwaltungsdialoge | Für 1.4.1 umgesetzt (System V1.141.21): 26 Dialoge gemessen, belegte Mängel an Aktionsleisten und Bildlauf behoben. Linux/Tk 8.6 geprüft. | Nativer Lauf auf macOS und Windows, persönliche Abnahme. |
 | M3.4.2b, M3.4.3 und M3.4.4 | Folgearbeiten eingeplant. | Komplexe Masken, gemeinsame Komponenten und Hauptansichten nach der geplanten Reihenfolge abarbeiten. |
 | M3.4.5 und Glide-1.4.0-Freigabeprüfung | Technische Prüfung begonnen. Lokale macOS-Prüfung abgeschlossen. | Die Prüfung der Distribution und die Veröffentlichungsentscheidung sind offen. Die M3.4-Gesamtmigration läuft getrennt weiter. |
 | CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | Prüfergebnisse des finalen Main-Stands bestätigen. |
@@ -332,7 +332,7 @@ flowchart TD
 
 ### 4.1 Vollständige Feature-Matrix (Post-Release Glide 1.0.2 & Roadmap)
 
-Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.0 sowie dem aktuellen Entwicklungsstand auf `main`:
+Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.1 sowie dem aktuellen Entwicklungsstand auf `main`:
 
 | Produktbereich | Feature-ID | Funktion & Umfang | Tatsächliches Quellmodul | Implementierungssymbol | Release v1.0.2 | Main | Geplanter Ausbau | Dokumentationsreferenz | Prüfbeleg |
 |---|---|---|---|---|---|---|---|---|---|

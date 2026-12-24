@@ -2,7 +2,7 @@
 
 Der lokale Quellkandidat 1.3.1 (System V1.135, Shell 0.19.1, Bento 0.10.2) liegt auf dem Entwicklungsbranch `codex/d104-runtime-31411-integration` über Main `d34e193b`; letzter veröffentlichter Prerelease ist v1.2.1. Python-Lieferstand, native Pakete und veröffentlichter Prerelease haben getrennte Nachweise. Für diesen Entwicklungsschnitt sind keine Veröffentlichung und kein Tag vorgesehen.
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Inhaltsstand damals (16.12.2026): Glide 1.3.1, Glide-System V1.135
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Inhaltsstand damals (16.12.2026): Glide 1.3.1, Glide-System V1.135
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 

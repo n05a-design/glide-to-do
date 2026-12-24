@@ -150,7 +150,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
         if canvas.winfo_height() <= 1 or not widget.winfo_viewable():
             return  # noch nicht angeordnet: kein Bildlauf aus einem Zwischenzustand
         first = dialog.tk_focusNext()
-        for _ in range(200):  # erstes Feld im Inhaltsbereich 
+        for _ in range(200):  # erstes Feld im Inhaltsbereich
             if first is None or str(first).startswith(str(outer) + "."):
                 break
             first = first.tk_focusNext()

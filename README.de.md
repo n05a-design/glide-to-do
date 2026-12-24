@@ -81,7 +81,7 @@ Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
 
 Glide 1.2.1 ist als offizieller **öffentlicher Prerelease** unter [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) verfügbar. Die eigenständigen Pakete bündeln Python, Tk, Schriften und Abhängigkeiten; eine separate Python-Installation ist für die Binärpakete nicht erforderlich.
 
-> **Quellcode und Downloads.** Der Entwicklungsstand 1.4.0 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
+> **Quellcode und Downloads.** Der Entwicklungsstand 1.4.1 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
 
 | Plattform | Download-Asset | Größe | Hinweise |
 |---|---|---|---|
@@ -159,7 +159,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0
+Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.21 · Glide Shell 0.23.2 · Glide Bento 0.11.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

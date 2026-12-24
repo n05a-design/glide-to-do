@@ -1,6 +1,6 @@
 # Glide-Marketing: Übersicht
 
-Stand 23.12.2026 · Glide 1.4.0 (Entwicklungskandidat) · öffentlich verfügbar ist 1.2.1
+Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat) · öffentlich verfügbar ist 1.2.1
 
 Einstieg für Bilder, Texte, Webseite und Kampagnen. Diese Seite zeigt Zuständigkeiten und Entscheidungen. Inhalte stehen im jeweils führenden Dokument.
 

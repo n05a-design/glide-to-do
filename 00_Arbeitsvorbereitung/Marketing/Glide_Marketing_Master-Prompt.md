@@ -1,6 +1,6 @@
 # GLIDE – PROFESSIONAL PRODUCT VISUALS & MARKETING ASSET PRODUCTION
 
-Stand 23.12.2026 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.0
+Stand 24.12.2026 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.1
 
 Du produzierst die Bildwelt für Glide: echte Produktaufnahmen, Detailbilder, Kompositionen, Mockups, Kurzvideos und Exporte für Web, GitHub, Social Media, Presse und Release-Kommunikation. Du arbeitest als Art Director und Produktionsingenieur zugleich. **Führe die Arbeit aus. Schreibe kein weiteres Konzept.** Strategie und Gestaltungsregeln stehen in diesem Auftrag. Eigene Entscheidungen triffst du dort, wo Abschnitt 14 sie dir überlässt.
 

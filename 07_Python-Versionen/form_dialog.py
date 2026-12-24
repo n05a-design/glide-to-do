@@ -20,6 +20,9 @@ from glide_shell.custom_controls import ThemedAutoScrollbar
 
 SCROLL_STEP = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
 TEXT_MARGIN = 8   # Abstand eines fokussierten Elements zum Rand des Sichtfelds
+BAR_WIDTH = 10
+CONTENT_MIN_HEIGHT = 96   # Resthöhe von Liste, Tabelle oder Textfeld in der Mindestgröße
+MIN_SCREEN_SHARE = 0.88   # wie ListApp.DIALOG_MAX_SCREEN_SHARE
 INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
 
 
@@ -28,6 +31,51 @@ def wrapped_label(parent, theme, text, font, *, color="text", width=460, **optio
     label = tk.Label(parent, text=text, bg=theme["bg"], fg=theme[color], font=font, anchor="w",
                      justify="left", wraplength=width, **options)
     return label
+
+
+def wrap_with(area, *labels, limit=700):
+    """Der Umbruch der Beschriftungen folgt der Breite von `area`, höchstens `limit`."""
+    def wrap(event):
+        for label in labels:
+            label.configure(wraplength=max(240, min(limit, event.width - TEXT_MARGIN)))
+    area.bind("<Configure>", wrap, add="+")
+
+
+def on_settle(dialog, action):
+    """Merkt eine Anpassung vor, die `settle` vor dem Zentrieren des Dialogs ausführt."""
+    dialog._glide_settle = getattr(dialog, "_glide_settle", ()) + (action,)
+
+
+def settle(dialog):
+    """Legt die natürliche Größe fest; `_center_dialog` ruft das bei verborgenem Dialog auf."""
+    dialog.update_idletasks()
+    for action in getattr(dialog, "_glide_settle", ()):
+        action()
+    dialog.update_idletasks()
+
+
+def keep_below(content):
+    """Hält alles unter dem dehnbaren `content` (Liste, Tabelle, Textfeld) erreichbar.
+
+    Für Dialoge mit eigenem Bildlauf im Inhalt. Tk vergibt den Platz in
+    Packreihenfolge: Steht die Aktionsleiste nach der Liste, verschwindet sie
+    bei begrenzter Höhe zuerst. Die Elemente darunter kommen deshalb in der
+    Packreihenfolge vor den Inhalt; Aussehen in natürlicher Größe und
+    Tabreihenfolge bleiben gleich. Die Mindesthöhe lässt dem Inhalt mindestens
+    `CONTENT_MIN_HEIGHT`, soweit der Bildschirm das zulässt. Wirkt beim Zentrieren.
+    """
+    dialog = content.winfo_toplevel()
+
+    def apply():
+        slaves = content.master.pack_slaves()
+        for widget in reversed(slaves[slaves.index(content) + 1:]):
+            widget.pack_configure(side="bottom", before=slaves[0])
+        natural = content.winfo_reqheight()
+        need = dialog.winfo_reqheight() - natural + min(natural, CONTENT_MIN_HEIGHT)
+        width, height = dialog.minsize()
+        dialog.minsize(width, max(height, min(need, int(dialog.winfo_screenheight() * MIN_SCREEN_SHARE))))
+
+    on_settle(dialog, apply)
 
 
 def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
@@ -44,16 +92,19 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     canvas = tk.Canvas(viewport, bg=background, highlightthickness=0, bd=0, yscrollincrement=SCROLL_STEP)
     scrollbar = ThemedAutoScrollbar(viewport, bg_color=background, track_color=background,
                                     thumb_color=theme["input_border"], active_thumb_color=theme["muted"],
-                                    width=10, radius=5)
+                                    width=BAR_WIDTH, radius=5)
     scrollbar.set_command(canvas.yview)
     canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left", fill="both", expand=True)
-    outer = tk.Frame(canvas, bg=background, padx=pad_x)
+    outer = tk.Frame(canvas, bg=background)
     window = canvas.create_window((0, 0), window=outer, anchor="nw")
     body = tk.Frame(outer, bg=background)
-    body.pack(fill="both", expand=True, pady=(pad_y, 0))
+    body.pack(fill="both", expand=True, padx=pad_x, pady=(pad_y, 0))
+    # Ohne gesetzten Anfangsfokus beginnt Tab im Inhalt, nicht bei den Schaltflächen
+    # (Tk folgt der Stapelreihenfolge der Geschwister).
+    footer.lift()
 
-    armed = {"on": False}
+    armed = {"on": False, "width": 0}
 
     def fit(_event=None):
         if not dialog.winfo_exists():
@@ -70,8 +121,11 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
         if need > canvas.winfo_height() + 1:
             if not scrollbar.winfo_manager():
                 scrollbar.pack(side="right", fill="y", before=canvas)
+                # Die Leiste steht im rechten Rand: Der Inhalt behält Breite und Flucht zur Aktionsleiste.
+                body.pack_configure(padx=(pad_x, max(0, pad_x - BAR_WIDTH)))
         elif scrollbar.winfo_manager():
             scrollbar.pack_forget()
+            body.pack_configure(padx=pad_x)
         canvas.itemconfigure(window, width=width, height=height)
         canvas.configure(scrollregion=(0, 0, width, height))
         # Erst mit angeordnetem Bildlaufbereich folgt der Bildlauf dem Fokus (kein Bildlauf aus einem Zwischenzustand).
@@ -79,6 +133,12 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
         # Die natürliche Dialoggröße folgt weiter dem Inhalt.
         if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != outer.winfo_reqwidth():
             canvas.configure(height=need, width=outer.winfo_reqwidth())
+
+        if armed["width"] != width:
+            # Beschriftungen, die der Breite folgen, melden ihre neue Höhe erst nach der
+            # Anordnung; die feste Höhe des Bildlaufinhalts verdeckt diese Meldung.
+            armed["width"] = width
+            later(30, fit)
 
     outer.bind("<Configure>", fit)
     canvas.bind("<Configure>", fit)
@@ -90,7 +150,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
         if canvas.winfo_height() <= 1 or not widget.winfo_viewable():
             return  # noch nicht angeordnet: kein Bildlauf aus einem Zwischenzustand
         first = dialog.tk_focusNext()
-        for _ in range(200):  # erstes Feld im Inhaltsbereich (die feste Aktionsleiste liegt davor in der Reihenfolge)
+        for _ in range(200):  # erstes Feld im Inhaltsbereich
             if first is None or str(first).startswith(str(outer) + "."):
                 break
             first = first.tk_focusNext()
@@ -172,7 +232,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     dialog.bind("<FocusIn>", focus_in, add="+")
     for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
         dialog.bind(sequence, wheel, add="+")
-    def settle():
+    def natural_size():
         """Natürliche Größe festlegen: Beschriftungen, die erst nach der Breite umbrechen
         (`dialog_label`), ändern ihren Höhenbedarf erst nach der Anordnung."""
         if not dialog.winfo_exists():
@@ -185,4 +245,5 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
             if vorher == (outer.winfo_reqwidth(), outer.winfo_reqheight()):
                 break
 
-    return SimpleNamespace(body=body, footer=footer, canvas=canvas, scrollbar=scrollbar, reveal=reveal, fit=settle)
+    on_settle(dialog, natural_size)
+    return SimpleNamespace(body=body, footer=footer, canvas=canvas, scrollbar=scrollbar, reveal=reveal, fit=natural_size)

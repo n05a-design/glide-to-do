@@ -1,6 +1,6 @@
-# Glide 1.4.0 – Release-Readiness und Release-Gate-Register
+# Glide 1.4.1 – Release-Readiness und Release-Gate-Register
 
-Stand 24.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
@@ -127,4 +127,4 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 
 ## Nach 1.4.0
 
-M3.4.2 → M3.4.2b → M3.4.3 → M3.4.4 → M3.4.5, dann G6.6 und die Framework-Übernahme (E07A, E07B), danach Glide 1.5 mit M4 bis M7.
+M3.4.2 ist für 1.4.1 umgesetzt, die native Abnahme steht aus. Danach M3.4.2b → M3.4.3 → M3.4.4 → M3.4.5, dann G6.6 und die Framework-Übernahme (E07A, E07B), danach Glide 1.5 mit M4 bis M7.
