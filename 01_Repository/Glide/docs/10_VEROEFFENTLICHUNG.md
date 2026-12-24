@@ -1,8 +1,8 @@
 # Veröffentlichung – Glide
 
-Stand 24.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Glide-System V1.141.21 · Glide Shell 0.23.2 · Glide Bento 0.11.0
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Inhaltsstand damals (16.12.2026): Glide 1.3.1, Glide-System V1.135
+Nächstes Release ist Glide 1.4.1 (Inhaberentscheidung vom 24.12.2026). 1.4.0 wird nicht einzeln veröffentlicht und geht darin auf. Zuletzt veröffentlicht ist v1.2.1. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 

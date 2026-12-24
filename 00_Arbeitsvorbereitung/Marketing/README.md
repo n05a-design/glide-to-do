@@ -88,16 +88,16 @@ Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen
 
 ### Mit dem fertigen Stand 1.4.1 nachführen
 
-Die Projektseiten nennen nur, was in Main `f8f97869` enthalten ist. Alles Weitere erst eintragen, wenn es in Main ist und die Pakete geprüft sind.
+Die Projektseiten nennen den auf `entwicklung` zusammengeführten Stand 1.4.1 (einschließlich HQA-017–020 und M3.4.2). Offen bleiben ausschließlich die zwei betroffenen Bildmotive.
 
 | Punkt | Stand 24.12.2026 | Betroffen |
 |---|---|---|
 | Textkante der Seitenleiste (HQA-017) | in Main | Text steht; Bilder `pinnwand` (vier Dateien) und `paar` (zwei Dateien) neu aufnehmen |
-| Stundenraster auf Englisch | in Arbeit | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour prüfen |
-| KI-Skill-Export im Paket | in Arbeit | „Neu in 1.4.1“ ergänzen; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
-| Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in Arbeit | „Neu in 1.4.1“ ergänzen; kein Bild betroffen |
-| Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in Arbeit | „Neu in 1.4.1“ ergänzen; kein GitHub-Bild betroffen |
-| Version, Standzeilen, technische Kennungen | Quellstand 1.4.0 | `VERSION` und Standzeilen gemeinsam in der Produktarbeit anheben; bis dahin nennen die Standzeilen der Projektseiten 1.4.0 |
+| Stundenraster auf Englisch | in `entwicklung` (Text nachgeführt) | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour prüfen |
+| KI-Skill-Export im Paket | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
+| Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein Bild betroffen |
+| Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein GitHub-Bild betroffen |
+| Version, Standzeilen, technische Kennungen | Quellstand 1.4.1 | `VERSION`, Standzeilen und Projektseiten auf 1.4.1 angehoben |
 
 Tour, PDFs und Hero-Bilder in der lokalen Ablage zeigen die Seitenleiste teilweise ebenfalls. Sie werden mit derselben Aufnahmerunde erneuert.
 

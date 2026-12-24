@@ -138,6 +138,8 @@ Hell oder dunkel, mit eigener Akzentfarbe und Schrift. Fotos, Linien und Aufgabe
 - **Aufgeräumter Inspektor:** Einheitliche Felder und klarere Abschnitte, bei genug Breite in zwei Spalten.
 - **Kürzere Wege:** Archivierte Listen und Ordner holst du direkt in ihrer Kachel zurück. Vorlagen öffnest du über **Datei › Neu anlegen › Aus Vorlage**.
 - **Sauberere Fotos unter Windows und Linux:** Verkleinerte Bilder erscheinen nicht mehr als grobes Mosaik.
+- **Bessere Dialoge und Fokus:** Schnellerfassung und Dialoge öffnen mit dem Cursor im ersten Feld und halten ihre Schaltflächen auch in kleinen Fenstern und bei hoher Skalierung erreichbar.
+- **Kompaktmodus und Skill-Export:** Im Kompaktmodus ist „More“ wieder sichtbar, lange Titel enden mit „…“, das Stundenraster ist auf Englisch übersetzt und „KI-Skill exportieren“ funktioniert auch im fertigen Paket.
 
 1.4.1 enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden. [Vollständiger Änderungsverlauf](01_Repository/Glide/CHANGELOG.md)
 
@@ -151,7 +153,7 @@ Hell oder dunkel, mit eigener Akzentfarbe und Schrift. Fotos, Linien und Aufgabe
 
 **[Glide 1.4.1 auf GitHub herunterladen](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1)**
 
-> **Quellcode und Downloads.** Der Entwicklungsstand 1.4.1 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
+Alle Pakete liegen auf der Release-Seite, jeweils mit einer SHA-256-Prüfsumme. Python und alle benötigten Bibliotheken sind enthalten.
 
 | System | Paket | So startest du |
 |---|---|---|
