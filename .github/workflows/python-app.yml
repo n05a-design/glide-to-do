@@ -566,8 +566,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Selbsttest der Eingaberegeln
-        run: python3 -B .github/scripts/test_pruefeingaben.py -v
+      - name: Selbsttest der Eingaberegeln und des lokalen Mac-Werkzeugs
+        run: |
+          python3 -B .github/scripts/test_pruefeingaben.py -v
+          python3 -B .github/scripts/test_mac_qualifizierung.py -v
       - name: Fingerabdrücke mit früheren Nachweisen vergleichen
         id: abgleich
         env:
