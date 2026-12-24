@@ -17,7 +17,7 @@ This contract applies to follow-up projects that keep `glide_shell` as a managed
 
 | Version | New | For follow-up projects |
 |---|---|---|
-| 0.23.2 | `modal_session.bring_to_front` focuses the dialog's remembered input field instead of the window and waits briefly until the field is displayed. | No change required. |
+| 0.23.2 | `modal_session.bring_to_front` focuses the dialog's remembered input field instead of the window and waits briefly until the field is displayed. A third window that takes the focus meanwhile keeps it. | No change required. |
 | 0.23.1 | Settings button factories can supply tooltip text through `tooltip_text()`. Empty text suppresses the tooltip. | Optional. |
 | 0.23.0 | Optional `settings_button_factory(parent, host)` on `WorkspaceHost` for styling and laying out the Settings row. | The shell manages the divider, tooltip and widget lifetime. The factory defaults to the standard appearance. |
 | 0.22.1 | New module `design_contract` (Shell package 31, D115): Tk-free semantic design contract with 26 roles (spacing, insets, type, component metrics, icon size, radii, borders), scaling rules (`geometry`, `font`, `fixed`), `EXCLUDED` list, `scaled_font_size`, `validate` | Purely additive, backward compatible. Adopting hosts read roles via `design_contract.value(name)`; nothing changes until a host uses them |

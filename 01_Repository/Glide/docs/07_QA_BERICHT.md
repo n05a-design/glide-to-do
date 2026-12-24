@@ -37,9 +37,11 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 ## Glide 1.4.1: HQA-018 bis HQA-020 und M3.4.2 (24.12.2026)
 
-Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 19 Fällen und 12 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 20 Fällen und 13 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
 
 Native Mac-Prüfung auf `527a5452` und `4bae1919` (macOS 27.3.1, Tk 9.1.0): Paket, DMG und Startprobe grün, kein Produktfehler. Zwei Prüfungen maßen auf dem Mac falsch und sind korrigiert; der Mac-Nachweis dieser Korrekturen steht aus. `dialog_messung.py` hielt die macOS-Vorgabe von 15 px für eine eigene Mindesthöhe und maß vier Dialoge damit statt mit 400 px. `kompakt_verlorenes_loslassen` holte Glide nach dem Wechsel zum Finder im Hintergrundmodus nicht zurück, die folgende Taste kam deshalb nicht an. Die Erwartungen beider Prüfungen sind unverändert.
+
+Die Windows-Vollprüfung auf `4bae1919` war in `test_modalvertrag.py` rot. `fokus_drittes_fenster` traf einen Produktfehler aus HQA-018: Der verzögerte Anfangsfokus eines Dialogs nahm einem inzwischen geöffneten dritten Fenster den Fokus. Er ist behoben, der neue Fall `fokus_drittes_sofort` belegt ihn ohne Zeitabhängigkeit. `escape` schickte die Taste nach festen 40 ms, bevor der Dialog den Fokus hatte; der Fall wartet jetzt höchstens 5 s auf diesen Fokus und scheitert, wenn er ausbleibt. Beides ist unter Linux vorher rot und nachher grün; der Windows-Nachweis steht aus.
 
 ## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
 

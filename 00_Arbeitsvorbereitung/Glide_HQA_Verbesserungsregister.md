@@ -170,7 +170,8 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 - **Befund (24.12.2026).** Die Schnellerfassung öffnet ohne Cursor im Titelfeld, sofort getippter Text geht verloren.
 - **Ursache.** `modal_session.bring_to_front` rief `focus_force` auf dem Fenster auf, nachdem der Dialog sein Feld fokussiert hatte.
 - **Korrektur.** Der Fokus geht auf das gemerkte Feld. Ist es noch nicht angezeigt, folgen kurze Wiederholungen; beim Schließen entfällt der ausstehende Versuch.
-- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py` und `test_modalvertrag.py` mit zwei neuen Gegenproben. Unter macOS und Windows offen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py` und `test_modalvertrag.py` mit drei neuen Gegenproben. Unter macOS im Vordergrund grün, unter Windows offen.
+- **Nachkorrektur.** Die Windows-Vollprüfung auf `4bae1919` zeigte, dass der verzögerte Anfangsfokus einem inzwischen geöffneten dritten Fenster den Fokus nahm. Dieses Fenster behält ihn jetzt (Fall `fokus_drittes_sofort`).
 
 ## HQA-019 – Kompaktmodus und Stundenraster
 

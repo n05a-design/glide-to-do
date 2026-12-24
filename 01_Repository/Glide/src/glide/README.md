@@ -13,7 +13,7 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.141.21** | 24.12.2026 | M3.4.2: Aktionsleisten der Verwaltungs-, Austausch- und Informationsdialoge verankert. HQA-017: gemeinsame Textkante der Seitenleiste. HQA-018: Anfangsfokus modaler Dialoge. HQA-019: Kompaktmodus und Stundenraster auf Englisch, gekürzte Titel. HQA-020: Agenten-Skill in den Paketen. Werkzeug T414, Tests T415 und T416. | App 1.4.1 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 |
+| **V1.141.21** | 24.12.2026 | M3.4.2: Aktionsleisten der Verwaltungs-, Austausch- und Informationsdialoge verankert. HQA-017: gemeinsame Textkante der Seitenleiste. HQA-018: Anfangsfokus modaler Dialoge. HQA-019: Kompaktmodus und Stundenraster auf Englisch, gekürzte Titel. HQA-020: Agenten-Skill in den Paketen. Werkzeug T414, Tests T415 bis T417. | App 1.4.1 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.20** | 24.12.2026 | HQA-014: Kopfzeile bleibt beim Wechsel in den und aus dem Kompaktmodus über der Werkzeugzeile. HQA-015: Verkleinerte Fotos ohne Mosaik, neuer Baustein `image_preview.scaled_copy`. HQA-016: Pakete enthalten die Laufzeitdateien von `glide_shell`. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.19** | 23.12.2026 | Agenten-Skill 1.6 mit Glide 1.4.0 abgeglichen. Der Dateiname des Skill-Exports folgt dem Manifest. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.18** | 23.12.2026 | HQA-013: Einheitliche Beschriftung „Mehr anzeigen“ und „Weniger anzeigen“. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |

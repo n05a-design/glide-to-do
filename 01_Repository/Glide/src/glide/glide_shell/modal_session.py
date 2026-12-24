@@ -25,6 +25,7 @@ Vertrag (festgehalten in `tests/integration/test_modalvertrag.py`):
   behalten das letzte Wort.
 - Anfangsfokus (HQA-018): Ein vor dem Warten im Dialog fokussiertes Feld hat
   nach dem Öffnen den Eingabefokus; ohne ein solches Feld hat ihn das Fenster.
+  Nimmt vorher ein inzwischen geöffnetes drittes Fenster den Fokus, behält es ihn.
 
 Die Attributnamen `_glide_modal_active` und `_glide_modal_finished` bleiben
 aus Kompatibilität: Einstellungsdialog und Fensterwechsel der App lesen sie.
@@ -124,6 +125,7 @@ def bring_to_front(dialog):
         dialog.lift()
         if _focus_field(dialog):
             return
+        dialog._glide_focus_before = _toplevel_of(_focus_now(dialog))
         # Kein `update_idletasks`: Ein Leerlaufauftrag dürfte den Dialog hier schon schließen.
         _after_display(dialog, FOCUS_WAITS_MS)
     except tk.TclError:
@@ -162,6 +164,8 @@ def _settle_focus(dialog, waits):
     try:
         if not dialog.winfo_exists() or dialog.grab_current() not in (None, dialog):
             return  # geschlossen, oder inzwischen wartet ein anderer Dialog
+        if _focus_elsewhere(dialog):
+            return  # ein inzwischen geöffnetes Fenster behält den Fokus
         if _focus_field(dialog):
             return
         if not waits:
@@ -173,6 +177,14 @@ def _settle_focus(dialog, waits):
             _settle_later(dialog, waits[0], ())
     except (KeyError, tk.TclError):
         pass
+
+
+def _focus_elsewhere(dialog):
+    """Liegt der Fokus in einem Fenster, das weder der Dialog noch sein Ausgangspunkt ist?"""
+    window = _toplevel_of(_focus_now(dialog))
+    known = (None, dialog, getattr(dialog, "_glide_focus_before", None), dialog.nametowidget("."),
+             _toplevel_of(dialog.master))
+    return all(window is not other for other in known)
 
 
 def _focus_field(dialog):
@@ -210,6 +222,14 @@ def _inside(widget, window):
         except (KeyError, tk.TclError):
             return False
     return name == prefix or name.startswith(prefix + ".")
+
+
+def _toplevel_of(widget):
+    """Fenster des Widgets oder None, auch wenn es inzwischen verschwunden ist."""
+    try:
+        return widget.winfo_toplevel() if widget is not None else None
+    except (KeyError, tk.TclError):
+        return None
 
 
 def _focus_now(root):
