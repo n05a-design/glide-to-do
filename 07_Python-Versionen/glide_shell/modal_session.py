@@ -143,10 +143,10 @@ def _after_display(dialog, waits):
     _settle_later(dialog, "idle", waits)
 
 
-def _settle_later(dialog, delay, waits):
+def _settle_later(dialog, delay, waits, settled=False):
     """Merkt den nächsten Versuch am Dialog; `_cancel_settle` nimmt ihn beim Schließen zurück."""
     root = dialog.nametowidget(".")
-    dialog._glide_focus_job = (root, root.after(delay, _settle_focus, dialog, waits))
+    dialog._glide_focus_job = (root, root.after(delay, _settle_focus, dialog, waits, settled))
 
 
 def _cancel_settle(dialog):
@@ -159,8 +159,13 @@ def _cancel_settle(dialog):
             pass
 
 
-def _settle_focus(dialog, waits):
-    """Fokussiert das gewünschte Feld; ohne Wunsch das Fenster, sobald alles angezeigt ist."""
+def _settle_focus(dialog, waits, settled=False):
+    """Fokussiert das gewünschte Feld; ohne Wunsch das Fenster, sobald alles angezeigt ist.
+
+    `settled` heißt: Beim vorigen Versuch war schon alles angezeigt. Der Inhalt
+    kann trotzdem noch folgen, deshalb bekommt das Fenster den Fokus erst eine
+    Runde später.
+    """
     try:
         if not dialog.winfo_exists() or dialog.grab_current() not in (None, dialog):
             return  # geschlossen, oder inzwischen wartet ein anderer Dialog
@@ -168,13 +173,12 @@ def _settle_focus(dialog, waits):
             return  # ein inzwischen geöffnetes Fenster behält den Fokus
         if _focus_field(dialog):
             return
-        if not waits:
-            dialog.focus_force()
-        elif _display_pending(dialog):
-            _settle_later(dialog, waits[0], waits[1:])
+        pending = _display_pending(dialog)
+        pending = pending or _window_pending(dialog)
+        if waits and (pending or not settled):
+            _settle_later(dialog, waits[0], waits[1:], not pending)
         else:
-            # Der Inhalt kann noch folgen: erst eine Runde später bekommt das Fenster den Fokus.
-            _settle_later(dialog, waits[0], ())
+            dialog.focus_force()
     except (KeyError, tk.TclError):
         pass
 
@@ -205,6 +209,17 @@ def _display_pending(window):
         return bool(window.winfo_manager())
     return any(_display_pending(child) for child in window.winfo_children()
                if child.winfo_toplevel() is window.winfo_toplevel())
+
+
+def _window_pending(dialog):
+    """Steht ein weiteres geöffnetes Fenster noch vor seiner Anzeige?
+
+    Seinen Fokuswunsch merkt Tk sich nur bis dahin; ein `focus_force` auf den
+    Dialog verwürfe ihn.
+    """
+    windows = dialog.nametowidget(".").winfo_children() + dialog.winfo_children()
+    return any(isinstance(window, tk.Toplevel) and window is not dialog and not window.winfo_ismapped()
+               and window.state() == "normal" and not window.overrideredirect() for window in windows)
 
 
 def _inside(widget, window):

@@ -619,6 +619,9 @@ def fall_fokus_drittes_sofort(u):
     stand = {}
 
     def drittes_oeffnen():
+        # Solange der Dialog den Griff hält, gehört ihm der Fokus (Windows
+        # erzwingt das); der Vertrag gilt für ein Fenster nach der Freigabe.
+        stand["griff"] = u.grab()
         d.grab_release()
         drittes = u.tk.Toplevel(u.root)
         drittes.geometry("240x100+200+200")
@@ -632,11 +635,30 @@ def fall_fokus_drittes_sofort(u):
         d.destroy()
         stand["drittes"].destroy()
 
-    # Als erster Leerlaufauftrag liegt das Öffnen sicher vor dem Anfangsfokus.
-    u.root.after_idle(drittes_oeffnen)
+    # Zeitgeber laufen vor Leerlaufaufträgen: Das Öffnen liegt nach dem Griff und vor dem Anfangsfokus.
+    u.root.after(0, drittes_oeffnen)
     u.root.after(600, schliessen)
     u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("griff") is d, f"Vorbedingung: Dialog hielt beim Öffnen keinen Griff ({stand.get('griff')!r})")
     u.pruefe(stand.get("behalten"), f"drittes Fenster verlor den Fokus an {stand.get('fokus')}")
+
+
+def fall_fokus_drittes_ausstehend(u):
+    """Der letzte Fokusversuch des Dialogs wartet auf ein geöffnetes, noch nicht angezeigtes Fenster."""
+    from glide_shell import modal_session
+    d = u.dialog()
+    u.root.update()
+    drittes = u.tk.Toplevel(u.root)
+    drittes.geometry("240x100+200+200")
+    drittes.focus_force()
+    u.pruefe(not drittes.winfo_ismapped(), "Vorbedingung: drittes Fenster ist schon angezeigt")
+    modal_session._settle_focus(d, modal_session.FOCUS_WAITS_MS, True)
+    ende = time.monotonic() + .6
+    while time.monotonic() < ende:
+        u.root.update()
+        time.sleep(.005)
+    fokus = u.fokus()
+    u.pruefe(fokus is not None and fokus.winfo_toplevel() is drittes, f"drittes Fenster verlor den Fokus an {fokus!r}")
 
 
 def fall_menue(u):
@@ -736,6 +758,7 @@ FAELLE = {
     "fokus_ziel_weg": fall_fokus_ziel_weg,
     "fokus_drittes_fenster": fall_fokus_drittes_fenster,
     "fokus_drittes_sofort": fall_fokus_drittes_sofort,
+    "fokus_drittes_ausstehend": fall_fokus_drittes_ausstehend,
     "menue": fall_menue,
     "hauptfenster_abbau": fall_hauptfenster_abbau,
     "dialogfabrik": fall_dialogfabrik,
@@ -759,7 +782,9 @@ GEGENPROBEN = {
     "ohne_fokusmerken": ("remember_focus", "widget = window.focus_lastfor()", "widget = None",
                          "fokus_verschoben"),
     "ohne_anfangsfokus": ("_focus_field", "field.focus_force()", "dialog.focus_force()", "fokus"),
-    "ohne_anzeigewarten": ("_settle_focus", "elif _display_pending(dialog):", "elif False:", "fokus_spaet_angezeigt"),
+    "ohne_anzeigewarten": ("_settle_focus", "pending = _display_pending(dialog)", "pending = False", "fokus_spaet_angezeigt"),
+    "ohne_fensterwarten": ("_settle_focus", "pending = pending or _window_pending(dialog)", "pass",
+                           "fokus_drittes_ausstehend"),
     "ohne_fremdfensterschutz": ("return_focus", "return False  # ein drittes Fenster behält den Fokus",
                                 "pass", "fokus_drittes_fenster"),
     "ohne_anfangsfokusschutz": ("_settle_focus", "return  # ein inzwischen geöffnetes Fenster behält den Fokus",
