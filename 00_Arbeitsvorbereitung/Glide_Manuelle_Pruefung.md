@@ -30,6 +30,35 @@ Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DP
 
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
 
+<a id="windows-abnahme-140"></a>
+
+### Windows-Abnahme 1.4.0 – Ergebnisse eintragen
+
+Dieser Abschnitt sammelt die persönlichen Ergebnisse des Inhabers zu A-20. Der Ablauf steht in A10 direkt darunter; geprüft wird mit dem Paket von 1.4.0. Je Zeile „bestanden“, „Abweichung“ oder „nicht geprüft“ eintragen. Leere Zeilen gelten als offen.
+
+**Prüfstand:** Build und Commit: ______ · Paketdatei und SHA-256: ______ · Windows-Version: ______ · Monitore: ______ · Datum: ______
+
+| Nr. | Prüfung | Gehört zu | Ergebnis | Abweichung | Beleg (Bild oder Protokoll) |
+|---|---|---|---|---|---|
+| W1 | Darstellung bei 100 % | A-20, A-05, A-07, A-15 | offen | | |
+| W2 | Darstellung bei 125 % | A-20, A-40, A-56 | offen | | |
+| W3 | Darstellung bei 150 % | A-20, A-40, A-56 | offen | | |
+| W4 | Darstellung bei 200 % | A-20, A-40, A-56 | offen | | |
+| W5 | Fenster und offener Dialog zwischen Monitoren mit verschiedener Skalierung | A-20, A10 | offen | | |
+| W6 | Sichtprüfung Hell und Dunkel, Deutsch und Englisch, Formulardialoge | A-30, A-31, D32, D112 | offen | | |
+| W7 | Tastatur: Reihenfolge, sichtbarer Fokus, Rückkehr nach Dialogen | A-20, D58 | offen | | |
+| W8 | NVDA: Hauptfenster, Aufgabenliste, Einstellungen | A-20, D58 | offen | | |
+| W9 | Kopfzeile nach dem Kompaktmodus, verkleinerte Fotos, Einstellungen im Paket | HQA-014, HQA-015, HQA-016 | offen | | |
+
+Diese Nachweise bleiben getrennt und ersetzen die persönliche Abnahme nicht:
+
+| Art | Stand 24.12.2026 | Führend |
+|---|---|---|
+| Automatische Prüfung (CI) | je Commit | [Release-Readiness](Glide_1_4_Release_Readiness.md) |
+| Installer: 1.2.1 installieren, auf 1.4.0 aktualisieren, deinstallieren | bestanden, Lauf 51424675982 | [Release-Readiness](Glide_1_4_Release_Readiness.md) |
+| Technische Gegenprobe zu HQA-014 und HQA-015 | aus dem Quellstand bei 100 % bestanden | [HQA-Register](Glide_HQA_Verbesserungsregister.md) |
+| Weitere Release-Bedingungen | offen | [Release-Gate-Register](Glide_1_4_Release_Readiness.md#release-gate-register) |
+
 ### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
 
 1. Das Windows-x64-Artefakt der erfolgreichen Vollmatrix zum PR-Head entpacken. Commit, Workflow, SHA-256, Windows-Build, mitgeliefertes Python und Tcl/Tk festhalten. In einer frischen PowerShell vor dem Start `$env:GLIDE_DATA_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("glide-a10-" + [guid]::NewGuid())` setzen. Nur den synthetischen Showcase importieren.

@@ -80,10 +80,12 @@ Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen P
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
 Blockiert die gekennzeichnete Vorabversion nicht, bleibt aber offen und darf nicht als erfolgt gelten.
 
+Ergebnisse trägt der Inhaber in der [Windows-Abnahme 1.4.0](Glide_Manuelle_Pruefung.md#windows-abnahme-140) ein.
+
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
 
 ### Distribution und Paketierung (A-57, A-59)
-Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. A-60 ist erfüllt (Stand integriert).
+Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. Projektseiten und Installationsanleitung verweisen bereits auf die künftige Release-Seite `v1.4.0`; bis zur Veröffentlichung ist dieses Ziel nicht erreichbar, deshalb die Seiten erst mit der Veröffentlichung nach Main übernehmen. A-60 ist erfüllt (Stand integriert).
 
 ### Geplante Unified-Foundation-Weiterentwicklung
 A-09/A-61 (G6.6 Glide-Anteil), A-17, A-32 bis A-36 (M3.4.2 bis M3.4.5), A-58 (abschließender Checkpoint der Foundation).

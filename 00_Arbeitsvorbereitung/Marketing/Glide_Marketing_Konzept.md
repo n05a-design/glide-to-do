@@ -1,6 +1,6 @@
 # Glide: Recherche- und Kreativkonzept für die Produktkommunikation
 
-> **Datierter Recherchebeleg vom 23.12.2026, keine Regelquelle (D123).** Die gültigen Ergebnisse stehen in der [Marketingstrategie](../Glide_Marketing_und_Launch.md), die Ausführung im [Master-Prompt](Glide_Marketing_Master-Prompt.md). Der Text unter diesem Hinweis bleibt unverändert und wird nicht fortgeschrieben.
+> **Datierter Recherchebeleg vom 23.12.2026, keine Regelquelle (D123).** Die gültigen Ergebnisse stehen in der [Marketingstrategie](../Glide_Marketing_und_Launch.md), die Ausführung im [Master-Prompt](Glide_Marketing_Master-Prompt.md). Der Recherchetext unter diesem Hinweis bleibt unverändert. Die Produktgeschichte zu 1.4.0 steht in der [Fortschreibung vom 24.12.2026](#fortschreibung-vom-24122026-sommerkino-von-0930-bis-0930) am Ende.
 >
 > Durch den Inhaberauftrag vom selben Tag überholt sind:
 >
@@ -416,3 +416,237 @@ Der Pilot kommt vor der Menge, weil sechs gute Bilder die Bildsprache entscheide
 **Plattformen, abgerufen am 23.12.2026:** [GitHub-Vorschaubild](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview), [GitHub Hell/Dunkel](https://github.blog/developer-skills/github/how-to-make-your-images-in-markdown-on-github-adjust-for-dark-mode-and-light-mode/), [Product Hunt](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page), [Hootsuite, Bildgrößen](https://blog.hootsuite.com/social-media-image-sizes-guide/), [Buffer, Instagram](https://buffer.com/resources/instagram-image-size/), [Apple, Screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Microsoft Store](https://learn.microsoft.com/en-us/windows/uwp/publish/app-screenshots-and-images), [Flathub](https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines/quality-guidelines).
 
 Die Social-Maße stammen von Hootsuite und Buffer, nicht von den Plattformen selbst. Vor dem Export sind sie erneut zu prüfen.
+
+## Fortschreibung vom 24.12.2026: Sommerkino, von 09:30 bis 09:30
+
+Dieser Abschnitt führt das Kreativkonzept auf Inhaberauftrag vom 24.12.2026 weiter. Der Recherchetext oben bleibt unverändert. Regeln führt die [Marketingstrategie](../Glide_Marketing_und_Launch.md), Dateien und Freigaben die [Marketing-Übersicht](README.md#motive-dateien-und-freigaben). Der Status aller Texte ist „zur Durchsicht“; freigeben kann nur der Inhaber.
+
+### Leitgedanke
+
+Die Geschichte beginnt mit einer Entscheidung statt mit einer Funktionsliste: Um 09:30 Uhr ist eine Stunde reserviert, um ein Plakatmotiv auszuwählen. Alles Weitere erklärt, warum diese Stunde im Kalender steht. Am Ende ist es wieder 09:30 Uhr, und das Publikum kennt die Brücke, die Notiz und die Eintrittskarte.
+
+| Mittel | Einsatz |
+|---|---|
+| Eine Frage | „Welches Bild kommt aufs Plakat?“ öffnet und schließt die Geschichte |
+| Der gelbe Faden | Eine Linie in #FFDC0B führt in H-B, M02 und H-C zu derselben Aufgabe. Sie gehört zur Darstellung, nicht zur App, und wird so benannt |
+| Das rote Gitter | Die Stahlbrücke ist in H-A, F10 und H-C das wiederkehrende Bild |
+| Wechsel der Größe | Detail (H-B), ganzes Fenster (H-A), Detail (M05), drei Ausschnitte (M02), Gegenüberstellung (H-C) |
+
+**Grenze der Erzählung:** Reisetagebuch und Plakatprojekt sind zwei getrennte Beispielbestände. Ihre Verbindung ist redaktionell. Es wird weder eine automatische Übertragung noch dieselbe Objekt-ID behauptet.
+
+### Bildfolge und Begründung
+
+| Fassung | Reihenfolge |
+|---|---|
+| GitHub | H-B → H-A → M05 → M02 → aufklappbar F10, F08, F01 → H-C → Funktionen → M07 |
+| Projektseite, Präsentation | H-B → H-A → F10 → Idee → M05 → F08 → F01 → M02 → M07 → H-C |
+| Interne Tour (Lauf 06) | bleibt unverändert: M03 → H-A → F10 → Idee → M05 → F08 → F01 → M02 → M07 → H-C |
+
+- **H-B und M03:** Nebeneinander zeigen beide Heute mit demselben Stundenraster. Auf GitHub steht deshalb nur H-B, eng auf Aufgabe und Zeitblock beschnitten. M03 bleibt das vollständige Fenster für Web und Vorführung.
+- **H-A direkt danach:** Ohne Pinnwand wirkt der Einstieg wie ein Kalender. Das zweite Bild zeigt deshalb sofort das Projekt.
+- **M05 vor M02:** Die Eintrittskarte ist nach der Pinnwand die naheliegende Frage. Der Beleg für die eine Aufgabe folgt, sobald die Aufgabe bekannt ist.
+- **M07 bei den Funktionen:** Der Designvergleich unterbricht sonst die Geschichte.
+- **H-C zum Schluss:** Das Motiv fasst zusammen und braucht die Vorgeschichte.
+- **Enge Ausschnitte:** In 830 Pixeln Breite sind ganze Fenster kaum lesbar. GitHub-Bilder zeigen Ausschnitte in höchstens nativer Größe.
+
+### Kurzfassung
+
+**Deutsch:** Um 09:30 Uhr hast du eine Stunde, um ein Plakatmotiv auszuwählen. Die Kandidaten hängen an der Pinnwand, die Idee steht in einer Notiz, die Eintrittskarte hast du selbst gezeichnet. Die Aufgabe dazu findest du im Konzept, an der Pinnwand und in deinem Tag. Es ist überall dieselbe.
+
+**English:** At 09:30 you have an hour to choose a poster motif. The candidates are on the pinboard, the idea is in a note and you drew the ticket yourself. The task that goes with it is in the concept, on the pinboard and in your day. It is the same task every time.
+
+### Vertiefte Fassung
+
+**Deutsch**
+
+Fünf Abende, fünf Orte, eine Plakatreihe. Um 09:30 Uhr steht im Tagesplan: „Plakatmotiv auswählen“, eine Stunde. Davor und danach liegt ein gewöhnlicher Tag mit einem Rückruf, einer Rechnung und einer Runde Laufen.
+
+An der Pinnwand hängen die Kandidaten: Stahlbrücke, Zeltdach, Spreeufer. Vom Brückenfoto führt eine Linie weiter, beschriftet mit „wird Plakat 1“. Die Brücke hat eine Vorgeschichte. Im Reisetagebuch aus Bilbao steht noch die Frage, ob das rote Gitter das Motiv war oder der Himmel.
+
+Ein Foto ist noch kein Plakat. In einer Notiz steht der Satz, der die Reihe zusammenhält: Was, wenn das Plakat selbst wie eine Eintrittskarte aussieht? In der Pixel-Werkstatt wird daraus eine Karte mit 64 × 64 Pixeln. An der Pinnwand liegt sie direkt über der Notiz.
+
+Auf der Konzeptseite stehen Idee und Spielorte. Darunter zeigt eine Live-Liste, was offen ist. Auch die unscheinbaren Aufgaben zählen: „Wegweiser zeichnen“ hat drei Unterpunkte und 90 Minuten Aufwand.
+
+„Plakatmotiv auswählen“ taucht dreimal auf: im Konzept, an der Pinnwand, in Heute. Es bleibt eine einzige Aufgabe. Hakst du sie an einer Stelle ab, ist sie überall erledigt. Das Foto hängt, die Zeit ist reserviert. Jetzt kannst du entscheiden.
+
+**English**
+
+Five evenings, five places, one poster series. The plan for today says 09:30, “Choose the poster motif”, one hour. Around it is an ordinary day: a call to return, an invoice to send, a run in the evening.
+
+The candidates are on the pinboard: steel bridge, tent roof, riverbank. A line leads on from the bridge, labelled “becomes poster 1”. The bridge has a past. In a travel diary from Bilbao, the question is still open: was it the red lattice that made the picture, or the sky?
+
+A photo is not a poster yet. One sentence in a note holds the series together: what if the poster itself looked like a ticket? In the pixel workshop it becomes one, 64 pixels wide and 64 pixels high. On the pinboard, the ticket sits right above the note.
+
+The concept page describes the idea and the venues. Below, a live list shows what is still open. The unglamorous jobs count as well: “Draw the signposts” has three subtasks and an estimate of 90 minutes.
+
+“Choose the poster motif” turns up three times: in the concept, on the pinboard and in Today. It is still one task. Tick it off anywhere and it is done everywhere. The photo is up and the time is set aside. All that is left is to choose.
+
+### Motive im Einzelnen
+
+Die Kapitelangaben beziehen sich auf den [Funktionsvertrag](../../01_Repository/Glide/docs/20_FUNKTIONEN.md). Alternativtexte und Bildunterschriften sind mit den Projektseiten abgeglichen.
+
+#### H-B · Gestalte deinen Tag. / Shape your day.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Was mache ich um halb zehn? | What am I doing at half past nine? |
+| Handlung | Zeitblock im Stundenraster lesen, Aufgabe öffnen | Read the block in the time grid, open the task |
+| Bildaussage | Eine Entscheidung hat eine Stunde bekommen | One decision has been given one hour |
+| Nachweisbare Funktion | Heute mit nächster Aufgabe, Aufwand und Stundenraster (Funktionen §4) | Today with next task, effort and time grid |
+| Bildunterschrift | 09:30 Uhr, eine Stunde, eine Entscheidung: Welches Bild kommt aufs Plakat? | 09:30. One hour. One decision: which picture goes on the poster? |
+| Alternativtext | Gestalte deinen Tag. Die Aufgabe „Plakatmotiv auswählen“ ist in Heute die nächste Aufgabe und im Stundenraster ab 09:30 für eine Stunde eingeplant. | Shape your day. “Choose the poster motif” is the next task in Today and has a one-hour block in the time grid, starting at 09:30. |
+| Übergang | Wo hängen die Kandidaten? | Where are the candidates? |
+| Anschlussaktion | Glide herunterladen oder zur Pinnwand weitergehen | Download Glide or move on to the pinboard |
+
+#### H-A · Mach deine Ideen sichtbar. / Make your ideas visible.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Welcher Ort passt aufs erste Plakat? | Which place suits the first poster? |
+| Handlung | Fotos vergleichen, Verbindung und Beschriftung lesen | Compare the photos, read the line and its label |
+| Bildaussage | Material und nächster Schritt liegen auf einer Fläche | Material and next step share one surface |
+| Nachweisbare Funktion | Pinnwand mit Bild-, Notiz-, Zeichnungs- und Aufgabenkarten und beschrifteten Linien (§6) | Pinboard with picture, note, drawing and task cards and labelled lines |
+| Bildunterschrift | Stahlbrücke, Zeltdach oder Spreeufer? Eine Linie hält fest, wohin das Foto führt. | Steel bridge, tent roof or riverbank? A line records where the photo is heading. |
+| Alternativtext | Pinnwand „Sommerkino“ in Glide. Drei Fotos von Spielorten, die Aufgaben „Plakatmotiv auswählen“ und „Freigabe einholen“ sowie eine gezeichnete Eintrittskarte mit Notiz. Beschriftete Linien verbinden die Karten. | The “Summer cinema” pinboard in Glide. Three venue photos, the tasks “Choose the poster motif” and “Get approval”, and a drawing of a ticket with a note. Labelled lines connect the cards. |
+| Übergang | Woher kommt die gelb-violette Karte? | Where does the yellow and purple ticket come from? |
+| Anschlussaktion | Showcase öffnen und eine Karte verschieben | Open the showcase and move a card |
+
+#### F10 · Jeder Gedanke hat seinen Platz. / A place for every thought.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Woran erinnert mich diese Brücke? | What does this bridge remind me of? |
+| Handlung | Tagebucheintrag öffnen und die Frage nachlesen | Open the diary entry and read the question again |
+| Bildaussage | Eine Reiseerinnerung steckt hinter dem Plakatmotiv | A travel memory sits behind the poster motif |
+| Nachweisbare Funktion | Notizbuch mit datierten Einträgen, Notiz mit Foto (§8) | Notebook with dated entries, note with a photo |
+| Bildunterschrift | War das rote Gitter das Motiv oder der Himmel? | Was it the red lattice that made the picture, or the sky? |
+| Alternativtext | Reisetagebuch in Glide mit acht Einträgen. Der Eintrag „Wind über Bilbao“ ist geöffnet und fragt, ob das rote Gitter oder der Himmel das Motiv ist. Daneben die Karte „Stahlbrücke“ mit dem Foto einer roten Brücke. | A travel diary in Glide with eight entries. The entry “Wind over Bilbao” is open and asks whether the red lattice or the sky is the real subject. Beside it, the “Steel bridge” card with a photo of a red bridge. |
+| Übergang | Ein Foto reicht noch nicht. Es braucht eine Form. | A photo is not a poster yet. It needs a form. |
+| Anschlussaktion | Einen eigenen Tagebucheintrag mit Bild anlegen | Write a diary entry of your own and add a picture |
+
+#### Idee · Ein Plakat zum Abreißen. / A poster you can tear off.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Wie wird aus fünf Fotos eine Reihe? | How do five photos become a series? |
+| Handlung | Einen Satz in die Notiz schreiben | Write one sentence in the note |
+| Bildaussage | Die Gestaltungsidee beginnt als Satz | The design idea starts as a sentence |
+| Nachweisbare Funktion | Notiz mit formatiertem Text, als Karte an der Pinnwand (§6, §8) | Note with formatted text, pinned as a card |
+| Bildunterschrift | Was, wenn das Plakat selbst wie eine Eintrittskarte aussieht? | What if the poster itself looked like a ticket? |
+| Alternativtext | Geöffnete Notiz „Kino im Freien“ in Glide mit der Frage, ob das Plakat wie eine Eintrittskarte aussehen könnte. | The open note “Open-air idea” in Glide, asking whether the poster could look like a ticket. |
+| Übergang | Der Satz will gezeichnet werden. | The sentence asks to be drawn. |
+| Anschlussaktion | Eine Notiz an die Pinnwand heften | Pin a note to the board |
+
+#### M05 · Deine Ideen. Pixel für Pixel. / Your ideas. Pixel by pixel.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Kann ich das schnell skizzieren? | Can I sketch that quickly? |
+| Handlung | In der Pixel-Werkstatt zeichnen, Ergebnis an der Pinnwand ansehen | Draw in the pixel workshop, then look at the pinboard |
+| Bildaussage | Die Zeichnung entsteht dort, wo sie gebraucht wird | The drawing is made where it is needed |
+| Nachweisbare Funktion | Pixel-Werkstatt mit Palette, Zeichnung als Pinnwandkarte (§9, §6) | Pixel workshop with palette, drawing as a pinboard card |
+| Bildunterschrift | Aus dem Satz wird eine Karte: 64 × 64 Pixel, direkt über der Notiz. | The sentence becomes a ticket: 64 × 64 pixels, right above the note. |
+| Alternativtext | Pixel-Werkstatt in Glide mit einer gelb-violetten Eintrittskarte, Werkzeugen und Farbpalette. Daneben dieselbe Zeichnung als Karte an der Pinnwand, verbunden mit der Notiz „Kino im Freien“. | The Glide pixel workshop with a yellow and purple ticket, drawing tools and a colour palette. Beside it, the same drawing as a pinboard card, linked to the note “Open-air idea”. |
+| Übergang | Die Idee steht. Was fehlt bis zum ersten Abend? | The idea is there. What is missing before opening night? |
+| Anschlussaktion | Eine Zeichnung mit 64 × 64 Pixeln anlegen | Create a 64 × 64 drawing |
+
+#### F08 · Gedanken, die weiterwachsen. / Thoughts that keep growing.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Was haben wir festgelegt, was ist offen? | What is settled and what is still open? |
+| Handlung | Konzept lesen, Aufgaben darunter prüfen | Read the concept, check the tasks below |
+| Bildaussage | Text und offene Entscheidungen stehen auf einer Seite | Text and open decisions share a page |
+| Nachweisbare Funktion | Seite mit eingebetteter Live-Liste aus Originalaufgaben (§8) | Page with an embedded live list of original tasks |
+| Bildunterschrift | Oben das Konzept, darunter die Aufgaben, die noch offen sind. | The concept on top, the open tasks underneath. |
+| Alternativtext | Konzeptseite in Glide mit den Abschnitten Idee, Spielorte und Offene Entscheidungen. Darunter die eingebettete Live-Liste „Plakate“ mit vier Aufgaben, eine davon erledigt. | A concept page in Glide with the sections Idea, Venues and Open decisions. Below, the embedded live list “Posters” with four tasks, one of them done. |
+| Übergang | Eine davon kostet mehr Zeit, als sie aussieht. | One of them takes longer than it looks. |
+| Anschlussaktion | Eine Live-Liste in eine Seite einbetten | Embed a live list in a page |
+
+#### F01 · Wissen, was als Nächstes zählt. / Know what matters next.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Wie viel Zeit brauchen die Wegweiser? | How long will the signposts take? |
+| Handlung | Unterpunkte und Aufwand im Inspektor ansehen | Look at subtasks and estimate in the inspector |
+| Bildaussage | Kleinarbeit wird planbar | Small jobs become something you can plan |
+| Nachweisbare Funktion | Unterpunkte, Bearbeitungstag und Aufwand im Inspektor (§3, §4) | Subtasks, planned day and effort in the inspector |
+| Bildunterschrift | Drei Unterpunkte, 90 Minuten: „Wegweiser zeichnen“ bekommt seinen Platz im Plan. | Three subtasks, 90 minutes: “Draw the signposts” gets its place in the plan. |
+| Alternativtext | Aufgabenliste „Plakate“ in Glide. Die Aufgabe „Wegweiser zeichnen“ zeigt null von drei erledigten Unterpunkten. Im Inspektor stehen der Bearbeitungstag 27.12.2026 und 90 Minuten Aufwand. | The “Posters” task list in Glide. “Draw the signposts” shows none of three subtasks done. The inspector shows the planned day, 27.12.2026, and an estimate of 90 minutes. |
+| Übergang | Und wo steht die Entscheidung vom Morgen? | And where is this morning's decision? |
+| Anschlussaktion | Einer Aufgabe einen Aufwand geben | Add an estimate to a task |
+
+#### M02 · Alles bleibt im Zusammenhang. / Everything stays connected.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Muss ich die Aufgabe dreimal pflegen? | Do I have to update the task three times? |
+| Handlung | Dieselbe Aufgabe auf Seite, Pinnwand und in Heute finden | Find the same task on the page, the pinboard and in Today |
+| Bildaussage | Drei Fundstellen, ein Eintrag | Three places, one entry |
+| Nachweisbare Funktion | Live-Liste, Aufgabenkarte und Heute greifen auf denselben Punkt zu (§4, §6, §8) | Live list, task card and Today use the same item |
+| Bildunterschrift | Hakst du sie an einer Stelle ab, ist sie überall erledigt. | Tick it off in one place and it is done in all three. |
+| Alternativtext | Dieselbe Aufgabe „Plakatmotiv auswählen“ an drei Orten: in der Live-Liste einer Konzeptseite, als Karte an der Pinnwand und als nächste Aufgabe in Heute. | The same task, “Choose the poster motif”, in three places: the live list on a concept page, a card on the pinboard and the next task in Today. |
+| Übergang | Zurück zum Tag und zur Entscheidung. | Back to the day and its decision. |
+| Anschlussaktion | Fundorte einer Aufgabe anzeigen | Show where a task is used |
+
+#### M07 · So, wie es zu dir passt. / The way it suits you.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Kann ich abends dunkel arbeiten? | Can I work in dark mode in the evening? |
+| Handlung | Dasselbe Projekt in beiden Designs vergleichen | Compare the same project in both themes |
+| Bildaussage | Das Aussehen wechselt, die Anordnung bleibt | The look changes, the layout stays |
+| Nachweisbare Funktion | Helles und dunkles Design, Akzentfarbe, Schrift (§12) | Light and dark theme, accent colour, typeface |
+| Bildunterschrift | Hell oder dunkel: Fotos, Linien und Aufgaben bleiben an ihrem Platz. | Light or dark: photos, lines and tasks stay where you put them. |
+| Alternativtext | Dieselbe Pinnwand „Sommerkino“ in Glide, links im hellen und rechts im dunklen Design. | The same “Summer cinema” pinboard in Glide, in the light theme on the left and the dark theme on the right. |
+| Übergang | Dein Arbeitsplatz steht. Jetzt der Plan. | Your workspace is set. Now for the plan. |
+| Anschlussaktion | Design und Akzentfarbe in den Einstellungen wählen | Choose a theme and accent colour in Settings |
+
+#### H-C · Vom Impuls zum Plan. / From spark to plan.
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Wie hängen Idee und Tag zusammen? | How do the idea and the day connect? |
+| Handlung | Der gelben Linie vom Foto zum Zeitblock folgen | Follow the yellow line from the photo to the time block |
+| Bildaussage | Aus dem Foto ist ein Termin geworden | The photo has turned into an appointment |
+| Nachweisbare Funktion | Aufgabenkarte an der Pinnwand und Zeitblock in Heute zeigen dieselbe Aufgabe | Task card on the pinboard and time block in Today show the same task |
+| Bildunterschrift | Das Foto hängt, die Zeit ist reserviert. Jetzt kannst du entscheiden. | The photo is up, the time is set aside. All that is left is to choose. |
+| Alternativtext | Vom Impuls zum Plan. An der Pinnwand führt das Foto „Stahlbrücke“ zur Aufgabe „Plakatmotiv auswählen“. Eine gelbe Linie verbindet sie mit dem Zeitblock um 09:30 Uhr. | From spark to plan. On the pinboard, the “Steel bridge” photo leads to the task “Choose the poster motif”. A yellow line connects it to the 09:30 time block. |
+| Übergang | Die Geschichte endet, wo sie um 09:30 begann. | The story ends where it began, at 09:30. |
+| Anschlussaktion | Glide herunterladen und ein eigenes Projekt beginnen | Download Glide and start a project of your own |
+
+#### M03 · Heute im ganzen Fenster (Web, Vorführung) / Today, full window
+
+| Feld | Deutsch | English |
+|---|---|---|
+| Nutzerfrage | Passt der Rest auch noch hinein? | Does everything else still fit? |
+| Handlung | Zeitblöcke mit der freien Zeit vergleichen | Compare the time blocks with the time left |
+| Bildaussage | Projekt und Privates teilen sich einen Tag | Project work and private life share one day |
+| Nachweisbare Funktion | Tagesbilanz mit freiem Rest (§4) | Day balance with remaining time |
+| Bildunterschrift | Nach Rückruf und Rechnung bleibt abends Zeit zum Laufen. | After a call and an invoice, there is still time for an evening run. |
+| Alternativtext | Heute in Glide mit fünf Zeitblöcken aus Projekt, Alltag und Freizeit, der nächsten Aufgabe und der freien Zeit. | Today in Glide with five time blocks from projects, errands and free time, the next task and the time left. |
+| Übergang | Vertieft H-B; auf GitHub nicht zusätzlich gezeigt. | Expands on H-B; not repeated on GitHub. |
+| Anschlussaktion | Eine Aufgabe in das Stundenraster ziehen | Drag a task into the time grid |
+
+### Bausteine je Kanal
+
+| Einsatz | Deutsch | English | Bilder |
+|---|---|---|---|
+| Projektseite | Kurzfassung, danach vertiefte Fassung mit einem Bild je Absatz | short version, then the long version with one picture per paragraph | H-B, H-A, F10, M05, F08, M02, H-C |
+| Vorführung, 60 Sekunden | „Um halb zehn steht eine Entscheidung an.“ Zeitblock, Pinnwand, drei Fundstellen, zurück zum Zeitblock | “There is a decision to make at half past nine.” Time block, pinboard, three places, back to the time block | H-B, H-A, M02, H-C |
+| Einstieg für neue Nutzende | 1. Aufgabe anlegen. 2. An die Pinnwand heften. 3. Foto daneben legen und verbinden. 4. In Heute auf 09:30 Uhr ziehen. 5. An einer Stelle abhaken und die anderen ansehen | 1. Create a task. 2. Pin it to the board. 3. Add a photo and connect them. 4. Drag it to 09:30 in Today. 5. Tick it off in one place and check the others | M02, H-C |
+| Presse, ein Absatz | Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Fotos, Notizen und Skizzen liegen neben den Aufgaben, die daraus entstehen. Version 1.4.0 ist eine unsignierte Vorabversion für Windows und macOS auf Deutsch und Englisch; unter Linux läuft Glide aus dem Quellcode. Der Quellcode steht unter der MPL-2.0. | Glide is a desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Photos, notes and sketches sit next to the tasks they lead to. Version 1.4.0 is an unsigned prerelease for Windows and macOS in English and German; on Linux, Glide runs from source. The source code is licensed under MPL-2.0. | H-B, H-A, M05 |
+| Präsentation | Je Folie eine Frage aus den Motivtabellen als Titel, Bild darunter, Antwort mündlich | One question per slide as the title, the picture below, the answer spoken | Projektseitenfolge |
+
+### Wiederverwendbare Social-Module
+
+Jedes Modul besteht aus Bild, höchstens drei Sätzen und einem nächsten Schritt. Die Module lassen sich einzeln oder als Reihe verwenden. Veröffentlicht wird erst nach Freigabe je Kanal und nach dem Erscheinen von 1.4.0.
+
+| Modul | Deutsch | English | Bild und Schritt |
+|---|---|---|---|
+| S1 Entscheidung | 09:30 Uhr. Eine Stunde. Welches Bild kommt aufs Plakat? | 09:30. One hour. Which picture goes on the poster? | H-B · ansehen |
+| S2 Kandidaten | Stahlbrücke, Zeltdach oder Spreeufer? Manche Entscheidungen fallen leichter, wenn alles nebeneinander hängt. | Steel bridge, tent roof or riverbank? Some decisions are easier when everything hangs side by side. | H-A · ansehen |
+| S3 Eintrittskarte | Erst ein Satz in einer Notiz. Dann 64 × 64 Pixel. Jetzt hängt die Karte an der Pinnwand. | First a sentence in a note. Then 64 × 64 pixels. Now the ticket is on the pinboard. | M05 · selbst zeichnen |
+| S4 Drei Orte | Im Konzept. An der Pinnwand. In Heute. Dreimal gefunden, einmal erledigt. | In the concept. On the pinboard. In Today. Found three times, done once. | M02 · ausprobieren |
+| S5 Kleinarbeit | Drei Wegweiser, 90 Minuten. Auch das gehört in den Tag. | Three signposts, 90 minutes. That belongs in the day too. | F01 · ansehen |
+| S6 Der Bogen | Vom Foto zur Aufgabe zum Zeitblock. Vom Impuls zum Plan. | From photo to task to time block. From spark to plan. | H-C · herunterladen |

@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## Dokumentation: Projektseiten zu 1.4.0 (24.12.2026)
+
+Kein Produktcode, keine Versionsänderung. Projektseiten auf Deutsch und Englisch, Installationsanleitung, Handbucheinstiege und technische README beschreiben Glide 1.4.0 und verweisen für Pakete und Prüfsummen auf die Release-Seite. Neue Bilder liegen unter `assets/marketing/1.4/`. Kreativkonzept, Motivzuordnung und ein Formular für die Windows-Abnahme sind ergänzt.
+
 ## HQA-014 Kopfzeile nach dem Kompaktmodus (24.12.2026)
 
 Beim Wechsel in den Kompaktmodus und zurück bleibt der Kopf mit dem Titel über der Werkzeugzeile der Seite.
