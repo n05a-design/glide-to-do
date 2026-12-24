@@ -11,9 +11,9 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Glide Shell 0.23.2 
 - **Offen:** Windows-Sicht-/DPI-Abnahme, abschließende Main-Prüfung, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
 - **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.
 
-## Marketing und Launch (23.12.2026)
+## Marketing und Launch (24.12.2026)
 
-Führend ist die [Marketingstrategie](Glide_Marketing_und_Launch.md) nach D123, Einstieg über die [Marketing-Übersicht](Marketing/README.md). Der [Codex-Master-Prompt](Marketing/Glide_Marketing_Master-Prompt.md) ist übergabefähig; die Produktion hat nicht begonnen. Offen ist die Hero-Auswahl des Inhabers nach den drei Piloten. Entscheidungen D01–D123; D117–D122 sind nur Schnittbezeichnungen im Systemregister. Keine App-Änderung, keine Veröffentlichung.
+Führend ist die [Marketingstrategie](Glide_Marketing_und_Launch.md) nach D123, Einstieg über die [Marketing-Übersicht](Marketing/README.md). Der [Codex-Master-Prompt](Marketing/Glide_Marketing_Master-Prompt.md) ist um die Bildpriorität des Inhabers ergänzt: H-B dunkel zuerst. Hero-Piloten und Produktserie sind produziert. Die Projektseiten in beiden Sprachen, die Installationsanleitung und die GitHub-Bilder sind als Zielfassung für die Zeit nach dem Erscheinen von 1.4.1 fertig, dem nächsten Release. 1.4.0 erscheint nicht einzeln. Was vom Produktstand 1.4.1 noch fehlt, steht in der [Nachführliste](Marketing/README.md#mit-dem-fertigen-stand-141-nachführen). Sie liegen nur auf dem lokalen Branch `claude/glide-1.4-projektseiten`. **Offen:** Abnahme und Freigabe durch den Inhaber, danach Übernahme nach Main zusammen mit der Veröffentlichung. Vorher zeigen die Links auf eine Release-Seite, die es noch nicht gibt. Entscheidungen D01–D123; D117–D122 sind nur Schnittbezeichnungen im Systemregister. Keine App-Änderung, keine Veröffentlichung.
 
 ## Historischer Ausgangsstand Glide 1.4.0 vom 20.12.2026
 

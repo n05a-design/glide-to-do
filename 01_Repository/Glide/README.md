@@ -10,7 +10,7 @@ Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände u
 
 Für Folgeprojekte wie Steps nennt der [Übernahmevertrag](src/glide/README.md#9-grundlage-für-steps-und-weitere-projekte) die vorhandenen Grundlagen, Abhängigkeiten, Produktkopplungen, Prüfgrenzen und die erste Übergabefolge. Technische Systemfähigkeiten sind direkt in der dortigen Featureübersicht enthalten. Ein unabhängiges Framework ist daraus noch nicht abgenommen.
 
-Funktionsumfang im Überblick: [Projekt-README](../../README.md#was-glide-kann); Verhalten im Einzelnen: [Funktionen](docs/20_FUNKTIONEN.md); Entwicklung je Version: [Änderungsverlauf](CHANGELOG.md).
+Funktionsumfang im Überblick: [Projekt-README](../../README.de.md#was-glide-kann); Verhalten im Einzelnen: [Funktionen](docs/20_FUNKTIONEN.md); Entwicklung je Version: [Änderungsverlauf](CHANGELOG.md).
 
 ## Schnellstart aus dem Quellstand
 
@@ -20,7 +20,7 @@ Voraussetzung ist Python mit Tk; zusätzliche Laufzeitpakete sind nicht nötig.
 python3 src/glide/app.pyw          # Windows: python src\glide\app.pyw
 ```
 
-Eigenständige Paketstände, Quellhashes und Verfügbarkeit werden im [aktuellen QA-/Liefernachweis](docs/07_QA_BERICHT.md) getrennt geführt. Native Entwicklungsbauten sind ihrem jeweiligen Quellcommit zugeordnet; ein bestätigtes eigenständiges Linux-Paket fehlt. Ein frischer Clone enthält keine ignorierten lokalen Bauartefakte. Öffentliche Release-Downloads für Windows und macOS stehen als Prerelease auf GitHub Releases (v1.2.1) bereit; Linux läuft aus dem Quellstand.
+Eigenständige Paketstände, Quellhashes und Verfügbarkeit werden im [aktuellen QA-/Liefernachweis](docs/07_QA_BERICHT.md) getrennt geführt. Native Entwicklungsbauten sind ihrem jeweiligen Quellcommit zugeordnet; ein bestätigtes eigenständiges Linux-Paket fehlt. Ein frischer Clone enthält keine ignorierten lokalen Bauartefakte. Pakete für Windows und macOS stehen als Vorabversion auf der [Release-Seite v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) bereit; Linux und Intel-Macs nutzen den Quellstand.
 
 Die Ressourcen unter `src/glide/resources` müssen neben der Anwendung liegen. Startbare Lieferfassung: `07_Python-Versionen/Schnellstart.pyw`. Unter macOS lässt sich ein Entwicklungsbundle bauen (nutzt das installierte Python, nicht zur Weitergabe):
 

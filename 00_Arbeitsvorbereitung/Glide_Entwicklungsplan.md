@@ -24,12 +24,12 @@ Führende Inhalte stehen in der [Marketingstrategie](Glide_Marketing_und_Launch.
 
 | Meilenstein | Ergebnis | Tor | Status |
 |---|---|---|---|
-| MK0 Governance | Strategie, Textarchitektur, Art Direction, Master-Prompt konsolidiert | Inhaberprüfung der Dokumente | ◐ geschrieben, Prüfung offen |
-| MK1 Hero-Piloten | H-A, H-B und H-C in Hell und Dunkel | Stand, Speicherort und Budget festgelegt; danach **Auswahl durch den Inhaber** | ▶ beauftragt, nicht begonnen |
-| MK2 Paket A Launch Essentials | Kernmotive, GitHub-Vorschau, erste Social-Media-Varianten | MK1 abgenommen | ○ |
+| MK0 Governance | Strategie, Textarchitektur, Art Direction, Master-Prompt konsolidiert | Inhaberprüfung der Dokumente | ◐ geschrieben, am 24.12.2026 um Bildpriorität und Produktgeschichte ergänzt, Prüfung offen |
+| MK1 Hero-Piloten | H-A, H-B und H-C in Hell und Dunkel | Stand, Speicherort und Budget festgelegt; danach **Auswahl durch den Inhaber** | ✔ produziert; Bildpriorität vom Inhaber am 24.12.2026 festgelegt |
+| MK2 Paket A Launch Essentials | Kernmotive, GitHub-Vorschau, erste Social-Media-Varianten | MK1 abgenommen | ◐ Motive, GitHub-Bilder und Vorschaubild liegen lokal vor, Abnahme offen |
 | MK3 Paket B Produktbibliothek | Alle Ansichten, DE und EN, Dokumentation | MK2 abgenommen | ○ |
 | MK4 Paket C Kampagnen und Videos | Kurzvideos, Release-Motive, Karussells, Presse | MK2 abgenommen | ○ |
-| MK5 Veröffentlichung | README-Bilder, GitHub-Vorschau, Launch-Reihe | Glide 1.4.0 veröffentlicht oder Vorschau gekennzeichnet; Freigabe je Kanal | ○ |
+| MK5 Veröffentlichung | README-Bilder, GitHub-Vorschau, Launch-Reihe | Glide 1.4.1 veröffentlicht oder Vorschau gekennzeichnet; Freigabe je Kanal | ◐ Projektseiten DE/EN als lokale Zielfassung fertig, nichts veröffentlicht |
 
 Die Marketingarbeit ändert keine App-Funktion und verschiebt keinen Release-Meilenstein. Fehler, die beim Aufnehmen auffallen, werden als eigene Befunde gemeldet.
 

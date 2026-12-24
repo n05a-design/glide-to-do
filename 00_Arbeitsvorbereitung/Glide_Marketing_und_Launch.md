@@ -44,7 +44,7 @@ Weiterhin erlaubt und erwünscht sind sachliche Angaben zu Datenordner, Open Sou
 
 ### 1.3 Öffentlicher Stand und nächste Version
 
-Öffentlich ist 1.2.1. Material für 1.4.0 darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
+Öffentlich ist 1.2.1. Nächstes Release ist 1.4.1, 1.4.0 erscheint nicht einzeln (Inhaber, 24.12.2026). Material dafür darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
 
 ## 2. Positionierung
 
@@ -195,7 +195,9 @@ Die gelbe Spur verbindet dieselbe Aufgabe über mehrere Ausschnitte. Reines Gelb
 | **H-B** | Aufgaben- und Tagesplanung | Heute mit Zeitblöcken und Aufgaben aus mehreren Projekten | Gestalte deinen Tag. |
 | **H-C** | Aufgaben und Projekt verbunden | Große Tages- oder Aufgabenansicht, ergänzt um die zugehörige Pinnwand; dieselbe Aufgabe ist in beiden erkennbar | Vom Impuls zum Plan. |
 
-Jeder Pilot entsteht als vollständig ausgearbeitete Komposition in Hell und Dunkel, mit demselben Aufwand und in Webformat, GitHub-Format und einem Hochformat. Der Marken-Claim erscheint in allen dreien. H-C ist die vorläufige Tendenz des Inhabers. **Die endgültige Auswahl trifft der Inhaber anhand der real produzierten Motive.** Bis dahin wird keiner der drei als Hero bezeichnet oder bevorzugt ausgearbeitet.
+Jeder Pilot entsteht als vollständig ausgearbeitete Komposition in Hell und Dunkel, mit demselben Aufwand und in Webformat, GitHub-Format und einem Hochformat. Der Marken-Claim erscheint in allen dreien.
+
+**Bildpriorität des Inhabers (24.12.2026, nach Sicht der Piloten):** H-B dunkel ist der stärkste Einstieg. H-A folgt in Dunkel und Hell gleichwertig, danach H-B hell als Kontrast und H-C dunkel als Verbindung von Tag und Projekt. Dunkle Darstellungen überwiegen, helle zeigen gezielt die Vielseitigkeit. Damit ist die frühere Tendenz zu H-C abgelöst.
 
 Die vollständigen Briefings stehen im [Master-Prompt, Abschnitt 7](Marketing/Glide_Marketing_Master-Prompt.md#7-hero-piloten-und-motive).
 
@@ -272,7 +274,7 @@ Eine Webseite ist nicht beauftragt und nicht veröffentlicht. Dieser Aufbau ist 
 
 | Nr. | Überschrift | Inhalt | Motive |
 |---|---|---|---|
-| 01 | Hero mit Marken-Claim | Erklärender Satz, Download, GitHub | gewählter Pilot |
+| 01 | Hero mit Marken-Claim | Erklärender Satz, Download, GitHub | H-B dunkel |
 | 02 | Ein Gedanke. Viele Möglichkeiten. | Dieselbe Aufgabe an mehreren Orten | M02, M06 |
 | 03 | Mach deinen Tag planbar. | Heute, Kalender, „Tag entlasten“ | M03 |
 | 04 | Deine Projekte im Zusammenhang. | Listen, Tabellen, Projektpinnwände | M01, F03 |
@@ -288,7 +290,7 @@ Fußbereich: FAQ, Dokumentation, GitHub, Lizenz, Kontakt sowie die rechtlichen P
 - Version, Datum, Plattform und Dateigröße stammen aus dem veröffentlichten GitHub-Release.
 - macOS auf Apple Silicon und Windows x64 erhalten Pakete; Linux und Intel-Macs starten aus dem Quellcode.
 - Neben dem Download steht: „Glide ist noch nicht signiert. macOS oder Windows können deshalb beim ersten Start warnen.“ Dazu führt ein Link zur geprüften Anleitung. Es wird nie dazu geraten, Schutzfunktionen dauerhaft abzuschalten.
-- Kein Bild von 1.4.0 neben einem Download von 1.2.1.
+- Kein Bild von 1.4 neben einem Download von 1.2.1.
 
 ### 7.3 FAQ
 
@@ -325,7 +327,9 @@ Führend sind die freigegebenen Texte und 15 Topics in der [Produktkommunikation
 
 ### 8.2 README
 
-Reihenfolge der Bilder nach Abnahme: gewählter Hero, Tagesplanung, dieselbe Aufgabe an mehreren Orten, Pixel-Werkstatt, Hell und Dunkel. Danach höchstens vier Funktionsbilder. Technische Angaben folgen nach dem Produktnutzen. Der Austausch der Bilder braucht eine eigene Freigabe.
+Reihenfolge seit 24.12.2026: H-B, H-A, Pixel-Werkstatt (M05), dieselbe Aufgabe an drei Orten (M02), aufklappbar F10, F08 und F01, danach H-C als Abschluss. Der Vergleich Hell und Dunkel (M07) steht bei den Funktionen. M03 entfällt auf GitHub, weil es dasselbe Stundenraster wie H-B zeigt. Die [Begründung](Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung) steht im Kreativkonzept.
+
+GitHub-Bilder zeigen Ausschnitte in höchstens nativer Größe, damit Texte bei 830 Pixeln Breite lesbar bleiben. Überschriften stehen bis auf H-B, M07 und H-C im Markdown. Ein Bild in 1920 Pixeln Breite hat höchstens 400 KB, eine Sprachseite höchstens 3 MB, alle neuen GitHub-Bilder zusammen bleiben unter 6 MB. Technische Angaben folgen nach dem Produktnutzen. Die Zielfassung liegt lokal vor; ihre Veröffentlichung braucht eine eigene Freigabe.
 
 ### 8.3 GitHub-Vorschau
 
@@ -387,7 +391,7 @@ Protokolliert werden Version, System, Szenario, gelöst mit oder ohne Hilfe, wö
 |---|---|---|
 | L0 Vorbereitung | Freigegebener Release-Kandidat, Speicherort, Budget | Paket A mit drei Piloten |
 | L1 Auswahl | Pilotbogen liegt vor | Hero-Entscheidung des Inhabers |
-| L2 Bereitstellung | Glide 1.4.0 veröffentlicht oder Vorschau gekennzeichnet | README-Bilder, GitHub-Vorschau, Release-Motiv |
+| L2 Bereitstellung | Glide 1.4.1 veröffentlicht oder Vorschau gekennzeichnet | README-Bilder, GitHub-Vorschau, Release-Motiv |
 | L3 Launch | Freigabe des Inhabers je Kanal | Social-Media-Reihe, Pressekit, Videos |
 | L4 Pflege | Rückmeldungen ausgewertet | Tutorials, aktualisierte Motive, Redaktionsplan |
 
@@ -395,14 +399,14 @@ Protokolliert werden Version, System, Szenario, gelöst mit oder ohne Hilfe, wö
 
 | Beitrag | Botschaft | Motiv | Format |
 |---|---|---|---|
-| 1 | Vom Impuls zum Plan. | gewählter Hero | Bild |
+| 1 | Vom Impuls zum Plan. | H-B dunkel | Bild |
 | 2 | Kein Gedanke geht verloren. | Notiz und Schnellerfassung | Bild |
 | 3 | Eine Aufgabe, vier Schritte | M06 | Karussell oder V1 |
 | 4 | Gestalte deinen Tag. | M03 | Bild oder V2 |
 | 5 | Deine Ideen. Pixel für Pixel. | M05 | V3 |
 | 6 | Dein Arbeitsplatz. Dein Stil. | M07, M09 | Karussell |
 
-Jeder Beitrag trägt genau einen nächsten Schritt: ansehen, herunterladen oder Rückmeldung geben.
+Jeder Beitrag trägt genau einen nächsten Schritt: ansehen, herunterladen oder Rückmeldung geben. Fertige Textmodule S1 bis S6 auf Deutsch und Englisch stehen im [Kreativkonzept](Marketing/Glide_Marketing_Konzept.md#wiederverwendbare-social-module).
 
 ### 10.3 Kanäle
 
