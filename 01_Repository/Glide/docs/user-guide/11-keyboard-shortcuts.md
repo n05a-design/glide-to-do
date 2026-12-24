@@ -22,7 +22,7 @@ Status as of 18.12.2026 · Glide 1.4.0 · Task format 27
 | Ctrl/Cmd+P | Print and PDF |
 | Ctrl/Cmd+E / Ctrl/Cmd+I | Export / import the open list as TXT |
 | Ctrl/Cmd+D | Switch between light and dark within the design |
-| Ctrl/Cmd+, | Open Settings (development candidate 1.3.1) |
+| Ctrl/Cmd+, | Open Settings |
 | Ctrl/Cmd+Shift+K | Compact mode on/off |
 | Ctrl/Cmd+H | Change history |
 | Ctrl+Q | Quit (on macOS use the system's Quit command) |

@@ -4,6 +4,8 @@ Stand 24.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Shell 0.23.1 · Ben
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
+**Fortschreibung 24.12.2026:** Der Inhaber plant das Release als 1.4.1. 1.4.0 wird nicht einzeln veröffentlicht, ein Tag `v1.4.0` entsteht nicht. Die Nachweise unten gelten für die genannten Commits und Pakete von 1.4.0. Die Pakete von 1.4.1 sind neu zu prüfen.
+
 ## Ergebnis
 
 **Freigegeben als unsignierte Vorabversion, sobald die unter „Release-blockierend“ genannten Punkte erledigt sind.** Bis dahin wird kein Tag gesetzt. Am Programmcode ist kein blockierender Befund nachgewiesen.
@@ -75,15 +77,17 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 ### Release-blockierend
 Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.0` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
 
-Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)).
+Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)). Im Windows-Paket aus PR 284 (`9dec8339`, Lauf 51595269963) ist das geprüft; die endgültigen Release-Dateien beider Systeme sind noch zu prüfen.
 
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
 Blockiert die gekennzeichnete Vorabversion nicht, bleibt aber offen und darf nicht als erfolgt gelten.
 
+Ergebnisse trägt der Inhaber in der [Windows-Abnahme 1.4.1](Glide_Manuelle_Pruefung.md#windows-abnahme-141) ein.
+
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
 
 ### Distribution und Paketierung (A-57, A-59)
-Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. A-60 ist erfüllt (Stand integriert).
+Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. Projektseiten und Installationsanleitung verweisen bereits auf die künftige Release-Seite `v1.4.1`; bis zur Veröffentlichung ist dieses Ziel nicht erreichbar, deshalb die Seiten erst mit der Veröffentlichung nach Main übernehmen. A-60 ist erfüllt (Stand integriert).
 
 ### Geplante Unified-Foundation-Weiterentwicklung
 A-09/A-61 (G6.6 Glide-Anteil), A-17, A-32 bis A-36 (M3.4.2 bis M3.4.5), A-58 (abschließender Checkpoint der Foundation).

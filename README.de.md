@@ -7,125 +7,193 @@
 <h1 align="center">Glide</h1>
 
 <p align="center">
-  <strong>Aufgaben planen. Ideen verbinden.</strong><br>
-  Glide ist ein quelloffener Desktop-Arbeitsplatz, der Aufgaben, Tagesplanung, Notizen und visuelle Projektorganisation miteinander verbindet. Arbeite lokal, verknüpfe deine Ideen und behalte die Kontrolle über deine Daten.
+  <strong>Aufgaben planen. Ideen verbinden. Selbst gestalten.</strong><br>
+  Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Fotos, Notizen und Skizzen bleiben bei den Aufgaben, die daraus entstehen.
 </p>
 
 <p align="center">
-  <img alt="Windows, macOS und Linux" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-Desktop-555">
-  <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-blue">
-  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1"><img alt="Prerelease v1.2.1" src="https://img.shields.io/badge/Prerelease-v1.2.1-9E4AC8"></a>
-  <a href="LICENSE"><img alt="Lizenz MPL-2.0" src="https://img.shields.io/badge/Lizenz-MPL--2.0-2E7D32"></a>
+  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1"><img alt="Glide 1.4.1 herunterladen" src="https://img.shields.io/badge/Glide_1.4.1-herunterladen-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
 </p>
 
 <p align="center">
-  <a href="#herunterladen"><strong>Glide 1.2.1 herunterladen</strong></a> ·
-  <a href="#schnellstart-und-systemanforderungen">Quellstart</a> ·
-  <a href="05_Probelisten_Testdaten/Showcase/README.md">Showcase ansehen</a> ·
-  <a href="#was-glide-kann">Funktionen</a> ·
+  Windows · macOS · Linux aus dem Quellcode · Deutsch und Englisch · Open Source<br>
   <a href="#ein-blick-in-glide">Bilder</a> ·
+  <a href="#was-glide-kann">Funktionen</a> ·
+  <a href="#neu-in-141">Neu in 1.4.1</a> ·
+  <a href="#herunterladen">Installation</a> ·
+  <a href="05_Probelisten_Testdaten/Showcase/README.md">Showcase</a> ·
   <a href="CONTRIBUTING.de.md">Mitwirken</a>
 </p>
 
-<img alt="Glide-Pinnwand mit Seiten, Aufgaben und beschrifteten Verbindungen" src="01_Repository/Glide/assets/marketing/glide-1.0-pinnwand.png" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-tag-de-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-tag-de-dark.webp">
+  <img alt="Gestalte deinen Tag. Die Aufgabe „Plakatmotiv auswählen“ ist in Heute die nächste Aufgabe und im Stundenraster ab 09:30 für eine Stunde eingeplant." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-tag-de-dark.webp" width="100%">
+</picture>
 
-<p align="center"><sub>Glide gibt es auf Deutsch und Englisch. Die Aufnahmen zeigen Glide 1.0.2 unter macOS mit dem Showcase „Stadtlicht“, einer fiktiven Fotoreise; die Fotos stammen von Tim von Trostorff. Sie sind kein Prüf- oder Paketnachweis.</sub></p>
+**09:30 Uhr, eine Stunde, eine Entscheidung:** Welches Bild kommt aufs Plakat?
 
 ## Warum Glide?
 
-Glide verbindet Aufgaben und Projektnotizen an einem lokalen Arbeitsplatz. Dieselbe Aufgabe bleibt erhalten, wenn du zwischen Listen, Seiten, Kalendern und Pinnwänden wechselst.
+Ein Plakat beginnt mit einem Foto, einer Notiz, einer Skizze. Dann kommen Termine, Freigaben und der Rest des Tages dazu. In Glide liegt beides an einem Ort.
 
-- **Plane deinen Tag:** Bearbeitungstage, Fristen, Zeitaufwand und freie Kapazität getrennt betrachten.
-- **Arbeite mit deinen eigenen Inhalten:** Aufgaben, Seiten, Notizen und Pinnwände lassen sich miteinander verbinden.
-- **Behalte die Kontrolle:** Deine Daten bleiben in einem Ordner deiner Wahl; Sicherungen und lesbare Exporte unterstützen den Umzug.
+- **Material und Aufgabe gehören zusammen.** Bilder, Notizen, Zeichnungen und nächste Schritte teilen sich eine Pinnwand.
+- **Eine Aufgabe bleibt eine Aufgabe.** Du öffnest sie in der Liste, auf einer Seite, an der Pinnwand oder in Heute und bearbeitest immer denselben Eintrag.
+- **Dein Tag hat ein Maß.** Bearbeitungstag, Frist und Aufwand sind getrennt. Du siehst, was heute hineinpasst.
 
 ## Ein Blick in Glide
 
-Alle Aufnahmen zeigen den Showcase „Stadtlicht“: fiktive Daten, echte Fotos des Autors.
+Das Beispielprojekt heißt „Sommerkino“: fünf Abende, fünf Orte, eine Plakatreihe.
 
-<table>
-  <tr>
-    <td><strong>Startseite</strong><br><img alt="Glide-Startseite mit Tagesplan und Projektkacheln" src="01_Repository/Glide/assets/marketing/glide-1.0-startseite.png" width="100%"></td>
-    <td><strong>Kalender</strong><br><img alt="Glide-Wochenkalender mit geplanten Aufgaben" src="01_Repository/Glide/assets/marketing/glide-1.0-kalender.png" width="100%"></td>
-  </tr>
-  <tr>
-    <td><strong>Heute</strong><br><img alt="Tagesplan mit Aufgaben und Zeitblöcken im dunklen Design" src="01_Repository/Glide/assets/marketing/glide-1.0-heute.png" width="100%"></td>
-    <td><strong>Seiten</strong><br><img alt="Projektseite mit formatiertem Text, Bildern und Aufgaben" src="01_Repository/Glide/assets/marketing/glide-1.0-seite.png" width="100%"></td>
-  </tr>
-  <tr>
-    <td><strong>Aufgabenliste</strong><br><img alt="Aufgabenliste mit Labels und Wiederholungen" src="01_Repository/Glide/assets/marketing/glide-1.0-liste.png" width="100%"></td>
-    <td><strong>Pixel-Werkstatt</strong><br><img alt="Pixel-Werkstatt mit einem animierten Reisestempel" src="01_Repository/Glide/assets/marketing/glide-1.0-pixel.png" width="100%"></td>
-  </tr>
-</table>
+### Drei Orte, ein Plakat
 
-[Das vollständige Showcase öffnen](05_Probelisten_Testdaten/Showcase/README.md) · [Weitere Screenshots und Funktionen](01_Repository/Glide/docs/20_FUNKTIONEN.md)
+Stahlbrücke, Zeltdach oder Spreeufer? Die Kandidaten hängen nebeneinander an der Pinnwand. Eine beschriftete Linie hält fest, wohin das Foto führt: „wird Plakat 1“.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-pinnwand-de-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-pinnwand-de-dark.webp">
+  <img alt="Pinnwand „Sommerkino“ in Glide. Drei Fotos von Spielorten, die Aufgaben „Plakatmotiv auswählen“ und „Freigabe einholen“ sowie eine gezeichnete Eintrittskarte mit Notiz. Beschriftete Linien verbinden die Karten." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-pinnwand-de-dark.webp" width="100%">
+</picture>
+
+### Aus der Notiz wird ein Motiv
+
+„Was, wenn das Plakat selbst wie eine Eintrittskarte aussieht?“ In der Pixel-Werkstatt entsteht die Karte auf 64 × 64 Pixeln. An der Pinnwand liegt sie direkt über der Notiz.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-eintrittskarte-de-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-eintrittskarte-de-dark.webp">
+  <img alt="Pixel-Werkstatt in Glide mit einer gelb-violetten Eintrittskarte, Werkzeugen und Farbpalette. Daneben dieselbe Zeichnung als Karte an der Pinnwand, verbunden mit der Notiz „Kino im Freien“." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-eintrittskarte-de-dark.webp" width="100%">
+</picture>
+
+### Eine Aufgabe, drei Orte
+
+„Plakatmotiv auswählen“ steht in der Live-Liste der Konzeptseite, als Karte an der Pinnwand und in Heute. Hakst du sie an einer Stelle ab, ist sie überall erledigt.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-spur-de-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-spur-de-dark.webp">
+  <img alt="Dieselbe Aufgabe „Plakatmotiv auswählen“ an drei Orten: in der Live-Liste einer Konzeptseite, als Karte an der Pinnwand und als nächste Aufgabe in Heute." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-spur-de-dark.webp" width="100%">
+</picture>
+
+<details>
+<summary><strong>Die ganze Geschichte: Erinnerung, Konzept, Wegweiser</strong></summary>
+
+#### Eine Erinnerung aus Bilbao
+
+Im Reisetagebuch steht noch die offene Frage: War das rote Gitter das Motiv oder der Himmel?
+
+<img alt="Reisetagebuch in Glide mit acht Einträgen. Der Eintrag „Wind über Bilbao“ ist geöffnet und fragt, ob das rote Gitter oder der Himmel das Motiv ist. Daneben die Karte „Stahlbrücke“ mit dem Foto einer roten Brücke." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-bilbao-de-dark.webp" width="100%">
+
+<sub>Tagebuch und Plakatprojekt sind zwei getrennte Beispielbestände. Dieses Bild stellt sie nebeneinander.</sub>
+
+#### Das Konzept wächst mit
+
+Idee und Spielorte stehen als Text auf der Seite. Darunter zeigt die eingebettete Live-Liste, was noch offen ist.
+
+<img alt="Konzeptseite in Glide mit den Abschnitten Idee, Spielorte und Offene Entscheidungen. Darunter die eingebettete Live-Liste „Plakate“ mit vier Aufgaben, eine davon erledigt." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-konzept-de-dark.webp" width="100%">
+
+#### Auch Kleinarbeit braucht Zeit
+
+„Wegweiser zeichnen“ hat drei Unterpunkte und 90 Minuten Aufwand. Mit dem Aufwand rechnet Glide, wenn du den Tag planst.
+
+<img alt="Aufgabenliste „Plakate“ in Glide. Die Aufgabe „Wegweiser zeichnen“ zeigt null von drei erledigten Unterpunkten. Im Inspektor stehen der Bearbeitungstag 27.12.2026 und 90 Minuten Aufwand." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-aufwand-de-dark.webp" width="100%">
+
+</details>
+
+### Zurück zu 09:30
+
+Das Foto hängt, die Aufgabe steht daneben, die Zeit ist reserviert. Jetzt kannst du entscheiden.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-plan-de-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="01_Repository/Glide/assets/marketing/1.4/glide-1.4-plan-de-dark.webp">
+  <img alt="Vom Impuls zum Plan. An der Pinnwand führt das Foto „Stahlbrücke“ zur Aufgabe „Plakatmotiv auswählen“. Eine gelbe Linie verbindet sie mit dem Zeitblock um 09:30 Uhr." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-plan-de-dark.webp" width="100%">
+</picture>
+
+[Showcase zum Ausprobieren](05_Probelisten_Testdaten/Showcase/README.md) · [Alle Funktionen im Handbuch](01_Repository/Glide/docs/20_FUNKTIONEN.md)
+
+<sub>Alle Bilder zeigen echte Aufnahmen aus Glide 1.4 unter macOS, für die Seite zugeschnitten und angeordnet. Projekte und Termine sind erfunden, die Fotos stammen von Tim von Trostorff. Die gelbe Linie gehört zur Darstellung, nicht zur App.</sub>
 
 ## Was Glide kann
 
-Glides Leistungsvermögen gliedert sich in sechs tragende Produktsäulen:
+| | |
+|---|---|
+| **Aufgaben und Projekte** | Ordner, Listen, Unterpunkte, Labels, Fristen, Wiederholungen, Abhängigkeiten und gespeicherte Ansichten |
+| **Tagesplanung** | Heute mit Stundenraster, Kalender, Aufwand und freier Zeit; Vorschläge prüfst du vor dem Übernehmen |
+| **Seiten und Notizen** | Formatierte Seiten, Notizbücher, Anhänge, Live-Listen und Rückverweise |
+| **Pinnwände** | Fotos, Zeichnungen, Notizen und Aufgaben frei anordnen, in Bereiche gliedern und mit beschrifteten Linien verbinden |
+| **Pixel-Werkstatt** | Eigene Zeichnungen, Symbole und Bildfolgen mit Farbpaletten |
+| **Austausch** | Import und Export unter anderem mit Markdown und CSV, Pinnwände als JSON Canvas, Kalender als iCalendar |
 
-1. **Task Management:** Hierarchische Listen, Ordner, Unteraufgaben, Checklisten, Labels, Farbakzente, Fälligkeiten, Wiederholungen, Abhängigkeiten und gespeicherte Ansichten.
-2. **Day Planning:** Bearbeitungstage, Fristen, Zeitaufwand, Termine, Routinen, Fokusblöcke und Puffer getrennt verwalten; Tagesvorschläge vor der Übernahme prüfen.
-3. **Personal Knowledge:** Formatierte Seiten und Blöcke, Notizbücher, lokale Dateianhänge, Rückverweise und explizite Verwendungsorte.
-4. **Visueller Arbeitsplatz:** Listen, Tabellen, Boards, Pinnwände mit Verbindungslinien, Kalender und ein konfigurierbares Startseiten-Dashboard. Glide Bento liefert einen responsiven Umbruch zwischen einer und drei Spalten (Python-3.11–3.14-kompatibel) sowie die Ökosystem-Softwareübersicht.
-5. **Creative Tools:** Integrierte Pixel-Werkstatt für animierte Stempel, eigene Farbpaletten und visuelle Reisemotive als Seiten- oder Projektsymbol.
-6. **Open Data & AI Exchange:** Dateispeicherung in einem Ordner deiner Wahl, Import und Export für Markdown, CSV, iCalendar, JSON Canvas und `.glideexchange`; KI-Anbindung über den offenen [Agent-Skill](01_Repository/Glide/skills/glide-to-do/README.md) ohne Cloud-Zwang.
+### So, wie es zu dir passt
+
+Hell oder dunkel, mit eigener Akzentfarbe und Schrift. Fotos, Linien und Aufgaben bleiben an ihrem Platz.
+
+<img alt="Dieselbe Pinnwand „Sommerkino“ in Glide, links im hellen und rechts im dunklen Design." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-paar-de.webp" width="100%">
+
+### Neu in 1.4.1
+
+- **Klarere Oberfläche:** Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Titel, Ansichten, Suche und Werkzeuge sitzen zusammen.
+- **Bessere Orientierung:** Listen und Ordner zeigen ein Symbol ihrer Art. „Mehr anzeigen“ blendet Labels, Vorlagen und Papierkorb ein. Die oberste Ebene der Seitenleiste beginnt an einer gemeinsamen Textkante.
+- **Aufgeräumter Inspektor:** Einheitliche Felder und klarere Abschnitte, bei genug Breite in zwei Spalten.
+- **Kürzere Wege:** Archivierte Listen und Ordner holst du direkt in ihrer Kachel zurück. Vorlagen öffnest du über **Datei › Neu anlegen › Aus Vorlage**.
+- **Sauberere Fotos unter Windows und Linux:** Verkleinerte Bilder erscheinen nicht mehr als grobes Mosaik.
+
+1.4.1 enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden. [Vollständiger Änderungsverlauf](01_Repository/Glide/CHANGELOG.md)
 
 ## Was Glide bewusst nicht ist
 
-- **Keine Handy- oder Tablet-App.** Glide ist für die Arbeit am Desktop gemacht. Für mobile Erinnerungen und unterwegs geplante Aufgaben eignet sich eine mobile Aufgaben-App besser.
-- **Kein Cloud-Teamdienst.** Es gibt kein Glide-Konto und keine Echtzeit-Zusammenarbeit. Ein freigegebener Cloudordner führt Änderungen mehrerer Geräte nicht zusammen; für gemeinsam bearbeitete Projekte ist ein dafür gebauter Teamdienst die passendere Wahl.
-- **Kein eingebauter KI-Dienst.** Glide sendet keine Inhalte an ein KI-Angebot. Du kannst Dateien selbst mit einem Werkzeug deiner Wahl austauschen; der [Agenten-Skill `glide-to-do`](01_Repository/Glide/skills/glide-to-do/README.md) kann Glide-Importdokumente vorbereiten.
+- **Keine Handy- oder Tablet-App.** Glide ist für die Arbeit am Desktop gemacht. Für Erinnerungen unterwegs passt eine mobile Aufgaben-App besser.
+- **Kein Teamdienst.** Es gibt kein Glide-Konto und keine gemeinsame Bearbeitung in Echtzeit. Für geteilte Projekte ist ein dafür gebauter Dienst die bessere Wahl.
+- **Kein eingebauter KI-Dienst.** Glide sendet keine Inhalte an ein KI-Angebot. Wer mit KI-Werkzeugen arbeitet, kann mit dem [Agenten-Skill](01_Repository/Glide/skills/glide-to-do/README.md) Importdateien für Glide vorbereiten.
 
 ## Herunterladen
 
-Glide 1.2.1 ist als offizieller **öffentlicher Prerelease** unter [GitHub Releases (v1.2.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) verfügbar. Die eigenständigen Pakete bündeln Python, Tk, Schriften und Abhängigkeiten; eine separate Python-Installation ist für die Binärpakete nicht erforderlich.
+**[Glide 1.4.1 auf GitHub herunterladen](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1)**
 
-> **Quellcode und Downloads.** Der Entwicklungsstand 1.4.0 ist im Repository verfügbar. Für die eigenständige Installation sind die unten verlinkten Pakete von v1.2.1 verfügbar. Der öffentliche Prerelease [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) enthält keine angehängten Pakete.
+Alle Pakete liegen auf der Release-Seite, jeweils mit einer SHA-256-Prüfsumme. Python und alle benötigten Bibliotheken sind enthalten.
 
-| Plattform | Download-Asset | Größe | Hinweise |
-|---|---|---|---|
-| **Windows 10/11 (x64)** | [Glide-1.2.1-windows-x64-setup.exe](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-windows-x64-setup.exe) | ~17,6 MiB | Setup-Assistent (installiert unprivilegiert nach `%LOCALAPPDATA%\Programs\Glide`) |
-| **Windows 10/11 (x64)** | [Glide-1.2.1-windows-x64.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-windows-x64.zip) | ~20,1 MiB | Portables Archiv (entpacken und `Glide.exe` direkt starten) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.2.1-macos-arm64.dmg](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-macos-arm64.dmg) | ~21,3 MiB | Festplattenabbild (`Glide.app` in `/Applications` ziehen) |
-| **macOS (Apple Silicon, arm64)** | [Glide-1.2.1-macos-arm64.tar.gz](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/Glide-1.2.1-macos-arm64.tar.gz) | ~18,8 MiB | Portables Tarball-Archiv |
-| **Agent-Skill** | [glide-to-do-skill-v1.2.1.zip](https://github.com/n05a-design/glide-to-do/releases/download/v1.2.1/glide-to-do-skill-v1.2.1.zip) | ~39 KiB | Dokumentbasierter Austausch-Skill für KI-Entwicklungsagenten |
-| **Linux (x64 / arm64)** | [Quellstart](#schnellstart-und-systemanforderungen) | — | Python 3.14 + Tk 9 empfohlen; derzeit kein Standalone-Paket |
+| System | Paket | So startest du |
+|---|---|---|
+| **Windows 10/11** (x64) | Installer (`.exe`) | Ausführen und der Installation folgen, ohne Administratorrechte |
+| **Windows 10/11** (x64) | Portabel (`.zip`) | Entpacken und `Glide.exe` starten |
+| **macOS** (Apple Silicon) | Disk-Image (`.dmg`) | Öffnen und Glide in „Programme“ ziehen |
+| **Linux** und Intel-Macs | [Quellcode](#schnellstart-und-systemanforderungen) | Mit Python starten; ein fertiges Paket gibt es nicht |
 
-> [!NOTE]
-> **Prerelease- und Signaturhinweise:** Kommerzielle EV- und Apple-Developer-ID-Zertifikate sind bis zum Aufbau eines breiteren Softwarekatalogs zurückgestellt (Entscheidung I3 / D43). Unter macOS erfordert Gatekeeper beim Erststart das Öffnen über **Systemeinstellungen › Datenschutz & Sicherheit › Dennoch öffnen** oder den gezielten Terminalbefehl `xattr -d com.apple.quarantine /Applications/Glide.app`. Unter Windows im SmartScreen-Dialog auf **Weitere Informationen › Trotzdem ausführen** klicken.
-> Alle Downloads können über die offiziellen SHA-256-Prüfsummen kryptographisch verifiziert werden; siehe [Installationsanleitung](01_Repository/Glide/docs/user-guide/02-installation.md).
+> [!IMPORTANT]
+> **Glide 1.4.1 ist eine unsignierte Vorabversion.** Windows und macOS warnen deshalb beim ersten Start. Lade Glide nur von der Release-Seite dieses Projekts und [vergleiche die Prüfsumme](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256), bevor du die Warnung bestätigst.
+>
+> - **Windows:** „Weitere Informationen“ › „Trotzdem ausführen“
+> - **macOS:** „Systemeinstellungen“ › „Datenschutz & Sicherheit“ › „Dennoch öffnen“
+
+**Beim Update:** Lege vorher eine Sicherung an. Deine Inhalte liegen getrennt vom Programm. Ein Rückwechsel auf eine ältere Version ist nicht zugesichert.
+
+**Noch offen:** Eine vollständige Prüfung mit Screenreadern steht aus. Bekannte Einschränkungen nennt die [Release-Seite](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Einzelheiten zu jedem Paket stehen in der [Installationsanleitung (Englisch)](01_Repository/Glide/docs/user-guide/02-installation.md).
 
 ## Schnellstart und Systemanforderungen
 
-Für den Quellstart wird Python 3.14 mit Tk 9 empfohlen; Tk 8.6 startet mit bekannten Einschränkungen. Zusätzliche Laufzeitpakete sind nicht erforderlich. Aus dem Repository-Hauptordner:
+Dieser Weg startet Glide aus dem Quellcode. Empfohlen ist Python 3.14 mit Tk 9; Tk 8.6 startet mit bekannten Einschränkungen. Zusätzliche Laufzeitpakete sind nicht nötig. Aus dem Repository-Hauptordner:
 
 ```text
 cd 01_Repository/Glide
 python3 src/glide/app.pyw
 ```
 
-Unter Windows lautet der zweite Befehl `python src\glide\app.pyw`. Das Hauptfenster benötigt mindestens **860 × 700 px**; im Kompaktmodus sind **480 × 560 px** möglich. Weitere Startwege und Voraussetzungen stehen im [technischen Schnellstart](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand). Zum Ausprobieren mit künstlichen Daten dient der [Showcase](05_Probelisten_Testdaten/Showcase/README.md).
+Unter Windows lautet der zweite Befehl `python src\glide\app.pyw`. Das Hauptfenster braucht mindestens **860 × 700 px**, der Kompaktmodus **480 × 560 px**. Weitere Startwege stehen im [technischen Schnellstart](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand).
 
-Die vollständige Bedienbeschreibung und Funktionsgrenzen stehen im [Handbuch](01_Repository/Glide/docs/20_FUNKTIONEN.md). Eine kontrollierte englische Übersetzung ist der [English user guide](01_Repository/Glide/docs/user-guide/README.md).
+Die Bedienung beschreibt das [Handbuch](01_Repository/Glide/docs/20_FUNKTIONEN.md), auf Englisch der [English user guide](01_Repository/Glide/docs/user-guide/README.md).
 
 ## Deine Daten
 
-Glide speichert Inhalte und Anhänge in einem Datenordner außerhalb des Programmordners. Du bestimmst, wo er liegt. Automatische Sicherungen, Papierkorb und Rückgängig schützen die Arbeit; Markdown- und JSON-Canvas-Exporte helfen, Inhalte mitzunehmen. Glide lädt deine Daten nicht zu einem eigenen Cloud-Dienst hoch.
-
-| Bereich | Ablage und Zweck |
-|---|---|
-| Eigene Inhalte und Einstellungen | Im gewählten lokalen Datenordner; Details und Plattformpfade stehen unter [Daten und Migration](01_Repository/Glide/docs/06_DATA_BACKUP_MIGRATION.md#ablage). |
-| Anhänge und Sicherungen | Werden mit dem Datenordner verwaltet; ein freigegebener Cloudordner führt gleichzeitige Änderungen mehrerer Geräte nicht zusammen. |
-| Beispieldaten | Der [Showcase](05_Probelisten_Testdaten/Showcase/README.md) nutzt künstliche Inhalte und einen eigenen Datenordner. |
+Glide speichert Inhalte und Anhänge in einem Datenordner, den du festlegst. Er liegt außerhalb des Programmordners. Automatische Sicherungen, Papierkorb und Rückgängig helfen, wenn etwas schiefgeht. Mit Exporten nach Markdown, CSV oder JSON Canvas kannst du Inhalte an anderer Stelle weiterverwenden. Plattformpfade und Details: [Daten und Migration](01_Repository/Glide/docs/06_DATA_BACKUP_MIGRATION.md#ablage).
 
 ## Projektstruktur
 
 | Pfad | Inhalt |
 |---|---|
-| [`01_Repository/Glide/`](01_Repository/Glide/README.md) | Anwendung, Bento-System (`glide_bento`), Framework Shell (`glide_shell`), Tests, technische Dokumentation und Paketierung |
-| [`07_Python-Versionen/`](07_Python-Versionen/) | Separater Python-Lieferstand; Prüfstatus und Quellabgleich im [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) |
-| [`05_Probelisten_Testdaten/Showcase/`](05_Probelisten_Testdaten/Showcase/README.md) | Künstlicher Showcase-Datensatz zum Ausprobieren |
+| [`01_Repository/Glide/`](01_Repository/Glide/README.md) | Anwendung, Tests, technische Dokumentation und Paketierung |
+| [`07_Python-Versionen/`](07_Python-Versionen/) | Separate Python-Fassung |
+| [`05_Probelisten_Testdaten/Showcase/`](05_Probelisten_Testdaten/Showcase/README.md) | Künstlicher Datensatz zum Ausprobieren |
 | [`00_Arbeitsvorbereitung/`](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) | Entwicklungsplan und Übergabe |
 | [`20_Grafik_Master/`](20_Grafik_Master/README.md) | Quelldateien der Projektgrafik |
 
@@ -134,43 +202,42 @@ Glide speichert Inhalte und Anhänge in einem Datenordner außerhalb des Program
 <details>
 <summary><strong>Kann ich Glide auf zwei Rechnern verwenden?</strong></summary>
 
-Du kannst den Datenordner in einer Cloudablage deiner Wahl speichern. Glide führt jedoch keine gleichzeitigen Änderungen mehrerer Geräte zusammen.
+Du kannst den Datenordner in einer Cloudablage deiner Wahl speichern. Gleichzeitige Änderungen mehrerer Geräte führt Glide nicht zusammen.
 </details>
 
 <details>
 <summary><strong>Verbindet sich Glide mit einem KI-Anbieter?</strong></summary>
 
-Nein. Der Datei-Austausch bleibt unter deiner Kontrolle; Glide sendet nichts automatisch an einen KI-Dienst.
+Nein. Glide sendet nichts automatisch an einen KI-Dienst. Dateien tauschst du bei Bedarf selbst aus.
 </details>
 
 <details>
 <summary><strong>Ist Glide barrierefrei geprüft?</strong></summary>
 
-Glide bietet Tastaturwege, anpassbare Schriftgrößen und Kontrastdesigns. Eine vollständige native Tastatur- und Screenreader-Abnahme ist noch offen; der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) nennt den geprüften Umfang.
+Glide bietet Tastaturwege, anpassbare Schriftgrößen und Kontrastdesigns. Eine vollständige Tastatur- und Screenreader-Abnahme ist noch offen. Den geprüften Umfang nennt der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md).
 </details>
 
 ## Rückmeldung und Mitwirkung
 
-Nutze die [zweisprachigen Formulare für Fehler und Ideen](https://github.com/n05a-design/glide-to-do/issues/new/choose). Gezielt melden:
-[Dokumentation](.github/ISSUE_TEMPLATE/dokumentation.yml) ·
-[Lokalisierung](.github/ISSUE_TEMPLATE/lokalisierung.yml) ·
+Fehler und Ideen meldest du über die [zweisprachigen Formulare](https://github.com/n05a-design/glide-to-do/issues/new/choose), auch gezielt zu
+[Dokumentation](.github/ISSUE_TEMPLATE/dokumentation.yml),
+[Lokalisierung](.github/ISSUE_TEMPLATE/lokalisierung.yml) oder
 [Barrierefreiheit](.github/ISSUE_TEMPLATE/accessibility.yml).
-Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vertraulich nach der [Sicherheitsrichtlinie](SECURITY.de.md). Unterstützung findest du in [SUPPORT.md](SUPPORT.md), gemeinschaftliche Regeln in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vertraulich nach der [Sicherheitsrichtlinie](SECURITY.de.md). Hilfe findest du in [SUPPORT.md](SUPPORT.md), die Regeln der Gemeinschaft in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Entwicklung und Qualität
 
-Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0
+Stand 24.12.2026 · Glide 1.4.0 (Vorabversion) · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>
 
-Mehr zum Quellcode, Entwicklungsablauf und Prüfstand:
 [An Glide arbeiten](CONTRIBUTING.de.md) ·
+[Technischer Einstieg](01_Repository/Glide/README.md) ·
 [Roadmap](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) ·
-[Qualität und Prüfungen](01_Repository/Glide/docs/07_QA_BERICHT.md)
-
-Der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md) ordnet Linux-, Windows- und macOS-Prüfungen ihren Quellcommits zu. Die [Veröffentlichungsübersicht](01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#aktueller-veröffentlichungsstand) führt öffentliche Releases und Downloads.
+[Qualität und Prüfungen](01_Repository/Glide/docs/07_QA_BERICHT.md) ·
+[Veröffentlichungen](01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#aktueller-veröffentlichungsstand)
 
 ## Lizenz
 
-Der Projektcode steht unter der [Mozilla Public License 2.0](LICENSE). Für Drittkomponenten, Schriften und fremde Ressourcen können eigene Lizenzbedingungen gelten.
+Der Projektcode steht unter der [Mozilla Public License 2.0](LICENSE) (MPL-2.0). Für Drittkomponenten, Schriften und fremde Ressourcen können [eigene Lizenzbedingungen](01_Repository/Glide/LICENSE.md) gelten.
