@@ -459,14 +459,40 @@ def fall_fokus(u):
     def waehrend():
         u.root.update_idletasks()
         stand["fokus"] = d.focus_get()
+        stand["feld"] = str(d.focus_lastfor())
         d.destroy()
 
     u.ablauf([waehrend])
     u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("feld", "").endswith(".eingabe"),
+             f"der Dialog merkt sich {stand.get('feld')!r} statt des fokussierten Felds (HQA-018)")
     fokus = stand.get("fokus")
     u.pruefe(fokus is not None and str(fokus).startswith(str(d)),
              f"Fokus lag während des Wartens nicht im Dialog: {fokus!r}")
     u.pruefe_fokus(u.root, feld, "nach dem Schließen")
+
+
+def fall_fokus_spaet_angezeigt(u):
+    """Ein Feld im Bildlaufbereich wird erst nach dem Fenster angezeigt und erhält trotzdem den Fokus (HQA-018)."""
+    d = u.dialog()
+    flaeche = u.tk.Canvas(d, width=200, height=80)
+    flaeche.pack()
+    rahmen = u.tk.Frame(flaeche)
+    spaet = u.tk.Entry(rahmen, name="spaet")
+    spaet.pack()
+    spaet.focus_set()
+    fenster = flaeche.create_window(0, 0, window=rahmen, anchor="nw", state="hidden")
+    d.after(60, lambda: flaeche.itemconfigure(fenster, state="normal"))
+    stand = {}
+
+    def waehrend():
+        u.root.update()
+        stand["feld"] = str(d.focus_lastfor())
+        d.destroy()
+
+    u.root.after(700, waehrend)
+    u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("feld", "").endswith(".spaet"), f"Fokus ging an {stand.get('feld')!r} statt an das späte Feld")
 
 
 def fall_fokus_verschoben(u):
@@ -660,6 +686,7 @@ FAELLE = {
     "wiederverwendbar": fall_wiederverwendbar,
     "wiederholt": fall_wiederholt,
     "fokus": fall_fokus,
+    "fokus_spaet_angezeigt": fall_fokus_spaet_angezeigt,
     "fokus_verschoben": fall_fokus_verschoben,
     "fokus_verschachtelt": fall_fokus_verschachtelt,
     "fokus_ziel_weg": fall_fokus_ziel_weg,
@@ -686,6 +713,8 @@ GEGENPROBEN = {
     "ohne_fokusrueckgabe": ("return_focus", "target.focus_set()", "pass", "fokus_verschoben"),
     "ohne_fokusmerken": ("remember_focus", "widget = window.focus_lastfor()", "widget = None",
                          "fokus_verschoben"),
+    "ohne_anfangsfokus": ("_focus_field", "field.focus_force()", "dialog.focus_force()", "fokus"),
+    "ohne_anzeigewarten": ("_settle_focus", "elif _display_pending(dialog):", "elif False:", "fokus_spaet_angezeigt"),
     "ohne_fremdfensterschutz": ("return_focus", "return False  # ein drittes Fenster behält den Fokus",
                                 "pass", "fokus_drittes_fenster"),
 }

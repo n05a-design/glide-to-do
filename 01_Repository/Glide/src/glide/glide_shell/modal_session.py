@@ -124,7 +124,7 @@ def bring_to_front(dialog):
         dialog.lift()
         if _focus_field(dialog):
             return
-        dialog.update_idletasks()
+        # Kein `update_idletasks`: Ein Leerlaufauftrag dürfte den Dialog hier schon schließen.
         _after_display(dialog, FOCUS_WAITS_MS)
     except tk.TclError:
         pass
@@ -138,7 +138,23 @@ def _after_display(dialog, waits):
     einen früh geschlossenen Dialog übersteht.
     """
     dialog.winfo_pointerx()
-    dialog.nametowidget(".").after_idle(_settle_focus, dialog, waits)
+    _settle_later(dialog, "idle", waits)
+
+
+def _settle_later(dialog, delay, waits):
+    """Merkt den nächsten Versuch am Dialog; `_cancel_settle` nimmt ihn beim Schließen zurück."""
+    root = dialog.nametowidget(".")
+    dialog._glide_focus_job = (root, root.after(delay, _settle_focus, dialog, waits))
+
+
+def _cancel_settle(dialog):
+    root, job = getattr(dialog, "_glide_focus_job", (None, None))
+    if job is not None:
+        dialog._glide_focus_job = (None, None)
+        try:
+            root.after_cancel(job)
+        except tk.TclError:
+            pass
 
 
 def _settle_focus(dialog, waits):
@@ -151,11 +167,10 @@ def _settle_focus(dialog, waits):
         if not waits:
             dialog.focus_force()
         elif _display_pending(dialog):
-            dialog.nametowidget(".").after(waits[0], _settle_focus, dialog, waits[1:])
-        elif waits is FOCUS_WAITS_MS:
-            dialog.focus_force()
+            _settle_later(dialog, waits[0], waits[1:])
         else:
-            _after_display(dialog, ())
+            # Der Inhalt kann noch folgen: erst eine Runde später bekommt das Fenster den Fokus.
+            _settle_later(dialog, waits[0], ())
     except (KeyError, tk.TclError):
         pass
 
@@ -295,6 +310,7 @@ def wait_modal(root, dialog, parent=None, *, log_error=None):
                 except tk.TclError:
                     pass
     finally:
+        _cancel_settle(dialog)
         return_focus(root, dialog, remembered)
 
 

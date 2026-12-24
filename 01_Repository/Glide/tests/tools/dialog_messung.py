@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
+"""M3.4.2: misst Verwaltungs-, Austausch- und Informationsdialoge auf unerreichbare Inhalte.
+
+Grundlage von `tests/integration/test_dialoge_m342.py`. Öffnet jeden Dialog der echten App mit künstlichen Daten in einer
+isolierten Ablage und meldet je Dialog, natürlich und in der kleinsten
+erlaubten Größe:
+
+- `weg`: angeordnete Bedienelemente oder Texte ohne Platz (Tk blendet sie aus),
+- `rand`: Teile außerhalb des Dialogs, die kein Bildlauf erreicht,
+- `text`: Beschriftungen, die schmaler oder niedriger stehen als ihr Text,
+- `schirm`: wie weit der Dialog unter die nutzbare Bildschirmhöhe reicht.
+
+    xvfb-run -a -s "-screen 0 1920x1080x24 -dpi 96" python3 -B tests/tools/dialog_messung.py \
+        --out <ordner> [--skalierung 2.0] [--sprache en] [--schrift gross] [--dialog NAME]
+
+`--skalierung` vervielfacht `tk scaling` (150 % = 1.5): Schriften wachsen,
+Abstände in Pixeln bleiben, wie unter Windows. Eine Simulation, keine DPI-Abnahme.
+"""
+import argparse
+import importlib.machinery
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+from types import SimpleNamespace
+
+REPO = Path(__file__).resolve().parents[2]
+ROLLT = ("Canvas", "Text", "Listbox", "Treeview")
+
+
+def lade_app(quelle):
+    os.environ["GLIDE_TEST_MODE"] = "1"
+    loader = importlib.machinery.SourceFileLoader("glide_dialogmessung", str(quelle))
+    sys.path.insert(0, str(quelle.parent))
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    sys.modules[loader.name] = mod
+    loader.exec_module(mod)
+    return mod
+
+
+def idle(root, runden=4):
+    for _ in range(runden):
+        root.update_idletasks()
+        root.update()
+
+
+def name_von(widget):
+    try:
+        text = str(getattr(widget, "text", "") or widget.cget("text"))
+    except Exception:
+        text = ""
+    return f"{widget.winfo_class()}:{' '.join(text.split())[:44]}"
+
+
+def befunde(dialog):
+    """Unerreichbare und beschnittene Bestandteile des angezeigten Dialogs."""
+    weg, rand, text = [], [], []
+
+    def gehe(widget, sicht, rollt):
+        for kind in widget.winfo_children():
+            if kind.winfo_class() in ("Toplevel", "Menu") or not kind.winfo_manager():
+                continue
+            if not kind.winfo_ismapped():
+                if not (rollt or widget.winfo_class() in ROLLT) and kind.winfo_reqwidth() > 1:
+                    weg.append(name_von(kind))
+                continue
+            x, y = kind.winfo_rootx(), kind.winfo_rooty()
+            kasten = (x, y, x + kind.winfo_width(), y + kind.winfo_height())
+            innen_rollt = rollt or widget.winfo_class() in ROLLT
+            if not innen_rollt:
+                aus = max(sicht[0] - kasten[0], sicht[1] - kasten[1], kasten[2] - sicht[2], kasten[3] - sicht[3])
+                if aus > 1:
+                    rand.append((name_von(kind), aus))
+            if kind.winfo_class() in ("Label", "Button") and str(kind.cget("text")).strip():
+                fehlt = (kind.winfo_reqwidth() - kind.winfo_width(), kind.winfo_reqheight() - kind.winfo_height())
+                if fehlt[0] > 1 and int(str(kind.cget("width")) or 0) != 1 or fehlt[1] > 1:
+                    text.append((name_von(kind), *fehlt))
+            gehe(kind, (max(sicht[0], kasten[0]), max(sicht[1], kasten[1]),
+                        min(sicht[2], kasten[2]), min(sicht[3], kasten[3])), innen_rollt)
+
+    x, y = dialog.winfo_rootx(), dialog.winfo_rooty()
+    gehe(dialog, (x, y, x + dialog.winfo_width(), y + dialog.winfo_height()), False)
+    return {"weg": weg, "rand": rand, "text": text}
+
+
+def achsen(dialog):
+    """Ränder: linker Textbeginn je Beschriftung und Abstand der unteren Schaltflächen zum Dialogrand."""
+    links, unten, hoehen = {}, [], set()
+    stapel = [dialog]
+    while stapel:
+        w = stapel.pop()
+        stapel.extend(c for c in w.winfo_children() if c.winfo_class() != "Toplevel")
+        if w is dialog or not w.winfo_ismapped():
+            continue
+        if w.winfo_class() == "Label" and str(w.cget("text")).strip():
+            x = w.winfo_rootx() - dialog.winfo_rootx() + int(str(w.cget("padx"))) + int(str(w.cget("bd")))
+            links[x] = links.get(x, 0) + 1
+        elif type(w).__name__ == "RoundedButton" or hasattr(w, "command") and hasattr(w, "text"):
+            ende = w.winfo_rooty() + w.winfo_height() - dialog.winfo_rooty()
+            unten.append((dialog.winfo_height() - ende, w.winfo_height(),
+                          dialog.winfo_width() - (w.winfo_rootx() - dialog.winfo_rootx() + w.winfo_width())))
+    if unten:
+        rand = min(unten)[0]
+        reihe = [u for u in unten if u[0] == rand]
+        hoehen = {"rand_unten": rand, "hoehe": reihe[0][1], "rand_rechts": min(u[2] for u in reihe)}
+    return {"links": dict(sorted(links.items())), "aktionen": hoehen or None}
+
+
+def bestand(app, mod, ordner):
+    """Künstlicher Bestand und Dateien; Rückgabe: {Dialogname: Öffner}."""
+    label = app.create_label("Kundenprojekt mit langem Namen") if hasattr(app, "create_label") else None
+    aufgaben = [app.new_item(f"Aufgabe {n}: Angebot und Unterlagen prüfen", due="2026-12-28") for n in range(12)]
+    for aufgabe in aufgaben[:5]:
+        aufgabe["planned_date"] = mod.date.today().isoformat()
+        aufgabe["estimated_minutes"] = 240
+    liste = app.new_list_object("Kundenprojekt Winter", aufgaben)
+    seite = app.new_list_object("Projektseite", [], list_kind="page",
+                                rich_note={"text": "Text zur Seite.\n" * 20, "spans": [], "links": {}})
+    app.lists.extend([liste, seite])
+    assert app.save_items()
+    app.set_active_list(liste["id"])
+    csv = ordner / "aufgaben.csv"
+    csv.write_text("Titel;Fällig;Notiz;Label;Aufwand\n" + "".join(
+        f"Aufgabe {n};2026-12-{n + 10};Notiz {n};Büro;30\n" for n in range(15)), encoding="utf-8")
+    ics = ordner / "termine.ics"
+    ics.write_text("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + "".join(
+        f"BEGIN:VEVENT\r\nUID:{n}@x\r\nDTSTART;VALUE=DATE:202612{n + 10}\r\nSUMMARY:Termin {n}\r\nEND:VEVENT\r\n"
+        for n in range(15)) + "END:VCALENDAR\r\n", encoding="utf-8")
+    patch = mod.glide_exchange_patch
+    vorschlag = json.loads((REPO / "skills/glide-to-do/assets/beispiele/aenderungsvorschlag.glideexchange")
+                           .read_text(encoding="utf-8"))
+    vorschlag["changes"] = [dict(vorschlag["changes"][0], ref=patch.ref(a["id"])) for a in aufgaben[:6]]
+    sicherung = ordner / "stand.glideapp"
+    nutzlast = app.app_backup_payload()
+    app.write_complete_backup(str(sicherung), nutzlast)
+    daten, abschnitt = app.read_app_backup_file(str(sicherung))
+    vorlage = app.list_templates()[0] if hasattr(app, "list_templates") else dict(title="Vorlage", payload={"lists": [liste]})
+    beispiel = REPO / "skills/glide-to-do/assets/beispiele/projekt.glideexchange"
+
+    def notion():
+        seiten = [SimpleNamespace(key=f"k{n}", title=f"Seite {n}", path=f"Export/Seite {n}.md", markdown="Text",
+                                  asset_paths=()) for n in range(4)]
+        zeilen = [SimpleNamespace(page=seite, status=status, target_id=None)
+                  for seite, status in zip(seiten, ("new", "changed", "conflict", "unchanged"))]
+        return app.notion_import_preview(SimpleNamespace(pages=seiten, members={}, losses=()),
+                                         SimpleNamespace(rows=zeilen, absent_source_keys=()), {})
+
+    return {
+        "daten_sicherheit": app.show_data_safety_overview, "speicherstatus": app.show_storage_status,
+        "sicherungskatalog": app.show_backup_catalog, "sicherungsvergleich": app.show_backup_compare_dialog,
+        "fundorte": lambda: app.show_usage_locations_dialog(target=("list", liste["id"])),
+        "labels": app.open_label_manager, "startseite": app.show_home_tiles_dialog,
+        "verlauf": app.show_history_dialog, "benachrichtigungen": app.open_reminders,
+        "tagesentlastung": lambda: app.show_day_relief(days=[mod.date.today().isoformat()]),
+        "belegzeiten": app.show_busy_calendar_dialog,
+        "export": app.show_exchange_export_dialog,
+        "import": lambda: app.show_exchange_import_dialog(path=str(beispiel)),
+        "patch": lambda: app.show_exchange_patch_dialog(vorschlag, "Vorschlag.glideexchange"),
+        "csv": lambda: app.show_csv_import_dialog(path=str(csv)),
+        "ics": lambda: app.show_ics_import_dialog(path=str(ics)),
+        "kalenderexport": app.show_calendar_export_dialog, "druck": app.show_print_dialog, "notion": notion,
+        "app_sicherung": lambda: app.ask_app_backup_sections(app.describe_app_backup(daten, abschnitt), str(sicherung)),
+        "handbuch": app.show_manual_dialog, "kuerzel": app.show_shortcuts_dialog, "galerie": app.show_component_gallery,
+        "vorlagenvorschau": lambda: app.confirm_template_preview(vorlage),
+        "auswahl": lambda: app.choose_items_dialog("Punkte wählen", "Punkte aus allen Listen"),
+        "meldung": lambda: app.themed_message_dialog("Hinweis", "Ein längerer Hinweistext zum Vorgang. " * 6,
+                                                     kind="yesnocancel"),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--app", type=Path, default=REPO / "src/glide/app.pyw", help="andere `app.pyw` messen")
+    parser.add_argument("--skalierung", type=float, default=1.0)
+    parser.add_argument("--sprache", choices=("de", "en"), default="de")
+    parser.add_argument("--schrift", default="mittel")
+    parser.add_argument("--design", choices=("light", "dark"), default="light")
+    parser.add_argument("--fenster", default="1280x800")
+    parser.add_argument("--leiste", type=int, default=40, help="Höhe der Taskleiste bei 100 %%")
+    parser.add_argument("--dialog", action="append")
+    parser.add_argument("--bild", action="store_true", help="PNG je Dialog (ImageMagick `import`)")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    ergebnis = {}
+    with tempfile.TemporaryDirectory(prefix="glide-dm-") as ordner:
+        os.environ["GLIDE_DATA_DIR"] = str(Path(ordner) / "daten")
+        mod = lade_app(args.app.resolve())
+        mod.glide_i18n.set_language(args.sprache)
+        root = mod.tk.Tk()
+        root.tk.call("tk", "scaling", float(root.tk.call("tk", "scaling")) * args.skalierung)
+        fehler = []
+        root.report_callback_exception = lambda *e: fehler.append("".join(traceback.format_exception(*e))[-500:])
+        app = mod.ListApp(root)
+        app.settings.update(ui_font_size=args.schrift, language=args.sprache)
+        mod.glide_i18n.set_language(args.sprache)
+        app.apply_ui_font()
+        app.set_design(args.design, apply_now=False)
+        app.apply_theme()
+        root.geometry(args.fenster + "+0+0")
+        idle(root)
+        for name in ("show_info", "show_warning", "show_error"):
+            setattr(app, name, lambda *a, _n=name, **k: fehler.append(f"{_n}: {a[:2]}"))
+        nutzbar = root.winfo_screenheight() - round(args.leiste * args.skalierung)
+        aktuell = {}
+
+        def messe(dialog, *_a, **_k):
+            app.ensure_dialog_min_width(dialog)
+            dialog.deiconify()
+            dialog.lift()
+            idle(dialog, 8)
+            unten = dialog.winfo_rooty() + dialog.winfo_height()
+            aktuell["natuerlich"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()],
+                                         schirm=max(0, unten - nutzbar), **befunde(dialog), **achsen(dialog))
+            if args.bild:
+                import subprocess
+                subprocess.run(["import", "-window", str(dialog.winfo_id()), str(args.out / (aktuell["name"] + ".png"))],
+                               check=False)
+            klein = dialog.minsize()
+            if klein[0] > 1 and dialog.resizable() != (False, False):
+                # Ohne eigene Mindesthöhe lässt sich der Dialog beliebig stauchen; gemessen wird bei 400 px.
+                klein = (klein[0], klein[1] if klein[1] > 1 else 400)
+                dialog.geometry("%dx%d" % klein)
+                idle(dialog, 8)
+                aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))
+            dialog.destroy()
+            idle(root)
+
+        app.run_modal = messe
+        oeffner = bestand(app, mod, Path(ordner))
+        idle(root)
+        for name, oeffne in oeffner.items():
+            if args.dialog and name not in args.dialog:
+                continue
+            aktuell.clear()
+            aktuell["name"] = name
+            fehler.clear()
+            vorher = set(root.winfo_children())
+            try:
+                oeffne()
+                if "natuerlich" not in aktuell:
+                    neu = [w for w in root.winfo_children() if w not in vorher and w.winfo_class() == "Toplevel"]
+                    if neu:
+                        messe(neu[-1])
+            except Exception:
+                fehler.append(traceback.format_exc()[-700:])
+            idle(root)
+            for rest in root.winfo_children():
+                if rest not in vorher and rest.winfo_class() == "Toplevel" and rest.winfo_exists():
+                    rest.destroy()
+            ergebnis[name] = dict(aktuell, fehler=list(fehler))
+            print(name, json.dumps({k: v for k, v in ergebnis[name].items() if k != "name"}, ensure_ascii=False), flush=True)
+        app.cancel_pending_callbacks()
+        app.release_data_lock()
+        root.destroy()
+    (args.out / "messung.json").write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
