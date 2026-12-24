@@ -9,7 +9,8 @@ Glide bleibt ohne Bildbibliothek. Was Tk 9 selbst kann, reicht weit:
 - **SVG:** `photo` liest SVG seit Tk 9 selbst (nanosvg) und rechnet es auf die
   gewünschte Breite (`-scaletowidth`).
 - **PNG, GIF, PPM:** liest `photo` überall. Verkleinert wird in rationalen
-  Stufen (`copy -zoom p -subsample q`), also ohne Glättung.
+  Stufen: je Achse erst `-zoom p`, danach `-subsample q` (`scaled_copy`),
+  also ohne Glättung.
 - **Übrige Formate unter Windows:** Die Windows-Bildkomponenten (WIC) wandeln
   über PowerShell in ein PNG im Cache – so wie `sips` unter macOS. HEIC und
   WebP gehen dort nur mit den Erweiterungen aus dem Microsoft Store.
@@ -83,6 +84,38 @@ def rational_factor(faktor, max_nenner=12):
     return beste
 
 
+def scaled_copy(source, zoom, divisor, max_pixels=16_000_000):
+    """Neues Tk-Foto in `zoom/divisor` der Größe von `source`; `source` bleibt erhalten.
+
+    `copy` mit `-zoom` und `-subsample` zugleich lässt erst Bildpunkte aus und
+    wiederholt danach die übrigen. Bei 11/12 bleibt so nur jede zwölfte Spalte,
+    elffach verbreitert (HQA-015). Deshalb hier je Achse zuerst vergrößern und
+    dann auslassen. Das Zwischenbild entsteht streifenweise und bleibt so unter
+    `max_pixels`, solange ein einzelner Streifen das zulässt.
+    """
+    master, call = source.tk, source.tk.call
+    if zoom == 1 or divisor == 1:
+        result = tk.PhotoImage(master=master)
+        call(result.name, "copy", source.name, "-zoom", zoom, zoom, "-subsample", divisor, divisor)
+        return result
+    for horizontal in (True, False):
+        width, height = int(source.width()), int(source.height())
+        length, across = (width, height) if horizontal else (height, width)
+        target = -(-length * zoom // divisor)
+        result = tk.PhotoImage(master=master, width=target if horizontal else width,
+                               height=height if horizontal else target)
+        step = max(1, max_pixels // (length * zoom))
+        for start in range(0, across, step):
+            stop = min(across, start + step)
+            strip = tk.PhotoImage(master=master)
+            if horizontal:
+                call(strip.name, "copy", source.name, "-from", 0, start, width, stop, "-zoom", zoom, 1)
+                call(result.name, "copy", strip.name, "-subsample", divisor, 1, "-to", 0, start)
+            else:
+                call(strip.name, "copy", source.name, "-from", start, 0, stop, height, "-zoom", 1, zoom)
+                call(result.name, "copy", strip.name, "-subsample", 1, divisor, "-to", start, 0)
+        source = result
+    return result
 
 
 class PreviewCache:
@@ -401,8 +434,7 @@ class PreviewCache:
             if abs(faktor - 1.0) < 0.02:
                 return roh
             zoom, teiler = rational_factor(faktor)
-            neu = tk.PhotoImage(master=master)
-            neu.tk.call(neu.name, "copy", roh.name, "-zoom", zoom, zoom, "-subsample", teiler, teiler)
+            neu = scaled_copy(roh, zoom, teiler)
             self._delete(roh)
             return neu
         except (tk.TclError, OSError, MemoryError, ValueError):

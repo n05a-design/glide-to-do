@@ -2,10 +2,10 @@
 
 ## Aktueller Stand Glide 1.4.0 (23.12.2026)
 
-Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Glide Shell 0.23.1 · Glide Bento 0.11.0 · Formate 27/2/2/2
+Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0 · Formate 27/2/2/2
 
 - **Quelle:** Main `25738392` enthält die HQA-Korrekturen, den Skill-Abgleich, die Korrektur des Merge-Tors und die Installer-Prüfung. [Freigaberegister](Glide_1_4_Release_Readiness.md) App 1.4.0 ist ein Entwicklungskandidat. Die zuletzt veröffentlichte Vorabversion ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2.
-- **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.19 und den Agenten-Skill `glide-to-do` 1.6. Produktquelle und Python-Lieferfassung werden bytegleich gehalten.
+- **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.20 und den Agenten-Skill `glide-to-do` 1.6. Produktquelle und Python-Lieferfassung werden bytegleich gehalten.
 - **Abgeschlossen:** Persönliche macOS-Abnahmerunde HQA-013, lokale Grundstufe und nativer macOS-Volllauf des Kandidaten `893d7036`. Die Plattform- und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 - **Offen:** Windows-Sicht-/DPI-Abnahme, abschließende Main-Prüfung, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
 - **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.

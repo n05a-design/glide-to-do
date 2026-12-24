@@ -28,6 +28,23 @@ def stage_modules(stage, bootstrap_name):
     return found
 
 
+def package_data(stage):
+    """Laufzeitdateien der App-Pakete als [(Quelldatei, Zielordner im Paket)] (HQA-016).
+
+    `glide_shell` liest Texte, Produktkatalog und Markenlogos neben seinen
+    Modulen. PyInstaller nimmt nur Python-Module von selbst mit; welche
+    Dateien dazugehören, legt allein `package_sources.included` fest.
+    """
+    stage = Path(stage)
+    if not stage.is_dir():  # Prüfungen der reinen Spezifikation ohne Paketstufe
+        return []
+    return [(str(path), path.parent.relative_to(stage).as_posix())
+            for package in sorted(stage.iterdir())
+            if package.name not in NICHT_APP_PAKETE and (package / "__init__.py").is_file()
+            for path in sorted(package.rglob("*"))
+            if path.is_file() and path.suffix not in (".py", ".pyc")]
+
+
 def copyright_line(stage):
     """Copyright-Zeile aus `brand.py` der Paketstufe (Inhaberentscheid 21.11.2026)."""
     import ast
@@ -52,7 +69,7 @@ def specification(stage, target, product, icon, *, modules=()):
         '    pathex='+repr([str(stage),str(stage/'vendor')])+',',
         '    binaries=[],',
         '    datas='+repr([(str(stage/'resources'),'resources'),(str(stage/'licenses'),'licenses'),
-                           (str(stage/'glide-input.json'),'.')])+',',
+                           (str(stage/'glide-input.json'),'.')]+package_data(stage))+',',
         "    hiddenimports="+repr(sorted(set(modules) | {"tkinterdnd2", "pypdf"}))+",",
         '    hookspath=[], hooksconfig={}, runtime_hooks=[],',
         "    excludes=['pip','setuptools','PyInstaller','drawing_prototype'],",

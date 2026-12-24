@@ -1,8 +1,8 @@
 # Aktuelle startbare Python-Fassung
 
-Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.141.19
+Stand 22.12.2026 · Glide 1.4.0 (Entwicklungskandidat) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.141.20
 
-Die lokale startbare Kandidatenkopie `Glide-Aufgaben-und-Listen_v1.4.0.pyw` enthält die aktuellen Entwicklungskandidaten-Quellen (System V1.141.19) mit Shell 0.23.1 und Bento 0.11.0 (bytegleich zu `src/glide`). Kein freigegebener Liefer- oder Paketstand; Vollmatrix und Freigabe offen.
+Die lokale startbare Kandidatenkopie `Glide-Aufgaben-und-Listen_v1.4.0.pyw` enthält die aktuellen Entwicklungskandidaten-Quellen (System V1.141.20) mit Shell 0.23.1 und Bento 0.11.0 (bytegleich zu `src/glide`). Kein freigegebener Liefer- oder Paketstand; Vollmatrix und Freigabe offen.
 
 ## Historischer Lieferstand 1.2.1
 

@@ -1855,6 +1855,20 @@ def fall_kompakt(lauf):
     # Die alte Prüfung erzeugte nur KeyPress am Hauptfenster und übersah das.
     app.set_active_list(seite["id"])
     idle(lauf)
+    # HQA-014: Der Kopf steht in beiden Modi über der Werkzeugzeile der Seite.
+    karte = app.header_card
+    assert karte.identity.winfo_ismapped() and karte.tools.winfo_ismapped(), "Seite ohne Kopf oder Werkzeugzeile"
+    for runde in range(2):
+        app.enter_compact_mode()
+        idle(lauf, 6)
+        if karte.tools.winfo_ismapped():
+            assert karte.compact.winfo_rooty() + karte.compact.winfo_height() <= karte.tools.winfo_rooty(), \
+                ("Kompaktkopf unter der Werkzeugzeile", runde)
+        app.leave_compact_mode()
+        idle(lauf, 6)
+        assert karte.tools.winfo_ismapped(), "Werkzeugzeile kehrt nicht zurück"
+        assert karte.identity.winfo_rooty() + karte.identity.winfo_height() <= karte.tools.winfo_rooty(), \
+            ("Titelbereich nach dem Kompaktmodus unter der Werkzeugzeile", runde)
     text = app.rich_note_editor.text
     vorher = text.get("1.0", "end-1c")
     for widget in (text, lauf.root):

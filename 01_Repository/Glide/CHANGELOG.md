@@ -1,5 +1,17 @@
 ﻿# Änderungsverlauf
 
+## HQA-014 Kopfzeile nach dem Kompaktmodus (24.12.2026)
+
+Beim Wechsel in den Kompaktmodus und zurück bleibt der Kopf mit dem Titel über der Werkzeugzeile der Seite.
+
+## HQA-015 Verkleinerte Fotos ohne Mosaik (24.12.2026)
+
+Unter Windows und Linux lassen verkleinerte Fotos Bildspalten und -zeilen gleichmäßig aus, statt wenige zu wiederholen. macOS lädt Fotos über einen anderen Weg und war nicht betroffen.
+
+## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
+
+Die Pakete für Windows und macOS enthalten jetzt die Texte, den Produktkatalog und die Logos der Glide Shell. Ohne diese Dateien öffneten sich die Einstellungen im fertigen Paket nicht. Die Startprobe der Pakete öffnet nun alle Einstellungskategorien.
+
 ## Dokumentation: Marketingstrategie konsolidiert, D123 (23.12.2026)
 
 Kein Produktcode, keine Versionsänderung. `Glide_Marketing_und_Launch.md` ist als führende Marketingstrategie neu gefasst; überholte und unbelegte Aussagen zu Local-First, Ruhe, ADHS, Offline, Speicherbedarf und Alleinstellung sind entfernt. Neu sind die Marketing-Übersicht, der Codex-Master-Prompt und der datierte Recherchebeleg unter `00_Arbeitsvorbereitung/Marketing/` sowie visuelle Referenzen in `Glide_Markt_und_Vorbilder.md` §19. Produktkommunikation, READMEs, Pflegematrix, Grafik-Master und Entwicklungsplan sind abgeglichen.
@@ -125,7 +137,7 @@ Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0 und 1.
 - Der Agenten-Skill 1.6 ist mit Glide 1.4.0 abgeglichen.
 - Die PDF-Bibliothek pypdf 7.4.2 enthält Sicherheitskorrekturen.
 
-Technischer Stand: App 1.4.0, Glide-System V1.141.19, Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
+Technischer Stand: App 1.4.0, Glide-System V1.141.20, Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
 
 ## M3.3 D32-Referenzkante an VIS-05 angepasst (19.12.2026)
 

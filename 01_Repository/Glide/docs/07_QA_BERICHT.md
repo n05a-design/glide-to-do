@@ -35,6 +35,14 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
+
+Release-blockierender Befund aus der Paketprüfung unter Windows, unter macOS bestätigt. Die bisherigen grünen Paketjobs belegen das Öffnen der Einstellungen nicht. Seit dieser Korrektur gehört es zur Startprobe beider Pakete. Einzelheiten stehen im [HQA-Register](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar).
+
+## HQA-014 und HQA-015 Kopfzeile und verkleinerte Fotos (24.12.2026)
+
+Beide Befunde stammen aus der Windows-Prüfung auf Main `85958e28`. Die Gegenproben scheitern ohne die Korrekturen und bestehen mit ihnen (Linux/Tk 8.6, künstliche Daten). Beide Korrekturen sind unter Windows aus dem Quellstand gegengeprüft (100 % Skalierung). Einzelheiten stehen im [HQA-Register](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-014--kopfzeile-nach-dem-kompaktmodus).
+
 ## HQA-012 Dezenter Umschalter für weitere Ansichten (23.12.2026)
 
 Befund und Prüfung stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-012--dezenter-umschalter-für-weitere-ansichten).

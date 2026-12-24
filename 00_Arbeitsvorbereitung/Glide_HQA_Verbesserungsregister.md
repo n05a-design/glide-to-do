@@ -1,6 +1,6 @@
 # Glide 1.4.0 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.19
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -125,3 +125,31 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.19
 **Labelwechsel per Ziehen (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Test“ in der Labelübersicht beim Ziehen von „Freigabe“ nach „Warten“ genau einmal in der Zielgruppe erscheint. ⌘Z stellt „Freigabe“ wieder her. Die Aufgabe bleibt in „Archivprobe“.
 
 **Abschluss der persönlichen macOS-Abnahmerunde (23.12.2026).** Der Inhaber bestätigte auf HQA-013, dass „Als erledigt markieren“ aus der Labelübersicht direkt in „Archivprobe“ wirkte. ⌘Z stellte den offenen Zustand mit „Freigabe“ wieder her. Der gespeicherte Endstand enthält „Test“ einmal in „Archivprobe“, offen und mit „Freigabe“. Damit ist diese persönliche Runde abgeschlossen. Die vollständige Veröffentlichungsvorbereitung bleibt eine eigene Prüfung.
+
+## HQA-014 – Kopfzeile nach dem Kompaktmodus
+
+**P2 · Kopfkachel und Kompaktmodus · Korrektur auf `claude/project-thread-6d66ka`.**
+
+- **Befund (24.12.2026, Windows-Prüfung auf Main `85958e28`).** Kompaktmodus auf einer Seite ein- und ausschalten: Die Werkzeugzeile „Liste, Nummeriert, Aufgabe …“ steht danach über dem Titelbereich. Gegenüber 1.2.1 neu.
+- **Ursache.** `enter_compact_mode` und `leave_compact_mode` packten ihren Kopf hinter die noch gepackte Werkzeugzeile der `HeaderCard`. Damit stand auch der Kompaktkopf unter der Werkzeugzeile, solange diese sichtbar war.
+- **Korrektur.** `compact_mode.pack_above` packt beide Köpfe immer vor die Werkzeugzeile.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Der erweiterte Pflichtfall `kompakt` in `test_arbeitsmodi.py` scheitert vor der Korrektur am Kompaktkopf unter der Werkzeugzeile und besteht danach zwei vollständige Wechsel. Unter Windows (100 % Skalierung) und macOS 27.3.1 aus dem Quellstand gegengeprüft.
+
+## HQA-015 – Verkleinerte Fotos als Mosaik
+
+**P2 · Bildvorschau · Korrektur auf `claude/project-thread-6d66ka`.**
+
+- **Befund (24.12.2026, Windows-Prüfung auf Main `85958e28`).** Verkleinerte Fotos erscheinen unter Windows als grobes Mosaik. Der Code war schon in 1.0.3 und 1.2.1 enthalten. Linux nutzt denselben Weg, macOS lädt über `nsimage`.
+- **Ursache.** `copy -zoom p -subsample q` in einem Aufruf lässt zuerst Bildpunkte aus und wiederholt die übrigen. Bei 512 auf 470 px blieben 43 verschiedene Spalten.
+- **Korrektur.** `image_preview.scaled_copy` vergrößert je Achse zuerst und lässt danach aus. Große Bilder laufen streifenweise mit begrenztem Zwischenbild. Eine Glättung findet weiterhin nicht statt.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_bilder330.py` prüft Zielgröße und Wiederholungen von Spalten und Zeilen bei drei Breiten sowie den Streifenweg. Mit dem alten Einzelaufruf scheitert die Prüfung. 1600 × 1200 auf 1000 px dauerte im Prüfcontainer rund 0,1 s. Unter Windows aus dem Quellstand gegengeprüft (100 % Skalierung).
+
+## HQA-016 – Einstellungen im fertigen Paket nicht erreichbar
+
+**P1, release-blockierend · Paketbau Windows und macOS · Korrektur auf `claude/project-thread-6d66ka`.**
+
+- **Befund (24.12.2026).** Im Windows-Paket von Main `85958e28` und im lokal gebauten macOS-Paket von `9870384c` öffnen sich die Einstellungen nicht. Aus dem Quellstand gestartet tritt der Fehler nicht auf. 1.2.1 ist nicht betroffen.
+- **Ursache.** `package_sources.py` legt die Laufzeitdateien von `glide_shell` in den Bauordner, `package_spec.py` übergab PyInstaller aber nur `resources`, `licenses` und `glide-input.json`. Im Paket fehlten `SETTINGS_TEXTS.json`, `ECOSYSTEM_CATALOG.json` und die sechs Logos unter `brand_assets`. Die Startprobe verglich nur Dateien unter `resources` und öffnete die Einstellungen nicht.
+- **Korrektur.** `package_spec.package_data` übernimmt alle Laufzeitdateien der App-Pakete aus dem Bauordner. Neue Dateien, die `package_sources.included` zulässt, kommen damit von selbst ins Paket.
+- **Startprobe.** Sie vergleicht jetzt alle mitgelieferten Dateien außer Python-Quellen und `vendor` mit ihrer Prüfsumme, prüft Katalog und Logos und baut jede Einstellungskategorie auf, auch „Über diese App“ und „Weitere Projekte“. Sie läuft unter Windows und macOS vor jeder Paketfreigabe.
+- **Rot–Grün.** Mit PyInstaller 6.22.3 unter Linux gebaute Prüfpakete: Ohne die Korrektur scheitert die Einstellungsprobe, mit ihr läuft sie durch. Linux ist keine Lieferplattform; maßgeblich sind die Paketjobs der CI.

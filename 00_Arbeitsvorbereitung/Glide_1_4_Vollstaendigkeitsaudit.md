@@ -1,6 +1,6 @@
 # Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (23.12.2026):** Das [Release-Gate-Register](Glide_1_4_Release_Readiness.md) führt den gegenwärtigen Stand. Die Tabellen unten bleiben mit ihren damaligen Angaben (PR #270, #271 und weitere sind inzwischen integriert).
 
