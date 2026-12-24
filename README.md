@@ -138,6 +138,8 @@ Light or dark, with your choice of accent colour and typeface. Photos, lines and
 - **A tidier inspector:** Consistent fields and clearer sections, in two columns when there is room.
 - **Shorter paths:** Restore archived lists and folders directly from their tile. Open the template picker from the **File** menu.
 - **Cleaner photos on Windows and Linux:** Scaled-down pictures no longer look blocky.
+- **Better dialogs and focus:** Quick capture and dialogs open with the cursor in the first field and keep their action buttons reachable in small windows and at high scaling.
+- **Compact mode and skill export:** The “More” button is visible again in compact mode, long titles end with “…”, the hourly grid heading is localized in English, and exporting the agent skill works from packaged builds too.
 
 1.4.1 also includes the development versions 1.3.0, 1.3.1 and 1.4.0, which were never published. [Full changelog (German)](01_Repository/Glide/CHANGELOG.md)
 
