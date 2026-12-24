@@ -8,6 +8,10 @@ Beim Wechsel in den Kompaktmodus und zurück bleibt der Kopf mit dem Titel über
 
 Unter Windows und Linux lassen verkleinerte Fotos Bildspalten und -zeilen gleichmäßig aus, statt wenige zu wiederholen. macOS lädt Fotos über einen anderen Weg und war nicht betroffen.
 
+## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
+
+Die Pakete für Windows und macOS enthalten jetzt die Texte, den Produktkatalog und die Logos der Glide Shell. Ohne diese Dateien öffneten sich die Einstellungen im fertigen Paket nicht. Die Startprobe der Pakete öffnet nun alle Einstellungskategorien.
+
 ## Dokumentation: Marketingstrategie konsolidiert, D123 (23.12.2026)
 
 Kein Produktcode, keine Versionsänderung. `Glide_Marketing_und_Launch.md` ist als führende Marketingstrategie neu gefasst; überholte und unbelegte Aussagen zu Local-First, Ruhe, ADHS, Offline, Speicherbedarf und Alleinstellung sind entfernt. Neu sind die Marketing-Übersicht, der Codex-Master-Prompt und der datierte Recherchebeleg unter `00_Arbeitsvorbereitung/Marketing/` sowie visuelle Referenzen in `Glide_Markt_und_Vorbilder.md` §19. Produktkommunikation, READMEs, Pflegematrix, Grafik-Master und Entwicklungsplan sind abgeglichen.

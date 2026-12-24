@@ -694,6 +694,38 @@ class Paketbau(unittest.TestCase):
                 nicht_py = {n for n in dateien if n.startswith(PAKET + "/") and not n.endswith(".py")}
                 self.assertEqual(nicht_py, erlaubte_ressourcen)
 
+    def test_paketspezifikation_nimmt_alle_laufzeitdateien_mit(self):
+        """HQA-016: Kopierte Texte, Katalog und Logos müssen auch im fertigen Paket ankommen."""
+        import shutil
+        import tempfile
+        from pathlib import Path, PurePosixPath
+        ordner = SRC.parents[1] / "packaging" / "paket"
+        sys.path.insert(0, str(ordner))
+        try:
+            import package_sources
+            import package_spec
+        finally:
+            sys.path.remove(str(ordner))
+        produkt = dict(APP_NAME="Glide", APP_VERSION="1.0.0", APP_BUNDLE_ID="de.shaye.glide")
+        for ziel in package_sources.TARGETS:
+            with self.subTest(ziel=ziel), tempfile.TemporaryDirectory() as temp:
+                stage = Path(temp)
+                erwartet = set()
+                for name in package_sources.manifest(SRC, ziel):
+                    if name.startswith(("vendor/", "resources/")):
+                        continue
+                    (stage / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(SRC / name, stage / name)
+                    if not name.endswith((".py", ".pyw")):
+                        erwartet.add(name)
+                self.assertIn(f"{PAKET}/SETTINGS_TEXTS.json", erwartet)
+                daten = package_spec.package_data(stage)
+                self.assertEqual({str(PurePosixPath(zielordner, Path(quelle).name)) for quelle, zielordner in daten},
+                                 erwartet)
+                text = package_spec.specification(stage, ziel, produkt, "icon")
+                for quelle, zielordner in daten:
+                    self.assertIn(repr((quelle, zielordner)), text)
+
 
 if __name__ == "__main__":
     unittest.main()

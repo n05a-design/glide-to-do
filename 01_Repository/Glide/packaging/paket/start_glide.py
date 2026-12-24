@@ -167,6 +167,39 @@ def accessible_core_probe(app, mod, settle):
                 reader_abnahme='separat offen; tatsächlicher Paketablauf ohne Reader')
 
 
+def runtime_files(inputs):
+    """Alle mitgelieferten Dateien außer Python-Quellen und `vendor` (eigene Anbieterprüfung)."""
+    return {name: digest for name, digest in inputs["sha256"].items()
+            if not name.endswith((".py", ".pyw")) and not name.startswith("vendor/")}
+
+
+def settings_probe(app, settle):
+    """Einstellungen im Paket öffnen und jede Kategorie aufbauen (HQA-016)."""
+    catalog = app.software_catalog()
+    assert catalog is not None and not catalog.problems and catalog.products(), "Produktkatalog fehlt im Paket."
+    for product in catalog.products():
+        assert catalog.logo_path(product) is not None, "Markenlogo fehlt im Paket: "+product.id
+    opened = []
+
+    def inspect(dialog, *_args, **_kwargs):
+        view = dialog.settings_view
+        for category in tuple(view.nav_items):
+            view.select(category)
+            settle()
+            assert view.active == category and view.content.winfo_children(), "Leere Einstellungskategorie: "+category
+            opened.append(category)
+        dialog.destroy()
+
+    app.run_modal = inspect
+    try:
+        app.show_settings_dialog()
+        settle()
+    finally:
+        del app.run_modal
+    assert {"general", "about", "ecosystem"} <= set(opened), opened
+    return opened
+
+
 def smoke(report_path):
     result = {"eigenstaendiger_pruefstart": True, "exitcode": 1}
     root = app = None
@@ -203,6 +236,7 @@ def smoke(report_path):
             views = ("set_home_view", "set_today_view", "set_table_view", "set_library_view", "set_pages_view")
             for name in views:
                 getattr(app, name)(); settle()
+            settings_categories = settings_probe(app, settle)
             app.set_active_list(inbox["id"]); settle()
             assert Path(mod.BASE_DIR).resolve() == Path(folder).resolve()
             assert Path(mod.SAVE_FILE).is_file()
@@ -222,10 +256,10 @@ def smoke(report_path):
             extraction = Path(sys._MEIPASS).resolve()
             assert extraction.is_relative_to(bundle), "Die Paketdateien liegen außerhalb des Pakets."
             inputs = json.loads((extraction / "glide-input.json").read_text(encoding="utf-8"))
-            resources = {name: digest for name, digest in inputs["sha256"].items()
-                         if name.startswith("resources/")}
+            resources = runtime_files(inputs)
             assert any(name.startswith("resources/fonts/") for name in resources)
             assert any(name.startswith("resources/logo/") for name in resources)
+            assert "glide_shell/SETTINGS_TEXTS.json" in resources
             for name, digest in resources.items():
                 resource = (extraction / name).resolve()
                 assert resource.is_relative_to(bundle) and resource.is_file(), name
@@ -294,6 +328,7 @@ def smoke(report_path):
                           tcl=str(root.tk.call("info", "patchlevel")),
                           tk=str(root.tk.call("package", "present", "Tk")), plattform=sys.platform,
                           architektur=platform.machine(), ansichten=len(views)+1,
+                          einstellungskategorien=settings_categories,
                           anlegen_abhaken_undo=True, dateilesen=True, app_backup_rundlauf=True,
                           daten_isoliert=True, bibliotheken=libraries,
                           native_anbieter={key:Path(value).resolve().relative_to(bundle).as_posix()

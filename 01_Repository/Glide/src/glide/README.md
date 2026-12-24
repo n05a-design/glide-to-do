@@ -13,7 +13,7 @@ Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.141.20** | 24.12.2026 | HQA-014: Kopfzeile bleibt beim Wechsel in den und aus dem Kompaktmodus über der Werkzeugzeile. HQA-015: Verkleinerte Fotos ohne Mosaik, neuer Baustein `image_preview.scaled_copy`. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
+| **V1.141.20** | 24.12.2026 | HQA-014: Kopfzeile bleibt beim Wechsel in den und aus dem Kompaktmodus über der Werkzeugzeile. HQA-015: Verkleinerte Fotos ohne Mosaik, neuer Baustein `image_preview.scaled_copy`. HQA-016: Pakete enthalten die Laufzeitdateien von `glide_shell`. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.19** | 23.12.2026 | Agenten-Skill 1.6 mit Glide 1.4.0 abgeglichen. Der Dateiname des Skill-Exports folgt dem Manifest. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.18** | 23.12.2026 | HQA-013: Einheitliche Beschriftung „Mehr anzeigen“ und „Weniger anzeigen“. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.17** | 23.12.2026 | HQA-012: Mehr Ansichten und Weniger zeigen folgen der dezenten Gestaltung von Angeheftet. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |

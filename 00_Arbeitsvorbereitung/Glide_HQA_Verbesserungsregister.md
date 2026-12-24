@@ -128,18 +128,28 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20
 
 ## HQA-014 – Kopfzeile nach dem Kompaktmodus
 
-**P2 · Kopfkachel und Kompaktmodus · Korrektur im Entwurf auf `claude/project-thread-6d66ka`.**
+**P2 · Kopfkachel und Kompaktmodus · Korrektur auf `claude/project-thread-6d66ka`.**
 
 - **Befund (24.12.2026, Windows-Prüfung auf Main `85958e28`).** Kompaktmodus auf einer Seite ein- und ausschalten: Die Werkzeugzeile „Liste, Nummeriert, Aufgabe …“ steht danach über dem Titelbereich. Gegenüber 1.2.1 neu.
 - **Ursache.** `enter_compact_mode` und `leave_compact_mode` packten ihren Kopf hinter die noch gepackte Werkzeugzeile der `HeaderCard`. Damit stand auch der Kompaktkopf unter der Werkzeugzeile, solange diese sichtbar war.
 - **Korrektur.** `compact_mode.pack_above` packt beide Köpfe immer vor die Werkzeugzeile.
-- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Der erweiterte Pflichtfall `kompakt` in `test_arbeitsmodi.py` scheitert vor der Korrektur am Kompaktkopf unter der Werkzeugzeile und besteht danach zwei vollständige Wechsel. Sichtprüfung unter Windows und macOS steht aus.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Der erweiterte Pflichtfall `kompakt` in `test_arbeitsmodi.py` scheitert vor der Korrektur am Kompaktkopf unter der Werkzeugzeile und besteht danach zwei vollständige Wechsel. Unter Windows (100 % Skalierung) und macOS 27.3.1 aus dem Quellstand gegengeprüft.
 
 ## HQA-015 – Verkleinerte Fotos als Mosaik
 
-**P2 · Bildvorschau · Korrektur im Entwurf auf `claude/project-thread-6d66ka`.**
+**P2 · Bildvorschau · Korrektur auf `claude/project-thread-6d66ka`.**
 
 - **Befund (24.12.2026, Windows-Prüfung auf Main `85958e28`).** Verkleinerte Fotos erscheinen unter Windows als grobes Mosaik. Der Code war schon in 1.0.3 und 1.2.1 enthalten. Linux nutzt denselben Weg, macOS lädt über `nsimage`.
 - **Ursache.** `copy -zoom p -subsample q` in einem Aufruf lässt zuerst Bildpunkte aus und wiederholt die übrigen. Bei 512 auf 470 px blieben 43 verschiedene Spalten.
 - **Korrektur.** `image_preview.scaled_copy` vergrößert je Achse zuerst und lässt danach aus. Große Bilder laufen streifenweise mit begrenztem Zwischenbild. Eine Glättung findet weiterhin nicht statt.
-- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_bilder330.py` prüft Zielgröße und Wiederholungen von Spalten und Zeilen bei drei Breiten sowie den Streifenweg. Mit dem alten Einzelaufruf scheitert die Prüfung. 1600 × 1200 auf 1000 px dauerte im Prüfcontainer rund 0,1 s. Sichtprüfung unter Windows steht aus.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_bilder330.py` prüft Zielgröße und Wiederholungen von Spalten und Zeilen bei drei Breiten sowie den Streifenweg. Mit dem alten Einzelaufruf scheitert die Prüfung. 1600 × 1200 auf 1000 px dauerte im Prüfcontainer rund 0,1 s. Unter Windows aus dem Quellstand gegengeprüft (100 % Skalierung).
+
+## HQA-016 – Einstellungen im fertigen Paket nicht erreichbar
+
+**P1, release-blockierend · Paketbau Windows und macOS · Korrektur auf `claude/project-thread-6d66ka`.**
+
+- **Befund (24.12.2026).** Im Windows-Paket von Main `85958e28` und im lokal gebauten macOS-Paket von `9870384c` öffnen sich die Einstellungen nicht. Aus dem Quellstand gestartet tritt der Fehler nicht auf. 1.2.1 ist nicht betroffen.
+- **Ursache.** `package_sources.py` legt die Laufzeitdateien von `glide_shell` in den Bauordner, `package_spec.py` übergab PyInstaller aber nur `resources`, `licenses` und `glide-input.json`. Im Paket fehlten `SETTINGS_TEXTS.json`, `ECOSYSTEM_CATALOG.json` und die sechs Logos unter `brand_assets`. Die Startprobe verglich nur Dateien unter `resources` und öffnete die Einstellungen nicht.
+- **Korrektur.** `package_spec.package_data` übernimmt alle Laufzeitdateien der App-Pakete aus dem Bauordner. Neue Dateien, die `package_sources.included` zulässt, kommen damit von selbst ins Paket.
+- **Startprobe.** Sie vergleicht jetzt alle mitgelieferten Dateien außer Python-Quellen und `vendor` mit ihrer Prüfsumme, prüft Katalog und Logos und baut jede Einstellungskategorie auf, auch „Über diese App“ und „Weitere Projekte“. Sie läuft unter Windows und macOS vor jeder Paketfreigabe.
+- **Rot–Grün.** Mit PyInstaller 6.22.3 unter Linux gebaute Prüfpakete: Ohne die Korrektur scheitert die Einstellungsprobe, mit ihr läuft sie durch. Linux ist keine Lieferplattform; maßgeblich sind die Paketjobs der CI.
