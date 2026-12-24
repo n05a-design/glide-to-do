@@ -89,6 +89,21 @@ def taste(widget, sequenz, lauf):
         lauf.compact_trace.append({'synthetic': sequenz, 'after': compact_snapshot(lauf)})
 
 
+def hauptfenster_zurueckholen(lauf):
+    """Kehrt nach einem echten App-Wechsel wie der Benutzer zu Glide zurück.
+
+    Der macOS-Hintergrundmodus macht aus `focus_force` ein `focus_set`; die App
+    bliebe nach dem Wechsel inaktiv und Tk verwürfe jede Taste. Dieser Fall
+    wechselt die App ohnehin, deshalb hier direkt der Tcl-Befehl.
+    """
+    lauf.root.tk.call('focus', '-force', str(lauf.root))
+    deadline = time.monotonic() + 5
+    while lauf.root.focus_get() is None and time.monotonic() < deadline:
+        idle(lauf, 2)
+        time.sleep(.02)
+    assert lauf.root.focus_get() is not None, ('Glide nach dem App-Wechsel nicht wieder aktiv', compact_snapshot(lauf))
+
+
 def compact_snapshot(lauf):
     focus = lauf.root.focus_get()
     return {'compact': lauf.app.compact_mode_active(),
@@ -1976,6 +1991,7 @@ def fall_kompakt_verlorenes_loslassen(lauf):
         lauf.root.unbind('<FocusOut>', binding)
         if ausserhalb is not None:
             ausserhalb.destroy()
+    hauptfenster_zurueckholen(lauf)
     taste(lauf.root, '<Control-Shift-K>', lauf)
     assert app.compact_mode_active(), compact_snapshot(lauf)
     lauf.root.event_generate('<KeyRelease-k>')

@@ -225,7 +225,7 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Aufgabenformat 27 �
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 415 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 416 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1245,6 +1245,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T414 | [`dialog_messung.py`](../../tests/tools/dialog_messung.py) | M3.4.2-Messwerkzeug (kein Test): öffnet 26 Dialoge mit künstlichen Daten je Sprache, Schriftstufe und Skalierung und meldet abgeschnittene oder unerreichbare Bedienelemente; `--app` misst einen anderen Quellstand |
 | T415 | [`test_dialoge_m342.py`](../../tests/integration/test_dialoge_m342.py) | M3.4.2: Aktionsleisten der 26 Dialoge bei 100 % und, wenn der Bildschirm reicht, 150 % erreichbar (Teil von `pruefen.SUITEN`) |
 | T416 | [`test_korrekturen141.py`](../../tests/integration/test_korrekturen141.py) | HQA-018 und HQA-019: Anfangsfokus der Schnellerfassung, Mehr-Knopf und gekürzte Titel im Kompaktmodus, Stundenraster auf Englisch (Teil von `pruefen.SUITEN`) |
+| T417 | [`test_dialog_messung.py`](../../tests/tools/test_dialog_messung.py) | Messgröße von T414: Ohne eigene Mindesthöhe gelten 400 px, auch bei der macOS-Vorgabe von 15 px; eigene Mindesthöhen bleiben |
 
 <!-- GLIDE-SYSTEM:TESTS-END -->
 

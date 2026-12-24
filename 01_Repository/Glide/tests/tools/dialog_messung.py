@@ -48,6 +48,16 @@ def idle(root, runden=4):
         root.update()
 
 
+def kleinste_groesse(mindest, vorgabe):
+    """Kleinste Messgröße; ohne eigene Mindesthöhe gelten 400 px.
+
+    `vorgabe` ist die Mindesthöhe eines unberührten Fensters: 1 unter X11 und
+    Windows, 15 unter macOS (Aqua).
+    """
+    breite, hoehe = mindest
+    return breite, hoehe if hoehe > max(1, vorgabe) else 400
+
+
 def name_von(widget):
     try:
         text = str(getattr(widget, "text", "") or widget.cget("text"))
@@ -205,6 +215,9 @@ def main():
         idle(root)
         for name in ("show_info", "show_warning", "show_error"):
             setattr(app, name, lambda *a, _n=name, **k: fehler.append(f"{_n}: {a[:2]}"))
+        unberuehrt = mod.tk.Toplevel(root)
+        vorgabe = unberuehrt.minsize()[1]
+        unberuehrt.destroy()
         nutzbar = root.winfo_screenheight() - round(args.leiste * args.skalierung)
         aktuell = {}
 
@@ -223,7 +236,7 @@ def main():
             klein = dialog.minsize()
             if klein[0] > 1 and dialog.resizable() != (False, False):
                 # Ohne eigene Mindesthöhe lässt sich der Dialog beliebig stauchen; gemessen wird bei 400 px.
-                klein = (klein[0], klein[1] if klein[1] > 1 else 400)
+                klein = kleinste_groesse(klein, vorgabe)
                 dialog.geometry("%dx%d" % klein)
                 idle(dialog, 8)
                 aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))
