@@ -29,6 +29,7 @@ MIN_DIALOG_SIDE = 360     # kleiner begrenzt der Bildschirmanteil keinen Dialog
 TASKBAR_RESERVE = 40      # untere Systemleiste, wo das System die nutzbare Fläche nicht nennt
 MENU_BAR_RESERVE = 40     # Menüleiste von macOS: Höher gelegene Fenster schiebt das System darunter
 MAX_TITLE_HEIGHT = 60     # größerer Abstand zwischen Rahmen und Inhalt ist keine Titelleiste
+MAX_SIDE_FRAME = 20       # ebenso für den seitlichen Fensterrahmen
 INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
 
 
@@ -78,9 +79,11 @@ def _windows_monitor(window):
     if not user32.GetMonitorInfoW(user32.MonitorFromWindow(window.winfo_id(), nearest), ctypes.byref(info)):
         return None
     work = info.work
-    # SM_CYCAPTION, SM_CYSIZEFRAME und SM_CXPADDEDBORDER ergeben den Rahmen über dem Inhalt.
+    # SM_CYCAPTION, SM_CYSIZEFRAME und SM_CXPADDEDBORDER ergeben den Rahmen über dem Inhalt,
+    # SM_CXSIZEFRAME und SM_CXPADDEDBORDER den Rahmen an jeder Seite.
     title = sum(user32.GetSystemMetrics(index) for index in (4, 33, 92))
-    return (work.left, work.top, work.right - work.left, work.bottom - work.top), title
+    side = sum(user32.GetSystemMetrics(index) for index in (32, 92))
+    return (work.left, work.top, work.right - work.left - 2 * side, work.bottom - work.top), title
 
 
 def usable_area(parent):
@@ -91,6 +94,9 @@ def usable_area(parent):
     Steht `parent` mit der Mitte daneben, also auf einem weiteren Bildschirm,
     den Tk nicht meldet, reicht die Fläche bis an dessen Ränder; der Dialog
     spränge sonst auf den Hauptbildschirm.
+
+    Tk legt mit `geometry` die Außenkante fest, die Breite zählt aber nur den
+    Inhalt. Die Fläche ist deshalb um beide seitlichen Fensterrahmen schmaler.
     """
     if sys.platform == "win32":
         try:
@@ -100,13 +106,14 @@ def usable_area(parent):
         except (AttributeError, OSError, ValueError):
             pass
     title = max(0, min(parent.winfo_rooty() - parent.winfo_y(), MAX_TITLE_HEIGHT))
+    side = max(0, min(parent.winfo_rootx() - parent.winfo_x(), MAX_SIDE_FRAME))
     x, y, width, height = _rectangle(parent)
     screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
     if 0 <= x + width // 2 < screen_width and 0 <= y + height // 2 < screen_height:
         top = MENU_BAR_RESERVE if sys.platform == "darwin" else 0
-        return (0, top, screen_width, screen_height - TASKBAR_RESERVE - top), title
+        return (0, top, screen_width - 2 * side, screen_height - TASKBAR_RESERVE - top), title
     left, top = min(0, x), min(0, y - title)
-    return (left, top, max(screen_width, x + width) - left, max(screen_height, y + height) - top), title
+    return (left, top, max(screen_width, x + width) - left - 2 * side, max(screen_height, y + height) - top), title
 
 
 def _rectangle(window):

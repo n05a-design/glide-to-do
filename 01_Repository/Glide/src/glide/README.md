@@ -1245,7 +1245,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T414 | [`dialog_messung.py`](../../tests/tools/dialog_messung.py) | M3.4.2-Messwerkzeug (kein Test): öffnet 26 Dialoge mit künstlichen Daten je Sprache, Schriftstufe und Skalierung und meldet abgeschnittene oder unerreichbare Bedienelemente; `--app` misst einen anderen Quellstand |
 | T415 | [`test_dialoge_m342.py`](../../tests/integration/test_dialoge_m342.py) | M3.4.2: Aktionsleisten der 26 Dialoge bei 100 % und, wenn der Bildschirm reicht, 150 % erreichbar; Lage auf 1280 × 720 und 960 × 540 (Teil von `pruefen.SUITEN`) |
 | T416 | [`test_korrekturen141.py`](../../tests/integration/test_korrekturen141.py) | HQA-018 und HQA-019: Anfangsfokus der Schnellerfassung, Mehr-Knopf und gekürzte Titel im Kompaktmodus, Stundenraster auf Englisch (Teil von `pruefen.SUITEN`) |
-| T417 | [`test_dialog_messung.py`](../../tests/tools/test_dialog_messung.py) | Messgröße von T414: Ohne eigene Mindesthöhe gelten 400 px, auch bei der macOS-Vorgabe von 15 px; eigene Mindesthöhen bleiben |
+| T417 | [`test_dialog_messung.py`](../../tests/tools/test_dialog_messung.py) | Messgröße von T414: Ohne eigene Mindesthöhe gelten 400 px, auch bei der macOS-Vorgabe von 15 px; eigene Mindesthöhen bleiben. Nutzbare Fläche abzüglich seitlicher Fensterrahmen (HQA-021) |
 
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
