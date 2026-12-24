@@ -23,6 +23,8 @@ Vertrag (festgehalten in `tests/integration/test_modalvertrag.py`):
   selbst den Fokus. Liegt der Fokus danach in einem dritten, noch offenen
   Fenster, bleibt er dort. Aufrufer, die danach selbst einen Fokus setzen,
   behalten das letzte Wort.
+- Anfangsfokus (HQA-018): Ein vor dem Warten im Dialog fokussiertes Feld hat
+  nach dem Öffnen den Eingabefokus; ohne ein solches Feld hat ihn das Fenster.
 
 Die Attributnamen `_glide_modal_active` und `_glide_modal_finished` bleiben
 aus Kompatibilität: Einstellungsdialog und Fensterwechsel der App lesen sie.
@@ -41,6 +43,9 @@ ACTIVE_ATTRIBUTE = "_glide_modal_active"
 FINISHED_ATTRIBUTE = "_glide_modal_finished"
 DEFAULT_MAX_SCREEN_SHARE = 0.88
 MIN_WIDTH_FLOOR = 360
+# Wartezeiten, bis verzögert angezeigte Inhalte (etwa in einem Bildlaufbereich)
+# stehen; danach bekommt spätestens das Fenster selbst den Fokus.
+FOCUS_WAITS_MS = (10, 20, 40, 80, 120)
 
 _WINDOWS = (tk.Toplevel, tk.Tk)
 
@@ -102,18 +107,77 @@ def ensure_min_width(dialog, max_screen_share=DEFAULT_MAX_SCREEN_SHARE):
 
 
 def bring_to_front(dialog):
-    """Zeigt einen Dialog sichtbar über dem Hauptfenster.
+    """Zeigt einen Dialog sichtbar über dem Hauptfenster und gibt ihm den Fokus.
 
     Ein Dialog, der hinter dem Hauptfenster oder minimiert entsteht, wirkt
     wie ein Klick ohne Folge.
+
+    Hat der Aufrufer schon ein Feld im Dialog fokussiert, bekommt dieses Feld
+    den Fokus, nicht das Fenster (HQA-018). Ist das Feld noch nicht angezeigt,
+    merkt Tk sich den Wunsch nur intern und erfüllt ihn mit der Anzeige; ein
+    sofortiges `focus_force` auf das Fenster verwirft ihn. Der Fokus folgt
+    deshalb erst, wenn der Inhalt des Dialogs angezeigt ist.
     """
     try:
         if dialog.state() in ("withdrawn", "iconic"):
             dialog.deiconify()
         dialog.lift()
-        dialog.focus_force()
+        if _focus_field(dialog):
+            return
+        dialog.update_idletasks()
+        _after_display(dialog, FOCUS_WAITS_MS)
     except tk.TclError:
         pass
+
+
+def _after_display(dialog, waits):
+    """Plant `_settle_focus` hinter die schon ausgelösten Anzeigeereignisse.
+
+    Die Abfrage an das Fenstersystem stellt sicher, dass sie in der
+    Warteschlange stehen. Der Auftrag gehört dem Hauptfenster, damit er
+    einen früh geschlossenen Dialog übersteht.
+    """
+    dialog.winfo_pointerx()
+    dialog.nametowidget(".").after_idle(_settle_focus, dialog, waits)
+
+
+def _settle_focus(dialog, waits):
+    """Fokussiert das gewünschte Feld; ohne Wunsch das Fenster, sobald alles angezeigt ist."""
+    try:
+        if not dialog.winfo_exists() or dialog.grab_current() not in (None, dialog):
+            return  # geschlossen, oder inzwischen wartet ein anderer Dialog
+        if _focus_field(dialog):
+            return
+        if not waits:
+            dialog.focus_force()
+        elif _display_pending(dialog):
+            dialog.nametowidget(".").after(waits[0], _settle_focus, dialog, waits[1:])
+        elif waits is FOCUS_WAITS_MS:
+            dialog.focus_force()
+        else:
+            _after_display(dialog, ())
+    except (KeyError, tk.TclError):
+        pass
+
+
+def _focus_field(dialog):
+    """Gibt dem zuletzt gewünschten Feld im Dialog den Fokus; meldet, ob es eines gab."""
+    try:
+        field = dialog.focus_lastfor()
+    except (KeyError, tk.TclError):
+        return False
+    if field is None or field is dialog or not _inside(field, dialog):
+        return False
+    field.focus_force()
+    return True
+
+
+def _display_pending(window):
+    """Ist ein angeordneter Bestandteil des Fensters noch nicht angezeigt?"""
+    if not window.winfo_ismapped():
+        return bool(window.winfo_manager())
+    return any(_display_pending(child) for child in window.winfo_children()
+               if child.winfo_toplevel() is window.winfo_toplevel())
 
 
 def _inside(widget, window):

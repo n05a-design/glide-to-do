@@ -275,6 +275,7 @@ from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
 from glide_shell import app_host as glide_app_host  # noqa: E402
 from glide_shell import command_history as glide_command_history  # noqa: E402
+from glide_shell import text_fit as glide_text_fit  # noqa: E402
 from capture_parser import (CaptureFieldError, SLASH_COMMANDS, SLASH_IMPORTANCE, parse_capture,  # noqa: E402,F401
                             parse_capture_due, slash_suggestions, split_capture_lines)
 from schema_backups import SchemaBackups  # noqa: E402
@@ -10550,7 +10551,7 @@ class PageEditor(RichNoteEditor):
         toolbar = ButtonFlow(leiste_host if leiste_host is not None else self,
                              bg=theme['card'], gap=6,
                              on_layout=app.schedule_fixed_layout_sync if leiste_host is not None else None,
-                             single_line=True, required=(glide_i18n.t("editor.toolbar.more", 'Mehr'),))
+                             single_line=True, required=('Mehr',))
         self.toolbar = toolbar
         # In der äußeren Werkzeugzeile trennt CONTENT_TOOLBAR_GAP bereits
         # Leiste und Karte. Der alte Innenabstand würde ihre Höhe zusätzlich
@@ -11538,10 +11539,12 @@ class PageEditor(RichNoteEditor):
             text=self.app.shorten_to_width(full_title, title_font, max(1, event.width-8))))
         self.app.add_tooltip(title, full_title)
         schrift = self.app.style.lookup(live_style, 'font') or app_font(11)
+        self._live_texts = {}
         for identity, text, done, due, depth in items:
             marker = self.app.task_marker(done, schrift)
+            self._live_texts[identity] = ('  ' * min(depth, 12) + marker + '  ', ' '.join(text.split()))
             self.live_tree.insert('', 'end', iid=identity,
-                                  text='  ' * min(depth, 12) + marker + '  ' + ' '.join(text.split()),
+                                  text=''.join(self._live_texts[identity]),
                                   values=(self.app.format_due_display(due) if due else '',))
         self.live_tree.configure(displaycolumns=('due',) if any(row[3] for row in items) else ())
         if not items:
@@ -11557,6 +11560,7 @@ class PageEditor(RichNoteEditor):
             for k in ('x', 'v', 'a'): self.live_tree.bind(f'<{mod_key}-{k}>', lambda _e: 'break')
         for seq in (('<Delete>', '<BackSpace>', '<Command-BackSpace>') if IS_MACOS else ('<Delete>', '<BackSpace>')):
             self.live_tree.bind(seq, lambda _e: 'break')
+        self.live_tree.bind('<Configure>', self.fit_live_titles, add='+')
         if had_focus:
             self.live_tree.focus_set()
         footer = tk.Frame(self._live_host, bg=theme['card']); footer.pack(fill='x', pady=(3, 0))
@@ -11564,6 +11568,22 @@ class PageEditor(RichNoteEditor):
         self.app._make_dialog_button(footer, glide_i18n.t("ui.refresh_page_features.open_source_list", 'Quellliste öffnen'),
             lambda: self.app.open_object_reference(self._live_target), 'muted', height=28).pack(side='left', padx=6)
         self.app.bind_mousewheel(self.live_tree, self.live_tree)
+
+    def fit_live_titles(self, _event=None):
+        """Kürzt lange Titel der Live-Liste sichtbar mit „…“ statt sie abzuschneiden (HQA-019)."""
+        tree = self.live_tree
+        if tree is None or not tree.winfo_exists() or tree.winfo_width() <= 1:
+            return
+        style = tree.cget('style')
+        font = ui_font_object(root=self.app.root, font=self.app.style.lookup(style, 'font') or app_font(11))
+        # Nur die Titelspalte dehnt sich; vor dem Text liegt die Einrückung des Baums.
+        width = tree.winfo_width() - self.LIVE_TITLE_INSET
+        if 'due' in tree.cget('displaycolumns'):
+            width -= int(tree.column('due', 'width'))
+        for identity, (prefix, title) in self._live_texts.items():
+            fitted = prefix + glide_text_fit.fit(title, font.measure, width - font.measure(prefix))
+            if tree.exists(identity) and tree.item(identity, 'text') != fitted:
+                tree.item(identity, text=fitted)
 
     def edit_live_field(self,event):
         tree = self.live_tree
@@ -12550,6 +12570,7 @@ class PageEditor(RichNoteEditor):
                      ('Code', 'codeblock'))
     INLINE_FORMATS = (('Fett', 'bold'), ('Kursiv', 'italic'), ('Unterstrichen', 'underline'),
                       ('Durchgestrichen', 'strike'), ('Code', 'code'), ('Markieren', 'highlight'))
+    LIVE_TITLE_INSET = 32  # Baumeinrückung und Innenabstand vor bzw. hinter dem Text
     TOOLBAR_TRANSLATION_KEYS = {
         "Liste": "editor.toolbar.list",
         "Nummeriert": "editor.toolbar.numbered",
@@ -24015,7 +24036,7 @@ class ListApp:
         theme = self.theme
         self.plan_grid_frame = tk.Frame(self.list_frame_outer.inner, bg=theme["card"], width=self.PLAN_GRID_WIDTH)
         self.plan_grid_frame.pack_propagate(False)
-        self.plan_grid_title = tk.Label(self.plan_grid_frame, text="STUNDENRASTER", bg=theme["card"],
+        self.plan_grid_title = tk.Label(self.plan_grid_frame, text=self.plan_grid_heading(), bg=theme["card"],
                                         fg=theme["muted"], font=app_font(8, "bold"), anchor="w")
         self.plan_grid_title.pack(fill="x", padx=12, pady=(10, 4))
         canvas = self.plan_grid_canvas = tk.Canvas(self.plan_grid_frame, bg=theme["card"], highlightthickness=0,
@@ -24037,6 +24058,10 @@ class ListApp:
         canvas.bind("<Escape>", lambda event: self.plan_day_grid_button.focus_set() or "break")
         canvas.bind("<Configure>", lambda _event: self.draw_plan_grid())
         self.bind_mousewheel(canvas)
+
+    @staticmethod
+    def plan_grid_heading():
+        return glide_i18n.t("ui.build_smart_view_menu.hour_grid", "Stundenraster").upper()
 
     def plan_grid_y(self, minuten):
         return (minuten - self._plan_grid_range[0] * 60) * self.PLAN_GRID_HOUR_PX / 60 + 8
@@ -24103,7 +24128,7 @@ class ListApp:
                 canvas.create_rectangle(x1 - 2, y1 - 2, x2 + 2, y2 + 2,
                                         outline=theme["text"], width=2, dash=(3, 2), tags=("keyboard_focus",))
         focused = self.find_item_in_lists(getattr(self, "_plan_grid_focus_id", None))
-        self.plan_grid_title.configure(text="STUNDENRASTER" + self.calendar_grid_caption() +
+        self.plan_grid_title.configure(text=self.plan_grid_heading() + self.calendar_grid_caption() +
             (f" · {self.item_display_text(focused[0])[:32]}" if focused else ""))
         if not bloecke:
             canvas.create_text(links + 8, 14, anchor="nw", width=max(80, breite - links - 16), fill=theme["muted"],
@@ -66060,9 +66085,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def find_agent_skill_dir(self):
         """Sucht den KI-Skill-Ordner 'skills/glide-to-do' an bekannten Pfaden."""
         base = os.path.dirname(os.path.abspath(__file__))
+        # Im Paket liegt der Skill neben der App (HQA-020), in der Quelle neben `src`
+        # und beim Lieferstand 07_Python-Versionen im benachbarten Quellbaum.
         kandidaten = [
-            os.path.abspath(os.path.join(base, "..", "..", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(base, "skills", "glide-to-do")),
+            os.path.abspath(os.path.join(base, "..", "..", "skills", "glide-to-do")),
+            os.path.abspath(os.path.join(base, "..", "01_Repository", "Glide", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(base, "..", "Resources", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(sys.prefix, "share", "glide", "skills", "glide-to-do")),
         ]

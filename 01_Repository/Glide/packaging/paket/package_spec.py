@@ -5,7 +5,7 @@ from package_sources import TARGETS
 
 
 # Ordner im Bau-Quellordner, die keine App-Pakete sind.
-NICHT_APP_PAKETE = frozenset({"vendor", "resources", "licenses"})
+NICHT_APP_PAKETE = frozenset({"vendor", "resources", "licenses", "skills"})
 
 
 def stage_modules(stage, bootstrap_name):
@@ -68,7 +68,7 @@ def specification(stage, target, product, icon, *, modules=()):
         '    '+repr([str(stage/'start_glide.py')])+',',
         '    pathex='+repr([str(stage),str(stage/'vendor')])+',',
         '    binaries=[],',
-        '    datas='+repr([(str(stage/'resources'),'resources'),(str(stage/'licenses'),'licenses'),
+        '    datas='+repr([(str(stage/'resources'),'resources'),(str(stage/'licenses'),'licenses'),(str(stage/'skills'),'skills'),
                            (str(stage/'glide-input.json'),'.')]+package_data(stage))+',',
         "    hiddenimports="+repr(sorted(set(modules) | {"tkinterdnd2", "pypdf"}))+",",
         '    hookspath=[], hooksconfig={}, runtime_hooks=[],',

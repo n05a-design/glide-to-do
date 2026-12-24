@@ -20,7 +20,7 @@ import sysconfig
 import tempfile
 
 from compiled_contract import inspect_archive
-from package_sources import TARGETS, identity, in_onedrive, manifest
+from package_sources import TARGETS, identity, in_onedrive, manifest, skill_manifest
 from package_spec import specification, stage_modules, windows_version
 from license_contract import macos_native_components, windows_native_components, pure_components, resource_components, validate_components
 from sbom import make_bom, validate_bom
@@ -138,6 +138,14 @@ def build(source, repo_version, destination, target, licenses, runtime_manifest=
         shutil.copy2(original, output)
         if sha(output) != digest:
             raise ValueError("Kopierabweichung: " + name)
+    repository = source.parents[1]
+    skill_files = skill_manifest(repository)
+    for name, digest in skill_files.items():
+        output = stage / name
+        output.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(repository / name, output)
+        if sha(output) != digest:
+            raise ValueError("Kopierabweichung: " + name)
     bootstrap = Path(__file__).with_name("start_glide.py")
     shutil.copy2(bootstrap, stage / bootstrap.name)
     runtime_contract = Path(__file__).with_name('runtime_paths.py')
@@ -145,7 +153,7 @@ def build(source, repo_version, destination, target, licenses, runtime_manifest=
     license_proof = stage_licenses(licenses, stage, runtime)
     input_proof = dict(version=repo_version, target=target, product=product,
                        own_runtime=own_runtime,
-                       runtime=runtime, sha256=files, bootstrap_sha256=sha(bootstrap),
+                       runtime=runtime, sha256=files, skill_sha256=skill_files, bootstrap_sha256=sha(bootstrap),
                        runtime_contract_sha256=sha(runtime_contract),
                        licenses_sha256={"licenses/"+n:h for n,h in license_proof["sha256"].items()} |
                        {"licenses/manifest.json":sha(stage / "licenses/manifest.json")})
@@ -185,7 +193,7 @@ def build(source, repo_version, destination, target, licenses, runtime_manifest=
     executable = package / ("Contents/MacOS/Glide" if target == "macos-arm64" else "Glide.exe")
     sources = {name: path.read_bytes() for name, path in app_modules.items()}
     compiled = inspect_archive(executable, sources, entry=(bootstrap.stem, bootstrap.read_bytes()))
-    if manifest(source, target) != files:
+    if manifest(source, target) != files or skill_manifest(repository) != skill_files:
         raise ValueError("Quellen wurden während des Baus verändert.")
     signatures = "unsigniertes Windows-Entwicklungsartefakt"
     native = None

@@ -726,6 +726,28 @@ class Paketbau(unittest.TestCase):
                 for quelle, zielordner in daten:
                     self.assertIn(repr((quelle, zielordner)), text)
 
+    def test_paket_nimmt_den_ki_skill_vollstaendig_mit(self):
+        """HQA-020: „KI-Skill exportieren“ fand im fertigen Paket keinen Skill-Ordner."""
+        from pathlib import Path
+        wurzel = SRC.parents[1]
+        ordner = wurzel / "packaging" / "paket"
+        sys.path.insert(0, str(ordner))
+        try:
+            import package_sources
+            import package_spec
+        finally:
+            sys.path.remove(str(ordner))
+        skill = wurzel / "skills" / "glide-to-do"
+        erwartet = {"skills/glide-to-do/" + p.relative_to(skill).as_posix() for p in skill.rglob("*")
+                    if p.is_file() and p.suffix != ".pyc" and p.name != ".DS_Store"}
+        self.assertEqual(set(package_sources.skill_manifest(wurzel)), erwartet)
+        self.assertIn("skills/glide-to-do/scripts/glide_datei.py", erwartet)
+        produkt = dict(APP_NAME="Glide", APP_VERSION="1.0.0", APP_BUNDLE_ID="de.shaye.glide")
+        for ziel in package_sources.TARGETS:
+            with self.subTest(ziel=ziel):
+                text = package_spec.specification(Path("stufe"), ziel, produkt, "icon")
+                self.assertIn(repr((str(Path("stufe") / "skills"), "skills")), text)
+
 
 if __name__ == "__main__":
     unittest.main()
