@@ -549,3 +549,60 @@ jobs:
           GLIDE_BEREICH: ${{ github.event.inputs.bereich }}
           GLIDE_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 -B .github/scripts/merge_tor.py
+
+  schattenbetrieb:
+    # Nur Anzeige, kein Pflichtcheck: Welche Jobs hätten entfallen können, weil
+    # ihre Eingaben schon in einem früheren PR-Lauf grün waren? Alle Jobs laufen
+    # weiter, das Merge-Tor kennt diesen Job nicht. .github/scripts/pruefeingaben.py
+    name: Schattenbetrieb Prüfeingaben (nur Anzeige)
+    needs: [integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos, paket-macos-versuch-2, paket-macos-versuch-3]
+    if: always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Selbsttest der Eingaberegeln
+        run: python3 -B .github/scripts/test_pruefeingaben.py -v
+      - name: Fingerabdrücke mit früheren Nachweisen vergleichen
+        id: abgleich
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/pruefeingaben.py
+      - name: Nachweis integrationssuiten-linux
+        if: always() && steps.abgleich.outputs.integrationssuiten-linux != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.abgleich.outputs.integrationssuiten-linux }}
+          path: ${{ runner.temp }}/nachweise/integrationssuiten-linux.json
+          retention-days: 14
+          overwrite: true
+      - name: Nachweis vollpruefung-windows
+        if: always() && steps.abgleich.outputs.vollpruefung-windows != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.abgleich.outputs.vollpruefung-windows }}
+          path: ${{ runner.temp }}/nachweise/vollpruefung-windows.json
+          retention-days: 14
+          overwrite: true
+      - name: Nachweis paket-windows
+        if: always() && steps.abgleich.outputs.paket-windows != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.abgleich.outputs.paket-windows }}
+          path: ${{ runner.temp }}/nachweise/paket-windows.json
+          retention-days: 14
+          overwrite: true
+      - name: Nachweis paket-macos
+        if: always() && steps.abgleich.outputs.paket-macos != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.abgleich.outputs.paket-macos }}
+          path: ${{ runner.temp }}/nachweise/paket-macos.json
+          retention-days: 14
+          overwrite: true
