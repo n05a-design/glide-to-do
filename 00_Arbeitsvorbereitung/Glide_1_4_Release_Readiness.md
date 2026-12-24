@@ -75,7 +75,7 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 ### Release-blockierend
 Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.0` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
 
-Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)).
+Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)). Im Windows-Paket aus PR 284 (`9dec8339`, Lauf 51595269963) ist das geprüft; die endgültigen Release-Dateien beider Systeme sind noch zu prüfen.
 
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
 Blockiert die gekennzeichnete Vorabversion nicht, bleibt aber offen und darf nicht als erfolgt gelten.

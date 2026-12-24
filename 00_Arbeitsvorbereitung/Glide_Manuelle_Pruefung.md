@@ -48,7 +48,9 @@ Dieser Abschnitt sammelt die persönlichen Ergebnisse des Inhabers zu A-20. Der 
 | W6 | Sichtprüfung Hell und Dunkel, Deutsch und Englisch, Formulardialoge | A-30, A-31, D32, D112 | offen | | |
 | W7 | Tastatur: Reihenfolge, sichtbarer Fokus, Rückkehr nach Dialogen | A-20, D58 | offen | | |
 | W8 | NVDA: Hauptfenster, Aufgabenliste, Einstellungen | A-20, D58 | offen | | |
-| W9 | Kopfzeile nach dem Kompaktmodus, verkleinerte Fotos, Einstellungen im Paket | HQA-014, HQA-015, HQA-016 | offen | | |
+| W9 | Kopfzeile nach dem Kompaktmodus und verkleinerte Fotos ansehen (technisch geprüft, siehe unten) | HQA-014, HQA-015 | offen | | |
+
+Die Einstellungen im Paket (HQA-016) brauchen keine eigene Zeile mehr; sie sind technisch geprüft.
 
 Diese Nachweise bleiben getrennt und ersetzen die persönliche Abnahme nicht:
 
@@ -57,6 +59,10 @@ Diese Nachweise bleiben getrennt und ersetzen die persönliche Abnahme nicht:
 | Automatische Prüfung (CI) | je Commit | [Release-Readiness](Glide_1_4_Release_Readiness.md) |
 | Installer: 1.2.1 installieren, auf 1.4.0 aktualisieren, deinstallieren | bestanden, Lauf 51424675982 | [Release-Readiness](Glide_1_4_Release_Readiness.md) |
 | Technische Gegenprobe zu HQA-014 und HQA-015 | aus dem Quellstand bei 100 % bestanden | [HQA-Register](Glide_HQA_Verbesserungsregister.md) |
+| Vollprüfung auf einem Windows-11-PC, Main `85958e28`, Python 3.14.7, Tk 9.0.4 | bestanden, 158 von 158 Teilprüfungen | Windows-Prüfung vom 24.12.2026, lokale Belege auf dem Prüfrechner |
+| Windows-Paket aus PR 284 (`9dec8339`, [Lauf 51595269963](https://github.com/n05a-design/glide-to-do/actions/runs/51595269963)): Einstellungen mit allen Kategorien, „Weitere Projekte“, Kompaktmodus und Rückkehr | bestanden, bedient per automatischer Eingabe mit künstlichen Daten | wie oben |
+| „KI-Skill exportieren“ im Windows-Paket | Abweichung: Skill-Ordner wird nicht gefunden; Skill-ZIP der Release-Seite verwenden | wie oben |
+| Skalierung 125, 150 und 200 % | nur simuliert, keine Abnahme. Bei Full HD und 200 % liegen Schaltflächen großer Dialoge wahrscheinlich außerhalb des Bildschirms | wie oben; W2 bis W5 bleiben offen |
 | Weitere Release-Bedingungen | offen | [Release-Gate-Register](Glide_1_4_Release_Readiness.md#release-gate-register) |
 
 ### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
