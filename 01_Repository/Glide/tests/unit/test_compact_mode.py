@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src/glide'))
 import compact_mode
 
@@ -119,6 +120,21 @@ class NormalPositionTests(unittest.TestCase):
         self.assertEqual(compact_mode.keep_visible(-5000, 0, 980, (0, 0, 1920, 1080), margin=200), (-780, 0))
         # Anders als `clamp` ohne Schutz für eine leere Fläche – der Stand vor der Auslagerung.
         self.assertEqual(compact_mode.keep_visible(10, 10, 980, (0, 0, 0, 0)), (-120, 0))
+
+
+class HeaderOrderTests(unittest.TestCase):
+    """HQA-014: Der Kopf steht über der Werkzeugzeile, sobald diese gepackt ist."""
+
+    def test_row_goes_above_packed_tools_only(self):
+        for manager, expected in (('pack', {'fill': 'x', 'before': 'tools'}), ('', {'fill': 'x'})):
+            with self.subTest(manager=manager):
+                row = mock.Mock()
+                tools = mock.Mock()
+                tools.winfo_manager.return_value = manager
+                compact_mode.pack_above(row, tools)
+                if 'before' in expected:
+                    expected = {**expected, 'before': tools}
+                row.pack.assert_called_once_with(**expected)
 
 
 if __name__ == '__main__':

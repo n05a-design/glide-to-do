@@ -7,7 +7,8 @@ in diesem Modus eine kleinere Mindestgröße. Der normale Modus bleibt
 unverändert. Beide Modi merken sich ihre Fensterlage getrennt – der normale
 wie bisher in `window.conf`, der kompakte additiv in den Einstellungen.
 
-Dieses Modul rechnet nur mit Geometrietexten („BxH+X+Y“) und Bildschirmmaßen.
+Dieses Modul rechnet nur mit Geometrietexten („BxH+X+Y“) und Bildschirmmaßen;
+einzige Ausnahme ist `pack_above` für die Reihenfolge der Kopfzeilen (HQA-014).
 Die neutrale Geometrie (`parse`, `format_geometry`, `clamp`, `keep_visible`)
 liegt seit V1.67 in `glide_shell.window_geometry` (D96); hier bleiben die
 Glide-Mindestmaße, der Einstellungsname und die Regeln des Kompaktmodus.
@@ -83,3 +84,8 @@ def normal_geometry(remembered, current):
         return format_geometry(1280, 860)
     width, height, x, y = parsed
     return format_geometry(max(NORMAL_MIN[0], width), max(NORMAL_MIN[1], height), x, y)
+
+
+def pack_above(row, tools):
+    """Kopfzeile über die Werkzeugzeile packen, auch wenn diese schon gepackt ist (HQA-014)."""
+    row.pack(fill="x", **({"before": tools} if tools.winfo_manager() == "pack" else {}))

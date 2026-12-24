@@ -113,6 +113,34 @@ with tempfile.TemporaryDirectory(prefix="glide-bilder-") as ordner:
         assert vorschau.image(root, str(png), width=60) is klein, "Zwischenspeicher"
         kachel = vorschau.image(root, str(breit), box=200)
         assert kachel.width() <= 200 and kachel.height() <= 200
+        # HQA-015: Verkleinern lässt Bildspalten gleichmäßig aus, statt wenige zu
+        # wiederholen. Ein einziger `copy` mit -zoom und -subsample ergab ein Mosaik.
+        # Auf dem Mac gilt das für den `photo`-Weg, den dort `nsimage` ersetzt.
+        verlauf = Path(ordner, "verlauf.png")
+        bild3 = mod.tk.PhotoImage(master=root, width=512, height=384)
+        for spalte in range(512):
+            bild3.put(f"#{spalte % 256:02x}{spalte // 256 * 64:02x}80", to=(spalte, 0, spalte + 1, 384))
+        for zeile in range(384):
+            bild3.put(f"#ff{zeile % 256:02x}{zeile // 256 * 64:02x}", to=(0, zeile, 24, zeile + 1))
+        bild3.write(str(verlauf), format="png")
+        foto = image_preview.PreviewCache(lambda: ordner)
+        foto.PLATFORM = "linux"
+        for zielbreite in (470, 300, 200):
+            verkleinert = foto.image(root, str(verlauf), width=zielbreite)
+            b, h = verkleinert.width(), verkleinert.height()
+            assert zielbreite * 0.9 <= b <= zielbreite and abs(b * 384 / 512 - h) <= 2, (zielbreite, b, h)
+            spalten = [verkleinert.get(x, h // 2) for x in range(b)]
+            zeilen = [verkleinert.get(2, y) for y in range(h)]
+            for folge in (spalten, zeilen):
+                doppelt = sum(links == rechts for links, rechts in zip(folge, folge[1:]))
+                # Die 24 einfarbigen Randspalten zählen nicht als Mosaik.
+                assert doppelt <= 24, ("Mosaik beim Verkleinern", zielbreite, doppelt, len(folge))
+        # Der Streifenweg für große Bilder liefert dieselben Bildpunkte.
+        roh = mod.tk.PhotoImage(master=root, file=str(verlauf))
+        ganz = image_preview.scaled_copy(roh, 7, 12)
+        streifen = image_preview.scaled_copy(roh, 7, 12, max_pixels=20000)
+        assert (ganz.width(), ganz.height()) == (streifen.width(), streifen.height()) == (299, 224)
+        assert ganz.tk.call(ganz.name, "data") == streifen.tk.call(streifen.name, "data"), "Streifen weichen ab"
         if image_preview.has_svg(root):
             svg = Path(ordner, "form.svg")
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50">'

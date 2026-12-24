@@ -71345,7 +71345,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self._compact = {"normal_geometry": normal, "zoomed": gezoomt, "header": kopf_info}
         self.hide_side_view_pane()
         self.header_card.identity.pack_forget()
-        self.header_card.compact.pack(fill="x")
+        glide_compact.pack_above(self.header_card.compact, self.header_card.tools)
         kopf = self.build_compact_header()
         kopf.pack(fill="x")
         # Weniger Seitenrand im schmalen Fenster; den Platz bekommt der Inhalt.
@@ -71376,7 +71376,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if kopf is not None:
             kopf.pack_forget()
         self.header_card.compact.pack_forget()
-        self.header_card.identity.pack(fill="x")
+        glide_compact.pack_above(self.header_card.identity, self.header_card.tools)
         self.shell.pack_configure(padx=self.WINDOW_PAD_X)
         self._apply_sidebar_visibility()
         self.root.minsize(*glide_compact.NORMAL_MIN)
