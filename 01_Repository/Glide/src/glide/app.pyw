@@ -28594,8 +28594,8 @@ class ListApp:
             for sequence in ("<Button-1>", "<Return>", "<space>"):
                 kopf.bind(sequence, lambda _event: self.set_sidebar_section_open("views", True))
             self.add_tooltip(kopf, glide_i18n.t("ui.apply_sidebar_sections.expand_views", "Ansichten ausklappen"))
-        kopf.configure(text=glide_i18n.t("ui.apply_sidebar_sections.views", '{group}  Ansichten ({len})', group=self.ICONS['group'], len=len(system.get_children(''))),
-                       bg=theme["card"], fg=theme["muted"])
+        glide_sidebar_host.paint_collapsed_header(kopf, TriangleLabel.marker_image, theme, glide_i18n.t(
+            "ui.apply_sidebar_sections.views", '{group}  Ansichten ({len})', group="", len=len(system.get_children(''))).strip())
         content_order = glide_sidebar.normalize_section_order(self.settings.get("sidebar_section_order"))
         candidates = (getattr(self, "pinned_sidebar_frame", None),
                       *(self.sidebar_section_heading(key) for key in content_order))
@@ -28610,7 +28610,7 @@ class ListApp:
             if system.winfo_manager():
                 system.pack_forget()
             if not kopf.winfo_manager():
-                kopf.pack(fill="x", padx=(8, 0), pady=(8, 0), **anchor)
+                kopf.pack(fill="x", pady=(8, 0), **anchor)
         baum = getattr(self, "sidebar_listbox", None)
         listen_offen = self.sidebar_section_open("lists") and self.sidebar_section_visible("lists")
         if baum is not None and listen_offen and not baum.winfo_manager():
@@ -28845,7 +28845,7 @@ class ListApp:
         pfeil.pack(side="left")
         titel = tk.Label(kopf, text=glide_i18n.t("ui.render_pinned_sidebar.pinned", 'Angeheftet ({len})', len=len(pages)),
                          bg=theme["card"], fg=ink, font=font, anchor="w", cursor="hand2")
-        titel.pack(side="left", fill="x", expand=True)
+        glide_sidebar_host.pack_caption(titel)
         for widget in (kopf, pfeil, titel):
             widget.bind("<Button-1>", lambda _event: self.toggle_pinned_sidebar())
         for sequence in ("<Return>", "<space>"):
@@ -28869,7 +28869,7 @@ class ListApp:
             symbol.place(x=0, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, relheight=1)
             label = tk.Label(row, text=str(holder.get("title") or (glide_i18n.t("ui.render_pinned_sidebar.folder", "Ordner") if kind == "folder" else glide_i18n.t("editor.toolbar.list", "Liste"))),
                              bg=bg, fg=fg, font=self.tree_font(), anchor="w")
-            label.pack(side="left", fill="x", expand=True, padx=(glide_sidebar_host.SYSTEM_ICON_WIDTH, 0), pady=2)
+            glide_sidebar_host.pack_caption(label, start=glide_sidebar_host.SYSTEM_ICON_WIDTH, pady=2)
             widgets = (row, symbol, label)
 
             def hover(on, widgets=widgets, selected=selected):
@@ -39928,7 +39928,7 @@ class ListApp:
 
         self.sidebar_heading_frame = tk.Frame(title_row, bg=self.theme["card"], cursor="hand2")
         self.sidebar_heading_frame.pack(side="left", fill="both", expand=True, padx=(0, 6))
-        icon_slot = tk.Frame(self.sidebar_heading_frame, width=28, bg=self.theme["card"])
+        icon_slot = tk.Frame(self.sidebar_heading_frame, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, bg=self.theme["card"])
         icon_slot.pack(side="left", fill="y")
         icon_slot.pack_propagate(False)
         # Seit dem 27.09.2026 ein Klapppfeil statt ☷: Er klappt den Listenbaum
@@ -39952,10 +39952,7 @@ class ListApp:
         )
         # Der Knopf daneben ist höher als die Zeile; ohne den kleinen Versatz
         # sitzt die Schrift optisch über seiner Mitte.
-        self.sidebar_title.pack(
-            side="left", fill="x", expand=True,
-            padx=(5, 0), pady=(self.SIDEBAR_TITLE_BASELINE_SHIFT, 0),
-        )
+        glide_sidebar_host.pack_caption(self.sidebar_title, pady=(self.SIDEBAR_TITLE_BASELINE_SHIFT, 0))
         self.align_symbol_to_heading(self.sidebar_heading_frame, self.sidebar_heading_icon, self.sidebar_title)
         for widget in (self.sidebar_heading_frame, icon_slot, self.sidebar_heading_icon, self.sidebar_title):
             if widget in (icon_slot, self.sidebar_heading_icon):
@@ -41123,7 +41120,7 @@ class ListApp:
         zeile.pack(fill="x", pady=(abstand, 2))
         kopf = tk.Frame(zeile, bg=theme["card"], cursor="hand2")
         kopf.pack(side="left", fill="both", expand=True, padx=(0, 6))
-        platz = tk.Frame(kopf, width=28, bg=theme["card"])
+        platz = tk.Frame(kopf, width=glide_sidebar_host.SYSTEM_ICON_WIDTH, bg=theme["card"])
         platz.pack(side="left", fill="y")
         platz.pack_propagate(False)
         pfeil = TriangleLabel(platz, text=self.SIDEBAR_SECTION_ARROWS[True], font=self.sidebar_section_font(),
@@ -41131,8 +41128,7 @@ class ListApp:
         pfeil.pack(fill="both", expand=True, pady=(0, 0))
         beschriftung = tk.Label(kopf, text=titel, font=self.sidebar_section_font(), bg=theme["card"],
                                 fg=theme["text"], anchor="w", cursor="hand2", takefocus=True)
-        beschriftung.pack(side="left", fill="x", expand=True, padx=(5, 0),
-                          pady=(self.SIDEBAR_TITLE_BASELINE_SHIFT, 0))
+        glide_sidebar_host.pack_caption(beschriftung, pady=(self.SIDEBAR_TITLE_BASELINE_SHIFT, 0))
         self.align_symbol_to_heading(kopf, pfeil, beschriftung)
         for widget in (kopf, platz, pfeil, beschriftung):
             if widget in (platz, pfeil):

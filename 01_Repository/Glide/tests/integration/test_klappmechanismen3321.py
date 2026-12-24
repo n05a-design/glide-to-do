@@ -288,7 +288,8 @@ with tempfile.TemporaryDirectory(prefix="glide-klappkontrolle-") as folder:
             assert control.cget("fg") == caption.cget("fg") == app.theme["muted"]
             assert control.cget("font") == caption.cget("font")
             assert control.cget("width") == mod.glide_sidebar_host.SYSTEM_ICON_WIDTH
-            assert caption.winfo_rootx() == header.winfo_rootx() + control.winfo_width()
+            assert (caption.winfo_rootx() - header.winfo_rootx() - control.winfo_width()
+                    == mod.glide_sidebar_host.label_text_gap(caption))
             if closed:
                 click(control, 3, 3)
             else:
