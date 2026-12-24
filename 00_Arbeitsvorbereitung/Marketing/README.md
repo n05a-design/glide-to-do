@@ -69,7 +69,7 @@ Nicht geändert wurden datierte Belege, der Änderungsverlauf und die als histor
 
 ## Motive, Dateien und Freigaben
 
-Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen `glide-1.4-<Kürzel>-<de|en>-<dark|light>.webp`; M07 hat keine Designendung. Laufnummern stehen für `L20261224-05` bis `L20261224-09` der lokalen Marketingablage.
+Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen `glide-1.4-<Kürzel>-<de|en>-<dark|light>.webp`; M07 hat keine Designendung. Laufnummern stehen für `L20261224-05` bis `L20261224-10` der lokalen Marketingablage.
 
 | Motiv | Kürzel | Sprachen | Darstellung | Aufnahme aus | Verwendung |
 |---|---|---|---|---|---|
@@ -93,21 +93,21 @@ Die Projektseiten nennen den auf `entwicklung` zusammengeführten Stand 1.4.1 (e
 | Punkt | Stand 24.12.2026 | Betroffen |
 |---|---|---|
 | Textkante der Seitenleiste (HQA-017) | in Main | Text steht; `pinnwand` (vier Dateien) und `paar` (zwei Dateien) am 24.12.2026 neu aufgenommen |
-| Stundenraster auf Englisch | in `entwicklung` (Text nachgeführt) | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour prüfen |
+| Stundenraster auf Englisch | in `entwicklung` (Text nachgeführt) | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour zeigt „HOUR GRID“ |
 | KI-Skill-Export im Paket | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
 | Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein Bild betroffen |
 | Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein GitHub-Bild betroffen |
 | Version, Standzeilen, technische Kennungen | Quellstand 1.4.1 | `VERSION`, Standzeilen und Projektseiten auf 1.4.1 angehoben |
 
-Tour, PDFs und Hero-Bilder in der lokalen Ablage zeigen die Seitenleiste teilweise ebenfalls. Sie stammen weiter aus 1.4.0 und sind für die Projektseiten nicht nötig; vor einer Weitergabe erneuern.
+Tour, PDFs, Hero- und Serienmotive der lokalen Ablage sind mit 1.4.1 (`4bae1919`) neu erstellt, Lauf 10. Alle 44 Ansichten wurden neu aufgenommen, 30 davon sind mit 1.4.0 pixelgleich. Die übrigen unterscheiden sich in der Seitenleiste, der englischen Überschrift des Stundenrasters, der Bearbeitungszeit auf der Konzeptseite und im Fenstertitel.
 
 | Kanal | Texte | Bilder | Verantwortung | Freigabe |
 |---|---|---|---|---|
 | GitHub-Projektseiten | [README.md](../../README.md), [README.de.md](../../README.de.md) | Tabelle oben | Redaktion: Claude im Auftrag des Inhabers | Inhaber: offen |
 | GitHub-Vorschau | englischer Marken-Claim | `github-social-preview-en.png` | Upload: Inhaber | Inhaber: offen |
 | Release Notes | führend ist die Release-Vorbereitung | keine | Release-Vorbereitung | Inhaber: Release als 1.4.1 geplant |
-| Webseite | [Kreativkonzept](Glide_Marketing_Konzept.md#vertiefte-fassung) | Webexporte der Läufe 05 und 06 | nicht beauftragt | offen |
-| Social Media | [Module S1 bis S6](Glide_Marketing_Konzept.md#wiederverwendbare-social-module) | Hoch- und Quadratformate der Läufe 05 und 06; für S5 und S6 fehlen Quadrate | Veröffentlichung: Inhaber | je Kanal offen |
-| Vorführung, Präsentation, Presse, Einstieg | [Bausteine je Kanal](Glide_Marketing_Konzept.md#bausteine-je-kanal) | interne Tour und PDFs aus Lauf 06, unverändert gültig | Inhaber | intern nutzbar, öffentlich offen |
+| Webseite | [Kreativkonzept](Glide_Marketing_Konzept.md#vertiefte-fassung) | Webexporte aus Lauf 10 | nicht beauftragt | offen |
+| Social Media | [Module S1 bis S6](Glide_Marketing_Konzept.md#wiederverwendbare-social-module) | Hoch- und Quadratformate aus Lauf 10; für S5 und S6 fehlen Quadrate | Veröffentlichung: Inhaber | je Kanal offen |
+| Vorführung, Präsentation, Presse, Einstieg | [Bausteine je Kanal](Glide_Marketing_Konzept.md#bausteine-je-kanal) | interne Tour und PDFs aus Lauf 10 (1.4.1) | Inhaber | intern nutzbar, öffentlich offen |
 
 Den Status „freigegeben“ setzt nur der Inhaber.
