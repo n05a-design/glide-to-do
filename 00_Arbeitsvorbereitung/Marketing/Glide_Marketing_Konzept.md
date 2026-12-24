@@ -29,7 +29,7 @@ Der Produktionsauftrag für Codex liegt separat als Master-Prompt vor und kommt 
 
 ## 1. Aktuelle Produktanalyse
 
-**Stand [T].** Glide 1.4.1 als Entwicklungskandidat, Aufgabenformat 27. Inhaltsstand damals (Main `22a38de1`, Tree `2cd0d9ac`): Glide-System V1.141.18, Shell 0.23.1, Bento 0.11.0. Die persönliche macOS-Abnahme wurde am 23.12.2026 abgeschlossen. Offen sind Windows-Abnahme, Windows-DPI und Screenreader. Öffentlich ist die [Vorabversion 1.2.1](https://github.com/n05a-design/glide-to-do/releases) für Windows x64 und macOS arm64. Die Pakete bleiben vorerst unsigniert.
+**Stand [T].** Aktueller Kandidat ist Glide 1.4.1, Aufgabenformat 27. Inhaltsstand damals (Main `22a38de1`, Tree `2cd0d9ac`): Glide 1.4.0, Glide-System V1.141.18, Shell 0.23.1, Bento 0.11.0. Die persönliche macOS-Abnahme von 1.4.0 wurde am 23.12.2026 abgeschlossen. Offen sind Windows-Abnahme, Windows-DPI und Screenreader. Öffentlich ist die [Vorabversion 1.2.1](https://github.com/n05a-design/glide-to-do/releases) für Windows x64 und macOS arm64. Die Pakete bleiben vorerst unsigniert.
 
 **Eigene Sichtung [T].** Ich habe die App unter Linux mit künstlichen Daten gestartet und Startseite, Planung, Listen, Pinnwände, Seiten, Galerie, Werkstatt, Suche, Vorlagen, alle zehn Designs und alle acht Akzente angesehen. macOS und Windows habe ich nicht selbst aufgenommen.
 

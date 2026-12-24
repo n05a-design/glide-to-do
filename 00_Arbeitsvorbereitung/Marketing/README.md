@@ -69,37 +69,37 @@ Nicht geändert wurden datierte Belege, der Änderungsverlauf und die als histor
 
 ## Motive, Dateien und Freigaben
 
-Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen `glide-1.4-<Kürzel>-<de|en>-<dark|light>.webp`; M07 hat keine Designendung. Laufnummern stehen für `L20261224-05` bis `L20261224-07` der lokalen Marketingablage.
+Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen `glide-1.4-<Kürzel>-<de|en>-<dark|light>.webp`; M07 hat keine Designendung. Laufnummern stehen für `L20261224-05` bis `L20261224-09` der lokalen Marketingablage.
 
 | Motiv | Kürzel | Sprachen | Darstellung | Aufnahme aus | Verwendung |
 |---|---|---|---|---|---|
 | H-B Tag | `tag` | DE, EN | dunkel, hell | H-B, Lauf 05 | README Einstieg |
-| H-A Pinnwand | `pinnwand` | DE, EN | dunkel, hell | H-A, Lauf 05 | README |
+| H-A Pinnwand | `pinnwand` | DE, EN | dunkel, hell | H-A, Lauf 09 (1.4.1) | README |
 | M05 Eintrittskarte | `eintrittskarte` | DE, EN | Pixel-Design im dunklen, helles Design im hellen Modus | M05, Lauf 06 | README |
 | M02 Drei Orte | `spur` | DE, EN | dunkel, hell | M02, Lauf 06 | README |
 | F10 Bilbao | `bilbao` | DE, EN | dunkel | F10, Lauf 06 | README, aufklappbar |
 | F08 Konzept | `konzept` | DE, EN | dunkel | F08, Lauf 06 | README, aufklappbar |
 | F01 Aufwand | `aufwand` | DE, EN | dunkel | F01, Lauf 06 | README, aufklappbar |
 | H-C Plan | `plan` | DE, EN | dunkel, hell | H-C, Lauf 05 und 06 | README Abschluss |
-| M07 Hell und Dunkel | `paar` | DE, EN | beide in einem Bild | M07 r05, Lauf 06, unverändert | README Funktionen |
+| M07 Hell und Dunkel | `paar` | DE, EN | beide in einem Bild | H-A, Lauf 09 (1.4.1); Komposition M07 r05 aus Lauf 06 | README Funktionen |
 | GitHub-Vorschau | `github-social-preview-<de|en>.png` | EN vorgesehen, DE für andere Zwecke | dunkel | H-B und H-C, Lauf 05 und 06 | Repository-Einstellungen, von Hand hochzuladen |
 
-**Komposition:** Alle Dateien außer M07 stammen aus Lauf 07, Revision r02. Dessen Register `register-r02.json` nennt je Datei Quellaufnahme, Ausschnitt, Größe und SHA-256. Die Aufnahmen zeigen Glide auf Main `22a38de1` unter macOS. Der Vergleich mit dem Kandidaten `9dec8339` ergab für die gezeigten Ansichten keine sichtbare Abweichung unter macOS. Seit HQA-017 in Main `f8f97869` weicht die Seitenleiste um wenige Pixel ab, siehe unten.
+**Komposition:** `pinnwand` und `paar` stammen aus Lauf 09 und zeigen Glide 1.4.1 auf `entwicklung` `4bae1919`; Register `register-r01-pinnwand.json` und `register-r01-paar.json`. Alle übrigen Dateien stammen aus Lauf 07, Revision r02. Dessen Register `register-r02.json` nennt je Datei Quellaufnahme, Ausschnitt, Größe und SHA-256. Diese Aufnahmen zeigen Glide auf Main `22a38de1` unter macOS. Der Vergleich mit dem Kandidaten `9dec8339` ergab für die gezeigten Ansichten keine sichtbare Abweichung unter macOS. Die mit HQA-017 geänderte Seitenleiste ist nur in `pinnwand` und `paar` zu sehen. Der Pixelvergleich der vier neuen Aufnahmen mit den alten zeigt außerhalb der Seitenleiste keine Abweichung.
 
 ### Mit dem fertigen Stand 1.4.1 nachführen
 
-Die Projektseiten nennen den auf `entwicklung` zusammengeführten Stand 1.4.1 (einschließlich HQA-017–020 und M3.4.2). Offen bleiben ausschließlich die zwei betroffenen Bildmotive.
+Die Projektseiten nennen den auf `entwicklung` zusammengeführten Stand 1.4.1 (einschließlich HQA-017–020 und M3.4.2). Texte und GitHub-Bilder sind nachgeführt.
 
 | Punkt | Stand 24.12.2026 | Betroffen |
 |---|---|---|
-| Textkante der Seitenleiste (HQA-017) | in Main | Text steht; Bilder `pinnwand` (vier Dateien) und `paar` (zwei Dateien) neu aufnehmen |
+| Textkante der Seitenleiste (HQA-017) | in Main | Text steht; `pinnwand` (vier Dateien) und `paar` (zwei Dateien) am 24.12.2026 neu aufgenommen |
 | Stundenraster auf Englisch | in `entwicklung` (Text nachgeführt) | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour prüfen |
 | KI-Skill-Export im Paket | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
 | Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein Bild betroffen |
 | Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein GitHub-Bild betroffen |
 | Version, Standzeilen, technische Kennungen | Quellstand 1.4.1 | `VERSION`, Standzeilen und Projektseiten auf 1.4.1 angehoben |
 
-Tour, PDFs und Hero-Bilder in der lokalen Ablage zeigen die Seitenleiste teilweise ebenfalls. Sie werden mit derselben Aufnahmerunde erneuert.
+Tour, PDFs und Hero-Bilder in der lokalen Ablage zeigen die Seitenleiste teilweise ebenfalls. Sie stammen weiter aus 1.4.0 und sind für die Projektseiten nicht nötig; vor einer Weitergabe erneuern.
 
 | Kanal | Texte | Bilder | Verantwortung | Freigabe |
 |---|---|---|---|---|
