@@ -11,6 +11,11 @@ erfolgreich ist. ``failure``, ``cancelled`` und jedes nicht ausdrücklich
 erwartete ``skipped`` lassen ihn fehlschlagen, ebenso ein fehlender oder ein
 zusätzlicher, hier nicht erfasster Eintrag in ``needs``.
 
+Mac-Paket: Teilt GitHub keinen Runner zu, meldet der Job ``abandoned``, ohne
+etwas gebaut zu haben. Dann folgen im selben Lauf bis zu zwei weitere Versuche.
+Grün zählt nur ein erfolgreicher Bau, vor dem ausschließlich ``abandoned``
+stand. Drei Versuche ohne Runner bleiben rot.
+
 Warum ein eigener Sammeljob: GitHub wertet einen übersprungenen Pflichtcheck
 als erfüllt. Nur ein Job, der selbst mit ``if: always()`` läuft und die
 Ergebnisse seiner Abhängigkeiten auswertet, kann ``skipped`` als Fehler
@@ -36,6 +41,12 @@ PFLICHTJOBS = (
     "paket-macos",
 )
 
+# Folgeversuche des Mac-Pakets; sie starten nur nach „abandoned“ des vorigen.
+MAC_JOB = "paket-macos"
+MAC_FOLGEVERSUCHE = ("paket-macos-versuch-2", "paket-macos-versuch-3")
+ALLE_JOBS = PFLICHTJOBS + MAC_FOLGEVERSUCHE
+OHNE_RUNNER = "abandoned"
+
 # Erwartete Auslassungen je Ereignis. Auf Pushes baut macos-paket.yml über
 # seinen eigenen Push-Trigger (main, codex/**, Pfadfilter); der Vollmatrixlauf
 # ruft den Mac-Bau deshalb nur für Pull Requests und manuelle Volläufe auf.
@@ -48,6 +59,36 @@ ERWARTET_UEBERSPRUNGEN = {
 VOLLMODI = ("", "voll")
 
 
+def bewerte_mac(needs: dict, ereignis: str) -> tuple[bool, list[tuple[str, str, str]]]:
+    """Bewertet die Kette der Mac-Versuche; jede Unstimmigkeit ist rot."""
+    kette = (MAC_JOB,) + MAC_FOLGEVERSUCHE
+    if any(not isinstance(needs.get(job), dict) for job in kette):
+        return False, [(job, "fehlt", "Pflichtjob nicht in needs") if not isinstance(needs.get(job), dict)
+                       else (job, str(needs[job].get("result") or "leer"), "Kette unvollständig") for job in kette]
+    ergebnisse = [str(needs[job].get("result") or "leer") for job in kette]
+    if MAC_JOB in ERWARTET_UEBERSPRUNGEN[ereignis] and set(ergebnisse) == {"skipped"}:
+        return True, [(job, "skipped", f"erwartet bei {ereignis}") for job in kette]
+    zeilen: list[tuple[str, str, str]] = []
+    entschieden = gruen = False
+    for job, ergebnis in zip(kette, ergebnisse):
+        if entschieden:
+            passt = ergebnis == "skipped"
+            zeilen.append((job, ergebnis, "erwartet, kein Folgeversuch nötig" if passt else "unerwarteter Folgeversuch"))
+            gruen = gruen and passt
+        elif ergebnis == OHNE_RUNNER:
+            zeilen.append((job, ergebnis, "kein Runner zugeteilt, Folgeversuch"))
+        else:
+            entschieden = True
+            gruen = ergebnis == "success"
+            grund = "unerwartet übersprungen" if ergebnis == "skipped" else "nicht erfolgreich"
+            zeilen.append((job, ergebnis, "ok" if gruen else grund))
+    if not entschieden:
+        letzter = zeilen.pop()
+        zeilen.append((letzter[0], letzter[1],
+                       "Infrastruktur, kein Produktfehler: kein Runner in allen Versuchen, Mac-Job später neu starten"))
+    return gruen, zeilen
+
+
 def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[tuple[str, str, str]]]:
     """Gibt (grün, Zeilen) zurück; Zeile = (Job, Ergebnis, Bewertung)."""
     zeilen: list[tuple[str, str, str]] = []
@@ -58,6 +99,11 @@ def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[t
     erlaubt_skip = ERWARTET_UEBERSPRUNGEN[ereignis]
     gruen = True
     for job in PFLICHTJOBS:
+        if job == MAC_JOB:
+            mac_gruen, mac_zeilen = bewerte_mac(needs, ereignis)
+            zeilen += mac_zeilen
+            gruen = gruen and mac_gruen
+            continue
         eintrag = needs.get(job)
         if not isinstance(eintrag, dict):
             zeilen.append((job, "fehlt", "Pflichtjob nicht in needs"))
@@ -72,7 +118,7 @@ def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[t
             grund = "unerwartet übersprungen" if ergebnis == "skipped" else "nicht erfolgreich"
             zeilen.append((job, ergebnis, grund))
             gruen = False
-    for job in sorted(set(needs) - set(PFLICHTJOBS)):
+    for job in sorted(set(needs) - set(ALLE_JOBS)):
         zeilen.append((job, str((needs.get(job) or {}).get("result") or "leer"), "nicht im Merge-Tor erfasst"))
         gruen = False
     return gruen, zeilen
@@ -118,7 +164,9 @@ def main(argv=None) -> int:
         with Path(ziel).open("a", encoding="utf-8") as datei:
             datei.write(text + "\n")
     for job, ergebnis, bewertung in zeilen:
-        if bewertung not in ("ok",) and not bewertung.startswith("erwartet"):
+        if bewertung.startswith("kein Runner zugeteilt"):
+            print(f"::warning::Merge-Tor: {job} = {ergebnis} ({bewertung})")
+        elif bewertung != "ok" and not bewertung.startswith("erwartet"):
             print(f"::error::Merge-Tor: {job} = {ergebnis} ({bewertung})")
     return 0 if gruen else 1
 

@@ -96,9 +96,27 @@ jobs:
     needs: vorpruefung
     uses: ./.github/workflows/macos-paket.yml
 
+  # Wie in python-app.yml: neuer Versuch nur, wenn GitHub keinen Runner zuteilte.
+  paket-macos-versuch-2:
+    name: Mac-Paket (Versuch 2, kein Runner im ersten)
+    needs: paket-macos
+    if: always() && !cancelled() && needs.paket-macos.result == 'abandoned'
+    uses: ./.github/workflows/macos-paket.yml
+
+  paket-macos-versuch-3:
+    name: Mac-Paket (Versuch 3, kein Runner im zweiten)
+    needs: [paket-macos-versuch-2, paket-windows]
+    if: always() && !cancelled() && needs.paket-macos-versuch-2.result == 'abandoned'
+    uses: ./.github/workflows/macos-paket.yml
+
   entwurf:
     name: Release-Entwurf anlegen
-    needs: [vorpruefung, paket-windows, paket-macos]
+    needs: [vorpruefung, paket-windows, paket-macos, paket-macos-versuch-2, paket-macos-versuch-3]
+    # always(), weil übersprungene Folgeversuche den Entwurf sonst mit überspringen.
+    if: >-
+      always() && !cancelled() &&
+      needs.vorpruefung.result == 'success' && needs.paket-windows.result == 'success' &&
+      (needs.paket-macos.result == 'success' || needs.paket-macos-versuch-2.result == 'success' || needs.paket-macos-versuch-3.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

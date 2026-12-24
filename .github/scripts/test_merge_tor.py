@@ -24,6 +24,7 @@ def job(source, name):
 
 def needs(**abweichend):
     daten = {name: {"result": "success", "outputs": {}} for name in merge_tor.PFLICHTJOBS}
+    daten.update({name: {"result": "skipped", "outputs": {}} for name in merge_tor.MAC_FOLGEVERSUCHE})
     for name, ergebnis in abweichend.items():
         name = name.replace("_", "-")
         if ergebnis is None:
@@ -54,7 +55,46 @@ class Bewertung(unittest.TestCase):
         self.assertFalse(merge_tor.bewerte(needs(paket_macos="failure"), "push")[0])
         self.assertFalse(merge_tor.bewerte(needs(paket_windows="skipped"), "push")[0])
 
+    def test_mac_retry_chain_accepts_only_success_after_unassigned_runners(self):
+        faelle = {
+            ("success", "skipped", "skipped"): True,
+            ("abandoned", "success", "skipped"): True,
+            ("abandoned", "abandoned", "success"): True,
+            ("abandoned", "abandoned", "abandoned"): False,
+            ("abandoned", "skipped", "skipped"): False,
+            ("abandoned", "failure", "skipped"): False,
+            ("abandoned", "cancelled", "skipped"): False,
+            ("abandoned", "abandoned", "failure"): False,
+            ("failure", "success", "skipped"): False,
+            ("cancelled", "success", "skipped"): False,
+            ("timed_out", "success", "skipped"): False,
+            ("skipped", "success", "skipped"): False,
+            ("success", "success", "skipped"): False,
+            ("success", "failure", "skipped"): False,
+            ("success", "skipped", "abandoned"): False,
+        }
+        for ereignis in ("pull_request", "workflow_dispatch", "push"):
+            for (a, b, c), erwartet in faelle.items():
+                with self.subTest(ereignis=ereignis, kette=(a, b, c)):
+                    daten = needs(paket_macos=a, paket_macos_versuch_2=b, paket_macos_versuch_3=c)
+                    self.assertEqual(merge_tor.bewerte(daten, ereignis)[0], erwartet)
+
+    def test_unassigned_runner_never_excuses_another_job(self):
+        for job_name in merge_tor.PFLICHTJOBS:
+            if job_name != merge_tor.MAC_JOB:
+                self.assertFalse(merge_tor.bewerte(needs(**{job_name: "abandoned"}), "pull_request")[0], job_name)
+        daten = needs(paket_macos="abandoned", paket_macos_versuch_2="success", vollpruefung_windows="failure")
+        self.assertFalse(merge_tor.bewerte(daten, "pull_request")[0])
+
+    def test_exhausted_chain_is_reported_as_infrastructure(self):
+        daten = needs(paket_macos="abandoned", paket_macos_versuch_2="abandoned", paket_macos_versuch_3="abandoned")
+        gruen, zeilen = merge_tor.bewerte(daten, "pull_request")
+        self.assertFalse(gruen)
+        self.assertIn("Infrastruktur, kein Produktfehler", zeilen[-1][2])
+
     def test_missing_or_unregistered_needs_fail(self):
+        for name in merge_tor.MAC_FOLGEVERSUCHE:
+            self.assertFalse(merge_tor.bewerte(needs(**{name: None}), "pull_request")[0], name)
         self.assertFalse(merge_tor.bewerte(needs(grundstufe=None), "pull_request")[0])
         extra = needs()
         extra["neuer-job"] = {"result": "success"}
@@ -100,7 +140,7 @@ class Workflowbindung(unittest.TestCase):
 
     def test_gate_needs_exactly_the_required_jobs_and_always_runs(self):
         zeile = re.search(r"(?m)^    needs: \[(.*)\]$", self.tor).group(1)
-        self.assertEqual(tuple(n.strip() for n in zeile.split(",")), merge_tor.PFLICHTJOBS)
+        self.assertEqual(tuple(n.strip() for n in zeile.split(",")), merge_tor.ALLE_JOBS)
         self.assertRegex(self.tor, r"(?m)^    if: always\(\) && ")
         self.assertNotIn("!cancelled()", self.tor)
         self.assertNotIn("continue-on-error", self.tor)
@@ -120,7 +160,7 @@ class Workflowbindung(unittest.TestCase):
         self.assertEqual(fundstellen, [("python-app.yml", "    name: " + zeile)])
 
     def test_every_required_job_exists_and_pull_request_is_not_path_filtered(self):
-        for name in merge_tor.PFLICHTJOBS:
+        for name in merge_tor.ALLE_JOBS:
             self.assertIn(f"\n  {name}:\n", self.app)
         trigger = self.app.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
         pr = trigger.split("  pull_request:", 1)[1].split("\n  workflow_dispatch:", 1)[0]
@@ -136,6 +176,29 @@ class Workflowbindung(unittest.TestCase):
         call = callee.split("  workflow_call:\n", 1)[1].split("\n  push:", 1)[0]
         self.assertRegex(call, r"vollpruefung:\n\s+type: boolean\n\s+default: false")
         self.assertRegex(call, r"nachtest:\n\s+type: string\n\s+default: keiner")
+
+    def test_mac_retries_start_only_after_an_unassigned_runner(self):
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        for quelle, zweiter_bezug in ((self.app, "vollpruefung-windows"), (release, "paket-windows")):
+            vorige = "paket-macos"
+            for name in merge_tor.MAC_FOLGEVERSUCHE:
+                versuch = job(quelle, name)
+                bedingung = re.search(r"(?m)^    if: (.*)$", versuch).group(1)
+                self.assertEqual(bedingung, f"always() && !cancelled() && needs.{vorige}.result == 'abandoned'")
+                self.assertIn("uses: ./.github/workflows/macos-paket.yml", versuch)
+                self.assertNotIn("permissions", versuch)
+                vorige = name
+            self.assertIn("    needs: paket-macos\n", job(quelle, "paket-macos-versuch-2"))
+            self.assertIn(f"    needs: [paket-macos-versuch-2, {zweiter_bezug}]\n", job(quelle, "paket-macos-versuch-3"))
+            self.assertEqual(quelle.count("uses: ./.github/workflows/macos-paket.yml"), 3)
+        self.assertNotIn("actions: write", self.app + release)
+
+    def test_release_draft_needs_windows_and_one_successful_mac_build(self):
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        entwurf = job(release, "entwurf").split("    steps:", 1)[0]
+        self.assertIn("needs.vorpruefung.result == 'success' && needs.paket-windows.result == 'success' &&", entwurf)
+        self.assertIn("(needs.paket-macos.result == 'success' || needs.paket-macos-versuch-2.result == 'success' || "
+                      "needs.paket-macos-versuch-3.result == 'success')", entwurf)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ name: Glide-Prüfung
 
 on:
   push:
-    branches: ["main", "claude/**", "codex/**"]
+    branches: ["main", "entwicklung", "claude/**", "codex/**"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
@@ -275,6 +275,25 @@ jobs:
     if: always() && !cancelled() && needs.grundstufe.result == 'success' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')))
     uses: ./.github/workflows/macos-paket.yml
 
+  # Teilt GitHub keinen Mac-Runner zu, meldet der Job nach rund 15 Minuten
+  # „abandoned“; gebaut wurde dann nichts. Nur dieses Ergebnis startet einen
+  # weiteren Versuch, höchstens zwei. Ein roter oder abgebrochener Bau bleibt
+  # endgültig. „abandoned“ ist beobachtet, aber von GitHub nicht dokumentiert:
+  # Ändert sich der Wert, startet kein Folgeversuch und das Merge-Tor bleibt rot.
+  paket-macos-versuch-2:
+    name: Paket macOS arm64 (Versuch 2, kein Runner im ersten)
+    needs: paket-macos
+    if: always() && !cancelled() && needs.paket-macos.result == 'abandoned'
+    uses: ./.github/workflows/macos-paket.yml
+
+  paket-macos-versuch-3:
+    # Wartet zusätzlich auf das Ende der Windows-Vollprüfung (Ergebnis egal),
+    # damit zwischen den Versuchen Zeit vergeht, ohne einen Runner zu belegen.
+    name: Paket macOS arm64 (Versuch 3, kein Runner im zweiten)
+    needs: [paket-macos-versuch-2, vollpruefung-windows]
+    if: always() && !cancelled() && needs.paket-macos-versuch-2.result == 'abandoned'
+    uses: ./.github/workflows/macos-paket.yml
+
   aufgaben-layout-windows:
     name: UI-Diagnose (Windows x64, Python 3.14)
     if: github.event_name == 'workflow_dispatch' && (github.event.inputs.bereich == 'aufgaben-layout' || github.event.inputs.bereich == 'tagesdialoge')
@@ -513,7 +532,7 @@ jobs:
     # nur der Pull-Request-Lauf: Push- und manuelle Läufe am selben Head dürfen den
     # Pflichtcheck nicht erfüllen (PR 278 wurde sonst vor dem macOS-Paket gemergt).
     name: ${{ github.event_name == 'pull_request' && 'Merge-Tor (Vollmatrix)' || 'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}
-    needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos]
+    needs: [grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos, paket-macos-versuch-2, paket-macos-versuch-3]
     if: always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
