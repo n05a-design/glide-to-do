@@ -1,8 +1,12 @@
 ﻿# Änderungsverlauf
 
-## Dokumentation: Projektseiten zu 1.4.0 (24.12.2026)
+## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026, vorgesehen für 1.4.1)
 
-Kein Produktcode, keine Versionsänderung. Projektseiten auf Deutsch und Englisch, Installationsanleitung, Handbucheinstiege und technische README beschreiben Glide 1.4.0 und verweisen für Pakete und Prüfsummen auf die Release-Seite. Neue Bilder liegen unter `assets/marketing/1.4/`. Kreativkonzept, Motivzuordnung und ein Formular für die Windows-Abnahme sind ergänzt.
+Startseite, Heute, „Mehr anzeigen“, „Angeheftet“, Seiten, Listen, Notizen, Zeichnungen und Einstellungen beginnen an derselben Textkante. Bisher lagen bis zu 5 px dazwischen. Eingeklappte Ansichten und angeheftete Einträge folgen derselben Kante.
+
+## Dokumentation: Projektseiten zu 1.4.1 (24.12.2026)
+
+Kein Produktcode, keine Versionsänderung. Projektseiten auf Deutsch und Englisch, Installationsanleitung, Handbucheinstiege und technische README beschreiben Glide 1.4.1, das nächste Release, und verweisen für Pakete und Prüfsummen auf die Release-Seite. Neue Bilder liegen unter `assets/marketing/1.4/`. Kreativkonzept, Motivzuordnung und ein Formular für die Windows-Abnahme sind ergänzt.
 
 ## HQA-014 Kopfzeile nach dem Kompaktmodus (24.12.2026)
 

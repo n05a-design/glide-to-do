@@ -2,17 +2,17 @@
 
 Stand 24.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Shell 0.23.1 · Glide Bento 0.11.0
 
-Glide 1.4.0 ist als unsignierte Vorabversion freigegeben und noch nicht veröffentlicht. Zuletzt veröffentlicht ist v1.2.1. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
+Nächstes Release ist Glide 1.4.1 (Inhaberentscheidung vom 24.12.2026). 1.4.0 wird nicht einzeln veröffentlicht und geht darin auf. Zuletzt veröffentlicht ist v1.2.1. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 
 ## Aktueller Veröffentlichungsstand
 
-Der jüngste veröffentlichte Prerelease ist `v1.2.1` (Aufgabenformat 27). Der Quellstand 1.4.0 ist freigegeben, die Veröffentlichung steht aus; den Stand führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
+Der jüngste veröffentlichte Prerelease ist `v1.2.1` (Aufgabenformat 27). Als Nächstes erscheint 1.4.1. Die Prüfungen zu 1.4.0 führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
 
 | Version | Öffentliche Verfügbarkeit |
 |---|---|
-| v1.4.0 | **Noch nicht veröffentlicht.** Vorgesehen als unsignierte Vorabversion mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ, Agent-Skill und je einer SHA-256-Beilage. Am Veröffentlichungstag Datum und Link ergänzen. |
+| v1.4.1 | **In Arbeit, noch nicht veröffentlicht.** Enthält 1.4.0. Vorgesehen als unsignierte Vorabversion mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ, Agent-Skill und je einer SHA-256-Beilage. Am Veröffentlichungstag Datum und Link ergänzen. |
 | [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1) | Prerelease vom 30.11.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Die fünf SHA-256-Beilagen stehen auf der Release-Seite. |
 | [v1.0.2](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.2) | Prerelease vom 23.11.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Zu allen fünf Dateien gibt es SHA-256-Belege. |
 | [v1.0.3](https://github.com/n05a-design/glide-to-do/releases/tag/v1.0.3) | Prerelease vom 25.11.2026 ohne angehängte Pakete. |
@@ -167,14 +167,15 @@ Die Erstellung externer Pull Requests an `microsoft/winget-pkgs` und die Veröff
 
 ## GitHub-Auftritt
 
-**Projektseiten zu 1.4.0 – Zielfassung 24.12.2026 (lokal, nicht veröffentlicht):** `README.md` und `README.de.md` beschreiben den Zustand direkt nach dem Erscheinen von 1.4.0. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.0`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
+**Projektseiten zu 1.4.1 – Zielfassung 24.12.2026 (lokal, nicht veröffentlicht):** `README.md` und `README.de.md` beschreiben den Zustand direkt nach dem Erscheinen von 1.4.1. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.1`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
 
 Reihenfolge am Veröffentlichungstag:
 
-1. Release-Seite `v1.4.0` ist öffentlich und enthält alle Pakete mit `.sha256`-Beilagen.
-2. Projektseiten nach Freigabe des Inhabers nach Main übernehmen und beide Downloadlinks sowie den Sprachwechsel auf GitHub öffnen.
-3. Statuszeile oben, Tabelle „Aktueller Veröffentlichungsstand“, [Index](00_INDEX.md), Übergabe und [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md) auf „veröffentlicht“ setzen.
-4. `assets/marketing/1.4/github-social-preview-en.png` in den Repository-Einstellungen hochladen.
+1. [Offene Punkte zu 1.4.1](../../../00_Arbeitsvorbereitung/Marketing/README.md#mit-dem-fertigen-stand-141-nachführen) in Text und Bild sind nachgeführt.
+2. Release-Seite `v1.4.1` ist öffentlich und enthält alle Pakete mit `.sha256`-Beilagen.
+3. Projektseiten nach Freigabe des Inhabers nach Main übernehmen und beide Downloadlinks sowie den Sprachwechsel auf GitHub öffnen.
+4. Statuszeile oben, Tabelle „Aktueller Veröffentlichungsstand“, [Index](00_INDEX.md), Übergabe und [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md) auf „veröffentlicht“ setzen.
+5. `assets/marketing/1.4/github-social-preview-en.png` in den Repository-Einstellungen hochladen.
 
 **Projektseite – English-first Nachführung 19.11.2026:** Die öffentliche Standardseite folgt jetzt dem Muster von Steps: `README.md` ist Englisch, `README.de.md` die verlinkte deutsche Vollfassung. `CONTRIBUTING.md` und `SECURITY.md` sind ebenfalls englische Einstiege mit deutschen Gegenfassungen; Support, Verhaltensgrundsätze sowie Issue-/PR-Vorlagen führen Englisch zuerst. T299 prüft Sprachumschaltung, parallele Kernabschnitte, lokale Links und die englische Standardseite. Der Versuch, die About-Beschreibung auf Englisch mit deutscher Übersetzung umzustellen, erhielt über `gh repo edit` HTTP 404; GitHub-Metadaten bleiben daher unverändert und die Beschreibung weiterhin deutsch. Der vollständige Funktionsleitfaden und technische Fachquellen sind derzeit deutsch und im englischen Einstieg entsprechend gekennzeichnet; eine vollständige englische Handbuchfassung bleibt offen.
 

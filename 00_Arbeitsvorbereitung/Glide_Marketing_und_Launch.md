@@ -44,7 +44,7 @@ Weiterhin erlaubt und erwünscht sind sachliche Angaben zu Datenordner, Open Sou
 
 ### 1.3 Öffentlicher Stand und nächste Version
 
-Öffentlich ist 1.2.1. Material für 1.4.0 darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
+Öffentlich ist 1.2.1. Nächstes Release ist 1.4.1, 1.4.0 erscheint nicht einzeln (Inhaber, 24.12.2026). Material dafür darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
 
 ## 2. Positionierung
 
@@ -290,7 +290,7 @@ Fußbereich: FAQ, Dokumentation, GitHub, Lizenz, Kontakt sowie die rechtlichen P
 - Version, Datum, Plattform und Dateigröße stammen aus dem veröffentlichten GitHub-Release.
 - macOS auf Apple Silicon und Windows x64 erhalten Pakete; Linux und Intel-Macs starten aus dem Quellcode.
 - Neben dem Download steht: „Glide ist noch nicht signiert. macOS oder Windows können deshalb beim ersten Start warnen.“ Dazu führt ein Link zur geprüften Anleitung. Es wird nie dazu geraten, Schutzfunktionen dauerhaft abzuschalten.
-- Kein Bild von 1.4.0 neben einem Download von 1.2.1.
+- Kein Bild von 1.4 neben einem Download von 1.2.1.
 
 ### 7.3 FAQ
 
@@ -391,7 +391,7 @@ Protokolliert werden Version, System, Szenario, gelöst mit oder ohne Hilfe, wö
 |---|---|---|
 | L0 Vorbereitung | Freigegebener Release-Kandidat, Speicherort, Budget | Paket A mit drei Piloten |
 | L1 Auswahl | Pilotbogen liegt vor | Hero-Entscheidung des Inhabers |
-| L2 Bereitstellung | Glide 1.4.0 veröffentlicht oder Vorschau gekennzeichnet | README-Bilder, GitHub-Vorschau, Release-Motiv |
+| L2 Bereitstellung | Glide 1.4.1 veröffentlicht oder Vorschau gekennzeichnet | README-Bilder, GitHub-Vorschau, Release-Motiv |
 | L3 Launch | Freigabe des Inhabers je Kanal | Social-Media-Reihe, Pressekit, Videos |
 | L4 Pflege | Rückmeldungen ausgewertet | Tutorials, aktualisierte Motive, Redaktionsplan |
 

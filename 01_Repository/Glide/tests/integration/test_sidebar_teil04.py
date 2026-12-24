@@ -244,6 +244,86 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
             zeilen = treffer[0] if isinstance(treffer, tuple) else treffer
             assert any(app.ICONS["library"] == row.get("symbol") for row in zeilen), zeilen
 
+        # HQA-017: Alle Zeilen der obersten Ebene teilen eine Text- und eine Symbolachse.
+        # Gemessen wird der Textbeginn einschließlich Rahmen und Innenabstand des Labels
+        # (Vorgabe je Plattform verschieden), nicht die Außenkante des Widgets.
+        def label_text_x(label):
+            return label.winfo_rootx() + sum(
+                label.winfo_pixels(label.cget(name)) for name in ("borderwidth", "padx", "highlightthickness"))
+
+        def center_x(widget):
+            return widget.winfo_rootx() + widget.winfo_width() / 2
+
+        def sidebar_axes():
+            system = app.system_listbox
+            text, symbol = {}, {}
+            if system.winfo_manager():
+                for iid in system.get_children(""):
+                    x, y, width, height = system.bbox(iid, "title")
+                    # ttk rückt den Zelltext um feste 4 px ein; identify trifft ihn ab dem Pixel danach.
+                    if mod.tk.TkVersion < 9:
+                        first = next(px for px in range(x, x + width)
+                                     if system.identify_element(px, y + height // 2) == "text")
+                        assert first - x - 4 in (0, 1), (iid, first, x)
+                    text[iid] = system.winfo_rootx() + x + 4
+                for item in system.icon_canvas.find_all():
+                    if system.icon_canvas.type(item) != "rectangle":
+                        symbol["system:%s" % item] = system.icon_canvas.winfo_rootx() + system.icon_canvas.coords(item)[0]
+            else:
+                views = app.views_collapsed_header
+                text["views"] = label_text_x(views) + views._icon_slot.width()
+                ink = [px for px in range(views._icon_slot.width()) for py in range(views._icon_slot.height())
+                       if not views._icon_slot.transparency_get(px, py)]
+                symbol["views"] = label_text_x(views) + (min(ink) + max(ink) + 1) / 2
+            arrow, caption = app.pinned_sidebar_header.winfo_children()
+            text["pinned"], symbol["pinned"] = label_text_x(caption), center_x(arrow)
+            for identity, row in app.pinned_sidebar_rows:
+                sign, caption = row.winfo_children()
+                text[identity], symbol[identity] = label_text_x(caption), center_x(sign)
+            for key, name in (("lists", "sidebar"), ("pages", "pages"), ("notes", "notes"), ("drawings", "drawings")):
+                text[key] = label_text_x(getattr(app, name + "_title"))
+                symbol[key] = center_x(getattr(app, name + "_heading_icon"))
+            footer = app.workspace_host.settings_button
+            sign = footer.find_withtag("settings_symbol")[0]
+            caption = next(i for i in footer.find_all() if footer.type(i) == "text" and i != sign)
+            assert footer.itemcget(caption, "anchor") == "w"
+            text["settings"] = footer.winfo_rootx() + footer.coords(caption)[0]
+            symbol["settings"] = footer.winfo_rootx() + footer.coords(sign)[0]
+            return text, symbol
+
+        app.set_pinned("list", page["id"])
+        previous = (app.settings.get("ui_font_size"), app.settings.get("design"))
+        checked = 0
+        for language in ("de", "en"):
+            mod.glide_i18n.set_language(language)
+            app.refresh_sidebar_locale()
+            for size in app.UI_FONT_SIZE_CHOICES:
+                app.settings["ui_font_size"] = size
+                app._sidebar_row_font = app._system_row_font = None
+                app.apply_ui_font()
+                for design in ("light", "dark"):
+                    app.set_design(design, apply_now=True)
+                    for views_open, sections_open in ((True, True), (True, False), (False, True)):
+                        app.set_sidebar_section_open("views", views_open)
+                        for key in ("pinned", "pages", "lists", "notes", "drawings"):
+                            app.set_sidebar_section_open(key, sections_open)
+                        app.update_sidebar_list()
+                        app.render_pinned_sidebar()
+                        settle()
+                        text, symbol = sidebar_axes()
+                        case = (language, size, design, views_open, sections_open)
+                        assert len(set(text.values())) == 1, ("Textachse", case, text)
+                        assert max(symbol.values()) - min(symbol.values()) <= 1, ("Symbolachse", case, symbol)
+                        checked += 1
+        assert checked == 12 * len(app.UI_FONT_SIZE_CHOICES)
+        mod.glide_i18n.set_language("de")
+        app.refresh_sidebar_locale()
+        app.set_sidebar_section_open("views", True)
+        app.settings["ui_font_size"] = previous[0] or "mittel"
+        app._sidebar_row_font = app._system_row_font = None
+        app.apply_ui_font()
+        app.set_design(previous[1] or app.DESIGN_DEFAULT, apply_now=True)
+
         print(f"Sidebar and search geometry verified: {home}")
     finally:
         app.on_close()

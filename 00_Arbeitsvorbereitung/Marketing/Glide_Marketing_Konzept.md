@@ -1,6 +1,6 @@
 # Glide: Recherche- und Kreativkonzept für die Produktkommunikation
 
-> **Datierter Recherchebeleg vom 23.12.2026, keine Regelquelle (D123).** Die gültigen Ergebnisse stehen in der [Marketingstrategie](../Glide_Marketing_und_Launch.md), die Ausführung im [Master-Prompt](Glide_Marketing_Master-Prompt.md). Der Recherchetext unter diesem Hinweis bleibt unverändert. Die Produktgeschichte zu 1.4.0 steht in der [Fortschreibung vom 24.12.2026](#fortschreibung-vom-24122026-sommerkino-von-0930-bis-0930) am Ende.
+> **Datierter Recherchebeleg vom 23.12.2026, keine Regelquelle (D123).** Die gültigen Ergebnisse stehen in der [Marketingstrategie](../Glide_Marketing_und_Launch.md), die Ausführung im [Master-Prompt](Glide_Marketing_Master-Prompt.md). Der Recherchetext unter diesem Hinweis bleibt unverändert. Die Produktgeschichte zu 1.4.1 steht in der [Fortschreibung vom 24.12.2026](#fortschreibung-vom-24122026-sommerkino-von-0930-bis-0930) am Ende.
 >
 > Durch den Inhaberauftrag vom selben Tag überholt sind:
 >
@@ -635,12 +635,12 @@ Die Kapitelangaben beziehen sich auf den [Funktionsvertrag](../../01_Repository/
 | Projektseite | Kurzfassung, danach vertiefte Fassung mit einem Bild je Absatz | short version, then the long version with one picture per paragraph | H-B, H-A, F10, M05, F08, M02, H-C |
 | Vorführung, 60 Sekunden | „Um halb zehn steht eine Entscheidung an.“ Zeitblock, Pinnwand, drei Fundstellen, zurück zum Zeitblock | “There is a decision to make at half past nine.” Time block, pinboard, three places, back to the time block | H-B, H-A, M02, H-C |
 | Einstieg für neue Nutzende | 1. Aufgabe anlegen. 2. An die Pinnwand heften. 3. Foto daneben legen und verbinden. 4. In Heute auf 09:30 Uhr ziehen. 5. An einer Stelle abhaken und die anderen ansehen | 1. Create a task. 2. Pin it to the board. 3. Add a photo and connect them. 4. Drag it to 09:30 in Today. 5. Tick it off in one place and check the others | M02, H-C |
-| Presse, ein Absatz | Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Fotos, Notizen und Skizzen liegen neben den Aufgaben, die daraus entstehen. Version 1.4.0 ist eine unsignierte Vorabversion für Windows und macOS auf Deutsch und Englisch; unter Linux läuft Glide aus dem Quellcode. Der Quellcode steht unter der MPL-2.0. | Glide is a desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Photos, notes and sketches sit next to the tasks they lead to. Version 1.4.0 is an unsigned prerelease for Windows and macOS in English and German; on Linux, Glide runs from source. The source code is licensed under MPL-2.0. | H-B, H-A, M05 |
+| Presse, ein Absatz | Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Fotos, Notizen und Skizzen liegen neben den Aufgaben, die daraus entstehen. Version 1.4.1 ist eine unsignierte Vorabversion für Windows und macOS auf Deutsch und Englisch; unter Linux läuft Glide aus dem Quellcode. Der Quellcode steht unter der MPL-2.0. | Glide is a desktop planner for projects, tasks, day planning, pinboards and pixel drawings. Photos, notes and sketches sit next to the tasks they lead to. Version 1.4.1 is an unsigned prerelease for Windows and macOS in English and German; on Linux, Glide runs from source. The source code is licensed under MPL-2.0. | H-B, H-A, M05 |
 | Präsentation | Je Folie eine Frage aus den Motivtabellen als Titel, Bild darunter, Antwort mündlich | One question per slide as the title, the picture below, the answer spoken | Projektseitenfolge |
 
 ### Wiederverwendbare Social-Module
 
-Jedes Modul besteht aus Bild, höchstens drei Sätzen und einem nächsten Schritt. Die Module lassen sich einzeln oder als Reihe verwenden. Veröffentlicht wird erst nach Freigabe je Kanal und nach dem Erscheinen von 1.4.0.
+Jedes Modul besteht aus Bild, höchstens drei Sätzen und einem nächsten Schritt. Die Module lassen sich einzeln oder als Reihe verwenden. Veröffentlicht wird erst nach Freigabe je Kanal und nach dem Erscheinen von 1.4.1.
 
 | Modul | Deutsch | English | Bild und Schritt |
 |---|---|---|---|

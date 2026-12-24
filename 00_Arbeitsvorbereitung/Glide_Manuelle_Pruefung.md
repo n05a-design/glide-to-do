@@ -30,11 +30,11 @@ Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DP
 
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
 
-<a id="windows-abnahme-140"></a>
+<a id="windows-abnahme-141"></a>
 
-### Windows-Abnahme 1.4.0 – Ergebnisse eintragen
+### Windows-Abnahme 1.4.1 – Ergebnisse eintragen
 
-Dieser Abschnitt sammelt die persönlichen Ergebnisse des Inhabers zu A-20. Der Ablauf steht in A10 direkt darunter; geprüft wird mit dem Paket von 1.4.0. Je Zeile „bestanden“, „Abweichung“ oder „nicht geprüft“ eintragen. Leere Zeilen gelten als offen.
+Dieser Abschnitt sammelt die persönlichen Ergebnisse des Inhabers zu A-20. Der Ablauf steht in A10 direkt darunter; geprüft wird mit dem fertigen Paket von 1.4.1, sobald es vorliegt. Je Zeile „bestanden“, „Abweichung“ oder „nicht geprüft“ eintragen. Leere Zeilen gelten als offen.
 
 **Prüfstand:** Build und Commit: ______ · Paketdatei und SHA-256: ______ · Windows-Version: ______ · Monitore: ______ · Datum: ______
 
@@ -49,10 +49,13 @@ Dieser Abschnitt sammelt die persönlichen Ergebnisse des Inhabers zu A-20. Der 
 | W7 | Tastatur: Reihenfolge, sichtbarer Fokus, Rückkehr nach Dialogen | A-20, D58 | offen | | |
 | W8 | NVDA: Hauptfenster, Aufgabenliste, Einstellungen | A-20, D58 | offen | | |
 | W9 | Kopfzeile nach dem Kompaktmodus und verkleinerte Fotos ansehen (technisch geprüft, siehe unten) | HQA-014, HQA-015 | offen | | |
+| W10 | Gemeinsame Textkante der Seitenleiste | HQA-017 | offen | | |
+
+Mit dem fertigen Stand 1.4.1 kommen Zeilen für die Korrekturen hinzu, die noch in Arbeit sind: KI-Skill-Export im Paket, Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus, Stundenraster auf Englisch, große Dialoge bei 150 und 200 %.
 
 Die Einstellungen im Paket (HQA-016) brauchen keine eigene Zeile mehr; sie sind technisch geprüft.
 
-Diese Nachweise bleiben getrennt und ersetzen die persönliche Abnahme nicht:
+Diese Nachweise stammen aus Ständen vor 1.4.1. Sie bleiben getrennt und ersetzen die persönliche Abnahme nicht:
 
 | Art | Stand 24.12.2026 | Führend |
 |---|---|---|
@@ -61,7 +64,7 @@ Diese Nachweise bleiben getrennt und ersetzen die persönliche Abnahme nicht:
 | Technische Gegenprobe zu HQA-014 und HQA-015 | aus dem Quellstand bei 100 % bestanden | [HQA-Register](Glide_HQA_Verbesserungsregister.md) |
 | Vollprüfung auf einem Windows-11-PC, Main `85958e28`, Python 3.14.7, Tk 9.0.4 | bestanden, 158 von 158 Teilprüfungen | Windows-Prüfung vom 24.12.2026, lokale Belege auf dem Prüfrechner |
 | Windows-Paket aus PR 284 (`9dec8339`, [Lauf 51595269963](https://github.com/n05a-design/glide-to-do/actions/runs/51595269963)): Einstellungen mit allen Kategorien, „Weitere Projekte“, Kompaktmodus und Rückkehr | bestanden, bedient per automatischer Eingabe mit künstlichen Daten | wie oben |
-| „KI-Skill exportieren“ im Windows-Paket | Abweichung: Skill-Ordner wird nicht gefunden; Skill-ZIP der Release-Seite verwenden | wie oben |
+| „KI-Skill exportieren“ im Windows-Paket | Abweichung: Skill-Ordner wird nicht gefunden; Korrektur für 1.4.1 in Arbeit, am neuen Paket prüfen | wie oben |
 | Skalierung 125, 150 und 200 % | nur simuliert, keine Abnahme. Bei Full HD und 200 % liegen Schaltflächen großer Dialoge wahrscheinlich außerhalb des Bildschirms | wie oben; W2 bis W5 bleiben offen |
 | Weitere Release-Bedingungen | offen | [Release-Gate-Register](Glide_1_4_Release_Readiness.md#release-gate-register) |
 

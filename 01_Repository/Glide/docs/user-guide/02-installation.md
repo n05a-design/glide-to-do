@@ -8,7 +8,7 @@ Status as of 24.12.2026 · Glide 1.4.0 · Task format 27
 
 ## Public prerelease downloads
 
-Glide 1.4.0 is available as a **public, unsigned prerelease** on [GitHub Releases (v1.4.0)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0). Every package is attached to that page together with its SHA-256 checksum. Choose the file that matches your system:
+Glide 1.4.1 is available as a **public, unsigned prerelease** on [GitHub Releases (v1.4.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Every package is attached to that page together with its SHA-256 checksum. Choose the file that matches your system:
 
 | Platform | Package on the release page | What it does |
 |---|---|---|
@@ -64,7 +64,7 @@ shasum -a 256 -c "PACKAGE.sha256"
 sha256sum -c "PACKAGE.sha256"
 ```
 
-On Windows, compare the two values; upper and lower case do not matter. On macOS and Linux, the command reports `OK`. A matching value shows that your download is complete and identical to the file on the release page. It does not replace a code signature. If the values differ, do not open the file. Delete it and download it again from the [v1.4.0 release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0).
+On Windows, compare the two values; upper and lower case do not matter. On macOS and Linux, the command reports `OK`. A matching value shows that your download is complete and identical to the file on the release page. It does not replace a code signature. If the values differ, do not open the file. Delete it and download it again from the [v1.4.1 release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1).
 
 ## Detailed installation paths
 

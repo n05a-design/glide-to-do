@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0"><img alt="Download Glide 1.4.0" src="https://img.shields.io/badge/Glide_1.4.0-download-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
+  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1"><img alt="Download Glide 1.4.1" src="https://img.shields.io/badge/Glide_1.4.1-download-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
 </p>
 
 <p align="center">
   Windows · macOS · Linux from source · English and German · Open source<br>
   <a href="#a-look-at-glide">Screenshots</a> ·
   <a href="#what-glide-does">Features</a> ·
-  <a href="#new-in-140">New in 1.4.0</a> ·
+  <a href="#new-in-141">New in 1.4.1</a> ·
   <a href="#download">Installation</a> ·
   <a href="05_Probelisten_Testdaten/Showcase/README.md">Showcase</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -112,7 +112,7 @@ The photo is up, the task is next to it and the time is set aside. All that is l
 
 [Try the showcase (German)](05_Probelisten_Testdaten/Showcase/README.md) · [Browse the user guide](01_Repository/Glide/docs/user-guide/README.md)
 
-<sub>All pictures are real captures of Glide 1.4.0 on macOS, cropped and arranged for this page. Projects and dates are fictional; the photos are by Tim von Trostorff. The yellow line is part of the illustration, not of the app.</sub>
+<sub>All pictures are real captures of Glide 1.4 on macOS, cropped and arranged for this page. Projects and dates are fictional; the photos are by Tim von Trostorff. The yellow line is part of the illustration, not of the app.</sub>
 
 ## What Glide does
 
@@ -131,15 +131,15 @@ Light or dark, with your choice of accent colour and typeface. Photos, lines and
 
 <img alt="The same “Summer cinema” pinboard in Glide, in the light theme on the left and the dark theme on the right." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-paar-en.webp" width="100%">
 
-### New in 1.4.0
+### New in 1.4.1
 
 - **A clearer interface:** The header card, cards, buttons and dialogs share one design system. Title, views, search and tools sit together.
-- **Easier to find your way:** Lists and folders show a symbol for their type. “Show more” reveals labels, templates and trash.
+- **Easier to find your way:** Lists and folders show a symbol for their type. “Show more” reveals labels, templates and trash. Top-level sidebar entries share one text edge.
 - **A tidier inspector:** Consistent fields and clearer sections, in two columns when there is room.
 - **Shorter paths:** Restore archived lists and folders directly from their tile. Open the template picker from the **File** menu.
 - **Cleaner photos on Windows and Linux:** Scaled-down pictures no longer look blocky.
 
-1.4.0 also includes the development versions 1.3.0 and 1.3.1, which were never published. [Full changelog (German)](01_Repository/Glide/CHANGELOG.md)
+1.4.1 also includes the development versions 1.3.0, 1.3.1 and 1.4.0, which were never published. [Full changelog (German)](01_Repository/Glide/CHANGELOG.md)
 
 ## What Glide is not
 
@@ -149,7 +149,7 @@ Light or dark, with your choice of accent colour and typeface. Photos, lines and
 
 ## Download
 
-**[Download Glide 1.4.0 from GitHub](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0)**
+**[Download Glide 1.4.1 from GitHub](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1)**
 
 All packages are on the release page, each with a SHA-256 checksum. Python and every required library are included.
 
@@ -161,14 +161,14 @@ All packages are on the release page, each with a SHA-256 checksum. Python and e
 | **Linux** and Intel Macs | [Source code](#quickstart-and-system-requirements) | Run with Python; there is no ready-made package |
 
 > [!IMPORTANT]
-> **Glide 1.4.0 is an unsigned prerelease.** Windows and macOS will show a warning the first time you open it. Download Glide only from this project's release page, and [compare the checksum](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256) before you confirm the warning.
+> **Glide 1.4.1 is an unsigned prerelease.** Windows and macOS will show a warning the first time you open it. Download Glide only from this project's release page, and [compare the checksum](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256) before you confirm the warning.
 >
 > - **Windows:** “More info” › “Run anyway”
 > - **macOS:** “System Settings” › “Privacy & Security” › “Open Anyway”
 
 **Updating:** Make a backup first. Your content is stored separately from the program. Going back to an older version is not guaranteed to work.
 
-**Still open:** Full screen reader testing has not been done yet. The [release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0) lists known limitations. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
+**Still open:** Full screen reader testing has not been done yet. The [release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) lists known limitations. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
 
 ## Quickstart and system requirements
 
