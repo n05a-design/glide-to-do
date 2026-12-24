@@ -4,11 +4,15 @@
 
 Stand 23.12.2026 · Glide 1.4.0 · Glide-System V1.141.19 · Glide Shell 0.23.1 · Glide Bento 0.11.0 · Formate 27/2/2/2
 
-- **Quelle:** GitHub-Main `22a38de1` enthält den abgenommenen HQA-Stand aus PR #278. App 1.4.0 ist ein Entwicklungskandidat. Die zuletzt veröffentlichte Vorabversion ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2.
+- **Quelle:** Main `25738392` enthält die HQA-Korrekturen, den Skill-Abgleich, die Korrektur des Merge-Tors und die Installer-Prüfung. [Freigaberegister](Glide_1_4_Release_Readiness.md) App 1.4.0 ist ein Entwicklungskandidat. Die zuletzt veröffentlichte Vorabversion ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2.
 - **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.19 und den Agenten-Skill `glide-to-do` 1.6. Produktquelle und Python-Lieferfassung werden bytegleich gehalten.
 - **Abgeschlossen:** Persönliche macOS-Abnahmerunde HQA-013, lokale Grundstufe und nativer macOS-Volllauf des Kandidaten `893d7036`. Die Plattform- und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
-- **Offen:** Windows-Sicht-/DPI-Abnahme, Installer-Nachprüfung und Merge-Tor-Korrektur, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
+- **Offen:** Windows-Sicht-/DPI-Abnahme, abschließende Main-Prüfung, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
 - **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.
+
+## Marketing und Launch (23.12.2026)
+
+Führend ist die [Marketingstrategie](Glide_Marketing_und_Launch.md) nach D123, Einstieg über die [Marketing-Übersicht](Marketing/README.md). Der [Codex-Master-Prompt](Marketing/Glide_Marketing_Master-Prompt.md) ist übergabefähig; die Produktion hat nicht begonnen. Offen ist die Hero-Auswahl des Inhabers nach den drei Piloten. Entscheidungen D01–D123; D117–D122 sind nur Schnittbezeichnungen im Systemregister. Keine App-Änderung, keine Veröffentlichung.
 
 ## Historischer Ausgangsstand Glide 1.4.0 vom 20.12.2026
 

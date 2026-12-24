@@ -11,12 +11,27 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | M3.4.2 Verwaltungsdialoge | Messkampagne vorbereitet. Implementierung offen. | Bestandsmessung je Teilpaket. |
 | M3.4.2b, M3.4.3 und M3.4.4 | Folgearbeiten eingeplant. | Komplexe Masken, gemeinsame Komponenten und Hauptansichten nach der geplanten Reihenfolge abarbeiten. |
 | M3.4.5 und Glide-1.4.0-Freigabeprüfung | Technische Prüfung begonnen. Lokale macOS-Prüfung abgeschlossen. | Die Prüfung der Distribution und die Veröffentlichungsentscheidung sind offen. Die M3.4-Gesamtmigration läuft getrennt weiter. |
-| CI-Merge-Tor und Windows-Installer | Begonnen. Merge-Tor-Korrektur in [PR #279](https://github.com/n05a-design/glide-to-do/pull/279), Installer-Nachprüfung in [Entwurfs-PR #280](https://github.com/n05a-design/glide-to-do/pull/280). | Ergebnisse und Integration bestätigen. |
+| CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | Prüfergebnisse des finalen Main-Stands bestätigen. |
 | Checkpoint, G6.6 und Folgeprodukte | Historischer Wiederherstellungspunkt und freigegebener M2-Pin vorhanden. | Neuen Stand nach Abschluss der Unified Foundation belegen. STEPS und Chess & Chains je Host qualifizieren und freigeben. |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 
-Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Der Release-Readiness-Entwurf liegt in [Entwurfs-PR #281](https://github.com/n05a-design/glide-to-do/pull/281). Seine Integration ist offen.
+Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Das [Freigaberegister](Glide_1_4_Release_Readiness.md) wurde mit PR #282 integriert.
 
+
+## Marketing und Launch (D123, Inhaberauftrag 23.12.2026)
+
+Führende Inhalte stehen in der [Marketingstrategie](Glide_Marketing_und_Launch.md), die Ausführung im [Master-Prompt](Marketing/Glide_Marketing_Master-Prompt.md). Diese Tabelle führt nur den Status.
+
+| Meilenstein | Ergebnis | Tor | Status |
+|---|---|---|---|
+| MK0 Governance | Strategie, Textarchitektur, Art Direction, Master-Prompt konsolidiert | Inhaberprüfung der Dokumente | ◐ geschrieben, Prüfung offen |
+| MK1 Hero-Piloten | H-A, H-B und H-C in Hell und Dunkel | Stand, Speicherort und Budget festgelegt; danach **Auswahl durch den Inhaber** | ▶ beauftragt, nicht begonnen |
+| MK2 Paket A Launch Essentials | Kernmotive, GitHub-Vorschau, erste Social-Media-Varianten | MK1 abgenommen | ○ |
+| MK3 Paket B Produktbibliothek | Alle Ansichten, DE und EN, Dokumentation | MK2 abgenommen | ○ |
+| MK4 Paket C Kampagnen und Videos | Kurzvideos, Release-Motive, Karussells, Presse | MK2 abgenommen | ○ |
+| MK5 Veröffentlichung | README-Bilder, GitHub-Vorschau, Launch-Reihe | Glide 1.4.0 veröffentlicht oder Vorschau gekennzeichnet; Freigabe je Kanal | ○ |
+
+Die Marketingarbeit ändert keine App-Funktion und verschiebt keinen Release-Meilenstein. Fehler, die beim Aufnehmen auffallen, werden als eigene Befunde gemeldet.
 
 ## D104 Runtime-Integration (16.12.2026)
 
@@ -1520,7 +1535,7 @@ Zur lückenlosen Dokumentation der vollständigen Bearbeitung des Post-Release-M
 | **§6** | Vollständige Funktionsinventur | `01_Repository/Glide/docs/20_FUNKTIONEN.md`, `Glide_Entwicklungsplan.md` (§4.1) | ✅ Vollständig mit F-01 bis F-28 verankert |
 | **§7** | Konkurrenzanalyse und Marktpositionierung | `00_Arbeitsvorbereitung/Glide_Markt_und_Vorbilder.md` | ✅ Dokumentiert; keine spekulativen Vergleiche |
 | **§8** | GitHub-Startseite und Produktkommunikation | `README.md`, `README.de.md`, `01_Repository/Glide/README.md` | ✅ Bereinigt und release-sicher |
-| **§9** | Marketingstrategie und Markenkommunikation | `00_Arbeitsvorbereitung/Glide_Marketing_und_Launch.md` | ✅ Konsolidiert (110%-Korrektur, sachliche Claims) |
+| **§9** | Marketingstrategie und Markenkommunikation | `00_Arbeitsvorbereitung/Glide_Marketing_und_Launch.md` | ✅ Konsolidiert; am 23.12.2026 nach D123 neu gefasst |
 | **§10** | GitHub- und Community-Strategie | `00_Arbeitsvorbereitung/Glide_Marketing_und_Launch.md` (§8), Issue #129 | ✅ Aktualisiert; Issue #129 nachgezogen |
 | **§11** | Dokumentationskonsolidierung | `01_Repository/Glide/docs/DOKUMENTENPFLEGE.md` (§14) | ✅ 14 führende Post-Release-Quellen verankert |
 | **§12** | Bento-System und strategische Roadmap | `01_Repository/Glide/docs/GLIDE_BENTO_SYSTEM_KONZEPT.md` | ✅ Bento 0.1.0 dokumentiert; 0.2.0 für 1.1.0 geplant |
