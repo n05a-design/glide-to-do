@@ -1,10 +1,10 @@
 # Glide user guide (English)
 
-Status as of 14.12.2026 · Glide 1.4.0 development candidate · Task format 27
+Status as of 24.12.2026 · Glide 1.4.0 · Task format 27
 
 <p align="right"><a href="../20_FUNKTIONEN.md">Deutsch</a></p>
 
-This guide explains how to use Glide in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide covers the public v1.2.1 prerelease. Sections explicitly marked for the Glide 1.3.1 development candidate describe newer source behavior. The German function reference remains authoritative for additions not yet translated. The installation page identifies the public packages available for download. It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
+This guide explains how to use Glide in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide covers Glide 1.4.0. Additions that are not translated yet are described in the German function reference. The installation page identifies the public packages available for download. It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
 
 ## Contents
 
@@ -25,13 +25,13 @@ This guide explains how to use Glide in English. It is a **controlled translatio
 
 ## Interface language
 
-Glide offers German and English. In the 1.3.1 development candidate, choose **Settings › General › Language**. In the public prerelease, choose **Settings › Appearance & Controls › Language** (*Einstellungen › Darstellung und Bedienung › Sprache*): *Automatic (System)*, *Deutsch* or *English*. The automatic setting uses English when the operating system reports an English locale and German otherwise. Your saved settings and data do not change when you switch the language.
+Glide offers German and English. Choose **Settings › General › Language**: *Automatic (System)*, *Deutsch* or *English*. The automatic setting uses English when the operating system reports an English locale and German otherwise. Your saved settings and data do not change when you switch the language.
 
 **The whole interface is available in English** (D93, since Glide 1.0.0): menus, views, dialogs, messages, the built-in manual and the keyboard shortcut overview, the AI format description, the built-in templates and the default titles of new lists, pages and drawings. TXT and CSV exports use the chosen language, and Glide reads exports in either language. Quick capture understands English and German date and repeat words (for example `tomorrow`, `every week`, `morgen`, `jede Woche`). Only the names you gave your own content stay as you wrote them. Date formats and system dialogs follow your operating system. After switching the language in Settings, some fixed bars of the main window change after the next start; Glide says so when you switch. Please report missing or wrong translations with the [localization issue form](https://github.com/n05a-design/glide-to-do/issues/new?template=lokalisierung.yml).
 
 **How this guide names controls:** labels in **bold** are what the English interface shows. Quick-capture words are given in `code` style.
 
-## Settings in the 1.3.1 development candidate
+## Settings
 
 Settings opens from the fixed sidebar footer (labeled in expanded mode, centered gear icon in compact mode), the application menu (**Edit › Settings** or the macOS app menu), **Ctrl/Cmd+,**, the header overflow menu on narrow windows, or the compact mode menu. Browse **General**, **Appearance**, **Interaction**, **App Features**, and **Data & Storage**, or use search to reach a field. Switching categories keeps your edits. **Restore defaults** stages defaults for the current category. **Save** applies the draft. **Cancel** or Escape discards your edits in the main window. Changes you confirm in the Home setup, daily hints, or busy calendar dialogs apply immediately.
 

@@ -1,16 +1,16 @@
 # Glide – Desktop-Planer
 
-Stand 23.12.2026 · Quellstand 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Bento 0.11.0 · Glide Shell 0.23.1
+Stand 24.12.2026 · Quellstand 1.4.0 · Aufgabenformat 27 · Glide-System V1.141.20 · Glide Bento 0.11.0 · Glide Shell 0.23.1
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
-> **Projektstatus:** Quellstand Glide 1.4.0 (Entwicklungskandidat; letzter veröffentlichter Prerelease 1.2.1), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.141.1 im Arbeitsstand, Glide Bento 0.11.0, Glide Shell 0.22.1 (kompatibel seit 0.6.2) einschließlich der neutralen `HeaderCard` und der produktiven `WorkspaceHost`-Integration (Variante B) über `sidebar_host.py`. `07_Python-Versionen` ist eine separate Kandidatenkopie, aber noch nicht paketiert oder veröffentlicht. Oberfläche vollständig Deutsch und Englisch; letzter veröffentlichter Prerelease mit Paketen ist **Glide 1.2.1** (30.11.2026). Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
+> **Projektstatus:** Quellstand Glide 1.4.0 (unsignierte Vorabversion), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.141.20, Glide Bento 0.11.0, Glide Shell 0.23.1 (kompatibel seit 0.6.2). Die Oberfläche gibt es auf Deutsch und Englisch. Pakete für Windows und macOS liegen auf der [Release-Seite v1.4.0](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0). `07_Python-Versionen` ist eine separate Python-Fassung und kein Paket. Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den Arbeitsstand und offene Abnahmen.
 
 **Verbindliche technische Gesamtliste:** [Glide-System](src/glide/README.md), eigenständig versioniert in [`GLIDE_SYSTEM_VERSION`](GLIDE_SYSTEM_VERSION) (Start **V1.0**) – Module, Features, Wiederverwendung, Bausteine, Tests und System-und-Modulpflege. Diese Katalogversion ist unabhängig von Glides Anwendungs- und Datenformatversion.
 
 Für Folgeprojekte wie Steps nennt der [Übernahmevertrag](src/glide/README.md#9-grundlage-für-steps-und-weitere-projekte) die vorhandenen Grundlagen, Abhängigkeiten, Produktkopplungen, Prüfgrenzen und die erste Übergabefolge. Technische Systemfähigkeiten sind direkt in der dortigen Featureübersicht enthalten. Ein unabhängiges Framework ist daraus noch nicht abgenommen.
 
-Funktionsumfang im Überblick: [Projekt-README](../../README.md#was-glide-kann); Verhalten im Einzelnen: [Funktionen](docs/20_FUNKTIONEN.md); Entwicklung je Version: [Änderungsverlauf](CHANGELOG.md).
+Funktionsumfang im Überblick: [Projekt-README](../../README.de.md#was-glide-kann); Verhalten im Einzelnen: [Funktionen](docs/20_FUNKTIONEN.md); Entwicklung je Version: [Änderungsverlauf](CHANGELOG.md).
 
 ## Schnellstart aus dem Quellstand
 
@@ -20,7 +20,7 @@ Voraussetzung ist Python mit Tk; zusätzliche Laufzeitpakete sind nicht nötig.
 python3 src/glide/app.pyw          # Windows: python src\glide\app.pyw
 ```
 
-Eigenständige Paketstände, Quellhashes und Verfügbarkeit werden im [aktuellen QA-/Liefernachweis](docs/07_QA_BERICHT.md) getrennt geführt. Native Entwicklungsbauten sind ihrem jeweiligen Quellcommit zugeordnet; ein bestätigtes eigenständiges Linux-Paket fehlt. Ein frischer Clone enthält keine ignorierten lokalen Bauartefakte. Öffentliche Release-Downloads für Windows und macOS stehen als Prerelease auf GitHub Releases (v1.2.1) bereit; Linux läuft aus dem Quellstand.
+Eigenständige Paketstände, Quellhashes und Verfügbarkeit werden im [aktuellen QA-/Liefernachweis](docs/07_QA_BERICHT.md) getrennt geführt. Native Entwicklungsbauten sind ihrem jeweiligen Quellcommit zugeordnet; ein bestätigtes eigenständiges Linux-Paket fehlt. Ein frischer Clone enthält keine ignorierten lokalen Bauartefakte. Pakete für Windows und macOS stehen als Vorabversion auf der [Release-Seite v1.4.0](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.0) bereit; Linux und Intel-Macs nutzen den Quellstand.
 
 Die Ressourcen unter `src/glide/resources` müssen neben der Anwendung liegen. Startbare Lieferfassung: `07_Python-Versionen/Schnellstart.pyw`. Unter macOS lässt sich ein Entwicklungsbundle bauen (nutzt das installierte Python, nicht zur Weitergabe):
 
