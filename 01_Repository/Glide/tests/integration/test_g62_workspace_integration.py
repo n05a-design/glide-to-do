@@ -1385,7 +1385,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     icon = btn_exp.find_withtag("settings_symbol")
                     self.assertEqual(btn_exp.itemcget(icon, "text"), "⚙")
                     self.assertEqual(btn_exp.coords(icon)[0], icon_width / 2)
-                    self.assertEqual(btn_exp.text_inset, icon_width + 3)
+                    self.assertEqual(btn_exp.text_inset, icon_width + 4)
                     self.assertEqual(btn_exp.winfo_width(), nav.winfo_width())
                     btn_exp.event_generate("<Enter>")
                     self.assertEqual(btn_exp.cget("bg"), app.theme["hover"])

@@ -1,5 +1,9 @@
 ﻿# Änderungsverlauf
 
+## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026, vorgesehen für 1.4.1)
+
+Startseite, Heute, „Mehr anzeigen“, „Angeheftet“, Seiten, Listen, Notizen, Zeichnungen und Einstellungen beginnen an derselben Textkante. Bisher lagen bis zu 5 px dazwischen. Eingeklappte Ansichten und angeheftete Einträge folgen derselben Kante.
+
 ## HQA-014 Kopfzeile nach dem Kompaktmodus (24.12.2026)
 
 Beim Wechsel in den Kompaktmodus und zurück bleibt der Kopf mit dem Titel über der Werkzeugzeile der Seite.

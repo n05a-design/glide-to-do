@@ -153,3 +153,12 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20
 - **Korrektur.** `package_spec.package_data` übernimmt alle Laufzeitdateien der App-Pakete aus dem Bauordner. Neue Dateien, die `package_sources.included` zulässt, kommen damit von selbst ins Paket.
 - **Startprobe.** Sie vergleicht jetzt alle mitgelieferten Dateien außer Python-Quellen und `vendor` mit ihrer Prüfsumme, prüft Katalog und Logos und baut jede Einstellungskategorie auf, auch „Über diese App“ und „Weitere Projekte“. Sie läuft unter Windows und macOS vor jeder Paketfreigabe.
 - **Rot–Grün.** Mit PyInstaller 6.22.3 unter Linux gebaute Prüfpakete: Ohne die Korrektur scheitert die Einstellungsprobe, mit ihr läuft sie durch. Linux ist keine Lieferplattform; maßgeblich sind die Paketjobs der CI.
+
+## HQA-017 – Textkante der Seitenleiste
+
+**P3 · Seitenleiste · Korrektur auf eigenem Branch vorbereitet, vorgesehen für 1.4.1. Systemversion und Lieferstand `07_Python-Versionen` folgen bei der Integration.**
+
+- **Befund (24.12.2026, Windows-Aufnahme des Inhabers).** Der linke Abstand der Einträge auf oberster Ebene ist uneinheitlich. Textbeginn in der Aufnahme: „Angeheftet“ und „Einstellungen“ 48 px, Systemzeilen 49 px, Bereichsüberschriften 53 px.
+- **Ursache.** Vier Bauarten setzten den Abstand hinter der Symbolspalte je für sich: ttk-Zelle 4 px, Bereichsüberschrift 5 px, „Angeheftet“ 0 px, Einstellungsfuß 3 px. Bei Labels kommen Rahmen und Innenabstand hinzu, unter Windows 3 px und unter X11 2 px. Der bisherige Test verglich die Außenkante des Überschriften-Labels und ließ den Versatz durch.
+- **Korrektur.** `sidebar_host.SYSTEM_TEXT_INSET` führt die Textkante. `label_text_gap` rechnet den eigenen Rand des Labels heraus. „Ansichten“ im eingeklappten Zustand nutzt dieselben Achsen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` prüft Text- und Symbolachse in Deutsch und Englisch, allen Schriftgrößen, Hell und Dunkel sowie auf- und zugeklappt. Vor der Korrektur scheitert die Prüfung. Sichtprüfung unter Windows und macOS steht aus.
