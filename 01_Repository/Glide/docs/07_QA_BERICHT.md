@@ -54,7 +54,7 @@ Nachtrag V1.141.26: Die Windows-Vollprüfung von `4d463157` (Lauf 51804532643) h
 
 Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Suiten ab `test_wiederholung3391`, davon 52 grün, eine übersprungen (`test_altfassung_format27`, 1.4.1 nutzt bereits Format 27) und eine rot (`test_settings_glide`, 510 statt 500 px). Auf dem korrigierten Stand `92fcb62c` sind `test_tag3390` und `test_settings_glide` (22 Fälle) grün, auch mit Tk 9.0.4. Die übrigen Suiten belegt dort erst die Vollprüfung.
 
-Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket.
+Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
 
 ## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
 
