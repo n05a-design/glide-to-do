@@ -170,7 +170,8 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 - **Befund (24.12.2026).** Die Schnellerfassung öffnet ohne Cursor im Titelfeld, sofort getippter Text geht verloren.
 - **Ursache.** `modal_session.bring_to_front` rief `focus_force` auf dem Fenster auf, nachdem der Dialog sein Feld fokussiert hatte.
 - **Korrektur.** Der Fokus geht auf das gemerkte Feld. Ist es noch nicht angezeigt, folgen kurze Wiederholungen; beim Schließen entfällt der ausstehende Versuch.
-- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py` und `test_modalvertrag.py` mit zwei neuen Gegenproben. Unter macOS und Windows offen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py` und `test_modalvertrag.py` mit vier neuen Gegenproben. Unter macOS im Vordergrund grün, unter Windows offen.
+- **Nachkorrektur.** Die Windows-Vollprüfung auf `4bae1919` zeigte, dass der verzögerte Anfangsfokus einem inzwischen geöffneten dritten Fenster den Fokus nahm. Dieses Fenster behält ihn jetzt, auch wenn es noch nicht angezeigt ist (Fälle `fokus_drittes_sofort` und `fokus_drittes_ausstehend`).
 
 ## HQA-019 – Kompaktmodus und Stundenraster
 
@@ -187,6 +188,32 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 - **Befund (24.12.2026).** „KI-Skill exportieren“ scheitert im Paket, weil der Ordner `skills/glide-to-do` fehlt.
 - **Korrektur.** Der Paketbau nimmt den Skill auf, die Suche findet ihn im Paket.
 - **Nachweis.** Unit-Tests grün. Maßgeblich sind die Paketjobs der CI und die Startprobe auf beiden Plattformen.
+
+## HQA-021 – Dialoge auf kleinen Bildschirmen
+
+**P2 · alle Dialoge · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Windows, simulierter Bildschirm).** Bei 1280 × 720 (Full HD bei 150 %) ragen 24 von 26 Dialogen unter die Taskleiste, bei 960 × 540 (200 %) 25 von 26. Betroffen sind die Schaltflächen am unteren Rand.
+- **Ursache.** Dialoge standen über dem Hauptfenster und durften so weit reichen wie dieses. Das Hauptfenster startet mit 1280 × 860 und ist mindestens 700 px hoch, auf diesen Bildschirmen also immer höher als die nutzbare Fläche. Taskleiste, Titelleiste und seitlicher Fensterrahmen zählten nicht mit, feste Mindestgrößen bis 660 px passten nicht. Der Fall tritt im normalen Betrieb ein.
+- **Korrektur.** `form_dialog.place` setzt Größe und Lage aller Dialoge auf der nutzbaren Fläche des Bildschirms, auf dem das Hauptfenster steht; Windows nennt sie ohne Taskleiste. Zu große Mindestgrößen werden verkleinert. Speicherstatus, Sicherungsübersicht und Komponenten-Galerie stehen jetzt ebenfalls über dem Hauptfenster. Sicherungsübersicht und Verlauf behalten auch in der Mindestgröße ihre Liste.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_dialoge_m342.py` prüft zusätzlich die Lage auf 1280 × 720 und 960 × 540: vorher 41 Überstände, nachher keiner. Dazu Unit-Tests für `window_geometry.place_over`.
+- **Offen.** Gegentest unter Windows und macOS, Ansicht mit echter Skalierung und zweitem Bildschirm. Die Mindestgröße des Hauptfensters (860 × 700) passt weiterhin nicht auf diese Bildschirme und ist nicht Teil dieser Korrektur.
+
+## HQA-022 – Suchfeld der Sicherungsübersicht
+
+**P2 · Sicherungsübersicht · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Vom Suchfeld ist nur ein Strich zu sehen, die Tabelle schneidet Zeilen ab.
+- **Ursache.** Der innere Feldrahmen aus `_make_field` war nie angeordnet. Der Tabelle fehlte der Stil `Dialog.Treeview`, unter Windows galten deshalb 17 px Zeilenhöhe.
+- **Korrektur.** Feldrahmen angeordnet, Tabelle nutzt den Dialogstil. Alle übrigen Aufrufe von `_make_field` und alle Tabellen in Dialogen sind im Code geprüft und nicht betroffen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `dialog_messung.py` meldet jetzt nicht angeordnete Eingabefelder und Tabellen ohne Stil; `test_dialoge_m342.py` ist auf dem vorherigen Stand rot. Gegentest unter Windows und macOS offen.
+
+## HQA-023 – Einstellungen öffnen an der alten Stelle
+
+**P3 · Einstellungen · nach 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
+- **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen.
 
 ## M3.4.2 – Verwaltungs-, Austausch- und Informationsdialoge
 

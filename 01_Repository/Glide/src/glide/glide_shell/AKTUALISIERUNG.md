@@ -19,7 +19,7 @@ Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie m
 
 | Fassung | Neu | Für Folgeprojekte |
 |---|---|---|
-| 0.23.2 | `modal_session.bring_to_front` setzt den Fokus auf das gemerkte Eingabefeld des Dialogs statt auf das Fenster und wartet kurz, bis das Feld angezeigt ist. | Keine Anpassung nötig. |
+| 0.23.2 | `modal_session.bring_to_front` setzt den Fokus auf das gemerkte Eingabefeld des Dialogs statt auf das Fenster und wartet kurz, bis das Feld angezeigt ist. Nimmt inzwischen ein drittes Fenster den Fokus, behält es ihn. Neu: `window_geometry.place_over` hält einen Dialog samt Titelleiste auf der nutzbaren Bildschirmfläche. | Keine Anpassung nötig. |
 | 0.23.1 | Ein Ergebnis der Einstellungen-Fabrik kann den Tooltip-Text über `tooltip_text()` liefern. Ein leerer Text blendet den Hinweis aus. | Optional. |
 | 0.23.0 | Optionales `settings_button_factory(parent, host)` in `WorkspaceHost` für Gestaltung und Anordnung der Einstellungszeile. | Shell verwaltet Trennlinie, Tooltip und Lebensdauer. Ohne Fabrik gilt die Standarddarstellung. |
 | 0.22.1 | Neues Modul `design_contract` (Shell-Paket 31, D115): Tk-freier semantischer Gestaltungsvertrag mit 26 Rollen (Abstände, Innenränder, Typografie, Komponentenmaße, Symbolgröße, Radien, Rahmen), Skalierungsregeln (`geometry`, `font`, `fixed`), `EXCLUDED`-Liste, `scaled_font_size`, `validate` | Rein additiv, rückwärtskompatibel. Hosts lesen Rollen über `design_contract.value(name)`; ohne Nutzung ändert sich nichts |

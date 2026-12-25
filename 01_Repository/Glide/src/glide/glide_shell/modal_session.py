@@ -25,6 +25,7 @@ Vertrag (festgehalten in `tests/integration/test_modalvertrag.py`):
   behalten das letzte Wort.
 - Anfangsfokus (HQA-018): Ein vor dem Warten im Dialog fokussiertes Feld hat
   nach dem Öffnen den Eingabefokus; ohne ein solches Feld hat ihn das Fenster.
+  Nimmt vorher ein inzwischen geöffnetes drittes Fenster den Fokus, behält es ihn.
 
 Die Attributnamen `_glide_modal_active` und `_glide_modal_finished` bleiben
 aus Kompatibilität: Einstellungsdialog und Fensterwechsel der App lesen sie.
@@ -124,6 +125,7 @@ def bring_to_front(dialog):
         dialog.lift()
         if _focus_field(dialog):
             return
+        dialog._glide_focus_before = _toplevel_of(_focus_now(dialog))
         # Kein `update_idletasks`: Ein Leerlaufauftrag dürfte den Dialog hier schon schließen.
         _after_display(dialog, FOCUS_WAITS_MS)
     except tk.TclError:
@@ -141,10 +143,10 @@ def _after_display(dialog, waits):
     _settle_later(dialog, "idle", waits)
 
 
-def _settle_later(dialog, delay, waits):
+def _settle_later(dialog, delay, waits, settled=False):
     """Merkt den nächsten Versuch am Dialog; `_cancel_settle` nimmt ihn beim Schließen zurück."""
     root = dialog.nametowidget(".")
-    dialog._glide_focus_job = (root, root.after(delay, _settle_focus, dialog, waits))
+    dialog._glide_focus_job = (root, root.after(delay, _settle_focus, dialog, waits, settled))
 
 
 def _cancel_settle(dialog):
@@ -157,22 +159,36 @@ def _cancel_settle(dialog):
             pass
 
 
-def _settle_focus(dialog, waits):
-    """Fokussiert das gewünschte Feld; ohne Wunsch das Fenster, sobald alles angezeigt ist."""
+def _settle_focus(dialog, waits, settled=False):
+    """Fokussiert das gewünschte Feld; ohne Wunsch das Fenster, sobald alles angezeigt ist.
+
+    `settled` heißt: Beim vorigen Versuch war schon alles angezeigt. Der Inhalt
+    kann trotzdem noch folgen, deshalb bekommt das Fenster den Fokus erst eine
+    Runde später.
+    """
     try:
         if not dialog.winfo_exists() or dialog.grab_current() not in (None, dialog):
             return  # geschlossen, oder inzwischen wartet ein anderer Dialog
+        if _focus_elsewhere(dialog):
+            return  # ein inzwischen geöffnetes Fenster behält den Fokus
         if _focus_field(dialog):
             return
-        if not waits:
-            dialog.focus_force()
-        elif _display_pending(dialog):
-            _settle_later(dialog, waits[0], waits[1:])
+        pending = _display_pending(dialog)
+        pending = pending or _window_pending(dialog)
+        if waits and (pending or not settled):
+            _settle_later(dialog, waits[0], waits[1:], not pending)
         else:
-            # Der Inhalt kann noch folgen: erst eine Runde später bekommt das Fenster den Fokus.
-            _settle_later(dialog, waits[0], ())
+            dialog.focus_force()
     except (KeyError, tk.TclError):
         pass
+
+
+def _focus_elsewhere(dialog):
+    """Liegt der Fokus in einem Fenster, das weder der Dialog noch sein Ausgangspunkt ist?"""
+    window = _toplevel_of(_focus_now(dialog))
+    known = (None, dialog, getattr(dialog, "_glide_focus_before", None), dialog.nametowidget("."),
+             _toplevel_of(dialog.master))
+    return all(window is not other for other in known)
 
 
 def _focus_field(dialog):
@@ -195,6 +211,17 @@ def _display_pending(window):
                if child.winfo_toplevel() is window.winfo_toplevel())
 
 
+def _window_pending(dialog):
+    """Steht ein weiteres geöffnetes Fenster noch vor seiner Anzeige?
+
+    Seinen Fokuswunsch merkt Tk sich nur bis dahin; ein `focus_force` auf den
+    Dialog verwürfe ihn.
+    """
+    windows = dialog.nametowidget(".").winfo_children() + dialog.winfo_children()
+    return any(isinstance(window, tk.Toplevel) and window is not dialog and not window.winfo_ismapped()
+               and window.state() == "normal" and not window.overrideredirect() for window in windows)
+
+
 def _inside(widget, window):
     """True, wenn `widget` im Fenster `window` liegt (eigene Toplevels darin zählen mit).
 
@@ -210,6 +237,14 @@ def _inside(widget, window):
         except (KeyError, tk.TclError):
             return False
     return name == prefix or name.startswith(prefix + ".")
+
+
+def _toplevel_of(widget):
+    """Fenster des Widgets oder None, auch wenn es inzwischen verschwunden ist."""
+    try:
+        return widget.winfo_toplevel() if widget is not None else None
+    except (KeyError, tk.TclError):
+        return None
 
 
 def _focus_now(root):

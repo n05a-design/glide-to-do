@@ -35,9 +35,17 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
-## Glide 1.4.1: HQA-018 bis HQA-020 und M3.4.2 (24.12.2026)
+## Glide 1.4.1: HQA-018 bis HQA-022 und M3.4.2 (24.12.2026)
 
-Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 19 Fällen und 12 Gegenproben. Der native Lauf auf macOS und Windows, der Paketnachweis und die persönliche Abnahme stehen aus.
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 21 Fällen und 14 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
+
+Native Mac-Prüfung auf `527a5452` und `4bae1919` (macOS 27.3.1, Tk 9.1.0): Paket, DMG und Startprobe grün, kein Produktfehler. Zwei Prüfungen maßen auf dem Mac falsch und sind korrigiert; der Gegentest auf dem Mac ist auf `5ee8f2ca` grün. `dialog_messung.py` hielt die macOS-Vorgabe von 15 px für eine eigene Mindesthöhe und maß vier Dialoge damit statt mit 400 px. `kompakt_verlorenes_loslassen` holte Glide nach dem Wechsel zum Finder im Hintergrundmodus nicht zurück, die folgende Taste kam deshalb nicht an. Die Erwartungen beider Prüfungen sind unverändert.
+
+Die Windows-Vollprüfung auf `4bae1919` war in `test_modalvertrag.py` rot. `fokus_drittes_fenster` traf einen Produktfehler aus HQA-018: Der verzögerte Anfangsfokus eines Dialogs nahm einem inzwischen geöffneten dritten Fenster den Fokus. Er ist behoben, die neuen Fälle `fokus_drittes_sofort` und `fokus_drittes_ausstehend` belegen ihn. Der letzte Fokusversuch wartet außerdem auf ein geöffnetes, noch nicht angezeigtes Fenster, weil Tk dessen Fokuswunsch sonst verwirft. `escape` schickte die Taste nach festen 40 ms, bevor der Dialog den Fokus hatte; der Fall wartet jetzt höchstens 5 s auf diesen Fokus und scheitert, wenn er ausbleibt. Beides ist unter Linux vorher rot und nachher grün; der Gegentest unter Windows ist auf `876b8897` grün (Fälle 6 von 6, Gegenproben 14 von 14).
+
+HQA-021: Auf kleinen Bildschirmen (Full HD bei 150 und 200 %) ragten Dialoge samt Schaltflächen unter die Taskleiste. `test_dialoge_m342.py` prüft deshalb auch die Lage auf 1280 × 720 und 960 × 540; der vorherige Stand scheitert mit 41 Überständen, der neue besteht (Linux/Tk 8.6, simulierter Bildschirm). Windows bestätigte auf `aff0db30` die Lage über der Taskleiste und zeigte bei 960 × 540 noch 6 bis 8 px Überstand rechts, weil der seitliche Fensterrahmen fehlte. Er zählt jetzt mit; auf `a942ecd6` ist die Prüfung unter Windows und macOS grün.
+
+HQA-022: Der Sicherungsübersicht fehlte das Suchfeld, die Tabelle schnitt unter Windows Zeilen ab. Die Dialogmessung überging nicht angeordnete Elemente und meldet sie jetzt; der vorherige Stand ist damit rot, der neue grün (Linux/Tk 8.6). Windows und macOS stehen dafür aus. `test_tagpaket33314.py` blieb seit HQA-018 unter Linux hängen, weil es Escape vor dem Anfangsfokus des Zeitblockdialogs schickte; der Test wartet jetzt höchstens 5 s auf diesen Fokus.
 
 ## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
 

@@ -24,8 +24,10 @@ import json
 import os
 import sys
 import tempfile
+import tkinter.font as tkfont
 import traceback
 from pathlib import Path
+from tkinter import ttk
 from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
@@ -48,6 +50,16 @@ def idle(root, runden=4):
         root.update()
 
 
+def kleinste_groesse(mindest, vorgabe):
+    """Kleinste Messgröße; ohne eigene Mindesthöhe gelten 400 px.
+
+    `vorgabe` ist die Mindesthöhe eines unberührten Fensters: 1 unter X11 und
+    Windows, 15 unter macOS (Aqua).
+    """
+    breite, hoehe = mindest
+    return breite, hoehe if hoehe > max(1, vorgabe) else 400
+
+
 def name_von(widget):
     try:
         text = str(getattr(widget, "text", "") or widget.cget("text"))
@@ -56,14 +68,39 @@ def name_von(widget):
     return f"{widget.winfo_class()}:{' '.join(text.split())[:44]}"
 
 
+def nicht_angeordnet(widget):
+    """Eingabefeld in einem Rahmen, den niemand angeordnet hat: Tk meldet das nicht, das Feld fehlt still."""
+    if widget.winfo_class() not in ("Frame", "Entry", "Text", "Listbox"):
+        return False
+    kinder = [kind for kind in widget.winfo_children() if kind.winfo_manager()]
+    return widget.winfo_class() != "Frame" or any(kind.winfo_class() in ("Entry", "Text", "Listbox") for kind in kinder)
+
+
+def tabellenbefund(tabelle):
+    """Tabelle ohne Glide-Stil (Zeilenhöhe des Systems, unter Windows zu flach) oder mit zu flachen Zeilen."""
+    stil = ttk.Style(tabelle)
+    name = str(tabelle.cget("style"))
+    if not name:
+        return "ohne Stil"
+    zeile = int(stil.lookup(name, "rowheight") or 20)
+    schrift = tkfont.Font(root=tabelle, font=stil.lookup(name, "font") or "TkDefaultFont").metrics("linespace")
+    return f"Zeile {zeile} px, Schrift {schrift} px" if zeile < schrift + 2 else None
+
+
 def befunde(dialog):
     """Unerreichbare und beschnittene Bestandteile des angezeigten Dialogs."""
     weg, rand, text = [], [], []
 
     def gehe(widget, sicht, rollt):
         for kind in widget.winfo_children():
-            if kind.winfo_class() in ("Toplevel", "Menu") or not kind.winfo_manager():
+            if kind.winfo_class() in ("Toplevel", "Menu"):
                 continue
+            if not kind.winfo_manager():
+                if nicht_angeordnet(kind):
+                    weg.append(f"nicht angeordnet: {name_von(kind)} {kind}")
+                continue
+            if kind.winfo_class() == "Treeview" and tabellenbefund(kind):
+                weg.append(f"Tabelle {tabellenbefund(kind)}: {kind}")
             if not kind.winfo_ismapped():
                 if not (rollt or widget.winfo_class() in ROLLT) and kind.winfo_reqwidth() > 1:
                     weg.append(name_von(kind))
@@ -172,6 +209,14 @@ def bestand(app, mod, ordner):
     }
 
 
+def bildschirm_vorgeben(mod, breite, hoehe):
+    """Tk meldet einen kleineren Bildschirm; die Monitorabfrage von Windows entfällt dafür."""
+    mod.tk.Misc.winfo_screenwidth = lambda _fenster: breite
+    mod.tk.Misc.winfo_screenheight = lambda _fenster: hoehe
+    if hasattr(mod.glide_form, "_windows_monitor"):
+        mod.glide_form._windows_monitor = lambda _fenster: None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
@@ -182,6 +227,7 @@ def main():
     parser.add_argument("--design", choices=("light", "dark"), default="light")
     parser.add_argument("--fenster", default="1280x800")
     parser.add_argument("--leiste", type=int, default=40, help="Höhe der Taskleiste bei 100 %%")
+    parser.add_argument("--bildschirm", help="kleineren Bildschirm vorgeben, etwa 1280x720 (Full HD bei 150 %%)")
     parser.add_argument("--dialog", action="append")
     parser.add_argument("--bild", action="store_true", help="PNG je Dialog (ImageMagick `import`)")
     args = parser.parse_args()
@@ -191,6 +237,8 @@ def main():
         os.environ["GLIDE_DATA_DIR"] = str(Path(ordner) / "daten")
         mod = lade_app(args.app.resolve())
         mod.glide_i18n.set_language(args.sprache)
+        if args.bildschirm:
+            bildschirm_vorgeben(mod, *map(int, args.bildschirm.split("x")))
         root = mod.tk.Tk()
         root.tk.call("tk", "scaling", float(root.tk.call("tk", "scaling")) * args.skalierung)
         fehler = []
@@ -205,6 +253,9 @@ def main():
         idle(root)
         for name in ("show_info", "show_warning", "show_error"):
             setattr(app, name, lambda *a, _n=name, **k: fehler.append(f"{_n}: {a[:2]}"))
+        unberuehrt = mod.tk.Toplevel(root)
+        vorgabe = unberuehrt.minsize()[1]
+        unberuehrt.destroy()
         nutzbar = root.winfo_screenheight() - round(args.leiste * args.skalierung)
         aktuell = {}
 
@@ -214,8 +265,10 @@ def main():
             dialog.lift()
             idle(dialog, 8)
             unten = dialog.winfo_rooty() + dialog.winfo_height()
+            rechts = dialog.winfo_rootx() + dialog.winfo_width()
             aktuell["natuerlich"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()],
-                                         schirm=max(0, unten - nutzbar), **befunde(dialog), **achsen(dialog))
+                                         schirm=max(0, unten - nutzbar, rechts - root.winfo_screenwidth(),
+                                                    -dialog.winfo_rootx(), -dialog.winfo_rooty()), **befunde(dialog), **achsen(dialog))
             if args.bild:
                 import subprocess
                 subprocess.run(["import", "-window", str(dialog.winfo_id()), str(args.out / (aktuell["name"] + ".png"))],
@@ -223,7 +276,7 @@ def main():
             klein = dialog.minsize()
             if klein[0] > 1 and dialog.resizable() != (False, False):
                 # Ohne eigene Mindesthöhe lässt sich der Dialog beliebig stauchen; gemessen wird bei 400 px.
-                klein = (klein[0], klein[1] if klein[1] > 1 else 400)
+                klein = kleinste_groesse(klein, vorgabe)
                 dialog.geometry("%dx%d" % klein)
                 idle(dialog, 8)
                 aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))

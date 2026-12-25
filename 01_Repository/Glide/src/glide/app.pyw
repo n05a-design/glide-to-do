@@ -28115,12 +28115,7 @@ class ListApp:
                     x,y=anchor.winfo_rootx(),anchor.winfo_rooty()+anchor.winfo_height()+4
                 else:
                     x,y=map(int,anchor)
-                width,height=dialog.winfo_width(),dialog.winfo_height()
-                left,top=min(0,self.root.winfo_rootx()),min(0,self.root.winfo_rooty())
-                right=max(dialog.winfo_screenwidth(),self.root.winfo_rootx()+self.root.winfo_width())
-                bottom=max(dialog.winfo_screenheight(),self.root.winfo_rooty()+self.root.winfo_height())
-                x=max(left,min(x,right-width));y=max(top,min(y,bottom-height))
-                dialog.geometry(f"{x:+d}{y:+d}")
+                glide_form.place(dialog, self.root, 360, anchor=(x, y))
             except (tk.TclError,ValueError,TypeError):
                 pass
         self._schedule_windows_chrome_theme(dialog)
@@ -34326,46 +34321,12 @@ class ListApp:
     def _center_dialog(self, dialog, min_width=420, min_height=0):
         """Setzt Größe und Position eines Dialogs zentriert über dem Hauptfenster.
 
-        Ein Dialog darf nie höher werden als der Bildschirm: Sonst stünden die
-        Schaltflächen unter dem sichtbaren Rand und wären nicht erreichbar. Die
-        vollständige Eingabemaske ist absichtlich lang und bringt für diesen
-        Fall eine eigene Bildlaufleiste mit.
+        Der Dialog bleibt samt Schaltflächen auf der nutzbaren Fläche des
+        Bildschirms, auf dem das Hauptfenster steht (`form_dialog.place`).
         """
         dialog.withdraw()
         glide_form.settle(dialog)
-        width = max(dialog.winfo_reqwidth(), min_width)
-        height = max(dialog.winfo_reqheight(), min_height)
-        try:
-            usable_height = int(dialog.winfo_screenheight() * self.DIALOG_MAX_SCREEN_SHARE)
-            height = min(height, max(360, usable_height))
-            usable_width = int(dialog.winfo_screenwidth() * self.DIALOG_MAX_SCREEN_SHARE)
-            width = min(width, max(360, usable_width))
-        except tk.TclError:
-            pass
-        try:
-            parent_w = self.root.winfo_width()
-            parent_h = self.root.winfo_height()
-            parent_x = self.root.winfo_rootx()
-            parent_y = self.root.winfo_rooty()
-            x = parent_x + max((parent_w - width) // 2, 0)
-            y = parent_y + max((parent_h - height) // 3, 0)
-            # Ein Dialog darf nicht aus dem sichtbaren Bereich rutschen. Die
-            # Grenzen umfassen deshalb den Hauptbildschirm UND das Hauptfenster:
-            # winfo_screenwidth meldet unter Windows nur den Hauptmonitor. Ein
-            # Fenster auf dem zweiten Monitor wurde vorher auf den ersten
-            # zurückgeklemmt – der Dialog erschien auf dem falschen Bildschirm.
-            screen_w = dialog.winfo_screenwidth()
-            screen_h = dialog.winfo_screenheight()
-            left = min(0, parent_x)
-            top = min(0, parent_y)
-            right = max(screen_w, parent_x + parent_w)
-            bottom = max(screen_h, parent_y + parent_h)
-            x = max(left, min(x, max(left, right - width)))
-            y = max(top, min(y, max(top, bottom - height)))
-        except tk.TclError:
-            x, y = 200, 150
-        dialog.geometry(f"{width}x{height}+{x}+{y}")
-        dialog._glide_layout_measured = True
+        glide_form.place(dialog, self.root, min_width, min_height, share=self.DIALOG_MAX_SCREEN_SHARE)
         dialog.deiconify()
 
     def _make_field(self, master, inner="input"):
@@ -34515,6 +34476,7 @@ class ListApp:
         liegt seit 3.62.0 in `modal_session.ensure_min_width`.
         """
         glide_modal_session.ensure_min_width(dialog, self.DIALOG_MAX_SCREEN_SHARE)
+        glide_form.prepare(dialog, self.root)
 
     def run_modal(self, dialog, parent=None):
         """Führt einen modalen Dialog aus und stellt den vorherigen Griff wieder her.
@@ -67758,14 +67720,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         query = tk.StringVar(dialog)
         frame, field = self._make_field(search)
         frame.pack(side="left", fill="x", expand=True)
+        field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         entry = tk.Entry(field, name="backup_filter", textvariable=query, font=app_font(10),
                          bg=theme["input"], fg=theme["text"], insertbackground=theme["text"],
                          relief="flat", bd=0, highlightthickness=0)
         entry.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         area = tk.Frame(outer, bg=theme["bg"])
         area.pack(fill="both", expand=True)
+        glide_form.keep_below(area)
         tree = GlideTreeview(area, name="backup_files", columns=("date", "size", "kind"),
-                            show="tree headings", selectmode="browse", height=7)
+                            show="tree headings", selectmode="browse", height=7, style="Dialog.Treeview")
         tree.heading("#0", text=glide_i18n.t("menu.file", "Datei"))
         tree.column("#0", width=260, minwidth=110, stretch=True)
         for key, title, width in (("date", glide_i18n.t("ui.show_backup_catalog.changed", "Geändert"), 128), ("size", glide_i18n.t("drawing.frame.size", "Größe"), 86),
@@ -71590,6 +71554,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         fuss.pack(side="bottom", fill="x", pady=(14, 0))
         flaeche = tk.Frame(body, bg=self.theme["card"])
         flaeche.pack(fill="both", expand=True)
+        if not embedded:
+            glide_form.keep_below(flaeche)
         # Der Verlauf zeigte vier Spalten ohne Überschrift.
         # Wer die Reihenfolge nicht kannte, musste raten, was in welcher Spalte
         # steht – und ohne Überschriftenzeile gibt es auch keine Trennlinien
