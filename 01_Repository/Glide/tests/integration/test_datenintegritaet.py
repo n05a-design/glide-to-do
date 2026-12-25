@@ -610,13 +610,26 @@ check(edit_target["due"] is None and edit_target["due_time"] is None,
       f"Uhrzeit ohne Datum blieb stehen: {edit_target.get('due_time')}")
 
 # Eine unlesbare Uhrzeit haelt das Formular offen, statt sie zu verwerfen.
+# Der Grund steht am Feld „Fällig“ (HQA-028).
 dialogs.clear()
-rejected, _ = open_form(
-    lambda: app.new_item_dialog("Neuer Punkt"),
-    lambda dlg: (fill_and_submit(dlg, "Mit Murks", "24.12.2026", "25:99"), dlg.destroy()),
-)
+meldung = {}
+
+
+def melden(dlg):
+    fill_and_submit(dlg, "Mit Murks", "24.12.2026", "25:99")
+    dlg.update()
+    meldung["offen"] = bool(dlg.winfo_exists())
+    fehler = next(w._glide_field_errors for w in find_widgets(dlg, mod.tk.Widget) if hasattr(w, "_glide_field_errors"))
+    meldung.update(text=fehler.text, sichtbar=fehler.label is not None and bool(fehler.label.winfo_ismapped()),
+                   feld=any(fehler.widget in find_widgets(feld, mod.tk.Entry) for feld in find_widgets(dlg, mod.DueField)))
+    dlg.destroy()
+
+
+rejected, _ = open_form(lambda: app.new_item_dialog("Neuer Punkt"), melden)
 check(rejected is None, "Unlesbare Uhrzeit wurde stillschweigend uebernommen")
-check(any(kind == "warn" for kind, *_ in dialogs), "Unlesbare Uhrzeit wurde nicht gemeldet")
+check(meldung.get("offen") and meldung.get("text") and meldung.get("sichtbar") and meldung.get("feld"),
+      f"Unlesbare Uhrzeit wurde nicht am Feld gemeldet: {meldung}")
+check(not dialogs, f"Zusätzliches Hinweisfenster: {dialogs}")
 
 # Erweiterte Eingabe: uebernimmt, was in der Schnelleingabe steht.
 setup([leaf("A")])

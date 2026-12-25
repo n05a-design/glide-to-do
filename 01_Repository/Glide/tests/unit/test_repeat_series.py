@@ -94,6 +94,15 @@ class Serien(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.check_stored_series(data,26)
 
+    def test_rejected_series_names_its_mask_field(self):
+        for kind, interval, days, position, field in (
+                ('serie_woche', 'x', (0,), 1, 'interval'), ('serie_woche', '0', (0,), 1, 'interval'),
+                ('serie_jahr', '366', (), 1, 'interval'), ('serie_woche', '2', (), 1, 'days'),
+                ('serie_position', '1', (), 9, 'position')):
+            with self.subTest(kind=kind, interval=interval), self.assertRaises(ValueError):
+                self.assertEqual(r.series_error_field(kind, interval), field)
+                r.from_series_fields(kind, interval, days, position)
+
 
 if __name__ == '__main__':
     unittest.main()

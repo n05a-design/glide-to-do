@@ -1,5 +1,40 @@
 # SPDX-License-Identifier: MPL-2.0
 """Anzeige- und Bedienregeln für Palette, Hinweise, Termine und Tastenwege, ohne Tk oder Mutation."""
+import re
+import i18n as glide_i18n
+
+LINK_PATTERN = re.compile(r'^(https?://|mailto:)[^\s]+$')
+LINK_MAX_CHARS = 2048
+
+
+class FieldMessage(str):
+    """Fehlertext einer Eingabeprüfung, der weiß, zu welchem Feld er gehört.
+
+    `field` ist das Eingabeelement selbst oder in Tk-freier Logik ein
+    Schlüssel, den die Maske ihrem Feld zuordnet. Sonst ein gewöhnlicher Text.
+    """
+
+    def __new__(cls, text, field=None):
+        message = super().__new__(cls, text)
+        message.field = field
+        return message
+
+
+def problem_of(check, *values):
+    """Der Grund, aus dem `check(*values)` die Eingabe ablehnt, sonst None."""
+    try:
+        check(*values)
+    except (ValueError, OverflowError, OSError) as exc:
+        return str(exc)
+    return None
+
+
+def link_problem(text):
+    """Fehlertext für eine Adresse, die kein Link werden kann, sonst None."""
+    text = text.strip()
+    if LINK_PATTERN.match(text) and len(text) <= LINK_MAX_CHARS:
+        return None
+    return glide_i18n.t("ui.insert_link.please_enter_a_valid", 'Bitte eine gültige Web- oder E-Mail-Adresse eingeben.')
 
 
 def palette_query(query):

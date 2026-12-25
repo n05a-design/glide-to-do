@@ -81,6 +81,17 @@ def sidebar_labels(translate=None):
     }
 
 
+def release_other_sections(app, tree):
+    """Nimmt die Markierung in allen anderen Bereichen der Seitenleiste zurück (HQA-031).
+
+    Markiert ist höchstens ein Bereich: Bleibt eine zweite Zeile stehen, gilt
+    für die Anzeige und für Aktionen die alte, und der Klick bewirkt nichts.
+    """
+    for other in (getattr(app, "system_listbox", None), *app.sidebar_trees()):
+        if other is not None and other is not tree and other.selection():
+            other.selection_remove(*other.selection())
+
+
 class SidebarStateBridge:
     """Tk-freie Brücke zwischen Glides Format-2-Einstellungen und D113-Zuständen."""
 

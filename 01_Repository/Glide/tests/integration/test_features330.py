@@ -1849,7 +1849,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         feld = app._detail_state["fields"]["due"]
         feld.date_entry.delete(0, "end")
         feld.date_entry.insert(0, "99.99.9999")
-        assert app.commit_detail_pane() is False and app.detail_status.cget("text")
+        assert app.commit_detail_pane() is False
+        # Der Fehler steht am Feld, nicht in der Statuszeile am Ende (HQA-028).
+        root.update()
+        fehler = app._detail_state["errors"]
+        assert fehler.text and fehler.message_of(feld.date_entry).cget("text") == fehler.text
+        assert not app.detail_status.cget("text")
         assert app.find_item_in_lists(d2["id"])[0]["due"] is None
         # Ungültige Eingabe bleibt jetzt erhalten, bis sie ausdrücklich
         # verworfen oder durch den aktuellen Bestand ersetzt wird.
@@ -1877,7 +1882,8 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         teile = app._detail_state["fields"]["repeat"]
         teile["art"].set("an bestimmten Wochentagen")
         root.update()
-        assert "Wochentag" in app.detail_status.cget("text") and not punkt(d1).get("repeat")
+        assert "Wochentag" in app._detail_state["errors"].text and not punkt(d1).get("repeat")
+        assert app._detail_state["errors"].label.winfo_ismapped()
         teile["tage"][0].set(True)
         assert app.commit_detail_pane() is True
         assert punkt(d1)["repeat"]["art"] == app.REPEAT_WEEKDAYS and punkt(d1)["repeat"]["tage"] == [0]

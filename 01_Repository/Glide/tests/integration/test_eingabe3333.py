@@ -234,8 +234,8 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
         app.run_modal = original_modal
 
         # --- Kleinster unterstützter Bereich (minsize 500 × 400): nichts geht verloren
-        # Die Meldung wird über ihre Stellung gefunden (letztes Element des Inhalts), nicht über
-        # Text oder Farbe: Auch die Vorschau zeigt bei ungültiger Fälligkeit einen Fehlertext.
+        # Die Meldung wird als zuletzt angelegtes Element des Inhalts gefunden, nicht über Text oder
+        # Farbe: Auch die Vorschau kann einen Fehlertext zeigen. Ihr Platz ist unter dem Feld (HQA-028).
         def small_dialog(dialog, szenario, sprache, schrift, groesse):
             dialog.geometry('%dx%d+60+60' % groesse)
             for _ in range(8):
@@ -243,7 +243,7 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             canvas = next(w for w in descendants(dialog) if w.winfo_class() == 'Canvas' and str(w.cget('yscrollincrement')) == '16')
             body = canvas.nametowidget(canvas.itemcget(canvas.find_all()[0], 'window'))
             meldung = body.winfo_children()[-1]
-            assert meldung.winfo_class() == 'Label', 'Die Meldungszeile ist das letzte Element des Inhalts'
+            assert meldung.winfo_class() == 'Label', 'Die Meldungszeile ist das zuletzt angelegte Element des Inhalts'
             title_entry, due_entry, target = capture_fields(dialog)
             def fehlerlabels():
                 return [w for w in descendants(body) if w.winfo_class() == 'Label' and w.cget('text') and w.cget('fg') == app.theme['delete']]
@@ -295,10 +295,14 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                 idle()
             feld = {'fälligkeit': due_entry, 'titel': title_entry, 'ziel': target, 'langtext': due_entry, 'speichern': None}[szenario]
             assert meldung.cget('text') and meldung.cget('fg') == app.theme['delete'], diagnose('Die Meldungszeile zeigt den Fehler')
-            if szenario == 'fälligkeit':
-                # Vorschau und Meldungszeile zeigen beide einen Fehlertext; geprüft wird die Meldungszeile.
-                assert meldung in fehlerlabels() and len(fehlerlabels()) >= 2 and meldung is max(fehlerlabels(), key=lambda w: w.winfo_rooty()), \
-                    diagnose('Vorschau und Meldungszeile sind verschiedene Anzeigen')
+            # HQA-028: Der Fehler steht genau einmal da, die Vorschau wiederholt ihn nicht.
+            assert fehlerlabels() == [meldung], diagnose('Genau eine Fehleranzeige')
+            if feld is None:
+                assert meldung is max(body.pack_slaves(), key=lambda w: w.winfo_rooty()), diagnose('Meldung ohne Feldbezug steht am Ende')
+            else:
+                zeile = mod.glide_form.field_row(feld)
+                assert 0 <= meldung.winfo_rooty() - zeile.winfo_rooty() - zeile.winfo_height() <= 6, diagnose('Die Meldung steht direkt unter ihrem Feld')
+                assert im_sicht(zeile), diagnose('Feld und Meldung sind zusammen sichtbar')
             assert body.winfo_height() == body.winfo_reqheight() and float(canvas.cget('scrollregion').split()[3]) == body.winfo_height(), \
                 diagnose('Inhaltshöhe und Scrollbereich folgen der Anordnung')
             assert meldung.winfo_height() >= meldung.winfo_reqheight(), diagnose('Die Meldungszeile wird nicht zusammengedrückt')
@@ -371,6 +375,8 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
             for _ in range(8):
                 idle()
 
+        verdeckt = {}  # (Schrift, Größe) -> ließ sich das Feld vor dem Tastendruck aus dem Bild scrollen?
+
         def bearbeitung_nach_fehler(dialog, sprache, schrift, groesse):
             dialog.geometry('%dx%d+60+60' % groesse)
             for _ in range(8):
@@ -391,11 +397,17 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                     idle()
                 assert meldung.cget('text') and sicht(canvas, meldung), 'Fehlermeldung ist sichtbar ' + info
                 assert dialog.focus_get() is due_entry, 'Fokus bleibt auf dem Feld ' + info
-                if groesse == (500, 400):
-                    assert not sicht(canvas, due_entry), 'Vorbedingung: Meldung hat Vorrang, das Feld liegt außerhalb ' + info
+                assert sicht(canvas, due_entry), 'Feld und Meldung sind zusammen sichtbar (HQA-028) ' + info
             for name, sequenz in (('Zeichen', '<KeyPress-x>'), ('Rücktaste', '<KeyPress-BackSpace>'), ('Entf', '<KeyPress-Delete>'),
                                   ('Pfeil links', '<KeyPress-Left>'), ('Pfeil rechts', '<KeyPress-Right>')):
                 fehler_erzeugen()
+                # Von Hand weggescrollt: Die nächste Eingabe holt das Feld zurück.
+                canvas.yview_moveto(0.0)
+                idle()
+                if sicht(canvas, due_entry):
+                    canvas.yview_moveto(1.0)
+                    idle()
+                verdeckt[schrift, groesse] = not sicht(canvas, due_entry)
                 taste(dialog, due_entry, sequenz)
                 assert sicht(canvas, due_entry), 'Fokussiertes Feld wird bei weiterer Bearbeitung (%s) sichtbar %s' % (name, info)
                 assert dialog.focus_get() is due_entry, 'Fokus verbleibt auf dem richtigen Feld (%s) %s' % (name, info)
@@ -583,6 +595,8 @@ with tempfile.TemporaryDirectory(prefix='glide-eingabe-') as directory:
                         app.run_modal = lambda dialog, parent=None, a=(sprache, schrift, groesse): bearbeitung_nach_fehler(dialog, *a)
                         app.show_quick_capture()
                         app.run_modal = original_modal
+            print('Vor dem Tastendruck aus dem Bild gescrollt:', verdeckt)
+            assert verdeckt['gross', (500, 400)], 'Vorbedingung: Mindestens hier lag das Feld außerhalb %r' % verdeckt
             for design in ('light', 'dark'):
                 for sprache in ('de', 'en'):
                     for schrift in ('mittel', 'gross'):

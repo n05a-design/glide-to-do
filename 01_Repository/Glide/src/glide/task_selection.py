@@ -44,8 +44,30 @@ def schedule_sync(app):
     def update():
         app._after_ids.discard(app._selection_bar_job)
         app._selection_bar_job = None
+        mark_lines(app)
         app.sync_selection_bar()
     app._selection_bar_job = app._register_after(app.root.after_idle(update))
+
+
+def mark_lines(app):
+    """Färbt einen ausgewählten mehrzeiligen Punkt über alle seine Zeilen (HQA-029).
+
+    Tk färbt nur die angeklickte Zeile. Die übrigen Zeilen desselben Punkts
+    tragen deshalb den Tag `selected_line`; ausgewählt bleibt allein die
+    angeklickte, damit Sammelaktionen jeden Punkt einmal zählen.
+    """
+    tree = app.tree
+    chosen = set(tree.selection())
+    owners = {row.split(app.CONTINUATION_IID_MARKER, 1)[0] for row in chosen}
+    lines = {row for row in tree.tag_has("continuation") if row.split(app.CONTINUATION_IID_MARKER, 1)[0] in owners}
+    wanted = {row for row in lines | owners if row not in chosen and tree.exists(row)}
+    marked = set(tree.tag_has("selected_line"))
+    for row in marked - wanted:
+        app._tree_tag_remove(tree, "selected_line", row)
+    for row in wanted - marked:
+        app._tree_tag_add(tree, "selected_line", row)
+    if marked != wanted:
+        app.sync_row_action_colors()
 
 
 def clear_selection(app):

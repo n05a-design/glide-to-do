@@ -96,6 +96,14 @@ def from_series_fields(kind, interval, days=(), position=1, weekday=0):
     return {"art": SERIES, "rrule": series_rule(text)}
 
 
+def series_error_field(kind, interval):
+    """Das Maskenfeld, an dem `from_series_fields` scheitert: interval, days oder position."""
+    text = str(interval).strip()
+    if not (text.isascii() and text.isdigit() and 1 <= int(text) <= MAX_INTERVAL):
+        return "interval"
+    return "days" if kind == "serie_woche" else "position"
+
+
 def form_values(value):
     """Gespeicherte Regeln verlustfrei in die feste Maskenauswahl zurückübersetzen."""
     value = normalize(value) or {}

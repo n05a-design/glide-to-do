@@ -324,6 +324,65 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         app.apply_ui_font()
         app.set_design(previous[1] or app.DESIGN_DEFAULT, apply_now=True)
 
+        # HQA-031: Ein Klick öffnet sein Ziel, gleich aus welchem Bereich man kommt (jedes Paar, beide Richtungen).
+        # Aus einer Zeichnung blieb ihre Zeile markiert, und der Klick auf eine Liste bewirkte nichts.
+        assert app.change_sidebar_preference("sidebar_open_targets", {})
+        for item_id in [entry["id"] for entry in app.lists if not app.is_inbox_list(entry)]:
+            app.lists = [entry for entry in app.lists if entry["id"] != item_id]
+        app.folders.clear()
+        ziele = {}
+        for name, art in (("Liste", "tasks"), ("Seite", "page"), ("Notiz", "note"), ("Zeichnung", "drawing"), ("Galerie", "gallery")):
+            eintrag = app.new_list_object("Wechsel " + name, [], list_kind=art)
+            app.lists.append(eintrag)
+            ziele[name] = ("list", eintrag["id"])
+        for name, art in (("Ordner", "standard"), ("Buch", "library"), ("Notizbuch", "journal")):
+            eintrag = app.new_folder_object("Wechsel " + name, folder_kind=art)
+            app.folders.append(eintrag)
+            ziele[name] = ("folder", eintrag["id"])
+        app.settings["sidebar_secondary_expanded"] = True
+        ziele["Labels"] = ("view", app.LABELS_VIEW)
+        ziele["Startseite"] = ("view", app.HOME_VIEW)
+        ziele["Heute"] = ("view", app.PLAN_DAY_VIEW)
+        assert app.save_items()
+        app.update_sidebar_list()
+        settle()
+        baeume = [app.system_listbox, *app.sidebar_trees()]
+
+        def geoeffnet():
+            if app.view_mode == "folder":
+                return "folder", app.active_folder_id
+            if app.view_mode in (app.HOME_VIEW, app.PLAN_DAY_VIEW, app.LABELS_VIEW):
+                return "view", app.view_mode
+            return "list", app.active_list_id
+
+        def anklicken(ziel):
+            iid = app.get_sidebar_iid_for_row(ziel)
+            baum = next(b for b in baeume if b.exists(iid))
+            baum.see(iid)
+            root.update()
+            x, y, _breite, hoehe = baum.bbox(iid)
+            for ereignis in ("<ButtonPress-1>", "<ButtonRelease-1>"):
+                baum.event_generate(ereignis, x=x + 60, y=y + hoehe // 2)
+            settle()
+            return baum, iid
+
+        ohne = [name for name, ziel in ziele.items() if not any(b.exists(app.get_sidebar_iid_for_row(ziel)) for b in baeume)]
+        assert not ohne, (ohne, app.system_listbox.get_children(""), [b.get_children("") for b in app.sidebar_trees()])
+        bereiche = {name: str(next(b for b in baeume if b.exists(app.get_sidebar_iid_for_row(ziel)))) for name, ziel in ziele.items()}
+        assert len(set(bereiche.values())) == 5, bereiche
+        fehler = []
+        for von, start in ziele.items():
+            for nach, ziel in ziele.items():
+                if von == nach:
+                    continue
+                anklicken(start)
+                baum, iid = anklicken(ziel)
+                markiert = [(str(b), b.selection()) for b in baeume if b.selection()]
+                if geoeffnet() != ziel or markiert != [(str(baum), (iid,))]:
+                    fehler.append((von, nach, geoeffnet(), markiert))
+        assert not fehler, (len(fehler), fehler[:4])
+        print(f"Wechsel zwischen {len(ziele)} Zielen in fünf Bereichen geprüft")
+
         print(f"Sidebar and search geometry verified: {home}")
     finally:
         app.on_close()
