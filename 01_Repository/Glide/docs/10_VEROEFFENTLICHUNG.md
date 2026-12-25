@@ -294,7 +294,7 @@ Beschreibung und die hier genannten 15 Topics wurden am 07.11.2026 nach konkrete
 
 **Technischer Name:** `APP_PRODUCT_NAME` („Glide – Aufgaben und Listen“) bleibt für Fenster, Druck/Export und Paketmetadaten stabil. Der öffentliche Beschreibungstext steht in `brand.DESCRIPTION` und „Über Glide“. Bundle-ID, AppUserModelID, Datenordner, Paketnamen und vorhandene Startdateinamen ändern sich nicht durch Marketing.
 
-**Funktions- und Qualitätsgrenzen:** Der [Funktionsvertrag](20_FUNKTIONEN.md) beschreibt tatsächliche Bedienung. [QA](07_QA_BERICHT.md) trennt nachgewiesene Prüfbereiche, implementierte Korrekturen ohne vollständige Abnahme, native Pakete und menschliche Tore. Vorschläge und Teilumfänge aus dem Plan werden nicht als neue verfügbare Funktion beworben. Die vorhandenen Marketingbilder `glide-1.0-*` zeigen Glide 1.0.2 und werden nicht als neuerer Stand umetikettiert. Material für 1.4.0 erscheint erst mit dem veröffentlichten Stand oder deutlich als Vorschau gekennzeichnet (D123).
+**Funktions- und Qualitätsgrenzen:** Der [Funktionsvertrag](20_FUNKTIONEN.md) beschreibt tatsächliche Bedienung. [QA](07_QA_BERICHT.md) trennt nachgewiesene Prüfbereiche, implementierte Korrekturen ohne vollständige Abnahme, native Pakete und menschliche Tore. Vorschläge und Teilumfänge aus dem Plan werden nicht als neue verfügbare Funktion beworben. Die vorhandenen Marketingbilder `glide-1.0-*` zeigen Glide 1.0.2, liegen getrennt archiviert unter `assets/marketing/Archiv/1.0/` (D124) und werden nicht als neuerer Stand umetikettiert. Material für 1.4.0 erscheint erst mit dem veröffentlichten Stand oder deutlich als Vorschau gekennzeichnet (D123).
 
 <a id="produktdatenblatt-entwurf"></a>
 

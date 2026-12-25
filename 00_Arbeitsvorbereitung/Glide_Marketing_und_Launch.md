@@ -232,8 +232,8 @@ Gemeinsame Szenen verwenden definierte Kombinationen (D1+D2, D1+D3, D1+D2 mit Ve
 |---|---|
 | Laufende Produktion | kurzer lokaler Ordner außerhalb von OneDrive: `~/gq/glide-marketing/<lauf-id>/` |
 | Abgenommene Master, Rohaufnahmen, Videos | Ordner `Glide-Marketing/` neben der Repository-Kopie, nicht darin |
-| Optimierte, tatsächlich verwendete Bilder | `01_Repository/Glide/assets/marketing/1.4/`, nur mit Freigabe |
-| Vorhandene Bilder von Glide 1.0.2 | bleiben unverändert, wo sie sind |
+| Optimierte, tatsächlich verwendete Bilder | `01_Repository/Glide/assets/marketing/1.4/` (aktive Versionslinie, D124), nur mit Freigabe |
+| Vorhandene Bilder von Glide 1.0.2 | `01_Repository/Glide/assets/marketing/Archiv/1.0/` (archiviert, unverändert, D124) |
 
 Budget: Paket A höchstens 3 GB, B höchstens 5 GB, C höchstens 7 GB, zusammen 15 GB. Die Produktion hält an, bevor auf dem Aufnahmegerät weniger als 25 GB frei sind. GitHub-Bilder bleiben zusammen unter 6 MB. Der Inhaber kann Ort und Budget jederzeit ändern, bevor Paket A beginnt; danach nur mit vollständigem Umzug.
 

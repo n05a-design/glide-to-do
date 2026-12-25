@@ -5,8 +5,8 @@
 Lädt den Showcase in eine temporäre Ablage und startet Glide darauf neu, damit die
 Oberfläche vollständig in der Sprache des Showcase erscheint. Aufruf aus 01_Repository/Glide:
 
-    py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing
-    python3 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing --sprache en
+    py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing/1.4
+    python3 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing/1.4 --sprache en
 
 Unter macOS nimmt `screencapture` nur das eigene Glide-Fenster auf (Fensternummer über
 CoreGraphics); unter Windows `PrintWindow`.
@@ -31,6 +31,16 @@ from showcase import TITEL, ziel_fuer
 
 REPO = Path(__file__).resolve().parents[2]
 LISTEN_SZENEN = ("list", "board", "table", "split", "item")
+
+
+def standard_praefix() -> str:
+    """Leitet das Standardpräfix glide-<Major.Minor>- aus VERSION ab."""
+    version_file = REPO / "VERSION"
+    if version_file.is_file():
+        teile = version_file.read_text(encoding="utf-8").strip().split(".")
+        if len(teile) >= 2 and all(t.isdigit() for t in teile[:2]):
+            return f"glide-{teile[0]}.{teile[1]}-"
+    return "glide-"
 ARTEN = ("home", "today", "calendar", "global", "folder", "pages", "relief", "locations",
          "settings", "week", *LISTEN_SZENEN)
 def galerie(sprache):
@@ -83,9 +93,20 @@ def main(argv=None):
     parser.add_argument("--sprache", choices=("de", "en"), default="de")
     parser.add_argument("--showcase", type=Path)
     parser.add_argument("szenen", nargs="*", type=szene)
-    parser.add_argument("--prefix", default="glide-1.0-")
+    parser.add_argument("--prefix", default=standard_praefix())
     parser.add_argument("--nur-laden", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    ziel_aufgeloest = args.out.resolve()
+    gesperrte_ziele = {
+        (REPO / "assets/marketing").resolve(),
+        (REPO / "assets/marketing/Archiv").resolve(),
+    }
+    if not args.nur_laden and ziel_aufgeloest in gesperrte_ziele:
+        raise SystemExit(
+            f"Unzulässiges Ziel {args.out}: Keine losen Bilder direkt in assets/marketing/ oder "
+            "assets/marketing/Archiv/ ablegen (D124). Bitte einen Versionsordner wie "
+            "assets/marketing/<Major.Minor> oder einen temporären Ordner angeben."
+        )
     if args.nur_laden:
         # Kindprozess: Showcase in den Datenordner laden und regulär beenden.
         modul = lade_app(args.nur_laden, REPO / "src/glide/app.pyw")

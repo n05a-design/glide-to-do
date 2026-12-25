@@ -388,7 +388,7 @@ Die wichtigste Probe lautet: **Könnte dieses Bild für eine beliebige andere Ap
 | Kategorie | Ort [E] |
 |---|---|
 | Brand Identity | bleibt in `20_Grafik_Master/` |
-| GitHub-Bilder | `01_Repository/Glide/assets/marketing/1.4/` neben den unveränderten alten Bildern, zusammen unter 6 MB |
+| GitHub-Bilder | `01_Repository/Glide/assets/marketing/1.4/` (aktive Linie; Altstände getrennt in `assets/marketing/Archiv/1.0/`, D124), zusammen unter 6 MB |
 | Werkzeuge und Vorlagen ohne Bilddaten | `01_Repository/Glide/tests/tools/` |
 | Originale, Details, Mockups, Kompositionen, Videos, Exporte, Launch, Archiv, Register | `glide-marketing/1.4.0/` außerhalb des Repositorys |
 
