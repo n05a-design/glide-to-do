@@ -3493,8 +3493,6 @@ class AppOptionMenu(tk.Label):
         self.bind("<Button-1>", self._toggle_popup)
         for key in ("<space>", "<Return>", "<Down>", "<Up>"):
             self.bind(key, self._open_popup)
-        self.bind("<FocusIn>", lambda e: self._paint_focus(True))
-        self.bind("<FocusOut>", lambda e: self._paint_focus(False))
         self.bind("<Destroy>", self._on_destroy, add="+")
         self.bind("<Unmap>", lambda e: self._close_popup(restore_focus=False), add="+")
 
@@ -3502,9 +3500,6 @@ class AppOptionMenu(tk.Label):
 
     def __getitem__(self, key):
         return self.menu if key == "menu" else super().__getitem__(key)
-
-    def _paint_focus(self, focused):
-        self.master.master.configure(bg=self.app.theme["selection" if focused else "input_border"])
 
     def _toggle_popup(self, _event=None):
         if self._popup is None:
@@ -3722,8 +3717,6 @@ class LabelDropdown(tk.Frame):
             widget.bind("<Button-1>", self._toggle_popup)
         for sequence in ("<space>", "<Return>", "<Down>", "<Up>"):
             self.summary_label.bind(sequence, self._toggle_popup)
-        self.summary_label.bind("<FocusIn>", lambda e: border.configure(bg=self.theme["selection"]))
-        self.summary_label.bind("<FocusOut>", lambda e: border.configure(bg=self.theme["input_border"]))
         self.bind("<Unmap>", lambda e: self._close_popup(restore_focus=False), add="+")
         self._update_summary()
 
@@ -4438,7 +4431,7 @@ class SavedFilters:
     def show_manager(self):
         app, theme = self.app, self.app.theme
         dialog = glide_modal_session.create_dialog(app.root, glide_i18n.t("saved_view.manager.title", "Gespeicherte Filter"),
-                                                 background=theme["bg"], minsize=(560, 420))
+                                                 background=theme["bg"], minsize=(560, 460))
         body = tk.Frame(dialog, bg=theme["bg"], padx=24, pady=18)
         body.pack(fill="both", expand=True)
         tk.Label(body, text=glide_i18n.t("saved_view.manager.title", "Gespeicherte Filter"),
@@ -14813,9 +14806,25 @@ class DrawingEditor(tk.Frame):
             knopf = app.make_button(self.tool_column, app.ICONS[symbol], lambda value=key: self.set_tool(value),
                                     "muted", width=self.TOOL_BUTTON_SIZE, height=self.TOOL_BUTTON_SIZE,
                                     radius=8, font=app.symbol_font(symbol, 12), bg_key="card", icon=True)
-            knopf.pack(pady=(0, glide_design.SPACING[2]))
             self.tool_buttons[key] = knopf
+        self.tool_column.grid_propagate(False)
+        self._arrange_tools()
+        self.tool_column.bind("<Configure>", self._arrange_tools)
         self.sync_tool_column()
+
+    def _arrange_tools(self, _event=None):
+        """Reicht die Höhe nicht für alle Werkzeuge, stehen sie in mehreren Spalten.
+
+        Die Spalte verlangt weiter die Höhe aller Werkzeuge; mit mehr Platz wird sie wieder einspaltig.
+        """
+        knoepfe, gap = list(self.tool_buttons.values()), glide_design.SPACING[2]
+        breite, hoehe = (max(wert) for wert in zip(*((k.winfo_reqwidth(), k.winfo_reqheight()) for k in knoepfe)))
+        platz = self.tool_column.winfo_height()
+        zeilen = glide_interaction.rows_that_fit(len(knoepfe), hoehe + gap, platz + gap) if platz > 1 else len(knoepfe)
+        for index, knopf in enumerate(knoepfe):
+            knopf.grid(row=index % zeilen, column=index // zeilen, pady=(0, gap), padx=(gap if index >= zeilen else 0, 0))
+        spalten = -(-len(knoepfe) // zeilen)
+        self.tool_column.configure(width=spalten * (breite + gap) - gap, height=len(knoepfe) * (hoehe + gap))
 
     def sync_tool_column(self):
         """Aktives Werkzeug markieren, Tooltips und Namen in der aktiven Sprache."""
@@ -15300,8 +15309,8 @@ class DrawingEditor(tk.Frame):
         for title, colors in self.strip_groups():
             if not colors:
                 continue
-            strip.create_text(x, height // 2, text=title, anchor="w", fill=theme["muted"], font=app_font(8))
-            x += 8 + len(title) * 6
+            text = strip.create_text(x, height // 2, text=title, anchor="w", fill=theme["muted"], font=app_font(8))
+            x = strip.bbox(text)[2] + 8
             for color in colors:
                 top = (height - cell) // 2
                 gewaehlt = color in (self.color, self.secondary)
@@ -21850,7 +21859,7 @@ class ListApp:
 
             def breite(_event=None, rahmen=k):
                 # Umbruch folgt der tatsächlichen Kartenbreite statt einer festen Zahl.
-                nutzbar = max(120, rahmen.winfo_width() - 2 * int(rahmen.pad_x) - 4)
+                nutzbar = max(120, rahmen.winfo_width() - 2 * int(rahmen.pad_x) - 8)
                 for label in [l for l in umbrueche if l.master is rahmen.inner and l.winfo_exists()]:
                     label.configure(wraplength=nutzbar)
             k.bind("<Configure>", breite, add="+")
@@ -22950,7 +22959,7 @@ class ListApp:
         flow = ButtonFlow(footer, bg=self.theme["bg"], gap=6)
         flow.pack(fill="x")
         for text, command, color in (*actions, (glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted")):
-            flow.add(self._make_dialog_button(flow, text, command, color, width=150, height=36))
+            flow.add(self._make_dialog_button(flow, text, command, color, width=150, height=40))
         tree.bind("<Double-1>", open_day)
         tree.bind("<Return>", open_day)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
@@ -23017,8 +23026,8 @@ class ListApp:
             except (ValueError, OSError) as exc:
                 message.configure(text=str(exc))
             return "break"
-        self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=130, height=36).pack(side="right")
-        self._make_dialog_button(footer, glide_i18n.t("button.save", "Speichern"), save, "confirm", width=130, height=36).pack(side="right", padx=(0, 8))
+        self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=130, height=40).pack(side="right")
+        self._make_dialog_button(footer, glide_i18n.t("button.save", "Speichern"), save, "confirm", width=130, height=40).pack(side="right", padx=(0, 8))
         dialog.bind("<Control-s>", save)
         if self.root.tk.call("tk", "windowingsystem") == "aqua":
             dialog.bind("<Command-s>", save)
@@ -23189,7 +23198,7 @@ class ListApp:
         for text, command, color in ((glide_i18n.t("ui.show_busy_calendar_dialog.choose_file", "Datei wählen"), choose, "accent"), (glide_i18n.t("ui.show_busy_calendar_dialog.reload", "Neu laden"), load, "muted"),
                                      (glide_i18n.t("saved_view.manager.remove", "Entfernen"), remove, "muted"), (glide_i18n.t("button.save", "Speichern"), save, "confirm"),
                                      (glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted")):
-            flow.add(self._make_dialog_button(flow, text, command, color, width=130, height=36))
+            flow.add(self._make_dialog_button(flow, text, command, color, width=130, height=40))
         # Der bereits gelesene Stand bleibt bis zum ausdrücklichen Neuladen
         # erhalten; das Öffnen dieses Dialogs liest die Originaldatei nicht.
         active = self._calendar_service
@@ -23554,9 +23563,9 @@ class ListApp:
                 reasons.pack_forget()
         flow = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
         flow.pack(fill="x")
-        confirm = self._make_dialog_button(flow, glide_i18n.t("ui.show_day_relief.reschedule", "Umplanen"), apply, "confirm", width=150, height=36)
+        confirm = self._make_dialog_button(flow, glide_i18n.t("ui.show_day_relief.reschedule", "Umplanen"), apply, "confirm", width=150, height=40)
         flow.add(confirm)
-        flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=36))
+        flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=40))
         scope.trace_add("write", refresh)
         exclude_series.trace_add("write", refresh)
         destination.trace_add("write", compare)
@@ -28021,7 +28030,7 @@ class ListApp:
                                  dialog_parent=dialog,allow_create=True)
             picker.pack(fill="x")
             focus=picker.summary_label
-        status=tk.Label(body,text="",font=app_font(9),bg=self.theme["bg"],fg=self.theme["overdue"],
+        status=tk.Label(body,text="",font=app_font(9),bg=self.theme["bg"],fg=self.theme["delete"],
                         anchor="w",justify="left",wraplength=420)
         status.pack(fill="x",pady=(8,0))
         result={"changed":False}
@@ -34300,9 +34309,12 @@ class ListApp:
         Eingabewidget wird in `field` mit FIELD_PAD_X/FIELD_PAD_Y gepackt, damit
         Entry, Text und Listbox app-weit denselben sichtbaren Textabstand
         besitzen. Der Aufrufer packt die Außenlinie, gefüllt wird innen.
+        Den Fokus zeigt die Außenlinie selbst, kein Aufrufer bindet ihn.
         """
         border = tk.Frame(master, bg=self.theme["input_border"])
         field = tk.Frame(border, bg=self.theme[inner])
+        if inner == "input":
+            glide_form.outline_focus(border, self)
         return border, field
 
     def _make_calendar_surface(self, master):
@@ -35703,10 +35715,9 @@ class ListApp:
                                  footer_gap=12, fluid=True)
         inner, footer, sync_scroll = form.body, form.footer, form.fit
 
-        tk.Label(
-            inner, text=title, bg=self.theme["bg"], fg=self.theme["text"],
-            font=app_font(16, "bold"), anchor="w",
-        ).pack(anchor="w", pady=(0, 6))
+        title_label = glide_form.wrapped_label(inner, self.theme, title, app_font(16, "bold"), width=640)
+        title_label.pack(anchor="w", pady=(0, 6))
+        glide_form.wrap_with(inner, title_label, limit=640)
         if is_long:
             hint = (
                 glide_i18n.t("ui.item_form_dialog.the_title_may_have", 'Der Titel darf mehrere Zeilen haben – Enter setzt eine neue Zeile. In der Liste erscheinen die ersten {long_task_max_lines} Zeilen. Speichern: {accel}.', long_task_max_lines=self.LONG_TASK_MAX_LINES, accel=self.accel('↵'))
@@ -44162,8 +44173,6 @@ class ListApp:
         title_entry = tk.Entry(title_field, textvariable=title_var, font=app_font(12), relief="flat", bd=0, highlightthickness=0,
                                bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"])
         title_entry.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
-        title_entry.bind("<FocusIn>", lambda e: title_border.configure(bg=self.theme["selection"]))
-        title_entry.bind("<FocusOut>", lambda e: title_border.configure(bg=self.theme["input_border"]))
         titel_zaehler = tk.Label(primary, bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9), anchor="e")
         titel_zaehler.pack(anchor="e", pady=(2, 0))
         self.limit_title_entry(title_entry, titel_zaehler)
@@ -44227,8 +44236,6 @@ class ListApp:
         note = tk.Text(note_field, height=4, wrap="word", font=app_font(11), relief="flat", bd=0, highlightthickness=0, padx=8, pady=8,
                        bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"])
         note.pack(fill="both", expand=True)
-        note.bind("<FocusIn>", lambda e: note_border.configure(bg=self.theme["selection"]))
-        note.bind("<FocusOut>", lambda e: note_border.configure(bg=self.theme["input_border"]))
         error = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"], wraplength=480, anchor="w")
         error.pack(fill="x")
         def submit():
@@ -47306,6 +47313,7 @@ class ListApp:
         vorher = getattr(self, "theme", None) or {}
         self.theme = self.active_theme()
         self.root.configure(bg=self.theme["bg"])
+        glide_form.selection_colors(self.root, self.theme)
         self.configure_triangle_indicators()
         # Nicht jedes Widget ist für den Designwechsel eingetragen. Solche
         # Nachzügler behielten Grund- und Kartenfarbe des alten Designs und
@@ -55048,7 +55056,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         entry = self.drawing_entry(editor)
         if entry is None:
             return
-        dialog, body = self._drawing_dialog(glide_i18n.t("drawing.snapshot.dialog_title", "Zwischenstände"))
+        dialog, body, footer = self._drawing_dialog(glide_i18n.t("drawing.snapshot.dialog_title", "Zwischenstände"))
         tk.Label(body, text=glide_i18n.t("drawing.snapshot.restore_hint",
                                          "Wiederherstellen legt den aktuellen Stand als Rückgängig-Schritt ab."),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w").pack(anchor="w")
@@ -55124,8 +55132,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             fill()
 
         fill()
-        footer = tk.Frame(body, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted",
                                  width=110).pack(side="right")
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
@@ -55191,7 +55197,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """
         result = {"ok": False}
         theme = self.theme
-        dialog, body = self._drawing_dialog(glide_i18n.t("drawing.icon.title", "Symbol vor dem Export prüfen"))
+        dialog, body, footer = self._drawing_dialog(glide_i18n.t("drawing.icon.title", "Symbol vor dem Export prüfen"))
         dialog._glide_icon_previews = {}
         tk.Label(body, text=(glide_i18n.t("drawing.icon.hint_transparent",
                                           "Grund durchsichtig · links Originalgröße, rechts doppelt. "
@@ -55231,8 +55237,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             dialog.destroy()
             return "break"
 
-        footer = tk.Frame(body, bg=theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.icon.export", "Exportieren"), exportieren,
                                  "muted").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy,
@@ -55318,7 +55322,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def drawing_import_preview_dialog(self, model, source, warnings=(), allow_replace=False, current_title=""):
         """Zeigt eine Zeichnung vor der Übernahme. Rückgabe: "new", "replace" oder None."""
         result = {"value": None}
-        dialog, body = self._drawing_dialog(glide_i18n.t("drawing.import.title", "Zeichnung übernehmen?"))
+        dialog, body, footer = self._drawing_dialog(glide_i18n.t("drawing.import.title", "Zeichnung übernehmen?"))
         colors = len(set(model.cells))
         painted = sum(1 for value in model.cells if value)
         farben = (glide_i18n.t("drawing.import.colors.one", "1 Farbe") if colors == 1 else
@@ -55345,8 +55349,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             result["value"] = value
             dialog.destroy()
 
-        footer = tk.Frame(body, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.snapshot.as_new", "Als neue Zeichnung"),
                                  lambda: finish("new"), "confirm", width=170).pack(side="right")
         if allow_replace:
@@ -56511,12 +56513,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             resizable=resizable, minsize=minsize)
 
     def _drawing_dialog(self, title, parent=None):
+        """Gerüst der Zeichendialoge; auf kleinen Bildschirmen rollt der Inhalt, die Aktionen bleiben stehen."""
         dialog = self._new_dialog(title, parent=parent or self.root, resizable=(False, False))
-        body = tk.Frame(dialog, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        tk.Label(body, text=title, bg=self.theme["bg"], fg=self.theme["text"],
-                 font=app_font(15, "bold"), anchor="w").pack(anchor="w", pady=(0, 6))
-        return dialog, body
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=14)
+        glide_form.wrapped_label(form.body, self.theme, title, app_font(15, "bold"),
+                                 width=self.DIALOG_TEXT_WIDTH).pack(anchor="w", pady=(0, 6))
+        return dialog, form.body, form.footer
 
     def _drawing_scale(self, parent, label, variable, start, end, unit, command):
         row = tk.Frame(parent, bg=self.theme["bg"])
@@ -56552,7 +56554,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         frame = frame or {}
         zoom_preview = max(1, 384 // size)
         result = {"value": None}
-        dialog, body = self._drawing_dialog(glide_i18n.t("drawing.frame.title", "PNG auf {size} × {size} einpassen",
+        dialog, body, footer = self._drawing_dialog(glide_i18n.t("drawing.frame.title", "PNG auf {size} × {size} einpassen",
                                                          size=size))
         tk.Label(body, text=glide_i18n.t("drawing.frame.source", "{name} · {width} × {height} Pixel",
                                          name=name, width=source.width(), height=source.height()),
@@ -56634,8 +56636,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             result["value"] = {"frame": values, "trace_model": model}
             dialog.destroy()
 
-        footer = tk.Frame(body, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.reset", "Zurücksetzen"), reset, "muted",
                                  width=120).pack(side="left")
         self._make_dialog_button(footer, glide_i18n.t("drawing.frame.trace", "Nachzeichnen"), trace, "confirm",
@@ -56661,7 +56661,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         size = trace_source.width()
         zoom_preview = max(1, 384 // size)
         result = {"value": None}
-        dialog, body = self._drawing_dialog(glide_i18n.t("drawing.trace.title", "Nachzeichnung prüfen"), parent=parent)
+        dialog, body, footer = self._drawing_dialog(glide_i18n.t("drawing.trace.title", "Nachzeichnung prüfen"), parent=parent)
         tk.Label(body, text=glide_i18n.t("drawing.trace.summary",
                                          "{size} × {size} Zellen · höchstens 64 Farben · Hintergrund Weiß", size=size),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w").pack(anchor="w")
@@ -56733,8 +56733,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             result["value"] = state["model"]
             dialog.destroy()
 
-        footer = tk.Frame(body, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.trace.apply", "Nachzeichnung übernehmen"), apply,
                                  "confirm", width=210).pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("drawing.trace.back", "Zurück zum Rahmen"), dialog.destroy,
@@ -56753,7 +56751,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         """Farbspektrum, Helligkeit, Direkteingabe und die Farben der Zeichnung."""
         width, height = 256, 144
         result = {"value": None}
-        dialog, body = self._drawing_dialog(title or glide_i18n.t("drawing.color.title", "Zeichenfarbe"))
+        dialog, body, footer = self._drawing_dialog(title or glide_i18n.t("drawing.color.title", "Zeichenfarbe"))
         red, green, blue = (int(initial[index:index + 2], 16) / 255 for index in (1, 3, 5))
         hue, saturation, _value = colorsys.rgb_to_hsv(red, green, blue)
         state = {"hue": hue, "saturation": saturation, "color": initial, "image": None, "marker": None}
@@ -56820,6 +56818,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         row = tk.Frame(body, bg=self.theme["bg"])
         row.pack(fill="x", pady=(8, 0))
         swatch.pack(in_=row, side="left")
+        tk.Misc.lift(swatch, row)  # vor der Zeile angelegt, läge es sonst verdeckt darunter
         field_border, field = self._make_field(row)
         field_border.pack(side="left", padx=(10, 0))
         field.pack(padx=1, pady=1)
@@ -56869,8 +56868,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             dialog.destroy()
             return "break"
 
-        footer = tk.Frame(body, bg=self.theme["bg"])
-        footer.pack(fill="x", pady=(14, 0))
         self._make_dialog_button(footer, glide_i18n.t("drawing.color.apply", "Übernehmen"), apply,
                                  "confirm").pack(side="right")
         self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy,
@@ -61159,8 +61156,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          highlightthickness=0, bg=self.theme["input"], fg=self.theme["text"],
                          insertbackground=self.theme["text"])
         entry.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
-        entry.bind("<FocusIn>", lambda e: border.configure(bg=self.theme["selection"]))
-        entry.bind("<FocusOut>", lambda e: border.configure(bg=self.theme["input_border"]))
         if with_calendar:
             self.attach_calendar_picker(zeile, variable,
                                         dialog_parent=dialog_parent).pack(side="right", padx=(8, 0), before=border)
@@ -61413,8 +61408,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         note.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         note.insert("1.0", draft_note)
         note.edit_reset()
-        note.bind("<FocusIn>", lambda e: note_border.configure(bg=theme["selection"]))
-        note.bind("<FocusOut>", lambda e: note_border.configure(bg=theme["input_border"]))
         # Tab verlässt das Textfeld, statt einen Tabulator einzufügen: In
         # einem Dialog ist die Fokusreihenfolge wichtiger als Einrückung.
         note.bind("<Tab>", lambda e: (note.tk_focusNext().focus_set(), "break")[1])

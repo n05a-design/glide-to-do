@@ -1,6 +1,6 @@
 # Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.23 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (25.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
@@ -95,8 +95,8 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
 | A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
 | A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ✔ | M, Restbefunde E | ✔ | ✔ 1.4.1 · ○ Restbefunde | ○ | – | IMPLEMENTED_UNQUALIFIED (persönliche Abnahme offen) |
-| A-33 | M3.4.2b komplexe Masken | ✔ (V1.141.23) | – | ◐ | ○ | ○ | – | PARTIAL (nativer Gegentest, Abnahme) |
-| A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-33 | M3.4.2b komplexe Masken | ✔ (V1.141.23, Restbefunde V1.141.24) | – | ◐ | ◐ Windows auf V1.141.23 mit Restbefunden | ○ | – | PARTIAL (nativer Gegentest, Abnahme) |
+| A-34 | M3.4.3 gemeinsame Komponenten | ✔ (V1.141.24) | – | ◐ | ○ | ○ | – | PARTIAL (nativer Gegentest, Abnahme) |
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
@@ -149,7 +149,7 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
 | A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1), Restbefunde in V1.141.22 | [HQA-Register](Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge) | – | Nativer Gegentest der Restbefunde | P2 | Persönliche Abnahme auf macOS und Windows | IMPLEMENTED_UNQUALIFIED |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`) | Umgesetzt in V1.141.23: 22 Zustände gemessen, belegte Mängel behoben | M3P, Abschnitt M3.4.2b | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | Zeichen- und Pixelwerkstatt bleiben ausgenommen | PARTIAL |
-| A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Nicht begonnen, bewusst hinter A-30/A-32 | M3P | – | Höchste Reichweite | P3 | Erst nach abgenommenen A-30 bis A-32 | MISSING |
+| A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Umgesetzt in V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: Aufrufer gemessen, belegte Abweichungen behoben | M3P, Abschnitt M3.4.3 | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | – | PARTIAL |
 | A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Nicht begonnen | M3P | – | 678 Argumente | P3 | Messkampagne | MISSING |
 | A-36 | M3.4.5 | Abschlussqualifizierung, tote Parameter, Host-Übernahme der Projektion, Plattformqualifizierung auf geschlossenem Kandidaten | Nicht begonnen | M3P | Version/Release nur auf ausdrückliche Freigabe | alles | P3 | nach A-30 bis A-35 | MISSING |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
@@ -188,8 +188,8 @@ Korrektur (PR #270, 5530fb4d, PR #271 aae57106): Nur das tatsächlich fokussiert
 |---|---|---|
 | COMPLETE | 25 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55, A-57, A-60 (mit den genannten Hinweisen) |
 | IMPLEMENTED_UNQUALIFIED | 5 | A-30 bis A-32, A-40, A-56 |
-| PARTIAL | 8 | A-09 bis A-11, A-17, A-33, A-58, A-59, A-61 |
-| MISSING | 3 | A-34 bis A-36 |
+| PARTIAL | 9 | A-09 bis A-11, A-17, A-33, A-34, A-58, A-59, A-61 |
+| MISSING | 2 | A-35, A-36 |
 | DEFERRED_APPROVED | 2 | A-08, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |

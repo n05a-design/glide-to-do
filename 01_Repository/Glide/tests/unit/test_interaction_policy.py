@@ -162,6 +162,12 @@ class ScrollPolicyTests(unittest.TestCase):
         self.assertEqual(policy.whole_steps(40, 16), (2, 8))
         self.assertEqual(policy.whole_steps(-40, 16), (-2, -8))
 
+    def test_rows_that_fit(self):
+        self.assertEqual(policy.rows_that_fit(8, 42, 336), 8)
+        self.assertEqual(policy.rows_that_fit(8, 42, 335), 7)
+        self.assertEqual(policy.rows_that_fit(8, 42, 900), 8)
+        self.assertEqual(policy.rows_that_fit(8, 42, 10), 1)
+
     def test_inner_scroll_consumes(self):
         dialog = _Knoten('dialog')
         body = _Knoten('body', dialog)

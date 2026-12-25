@@ -214,6 +214,22 @@ class Aktualisierung(unittest.TestCase):
             self.assertEqual(rc2, 2, out2)
             self.assertFalse((src / "glide_shell").exists())
 
+    def test_dateien_ohne_host_code_lassen_sich_ausnehmen(self):
+        with tempfile.TemporaryDirectory() as boden:
+            src = Path(boden) / "src"
+            (src / "research").mkdir(parents=True)
+            (src / "research" / "messung.py").write_bytes(b"\x00\x01 keine Quelle")
+            (src / "app.py").write_text("from glide_shell.compat import nicht_existent_name\n", encoding="utf-8")
+            rc, out = lauf("--pruefen", str(src))
+            self.assertEqual(rc, 1, out)
+            self.assertIn("--host-auslassen", out)
+            rc, out = lauf("--pruefen", "--host-auslassen", "research", str(src))
+            self.assertNotIn("messung.py", out)
+            self.assertIn("nicht_existent_name", out, "der übrige Host bleibt geprüft")
+            (src / "app.py").unlink()
+            rc, out = lauf("--unsauber-erlauben", "--host-auslassen", "research", str(src))
+            self.assertEqual(rc, 0, out)
+
     def test_kombinierter_bento_fehler_rollt_shell_atomar_zurueck(self):
         if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", ALT + "^{commit}"],
                           capture_output=True).returncode != 0:

@@ -239,17 +239,21 @@ class SystemUndModulpflegeTests(unittest.TestCase):
                     f"{filename}: stale framework status line",
                 )
 
-        delivery = (
-            project / "07_Python-Versionen/README.md"
-        ).read_text(encoding="utf-8")
-
-        self.assertIn(
-            f"`glide_shell/` (Ebene C, {shell})", delivery
-        )
-
-        self.assertIn(
-            f"`glide_bento/` (Ebene B, {bento})", delivery
-        )
+        # Diese README beschreibt den gelieferten Ordner. Er bleibt zwischen
+        # zwei Versionswechseln beim veröffentlichten Stand.
+        folder = project / "07_Python-Versionen"
+        delivery = (folder / "README.md").read_text(encoding="utf-8")
+        for package, name, layer in (
+            ("glide_shell", "SHELL_VERSION", "C"),
+            ("glide_bento", "BENTO_VERSION", "B"),
+        ):
+            delivered = re.search(
+                rf'(?m)^{name}\s*=\s*"([^"]+)"',
+                (folder / package / "__init__.py").read_text(encoding="utf-8"),
+            ).group(1)
+            self.assertIn(
+                f"`{package}/` (Ebene {layer}, {delivered})", delivery
+            )
 
     def test_framework_handbuecher_nennen_alle_module(self):
         shell_stems = sorted(p.stem for p in (ROOT / "src" / "glide" / "glide_shell").glob("*.py") if p.name != "__init__.py")

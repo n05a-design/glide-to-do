@@ -9,8 +9,8 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | HQA-001 bis HQA-013 und persönliche macOS-Runde | In `main` integriert. Persönliche Runde abgeschlossen. | In v1.4.1 enthalten. |
 | M3.4.1 Formulardialoge und D116 Standardsymbole | Implementiert und in `main` integriert. | Persönliche Sichtprüfung der noch offenen Plattformfälle, insbesondere Windows und DPI. |
 | M3.4.2 Verwaltungsdialoge | Für 1.4.1 umgesetzt (System V1.141.21): 26 Dialoge gemessen, belegte Mängel an Aktionsleisten und Bildlauf behoben. Linux/Tk 8.6 geprüft. | Restbefunde und HQA-023 bis HQA-026 in V1.141.22 unter Linux behoben; nativer Gegentest und persönliche Abnahme. |
-| M3.4.2b (Glide 1.4.2) | Umgesetzt in System V1.141.23: 22 Zustände gemessen, belegte Mängel behoben ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). Linux/Tk 8.6 geprüft. | Nativer Gegentest und persönliche Abnahme. |
-| M3.4.3 (Glide 1.4.2) | Begonnen: ein Dialoggerüst und gemeinsame Umbruchhilfen in `form_dialog.py`. | Bento-Tabelle, Aktionszeile der Einstellungen, übrige Hilfen, Framework-Anforderungen aus G6 Abschnitt 12.6. |
+| M3.4.2b (Glide 1.4.2) | Umgesetzt in System V1.141.23: 22 Zustände gemessen, belegte Mängel behoben ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). Linux/Tk 8.6 geprüft. Der Windows-Lauf auf `8bd9a640` fand Restbefunde, behoben in V1.141.24. | Nativer Gegentest der Restbefunde und persönliche Abnahme. |
+| M3.4.3 (Glide 1.4.2) | Umgesetzt in System V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: gemeinsame Bausteine, einheitliche Fokus- und Auswahlzustände, Framework-Anforderungen aus G6 Abschnitt 12.6 ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). | Nativer Gegentest und persönliche Abnahme. |
 | M3.4.4 (Glide 1.4.3) | Messung wird mit 1.4.2 vorbereitet. | Hauptansichten; Reste aus HQA-024. |
 | Veröffentlichung | Glide 1.4.1 am 25.12.2026 als unsignierte Vorabversion veröffentlicht. | Persönliche Abnahme, Homebrew und winget nur mit eigener Freigabe. |
 | M3.4.5 | Offen. | Abschlussqualifizierung nach M3.4.4 (Glide 1.4.4). |

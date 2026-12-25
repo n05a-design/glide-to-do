@@ -35,6 +35,19 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## M3.4.3 Gemeinsame Bausteine (System V1.141.24, 25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Aufruferzahlen und Einordnung führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `test_dialoge_m342.py`, 28 Dialoge und 22 Masken in sieben Läufen | Ohne offenen Befund; prüft neu Fokusrahmen, Auswahlfarbe, Höhe der Fußaktionen und gestauchte Schaltflächen |
+| Gegenprobe Fokusrahmen auf V1.141.23 | 31 Befunde, auf V1.141.24 keiner |
+| `test_hauptfenster142.py` | 9/9; der Fall zur tiefen Fensterlage ist ohne die Korrektur rot |
+| Bento-Layout, Shell-Konformität, Bedienregeln, Katalogansicht, Systemregister, Modulbudget | Bestanden |
+
+`test_glide_system.py` vergleicht die README der Lieferung jetzt mit den gelieferten Paketen statt mit dem Quellbaum. Sonst wäre jeder Frameworkwechsel zwischen zwei Lieferungen rot. Offen sind der native Lauf auf Windows und macOS und die persönliche Abnahme.
+
 ## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
 
 Linux/Tk 8.6 unter Xvfb, künstliche Daten. `test_dialoge_m342.py` misst 28 Dialoge und 22 Masken in sieben Läufen ohne offenen Befund; die begründeten Ausnahmen stehen im Test. Messwerte je Maske führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge). Die neuen Fälle in `test_hauptfenster142.py` und `test_settings_glide.py` sind auf `c360d845` rot. Gezielte Regression: 16 Suiten und alle fünf Gruppen von `test_arbeitsmodi.py` grün. Die Vollprüfung folgt auf `entwicklung`; zweiter Lauf unter Windows und macOS sowie persönliche Abnahme stehen aus.

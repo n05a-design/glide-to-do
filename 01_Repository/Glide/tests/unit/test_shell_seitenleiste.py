@@ -131,6 +131,37 @@ class SeitenleisteMitTk(unittest.TestCase):
         self.assertEqual(self.gespeichert, ["compact", "hidden", "expanded"] * 2)
         self.assertTrue(self.host.sidebar_toggle.winfo_ismapped(), "toggle bleibt erreichbar")
 
+    def test_nicht_gelisteter_arbeitsbereich_oeffnet_ohne_navigationszeile(self):
+        registry = WorkspaceRegistry([
+            Workspace("a", "A", lambda m, _h: tk.Label(m, text="a"), group="Main"),
+            Workspace("detail", "Detail", lambda m, _h: tk.Label(m, text="d"), group="Hidden", listed=False),
+            Workspace("b", "B", lambda m, _h: tk.Label(m, text="b"), group="Main"),
+        ])
+        host = WorkspaceHost(self.root, registry, color_roles.neutral_theme("light"))
+        host.pack(fill="both", expand=True)
+        self.assertEqual(list(host.nav_buttons), ["a", "b"])
+        self.assertEqual(list(registry.groups()), ["Main"], "eine Gruppe ohne gelistete Einträge zeigt keine Überschrift")
+        host.next()
+        self.assertEqual(host.current, "a")
+        host.show("detail")
+        self.assertEqual(host.current, "detail")
+        host.next()
+        self.assertEqual(host.current, "a")
+        host.show("detail")
+        host.next(-1)
+        self.assertEqual(host.current, "b")
+
+    def test_gruppenueberschrift_liegt_auf_der_textachse_der_navigation(self):
+        registry = WorkspaceRegistry([Workspace("a", "Übersicht", lambda m, _h: tk.Label(m), group="Bereiche")])
+        host = WorkspaceHost(self.root, registry, color_roles.neutral_theme("light"))
+        host.pack(fill="both", expand=True)
+        self.root.update()
+        heading = next(w for w in host.sidebar_nav.winfo_children() if isinstance(w, tk.Label))
+        self.assertEqual(sum(int(str(heading.cget(key))) for key in ("bd", "padx", "highlightthickness")), 0)
+        button = host.nav_buttons["a"]
+        text = next(item for item in button.find_all() if button.type(item) == "text")
+        self.assertEqual(heading.winfo_rootx(), button.winfo_rootx() + button.coords(text)[0])
+
     def test_arbeitsbereich_mit_eigenem_seitenfeld_blendet_die_leiste_aus(self):
         registry = WorkspaceRegistry([
             Workspace("a", "A", lambda m, _h: tk.Label(m, text="a")),

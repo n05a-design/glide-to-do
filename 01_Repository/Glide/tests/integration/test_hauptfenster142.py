@@ -106,9 +106,18 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
 
     def test_window_across_two_screens_keeps_its_width(self):
         self.screen = "150"
-        height = self.room()[1]
+        height = self.room()[1] - 10
         self.assertEqual(self.window.fitted(self.root, f"1900x{height}+100+10", (0, 0, 2560, 720)), f"1900x{height}+100+10")
         self.assertEqual(self.window.fitted(self.root, f"1900x{height}+100+10", (0, 0, 1280, 720)), f"1264x{height}+0+10")
+
+    def test_low_position_moves_up_above_the_taskbar(self):
+        """Eine passende Größe in tiefer Lage ragte auf 1280 × 720 um 381 px unter die Taskleiste."""
+        self.screen = "150"
+        _left, top, _width, room = self.window.available(self.root)
+        fitted = self.window.fitted(self.root, f"1000x{room - 20}+100+400", (0, 0, 1280, 720))
+        self.assertEqual(fitted, f"1000x{room - 20}+100+{top + 20}")
+        self.assertEqual(self.window.fitted(self.root, f"1000x{room - 20}+100+{top + 5}", (0, 0, 1280, 720)),
+                         f"1000x{room - 20}+100+{top + 5}")
 
     def test_compact_mode_fits_the_smallest_screen(self):
         self.screen = "200"

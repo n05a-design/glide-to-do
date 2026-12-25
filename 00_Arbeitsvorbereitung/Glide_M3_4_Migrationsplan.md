@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 25.12.2026 · Glide 1.4.1, System V1.141.23 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind am 25.12.2026 für 1.4.2 beauftragt, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 25.12.2026 · Glide 1.4.1, System V1.141.24 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind am 25.12.2026 für 1.4.2 beauftragt, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -52,17 +52,39 @@ Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordi
 | Inhalte anheften (`choose_cards`) | Aktionsleiste bei 200 % 32 px über den Rand, auf 960 × 540 nicht sichtbar | `keep_below`: Die Liste gibt nach, nicht die Aktionen | – |
 | Eigener Auftrag (`edit_exchange_recipe`) | 200 %: Anweisungsfeld 22 px hoch, Fehlertext und Aktionen fehlen; doppelte Feldrahmen | `form_dialog.build`; Fehlermeldung steht in der festen Leiste; ein Rahmen je Feld | – |
 | Vorlage bearbeiten (`TemplateDraft.edit`) | 960 × 540: Baum 32 px hoch, untere Aktionen angeschnitten | `form_dialog.build`; Baum behält fünf Zeilen | – |
-| Pixelsymbol (`page_icon_dialog`) | Aktionsleiste ab 150 % in der Mindestgröße nicht sichtbar | `keep_below` | Statuszeile endet am Rand; bei 500 px Höhe ist das unterste Werkzeug nur über seine Taste erreichbar. Zeichenfläche und Raster sind geschützt |
-| Projektübersicht (`show_project_dashboard`) | Kein Bildlauf: bei 200 % 12 Bestandteile, auf 960 × 540 ebenso viele nicht erreichbar | `form_dialog.build` | Bei großer Schrift kürzt die Bento-Tabelle Köpfe und Werte; Aufgabe der Komponente, M3.4.3 |
+| Pixelsymbol (`page_icon_dialog`) | Aktionsleiste ab 150 % in der Mindestgröße nicht sichtbar | `keep_below` | Statuszeile endet am Rand. Bei wenig Höhe stehen die Werkzeuge seit V1.141.24 in zwei Spalten. Zeichenfläche und Raster sind geschützt |
+| Projektübersicht (`show_project_dashboard`) | Kein Bildlauf: bei 200 % 12 Bestandteile, auf 960 × 540 ebenso viele nicht erreichbar | `form_dialog.build` | Tabelle und Diagramme bei großer Schrift: mit M3.4.3 behoben |
 | Tageshinweise und die übrigen Tagesdialoge (`_daily_dialog`, 8 Aufrufer) | Eigener Bildlauf neben `form_dialog.build` | Auf dasselbe Gerüst gelegt; Öffnungshöhe von „Tag entlasten“ bleibt begrenzt | – |
 | Seite wiederherstellen | Vorschau drückt die Aktionen aus dem Bild | Vorschau mit zehn Zeilen, dehnbar | – |
-| Filterverwaltung, Gesamtausgabe, Bildfolge, Bildfolgenvorschau, Zeichenfarbe, Symbolvorschau, Zeichnung übernehmen | Keine Befunde | Unverändert; die Architektur ist sachgerecht | Zeichen- und Animationsgeometrie geschützt |
+| Filterverwaltung, Gesamtausgabe, Bildfolge, Bildfolgenvorschau, Zeichenfarbe, Symbolvorschau, Zeichnung übernehmen | Unter Linux keine Befunde; unter Windows auf 960 × 540 fehlten die Aktionen der Zeichenfarbe | Zeichendialoge seit V1.141.24 auf `form_dialog.build`, übrige unverändert | Zeichen- und Animationsgeometrie geschützt |
 
 - **Einordnung (§ Framework).** D: Die Masken und ihr Gerüst `form_dialog.py` liegen im Glide-Host. C: Gerüst, Umbruchhilfen und die nutzbare Bildschirmfläche sind Kandidaten für die Shell (M3.4.3, Etappe B). B: die Spaltenbreiten der Bento-Tabelle.
 - **Regression.** `test_dialoge_m342.py` misst alle Masken in sieben Läufen; Ausnahmen stehen dort einzeln mit Grund. `test_hauptfenster142.py` prüft, dass Tab jedes Bedienelement der Punktmaske in den sichtbaren Bereich holt. `test_tag3390.py` prüft weiter die Öffnungshöhe der Tagesentlastung.
 - **Offen.** Lauf auf Windows und macOS, persönliche Abnahme.
 
 ### M3.4.3 – Gemeinsame Komponenten und Hilfen
+**Umgesetzt in System V1.141.24 (25.12.2026) mit Shell 0.24.0 und Bento 0.12.0, nativer Gegentest und persönliche Abnahme offen.** Vor jeder Änderung wurden die Aufrufer der Hilfe gezählt und gemessen. Geändert ist nur, was dort uneinheitlich oder abgeschnitten war. Die Standardmaße der Hilfen und `DEFAULT_TOKENS` sind unverändert.
+
+| Baustein | Befund | Änderung | Einordnung |
+|---|---|---|---|
+| Feldrahmen `_make_field` (42 Aufrufer) | 31 Felder in 13 gemessenen Masken zeigten den Tastaturfokus nicht, sechs Stellen färbten den Rahmen je selbst | Der Rahmen zeigt den Fokus zentral (`form_dialog.outline_focus`), die Einzelbindungen entfallen | D, Kandidat für C |
+| Textauswahl in Eingaben | 40 von 57 Feldern nutzten die Auswahlfarbe der Plattform statt der des Designs | Eine Vorgabe je Fenster (`form_dialog.selection_colors`) | D |
+| Fehlerzeilen der Formulare | Eine von sechs (Aufgabenfeld bearbeiten) nutzte die Rolle „überfällig“ statt der Fehlerrolle `delete`; heute gleiche Farbe | Fehlerrolle | D |
+| Fußaktionen der Tagesdialoge | 36 px in vier Dialogen, sonst überall 40 px | 40 px | D |
+| `_drawing_dialog` (6 Aufrufer) | Eigenes Gerüst ohne Bildlauf | `form_dialog.build` | D |
+| Werkzeugspalte der Pixel-Werkstatt | Untere Werkzeuge bei wenig Höhe verdeckt | Zweite Spalte | E |
+| `_make_dialog_button` (243), `_make_option_menu` (42), `_make_field_label` (63) | Innerhalb jeder Aktionsreihe gleiche Höhe, keine belegte Abweichung | Unverändert | D |
+| Nutzbare Bildschirmfläche, Umbruch an der eigenen Breite | In `form_dialog.py`, Hosts rechneten selbst | `window_geometry.usable_area`, `text_fit.follow_width` | A |
+| Navigation | Gruppenüberschriften neben der Textachse, kein Bereich ohne Eintrag | Textachse, `Workspace(listed=False)` | A |
+| `BentoTable`, Diagramme, `MetricTrend`, Kartentitel | Bei großer Schrift abgeschnitten oder überlagert | Umbruch, Kürzung mit „…“, Beschriftungen mit Abstand | B |
+| Aktionszeile und Auswahlfeld der `SettingsView`, `LicenseView` | Knöpfe abgeschnitten, Rohwerte statt Übersetzung, fester Umbruch bei 520 px | `ButtonRow`, übersetzte Werte, Umbruch an der Breite | B |
+
+- **Weiter in Glide.** Das Dialoggerüst `form_dialog.build` bleibt Kandidat für die Shell (C). Es hängt an Glides Bildlaufregeln; eine Übernahme gehört vor den Checkpoint der Etappe B.
+- **Regression.** `test_dialoge_m342.py` prüft zusätzlich Fokusrahmen, Auswahlfarbe, Höhe der Fußaktionen und gestauchte Schaltflächen. Auf V1.141.23 meldet die Messung 31 Felder ohne Fokusrahmen.
+- **Offen.** Nativer Lauf auf Windows und macOS, persönliche Abnahme.
+
+Ausgangsplanung vom 19.12.2026:
+
 - **Module:** `_make_dialog_button` (246 Aufrufer), `_make_field_label`, `_make_field`, `_make_option_menu`, `_capture_text_field`, `_daily_dialog`, `_dialog_scrollbar`, Bento-Bausteine (`glide_bento`), Werkzeugleisten.
 - **Problem:** dieselben Maße stecken in der Hilfsfunktion, nicht im Aufrufer; Änderung wirkt auf alle.
 - **Rollen:** `control.dialog`, `radius.*`, `border.*`, `icon.default`, `space.inline`.

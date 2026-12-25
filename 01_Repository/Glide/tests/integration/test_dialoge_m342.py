@@ -30,14 +30,9 @@ AUSNAHMEN = (
     ("punkt_neu", "weg", "nicht angeordnet: Frame:"),
     ("punkt_langtext", "weg", "nicht angeordnet: Entry:"),
     ("punkt_content", "weg", "nicht angeordnet: Frame:"),
-    # Pixel-Werkstatt: Die Zeichenfläche hat Vorrang. Die Statuszeile endet am Rand, statt beim Zeichnen die Höhe
-    # zu wechseln; das unterste Werkzeug bleibt bei 500 px Höhe über seine Taste erreichbar.
+    # Pixel-Werkstatt: Die Statuszeile endet am Rand, statt beim Zeichnen die Höhe zu wechseln.
     ("pixelsymbol", "text", "Label:"),
-    ("pixelsymbol", "weg", "Canvas:⬚"),
 )
-# Die Bento-Tabelle verkleinert alle Spalten gleichmäßig; bei großer Schrift kürzt sie Köpfe und Werte.
-# Das ist eine Aufgabe der Bento-Komponente (M3.4.3). Mit normaler Schrift bleibt die Übersicht geprüft.
-NUR_NORMALE_SCHRIFT = {"projektuebersicht"}
 # 960 × 540 gibt es auf dem Mac nicht; Menüleiste und Dock lassen dort zu wenig Höhe.
 KLEINE_SCHIRME = ("1280x720",) if sys.platform == "darwin" else ("1280x720", "960x540")
 
@@ -64,7 +59,7 @@ def ohne_ausnahmen(name, art, liste):
             if not (anfaenge and (befund if isinstance(befund, str) else befund[0]).startswith(anfaenge))]
 
 
-def befunde(messung, lage_pruefen=False, grosse_schrift=False):
+def befunde(messung, lage_pruefen=False):
     ergebnis = []
     for name, werte in messung.items():
         if werte["fehler"]:
@@ -74,10 +69,14 @@ def befunde(messung, lage_pruefen=False, grosse_schrift=False):
         ueberstand = werte.get("natuerlich", {}).get("schirm")
         if lage_pruefen and ueberstand:
             ergebnis.append(f"{name}, {werte['natuerlich']['groesse']}: ragt {ueberstand} px über die nutzbare Fläche")
-        if name in AUSGENOMMEN or grosse_schrift and name in NUR_NORMALE_SCHRIFT:
+        if name in AUSGENOMMEN:
             continue
+        # Fußaktionen haben eine gemeinsame Höhe; die Bildfolgenvorschau trägt unten ihre Abspielleiste.
+        aktionen = werte.get("natuerlich", {}).get("aktionen") or {}
+        if 0 <= aktionen.get("rand_unten", -1) <= 30 and aktionen["hoehe"] != 40 and name != "bildfolge_vorschau":
+            ergebnis.append(f"{name}: Fußaktionen {aktionen['hoehe']} statt 40 px")
         for lage in ("natuerlich", "klein"):
-            for art in ("weg", "rand", "text"):
+            for art in ("weg", "rand", "text", "eingaben"):
                 offen = ohne_ausnahmen(name, art, werte.get(lage, {}).get(art, ()))
                 if offen:
                     ergebnis.append(f"{name}, {lage} {werte[lage]['groesse']}: {art} {offen}")
@@ -88,13 +87,13 @@ def monitor_pruefen():
     """Windows nennt für das Hauptfenster eine Fläche innerhalb des Bildschirms; ohne sie griffe nur die Schätzung."""
     import tkinter
     sys.path[:0] = [str(WURZEL / "src/glide")]
-    import form_dialog
+    from glide_shell import window_geometry
     root = tkinter.Tk()
     root.geometry("300x200+0+0")
     root.update()
-    flaeche, titel = form_dialog._windows_monitor(root) or ((0, 0, 0, 0), 0)
+    flaeche, titel = window_geometry._windows_monitor(root) or ((0, 0, 0, 0), 0)
     gut = (0 < flaeche[2] <= root.winfo_screenwidth() and 0 < flaeche[3] <= root.winfo_screenheight()
-           and 0 < titel <= form_dialog.MAX_TITLE_HEIGHT)
+           and 0 < titel <= window_geometry.MAX_TITLE_HEIGHT)
     root.destroy()
     print(f"{'OK ' if gut else 'ROT'} Arbeitsfläche laut Windows {flaeche}, Titelleiste {titel} px")
     return 0 if gut else 1
@@ -120,7 +119,7 @@ def main():
             titel = f"auf {schirm}, Schrift {schrift}" if schirm else f"bei {int(skalierung * 100)} %, {sprache}"
             for masken, art in ((False, "Dialoge"), (True, "Masken")):
                 messung = messen(ordner, skalierung, args.app, schirm, sprache, schrift, masken)
-                liste = befunde(messung, schirm is not None, skalierung > 1 or schrift != "mittel")
+                liste = befunde(messung, schirm is not None)
                 rot += len(liste)
                 print(f"{'ROT' if liste else 'OK '} {len(messung)} {art} {titel}", *liste, sep="\n    ", flush=True)
     if sys.platform == "win32":

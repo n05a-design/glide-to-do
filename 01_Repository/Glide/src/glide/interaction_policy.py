@@ -195,6 +195,11 @@ def whole_steps(pixels, step):
     return steps, pixels - steps * step
 
 
+def rows_that_fit(count, step, available):
+    """Zeilen einer Spalte aus `count` gleich hohen Teilen, mindestens eine; der Rest steht in weiteren Spalten."""
+    return max(1, min(count, available // step))
+
+
 def inner_scroll_consumes(widget, stops, own, step, scroll_types):
     """Ob ein verschachteltes Bildlaufelement das Mausrad selbst verbraucht.
 

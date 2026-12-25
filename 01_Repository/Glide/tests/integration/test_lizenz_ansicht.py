@@ -160,6 +160,16 @@ class LizenzSeite(unittest.TestCase):
         self.assertTrue(any(isinstance(w, LicenseView) or any(isinstance(c, LicenseView) for c in w.winfo_children())
                             for w in seite))
 
+    def test_texte_folgen_der_kartenbreite(self):
+        view = LicenseView(self.win, BentoContext(), self.e, on_import=lambda: None)
+        view.pack(fill="both", expand=True)
+        for breite in (1000, 420):
+            self.win.geometry(f"{breite}x700")
+            self.pump()
+            label = view.tier_label
+            self.assertLessEqual(abs(int(str(label.cget("wraplength"))) - (label.winfo_width() - 8)), 1)
+            self.assertLess(label.winfo_width(), breite)
+
     def test_englisch(self):
         v = LicenseView(self.win, BentoContext(), self.e, language="en")
         v.pack()

@@ -26,7 +26,7 @@ Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1
 
 Technischer Stand: App 1.4.1, Glide-System V1.141.21, Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
 
-## Entwicklungsstand nach 1.4.1 (System V1.141.23, 25.12.2026)
+## Entwicklungsstand nach 1.4.1 (System V1.141.24, 25.12.2026)
 
 Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächsten Meilensteins 1.4.1.
 
@@ -39,6 +39,12 @@ Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächst
 - Punktdetails, Vorlagen, eigene Aufträge, Projektübersicht, Pinnwandauswahl und Benachrichtigungen halten ihre Schaltflächen auch auf kleinen Bildschirmen und bei großer Schrift erreichbar; der Inhalt scrollt und folgt der Tabulatortaste (M3.4.2b).
 - Eine auf einem großen Bildschirm gemerkte Fenstergröße passt sich beim Start an einen kleineren an, ebenso der Kompaktmodus (HQA-024).
 - Tabellen in Dialogen schneiden bei großer Schrift keine Zeilen mehr ab.
+- Jedes Eingabefeld in Dialogen zeigt am Rahmen, dass es den Fokus hat, und markiert Text in der Auswahlfarbe des Designs (M3.4.3).
+- Zeichenfarbe und die übrigen Zeichendialoge halten ihre Schaltflächen auf kleinen Bildschirmen sichtbar. Die Zeichenfarbe zeigt wieder das Feld mit der gewählten Farbe, das Pixelsymbol alle Werkzeuge.
+- Projektübersicht: Tabelle, Diagramme und Titel bleiben bei großer Schrift lesbar. In den Einstellungen rücken Schaltflächen bei wenig Breite in eine weitere Zeile.
+- Ein Fenster in tiefer Lage öffnet auf einem kleineren Bildschirm oberhalb der Taskleiste (HQA-024).
+- „Weitere Projekte“ nennt Glide 1.4.1 als veröffentlichte Fassung.
+- Technisch: Glide Shell 0.24.0 und Glide Bento 0.12.0, Formate 27/2/2/2 unverändert.
 - **Ablage und CI (D124):** Alte Marketingbilder (`glide-1.0-*`, früheres `github-social-preview.png`) nach `assets/marketing/Archiv/1.0/`, überholte D62-Logos nach `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und zwei historische UX-01-Bilder nach `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/` verschoben. `ablagegroesse.py` und `projektseite_aufnahmen.py` erzwingen die Trennung dauerhaft.
 
 ## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026)

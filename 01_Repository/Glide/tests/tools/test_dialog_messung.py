@@ -33,8 +33,8 @@ class Fensterrahmen(unittest.TestCase):
         titel, rahmen = 31, 8
         fenster = SimpleNamespace(**{f"winfo_{name}": (lambda wert=wert: wert) for name, wert in dict(
             x=0, y=0, rootx=rahmen, rooty=titel, width=1280, height=800, screenwidth=960, screenheight=540).items()})
-        with mock.patch.object(form_dialog, "_windows_monitor", lambda _fenster, _lage=None: None), \
-                mock.patch.object(form_dialog.sys, "platform", "win32"):
+        with mock.patch.object(window_geometry, "_windows_monitor", lambda _fenster, _lage=None: None), \
+                mock.patch.object(window_geometry.sys, "platform", "win32"):
             flaeche, hoehe = form_dialog.usable_area(fenster)
         self.assertEqual((flaeche, hoehe), ((0, 0, 944, 500), titel))
         for breite in (620, 830, 1200):
@@ -51,8 +51,8 @@ class NutzbareFlaecheMac(unittest.TestCase):
         fenster = SimpleNamespace(winfo_screenwidth=lambda: bildschirm[0], winfo_screenheight=lambda: bildschirm[1])
         probe = mock.Mock()
         probe.maxsize.return_value = groesste
-        with mock.patch.object(form_dialog.tk, "Toplevel", lambda _parent: probe):
-            ergebnis = form_dialog._mac_area(fenster, titel)
+        with mock.patch("tkinter.Toplevel", lambda _parent: probe):
+            ergebnis = window_geometry._mac_area(fenster, titel)
         probe.destroy.assert_called_once_with()
         return ergebnis
 
