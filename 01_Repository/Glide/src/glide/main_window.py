@@ -61,6 +61,7 @@ def fitted(root, geometry, bounds, floor=compact_mode.NORMAL_FLOOR):
 
     Eine Größe von einem größeren Bildschirm ließe die Fußzeile sonst unter der
     Taskleiste; ragt ein passendes Fenster unten hinaus, rückt es nach oben.
+    Muss das Fenster angepasst werden, darf es auch rechts nicht hinausragen.
     Sonst bleibt die Lage. `bounds` ist (links,
     oben, Breite, Höhe) aller Bildschirme: Ein bewusst über zwei Bildschirme
     gezogenes Fenster behält seine Breite. `floor` ist die Untergrenze.
@@ -84,6 +85,8 @@ def fitted(root, geometry, bounds, floor=compact_mode.NORMAL_FLOOR):
     if width > room_x and (x is None or x < bounds[0] or x + width > bounds[0] + bounds[2]):
         width = max(floor[0], room_x)
         x = None if x is None else left
+    elif x is not None and (height, y) != (parsed[1], parsed[3]) and x + width > bounds[0] + bounds[2]:
+        x = max(left, left + room_x - width)
     return window_geometry.format_geometry(width, height, x, y)
 
 

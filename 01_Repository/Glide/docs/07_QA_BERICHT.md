@@ -48,7 +48,7 @@ Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Aufruferzahlen und Einordnu
 
 `test_glide_system.py` vergleicht die README der Lieferung jetzt mit den gelieferten Paketen statt mit dem Quellbaum. Sonst wäre jeder Frameworkwechsel zwischen zwei Lieferungen rot. Offen sind der native Lauf auf Windows und macOS und die persönliche Abnahme.
 
-Nachtrag V1.141.25: Rest aus dem zweiten Mac-Lauf zu HQA-023 behoben, `test_settings_glide.py` 20/20, der neue Fall ist ohne die Korrektur rot.
+Nachtrag V1.141.25 (Linux/Tk 8.6, künstliche Daten): Einfrieren am Mac (HQA-027) sowie die Reste zu HQA-023 und HQA-024 aus dem zweiten Mac-Lauf korrigiert. `test_dialoge_m342.py` 14 von 14 Messläufen, `test_hauptfenster142.py` 12/12, `test_settings_glide.py` 21/21; fünf neue Fälle sind ohne die Korrekturen rot. Das Einfrieren selbst tritt unter Linux nicht auf, belegt sind dort die pendelnden Breiten. Der Gegentest am Mac ist offen.
 
 ## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
 
