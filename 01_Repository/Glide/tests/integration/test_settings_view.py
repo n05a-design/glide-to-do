@@ -269,6 +269,56 @@ class SettingsViewTest(unittest.TestCase):
                 self.assertGreaterEqual(bottom, theme.tokens.card_padding_y - 1)
                 print("STANDARD_GEOMETRY", lang, geometry, search.winfo_height(), top, bottom, flush=True)
 
+    def test_actions_stay_visible_in_narrow_windows(self):
+        large = BentoContext(font_provider=lambda size, weight="normal": ("TkDefaultFont", round(size * 1.6), weight))
+        for scale, context in (("normal", BentoContext()), ("large", large)):
+            for language in ("de", "en"):
+                for width in (980, 560, 480):
+                    with self.subTest(scale=scale, language=language, width=width):
+                        window = tk.Toplevel(self.root)
+                        window.geometry(f"{width}x640+10+10")
+                        view = SettingsView(window, context, self.draft.registry, self.draft, language=language,
+                                            pages=self.pages, on_save=self.saved.update, on_close=lambda: None)
+                        view.pack(fill="both", expand=True)
+                        self.pump()
+                        area = view.action_buttons
+                        boxes = []
+                        for button in (view.save_button, view.discard_button, view.defaults_button, view.close_button):
+                            x, y = button.winfo_rootx() - area.winfo_rootx(), button.winfo_rooty() - area.winfo_rooty()
+                            self.assertGreaterEqual(x, 0)
+                            self.assertEqual(button.winfo_width(), button.winfo_reqwidth())
+                            self.assertLessEqual(x + button.winfo_width(), area.winfo_width())
+                            self.assertLessEqual(y + button.winfo_height(), area.winfo_height())
+                            boxes.append((x, y, x + button.winfo_width(), y + button.winfo_height()))
+                        for index, one in enumerate(boxes):
+                            for other in boxes[index + 1:]:
+                                self.assertTrue(one[2] <= other[0] or other[2] <= one[0]
+                                                or one[3] <= other[1] or other[3] <= one[1], (one, other))
+                        self.assertEqual(boxes[0][2], area.winfo_width(), "Speichern steht rechts")
+                        self.assertEqual(boxes[0][3], max(box[3] for box in boxes), "und in der untersten Zeile")
+                        window.destroy()
+
+    def test_long_choices_show_translated_labels(self):
+        names = {"de": {"a": "Erste", "b": "Zweite"}, "en": {"a": "First", "b": "Second"}}
+        reg = sr.SettingsRegistry([sr.Setting("notes.view", "choice", "a", "notes", "View", category="app",
+                                              choices=("a", "b", "c", "d", "e"), choice_labels=names)],
+                                  categories=sr.standard_categories())
+        draft = sr.SettingsDraft(reg, {})
+        window = tk.Toplevel(self.root)
+        view = SettingsView(window, BentoContext(), reg, draft, language="de", initial="app", on_save=self.saved.update)
+        view.pack(fill="both", expand=True)
+        self.pump()
+
+        def find(widget):
+            return [widget] if isinstance(widget, tk.Menubutton) else [m for w in widget.winfo_children() for m in find(w)]
+        button, = find(view)
+        menu = button.nametowidget(button.cget("menu"))
+        self.assertEqual([menu.entrycget(i, "label") for i in range(5)], ["Erste", "Zweite", "c", "d", "e"])
+        self.assertEqual(button.cget("text"), "Erste")
+        menu.invoke(1)
+        self.assertEqual((button.cget("text"), draft.value("notes.view")), ("Zweite", "b"))
+        window.destroy()
+
     def test_suche_springt_zur_einstellung(self):
         self.win.focus_force()
         treffer = self.view.search("bewegung")

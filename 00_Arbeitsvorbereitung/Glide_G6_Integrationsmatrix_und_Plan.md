@@ -326,4 +326,4 @@ Nötig sind nur der Checkpoint, ein Inhaberauftrag je Host und die native Prüfu
 | 6 | Nutzbare Bildschirmfläche ohne Taskleiste bereitstellen | `window_geometry` | STEPS, Chess & Chains |
 | 7 | Festen Text `known_limitations` aktualisieren | `framework_checkpoint.py` | Checkpoint c4f322ae |
 
-Kein Punkt blockiert Etappe A. Umsetzung und Priorität führt der [Entwicklungsplan](Glide_Entwicklungsplan.md).
+Alle sieben Punkte sind in System V1.141.24 mit Shell 0.24.0 und Bento 0.12.0 umgesetzt (25.12.2026). Für Punkt 1 gibt es `--host-auslassen`. Etappe A bleibt beim Checkpoint `c4f322ae`; die Hosts übernehmen die neuen Fassungen erst mit dem Checkpoint der Etappe B.

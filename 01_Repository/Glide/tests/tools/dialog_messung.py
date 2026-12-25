@@ -128,12 +128,47 @@ def befunde(dialog):
                 fehlt = (kasten_text[2] - kind.winfo_width(), kasten_text[3] - kind.winfo_height())
                 if max(fehlt) > 1:
                     text.append((name_von(kind), *fehlt))
+                elif kind.winfo_reqheight() - kind.winfo_height() > 1:
+                    text.append((f"gestaucht {name_von(kind)}", 0, kind.winfo_reqheight() - kind.winfo_height()))
             gehe(kind, (max(sicht[0], kasten[0]), max(sicht[1], kasten[1]),
                         min(sicht[2], kasten[2]), min(sicht[3], kasten[3])), innen_rollt)
 
     x, y = dialog.winfo_rootx(), dialog.winfo_rooty()
     gehe(dialog, (x, y, x + dialog.winfo_width(), y + dialog.winfo_height()), False)
     return {"weg": weg, "rand": rand, "text": text}
+
+
+def eingaben(dialog, theme):
+    """Eingaben mit fremder Auswahlfarbe oder einem Feldrahmen, der den Fokus nicht zeigt."""
+    rahmenfarbe, fokusfarbe = str(theme["input_border"]), str(theme["selection"])
+    fehlt, stapel = [], [dialog]
+    while stapel:
+        w = stapel.pop()
+        stapel.extend(c for c in w.winfo_children() if c.winfo_class() not in ("Toplevel", "Menu"))
+        if not w.winfo_ismapped() or not (w.winfo_class() in ("Entry", "Text", "Listbox") or type(w).__name__ == "AppOptionMenu"):
+            continue
+        if w.winfo_class() in ("Entry", "Text") and str(w.cget("selectbackground")) != fokusfarbe:
+            fehlt.append(f"Auswahlfarbe {w}")
+        feld = w.master
+        if feld is dialog or feld.winfo_class() != "Frame" or feld.master.winfo_class() != "Frame":
+            continue
+        rahmen = feld.master
+        if str(feld.cget("bg")) != str(theme["input"]) or str(rahmen.cget("bg")) not in (rahmenfarbe, fokusfarbe):
+            continue
+        w.focus_force()
+        dialog.update()
+        # Ein Fenster im Hintergrund bekommt keinen Fokus; dann gibt es nichts zu prüfen.
+        if w.winfo_exists() and dialog.focus_get() is w and str(rahmen.cget("bg")) != fokusfarbe:
+            fehlt.append(f"Fokusrahmen {w}")
+    return fehlt
+
+
+def im_bildlauf(widget, dialog):
+    while widget is not dialog:
+        widget = widget.master
+        if widget.winfo_class() == "Canvas":
+            return True
+    return False
 
 
 def achsen(dialog):
@@ -148,7 +183,7 @@ def achsen(dialog):
         if w.winfo_class() == "Label" and str(w.cget("text")).strip():
             x = w.winfo_rootx() - dialog.winfo_rootx() + int(str(w.cget("padx"))) + int(str(w.cget("bd")))
             links[x] = links.get(x, 0) + 1
-        elif type(w).__name__ == "RoundedButton" or hasattr(w, "command") and hasattr(w, "text"):
+        elif (type(w).__name__ == "RoundedButton" or hasattr(w, "command") and hasattr(w, "text")) and not im_bildlauf(w, dialog):
             ende = w.winfo_rooty() + w.winfo_height() - dialog.winfo_rooty()
             unten.append((dialog.winfo_height() - ende, w.winfo_height(),
                           dialog.winfo_width() - (w.winfo_rootx() - dialog.winfo_rootx() + w.winfo_width())))
@@ -297,8 +332,10 @@ def bildschirm_vorgeben(mod, breite, hoehe):
     """Tk meldet einen kleineren Bildschirm; die Monitorabfrage von Windows entfällt dafür."""
     mod.tk.Misc.winfo_screenwidth = lambda _fenster: breite
     mod.tk.Misc.winfo_screenheight = lambda _fenster: hoehe
-    if hasattr(mod.glide_form, "_windows_monitor"):
-        mod.glide_form._windows_monitor = lambda _fenster, _lage=None: None
+    window_geometry = sys.modules["glide_shell.window_geometry"]
+    for ort in (window_geometry, mod.glide_form):
+        if hasattr(ort, "_windows_monitor"):
+            ort._windows_monitor = lambda _fenster, _lage=None: None
 
 
 def main():
@@ -371,6 +408,7 @@ def main():
                 dialog.wait_variable("glide_messung_ruhe")
                 idle(dialog)
                 aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))
+            aktuell["natuerlich"]["eingaben"] = eingaben(dialog, app.theme)
             dialog.destroy()
             idle(root)
 

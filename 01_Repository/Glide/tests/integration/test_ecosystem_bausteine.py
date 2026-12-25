@@ -316,6 +316,39 @@ tabelle.sort_by("wert")
 assert [z["id"] for z in tabelle.sorted_rows()] == ["c", "a", "b"], "fehlende Werte stehen am Ende"
 tabelle.sort_by("wert")
 assert [z["id"] for z in tabelle.sorted_rows()] == ["a", "c", "b"]
+# Schmale Karte (M3.4.3): Der lange Text weicht zuerst, Köpfe und Zahlen bleiben ganz.
+schmales_fenster = tk.Toplevel(root)
+rahmen = tk.Frame(schmales_fenster, width=260, height=120)
+rahmen.pack_propagate(False)
+rahmen.pack()
+schmal = c.BentoTable(rahmen, ctx, [("name", "Projekt", "text"), ("wert", "Überfällig", "number"), ("frist", "Frist", "text")],
+                      [{"id": "a", "name": "Umzug in die neue Werkstatt am Hafen im Frühjahr", "wert": 1234567, "frist": "03.01."}])
+schmal.pack(fill="x")
+pump(root)
+name, wert, frist = schmal.labels["a"]
+assert name.cget("text").endswith("…") and wert.cget("text") == bd.format_value(1234567) and frist.cget("text") == "03.01."
+assert all(w.winfo_width() >= w.winfo_reqwidth() for w in schmal.winfo_children())
+rahmen.configure(width=700)
+pump(root)
+assert name.cget("text") == "Umzug in die neue Werkstatt am Hafen im Frühjahr", "mehr Platz zeigt den ganzen Text"
+# Große Schrift (M3.4.3): Beschriftungen bleiben in der Zeichenfläche und überdecken einander nicht.
+gross = b.BentoContext(font_provider=lambda size, weight="normal": ("TkDefaultFont", size * 2, weight))
+texte = ("Überfällig", "Aktiv", "Abgeschlossen", "Ohne Aufgaben")
+balken = c.BarChart(rahmen, [bd.Series("s", "Lage", [bd.Point(f"p{i}", t, i + 1) for i, t in enumerate(texte)])], context=gross, height=170)
+fortschritt = c.MultiProgress(rahmen, [("a", "Umzug in die neue Werkstatt", 1, 2), ("b", "Garten", 1, 1)], context=gross)
+schmal.pack_forget()
+rahmen.configure(width=400, height=400)
+for grafik in (balken, fortschritt):
+    grafik.pack(fill="x")
+pump(root)
+for grafik in (balken, fortschritt):
+    kaesten = [grafik.bbox(i) for i in grafik.find_all() if grafik.type(i) == "text"]
+    assert all(x0 >= -1 and y0 >= -1 and x1 <= grafik.winfo_width() + 1 and y1 <= grafik.winfo_height() + 1
+               for x0, y0, x1, y1 in kaesten), (type(grafik).__name__, kaesten)
+    for i, a in enumerate(kaesten):
+        for b in kaesten[i + 1:]:
+            assert a[2] <= b[0] + 2 or b[2] <= a[0] + 2 or a[3] <= b[1] + 8 or b[3] <= a[1] + 8, (type(grafik).__name__, a, b)
+schmales_fenster.destroy()
 for widget in (c.ProgressBar(root, 0.4, segments=5, target=0.8, context=ctx), c.ProgressBar(root, None, context=ctx),
                c.RadialProgress(root, 3, 4, semicircle=True, context=ctx), c.MultiProgress(root, [("x", "X", 2, 4), ("y", "Y", None, 4)], context=ctx),
                c.Badge(root, ctx, "Neu"), c.StatusDot(root, ctx, "warning", "Prüfen"),

@@ -12,7 +12,6 @@ Das Modul kennt weder Daten noch Texte; Farben, Ränder und die Bildlaufleiste
 kommen vom Aufrufer. Lange Titel und Hinweise brechen um, statt den Dialog auf
 Bildschirmbreite zu dehnen.
 """
-import sys
 import tkinter as tk
 from tkinter import ttk
 from types import SimpleNamespace
@@ -20,6 +19,8 @@ from types import SimpleNamespace
 import interaction_policy as glide_interaction
 from glide_shell import window_geometry
 from glide_shell.custom_controls import ThemedAutoScrollbar
+from glide_shell.text_fit import follow_width
+from glide_shell.window_geometry import usable_area, window_rectangle
 from glide_shell.workspaces import touchpad_vertical
 
 WHEEL_STEPS = 3   # Schritte je Raststufe des Mausrads, rund drei Textzeilen
@@ -29,11 +30,6 @@ BAR_WIDTH = 10
 CONTENT_MIN_HEIGHT = 96   # Resthöhe von Liste, Tabelle oder Textfeld in der Mindestgröße
 MIN_SCREEN_SHARE = 0.88   # wie ListApp.DIALOG_MAX_SCREEN_SHARE
 MIN_DIALOG_SIDE = 360     # kleiner begrenzt der Bildschirmanteil keinen Dialog
-TASKBAR_RESERVE = 40      # untere Systemleiste, wo das System die nutzbare Fläche nicht nennt
-MENU_BAR_RESERVE = 40     # Menüleiste von macOS: Höher gelegene Fenster schiebt das System darunter
-MENU_BAR_MIN = 24         # niedrigste Menüleiste von macOS
-MAX_TITLE_HEIGHT = 60     # größerer Abstand zwischen Rahmen und Inhalt ist keine Titelleiste
-MAX_SIDE_FRAME = 20       # ebenso für den seitlichen Fensterrahmen
 SETTLED_AFTER_MS = 250    # bis dahin hat das Fenstersystem die angeforderte Lage übernommen
 INNER_SCROLLERS = (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)
 
@@ -53,9 +49,33 @@ def wrap_with(area, *labels, limit=700):
     area.bind("<Configure>", wrap, add="+")
 
 
-def follow_width(label, least=120):
-    """Der Umbruch einer Beschriftung folgt ihrer eigenen Breite."""
-    label.bind("<Configure>", lambda event: label.configure(wraplength=max(least, event.width - TEXT_MARGIN)), add="+")
+def outline_focus(border, app):
+    """Zeigt an der Außenlinie eines Feldes, dass der Fokus darin liegt.
+
+    Tk meldet FocusIn und FocusOut auch an die Rahmen über dem fokussierten
+    Element. Die Bindung an der Außenlinie gilt deshalb für jeden Inhalt,
+    gleich ob Eingabezeile, Textfeld, Liste oder Auswahlfeld.
+    """
+    border.bind("<FocusIn>", lambda _event: border.configure(bg=app.theme["selection"]), add="+")
+    border.bind("<FocusOut>", lambda _event: border.configure(bg=app.theme["input_border"]), add="+")
+
+
+def selection_colors(root, theme):
+    """Dieselbe Auswahlfarbe in allen Textfeldern des Fensters, auch in später gebauten.
+
+    Ohne Vorgabe nimmt Tk die Farbe der Plattform; zwei Felder derselben Maske
+    markierten ihren Text dadurch verschieden.
+    """
+    colors = {"selectBackground": theme["selection"], "selectForeground": theme["selection_text"]}
+    for option, color in colors.items():
+        for kind in ("Entry", "Text"):
+            root.option_add(f"*{kind}.{option}", color)
+    offen = [root]
+    while offen:
+        widget = offen.pop()
+        offen.extend(widget.winfo_children())
+        if widget.winfo_class() in ("Entry", "Text"):
+            widget.configure(**{option.lower(): color for option, color in colors.items()})
 
 
 def note(parent, theme, text, font, *, color="muted", side="left"):
@@ -114,100 +134,6 @@ def settle(dialog):
     dialog.update_idletasks()
 
 
-def _windows_monitor(window, rectangle=None):
-    """(nutzbare Fläche des Bildschirms unter `window` oder `rectangle`, Höhe einer Titelleiste) laut Windows."""
-    import ctypes
-    from ctypes import wintypes
-
-    class MonitorInfo(ctypes.Structure):
-        _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT), ("work", wintypes.RECT),
-                    ("flags", wintypes.DWORD)]
-
-    user32 = ctypes.WinDLL("user32")
-    user32.MonitorFromWindow.argtypes = (wintypes.HWND, wintypes.DWORD)
-    user32.MonitorFromWindow.restype = wintypes.HMONITOR
-    user32.GetMonitorInfoW.argtypes = (wintypes.HMONITOR, ctypes.POINTER(MonitorInfo))
-    user32.MonitorFromRect.argtypes = (ctypes.POINTER(wintypes.RECT), wintypes.DWORD)
-    user32.MonitorFromRect.restype = wintypes.HMONITOR
-    info = MonitorInfo(size=ctypes.sizeof(MonitorInfo))
-    nearest = 2
-    if rectangle is None:
-        monitor = user32.MonitorFromWindow(window.winfo_id(), nearest)
-    else:
-        x, y, width, height = rectangle
-        monitor = user32.MonitorFromRect(ctypes.byref(wintypes.RECT(x, y, x + width, y + height)), nearest)
-    if not user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
-        return None
-    work = info.work
-    # SM_CYCAPTION, SM_CYSIZEFRAME und SM_CXPADDEDBORDER ergeben den Rahmen über dem Inhalt,
-    # SM_CXSIZEFRAME und SM_CXPADDEDBORDER den Rahmen an jeder Seite.
-    title = sum(user32.GetSystemMetrics(index) for index in (4, 33, 92))
-    side = sum(user32.GetSystemMetrics(index) for index in (32, 92))
-    return (work.left, work.top, work.right - work.left - 2 * side, work.bottom - work.top), title
-
-
-def _mac_area(parent, title):
-    """Nutzbare Fläche unter macOS samt Dock oder None (mehrere Bildschirme, unbekannt).
-
-    Ohne eigene Vorgabe nennt Tk Aqua als größte Fenstergröße die sichtbare
-    Fläche ohne Menüleiste und Dock, vereinigt über alle Bildschirme und
-    abzüglich der Titelleiste. Auf welcher Seite ein seitliches Dock steht,
-    sagt sie nicht; dann bleiben beide Seiten frei.
-    """
-    probe = tk.Toplevel(parent)
-    try:
-        probe.withdraw()
-        width, height = probe.maxsize()
-    finally:
-        probe.destroy()
-    screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
-    side = screen_width - width
-    height = min(height + title, screen_height - MENU_BAR_MIN) + MENU_BAR_MIN - MENU_BAR_RESERVE
-    if not (0 <= side < screen_width // 4 and screen_height // 2 < height < screen_height):
-        return None
-    return side, MENU_BAR_RESERVE, screen_width - 2 * side, height
-
-
-def usable_area(parent, rectangle=None):
-    """((links, oben, Breite, Höhe), Titelhöhe): Platz für einen Dialog über `parent`.
-
-    `rectangle` (links, oben, Breite, Höhe) fragt statt nach der jetzigen nach einer künftigen Lage.
-
-    Windows nennt die Fläche ohne Taskleiste für den Bildschirm, auf dem
-    `parent` steht. Sonst gilt Tks Bildschirm abzüglich der Systemleisten.
-    Steht `parent` mit der Mitte daneben, also auf einem weiteren Bildschirm,
-    den Tk nicht meldet, reicht die Fläche bis an dessen Ränder; der Dialog
-    spränge sonst auf den Hauptbildschirm.
-
-    Tk legt mit `geometry` die Außenkante fest, die Breite zählt aber nur den
-    Inhalt. Die Fläche ist deshalb um beide seitlichen Fensterrahmen schmaler.
-    """
-    if sys.platform == "win32":
-        try:
-            monitor = _windows_monitor(parent, rectangle)
-            if monitor is not None:
-                return monitor
-        except (AttributeError, OSError, ValueError):
-            pass
-    title = max(0, min(parent.winfo_rooty() - parent.winfo_y(), MAX_TITLE_HEIGHT))
-    side = max(0, min(parent.winfo_rootx() - parent.winfo_x(), MAX_SIDE_FRAME))
-    x, y, width, height = rectangle or _rectangle(parent)
-    screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
-    if 0 <= x + width // 2 < screen_width and 0 <= y + height // 2 < screen_height:
-        if sys.platform == "darwin":
-            area = _mac_area(parent, title)
-            if area is not None:
-                return area, title
-        top = MENU_BAR_RESERVE if sys.platform == "darwin" else 0
-        return (0, top, screen_width - 2 * side, screen_height - TASKBAR_RESERVE - top), title
-    left, top = min(0, x), min(0, y - title)
-    return (left, top, max(screen_width, x + width) - left - 2 * side, max(screen_height, y + height) - top), title
-
-
-def _rectangle(window):
-    return window.winfo_rootx(), window.winfo_rooty(), window.winfo_width(), window.winfo_height()
-
-
 def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE):
     """Größe und Lage eines Dialogs: vollständig auf der nutzbaren Fläche des Bildschirms.
 
@@ -221,7 +147,7 @@ def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SH
     width = min(width, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
     height = min(height, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
     least = limit_minsize(dialog, area, title)
-    placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), _rectangle(parent), area, title,
+    placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), window_rectangle(parent), area, title,
                                         anchor)
     dialog.geometry(window_geometry.format_geometry(*placed))
     dialog._glide_layout_measured = True
@@ -277,7 +203,7 @@ def keep_placement(dialog, parent):
         wished_size, wished_position = getattr(dialog, "_glide_wished", (None, None))
         closed = (*(wished_size if wished_size and shown[:2] == size else size),
                   *(wished_position if wished_position and shown[2:] == position else position))
-    dialog._glide_closed_at = closed, _rectangle(parent)
+    dialog._glide_closed_at = closed, window_rectangle(parent)
 
 
 def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
@@ -293,7 +219,7 @@ def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
     anchor = None
     width, height = closed[:2] if sized else dialog._glide_wanted_size
     if moved:
-        now = _rectangle(parent)
+        now = window_rectangle(parent)
         shift = now[0] - before[0], now[1] - before[1]
         if shift == (0, 0):
             return

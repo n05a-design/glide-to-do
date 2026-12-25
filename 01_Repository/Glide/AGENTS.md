@@ -1,6 +1,6 @@
 # Glide – Arbeitsregeln
 
-Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion; Folgestand in Entwicklung) · Glide-System V1.141.23 · Glide Bento 0.11.0 · Glide Shell 0.23.2 · Aufgabenformat 27
+Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion; Folgestand in Entwicklung) · Glide-System V1.141.24 · Glide Bento 0.12.0 · Glide Shell 0.24.0 · Aufgabenformat 27
 
 ## Produktgrenzen
 

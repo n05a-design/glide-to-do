@@ -12,6 +12,7 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "glide"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from glide_bento import data as bento_data  # noqa: E402
 from glide_bento import (
     BentoCardSpec,
     BentoGridSpec,
@@ -288,6 +289,32 @@ class TestBentoHostTokens(unittest.TestCase):
         planner = BentoLayoutPlanner(BentoTokens.from_host({"card_min_width": 200, "gap_relaxed": 10}))
         self.assertEqual(planner.compute_column_count(410), 2)
         self.assertEqual(planner.compute_column_count(620), 3)
+
+
+class TestBreitenverteilung(unittest.TestCase):
+    """M3.4.3: Spaltenbreiten der Tabelle und Umbruch der Aktionszeile, ohne Tk."""
+
+    def test_genug_platz_laesst_die_spalten_unveraendert(self):
+        self.assertEqual(bento_data.fit_columns([300, 80], [60, 80], 400), [300, 80])
+
+    def test_die_breiteste_spalte_gibt_zuerst_nach(self):
+        self.assertEqual(bento_data.fit_columns([300, 120, 80], [60, 60, 80], 350), [150, 120, 80])
+
+    def test_unter_den_mindestbreiten_verschwindet_keine_spalte(self):
+        breiten = bento_data.fit_columns([300, 200, 80], [100, 100, 80], 150)
+        self.assertLessEqual(sum(breiten), 150)
+        self.assertGreater(min(breiten), 0)
+
+    def test_leere_tabelle(self):
+        self.assertEqual(bento_data.fit_columns([], [], 100), [])
+
+    def test_hauptaktion_steht_in_der_untersten_zeile(self):
+        self.assertEqual(bento_data.button_rows([100, 100, 100], 316, 8), [[0, 1, 2]])
+        self.assertEqual(bento_data.button_rows([100, 100, 100], 315, 8), [[2], [0, 1]])
+
+    def test_zu_breite_schaltflaeche_bekommt_eine_eigene_zeile(self):
+        self.assertEqual(bento_data.button_rows([500, 100], 300, 8), [[1], [0]])
+        self.assertEqual(bento_data.button_rows([], 300, 8), [])
 
 
 if __name__ == "__main__":
