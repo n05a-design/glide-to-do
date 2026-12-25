@@ -182,3 +182,21 @@ class ScrollPolicyTests(unittest.TestCase):
         self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), None, -1, arten))
         self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), liste, 1, arten))
 
+    def test_field_message_is_text_and_names_its_field(self):
+        message = policy.FieldMessage('Bitte ausfüllen.', 'name')
+        self.assertEqual((message, message.field), ('Bitte ausfüllen.', 'name'))
+        self.assertIsNone(policy.FieldMessage('Ohne Feld').field)
+
+    def test_problem_of_turns_rejections_into_text(self):
+        self.assertIsNone(policy.problem_of(int, '12'))
+        self.assertIn('zwölf', policy.problem_of(int, 'zwölf'))
+        def broken():
+            raise KeyError('Programmfehler')
+        with self.assertRaises(KeyError):
+            policy.problem_of(broken)
+
+    def test_link_problem(self):
+        for good in ('https://example.org/a?b=1', ' http://example.org ', 'mailto:a@example.org'):
+            self.assertIsNone(policy.link_problem(good), good)
+        for bad in ('', 'example.org', 'javascript:alert(1)', 'https://a b', 'https://' + 'a' * policy.LINK_MAX_CHARS):
+            self.assertTrue(policy.link_problem(bad), bad[:40])

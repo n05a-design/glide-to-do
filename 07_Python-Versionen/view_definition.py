@@ -8,6 +8,7 @@ from collections import Counter
 import copy
 from datetime import date, timedelta
 import i18n as glide_i18n
+from interaction_policy import FieldMessage
 
 KEY = 'saved_view_conditions_v1'
 LAYOUT_KEY = 'saved_view_layouts_v1'
@@ -109,11 +110,12 @@ def errors(value):
     if value.get('planned') == 'range':
         start, end = day(value.get('start')), day(value.get('end'))
         if start is None or end is None or start > end:
-            problems.append(glide_i18n.t("mod.view_definition.errors.period_valid_from_to", 'Zeitraum: gültiges Von-/Bis-Datum im Format JJJJ-MM-TT erforderlich.'))
+            problems.append(FieldMessage(glide_i18n.t("mod.view_definition.errors.period_valid_from_to", 'Zeitraum: gültiges Von-/Bis-Datum im Format JJJJ-MM-TT erforderlich.'),
+                                         'end' if start is not None and (end is None or start > end) else 'start'))
     if value.get('effort') in ('at_most', 'at_least'):
         minutes = value.get('minutes')
         if type(minutes) is not int or not 1 <= minutes <= 525600:
-            problems.append(glide_i18n.t("mod.view_definition.errors.effort_1_to_525600", 'Aufwand: 1 bis 525600 Minuten erforderlich.'))
+            problems.append(FieldMessage(glide_i18n.t("mod.view_definition.errors.effort_1_to_525600", 'Aufwand: 1 bis 525600 Minuten erforderlich.'), 'minutes'))
     labels = value.get('exclude_labels', [])
     if not isinstance(labels, list) or len(labels) > 1000 or any(
             not isinstance(label, str) or not label or len(label) > 120 for label in labels):

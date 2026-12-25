@@ -186,7 +186,7 @@ import today_view as glide_today  # noqa: E402
 import content_search as glide_search  # noqa: E402
 import save_comparison as glide_comparison  # noqa: E402
 import view_metrics as glide_metrics  # noqa: E402
-import interaction_policy as glide_interaction
+import interaction_policy as glide_interaction; from interaction_policy import FieldMessage
 import task_selection as glide_selection
 import runtime_config as glide_runtime_config
 import object_references as glide_objects
@@ -3252,10 +3252,10 @@ class DueField(tk.Frame):
         """
         parsed_due = self.app.parse_due_words(self.date_entry.get())
         if parsed_due is None:
-            return None, glide_i18n.t("calendar.invalid_date", "Bitte ein Datum im Format TT.MM.JJJJ eingeben.")
+            return None, FieldMessage(glide_i18n.t("calendar.invalid_date", "Bitte ein Datum im Format TT.MM.JJJJ eingeben."), self.date_entry)
         parsed_time = self.app.parse_due_time_input(self.time_entry.get()) if self.show_time else ""
         if parsed_time is None:
-            return None, glide_i18n.t("calendar.invalid_time", "Bitte eine Uhrzeit im Format HH:MM eingeben.")
+            return None, FieldMessage(glide_i18n.t("calendar.invalid_time", "Bitte eine Uhrzeit im Format HH:MM eingeben."), self.time_entry)
         if not parsed_due:
             return (None, None), None
         return (parsed_due, parsed_time or None), None
@@ -4595,7 +4595,7 @@ class SavedFilters:
                                glide_i18n.t("saved_view.choice.importance_min_low", "Mindestens niedrig"): '1',
                                glide_i18n.t("saved_view.choice.importance_min_medium", "Mindestens mittel"): '2',
                                glide_i18n.t("saved_view.choice.importance_min_high", "Mindestens hoch"): '3'}}
-        extra_fields = {}
+        extra_fields, extra_entries = {}, {}
         for key, title in (('mode', glide_i18n.t("saved_view.field.condition_mode", "Bedingungen verknüpfen (einschließlich der bisherigen Felder)")),
                            ('planned', glide_i18n.t("saved_view.field.planned", "Bearbeitungstag")),
                            ('effort', glide_i18n.t("saved_view.field.effort", "Aufwand")),
@@ -4611,7 +4611,7 @@ class SavedFilters:
                                     ('end', glide_i18n.t("saved_view.field.range_end", "Zeitraum bis (JJJJ-MM-TT)"), ''),
                                     ('minutes', glide_i18n.t("saved_view.field.minutes", "Aufwand in Minuten (für höchstens/mindestens)"), 30)):
             extra_fields[key] = tk.StringVar(master=dialog, value=str(extension.get(key, default)))
-            app._capture_text_field(advanced, title, extra_fields[key])
+            extra_entries[key] = app._capture_text_field(advanced, title, extra_fields[key])
         app._make_field_label(advanced, glide_i18n.t("saved_view.field.exclude_labels", "Labels ausschließen")).pack(anchor='w', pady=(10, 5))
         excluded = extension.get('exclude_labels', [])
         excluded = [value for value in excluded if isinstance(value, str)] if isinstance(excluded, list) else []
@@ -4703,6 +4703,16 @@ class SavedFilters:
         preview.pack(fill="x", pady=(16, 4))
         error = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         error.pack(fill="x")
+        errors = glide_form.FieldErrors(canvas, theme, app_font(10))
+        def show_problems(problems, focus=False):
+            """Der erste Fehler mit Feldbezug steht an seinem Feld, die übrigen Meldungen unten."""
+            at_field = next((problem for problem in problems if getattr(problem, 'field', None)), None)
+            error.configure(text=' '.join(problem for problem in problems if not getattr(problem, 'field', None)))
+            errors.clear()
+            if at_field is not None:
+                if not expanded['value']:
+                    toggle_advanced()
+                errors.show(extra_entries[at_field.field], at_field, focus=focus)
         def read():
             result = {"id": initial["id"], "name": fields["name"].get().strip(), "query": fields["query"].get().strip()}
             result.update({key: mapping[fields[key].get()] for key, mapping in mappings.items()})
@@ -4725,7 +4735,7 @@ class SavedFilters:
         def update(*_args):
             value = read()
             problems = glide_view_definition.errors(value['_view'])
-            error.configure(text=' '.join(problems))
+            show_problems(problems)
             preview.configure(text=glide_i18n.t("saved_view.preview.matches",
                                                 "{count} passende Aufgaben · Gruppen und Überschriften werden nicht mitgezählt.\n"
                                                 "Leere Auswahl bedeutet alle Listen bzw. keine Einschränkung nach Label.",
@@ -4743,14 +4753,15 @@ class SavedFilters:
                 error.configure(text=glide_i18n.t("ui.submit.please_confirm_replacing_the", 'Bitte das Ersetzen der ungültigen Darstellung bestätigen.'))
                 return 'break'
             if problems or original_problems and not repair.get():
-                error.configure(text=' '.join(problems) or glide_i18n.t(
-                    "saved_view.field.confirm_definition_replacement", "Bitte das Ersetzen der ungültigen Definition bestätigen."))
+                show_problems(problems or [glide_i18n.t(
+                    "saved_view.field.confirm_definition_replacement", "Bitte das Ersetzen der ungültigen Definition bestätigen.")], focus=True)
                 return 'break'
+            error.configure(text='')
             if not value["name"] or (value["name"] != initial["name"] and len(value["name"]) > glide_design.TITLE_MAX_CHARS):
-                error.configure(text=glide_i18n.t("saved_view.field.name_length", "Bitte einen Namen mit 1 bis 40 Zeichen eingeben.")); return "break"
+                errors.show(name_entry, glide_i18n.t("saved_view.field.name_length", "Bitte einen Namen mit 1 bis 40 Zeichen eingeben.")); return "break"
             if any(entry["id"] != value["id"] and entry["name"].casefold() == value["name"].casefold()
                    for entry in app.settings["saved_filters"]):
-                error.configure(text=glide_i18n.t("saved_view.field.name_duplicate", "Dieser Name ist bereits vergeben.")); return "break"
+                errors.show(name_entry, glide_i18n.t("saved_view.field.name_duplicate", "Dieser Name ist bereits vergeben.")); return "break"
             result["value"] = value; dialog.destroy(); return "break"
         app._make_dialog_button(actions, glide_i18n.t("saved_view.field.save", "Speichern"),
                                 submit, "confirm").pack(side="right")
@@ -10429,13 +10440,11 @@ class RichNoteEditor(tk.Frame):
         self.flush()
         self.text.mark_set('link_start', selection[0])
         self.text.mark_set('link_end', selection[1])
-        url = self.app.themed_input_dialog('Link', glide_i18n.t("ui.insert_link.https_http_or_mailto", 'https://, http:// oder mailto:'), ok_text=glide_i18n.t("button.apply", 'Übernehmen'))
+        url = self.app.themed_input_dialog('Link', glide_i18n.t("ui.insert_link.https_http_or_mailto", 'https://, http:// oder mailto:'), ok_text=glide_i18n.t("button.apply", 'Übernehmen'),
+                                           check=glide_interaction.link_problem)
         if url is None:
             return 'break'
         url = url.strip()
-        if not re.match(r'^(https?://|mailto:)[^\s]+$', url) or len(url) > 2048:
-            self.app.show_warning('Link', glide_i18n.t("ui.insert_link.please_enter_a_valid", 'Bitte eine gültige Web- oder E-Mail-Adresse eingeben.'))
-            return 'break'
         tag = 'link:' + uuid.uuid4().hex
         self.links[tag] = url
         self.text.tag_configure(tag, foreground=self.app.theme['ui_accent'], underline=True)
@@ -12745,7 +12754,7 @@ class PageEditor(RichNoteEditor):
 
     # --- EDITOR-01: Adressen automatisch als Link (27.11.2026) --------------
     AUTOLINK_SKIP_TAGS = frozenset({'code', 'codeblock'})
-    LINK_PATTERN = re.compile(r'^(https?://|mailto:)[^\s]+$')
+    LINK_PATTERN = glide_interaction.LINK_PATTERN
 
     def autolink_range(self, start, end):
         """Erkannte Adressen zwischen `start` und `end` zu Links machen; True, wenn welche entstanden.
@@ -12811,14 +12820,10 @@ class PageEditor(RichNoteEditor):
             return 'break'
         neu = self.app.themed_input_dialog(
             'Link', glide_i18n.t("ui.insert_link.https_http_or_mailto", 'https://, http:// oder mailto:'),
-            initial=url, ok_text=glide_i18n.t("button.apply", 'Übernehmen'))
+            initial=url, ok_text=glide_i18n.t("button.apply", 'Übernehmen'), check=glide_interaction.link_problem)
         if neu is None:
             return 'break'
         neu = neu.strip()
-        if not self.LINK_PATTERN.match(neu) or len(neu) > 2048:
-            self.app.show_warning('Link', glide_i18n.t(
-                "ui.insert_link.please_enter_a_valid", 'Bitte eine gültige Web- oder E-Mail-Adresse eingeben.'))
-            return 'break'
         self.flush()
         self.links[tag] = neu
         self.flush()
@@ -24569,7 +24574,7 @@ class ListApp:
             row = getattr(button, "_row_owner", "")
             if not row or not self.tree.exists(row):
                 continue
-            selected = row in self.tree.selection()
+            selected = row in self.tree.selection() or self._tree_tag_has(self.tree, "selected_line", row)
             background = self.theme["selection" if selected else "hover" if row in hovered else "card"]
             if not selected and row not in hovered:
                 for tag in self.tree.item(row, "tags"):
@@ -25450,18 +25455,21 @@ class ListApp:
                 or getattr(self, "_inspector_selection_restore", False)):
             return
         explicit = getattr(self, "_inspector_item_id", None)
-        if (explicit and self.tree.winfo_ismapped()
-                and getattr(self, "_inspector_context", None) == self.inspector_context()):
+        # Ohne ausdrücklich geöffnete Aufgabe zeigt der Bereich die ausgewählte.
+        shown = explicit or (getattr(self, "_detail_state", None) or {}).get("item_id")
+        if (shown and self.tree.winfo_ismapped()
+                and (not explicit or getattr(self, "_inspector_context", None) == self.inspector_context())):
             row = self.tree.focus()
             if row not in self.tree.selection():
                 row = next(iter(self.tree.selection()), "")
+            row = self.owner_row_id(row)  # auch die zweite Zeile eines Langtexts gehört zu ihrem Punkt
             item_id = self.in_progress_item_sources.get(row, (None, row))[1]
             found = self.find_item_in_lists(item_id)
-            if found and self.is_schedulable_item(found[0]) and item_id != explicit:
+            if found and self.is_schedulable_item(found[0]) and item_id != shown:
                 self.commit_detail_pane()
                 if getattr(self, "_detail_commit_error", None):
                     old_row = next((value for value in self.iter_tree_ids()
-                        if self.in_progress_item_sources.get(value, (None, value))[1] == explicit), None)
+                        if self.in_progress_item_sources.get(value, (None, value))[1] == shown), None)
                     if old_row:
                         self._inspector_selection_restore = True
                         try:
@@ -25469,13 +25477,17 @@ class ListApp:
                             self.tree.focus(old_row)
                         finally:
                             self._inspector_selection_restore = False
+                        glide_form.focus_error(self._detail_state, glide_i18n.t(
+                            "inspector.error.item_switch", "Erst korrigieren oder verwerfen, dann wechselt Glide zum anderen Punkt."))
                     return
-                self._inspector_item_id = item_id
+                self._inspector_item_id = item_id if explicit else None
         self.sync_detail_pane()
 
     def save_task_inspector(self, event=None):
         self.commit_detail_pane()
-        if not getattr(self, "_detail_commit_error", None):
+        if getattr(self, "_detail_commit_error", None):
+            glide_form.focus_error(self._detail_state)
+        else:
             status = getattr(self, "detail_status", None)
             if status is not None and status.winfo_exists():
                 if getattr(self, "_data_read_only", False):
@@ -25597,7 +25609,7 @@ class ListApp:
         if not discard:
             self.commit_detail_pane()
             if getattr(self, "_detail_commit_error", None):
-                return "break"
+                return glide_form.focus_error(self._detail_state)
         self._inspector_item_id = None
         self._inspector_suppressed = self.inspector_context(), self.get_selected_item_id()
         state = getattr(self, "_detail_state", None)
@@ -26884,6 +26896,7 @@ class ListApp:
             if not zuletzt or zuletzt[0] != fehler or jetzt - zuletzt[1] >= 2.0:
                 self.show_warning(glide_i18n.t("ui.prepare_inspector_switch.edit_in_progress", "Bearbeitung offen"), glide_i18n.t("ui.prepare_inspector_switch.only_then_can_the", '{fehler} Erst danach lässt sich die Ansicht wechseln.', fehler=fehler))
                 self._detail_commit_error_shown = (fehler, time.monotonic())
+            glide_form.focus_error(self._detail_state)
         return False
 
     def detail_pane_has_focus(self):
@@ -26986,7 +26999,7 @@ class ListApp:
             kind.destroy()
         state["fields"] = {}
         state["item_id"] = item.get("id") if item else None
-        state["canvas"] = None
+        state["canvas"] = state["errors"] = None
         breite = (max(280, self.list_frame_outer.inner.winfo_width()) if getattr(self,"_inspector_narrow",False)
                    else self.detail_pane_width()) - 40
         state["baseline"] = self.item_details_snapshot(item) if item else None
@@ -27021,6 +27034,7 @@ class ListApp:
         bind_resize(huelle, anpassen)
         bind_resize(leinwand, anpassen)
         state["canvas"] = leinwand
+        state["errors"] = glide_form.FieldErrors(leinwand, theme, app_font(glide_design.FONT_SIZES["caption"]))
         inhalt = tk.Frame(huelle, bg=theme["card"])
         inhalt.pack(fill="both", expand=True, padx=14, pady=12)
 
@@ -27241,7 +27255,9 @@ class ListApp:
         wiederholung.trace_add("write", lambda *_: (zusatz_zeigen(), self.commit_detail_pane()))
         state["fields"]["repeat"] = {"art": wiederholung, "namen": wiederholungs_namen, "abstand": abstand,
                                      "tage": tage, "ende": ende, "position": positions_wert,
-                                     "weekday_names": repeat_weekdays, "options": repeat_options}
+                                     "weekday_names": repeat_weekdays, "options": repeat_options,
+                                     "felder": {"interval": abstand, "days": tage_zeile.winfo_children()[0], "end": ende,
+                                                "position": positions_zeile, "remaining": repeat_options["entry"]}}
 
         repeat_options["basis"].trace_add("write", lambda *_: self.commit_detail_pane())
         repeat_options["paused"].trace_add("write", lambda *_: self.commit_detail_pane())
@@ -27630,33 +27646,33 @@ class ListApp:
             try:
                 regel = glide_repeat.from_series_fields(art, str(abstand_text).strip(), tage, position, weekday)
             except ValueError as exc:
-                return None, self.localized_repeat_error(str(exc))
+                return None, FieldMessage(self.localized_repeat_error(str(exc)), glide_repeat.series_error_field(art, abstand_text))
         elif art == self.REPEAT_EVERY_N_DAYS:
             roh = str(abstand_text).strip()
             if not roh.isdigit() or not 1 <= int(roh) <= self.REPEAT_MAX_INTERVAL:
-                return None, glide_i18n.t(
+                return None, FieldMessage(glide_i18n.t(
                     "inspector.error.repeat_interval",
                     "Bitte für „alle N Tage\" eine Zahl von 1 bis {n} eingeben.",
-                    n=self.REPEAT_MAX_INTERVAL)
+                    n=self.REPEAT_MAX_INTERVAL), "interval")
             regel["abstand"] = int(roh)
         elif art == self.REPEAT_WEEKDAYS:
             if not tage:
-                return None, glide_i18n.t(
-                    "inspector.error.repeat_weekday", "Bitte mindestens einen Wochentag auswählen.")
+                return None, FieldMessage(glide_i18n.t(
+                    "inspector.error.repeat_weekday", "Bitte mindestens einen Wochentag auswählen."), "days")
             regel["tage"] = list(tage)
         rohes_ende = str(ende_text).strip()
         if rohes_ende:
             geparst = self.parse_due_input(rohes_ende)
             if not geparst:
-                return None, glide_i18n.t(
+                return None, FieldMessage(glide_i18n.t(
                     "inspector.error.repeat_end_date",
-                    "Bitte für das Enddatum ein gültiges Datum eingeben, etwa 31.12.2026.")
+                    "Bitte für das Enddatum ein gültiges Datum eingeben, etwa 31.12.2026."), "end")
             regel["ende"] = geparst
         if options is not None:
             try:
                 regel = glide_repeat.apply_options(regel, **self.repeat_option_values(options))
             except ValueError as exc:
-                return None, self.localized_repeat_error(str(exc))
+                return None, FieldMessage(self.localized_repeat_error(str(exc)), "remaining")
         return regel, None
 
     @staticmethod
@@ -27843,18 +27859,18 @@ class ListApp:
         return "break"
 
     def detail_pane_values(self, item):
-        """Die Felder des Bereichs als Maskenergebnis – oder (None, Fehlertext)."""
+        """Die Felder des Bereichs als Maskenergebnis – oder (None, Fehlertext mit seinem Feld)."""
         felder = self._detail_state["fields"]
         details = self.item_details_snapshot(item)
         if "text" in felder:
             feld = felder["text"]
             text = (feld.get("1.0", "end-1c") if isinstance(feld, tk.Text) else feld.get()).strip()
             if not text:
-                return None, glide_i18n.t("inspector.error.empty_title", "Der Titel darf nicht leer sein.")
+                return None, FieldMessage(glide_i18n.t("inspector.error.empty_title", "Der Titel darf nicht leer sein."), feld)
             if text != item.get("text", "") and len(text) > self.CONTAINER_TITLE_MAX:
-                return None, glide_i18n.t(
+                return None, FieldMessage(glide_i18n.t(
                     "inspector.error.title_too_long",
-                    "Der Titel darf höchstens 40 Zeichen enthalten. Längeren Text bitte in die Beschreibung übernehmen.")
+                    "Der Titel darf höchstens 40 Zeichen enthalten. Längeren Text bitte in die Beschreibung übernehmen."), feld)
             details["text"] = text
         if "importance" in felder:
             namen = felder.get("importance_names") or {
@@ -27880,10 +27896,10 @@ class ListApp:
                     teile["position"], weekday_names=teile.get("weekday_names")),
                 options=teile["options"])
             if fehler:
-                return None, fehler
+                return None, FieldMessage(fehler, teile["felder"][fehler.field])
             if regel and not details["due"]:
-                return None, glide_i18n.t(
-                    "inspector.error.repeat_needs_due", "Eine Wiederholung braucht ein Fälligkeitsdatum.")
+                return None, FieldMessage(glide_i18n.t(
+                    "inspector.error.repeat_needs_due", "Eine Wiederholung braucht ein Fälligkeitsdatum."), felder["due"].date_entry)
             baseline_rule = (self._detail_state.get("baseline") or {}).get("repeat") or {}
             if (regel and baseline_rule.get("art") == regel.get("art")
                     and baseline_rule.get("rrule") == regel.get("rrule")
@@ -27903,7 +27919,7 @@ class ListApp:
                     if self.reminder_config(reminder) == self.reminder_config(baseline_reminder)
                     else reminder)
             except (ValueError, OverflowError, OSError) as exc:
-                return None, str(exc)
+                return None, FieldMessage(exc, getattr(exc, "field", None))
         if "planned" in felder:
             gelesen, fehler = felder["planned"].read()
             if fehler:
@@ -27912,13 +27928,13 @@ class ListApp:
         if "estimated_minutes" in felder:
             roh = felder["estimated_minutes"].get().strip()
             if roh and not roh.isdigit():
-                return None, glide_i18n.t("inspector.error.effort_number", "Der Aufwand ist eine Zahl in Minuten.")
+                return None, FieldMessage(glide_i18n.t("inspector.error.effort_number", "Der Aufwand ist eine Zahl in Minuten."), felder["estimated_minutes"])
             details["estimated_minutes"] = int(roh) if roh else None
         if "time_spent_minutes" in felder:
             roh = felder["time_spent_minutes"].get().strip()
             if roh and (not roh.isdigit() or int(roh) > self.MAX_TIME_SPENT_MINUTES):
-                return None, glide_i18n.t(
-                    "inspector.error.time_spent_number", "Die erfasste Zeit ist eine Zahl in Minuten.")
+                return None, FieldMessage(glide_i18n.t(
+                    "inspector.error.time_spent_number", "Die erfasste Zeit ist eine Zahl in Minuten."), felder["time_spent_minutes"])
             details["time_spent_minutes"] = int(roh) if roh else None
         if "labels" in felder:
             details["labels"] = felder["labels"].read()
@@ -28001,6 +28017,7 @@ class ListApp:
         tk.Label(body,text=baseline["text"],font=app_font(10),wraplength=420,justify="left",anchor="w",
                  bg=self.theme["bg"],fg=self.theme["muted"]).pack(fill="x",pady=(0,10))
         focus = None
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
         if field in ("planned", "due"):
             prefix = "planned_date" if field == "planned" else "due"
             time_key = "planned_time" if field == "planned" else "due_time"
@@ -28014,8 +28031,8 @@ class ListApp:
                 preview.pack(fill="x",pady=(8,0))
                 def capacity(*_args):
                     parsed,error=picker.read()
-                    preview.configure(text=error or (self.planning_available_text(parsed[0],[item_id])
-                                                     if parsed[0] else glide_i18n.t("ui.capacity.no_work_day", "Ohne Bearbeitungstag")))
+                    preview.configure(text=("" if error == errors.text else error) if error else (
+                                                     self.planning_available_text(parsed[0],[item_id]) if parsed[0] else glide_i18n.t("ui.capacity.no_work_day", "Ohne Bearbeitungstag")))
                 picker.on_change = capacity
                 picker.date_entry.bind("<KeyRelease>",capacity,add="+")
                 capacity()
@@ -28046,8 +28063,12 @@ class ListApp:
             if field in ("planned","due"):
                 parsed,error=picker.read()
                 if error:
-                    status.configure(text=error)
+                    status.configure(text="")
+                    errors.show(error.field, error)
+                    if field == "planned":
+                        capacity()
                     return "break"
+                errors.clear()
                 entered[prefix],entered[time_key]=parsed
             elif field=="importance":
                 entered["importance"]=names[variable.get()]
@@ -28080,7 +28101,7 @@ class ListApp:
         dialog.protocol("WM_DELETE_WINDOW",cancel)
         dialog._glide_task_field={"item_id":item_id,"field":field,"picker":picker if field!="importance" else None,
                                  "variable":variable if field=="importance" else None,
-                                 "submit":submit,"cancel":cancel,"status":status}
+                                 "submit":submit,"cancel":cancel,"status":status,"errors":errors}
         self._center_dialog(dialog,min_width=360)
         if anchor is not None:
             try:
@@ -28129,7 +28150,7 @@ class ListApp:
         try:
             entered,error = self.detail_pane_values(item)
             if error:
-                raise ValueError(error)
+                raise CaptureFieldError(getattr(error, "field", None), error)
             current = self.item_details_snapshot(item)
             edit = glide_task_editing.merge(state.get("baseline") or current,entered,current)
             if edit.changed and getattr(self,"_data_read_only",False):
@@ -28138,10 +28159,18 @@ class ListApp:
             return False
         except ValueError as exc:
             self._detail_commit_error = str(exc)
+            # HQA-028: Was zu einem Feld gehört, steht an diesem Feld; unten bleiben Meldungen ohne Feldbezug.
+            feld, meldung = getattr(exc, "field", None), ""
+            if feld is not None:
+                state["errors"].show(feld, exc, focus=False)
+            else:
+                state["errors"].clear()
+                meldung = glide_i18n.t("ui.commit_detail_pane.check_the_input_or", '{str} · Eingabe prüfen oder aktuellen Stand laden.', str=str(exc))
             status = getattr(self,"detail_status",None)
             if status is not None and status.winfo_exists():
-                status.configure(text=glide_i18n.t("ui.commit_detail_pane.check_the_input_or", '{str} · Eingabe prüfen oder aktuellen Stand laden.', str=str(exc)), fg=self.theme["delete"])
+                status.configure(text=meldung, fg=self.theme["delete"])
             return False
+        state["errors"].clear()
         status = getattr(self,"detail_status",None)
         if status is not None and status.winfo_exists():
             status.configure(text="")
@@ -30990,19 +31019,16 @@ class ListApp:
                 return False
             value = result[0]
         elif operation == 'estimated_minutes':
+            def problem(text):
+                if text.strip() and self.parse_csv_minutes(text) is None:
+                    return glide_i18n.t("ui.choose_home_batch_value.please_enter_a_duration", 'Bitte eine Dauer von 1 bis {max_estimated_minutes} Minuten eingeben.', max_estimated_minutes=self.MAX_ESTIMATED_MINUTES)
+
             entered = self.themed_input_dialog(glide_i18n.t("ui.choose_home_batch_value.effort_for_selection", 'Aufwand für Auswahl'),
                 glide_i18n.t("ui.choose_home_batch_value.effort_per_task_e", 'Aufwand je Aufgabe, z. B. 45 min oder 1,5 h. Leer entfernt die Schätzung.'),
-                initial=str(items[0].get('estimated_minutes') or ''))
-            if entered is None:
+                initial=str(items[0].get('estimated_minutes') or ''), check=problem)
+            if entered is None or problem(entered):
                 return False
-            try:
-                value = self.parse_csv_minutes(entered) if entered.strip() else None
-            except (ValueError, OverflowError):
-                value = None
-            if entered.strip() and value is None:
-                self.show_warning(glide_i18n.t("ui.choose_home_batch_value.effort_for_selection", 'Aufwand für Auswahl'),
-                                  glide_i18n.t("ui.choose_home_batch_value.please_enter_a_duration", 'Bitte eine Dauer von 1 bis {max_estimated_minutes} Minuten eingeben.', max_estimated_minutes=self.MAX_ESTIMATED_MINUTES))
-                return False
+            value = self.parse_csv_minutes(entered)
         else:
             return False
         if owner != str(SAVE_FILE):
@@ -34488,14 +34514,9 @@ class ListApp:
             self.show_info(glide_i18n.t("menu.view.labels", 'Labels'), glide_i18n.t("ui.create_label_interactively.at_most_labels_are", 'Es sind höchstens {max_labels} Labels möglich.', max_labels=self.MAX_LABELS), parent=owner)
             return None
         with self.modal_over(parent):
-            name = self.themed_input_dialog(glide_i18n.t("ui.create_label_interactively.new_label", 'Neues Label'), glide_i18n.t("ui.create_label_interactively.label_name", 'Name des Labels:'), ok_text=glide_i18n.t("ui.create_area.create", 'Anlegen'))
+            name = self.themed_input_dialog(glide_i18n.t("ui.create_label_interactively.new_label", 'Neues Label'), glide_i18n.t("ui.create_label_interactively.label_name", 'Name des Labels:'), ok_text=glide_i18n.t("ui.create_area.create", 'Anlegen'),
+                                            check=lambda text: glide_task_editing.label_name_problem(self.labels, text, max_labels=self.MAX_LABELS, max_length=self.LABEL_NAME_INPUT_LIMIT))
         if name is None:
-            return None
-        try:
-            name = glide_task_editing.new_label_name(self.labels, name,
-                max_labels=self.MAX_LABELS, max_length=self.LABEL_NAME_INPUT_LIMIT)
-        except ValueError as exc:
-            self.show_warning(glide_i18n.t("info.title", 'Hinweis'), str(exc), parent=owner)
             return None
         with self.modal_over(parent):
             color = self.choose_label_color(preview_name=name)
@@ -34516,11 +34537,13 @@ class ListApp:
             change.mark()
         return label if change.saved else None
 
-    def themed_input_dialog(self, title, prompt="", initial="", ok_text="OK", accent_key="confirm", title_limit=False):
+    def themed_input_dialog(self, title, prompt="", initial="", ok_text="OK", accent_key="confirm", title_limit=False, check=None):
         """Modaler, an Hell-/Dunkelmodus angepasster Texteingabe-Dialog.
 
         Verhält sich wie simpledialog.askstring: liefert den eingegebenen Text
         oder None bei Abbruch (Escape / Abbrechen / Fenster schließen).
+        `check(Text)` nennt den Grund, warum eine Eingabe nicht gilt, sonst
+        None: Der Grund steht am Feld und die Eingabe bleibt stehen (HQA-028).
         """
         result = {"value": None}
 
@@ -34568,10 +34591,14 @@ class ListApp:
         entry.select_range(0, "end")
 
         button_row = form.footer
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
 
         def submit(event=None):
+            problem = check(entry.get()) if check is not None else None
             if title_limit and entry.get() != initial and len(entry.get()) > self.CONTAINER_TITLE_MAX:
-                self.show_warning(glide_i18n.t("ui.submit.title", "Titel"), glide_i18n.t("ui.submit.the_changed_title_may", "Der geänderte Titel darf höchstens 40 Zeichen enthalten."), parent=dialog)
+                problem = glide_i18n.t("ui.submit.the_changed_title_may", "Der geänderte Titel darf höchstens 40 Zeichen enthalten.")
+            if problem:
+                errors.show(entry, problem)
                 return "break"
             result["value"] = entry.get()
             dialog.destroy()
@@ -34861,6 +34888,7 @@ class ListApp:
             value=tr_table(self.FOLDER_KINDS).get((page or {}).get("folder_kind"), tr_table(self.FOLDER_KINDS)["standard"])["label"]
         )
         attachments = copy.deepcopy(page.get("attachments", [])) if page is not None else []
+        errors = glide_form.FieldErrors(left, self.theme, app_font(10))
         if page is not None:
             body.columnconfigure(1, weight=2, minsize=360)
             right = tk.Frame(body, bg=self.theme["bg"])
@@ -34893,9 +34921,9 @@ class ListApp:
         def submit(event=None):
             title = title_entry.get().strip() if title_editable else str(title_value or "")
             if title_editable and not title:
-                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."), parent=dialog)
-                title_entry.focus_set()
+                errors.show(title_entry, glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
                 return "break"
+            errors.clear()
             details = {"title": title, "note": note_text.get("1.0", "end-1c")}
             if page is not None:
                 stored = self._store_pending_attachments(attachments, dialog)
@@ -35113,8 +35141,11 @@ class ListApp:
                     parent=dialog,
                 )
                 return
+            def problem(text):
+                return glide_task_editing.label_name_problem([other for other in self.labels if other['id'] != label['id']], text,
+                                                             max_labels=self.MAX_LABELS, max_length=self.LABEL_NAME_INPUT_LIMIT)
             name = self.themed_input_dialog(
-                glide_i18n.t("ui.rename_label.rename_label", "Label umbenennen"), glide_i18n.t("ui.rename_label.new_name", "Neuer Name:"), initial=label.get("name", ""), ok_text=glide_i18n.t("button.save", "Speichern")
+                glide_i18n.t("ui.rename_label.rename_label", "Label umbenennen"), glide_i18n.t("ui.rename_label.new_name", "Neuer Name:"), initial=label.get("name", ""), ok_text=glide_i18n.t("button.save", "Speichern"), check=problem
             )
             if name is None or self.refresh_data_lock() is False or getattr(self, '_data_read_only', False):
                 return
@@ -35122,19 +35153,8 @@ class ListApp:
             if label is None or self.is_system_label(label):
                 return
             name = name.strip()
-            if len(name) > self.LABEL_NAME_INPUT_LIMIT:
-                self.show_warning(
-                    glide_i18n.t("info.title", "Hinweis"),
-                    glide_i18n.t("ui.rename_label.label_names_may_be", 'Labelnamen dürfen höchstens {label_name_input_limit} Zeichen lang sein – so viel zeigt die Labelspalte einer Liste.', label_name_input_limit=self.LABEL_NAME_INPUT_LIMIT),
-                    parent=dialog,
-                )
-                return
-            if not name:
-                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.rename_label.please_enter_a_name", "Bitte einen Namen eingeben."), parent=dialog)
-                return
-            existing = self.get_label_by_name(name)
-            if existing is not None and existing is not label:
-                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.rename_label.a_label_with_this", "Es gibt bereits ein Label mit diesem Namen."), parent=dialog)
+            if problem(name):  # Der Bestand kann sich hinter dem Dialog geändert haben.
+                self.show_warning(glide_i18n.t("info.title", "Hinweis"), problem(name), parent=dialog)
                 return
             if name == label.get("name"):
                 return
@@ -35424,9 +35444,9 @@ class ListApp:
                              glide_i18n.t("inspector.reminder.choice.custom", "Eigener Abstand")))
         block.mode_var = tk.StringVar(value=selected)
         block.reminder_choices = choices
-        border, _button = self._make_option_menu(block, block.mode_var, list(choices))
+        border, mode_button = self._make_option_menu(block, block.mode_var, list(choices))
         border.pack(fill="x")
-        glide_core_accessibility.bind_choice(_button, glide_i18n.t("inspector.reminder", "Erinnerung"))
+        glide_core_accessibility.bind_choice(mode_button, glide_i18n.t("inspector.reminder", "Erinnerung"))
         custom = tk.Frame(block, bg=self.theme["bg"])
         self._make_field_label(custom, glide_i18n.t(
             "inspector.reminder.custom_minutes", "Minuten vor der Fälligkeit (0 bis 525600)")).pack(anchor="w")
@@ -35493,19 +35513,22 @@ class ListApp:
             if value == "fixed":
                 parsed, error = block.fixed_field.read()
                 if error:
-                    raise ValueError(error)
+                    raise CaptureFieldError(error.field, error)
+                error = glide_interaction.problem_of(self.local_reminder_time, *parsed)
+                if error:
+                    raise CaptureFieldError(block.fixed_field.time_entry if parsed[0] else block.fixed_field.date_entry, error)
                 proposed = {"mode": "fixed", "at": self.local_reminder_time(*parsed)}
                 if current and current["mode"] == "fixed" and parsed == (default.date().isoformat(), default.strftime("%H:%M")):
                     proposed["at"] = current["at"]
             else:
                 if not due:
-                    raise ValueError(glide_i18n.t(
+                    raise CaptureFieldError(mode_button, glide_i18n.t(
                         "inspector.error.reminder_needs_due",
                         "Eine relative Benachrichtigung braucht eine Fälligkeit. Alternativ einen festen Zeitpunkt wählen."))
                 if value == "custom":
                     raw = block.minutes_var.get().strip()
-                    if not raw.isascii() or not raw.isdigit() or len(raw) > 6:
-                        raise ValueError(glide_i18n.t(
+                    if not raw.isascii() or not raw.isdigit() or len(raw) > 6 or int(raw) > 525600:
+                        raise CaptureFieldError(minutes_entry, glide_i18n.t(
                             "inspector.error.reminder_minutes",
                             "Bitte den Abstand als ganze Zahl von Minuten eingeben."))
                     value = int(raw)
@@ -35566,12 +35589,12 @@ class ListApp:
             if apply_fields is None or apply_fields["planned_date"].get():
                 value, error = day_field.read()
                 if error:
-                    raise ValueError(glide_i18n.t("ui.read.planned_day", 'Bearbeitungstag: {error}', error=error))
+                    raise CaptureFieldError(error.field, glide_i18n.t("ui.read.planned_day", 'Bearbeitungstag: {error}', error=error))
                 changes["planned_date"] = value[0]
             if apply_fields is None or apply_fields["estimated_minutes"].get():
                 raw = entry.get().strip()
-                if raw and (len(raw) > 5 or not raw.isascii() or not raw.isdigit()):
-                    raise ValueError(glide_i18n.t("ui.read.effort_enter_whole_minutes", 'Aufwand: ganze Minuten von 1 bis {max_estimated_minutes} eingeben oder das Feld leeren.', max_estimated_minutes=self.MAX_ESTIMATED_MINUTES))
+                if raw and not (len(raw) <= 5 and raw.isascii() and raw.isdigit() and 1 <= int(raw) <= self.MAX_ESTIMATED_MINUTES):
+                    raise CaptureFieldError(entry, glide_i18n.t("ui.read.effort_enter_whole_minutes", 'Aufwand: ganze Minuten von 1 bis {max_estimated_minutes} eingeben oder das Feld leeren.', max_estimated_minutes=self.MAX_ESTIMATED_MINUTES))
                 changes["estimated_minutes"] = int(raw) if raw else None
             self.normalize_planning(**changes)
             return changes
@@ -35599,13 +35622,14 @@ class ListApp:
                   for key in keys}
         apply_fields = {key: tk.BooleanVar(value=len(items) == 1) for key in keys}
         read = self._make_planning_editor(outer, dialog, common, apply_fields)
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
         result = {"value": None}
 
         def submit(event=None):
             try:
                 result["value"] = read()
-            except ValueError as exc:
-                self.show_warning(glide_i18n.t("ui.submit.planning", "Planung"), str(exc), parent=dialog)
+            except CaptureFieldError as exc:
+                errors.show(exc.field, exc)
                 return "break"
             dialog.destroy()
             return "break"
@@ -35714,6 +35738,7 @@ class ListApp:
         form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y,
                                  footer_gap=12, fluid=opening_width)
         inner, footer, sync_scroll = form.body, form.footer, form.fit
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
 
         title_label = glide_form.wrapped_label(inner, self.theme, title, app_font(16, "bold"), width=640)
         title_label.pack(anchor="w", pady=(0, 6))
@@ -35962,6 +35987,7 @@ class ListApp:
         glide_form.wrap_with(repeat_detail, repeat_preview)
 
         def repeat_detail_sichtbarkeit(*_args):
+            errors.clear()  # Mit der Art wechseln die Felder darunter.
             art = repeat_by_name.get(repeat_var.get(), self.REPEAT_NONE)
             for zeile in (interval_row, weekday_row, position_row, end_row, repeat_options_row):
                 zeile.pack_forget()
@@ -36005,7 +36031,9 @@ class ListApp:
             rule, error = gelesene_wiederholung()
             parsed, due_error = due_field.read()
             due = parsed[0] if parsed else None
-            repeat_preview.configure(text=error or due_error or self.repeat_preview_text(rule, due))
+            error = error or due_error
+            # Was schon am Feld steht, wiederholt die Vorschau nicht.
+            repeat_preview.configure(text=("" if error == errors.text else error) if error else self.repeat_preview_text(rule, due))
 
         preview_traces = [(variable, variable.trace_add("write", refresh_repeat_preview))
             for variable in (repeat_var, interval_var, end_var, *position_vars, *weekday_vars,
@@ -36270,58 +36298,48 @@ class ListApp:
         form_state["relations_grid"] = relations_grid
         activate_tab("content")
 
+        repeat_widgets = {"interval": interval_entry, "days": weekday_boxes.winfo_children()[0], "end": end_entry,
+                          "position": position_row, "remaining": repeat_options["entry"]}
+
+        def fail(key, widget, text):
+            """Zeigt den Fehler im Reiter seines Feldes direkt unter dem Feld."""
+            activate_tab(glide_design.item_form_tab_for(key))
+            errors.show(widget, text)
+            refresh_repeat_preview()
+            return "break"
+
         def submit(event=None):
+            errors.clear()
             text = read_title()
             if not text:
-                activate_tab(glide_design.item_form_tab_for("title"))
-                self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."), parent=dialog)
-                title_widget.focus_set()
-                return "break"
+                return fail("title", title_widget, glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
 
             if text != initial_title and len(text) > self.CONTAINER_TITLE_MAX:
-                activate_tab(glide_design.item_form_tab_for("title"))
-                self.show_warning(glide_i18n.t("ui.submit.title", "Titel"), glide_i18n.t("ui.submit.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Bitte die Beschreibung für längere Inhalte nutzen."), parent=dialog)
-                title_widget.focus_set()
-                return "break"
+                return fail("title", title_widget, glide_i18n.t("ui.submit.the_title_may_contain", "Der Titel darf höchstens 40 Zeichen enthalten. Bitte die Beschreibung für längere Inhalte nutzen."))
 
             due_value = due_time_value = None
             planning = self.normalize_planning()
             if schedulable:
                 try:
                     planning = read_planning()
-                except ValueError as exc:
-                    activate_tab(glide_design.item_form_tab_for("planning"))
-                    self.show_warning(glide_i18n.t("ui.submit.planning", "Planung"), str(exc), parent=dialog)
-                    return "break"
+                except CaptureFieldError as exc:
+                    return fail("planning", exc.field, exc)
                 parsed, error = due_field.read()
                 if error:
-                    activate_tab(glide_design.item_form_tab_for("due"))
-                    self.show_warning(glide_i18n.t("calendar.title.due", "Fälligkeit"), error, parent=dialog)
-                    due_field.focus_set()
-                    return "break"
+                    return fail("due", error.field, error)
                 due_value, due_time_value = parsed
 
             wiederholung, wiederholungsfehler = gelesene_wiederholung()
             if wiederholungsfehler:
-                activate_tab(glide_design.item_form_tab_for("repeat"))
-                self.show_warning(glide_i18n.t("info.title", "Hinweis"), wiederholungsfehler, parent=dialog)
-                return "break"
+                return fail("repeat", repeat_widgets[wiederholungsfehler.field], wiederholungsfehler)
             if wiederholung and not due_value:
-                activate_tab(glide_design.item_form_tab_for("due"))
-                self.show_warning(
-                    glide_i18n.t("info.title", "Hinweis"),
-                    glide_i18n.t("ui.submit.a_repeat_needs_a", "Eine Wiederholung braucht ein Fälligkeitsdatum – sonst gibt es "
-                    "keinen Termin, von dem aus gerechnet werden könnte."),
-                    parent=dialog,
-                )
-                due_field.focus_set()
-                return "break"
+                return fail("due", due_field.date_entry, glide_i18n.t(
+                    "ui.submit.a_repeat_needs_a", "Eine Wiederholung braucht ein Fälligkeitsdatum – sonst gibt es "
+                    "keinen Termin, von dem aus gerechnet werden könnte."))
             try:
                 reminder_value = read_reminder(due_value) if schedulable else None
-            except (ValueError, OverflowError, OSError) as exc:
-                activate_tab(glide_design.item_form_tab_for("reminder"))
-                self.show_warning(glide_i18n.t("inspector.reminder.notification", "Benachrichtigung"), str(exc), parent=dialog)
-                return "break"
+            except CaptureFieldError as exc:
+                return fail("reminder", exc.field, exc)
             stored_attachments = self._store_pending_attachments(attachments, dialog)
             if stored_attachments is None:
                 activate_tab(glide_design.item_form_tab_for("attachments"))
@@ -36330,16 +36348,10 @@ class ListApp:
             raw_time = planned_time_var.get().strip()
             planned_time_value = self.normalize_due_time(raw_time) if raw_time else None
             if raw_time and planned_time_value is None:
-                activate_tab(glide_design.item_form_tab_for("planned_time"))
-                self.show_warning(glide_i18n.t("ui.submit.time", "Uhrzeit"), glide_i18n.t("ui.submit.please_enter_the_time", "Bitte die Uhrzeit als HH:MM eingeben, etwa 09:30."), parent=dialog)
-                planned_time_entry.focus_set()
-                return "break"
+                return fail("planned_time", planned_time_entry, glide_i18n.t("ui.submit.please_enter_the_time", "Bitte die Uhrzeit als HH:MM eingeben, etwa 09:30."))
             raw_spent = spent_var.get().strip()
             if raw_spent and (not raw_spent.isdigit() or int(raw_spent) > self.MAX_TIME_SPENT_MINUTES):
-                activate_tab(glide_design.item_form_tab_for("spent"))
-                self.show_warning(glide_i18n.t("ui.submit.tracked_time", "Erfasste Zeit"), glide_i18n.t("ui.submit.please_enter_whole_minutes", "Bitte ganze Minuten eingeben."), parent=dialog)
-                spent_entry.focus_set()
-                return "break"
+                return fail("spent", spent_entry, glide_i18n.t("ui.submit.please_enter_whole_minutes", "Bitte ganze Minuten eingeben."))
             chosen_kind = kind_by_name.get(kind_var.get(), self.ITEM_KIND_TASK)
             target_list_id = None
             if list_choices:
@@ -41635,9 +41647,7 @@ class ListApp:
         auswahl = baum.selection()
         if len(auswahl) != 1:
             return
-        for anderer in [getattr(self, "system_listbox", None)] + self.sidebar_trees():
-            if anderer is not None and anderer is not baum and anderer.selection():
-                anderer.selection_remove(*anderer.selection())
+        glide_sidebar_host.release_other_sections(self, baum)
         kapitel = getattr(self, "sidebar_chapter_rows", {}).get(auswahl[0])
         if kapitel:
             page_id, key = kapitel
@@ -42047,9 +42057,7 @@ class ListApp:
             else:
                 self.settings["sidebar_secondary_expanded"] = expanded
             return
-        for baum in self.sidebar_trees():
-            if baum.selection():
-                baum.selection_remove(*baum.selection())
+        glide_sidebar_host.release_other_sections(self, self.system_listbox)
         row = self.sidebar_iid_to_row.get(selection[0])
         if row == ("view", self.HOME_VIEW) and self.view_mode != self.HOME_VIEW:
             self.set_home_view()
@@ -42081,13 +42089,7 @@ class ListApp:
         selection = self.sidebar_listbox.selection()
         if not selection:
             return
-        if selection and hasattr(self, "system_listbox"):
-            system_selection = self.system_listbox.selection()
-            if system_selection:
-                self.system_listbox.selection_remove(*system_selection)
-        for bereich in (getattr(self, "pages_listbox", None), getattr(self, "notes_listbox", None)):
-            if selection and bereich is not None and bereich.selection():
-                bereich.selection_remove(*bereich.selection())
+        glide_sidebar_host.release_other_sections(self, self.sidebar_listbox)
         # Bei Mehrfachauswahl bleibt die geöffnete Seite unverändert; sonst
         # würde jede Bereichsauswahl ungewollt die Ansicht umschalten.
         if len(selection) > 1:
@@ -42939,9 +42941,7 @@ class ListApp:
         if iid in getattr(self, "sidebar_chapter_rows", {}):
             return self.show_sidebar_chapter_menu(event, tree, iid)
         self.cancel_sidebar_rename()
-        for anderer in [getattr(self, "system_listbox", None)] + self.sidebar_trees():
-            if anderer is not None and anderer is not tree and anderer.selection():
-                anderer.selection_remove(*anderer.selection())
+        glide_sidebar_host.release_other_sections(self, tree)
         if tree is self.system_listbox or tree in bereiche:
             if iid not in tree.selection():
                 tree.selection_set(iid)
@@ -44131,7 +44131,7 @@ class ListApp:
         drawing_size_var = tk.StringVar(value="128 × 128")
         if is_list:
             label(glide_i18n.t("ui.themed_page_details_dialog.list_type", "Listenart"))
-            kind_frame, _ = self._make_option_menu(
+            kind_frame, kind_button = self._make_option_menu(
                 primary, list_kind_var, [info["label"] for key, info in tr_table(self.LIST_KINDS).items()
                                          if glide_sidebar.accepts(section, "list", key, eltern.get("folder_kind", "standard") if eltern else None)]
                 + ([tr_table(self.BOARD_KIND_LABEL)] if section == "lists" else []))
@@ -44161,7 +44161,7 @@ class ListApp:
             list_kind_var.trace_add("write", show_size)
         else:
             label(glide_i18n.t("ui.themed_page_details_dialog.folder_type", "Ordnerart"))
-            kind_frame, _ = self._make_option_menu(primary, folder_kind_var,
+            kind_frame, kind_button = self._make_option_menu(primary, folder_kind_var,
                                                    [info["label"] for key, info in tr_table(self.FOLDER_KINDS).items() if glide_sidebar.accepts(section, "folder", key)])
             kind_frame.pack(fill="x")
         title_var, color_var = tk.StringVar(), tk.StringVar(value=glide_i18n.t("inspector.color.none", "Keine Farbe"))
@@ -44222,7 +44222,7 @@ class ListApp:
                     name += f" ({index})"
                 template_map[name] = template["id"]
         label(glide_i18n.t("ui.create_container_dialog.content_from_template", "Inhalt aus Vorlage"))
-        template_frame, _ = self._make_option_menu(primary, template_var, list(template_map))
+        template_frame, template_button = self._make_option_menu(primary, template_var, list(template_map))
         template_frame.pack(fill="x")
         panel = secondary
         label(glide_i18n.t("menu.view.labels", "Labels"))
@@ -44236,12 +44236,12 @@ class ListApp:
         note = tk.Text(note_field, height=4, wrap="word", font=app_font(11), relief="flat", bd=0, highlightthickness=0, padx=8, pady=8,
                        bg=self.theme["input"], fg=self.theme["text"], insertbackground=self.theme["text"])
         note.pack(fill="both", expand=True)
-        error = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"], wraplength=480, anchor="w")
-        error.pack(fill="x")
+        errors = glide_form.FieldErrors(canvas, self.theme, app_font(10))
         def submit():
+            errors.clear()
             title = title_var.get().strip()
             if not title:
-                error.configure(text=glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
+                errors.show(title_entry, glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
                 return
             label_ids = label_picker.read()
             color = next((key for name, key in tr_table(self.LIST_COLOR_CHOICES) if name == color_var.get()), None)
@@ -44260,7 +44260,7 @@ class ListApp:
             container = (parent_folder or {}).get("folder_kind", "standard") if parent_folder else None
             if not glide_sidebar.accepts(target_section, kind, candidate_kind, container) or (
                     template_id and not self.sidebar_template_allowed(template, target_section, parent)):
-                error.configure(text=glide_i18n.t("ui.submit.this_type_does_not", 'Diese Art gehört nicht in den Bereich {wert}.', wert=glide_i18n.t(f"sidebar.{target_section}", glide_sidebar.TITLES[target_section])))
+                errors.show(template_button if template_id else kind_button, glide_i18n.t("ui.submit.this_type_does_not", 'Diese Art gehört nicht in den Bereich {wert}.', wert=glide_i18n.t(f"sidebar.{target_section}", glide_sidebar.TITLES[target_section])))
                 return
             # Seit 3.30 (ZF-120) nimmt ein Tagebuch jede Inhaltsart auf; der
             # frühere Notizzwang für Aufgabenlisten entfällt.
@@ -44268,7 +44268,8 @@ class ListApp:
             if journal_parent and is_list and moment["field"] is not None:
                 gelesen, fehler = moment["field"].read()
                 if fehler or not gelesen or not gelesen[0]:
-                    error.configure(text=fehler or glide_i18n.t("ui.submit.please_choose_a_moment", "Bitte ein Momentdatum für das Notizbuch wählen."))
+                    errors.show(fehler.field if fehler else moment["field"].date_entry,
+                                fehler or glide_i18n.t("ui.submit.please_choose_a_moment", "Bitte ein Momentdatum für das Notizbuch wählen."))
                     return
                 moment_date = gelesen[0]
             if template_id:
@@ -47600,6 +47601,8 @@ class ListApp:
                 self.tree.tag_configure(f"listcolor_{color_key}", foreground=self.theme[color_key])
             for color_key in self.ITEM_COLOR_KEYS:
                 self.tree.tag_configure(f"itemcolor_{color_key}", foreground=self.theme[color_key])
+            # Zuletzt angelegt und damit stärker als jede Textfarbe darüber.
+            self.tree.tag_configure("selected_line", background=self.theme["selection"], foreground=self.theme["selection_text"])
 
         for button in self.buttons:
             color_key = getattr(button, "color_key", "accent")
@@ -49314,25 +49317,13 @@ class ListApp:
 
     def ask_attachment_name(self, original, parent=None):
         """Fragt einen zulässigen Namen ab; None bei Abbruch. Die Endung bleibt erhalten."""
-        vorschlag = glide_attachment_names.shortened_name(original)
         grenze = glide_attachment_names.NAME_MAX_CHARS
-        while True:
-            antwort = self.themed_input_dialog(
+        antwort = self.themed_input_dialog(
                 glide_i18n.t("ui.ask_attachment_name.rename_attachment", "Anhang umbenennen"),
                 glide_i18n.t("ui.ask_attachment_name.has_characters_attachment_names", '„{clip_title}“ hat {len} Zeichen. Anhangsnamen dürfen höchstens {grenze} Zeichen haben, damit Glide die Datei überall öffnen und ändern kann. Bitte einen kürzeren Namen wählen – ohne Umbenennen wird die Datei nicht übernommen.', clip_title=glide_design.clip_title(original, 60), len=len(original), grenze=grenze),
-                initial=vorschlag, ok_text=glide_i18n.t("button.apply", "Übernehmen"), title_limit=True)
-            if antwort is None:
-                return None
-            name = glide_attachment_names.keep_extension(antwort, original)
-            problem = glide_attachment_names.name_problem(name)
-            if problem is None:
-                return name
-            if name != " ".join(str(antwort or "").split()) and glide_attachment_names.too_long(name):
-                # Die Endung kam erst nach der Eingabe dazu (Prüfbefund H5).
-                _stamm, endung = glide_attachment_names.split_extension(name)
-                problem = (glide_i18n.t("ui.ask_attachment_name.with_the_extension_the", 'Mit der Endung „{endung}“ hat der Name {len} Zeichen; erlaubt sind höchstens {grenze}. Bitte den Namen vor der Endung kürzen.', endung=endung, len=len(name), grenze=grenze))
-            self.show_warning(glide_i18n.t("ui.ask_attachment_name.rename_attachment", "Anhang umbenennen"), problem, **({"parent": parent} if parent is not None else {}))
-            vorschlag = glide_attachment_names.shortened_name(name)
+                initial=glide_attachment_names.shortened_name(original), ok_text=glide_i18n.t("button.apply", "Übernehmen"),
+                title_limit=True, check=lambda text: glide_attachment_names.rename_problem(text, original))
+        return None if antwort is None else glide_attachment_names.keep_extension(antwort, original)
 
     def confirm_attachment_names(self, paths, parent=None):
         """[(Pfad, Name)] für Bedienwege: zu lange Namen müssen vorher umbenannt werden."""
@@ -52423,14 +52414,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 return
             default = (datetime.now().astimezone() + timedelta(minutes=10)).replace(second=0, microsecond=0)
             chosen = self.themed_due_dialog(default.date().isoformat(), default.strftime("%H:%M"),
-                                           parent=dialog, title=glide_i18n.t("ui.snooze.postpone_notification", "Benachrichtigung verschieben"))
+                                           parent=dialog, title=glide_i18n.t("ui.snooze.postpone_notification", "Benachrichtigung verschieben"),
+                                           check=lambda *moment: glide_interaction.problem_of(self.local_reminder_time, *moment))
             if chosen:
-                try:
-                    until = self.local_reminder_time(chosen[0], chosen[1])
-                except (ValueError, OverflowError, OSError) as exc:
-                    self.show_warning(glide_i18n.t("ui.snooze.postpone_notification", "Benachrichtigung verschieben"), str(exc), parent=dialog)
-                    return
-                self.change_reminder(row["item"]["id"], "snooze", until)
+                self.change_reminder(row["item"]["id"], "snooze", self.local_reminder_time(*chosen))
                 refresh()
 
         actions = ButtonFlow(footer, bg=self.theme["bg"], gap=8)
@@ -58679,8 +58666,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
         von, bis = self.journal_filter_range(folder_id)
         dialog = self._new_dialog(glide_i18n.t("ui.show_journal_filter_dialog.filter_notebook", "Notizbuch filtern"), resizable=(False, False))
-        body = tk.Frame(dialog, bg=self.theme["bg"])
-        body.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=10)
+        body, leiste = form.body, form.footer
         tk.Label(body, text=glide_i18n.t("ui.show_journal_filter_dialog.filter_notebook", "Notizbuch filtern"), bg=self.theme["bg"], fg=self.theme["text"],
                  font=app_font(15, "bold"), anchor="w").pack(anchor="w")
         tk.Label(body, text=glide_i18n.t("ui.show_journal_filter_dialog.for_a_single_day", "Für einen einzelnen Tag nur „Von“ ausfüllen. Die Volltextsuche wirkt zusätzlich."),
@@ -58693,19 +58680,17 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         bis_feld = DueField(body, self, due=bis if bis != von else None, compact=True, dialog_parent=dialog,
                             show_time=False)
         bis_feld.pack(fill="x", pady=(2, 8))
-        fehler = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"], anchor="w")
-        fehler.pack(fill="x")
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
         ergebnis = {}
 
         def uebernehmen(_event=None):
             erster, meldung_a = von_feld.read()
             zweiter, meldung_b = bis_feld.read()
-            if meldung_a or meldung_b:
-                fehler.configure(text=meldung_a or meldung_b)
+            meldung = meldung_a or meldung_b
+            if meldung:
+                errors.show(meldung.field, meldung)
                 return "break"
-            anfang = erster[0] if erster else None
-            ende = zweiter[0] if zweiter else None
-            ergebnis["range"] = (anfang, ende or anfang)
+            ergebnis["range"] = (erster[0], zweiter[0] or erster[0])
             dialog.destroy()
             return "break"
 
@@ -58713,8 +58698,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             ergebnis["range"] = (None, None)
             dialog.destroy()
 
-        leiste = tk.Frame(body, bg=self.theme["bg"])
-        leiste.pack(fill="x", pady=(10, 0))
         self._make_dialog_button(leiste, glide_i18n.t("ui.show_journal_filter_dialog.filter", "Filtern"), uebernehmen, "confirm").pack(side="right")
         self._make_dialog_button(leiste, glide_i18n.t("ui.show_journal_filter_dialog.all_days", "Alle Tage"), alle, "muted").pack(side="right", padx=(0, 8))
         self._make_dialog_button(leiste, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted").pack(side="right", padx=(0, 8))
@@ -61251,22 +61234,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         body.bind("<Configure>", fit_viewport)
         canvas.bind("<Configure>", fit_viewport)
 
-        step = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
-
-        def show_range(top, bottom):
-            """Zeigt den Bereich top..bottom (Pixel im Inhalt); passt er nicht, gewinnt die Unterkante."""
-            total = float(canvas.cget("scrollregion").split()[3])
-            wanted = glide_interaction.scroll_target(top, bottom, canvas.canvasy(0), canvas.winfo_height(), total, step)
-            if wanted is not None:
-                canvas.yview_moveto(wanted)
-
         def extent(widget):
             top = widget.winfo_rooty() - body.winfo_rooty()
             return top, top + widget.winfo_height()
 
         def reveal(widget):
             if dialog.winfo_exists() and widget.winfo_exists():
-                show_range(*extent(widget))
+                glide_form.show_range(canvas, *extent(widget))
 
         # Eine einzige Bildlaufentscheidung je Ereignisrunde. Fokuswechsel und
         # Meldungen lösen sie nur aus; sie liest danach den Endzustand. So
@@ -61291,7 +61265,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 focused = None
             if view_state["error"]:
                 bottom = extent(message)[1]
-                show_range(extent(focused)[0] if focused is not None else extent(message)[0], bottom)
+                glide_form.show_range(canvas, extent(focused)[0] if focused is not None else extent(message)[0], bottom)
             elif focused is not None:
                 reveal(focused)
 
@@ -61413,11 +61387,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         note.bind("<Tab>", lambda e: (note.tk_focusNext().focus_set(), "break")[1])
         note.bind("<Shift-Tab>", lambda e: (note.tk_focusPrev().focus_set(), "break")[1])
         more = tk.BooleanVar(value=False)
-        GlideCheckbutton(body, text=glide_i18n.t("ui.show_quick_capture.capture_another_task_afterwards", "Danach eine weitere Aufgabe erfassen"), variable=more,
+        more_box = GlideCheckbutton(
+                         body, text=glide_i18n.t("ui.show_quick_capture.capture_another_task_afterwards", "Danach eine weitere Aufgabe erfassen"), variable=more,
                          bg=theme["bg"], fg=theme["text"], activebackground=theme["bg"],
                          activeforeground=theme["text"], selectcolor=theme["input"],
                          relief="flat", bd=0, highlightthickness=0, anchor="w",
-                         font=app_font(10)).pack(fill="x", pady=(layout["group_gap"], 0))
+                         font=app_font(10))
+        more_box.pack(fill="x", pady=(layout["group_gap"], 0))
         message = tk.Label(body, text="", bg=theme["bg"], fg=theme["delete"], anchor="w", justify="left")
         message.pack(fill="x", pady=(layout["message_gap"], 0))
 
@@ -61451,8 +61427,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 status_top.pack_forget()
         actions.bind("<Configure>", place_status, add="+")
 
-        def say(text, color, error=False, short=""):
+        def say(text, color, error=False, short="", field=None):
             view_state["error"] = error
+            # Ein Fehler steht direkt unter seinem Feld, eine Meldung ohne Feldbezug am Ende der Maske (HQA-028).
+            message.pack_configure(after=more_box if field is None else glide_form.field_row(field),
+                                   pady=(layout["message_gap"] if field is None else glide_form.ERROR_GAP, 0))
             if error:
                 status_text.update(full="", short="")
                 message.configure(text=text, fg=color)
@@ -61469,7 +61448,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 preview.configure(text=glide_i18n.t("ui.show_preview.due_date", 'Fälligkeit: {wert}', wert=self.format_due_full(due, due_time) if due else glide_i18n.t("ui.show_preview.no_date", "Kein Termin")),
                                   fg=theme["muted"])
             except ValueError as exc:
-                preview.configure(text=str(exc), fg=theme["delete"])
+                preview.configure(text="" if str(exc) == message.cget("text") else str(exc), fg=theme["delete"])
         titel_trace = title_var.trace_add("write", zeige_erkannt)
         due_trace = due_var.trace_add("write", zeige_erkannt)
 
@@ -61488,8 +61467,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 item = self.capture_item(title_var.get(), choices.get(list_var.get()),
                                          due_var.get(), note.get("1.0", "end-1c"), ignore=ignoriert)
             except ValueError as exc:
-                say(str(exc), theme["delete"], error=True)
                 field = {"title": entry, "due": due_entry, "target": target_menu}.get(getattr(exc, "field", None))
+                say(str(exc), theme["delete"], error=True, field=field)
+                zeige_erkannt()
                 if field is not None:
                     field.focus_set()
                 return "break"
@@ -61819,12 +61799,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 )
                 return "break"
         list_id = self.active_list_id
-        title = self.themed_input_dialog(glide_i18n.t("ui.group_selected_items.new_group", "Neue Gruppe"), glide_i18n.t("ui.group_selected_items.group_title", "Titel der Gruppe:"), ok_text=glide_i18n.t("ui.board_controls.group", "Gruppieren"), title_limit=True)
-        if title is None:
-            return "break"
-        title = title.strip()
+        title = self.themed_input_dialog(glide_i18n.t("ui.group_selected_items.new_group", "Neue Gruppe"), glide_i18n.t("ui.group_selected_items.group_title", "Titel der Gruppe:"), ok_text=glide_i18n.t("ui.board_controls.group", "Gruppieren"), title_limit=True,
+                                         check=lambda text: None if text.strip() else glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
+        title = (title or "").strip()
         if not title:
-            self.show_warning(glide_i18n.t("info.title", "Hinweis"), glide_i18n.t("ui.submit.please_enter_a_title", "Bitte einen Titel eingeben."))
             return "break"
         if (self.refresh_data_lock() is False or getattr(self, '_data_read_only', False)
                 or not self.prepare_inspector_switch() or not self.require_list_view(message=False)):
@@ -63458,12 +63436,13 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         return self.set_due_value_selected(due_value, due_time)
 
     def themed_due_dialog(self, initial_iso=None, initial_time=None, parent=None, title="Fälligkeit", show_time=True,
-                          planning_preview_ids=None, purpose=None):
+                          planning_preview_ids=None, purpose=None, check=None):
         """Fälligkeit wählen – Kalender und Uhrzeit in einem Fenster.
 
         Nutzt dieselbe Komponente wie die Eingabemaske, damit ein Datum überall
         gleich gesetzt wird. Rückgabe: (ISO-Datum oder None, Uhrzeit oder None)
-        oder None bei Abbruch.
+        oder None bei Abbruch. `check(Datum, Uhrzeit)` nennt den Grund, warum
+        ein lesbarer Zeitpunkt nicht gilt, sonst None.
 
         `parent` ist das Fenster, das den Kalender geöffnet hat. Es bekommt am
         Ende seinen Grab zurück – sonst nimmt eine modale Eingabemaske nach dem
@@ -63499,13 +63478,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         field = DueField(container, self, due=initial_iso, due_time=initial_time,
                          show_time=show_time, purpose=purpose)
         field.pack(fill="x")
+        errors = glide_form.FieldErrors(form.canvas, self.theme, app_font(10))
+        update_capacity = None
         if planning_preview_ids is not None:
             preview = tk.Label(container, bg=self.theme["bg"], fg=self.theme["muted"],
                                font=app_font(10), anchor="w", justify="left", wraplength=460)
             preview.pack(fill="x", pady=(10, 0))
             def update_capacity(_event=None):
                 value, error = field.read()
-                preview.configure(text=error or (glide_i18n.t("calendar.none_planned", "Ohne Bearbeitungstag")
+                preview.configure(text=("" if error == errors.text else error) if error else (glide_i18n.t("calendar.none_planned", "Ohne Bearbeitungstag")
                     if value[0] is None else
                     self.format_due_display(value[0]) + " · " + self.planning_available_text(value[0], planning_preview_ids)))
             field.on_change = lambda _value: update_capacity()
@@ -63516,11 +63497,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
         def submit(event=None):
             parsed, error = field.read()
+            if not error and check is not None and check(*parsed):
+                error = FieldMessage(check(*parsed), field.time_entry if parsed[0] else field.date_entry)
             if error:
-                self.show_warning(
-                    glide_i18n.t("calendar.title.due", "Fälligkeit") if purpose == "due"
-                    else glide_i18n.t("calendar.title.planned", "Bearbeitungstag"),
-                    error, parent=dialog)
+                errors.show(error.field, error)
+                if update_capacity is not None:
+                    update_capacity()
                 return "break"
             result["value"] = parsed
             dialog.destroy()
@@ -63760,6 +63742,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.tree.selection_set(row);self.tree.focus(row)
             return self.edit_task_field(item_id,field,(event.x_root,event.y_root))
         row_id = self.tree.identify_row(event.y)
+        folgezeile = self.CONTINUATION_IID_MARKER in row_id  # meint ihren Punkt, trägt aber keine Checkbox
+        row_id = self.owner_row_id(row_id) if folgezeile else row_id
         if self.view_mode == "list" and row_id and row_id != self.EMPTY_ROW_ID:
             found = self.find_item(row_id)
             item = found[0] if found else None
@@ -63772,7 +63756,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 start = next((x for x in range(box[0], event.x + 1) if self.tree.identify_element(x, event.y) == "text"), None) if box else None
                 glyph = self.tree.item(row_id, "text")[:1]
                 checkbox = start is not None and glyph in ("□", "✓") and event.x < start + self.tree_cell_font(row_id, "#0").measure(glyph)
-            if item is not None and not self.is_group_item(item) and checkbox:
+            if item is not None and not self.is_group_item(item) and checkbox and not folgezeile:
                 self.tree.selection_set(row_id); self.tree.focus(row_id)
                 self.drag_start_id, self.drag_item_ids = None, []
                 self.toggle_item_done_anywhere(row_id)
@@ -65003,14 +64987,14 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         text = str(value or "").strip().lower().replace(",", ".")
         if not text:
             return None
-        treffer = re.fullmatch(r"(\d+):([0-5]?\d)", text)
+        treffer = re.fullmatch(r"(\d{1,9}):([0-5]?\d)", text)
         if treffer:
             minuten = int(treffer.group(1)) * 60 + int(treffer.group(2))
         else:
             treffer = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(min|minuten|m|h|std|stunde|stunden)?", text)
             if not treffer:
                 return None
-            zahl = float(treffer.group(1))
+            zahl = min(float(treffer.group(1)), 1e9)  # unendlich ließe sich nicht runden
             einheit = treffer.group(2) or "min"
             minuten = int(round(zahl * 60)) if einheit in ("h", "std", "stunde", "stunden") else int(round(zahl))
         if not 1 <= minuten <= cls.MAX_ESTIMATED_MINUTES:

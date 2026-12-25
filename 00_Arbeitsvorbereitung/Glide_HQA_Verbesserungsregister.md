@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27
+Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -290,3 +290,40 @@ Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27
 - **Korrektur.** Die Bildlaufleiste liegt über dem rechten Rand und ändert keine Breite. Formbare Inhalte erhalten ihre Öffnungsbreite beim Aufbau. Aussehen und Dialoggrößen sind unverändert. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Zwei Fälle in `test_hauptfenster142.py` prüfen die Breiten und sind ohne die Korrektur rot.
 - **Nativer Gegentest (25.12.2026, Commit `da2f7a05`, macOS).** Beide Hänger sind weg. Langtext-Punkt bei „Sehr groß“ auf echtem Bildschirm: zwei Läufe, 992 × 966, ruhig bis 560 × 440. Projektübersicht bei simulierten 100, 125, 150, 175, 200 und 250 %: 900 × 978 bei 175 und 200 %, ruhig bis 820 × 620.
+
+## HQA-028 – Fehlermeldung nicht am Feld
+
+**P2 · Inspektor, Schnellerfassung und Dialoge · beobachtet in der persönlichen macOS-Abnahme von 1.4.2 (`6c1e16a5`) · behoben in System V1.141.28, erneute persönliche Abnahme offen.**
+
+- **Befund (25.12.2026).** Der Inhaber bestätigte im Inspektor eine ungültige Fälligkeit und fragte: „Warum ist die Fehlermeldung ganz da unten? Kann die nicht bei dem Feld selbst erscheinen?“ Beim Auswählen eines anderen Punkts blieb rechts zudem der alte stehen, ohne dass der Grund im Bild war.
+- **Ursache.** Jede Maske hatte eine eigene Meldungszeile am Ende oder in der Aktionsleiste. Nur der Fokus zeigte das Feld.
+- **Korrektur.** `FieldErrors` in `form_dialog.py` zeigt den Fehler direkt unter dem Feld, setzt den Fokus und bringt Feld und Meldung zusammen ins Bild. Umgestellt sind Inspektor, Schnellerfassung, Punktmaske, Texteingaben, Label, Anhangsname, Fälligkeit, Planung, Erinnerung, Liste und Ordner, Seitendetails, Notizbuchfilter, gespeicherte Filter und Sammeländerung. Scheitert der Wechsel zu einem anderen Punkt an einer ungültigen Eingabe, ergänzt die Meldung: „Erst korrigieren oder verwerfen, dann wechselt Glide zum anderen Punkt.“
+- **Bewusst unverändert.** Meldungen ohne Feldbezug (Schreibschutz, Speicherfehler, Ablage von Anhängen), die laufende Bilanz in „Tag entlasten“ und das Umbenennen direkt in der Liste. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_feldfehler.py` prüft jede Maske bei 1280 × 720 und 960 × 540, dort mit größter Schrift auf Deutsch und Englisch: Meldung unter dem Feld, Fokus, Sichtbarkeit, keine doppelte Meldung, ruhende Anordnung.
+
+## HQA-029 – Mehrzeiliger Punkt nur teilweise ausgewählt
+
+**P3 · Aufgabenliste · beobachtet in der persönlichen macOS-Abnahme von 1.4.2 (`6c1e16a5`), unverändert seit 1.4.1 · behoben in System V1.141.28, erneute persönliche Abnahme offen.**
+
+- **Befund (25.12.2026).** „Langtext ist nur mit der zweiten Zeile, farblich hinterlegt.“ Beim Überfahren färbt Glide alle Zeilen, beim Auswählen nur die angeklickte.
+- **Ursache.** Jede Textzeile ist eine eigene Tabellenzeile. Ein Klick auf eine Folgezeile wählte diese statt des Punkts; Aktionen auf die Auswahl fanden dann keinen Punkt.
+- **Korrektur.** Ein Klick auf eine Folgezeile wählt den Punkt. `task_selection.mark_lines` färbt die übrigen Zeilen in der Auswahlfarbe. Folgezeilen tragen keine Checkbox und haken nicht ab. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Auswahl“ in `test_feldfehler.py`, auf 1.4.2 vor der Korrektur rot; `test_task_selection.py` prüft die Färbung ohne Tk.
+
+## HQA-030 – Schwarze Felder im schreibgeschützten Bestand
+
+**P3 · Inspektor · beobachtet am Mac bei dunklem macOS und hellem Glide-Design, unverändert seit 1.4.1 · behoben in System V1.141.28, nativ noch zu prüfen.**
+
+- **Befund (25.12.2026).** Öffnet Glide einen Bestand nur lesend, haben die Eingabefelder rechts einen schwarzen Grund und sind kaum lesbar.
+- **Ursache.** Gesperrte Eingabefelder hatten keine eigene Farbe und übernahmen die des Betriebssystems.
+- **Korrektur.** `form_dialog.selection_colors` gibt gesperrten Eingabefeldern den Grund des normalen Zustands und gedämpften Text aus dem Design. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Schreibschutz“ in `test_feldfehler.py` in beiden Designs; vorher galt der Grund der Plattform.
+
+## HQA-031 – Aus einer Zeichnung nicht zur Liste
+
+**P2 · Seitenleiste · beobachtet in der persönlichen macOS-Abnahme von 1.4.2 (`6c1e16a5`), auch in 1.4.1 · behoben in System V1.141.28, erneute persönliche Abnahme offen.**
+
+- **Befund (25.12.2026).** Ist eine Zeichnung geöffnet, bewirkt ein Klick auf eine Liste in der Seitenleiste nichts. Beide Zeilen bleiben markiert. Daten gehen nicht verloren.
+- **Ursache.** Der Bereich „Listen“ nahm die Markierung in „Seiten“ und „Notizen“ zurück, nicht in „Zeichnungen“. Für Glide galt weiter die Zeichnung. Betroffen waren auch Galerien und Ordner sowie der Rückweg.
+- **Korrektur.** Alle Bereiche nutzen `sidebar_host.release_other_sections`; markiert ist immer nur einer. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` klickt jedes Paar aus elf Zielen in fünf Bereichen in beide Richtungen; vorher sieben von 110 Wechseln rot.

@@ -146,6 +146,15 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(result, [(columns[0], [first, second]), (columns[1], [first]), (columns[2], [])])
         self.assertIs(result[0][1][0], first)
 
+    def test_errors_name_the_field_to_correct(self):
+        def felder(**werte):
+            return [getattr(problem, 'field', None) for problem in views.errors(werte)]
+        self.assertEqual(felder(planned='range', start='', end='2026-10-21'), ['start'])
+        self.assertEqual(felder(planned='range', start='2026-10-21', end='kein Datum'), ['end'])
+        self.assertEqual(felder(planned='range', start='2026-10-22', end='2026-10-21'), ['end'])
+        self.assertEqual(felder(planned='range', start='2026-10-20', end='2026-10-21'), [])
+        self.assertEqual(felder(effort='at_most', minutes=0), ['minutes'])
+
 
 if __name__ == '__main__':
     unittest.main()

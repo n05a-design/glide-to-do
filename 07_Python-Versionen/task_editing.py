@@ -87,6 +87,15 @@ def new_label_name(labels, name, *, max_labels, max_length):
     return name
 
 
+def label_name_problem(labels, name, *, max_labels, max_length):
+    """Fehlertext für einen Labelnamen, sonst None; `labels` sind die übrigen Labels."""
+    try:
+        new_label_name(labels, name, max_labels=max_labels, max_length=max_length)
+    except ValueError as exc:
+        return str(exc)
+    return None
+
+
 def completed_ids(items, schedulable):
     """Erledigte Blätter zuerst; Gruppen und Eltern mit offenen Kindern bleiben."""
     removed = []
