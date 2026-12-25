@@ -21,10 +21,11 @@ import importlib.machinery
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 import tempfile
 
+import ablagegroesse
 from releasedaten import save_windows_screenshot
 from pruefe_showcase import photo
 from showcase import TITEL, ziel_fuer
@@ -33,14 +34,45 @@ REPO = Path(__file__).resolve().parents[2]
 LISTEN_SZENEN = ("list", "board", "table", "split", "item")
 
 
+def produktlinie():
+    linie = ablagegroesse.versionslinie((REPO / "VERSION").read_text(encoding="utf-8").strip())
+    if not linie:
+        raise SystemExit("D124: gültige VERSION erforderlich")
+    return linie
+
+
 def standard_praefix() -> str:
-    """Leitet das Standardpräfix glide-<Major.Minor>- aus VERSION ab."""
-    version_file = REPO / "VERSION"
-    if version_file.is_file():
-        teile = version_file.read_text(encoding="utf-8").strip().split(".")
-        if len(teile) >= 2 and all(t.isdigit() for t in teile[:2]):
-            return f"glide-{teile[0]}.{teile[1]}-"
-    return "glide-"
+    return f"glide-{produktlinie()}-"
+
+
+def pruefe_ausgabe(ordner, szenen):
+    """Vor dem Start alle Ziele prüfen, auch benutzerdefinierte Szenen."""
+    marketing = REPO / "assets/marketing"
+    ziel = ordner.resolve()
+    linie = produktlinie()
+    intern = (ziel.is_relative_to(marketing) or ordner.absolute().is_relative_to(marketing)
+              or ziel.is_relative_to(marketing.resolve()))
+    if intern:
+        if marketing.resolve() != marketing:
+            raise SystemExit("D124: Marketingpfad enthält einen symbolischen Link")
+        try:
+            aktiv = ablagegroesse.aktive_marketinglinie(marketing)
+        except ValueError as fehler:
+            raise SystemExit(str(fehler)) from fehler
+        if linie != aktiv or ziel != marketing / aktiv:
+            raise SystemExit(f"D124: Ausgabe nur in der aktiven Linie {aktiv} oder extern vorbereiten")
+    for name, *_ in szenen:
+        datei = f"{name}.png"
+        pfad = ziel / datei
+        if (Path(datei).name != datei or PureWindowsPath(datei).name != datei
+                or ":" in datei or name in (".", "..") or pfad.is_symlink()
+                or pfad.resolve().parent != ziel):
+            raise SystemExit(f"D124: unzulässiger Dateiname {datei!r}")
+        if intern and ablagegroesse.marketingfehler((linie, datei), linie):
+            raise SystemExit(f"D124: abweichende Dateiversion {datei!r}")
+    return ziel
+
+
 ARTEN = ("home", "today", "calendar", "global", "folder", "pages", "relief", "locations",
          "settings", "week", *LISTEN_SZENEN)
 def galerie(sprache):
@@ -96,17 +128,6 @@ def main(argv=None):
     parser.add_argument("--prefix", default=standard_praefix())
     parser.add_argument("--nur-laden", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    ziel_aufgeloest = args.out.resolve()
-    gesperrte_ziele = {
-        (REPO / "assets/marketing").resolve(),
-        (REPO / "assets/marketing/Archiv").resolve(),
-    }
-    if not args.nur_laden and ziel_aufgeloest in gesperrte_ziele:
-        raise SystemExit(
-            f"Unzulässiges Ziel {args.out}: Keine losen Bilder direkt in assets/marketing/ oder "
-            "assets/marketing/Archiv/ ablegen (D124). Bitte einen Versionsordner wie "
-            "assets/marketing/<Major.Minor> oder einen temporären Ordner angeben."
-        )
     if args.nur_laden:
         # Kindprozess: Showcase in den Datenordner laden und regulär beenden.
         modul = lade_app(args.nur_laden, REPO / "src/glide/app.pyw")
@@ -121,13 +142,14 @@ def main(argv=None):
         app.release_data_lock()
         root.destroy()
         return 0 if ok else 1
+    endung = "-en" if args.sprache == "en" else ""
+    scenes = args.szenen or [(args.prefix + name + endung, design, art, title)
+                             for name, design, art, title in galerie(args.sprache)]
+    args.out = pruefe_ausgabe(args.out, scenes)
     if sys.platform not in ("win32", "darwin"):
         raise SystemExit("Aufnahme nur unter Windows und macOS; für Linux tests/tools/screenshots.py verwenden.")
     args.showcase = args.showcase or ziel_fuer(args.sprache) / "Glide-Showcase_App.glideapp"
     T = TITEL[args.sprache]
-    endung = "-en" if args.sprache == "en" else ""
-    scenes = args.szenen or [(args.prefix + name + endung, design, art, title)
-                             for name, design, art, title in galerie(args.sprache)]
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="glide-projektseite-") as ordner:
         # Erst laden (eigener Prozess), dann wie beim Nutzer auf dem Bestand starten:

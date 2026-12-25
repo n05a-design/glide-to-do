@@ -5,7 +5,7 @@
 Aufruf aus `01_Repository/Glide`:
     python3 -B tests/tools/ci_grundstufe.py [--protokoll ORDNER] [--lieferstand-streng]
 
-Läuft in GitHub Actions bei Push auf `main`, `claude/**` und `codex/**`, bei Pull Requests
+Läuft in GitHub Actions bei Push auf `main`, `entwicklung`, `claude/**` und `codex/**`, bei Pull Requests
 auf `main` sowie lokal. Nutzt die Prüfungen aus `pruefen.py`, statt sie zu
 duplizieren:
 
@@ -262,7 +262,7 @@ def ablage_pruefen():
     entries = ablagegroesse.versionierte_dateien()
     if entries is None:
         return "Hinweis", "kein Git-Arbeitsstand; versionierte Dateien nicht ermittelbar"
-    findings = ablagegroesse.befunde(entries, ablagegroesse.aktuelle_version())
+    findings = ablagegroesse.pruefe_arbeitsstand(entries)
     return ("fehlgeschlagen" if findings else "ausgeführt"), ablagegroesse.zusammenfassung(entries, findings)
 
 

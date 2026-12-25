@@ -27,7 +27,7 @@ Ordnerregeln für Marketing- und Grafik-Assets ergänzt.
    3.33.6 versionieren den Ordner `fenster/` gar nicht mehr.
 5. Einzeldateien bis 50 MB; GitHub warnt ab 50 MB und lehnt ab 100 MB ab.
 6. Marketingablage (D124): unter `assets/marketing/` nur `README.md`, die
-   aktuelle Versionslinie `<Major.Minor>/` sowie `Archiv/README.md` und
+   aktive Marketinglinie `<Major.Minor>/` sowie `Archiv/README.md` und
    `Archiv/<Major.Minor>/` – keine losen Bilder, keine Altstände neben der
    aktiven Linie und keine abweichende Dateiversion `glide-<Major.Minor>-*`.
 7. Grafikablage (D124): keine losen Logo-Dateien direkt unter
@@ -61,11 +61,11 @@ FENSTERBILDER_BIS = (3, 33, 6)
 BILDORDNER = frozenset({"fenster", "fensterbilder", "screenshots"})
 GRENZE_MB = 50
 MARKETINGBEREICH = QUELLBAUM + "assets/marketing/"
-MARKETING_VERSION_ORDNER = re.compile(r"^\d+\.\d+$")
-MARKETING_DATEI_VERSION = re.compile(r"^glide-(\d+\.\d+)-")
+MARKETING_VERSION_ORDNER = re.compile(r"^[0-9]+\.[0-9]+$")
+MARKETING_DATEI_VERSION = re.compile(r"^glide-([0-9]+\.[0-9]+)(?:[-_.]|$)", re.IGNORECASE)
 LOGO_BEREICH = "20_Grafik_Master/01_Logo/"
 ARBEITSVORBEREITUNG_BILDER = re.compile(
-    r"^00_Arbeitsvorbereitung/[^/]+\.(?:png|jpe?g|webp|gif|svg)$",
+    r"^00_Arbeitsvorbereitung/[^/]+\.(?:png|jpe?g|webp|gif|svg|ico|icns|tiff?|bmp|avif|heic)$",
     re.IGNORECASE,
 )
 _V = r"(\d+\.\d+\.\d+)"
@@ -101,10 +101,8 @@ def versionslinie(version):
     """Major.Minor einer Versionsangabe (z. B. 1.4 aus 1.4.1), sonst None."""
     if not version:
         return None
-    teile = version.split(".")
-    if len(teile) < 2 or not all(teil.isdigit() for teil in teile[:2]):
-        return None
-    return f"{teile[0]}.{teile[1]}"
+    treffer = re.fullmatch(r"([0-9]+\.[0-9]+)(?:\.[0-9]+(?:[-+][a-zA-Z0-9.+-]+)?)?", version)
+    return treffer.group(1) if treffer else None
 
 
 def pfadversion(pfad):
@@ -124,11 +122,44 @@ def neueste_versionen(eintraege, aktuell=None, anzahl=ARCHIV_VERSIONEN):
     """
     versionen = {pfadversion(pfad) for pfad, _ in eintraege} - {None}
     if aktuell:
-        versionen.add(aktuell)
+        versionen.add(re.split("[-+]", aktuell, maxsplit=1)[0])
     return set(sorted(versionen, key=release_rank)[-anzahl:])
 
 
-def befunde(eintraege, aktuell=None):
+def aktive_marketinglinie(marketing=ABLAGE / MARKETINGBEREICH):
+    """Freigegebene Bildlinie im Marketing-README, unabhängig vom Entwicklungsstand."""
+    readme = marketing / "README.md"
+    if not readme.is_file():
+        raise ValueError("D124: Marketing-README fehlt")
+    text = readme.read_text(encoding="utf-8")
+    marken = re.findall(r"^<!-- D124: (.*) -->$", text, re.MULTILINE)
+    if len(marken) != 1 or not MARKETING_VERSION_ORDNER.fullmatch(marken[0]):
+        raise ValueError(f"{readme.name}: genau eine D124-Markierung mit Major.Minor erforderlich")
+    linie = marken[0]
+    if f"]({linie}/)" not in text:
+        raise ValueError("D124: Marketinglinie und aktiver README-Link widersprechen sich")
+    return linie
+
+
+def marketingfehler(rel, linie):
+    if rel == ("README.md",) or rel == ("Archiv", "README.md"):
+        return None
+    historisch = rel[0] == "Archiv"
+    teile = rel[1:] if historisch else rel
+    if len(teile) < 2 or not MARKETING_VERSION_ORDNER.fullmatch(teile[0]):
+        return "Nur README.md und Versionsordner <Major.Minor> bzw. Archiv/<Major.Minor> zulässig"
+    ordner = teile[0]
+    if historisch and ordner == linie:
+        return f"Aktive Marketinglinie {linie} darf nicht zugleich im Archiv liegen"
+    if not historisch and linie and ordner != linie:
+        return f"Nur {linie} ist aktiv. Altstände nach Archiv/{ordner}/"
+    treffer = MARKETING_DATEI_VERSION.match(teile[-1])
+    if treffer and treffer.group(1) != ordner:
+        return f"Dateiversion {treffer.group(1)} passt nicht zum Marketingordner {ordner}"
+    return None
+
+
+def befunde(eintraege, aktuell=None, *, marketinglinie=None):
     """Regelverstöße für versionierte Dateien.
 
     `eintraege`: Folge von (Pfad relativ zur Ablage mit `/`, Größe in Bytes).
@@ -136,6 +167,12 @@ def befunde(eintraege, aktuell=None):
     Liefert eine Liste von (Regel, Pfad, Erläuterung).
     """
     eintraege = list(eintraege)
+    produktlinie = versionslinie(aktuell)
+    linie = marketinglinie or produktlinie
+    if aktuell and not produktlinie:
+        raise ValueError("VERSION enthält keine gültige Produktlinie")
+    if marketinglinie and produktlinie and als_tupel(marketinglinie) > als_tupel(produktlinie):
+        raise ValueError("Marketinglinie liegt vor der Produktentwicklung")
     archiv = neueste_versionen(eintraege, aktuell)
     bilder = neueste_versionen(eintraege, aktuell, BILDER_VERSIONEN)
     funde = []
@@ -161,43 +198,17 @@ def befunde(eintraege, aktuell=None):
         if groesse > GRENZE_MB * 1024 * 1024:
             funde.append(("Dateigröße", pfad, f"{groesse / 1048576:.0f} MB über {GRENZE_MB} MB"))
         if pfad.startswith(MARKETINGBEREICH):
-            rel = PurePosixPath(pfad[len(MARKETINGBEREICH):]).parts
-            if len(rel) == 1:
-                if rel[0] != "README.md":
-                    funde.append(("Marketingablage", pfad,
-                                  "Lose Dateien dürfen nicht direkt in assets/marketing/ liegen; "
-                                  "aktive Stände nach <Major.Minor>/, Altstände nach Archiv/<Major.Minor>/"))
-            elif rel[0] == "Archiv":
-                if len(rel) == 2:
-                    if rel[1] != "README.md":
-                        funde.append(("Marketingablage", pfad,
-                                      "Archivierte Marketingdateien gehören in einen Versionsordner "
-                                      "Archiv/<Major.Minor>/"))
-                elif not MARKETING_VERSION_ORDNER.fullmatch(rel[1]):
-                    funde.append(("Marketingablage", pfad,
-                                  f"Archivordner {rel[1]!r} unter assets/marketing/Archiv/ muss "
-                                  "eine Versionslinie <Major.Minor> tragen"))
-            elif not MARKETING_VERSION_ORDNER.fullmatch(rel[0]):
-                funde.append(("Marketingablage", pfad,
-                              f"Unterordner {rel[0]!r} unter assets/marketing/ muss "
-                              "<Major.Minor> oder Archiv sein"))
-            else:
-                linie = versionslinie(aktuell)
-                if linie and rel[0] != linie:
-                    funde.append(("Marketingablage", pfad,
-                                  f"Älterer Marketingstand {rel[0]} gehört nach "
-                                  f"assets/marketing/Archiv/{rel[0]}/, nicht neben die aktive Linie {linie}"))
-                treffer = MARKETING_DATEI_VERSION.match(rel[-1])
-                if treffer and treffer.group(1) != rel[0]:
-                    funde.append(("Marketingablage", pfad,
-                                  f"Dateiversion {treffer.group(1)} passt nicht zum Marketingordner {rel[0]}"))
+            rel = teile[len(PurePosixPath(MARKETINGBEREICH).parts):]
+            grund = marketingfehler(rel, linie)
+            if grund:
+                funde.append(("Marketingablage", pfad, grund))
         if pfad.startswith(LOGO_BEREICH):
             rel = PurePosixPath(pfad[len(LOGO_BEREICH):]).parts
             if len(rel) == 1 and rel[0].lower() != "readme.md":
                 funde.append(("Grafikablage", pfad,
                               "Keine losen Logo-Dateien direkt unter 20_Grafik_Master/01_Logo/; "
                               "aktive Master nach svg/, Altstände nach Archiv/"))
-            elif len(rel) >= 2 and rel[0] == "Exporte" and rel[1].startswith("2026-Glide-Logo"):
+            elif len(rel) >= 2 and rel[0].casefold() == "exporte" and rel[-1].casefold().startswith("2026-glide-logo"):
                 funde.append(("Grafikablage", pfad,
                               "Überholte D62-Logo-Exporte gehören nach 20_Grafik_Master/01_Logo/Archiv/"))
         if ARBEITSVORBEREITUNG_BILDER.fullmatch(pfad):
@@ -222,6 +233,12 @@ def versionierte_dateien(ablage=ABLAGE):
     for name in filter(None, roh.split(b"\0")):
         pfad = name.decode("utf-8", "surrogateescape")
         datei = ablage / pfad
+        if (pfad.startswith((MARKETINGBEREICH, LOGO_BEREICH))
+                or ARBEITSVORBEREITUNG_BILDER.fullmatch(pfad)):
+            if datei.is_symlink():
+                raise ValueError(f"D124: symbolischer Link im Grafikbestand: {pfad}")
+            if not datei.is_file():
+                raise ValueError(f"D124: versionierte Grafikdatei fehlt: {pfad}")
         if datei.is_file():
             eintraege.append((pfad, datei.stat().st_size))
     return eintraege
@@ -243,12 +260,28 @@ def zusammenfassung(eintraege, funde):
                if {"Archivalter", "Fensterbilder"} & set(regeln) else ""))
 
 
+def pruefe_arbeitsstand(eintraege):
+    version = aktuelle_version()
+    if not version:
+        raise ValueError("D124: VERSION fehlt")
+    linie = aktive_marketinglinie()
+    funde = befunde(eintraege, version, marketinglinie=linie)
+    if not any(pfad.startswith(MARKETINGBEREICH + linie + "/") for pfad, _ in eintraege):
+        funde.append(("Marketingablage", MARKETINGBEREICH + linie, "Aktive Linie fehlt im Git-Index"))
+    return funde
+
+
 def main():
-    eintraege = versionierte_dateien()
+    try:
+        eintraege = versionierte_dateien()
+        if eintraege is not None:
+            funde = pruefe_arbeitsstand(eintraege)
+    except ValueError as fehler:
+        print(fehler, file=sys.stderr)
+        return 1
     if eintraege is None:
         print("Hinweis: kein Git-Arbeitsstand; versionierte Dateien nicht ermittelbar")
         return 0
-    funde = befunde(eintraege, aktuelle_version())
     print(zusammenfassung(eintraege, funde))
     return 1 if funde else 0
 
