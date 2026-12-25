@@ -26,7 +26,7 @@ Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1
 
 Technischer Stand: App 1.4.1, Glide-System V1.141.21, Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
 
-## Entwicklungsstand nach 1.4.1 (System V1.141.24, 25.12.2026)
+## Entwicklungsstand nach 1.4.1 (System V1.141.25, 25.12.2026)
 
 Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächsten Meilensteins 1.4.1.
 

@@ -200,9 +200,11 @@ def keep_placement(dialog, parent):
         size, position = closed[:2], closed[2:]
         dialog._glide_user_choice = sized or shown[:2] != size, moved or shown[2:] != position
         # Hat nur der Bildschirmrand den Dialog verkleinert oder verschoben, bleibt die eigentliche Wahl gemerkt.
+        # Eine neue Wahl ersetzt sie: Ohne Verschieben des Hauptfensters läuft `place_again` nicht bis zum Ende.
         wished_size, wished_position = getattr(dialog, "_glide_wished", (None, None))
-        closed = (*(wished_size if wished_size and shown[:2] == size else size),
-                  *(wished_position if wished_position and shown[2:] == position else position))
+        dialog._glide_wished = (wished_size if shown[:2] == size else None,
+                                wished_position if shown[2:] == position else None)
+        closed = *(dialog._glide_wished[0] or size), *(dialog._glide_wished[1] or position)
     dialog._glide_closed_at = closed, window_rectangle(parent)
 
 

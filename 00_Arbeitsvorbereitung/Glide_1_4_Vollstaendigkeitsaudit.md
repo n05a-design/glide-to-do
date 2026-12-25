@@ -1,6 +1,6 @@
 # Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.25 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (25.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
@@ -150,7 +150,7 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1), Restbefunde in V1.141.22 | [HQA-Register](Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge) | – | Nativer Gegentest der Restbefunde | P2 | Persönliche Abnahme auf macOS und Windows | IMPLEMENTED_UNQUALIFIED |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`) | Umgesetzt in V1.141.23: 22 Zustände gemessen, belegte Mängel behoben | M3P, Abschnitt M3.4.2b | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | Zeichen- und Pixelwerkstatt bleiben ausgenommen | PARTIAL |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Umgesetzt in V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: Aufrufer gemessen, belegte Abweichungen behoben | M3P, Abschnitt M3.4.3 | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | – | PARTIAL |
-| A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Umsetzung nicht begonnen; erste Messung mit sechs Befunden | M3P, Abschnitt M3.4.4 | – | 696 Argumente | P3 | Umsetzung in 1.4.3 | MISSING |
+| A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Umsetzung nicht begonnen; erste Messung mit acht Befunden | M3P, Abschnitt M3.4.4 | – | 696 Argumente | P3 | Umsetzung in 1.4.3 | MISSING |
 | A-36 | M3.4.5 | Abschlussqualifizierung, tote Parameter, Host-Übernahme der Projektion, Plattformqualifizierung auf geschlossenem Kandidaten | Nicht begonnen | M3P | Version/Release nur auf ausdrückliche Freigabe | alles | P3 | nach A-30 bis A-35 | MISSING |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
 

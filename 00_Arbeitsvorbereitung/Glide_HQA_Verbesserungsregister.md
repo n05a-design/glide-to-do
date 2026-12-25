@@ -1,6 +1,6 @@
 # Glide 1.4.1 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.25
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -210,7 +210,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 
 ## HQA-023 – Einstellungen öffnen an der alten Stelle
 
-**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativ bestätigt.**
+**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativ bestätigt; Rest vom Mac in V1.141.25 behoben, Gegentest dazu offen.**
 
 - **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
 - **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen. Auch eine auf einem kleinen Bildschirm verkleinerte Mindestgröße blieb bestehen.
@@ -218,6 +218,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 - **Geltungsbereich.** Nur die Einstellungen verwenden ihr Fenster wieder. Alle anderen Dialoge entstehen neu und sind nicht betroffen, ihre Platzierung ist unverändert. Einordnung D (Glide-Host). Als gemeinsamer Baustein käme die Regel erst infrage, wenn ein zweites Programm sein Fenster wiederverwendet.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fünf neue Fälle in `test_settings_glide.py`; auf dem Stand von 1.4.1 scheitern Lage, mitgeführte Wahl und minimiertes Hauptfenster.
 - **Nativer Gegentest (25.12.2026, Commit `a087d798`).** Windows mit zwei Monitoren und macOS: behoben. Der Mac zeigte einen Rest: Schob der Bildschirmrand einen selbst verschobenen Dialog zurück, merkte er sich diese Lage und stand danach bis 134 px zu hoch. Seit V1.141.23 bleibt die eigentliche Wahl gemerkt; ein eigener Fall in `test_settings_glide.py` ist ohne die Korrektur rot.
+- **Zweiter Mac-Lauf (25.12.2026, Commit `8bd9a640`).** Die Lage kommt nach dem Bildschirmrand wieder. Rest: Eine danach neu gewählte Lage oder Größe ging verloren, weil die Merkhilfe für den Bildschirmrand stehen blieb. Seit V1.141.25 ersetzt die neue Wahl sie; ein weiterer Fall in `test_settings_glide.py` ist ohne die Korrektur rot.
 
 ## HQA-024 – Hauptfenster auf kleinen Bildschirmen
 
