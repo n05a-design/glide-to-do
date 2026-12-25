@@ -1,12 +1,12 @@
 # E07-B – Chess & Chains: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **vorbereitet, Host-Übernahme nicht begonnen**
+Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **Etappe A am 25.12.2026 übernommen ([chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106), Main `c550a864`), native Abnahme und Etappe B offen**
 
-Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [Chess & Chains](https://github.com/n05a-design/chess-and-chains). Er beginnt erst mit einem eigenen Inhaberauftrag für Chess & Chains. Bis dahin bleibt der dort eingebundene Pin gültig. Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
+Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [Chess & Chains](https://github.com/n05a-design/chess-and-chains). Etappe A hat der Inhaber am 25.12.2026 freigegeben; sie ist ausgeführt. Etappe B beginnt erst mit einem eigenen Inhaberauftrag, bis dahin gilt der Pin `c4f322ae`. Die Abschnitte 2 bis 7 beschreiben Ausgangsstand und Ausführung von Etappe A, die Abnahme in Abschnitt 8 ist offen.
 
 ## 1. Ziel und Grenzen
 
-**Etappe A** hebt Chess & Chains von Shell 0.18.0 und Bento 0.9.1 auf den Stand aus Glide 1.4.1. Sie ist ab Inhaberfreigabe ausführbar und als erste der beiden Übernahmen empfohlen, weil das Übernahmewerkzeug hier ohne Umweg läuft. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
+**Etappe A** hebt Chess & Chains von Shell 0.18.0 und Bento 0.9.1 auf den Stand aus Glide 1.4.1. Sie ist seit dem 25.12.2026 ausgeführt und als erste der beiden Übernahmen empfohlen, weil das Übernahmewerkzeug hier ohne Umweg läuft. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
 
 Schachregeln, Engine-Anbindung, Spielstände, Puzzle-Daten, Studien, Analyse und Fachinteraktionen bleiben erhalten. Glides Aufgaben-, Listen- und Projektfunktionen werden nicht übernommen. Speicherformate bleiben unverändert.
 

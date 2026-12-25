@@ -15,7 +15,7 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | Veröffentlichung | Glide 1.4.1 am 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.2 ist als Entwicklungsstand festgeschrieben, nicht veröffentlicht. | Persönliche Abnahme, Homebrew und winget nur mit eigener Freigabe. |
 | M3.4.5 | Offen. | Abschlussqualifizierung nach M3.4.4 (Glide 1.4.4). |
 | CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | – |
-| Checkpoint, G6.6 und Folgeprodukte | Zwischen-Checkpoint `c4f322ae` aus v1.4.1 belegt. Etappe A in beiden Hosts als Entwurfs-PR umgesetzt. | Merge und native Abnahme je Host. Etappe B nach M3.4.5 ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). |
+| Checkpoint, G6.6 und Folgeprodukte | Zwischen-Checkpoint `c4f322ae` aus v1.4.1 belegt. Etappe A am 25.12.2026 in beiden Hosts in `main` ([steps #338](https://github.com/n05a-design/steps/pull/338), [chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106)). | Native Abnahme je Host. Etappe B nach M3.4.5 ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 | Marketing-/Grafik-Ablage (D124) | Umgesetzt am 25.12.2026 auf `entwicklung`. | Altstände unter `assets/marketing/Archiv/1.0/`, `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`; CI-Regeln `Marketingablage` und `Grafikablage` in `ablagegroesse.py`. |
 
@@ -1447,7 +1447,7 @@ Inhaberauftrag vom 28.11.2026: Vor der Aktualisierung von STEPS und Chess & Chai
 | E04 | Bento Visualization & Composition System | alt E04 (Bento-Ausbau) | umgesetzt, lokal (§4.8.10) |
 | E05 | Performance, Rendering & Caching Foundation | alt E05 | teilweise, lokal (§4.8.10) |
 | E06 | Unified Framework Integration Checkpoint | neu (Teile alt E02/E03) | Historischer Checkpoint `a75783840fa855fe` aus `a5662506`. Bytevertrag und Rückkehr lokal korrigiert. Finaler Checkpoint und Freigabe offen. [E06-Abschlussprüfung](../01_Repository/Glide/docs/07_QA_BERICHT.md#e06-abschlussprüfung-und-freigabestand-28112026) |
-| E07-A / E07-B | Cross-Project Integration STEPS / Chess & Chains | alt E03 | vorbereitet, nicht begonnen |
+| E07-A / E07-B | Cross-Project Integration STEPS / Chess & Chains | alt E03 | Etappe A in beiden Hosts in `main` (25.12.2026), native Abnahme und Etappe B offen |
 | E08 | Framework Iteration & Ecosystem Quality Gate | alt E06 (Plattformabnahme) und Rückführung | offen |
 | – | Produktionsrunde Glide, Veröffentlichung | alt E07, alt E08 | offen, Inhaberentscheidung; nicht umnummeriert, bleiben eigene Produktionsschritte |
 
