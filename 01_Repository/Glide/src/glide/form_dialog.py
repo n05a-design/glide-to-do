@@ -266,7 +266,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=No
     keine eigene verlangt. Er ist von Anfang an so breit: Mit seiner natürlichen
     Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl,
     unter macOS ohne Ende. `open_height` begrenzt
-    die Höhe des Inhalts beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
+    die Höhe des Dialogs beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
     """
     background = theme["bg"]
     footer = tk.Frame(dialog, bg=background)
@@ -294,7 +294,9 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=No
         return 1 if fluid else outer.winfo_reqwidth()
 
     def wanted_height(need):
-        return need if open_height is None else min(need, open_height)
+        if open_height is None:
+            return need
+        return min(need, max(CONTENT_MIN_HEIGHT, open_height - footer.winfo_reqheight() - footer_gap - pad_y))
 
     def fit(_event=None):
         if not dialog.winfo_exists():
