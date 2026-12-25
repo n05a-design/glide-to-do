@@ -315,6 +315,12 @@ Welche Pakete dazu offen sind, mit Status und Abnahme, steht nur im [Entwicklung
 
 Eine laufende Remote-CI ist kein allgemeiner Entwicklungsstopp. Technisch unabhängige Folgearbeiten werden parallel vorbereitet oder ausgeführt, sofern (1) die Entwicklungsbasis eindeutig festgelegt ist (Commit und Git-Tree), (2) keine unkontrollierten Abhängigkeiten entstehen (z. B. strikte Aktualität des Branches gegenüber Main), (3) offene Prüftore weder umgangen noch abgewartet werden müssen, (4) Dokumentations-, CodeQL- und Designarbeiten in getrennten Branches und Commits liegen und (5) ein Fehler im vorherigen Paket berücksichtigt werden kann. Es werden weder Warteschleifen noch blockierende Statusabfragen (`gh pr checks --watch`, `gh run watch`, Sleep-Schleifen) gestartet; Status wird an definierten Punkten einmalig und nicht blockierend gelesen. Laufende Actions werden nie abgebrochen. Ein Merge bleibt bis zu grünen Pflichtprüfungen gesperrt, die Entwicklung daneben nicht.
 
+## Prüfstufen und Arbeitsbranch (Inhaberentscheidung 24.12.2026)
+
+Zusammenhängende Pakete sammeln sich auf `entwicklung`; `main` bekommt fertige, vollständig geprüfte Stände. Die CI unterscheidet drei Stufen: Entwicklungsprüfung, Integrationsprüfung für `main` und Releaseprüfung. Welcher Lauf welche Stufe bekommt, beschreibt ausschließlich der Kopf von [`pruefstufe.py`](../../../.github/scripts/pruefstufe.py). Eine grüne Grundstufe auf einem Arbeitsbranch ist kein Vollnachweis; Linux und Windows laufen erst nach der Übernahme auf `entwicklung` voll.
+
+Ein lokaler Mac-Nachweis ersetzt den Mac-Bau auf GitHub nur auf `entwicklung`, nie für `main` oder einen Release.
+
 ## Arbeitsablauf einer Implementierung
 
 1. [Übergabe](../../../00_Arbeitsvorbereitung/Glide_Uebergabe.md), Entwicklungsplan, appweite Kontext-/Komponentenmatrix der [Design Richtlinien](DESIGN_RICHTLINIEN.md), die betroffenen Abschnitte in [Funktionen](20_FUNKTIONEN.md) und die Codestelle **samt Aufrufern** lesen (Funktionsnamen suchen, nicht Zeilennummern).

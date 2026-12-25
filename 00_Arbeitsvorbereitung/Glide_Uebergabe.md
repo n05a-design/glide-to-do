@@ -1,14 +1,14 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand Glide 1.4.1 (24.12.2026)
+## Aktueller Stand nach Glide 1.4.1 (25.12.2026)
 
-Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Glide Shell 0.23.2 · Glide Bento 0.11.0 · Formate 27/2/2/2
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22 · Glide Shell 0.23.2 · Glide Bento 0.11.0 · Formate 27/2/2/2
 
-- **Quelle:** `main` (`bfab7eda`) enthält die HQA-Korrekturen, den Skill-Abgleich, die Korrektur des Merge-Tors (inkl. Mac-Runner-Wiederholung aus PR #286) und die Installer-Prüfung; auf `entwicklung` sind zusätzlich PR #287 (Projektseiten/Marketing) und PR #288 (Glide 1.4.1, HQA-018–020, M3.4.2, CET-Fixture-Korrektur) für PR #289 nach `main` zusammengeführt. [Freigaberegister](Glide_1_4_Release_Readiness.md) App 1.4.1 ist der Entwicklungskandidat und ersetzt den nie veröffentlichten Stand 1.4.0 (Inhaberentscheidung 24.12.2026). Die zuletzt veröffentlichte Vorabversion ist [v1.2.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.2.1). Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2.
-- **1.4.1:** HQA-017 bis HQA-022 und M3.4.2 sind umgesetzt; HQA-023 folgt nach 1.4.1. Nativer Lauf auf macOS und Windows, Paketnachweis und persönliche Abnahme stehen aus.
-- **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.21 und den Agenten-Skill `glide-to-do` 1.6. Produktquelle und Python-Lieferfassung werden bytegleich gehalten.
+- **Quelle:** Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion [v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) veröffentlicht. Tag, `main` und der Ausgangspunkt von `entwicklung` zeigen auf `effa859a` (Tree `599f3022`). 1.4.0 erschien nicht einzeln, einen Tag `v1.4.0` gibt es nicht. Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2. Prüfungen und Grenzen führt das [Freigaberegister](Glide_1_4_Release_Readiness.md).
+- **Folgestand auf `entwicklung`:** Arbeit an 1.4.2 (M3.4.2b, M3.4.3, Vorbereitung M3.4.4). HQA-023 bis HQA-026 und die Restbefunde aus M3.4.2 sind unter Linux behoben, der native Gegentest steht aus. Die App-Version bleibt 1.4.1, bis der Meilenstein geschlossen ist. `07_Python-Versionen` trägt bis dahin unverändert die veröffentlichte Fassung.
+- **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.22 und den Agenten-Skill `glide-to-do` 1.6.
 - **Abgeschlossen:** Persönliche macOS-Abnahmerunde HQA-013, lokale Grundstufe und nativer macOS-Volllauf des Kandidaten `893d7036`. Die Plattform- und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
-- **Offen:** Windows-Sicht-/DPI-Abnahme, abschließende Main-Prüfung, Folgepakete der Designmigration, Übernahme der Frameworks in Folgeprodukte sowie Veröffentlichungsfreigabe. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
+- **Offen:** persönliche Abnahme von 1.4.1, Windows-Sicht-/DPI-Abnahme, Screenreader, Folgepakete der Designmigration und die Übernahme der Frameworks in Folgeprodukte. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
 - **OneDrive-Arbeitskopie:** Der vorhandene Checkout steht auf `49f05a1a`. Fünf versionierte Dateien haben lokal null Byte. Hinzu kommen unversionierte Arbeitsordner. Die Bereinigung dieses älteren Checkouts ist offen. Der Git-Stand und die getrennte Prüfablage sind die Grundlage der laufenden Freigabeprüfung.
 
 ## Marketing und Launch (24.12.2026)
