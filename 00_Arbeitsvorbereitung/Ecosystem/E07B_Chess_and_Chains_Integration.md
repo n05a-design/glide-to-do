@@ -1,56 +1,159 @@
 # E07-B – Chess & Chains: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.1 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** (aus `main` @ `93bd1124a8d5e275edbe3d09365154b9ce327049`, GitHub-CI vollständig grün) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
+Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **vorbereitet, Host-Übernahme nicht begonnen**
 
-Separat einsetzbarer Auftrag für den Entwicklungsagenten von Chess & Chains (https://github.com/n05a-design/chess-and-chains). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Beide Folgeprojekte sollten denselben finalen `git-blobs`-Checkpoint **`75ec9e4f27811ea0`** nutzen; tatsächlich übernommen haben beide den Nachfolger `8a63d166…` (Bento 0.5.1, siehe Abschnitt 3). Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
+Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [Chess & Chains](https://github.com/n05a-design/chess-and-chains). Er beginnt erst mit einem eigenen Inhaberauftrag für Chess & Chains. Bis dahin bleibt der dort eingebundene Pin gültig. Dieser Glide-Auftrag hat Chess & Chains nicht verändert.
 
-## 1. Ziel
+## 1. Ziel und Grenzen
 
-Brett, Zugregeln, Engines, Partien, Rätsel, Varianten und Analyse bleiben in Chess & Chains; Shell und Bento übernehmen Fenster, Einstellungen, Übersichten, Statistiken, allgemeine Bedienung und die gemeinsame Ökosystem-Softwareübersicht. Das Projekt migriert **einmal** von Shell 0.6.2 auf den gemeinsamen Stand (**Shell 0.12.0**, kompatibel seit `0.6.2`, und erste Übernahme von **Bento 0.5.0**).
+**Etappe A** hebt Chess & Chains von Shell 0.18.0 und Bento 0.9.1 auf den Stand aus Glide 1.4.1. Sie ist ab Inhaberfreigabe ausführbar und als erste der beiden Übernahmen empfohlen, weil das Übernahmewerkzeug hier ohne Umweg läuft. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
 
-## 2. Bekannter Ausgangsstand (öffentlich gelesen, vom Agenten zu prüfen)
+Schachregeln, Engine-Anbindung, Spielstände, Puzzle-Daten, Studien, Analyse und Fachinteraktionen bleiben erhalten. Glides Aufgaben-, Listen- und Projektfunktionen werden nicht übernommen. Speicherformate bleiben unverändert.
 
-- Chess & Chains `main` @ `13b27f65` (gelesen 28.11.2026), `__version__` 0.3.0, keine Veröffentlichung, Python ≥ 3.11; `src/glide_shell` 0.6.2 aus Glide `7dcd8dc0`, kein Bento.
-- Funktionsbestand und Tests prüft der Agent vor jeder Änderung; Arbeitsstand sichern.
+## 2. Ausgangsstand
 
-## 3. Verbindlicher Framework-Checkpoint (E06 Final / E07)
+| Punkt | Stand (gelesen 25.12.2026, vor Beginn neu prüfen) |
+|---|---|
+| Main | `f2148acd5dfcad4365274fcbfba95548b5820988`, Python ab 3.11 |
+| Eingebundener Pin | `6fbd4ecdba38d26541b34b4172958b9a340b264e8fa86e86828b46ad73f2a28d` aus Glide `49f05a1a04bdf74aa5949dd62de8e73613409fe2`, Shell 0.18.0, Bento 0.9.1, System V1.133.2 |
+| Ablage der Pakete | `src/glide_shell/` und `src/glide_bento/` |
+| Geltende Architekturentscheidungen | ADR-002 (Shell-Nutzung), ADR-006 (Verteilung), ADR-008 (Übersichten), ADR-009 (Git und OneDrive), ADR-010 (Navigation) |
 
-**Freigegeben und vollständig verifiziert.** Verbindlicher gemeinsamer Checkpoint für STEPS und Chess & Chains:
+Die Angabe `240d2b60…` in der früheren Fassung dieses Auftrags ist überholt (Abschnitt 10). Ist Main weitergelaufen, zuerst den Unterschied lesen und die betroffenen Zeilen dieses Auftrags neu prüfen. Fremde lokale Änderungen, Stashes und Worktrees sichern und nicht anfassen.
 
-- **Snapshot-Kennung:** `75ec9e4f27811ea072702c1a6ab42e32e9a7034efb8abd27092593723a1f4c27` (Kurzform `75ec9e4f27811ea0`)
-- **Quellcommit (`main`):** `93bd1124a8d5e275edbe3d09365154b9ce327049` (PR #202 gemergt; GitHub-CI `Glide-Dokumentation` `46323091770`, `CodeQL` `46323091481`, `Glide-Paket macOS arm64` `46323091732`, `Glide-Prüfung` `46323091768` inkl. Linux/Windows Tk 9.1 Vollprüfung und Windows PyInstaller vollständig `success`)
-- **Vertrag:** `source_byte_contract: git-blobs`, `source_has_local_changes: false`, 69 Dateien (Shell `0.12.0`, Bento `0.5.0`, `ECOSYSTEM_CATALOG.json` `2026.11.29`, 6 `brand_assets/*.{svg,png}`, Werkzeuge und portabler 22-Punkte-Standard)
-- **Provenienzabgleich 05.12.2026 (dokumentiert, nicht neu freigegeben):** Historischer E07-Ausgangspunkt bleibt `75ec9e4f27811ea0` (oben). Tatsächlich übernommen haben beide Folgeprojekte am 01.12.2026 den Snapshot `8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895` aus Quellcommit `e950875776234c7409f163f8f2fc3cb3c16b4d8c` (`git-blobs`, ohne lokale Abweichungen, 69 Dateien; Shell `0.12.0`, Bento `0.5.1`, Glide-System 1.105, App 1.2.1, Katalog `2026.11.29`).
-  - Manifeste: [STEPS `manifests/glide/CHECKPOINT.json` @ `04d0f17`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/manifests/glide/CHECKPOINT.json), [STEPS `GLIDE_INTEGRATION_MANIFEST.json`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/GLIDE_INTEGRATION_MANIFEST.json), [Chess & Chains `GLIDE_INTEGRATION_MANIFEST.json` @ `e1b5140`](https://github.com/n05a-design/chess-and-chains/blob/e1b5140bb7d1dd14fec2e2c821f576db027ded4f/GLIDE_INTEGRATION_MANIFEST.json).
-  - Byteprüfung: `framework_checkpoint.py --commit` erzeugt beide Snapshots aus Git-Blobs mit identischen Pfaden, Größen und SHA-256; `--pruefen` meldet „unverändert“. Die dokumentierten Kennungen entstehen bei Windows-Pfadsortierung, unter Linux liefert das Werkzeug wegen der Sortierung eine andere Kennung (Werkzeugbefund). Die Folgeprojekte vendoren 65 der 69 Dateien bytegleich; die beiden Manifeste sind die übernommenen Fassungen, die zwei Werkzeuge liegen nicht im Projekt.
-  - Unterschied zu `75ec9e4f`: 20 Dateien, darunter Bento-Code (`__init__.py`, `card.py`, `layout.py`, `selftest.py`, Python-3.11-Importfix), Bento- und Shell-Dokumente, beide Manifeste und `tools/shell_uebernehmen.py`; Shell-Python-Code unverändert.
-  - Belege: [QA-Nachlauf](../../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-prüfnachlauf-und-e07-provenienz-05122026). Ein neuer kanonischer Checkpoint braucht eine Inhaberentscheidung; Änderungen an Chess & Chains gehören in einen eigenen Auftrag dort.
-- **Historische Nachweise (unverändert erhalten):** `0c7c725f04cc9a9a` (E06-V lokal), `a75783840fa855fe` (`a5662506`), `4e8758439cf3ffe7`, `11188a482886d777cf70ce597a79d6ebb854cb53` (E06-Korrektur). Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete samt `brand_assets/` und die Werkzeuge.
+## 3. Verbindlicher Framework-Checkpoint
 
-1. Checkpoint prüfen: `python3 -B <checkpoint>/tools/framework_checkpoint.py --pruefen <checkpoint>` → „unverändert“.
-2. Aktuellen Ausgangsstand im Folgeprojekt belegen. Commit, Shell-/Bento-Manifeste und Host-Version gegen den historischen Hinweis in Abschnitt 2 prüfen. Abweichungen vor der Übernahme klären und vorhandene Änderungen sichern.
-3. Vorab prüfen: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --pruefen --mit-bento <quellordner>`; jeder Befund unter „Host-Vertrag“ wird zuerst im Projekt gelöst.
-4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie und übernimmt `ECOSYSTEM_CATALOG.json` sowie `brand_assets/{glide,steps,chess-and-chains}.{svg,png}`). Für dieses Projekt ist es die erste Bento-Übernahme.
-5. Rückkehr: `--zurueck <sicherung>` verwendet den ausgegebenen Sicherungsordner und stellt den gesicherten 0.6.2-Zustand bytegenau wieder her (entfernt unverändertes Bento und `brand_assets/`). Abweichungen und fremde Dateien zuerst klären.
-6. Vertrag und Grenzen: `src/glide_shell/AKTUALISIERUNG.md` im Checkpoint.
+| Merkmal | Wert |
+|---|---|
+| Kennung | `c4f322ae26da1d21b410c47d52525995ed097c2180b85c2d8c5e2cf5adadb4dd` |
+| Quelle | Glide `effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643` (Tag `v1.4.1`), Tree `599f30220d8b6d3e62cf3459fa854e7fe6a16a6d` |
+| Vertrag | Format 2, `git-blobs`, `posix-path-codepoint`, 75 Dateien, keine lokalen Abweichungen |
+| Fassungen | Shell 0.23.2 (kompatibel seit 0.6.2), Bento 0.11.0 (verlangt Shell ab 0.19.1), Glide-System V1.141.21, Katalog `2026.12.15`, Glide 1.4.1 |
+| Quellmanifeste (SHA-256) | Shell `de692299f3eabb796fab94541a77d9d079f2e559402a2f61f889277c925f9e7f`, Bento `55f86ae499053ee2d830d7fcc5647a8720ef1496ad978b82f6e1d71e2ea6a3f7` |
+| Dateiliste mit Prüfsummen | [Manifest](../Checkpoints/Glide_Framework_Checkpoint_1.4.1_release_effa859a.json), SHA-256 `735245e38991ca4c1d072eec16165d9ca2d88663c82ff5e6dfdd88cf11f511e3` |
+| Lizenz und Anleitungen | MPL-2.0 (`LICENSE` je Paket), README, Aktualisierung, Neuprojekt- und Migrationsanleitung DE/EN, Startprompt für KI-Agenten |
+| Status | Kandidat für die erste Ökosystem-Synchronisierung. Kein Abschluss der Unified Foundation und noch kein freigegebener Consumer-Pin |
 
-Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben unverändert.
+Der Nachweis zu Reproduzierbarkeit, Wiederherstellung und Vorabproben steht in der [G6-Matrix](../Glide_G6_Integrationsmatrix_und_Plan.md#121-checkpoint-c4f322ae). Den Ordner erzeugt jeder Glide-Klon mit vollständiger Historie bytegleich neu. Die Kopie des Manifests gehört dazu, weil `created` sonst abweicht und der Host die Prüfsumme der Manifestdatei führt:
 
-## 4. Pflicht: produktive Integration (nicht nur Dateien kopieren)
+```sh
+# im Glide-Repository, <ck> ist ein neuer Ordner außerhalb jedes Repositorys
+python3 -B 01_Repository/Glide/scripts/pflege/framework_checkpoint.py <ck> --commit effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643 --basis 7dcd8dc0
+cp 00_Arbeitsvorbereitung/Checkpoints/Glide_Framework_Checkpoint_1.4.1_release_effa859a.json <ck>/CHECKPOINT.json
+python3 -B <ck>/tools/framework_checkpoint.py --pruefen <ck>      # erwartet: „unverändert“
+```
 
-| System | Verpflichtend | Erwartung |
+Nie aus einem Glide-Arbeitsbaum übernehmen. Die Framework-Kopien im Host bleiben unverändert.
+
+**Schnittstellen gegenüber dem Pin in Chess & Chains.** Keine öffentliche Schnittstelle ist entfernt oder in der Signatur geändert. Neu sind das Modul `design_contract` sowie `HeaderCard.set_glass`, `SidebarSurface.set_radius/.set_surface`, `padded_entry`, `single_line_height`, `card_surface_geometry`, `update_card_surface`, `update_glass_edges`, `window_geometry.place_over` und `WorkspaceHost.set_labels/.set_sidebar_radius/.set_sidebar_suppressed` samt `navigation_factory`, `show_actionbar` und `show_status`. Der Vergleich des Werkzeugs erfasst nur Namen und Signaturen der Shell, keine Verhaltensänderung und kein Bento. Verhalten belegen deshalb die Tests in Abschnitt 7.
+
+## 4. Etappe A: Ausführung
+
+Auf einem eigenen Produktbranch in Chess & Chains arbeiten. `<ck>` und `<sicherung>` liegen außerhalb des Repositorys in kurzen lokalen Pfaden. `<glide>` ist der Glide-Klon.
+
+1. **Ausgang belegen.** `python -B scripts/verify_glide_integration.py` und das vollständige Checks-Gate auf der unveränderten Basis ausführen und das Ergebnis festhalten.
+2. **Vorprüfung und Übernahme:**
+
+   ```sh
+   python3 -B <ck>/tools/shell_uebernehmen.py --pruefen --mit-bento src
+   python3 -B <ck>/tools/shell_uebernehmen.py --mit-bento --sicherung <sicherung> src
+   python3 -B <ck>/tools/shell_uebernehmen.py --pruefen --mit-bento src
+   ```
+3. **Pins und Tests nachführen.** Das Checkpoint-Manifest kopieren und den [Referenzpatch](Referenz/E07B_Chess_Pins_und_Tests.patch) anwenden. Er passt auf Main `f2148acd`; bei neuerem Main die Stellen aus der Tabelle unten von Hand nachziehen.
+
+   ```sh
+   cp <ck>/CHECKPOINT.json integrations/glide_shell/CHECKPOINT.json
+   git apply <glide>/00_Arbeitsvorbereitung/Ecosystem/Referenz/E07B_Chess_Pins_und_Tests.patch
+   python -B scripts/verify_glide_integration.py      # erwartet: „E07-B conform“
+   ```
+4. **Dokumente nachführen** (Tabelle unten). Datierte Berichte unter `docs/reports/` bleiben unverändert.
+5. **Host-Anpassungen** aus Abschnitt 5 mit Kennzeichen „in A“ umsetzen.
+6. **Prüfen und abnehmen** nach Abschnitt 7, Pull Request im Projekt nach dessen Regeln.
+
+| Datei | Änderung |
+|---|---|
+| `integrations/glide_shell/CHECKPOINT.json` | Manifest des Checkpoints |
+| `GLIDE_INTEGRATION_MANIFEST.json` | Kennung, Quellcommit, Versionen, Katalog, Quelllinks, Prüfsummen, Prüflauf `51710428660` (Glide-Prüfung auf `effa859a`, erfolgreich) |
+| `scripts/verify_glide_integration.py` | Kennung, Quellcommit, Versionen, Prüflauf |
+| `tests/test_glide_shell_integration.py` | Version, 49 auf 50 Shell-Dateien |
+| `tests/test_settings_window.py` | Zwei Scrolltests brauchen Inhalt, der wirklich überläuft. Die Zusicherungen bleiben unverändert |
+| `README.md`, `README.de.md`, `CHANGELOG.md`, `AGENTS.md`, `GLIDE_DEVELOPMENT_CONTRACT.md` | Versionen und Übernahmeeintrag |
+| `docs/design/GLIDE_DESIGN_CONTRACT.md`, `docs/handover/AGENT_HANDOVER.md`, `docs/roadmap/WORK_PACKAGES.md` | aktueller Framework-Stand |
+| Skills `chess-quality`, `chess-ui-engineering`, `glide-shell` | Versionen, jeweils in `.agents/skills/` und `.claude/skills/` |
+| `docs/architecture/GLIDE_ADOPTION_MATRIX.md` | Übernahmestand je Komponente |
+| `tests/test_navigation_architecture.py` | Versionsangabe im Beschreibungstext |
+
+## 5. Bereiche: direkt kompatibel oder anzupassen
+
+„In A“ heißt: Teil der ersten Etappe. „Keine“ heißt: In der Vorabprobe lief der Bereich mit unverändertem Hostcode. Pfade ohne Angabe liegen unter `src/chess_and_chains/`.
+
+| Bereich | Einstieg | Anpassung | Zu prüfen |
+|---|---|---|---|
+| SettingsWindow | `ui/settings_window.py` | keine im Ablauf. Der Zugriff von `_retheme` auf interne Teile der `SettingsView` (`_f`, `_c`, `_title`, `_update_status`, `_category_ids`) funktioniert weiter, ist aber kein öffentlicher Vertrag | Vorschau ohne Speichern, Übernehmen, Verwerfen, Escape, erneutes Öffnen, Themewechsel bei offenem Fenster |
+| Einstellungen | `storage/settings.py` | keine | Schlüssel, Standardwerte, Sprachmarke, Datei vor und nach dem Lauf |
+| WorkspaceHost | `ui/app.py` | keine. Das Brett besitzt sein Seitenpanel weiter selbst (`OWN_SIDE_PANEL_WORKSPACES`, ADR-010) | getrennter Zustand der Navigation, Kompaktleiste, Rückkehr zum Brett |
+| AppHost | `ui/app.py` | keine | Start, Schließen, laufende Engine beim Beenden |
+| Produktidentität und Katalog | `ui/glide_views.py` | keine | Kriterien in Abschnitt 8 |
+| Schachbrett und Interaktion | `ui/board.py`, `ui/pieces.py` | **verboten zur bloßen Angleichung** | Ziehen, Klicken, Tastatur, Drehen, Animation, legale Züge |
+| Studio und Studien | `ui/studio_views.py`, `ui/study_dialog.py` | keine | stabile Identität der offenen Studie nach Einstellungen und Themewechsel (PQ04.5) |
+| Puzzlebereich | `puzzles/`, Ansichten in `ui/app.py` | keine | stabile Identität des offenen Puzzles, Fortschritt |
+| Komponentengalerie | Dialog 900×650 in `ui/glide_views.py` | **in A:** Größe begrenzen und mit `window_geometry.place_over` setzen | 1280×720 mit Taskleiste, 125 % und 150 % |
+| Fensterplatzierung | `ui/dialogs.py`, `place_dialog` | **in A:** Titelleiste und Taskleiste berücksichtigen. Das Einstellungsfenster (980×680) reicht nach Codelage bei 1280×720 unter die Taskleiste. Das ist hergeleitet, nicht gemessen | kleine Bildschirme, zweiter Monitor, Mindestgröße 560×460 |
+| Figuren- und Symbolauswahl | `ui/position_editor.py`, `ui/pieces.py` | keine | `SymbolPicker` mit allen zwölf Figuren, Lizenzangaben |
+| Hintergrundaufgaben | `background.TaskQueue` in App, Analyse, Ressourcen, Coach und Studien | keine | Abbruch, Ergebnis nach Schließen eines Fensters, Beenden mit laufender Engine |
+| Ressourcencache | `BoundedCache` in `ui/pieces.py` | keine | Obergrenzen, Figurenwechsel, Speicher nach vielen Größenänderungen |
+| Fokus | `wait_modal` und `bring_to_front` in Studien, Startseite, Produktseiten, Positionseditor und Partiensuche | keine. Diese Dialoge erhalten die Korrektur HQA-018 mit der Shell | Anfangsfokus, Tab, Escape, Fokusrückgabe. Replay, Textbrett und Darstellungsdialog nutzen eigenes `grab_set` und getrennt prüfen |
+| Scrollen | `ui/scroll_routing.py` | keine. Genau ein `ScrollRouter` je Fenster (ADR-010) | verschachtelte Flächen, Mausrad, Trackpad |
+| Paketierung | `pyproject.toml`, `native-builds.yml` | keine im Paketinhalt erkennbar | Katalog, Logos und Lizenz im fertigen nativen Paket |
+
+**Bestehende ADRs.** Etappe A ändert keine. ADR-010 verlangt die Übernahme ausschließlich über einen Checkpoint und verbietet Änderungen an den Framework-Kopien. Beides hält dieser Auftrag ein. Nur Versionsangaben werden als datierter Nachtrag ergänzt.
+
+**Sichtbare Änderungen, die gewollt sind:** linksbündige Navigation, abgerundete Seitenleistenfläche mit Trennlinie über der Fußzeile, Kopf, Kategorien und Aktionen der Einstellungen als Bento-Karten, nach innen gesetzter Fokusrahmen. Bei 980×680 scrollt eine Einstellungskategorie, die vorher ganz sichtbar war. Der Inhalt bleibt vollständig erreichbar.
+
+## 6. Eigene Übergangslösungen
+
+| Lösung in Chess & Chains | Stand am neuen Checkpoint | Handlung |
 |---|---|---|
-| Shell-Fundament | ja | `AppHost` mit `add_shutdown`/`shutdown`, `workspaces` für die Fachbereiche, `modal_session`, `window_lifetime`, `desktop_adapter`, `runtime_paths` |
-| Designsystem | ja | `color_roles.ThemeProvider` mit eigener Chess-&-Chains-Markenfarbe (`#2447D8`); eigene allgemeine Farb-/Knopf-/Suchfeldlösungen kontrolliert ablösen (`controls`) |
-| Einstellungen | ja | `settings_registry` neben dem eigenen Speicherformat; kein Formatwechsel ohne Sicherung |
-| Gemeinsamer Softwarekatalog & Marketing (E06-M) | ja | „Über“ mit `software_catalog.system_info`; vollständige Softwareübersicht produktiv über `glide_bento.marketing.PortfolioView(..., current_id="chess-and-chains", include_current=True)` direkt aus `ECOSYSTEM_CATALOG.json` und `glide_shell/brand_assets/` (siehe Abschnitt 4.1) |
-| Symbole | ja | `symbols`/`symbol_picker`; fachliche Sammlungen als Anbieter des Projekts mit Lizenzangabe |
-| Bento | ja, wo Kennzahlen/Übersichten bestehen | `charts`/`data` mit Daten des Projekts; Fachberechnung bleibt im Projekt |
-| Caches/Hintergrund | wo Ressourcen oder lange Arbeit anfallen | `resources.BoundedCache`, `background.TaskQueue`; keine unbegrenzten Caches |
-| Konformität | ja | `python -m glide_shell.conformance <quellordner>` → conform; Selbsttests Shell 16/16, Bento 16/16 |
-| Entwicklungsstandards | ja | Portable **22-Punkte-Abschlussregel** aus `glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md` (§10) / `AI_GUIDE_NEW_PROJECTS.md` im Projekt verankern (ohne Glide-spezifische Versionsnummern) |
+| `GlideDropdown` für Auswahlfelder mit mehr als drei Optionen | Das eingebaute Feld zeigt ab fünf Optionen weiter Rohkennungen | behalten, an Glide gemeldet |
+| `place_dialog` | Die Shell hat `place_over`, aber noch keine nutzbare Bildschirmfläche ohne Taskleiste | in A korrigieren, in B durch die Shell-Lösung ersetzen |
+| `_retheme` mit internen Zugriffen | kein öffentlicher Ersatz für alle Teile | behalten, bei jeder Übernahme prüfen |
 
-### 4.1 Verbindliche Abnahmekriterien für das gemeinsame Ökosystem-Marketing (E06-M)
+Fehlt eine allgemeine Funktion, wird sie nicht im Host nachgebaut, sondern gemeldet: anforderndes Projekt, Anwendungsfall, Checkpoint, genutzte Komponenten, fehlende Funktion, Datenvertrag, Interaktion, Wiederverwendbarkeit, Plattformen, Designanforderungen, Abnahmekriterien und Risiken ([Entwicklungsplan §4.8.2](../Glide_Entwicklungsplan.md#482-governance-und-rückmeldevertrag)).
+
+## 7. Prüfung
+
+**Vorabprobe vom 25.12.2026** (Linux, Tk 8.6, Xvfb, künstliche Daten, Wegwerfkopie):
+
+- Die Suite ohne Oberfläche lief auf altem und neuem Stand vollständig grün.
+- Von 365 Oberflächentests waren auf der alten Basis alle grün, auf dem neuen Stand 362. Ein Test schrieb die alte Dateizahl fest. Zwei Scrolltests setzten Überlauf voraus, den der neue Aufbau an dieser Stelle nicht mehr hat. Mit dem Referenzpatch sind `test_settings_window` (48) und `test_glide_shell_integration` (36) vollständig grün. Ein Produktfehler wurde nicht gefunden.
+- 113 Hostmodule sind konform. Link-, Richtlinien- und Starterprüfung sind vor und nach der Übernahme grün. `verify_integration_gate.py` braucht einen vorbereiteten Datenordner und ist nicht belegt.
+- Diese Anleitung wurde danach auf einem frischen Klon von der Checkpoint-Erzeugung bis zum bestandenen Integrationsprüfer ausgeführt.
+
+| Vorgang (Median, Linux/Xvfb) | Basis | Neuer Stand |
+|---|---|---|
+| Start | 628 bis 646 ms | 737 bis 742 ms |
+| Einstellungen öffnen | 51 bis 60 ms | 74 bis 75 ms |
+| Kategorie wechseln | 27 ms | 35 bis 37 ms |
+| Einstellungen schließen | 17 bis 19 ms | 21 bis 24 ms |
+| Brett öffnen | 93 bis 95 ms | 101 bis 103 ms |
+| Startseite öffnen | 112 bis 118 ms | 125 bis 128 ms |
+
+Der Start wird rund 100 ms langsamer, einzelne Bedienwege bleiben unter 130 ms. Auf Windows und macOS neu messen. Glide-Zahlen sind kein Ersatz.
+
+**Pflicht in der Host-Umsetzung:** Integrationsprüfer, vollständiges Checks-Gate einschließlich `gui-native`, Selbsttests der übernommenen Kopie (Shell 16/16, Bento 16/16), `verify_integration_gate.py` mit vorbereitetem Datenordner, native Bauten, native Bedienung unter Windows und macOS.
+
+## 8. Abnahme
+
+Nicht bestanden ist die Abnahme, solange ein Punkt fehlt oder nur simuliert ist.
+
+- Prüfungen aus Abschnitt 7 grün, Fachregressionen unverändert, Partien, Studien, Puzzle-Fortschritt und Formate unverändert.
+- Native Sicht- und Bedienabnahme unter Windows (100, 125, 150 und 200 %) und macOS: Hell und Dunkel, DE und EN, schmal und breit, Tastatur, Mausrad, Trackpad, Escape, erneutes Öffnen. Screenreader getrennt ausweisen.
+- Offene Studie und offenes Puzzle bleiben nach Einstellungen, Themewechsel und Sprachwechsel dieselben (PQ04.5).
+- Native Pakete enthalten Katalog, Logos und Lizenz.
+- Rückweg einmal ausgeführt (siehe unten).
+- Die 22-Punkte-Abschlussregel aus `glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md` ist im Projekt verankert.
+
+**Gemeinsame Softwareübersicht:**
 
 - **Gemeinsamen Softwarekatalog produktiv übernehmen:** `software_catalog.load_ecosystem()` und `glide_bento.marketing.PortfolioView` ohne eigene parallele Marketing- oder Katalogkopie einbinden.
 - **Alle drei Projekte anzeigen:** **Glide**, **STEPS** und **Chess & Chains** erscheinen gemeinsam in fester Reihenfolge (`include_current=True`).
@@ -62,19 +165,31 @@ Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben
 - **Gemeinsame Ressourcen verwenden:** Ausschließlich die über den Checkpoint mitgelieferten Katalog- und Logo-Dateien nutzen; keine getrennten lokalen Marketing-Kopien oder doppelten Logos pflegen.
 - **Produktive Sicht- und Bediennachweise erstellen:** Aufnahmen in Hell/Dunkel, DE/EN, schmaler und breiter Fenstergröße sowie Nachweis für Fokus, Schließen (Escape), Wiederöffnen und Link-Klick-Callback.
 
-## 5. Rückmeldevertrag
+**Rückweg.** `<sicherung>` ist der Ordner `framework-<Zeitstempel>`, den das Werkzeug ausgibt.
 
-Fehlende allgemeine Funktionen nicht lokal bauen, sondern melden: anforderndes Projekt, Anwendungsfall, Checkpoint, genutzte Komponenten, fehlende Funktion, Datenvertrag, Interaktion, Wiederverwendbarkeit, Plattformen, Designanforderungen, Abnahmekriterien, Risiken ([Entwicklungsplan §4.8.2](../Glide_Entwicklungsplan.md#482-governance-und-rückmeldevertrag)).
+```sh
+python3 -B <ck>/tools/shell_uebernehmen.py --mit-bento --zurueck <sicherung> src
+```
 
-## 6. Abnahme
+Die übrigen Dateien mit Git zurücknehmen oder den Pull Request revertieren. In der Vorabprobe waren beide Pakete nach dem Rückweg bytegleich zur Basis. Einstellungen und Nutzerdaten sind nicht betroffen, weil sich kein Format ändert.
 
-Start und Bedienung (Windows; macOS/Linux soweit verfügbar), Konformität und Selbsttests aus der Kopie grün, alle Kriterien aus Abschnitt 4.1 inkl. Sicht- und Bediennachweisen erfüllt, Fachregressionen vor und nach der Integration grün, Datensicherung vor Formatänderungen, Leistungsmessung vorher/nachher mit eigenen Werkzeugen (keine Übernahme der Glide-Zahlen), Liste gemeldeter Framework-Anforderungen, Kompatibilitätszeile für die Matrix in Glide. Alle Prüfläufe unbeaufsichtigt (kein Dialog wartet auf den Inhaber).
+**Rückmeldung an Glide:** Commit und Pull Request in Chess & Chains, übernommene Kennung, Prüfergebnisse je Plattform, Messwerte, offene Abnahmen und neue Framework-Anforderungen für die [G6-Matrix](../Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66).
 
-## Folgeauftrag Unified Foundation M1/M2 (13.12.2026)
+## 9. Etappe B: spätere gemeinsame Komponenten
 
-Startbasis für diesen Nachlauf ist der geprüfte Main `daaf84d643e94dea79342dc80ae549d019713cfc` (historischer Vergleich `c78c57c625e0b9a85037e05ec75de8c9eb1b3ceb`). Die produktive `SettingsView` ist vorhanden. Der eingebundene Pin `240d2b605216bc2d` bleibt bis zur gesondert freigegebenen Übernahme gültig. Der am 13.12.2026 vom Inhaber freigegebene M2-Übernahmepin ist `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` aus Glide-Main `448515ff31ece5361c863aa0130e9a8097bdf7b1` mit Shell 0.18.0, Bento 0.9.0 und System V1.133.1. Shell-Manifest SHA-256: `5b90a5219d3329019ae1bd3891083b86fcdf7aecc58c041df8e8bae602555b6d`. Bento-Manifest SHA-256: `1c04e263c35faddca59436187334e2f510f274b1f3b5ed2516fd8b839af76bac`. Vor Start Pin, Quellcommit und beide Manifest-Prüfsummen mit dem [QA-Nachweis](../../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02) abgleichen. Nur auf isoliertem Produktbranch und nach eigenem Host-Auftrag beginnen.
+Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:
 
-1. Mit künstlichen Daten die bestehenden Einstellungen aus src/chess_and_chains/storage/settings.py und src/chess_and_chains/ui/settings_window.py gegen das vorhandene Inventar abgleichen. Typ, Standard, DE/EN-Label, Bereich, Zeitpunkt, Zurücksetzen, Altbestand und Kategorie A–E aus dem Masterplan belegen.
-2. Aus der Checkpoint-Ablage ausführen: `python -B <Checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <Sicherung-außerhalb-Repo> src`. Danach denselben Werkzeugpfad mit `--pruefen --mit-bento src` ausführen. Update- und Rückkehrprobe aus einer getrennten synthetischen Kopie mit `--zurueck <Sicherung> --mit-bento src`.
-3. Produktspezifische Adapter prüfen. Temporäre Scroll- oder Header-Anpassungen erst entfernen, wenn die neue gemeinsame Oberfläche denselben Tastatur-, Fremdbindungs- und Geometrievertrag nachweist. Produktspeicherung, Systemsprachmarke und Fachzustand im Host belassen.
-4. Abnahme in Chess & Chains: scripts/verify_glide_integration.py, tests/test_settings_window.py, ADR-010, Vorschau/Verwerfen/Speichern/Escape, PQ04.5 mit stabiler Studio- und Puzzle-Identität, vollständiges Checks-Gate. Format- und Produktdaten unverändert verifizieren. Plattform, Revision, Logs, Paketstatus und verbleibende Owner-Gates in dessen kanonischer Übergabe nachführen. Ergebnis und Checkpoint-ID an Glide M2 zurückmelden.
+| Thema | Auslöser |
+|---|---|
+| Gemeinsame Formularbausteine | M3.4.3 bis M3.4.5 abgeschlossen und in die Shell überführt |
+| Nutzbare Bildschirmfläche ohne Taskleiste in der Shell | Umsetzung der gemeldeten Anforderung; danach `place_dialog` ablösen |
+| `wait_modal` für Replay, Textbrett und Darstellungsdialog | nach Etappe A, nur mit eigener Fokusregression |
+| Auswahlfelder ab fünf Optionen, flexible Lizenzansicht | nach Umsetzung im Framework die eigene Lösung aus Abschnitt 6 entfernen |
+
+## 10. Herkunft früherer Fassungen
+
+Dieser Abschnitt ist reine Geschichte. Der vollständige frühere Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Ecosystem/E07B_Chess_and_Chains_Integration.md).
+
+- **E07, freigegeben 30.11.2026.** Kopfzeile damals: Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.1 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** aus `93bd1124a8d5e275edbe3d09365154b9ce327049`, Shell 0.12.0, Bento 0.5.0.
+- **Provenienzabgleich 05.12.2026.** Tatsächlich übernommen wurde `8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895` aus `e950875776234c7409f163f8f2fc3cb3c16b4d8c` (Bento 0.5.1). Beleg: [QA-Nachlauf](../../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-prüfnachlauf-und-e07-provenienz-05122026).
+- **M2, freigegeben 13.12.2026.** Pin `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` aus `448515ff31ece5361c863aa0130e9a8097bdf7b1`. Chess & Chains ersetzte damit am 13.12.2026 den Pin `240d2b60…` ([Bericht](https://github.com/n05a-design/chess-and-chains/blob/f2148acd5dfcad4365274fcbfba95548b5820988/docs/reports/2026-12-13_E07B-glide-m2-integration.md)) und übernahm am 14.12.2026 den heutigen Pin `6fbd4ecd…`.
