@@ -4,6 +4,7 @@
 - Entwicklungsprüfung: Pushes auf ``claude/**`` und ``codex/**`` bekommen die
   Grundstufe. Auf ``entwicklung`` folgt die Vollprüfung für Linux und Windows,
   außer derselbe Stand ist bereits nachgewiesen (siehe unten).
+- Pull Requests nach entwicklung prüfen den Merge-Stand mit der Grundstufe.
 - Integrationsprüfung: Ein Pull Request nach ``main`` läuft immer voll, auch
   wenn frühere Nachweise vorliegen. Nur ein Entwurf bleibt bei der Grundstufe;
   sein Merge-Tor ist deshalb rot, bis „Ready for review“ neu startet.
@@ -122,9 +123,11 @@ def gleiche_eingaben(sha: str, repo: str, hole, git, jetzt: datetime) -> str:
 
 
 def bestimme(ereignis: str, ref: str, sha: str, entwurf: bool, repo: str, hole, git,
-             jetzt: datetime | None = None) -> tuple[str, str]:
+             jetzt: datetime | None = None, *, basis: str = "") -> tuple[str, str]:
     """(Stufe, Begründung)."""
     if ereignis == "pull_request":
+        if basis == "entwicklung":
+            return GRUND, "Pull Request nach entwicklung: Grundstufe auf dem Merge-Stand"
         return (GRUND, "Entwurf: Vollmatrix startet mit „Ready for review“") if entwurf else (VOLL, "Pull Request nach main")
     if ereignis != "push":
         return VOLL, f"Ereignis {ereignis or 'leer'}"
@@ -152,7 +155,7 @@ def main() -> int:
     stufe, grund = bestimme(
         os.environ.get("GITHUB_EVENT_NAME", ""), os.environ.get("GITHUB_REF", ""), os.environ.get("GITHUB_SHA", ""),
         os.environ.get("GLIDE_PR_ENTWURF", "") == "true", os.environ.get("GITHUB_REPOSITORY", ""),
-        pruefeingaben.api, Git())
+        pruefeingaben.api, Git(), basis=os.environ.get("GITHUB_BASE_REF", ""))
     print(json.dumps({"stufe": stufe, "grund": grund}, ensure_ascii=False))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as datei:

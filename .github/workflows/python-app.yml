@@ -6,7 +6,7 @@
 # öffnen. Glides Prüfungen laufen über die eigenen Werkzeuge in
 # 01_Repository/Glide/tests/tools; sie brauchen nur die Standardbibliothek.
 #
-# Grundstufe (jeder Push und Pull Request auf main): ci_grundstufe.py –
+# Grundstufe (jeder Push und Pull Request auf main oder entwicklung): ci_grundstufe.py –
 # Syntax, Versionen, Dokumentationsindex, Fixtures, Werkzeug- und Unit-Tests,
 # fünf Analysen, Startprobe unter Xvfb, Lieferstand als Hinweis.
 #
@@ -35,7 +35,7 @@ on:
   push:
     branches: ["main", "entwicklung", "claude/**", "codex/**", "dependabot/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "entwicklung"]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
@@ -139,7 +139,7 @@ jobs:
           if-no-files-found: ignore
 
   windows-powershell-bootstrap:
-    if: github.event_name != 'workflow_dispatch' || (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
+    if: github.base_ref != 'entwicklung' && (github.event_name != 'workflow_dispatch' || (github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll'))
     name: PowerShell-Bootstrap & Übernahme (Windows x64)
     runs-on: windows-2025
     timeout-minutes: 10
@@ -572,9 +572,9 @@ jobs:
     # Pflichtcheck nicht erfüllen (PR 278 wurde sonst vor dem macOS-Paket gemergt).
     # Ein Push nur mit Grundstufe heißt anders, damit ihn niemand für eine
     # Vollmatrix hält (pruefstufe.py und release.yml suchen den Namen).
-    name: ${{ github.event_name == 'pull_request' && 'Merge-Tor (Vollmatrix)' || needs.pruefstufe.outputs.stufe == 'grund' && 'Grundstufen-Nachweis (keine Vollmatrix)' || 'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}
+    name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'Merge-Tor (Vollmatrix)' || needs.pruefstufe.outputs.stufe == 'grund' && 'Grundstufen-Nachweis (keine Vollmatrix)' || 'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}
     needs: [pruefstufe, grundstufe, windows-powershell-bootstrap, integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos, paket-macos-versuch-2, paket-macos-versuch-3]
-    if: always() && (github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll')
+    if: always() && github.base_ref != 'entwicklung' && ((github.event_name != 'workflow_dispatch' || github.event.inputs.bereich == '' || github.event.inputs.bereich == 'voll'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -597,7 +597,7 @@ jobs:
     # weiter, das Merge-Tor kennt diesen Job nicht. .github/scripts/pruefeingaben.py
     name: Schattenbetrieb Prüfeingaben (nur Anzeige)
     needs: [integrationssuiten-linux, vollpruefung-windows, paket-windows, paket-macos, paket-macos-versuch-2, paket-macos-versuch-3]
-    if: always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && github.base_ref != 'entwicklung' && (!cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

@@ -66,6 +66,12 @@ def stufe(ereignis="push", ref=pruefstufe.ENTWICKLUNG, hole=gesperrt, git=None, 
 
 
 class Stufen(unittest.TestCase):
+    def test_entwicklungs_pr_ist_grundstufe(self):
+        for entwurf in (True, False):
+            stufe, _ = pruefstufe.bestimme("pull_request", "refs/pull/1/merge", "neu", entwurf,
+                                          REPO, gesperrt, None, basis="entwicklung")
+            self.assertEqual(stufe, "grund")
+
     def test_pull_request_and_manual_run_are_always_full_without_lookup(self):
         self.assertEqual(stufe("pull_request", "refs/pull/1/merge"), "voll")
         self.assertEqual(stufe("workflow_dispatch", pruefstufe.MAIN), "voll")
