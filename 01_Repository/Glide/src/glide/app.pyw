@@ -270,6 +270,7 @@ import backup_diff as glide_backup_diff  # noqa: E402
 import action_menu as glide_action_menu  # noqa: E402
 import side_view as glide_side_view  # noqa: E402
 import compact_mode as glide_compact  # noqa: E402
+import main_window as glide_main_window  # noqa: E402
 import sidebar_host as glide_sidebar_host  # noqa: E402
 from glide_shell import modal_session as glide_modal_session  # noqa: E402
 from glide_shell import window_lifetime as glide_window_lifetime  # noqa: E402
@@ -1784,6 +1785,7 @@ class RoundedButton(DeferredDrawCanvas):
                 "Kalender als Belegzeiten": "Kalender einlesen", "Breiten und Sortierung zurücksetzen": "Ansicht zurücksetzen",
                 "Tageshinweise einstellen": "Tageshinweise", "In Zwischenablage kopieren": "Kopieren",
                 "Sicherungen vergleichen": "Backups vergleichen", "Darstellung und Sortierung": "Darstellung",
+                "Standard wiederherstellen": "Auf Standard setzen",
                 "In die Tagesnotiz übernehmen": "In Tagesnotiz", "Eigenen Auftrag bearbeiten": "Auftrag bearbeiten",
                 # Englische Oberfläche (D93): dieselben Kurzformen für die übersetzten Beschriftungen.
                 "Pin items": "Pin", "More actions": "Actions", "Take over from drawing": "From drawing",
@@ -18727,8 +18729,7 @@ class ListApp:
         # Standardgröße für einen 1920er Bildschirm. Bei 1000 Pixeln lag das
         # Fenster unter der Schwelle, ab der Labels und Hinweiszeile stehen
         # bleiben – sie wären beim ersten Start unsichtbar gewesen.
-        self.root.geometry("1280x860")
-        self.root.minsize(860, 700)
+        glide_main_window.open_with(self.root, 1280, 860)
 
         self.items = []
         self.lists = []
@@ -21813,17 +21814,18 @@ class ListApp:
         outer = form.body
         tk.Label(outer, text=t("ui.data_safety.title", "Daten und Sicherheit"), bg=self.theme["bg"], fg=self.theme["text"],
                  font=app_font(17, "bold"), anchor="w").pack(fill="x")
-        tk.Label(outer, text=t("ui.data_safety.subtitle", "Was Glide über den Schutz deiner Daten weiß – nur lokal ermittelte Werte. "
+        einleitung = tk.Label(outer, text=t("ui.data_safety.subtitle", "Was Glide über den Schutz deiner Daten weiß – nur lokal ermittelte Werte. "
                                "Nicht Geprüftes steht als „nicht geprüft“."),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w", justify="left",
-                 wraplength=860).pack(fill="x", pady=(2, 10))
+                 wraplength=860)
+        einleitung.pack(fill="x", pady=(2, 10))
+        glide_form.wrap_with(outer, einleitung, limit=860)
         footer = ButtonFlow(form.footer, bg=self.theme["bg"])
         footer.pack(fill="x")
         footer.add(self._make_dialog_button(footer, t("button.close", "Schließen"), dialog.destroy, "muted"))
         raster = tk.Frame(outer, bg=self.theme["bg"])
         raster.pack(fill="both", expand=True)
-        for spalte in range(3):
-            raster.grid_columnconfigure(spalte, weight=1, uniform="ds")
+        anordnen = glide_form.columns_that_fit(raster, glide_bento.BentoMetric, 3)
         ctx = self.glide_bento_context()
         zustand = {}
 
@@ -21941,6 +21943,7 @@ class ListApp:
                 (t("ui.data_safety.check", "Integrität prüfen"), integritaet, "accent"),
                 (t("menu.view.trash", "Papierkorb"), lambda: (self.set_trash_view(), dialog.destroy()), "muted"),
             ]).pack(fill="x", pady=(8, 0))
+            anordnen()
 
         aufbauen()
         self._center_dialog(dialog, min_width=960, min_height=780)
@@ -23086,7 +23089,9 @@ class ListApp:
         zone_key = tk.StringVar(master=dialog, value=config.get("zone", "local"))
         self._daily_label(body, glide_i18n.t("menu.file", "Datei"))
         path_label = self._daily_label(body, chosen.get() or glide_i18n.t("ui.show_busy_calendar_dialog.no_file_chosen", "Keine Datei gewählt"), color="muted")
-        self._make_field_label(body, glide_i18n.t("ui.show_busy_calendar_dialog.time_zone_for_events", "Zeitzone für Termine ohne eigene Zeitzone (local = System)")).pack(anchor="w")
+        zone_label = self._make_field_label(body, glide_i18n.t("ui.show_busy_calendar_dialog.time_zone_for_events", "Zeitzone für Termine ohne eigene Zeitzone (local = System)"))
+        zone_label.pack(anchor="w")
+        glide_form.wrap_with(body, zone_label)
         border, field = self._make_field(body)
         border.pack(fill="x", pady=(4, 8))
         field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
@@ -45952,6 +45957,7 @@ class ListApp:
         # Die Höhenstufe hängt am Hauptfenster; Konfigurationsereignisse der
         # Kinder laufen über dasselbe Bindtag und werden in Tcl herausgefiltert.
         self.bind_main_window_resize(self.sync_height_density)
+        self.bind_main_window_resize(lambda event: glide_main_window.follow(self.root, self.compact_mode_active))
         # Neu gezeigte Widgets – ein Neuaufbau der Startseite, ein Dialog –
         # bekommen Verlauf und Milchglas im nächsten Leerlauf.
         self.root.bind_all("<Map>", self._on_widget_map, add="+")
@@ -48294,9 +48300,7 @@ class ListApp:
 
     def restore_window_position(self):
         geom_file = os.path.join(BASE_DIR, "window.conf")
-        default_geometry = "980x740"
-        min_restore_width = 820
-        min_restore_height = 660
+        default_size = 980, 740
         try:
             if os.path.exists(geom_file):
                 with open(geom_file, "r", encoding="utf-8") as f:
@@ -48306,15 +48310,15 @@ class ListApp:
                     width = int(match.group(1))
                     height = int(match.group(2))
                     safe_geometry = self.clamp_geometry(geom)
-                    if width >= min_restore_width and height >= min_restore_height and safe_geometry:
+                    if safe_geometry and glide_main_window.restorable(self.root, width, height):
                         self.root.geometry(safe_geometry)
                     else:
                         # Alte, zu kleine Fenstergrößen aus früheren Versionen würden die Aktionsleisten abschneiden.
-                        self.root.geometry(default_geometry)
+                        glide_main_window.open_with(self.root, *default_size)
                 else:
-                    self.root.geometry(default_geometry)
+                    glide_main_window.open_with(self.root, *default_size)
         except Exception:
-            self.root.geometry(default_geometry)
+            glide_main_window.open_with(self.root, *default_size)
         # Fenster schließen und Cmd+Q über denselben Weg (App-Host der Shell,
         # Phase 5): macOS fängt Cmd+Q ab und übersprünge sonst die
         # Speicherabfrage; das Beenden läuft im Leerlauf, weil es in der
@@ -62865,8 +62869,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         dialog = self._new_dialog(title, parent=parent or self.root, minsize=(460, 360))
         outer = tk.Frame(dialog, bg=self.theme["bg"])
         outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
-        tk.Label(outer, text=heading, bg=self.theme["bg"], fg=self.theme["text"],
-                 font=app_font(15, "bold"), anchor="w").pack(anchor="w")
+        kopf = glide_form.wrapped_label(outer, self.theme, heading, app_font(15, "bold"), width=self.DIALOG_TEXT_WIDTH)
+        kopf.pack(anchor="w")
+        glide_form.wrap_with(outer, kopf, limit=1200)
         tk.Label(outer, text=glide_i18n.t("ui.choose_items_dialog.search_by_title", 'Suche nach Titel. {wert}', wert=glide_i18n.t("ui.choose_items_dialog.select_several_with_or", 'Mehrere mit {selection_modifier_name} oder Shift wählen.', selection_modifier_name=self.selection_modifier_name()) if multiple else glide_i18n.t("ui.choose_items_dialog.one_item", "Ein Punkt.")),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w").pack(anchor="w")
         query = tk.StringVar()
@@ -67935,8 +67940,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if newer_path is not None:
             neu_var.set(glide_backup_catalog.choice_label(list(pfade.items()), newer_path))
         dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.show_backup_compare_dialog.compare_backups", "Sicherungen vergleichen"), background=theme["bg"])
-        aussen = tk.Frame(dialog, bg=theme["bg"])
-        aussen.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=12)
+        aussen = form.body
         self.dialog_label(aussen, glide_i18n.t("ui.show_backup_compare_dialog.compare_backups", "Sicherungen vergleichen"), bold=True, size=16)
         self.dialog_label(aussen, glide_i18n.t("ui.show_backup_compare_dialog.shows_how_lists_and", "Zeigt, was sich zwischen zwei Ständen an Listen und Aufgaben unterscheidet. "
                                   "Nur lesend: Nichts wird wiederhergestellt oder geschrieben."),
@@ -67973,7 +67978,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         rahmen.pack(fill="both", expand=True)
         feld.pack(fill="both", expand=True, padx=1, pady=1)
         anzeige = tk.Text(feld, wrap="word", font=app_font(10), relief="flat", bd=0, highlightthickness=0,
-                          bg=theme["input"], fg=theme["text"], height=14, width=72, state="disabled")
+                          bg=theme["input"], fg=theme["text"], height=6, width=72, state="disabled")
         anzeige.pack(fill="both", expand=True, padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         anzeige.tag_configure("titel", font=app_font(10, "bold"))
         anzeige.tag_configure("hinweis", foreground=theme["muted"])
@@ -67998,13 +68003,12 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             anzeige.configure(state="disabled")
             return "break"
 
-        knoepfe = ButtonFlow(aussen, bg=theme["bg"], align="e")
-        knoepfe.pack(fill="x", pady=(12, 0))
+        knoepfe = ButtonFlow(form.footer, bg=theme["bg"], align="e")
+        knoepfe.pack(fill="x")
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted", width=120))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_backup_compare_dialog.compare", "Vergleichen"), vergleichen, "confirm", width=140))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
-        glide_form.keep_below(rahmen)
-        self._center_dialog(dialog, min_width=680, min_height=560)
+        self._center_dialog(dialog, min_width=680, min_height=650)
         self._schedule_windows_chrome_theme(dialog)
         if len(namen) > 1:
             glide_window_lifetime.scope_for(dialog).after_idle(vergleichen)
@@ -68094,7 +68098,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         zuordnung_rahmen = tk.Frame(body, bg=self.theme["bg"])
         hinweis = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"],
                            font=app_font(10), justify="left", wraplength=700, anchor="w")
-        glide_form.wrap_with(canvas, kopfzeile, hinweis)
+        glide_form.wrap_with(form, kopfzeile, hinweis)
+        # Der Bildlaufbereich nennt Tk keine Wunschbreite; ohne sie kürzt die Mindestgröße die Auswahlfelder.
+        glide_form.on_settle(dialog, lambda: canvas.configure(
+            width=max(form.winfo_reqwidth(), zuordnung_rahmen.winfo_reqwidth()) + 2 * self.DIALOG_PAD_X))
         vorschau = tk.Text(body, name="csv_preview", height=9, wrap="none", relief="flat",
                            bg=self.theme["input"], fg=self.theme["text"],
                            insertbackground=self.theme["text"], font=app_font(10),
@@ -71344,9 +71351,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         glide_compact.pack_above(self.header_card.identity, self.header_card.tools)
         self.shell.pack_configure(padx=self.WINDOW_PAD_X)
         self._apply_sidebar_visibility()
-        self.root.minsize(*glide_compact.NORMAL_MIN)
+        minimum = glide_main_window.limit(self.root)
         try:
-            self.root.geometry(glide_compact.normal_geometry(state.get("normal_geometry"), self.root.geometry()))
+            self.root.geometry(glide_compact.normal_geometry(state.get("normal_geometry"), self.root.geometry(), minimum))
             if state.get("zoomed"):
                 self.root.state("zoomed")
         except tk.TclError:
@@ -72760,6 +72767,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         heading = tk.Label(
             kopf, text=title, bg=self.theme["bg"], fg=self.theme[heading_color],
             font=app_font(15, "bold"), anchor="w", justify="left", bd=0, padx=0, highlightthickness=0,
+            wraplength=self.DIALOG_TEXT_WIDTH,
         )
         heading.pack(fill="x", pady=(0, 0 if logo else 16), side="left" if logo else "top", anchor="w")
         container.bind("<Configure>", lambda event: heading.configure(wraplength=max(160, event.width)))
@@ -72824,6 +72832,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         dialog.bind("<Return>", lambda _event: finish(default_value))
         dialog.bind("<Escape>", lambda _event: finish(close_value))
         dialog.protocol("WM_DELETE_WINDOW", lambda: finish(close_value))
+        glide_form.keep_below(message_area)
         self._center_dialog(dialog, min_width=600)
         self._schedule_windows_chrome_theme(dialog)
         buttons[default_name].focus_set()
@@ -74390,12 +74399,12 @@ def show_start_window(root):
         with open(os.path.join(BASE_DIR, "window.conf"), "r", encoding="utf-8") as datei:
             geometrie = datei.read().strip()
         passend = re.match(r"^(\d+)x(\d+)", geometrie)
-        if passend and int(passend.group(1)) >= 820 and int(passend.group(2)) >= 660:
+        if passend and glide_main_window.restorable(root, int(passend.group(1)), int(passend.group(2))):
             geometrie = ListApp.clamp_geometry(types.SimpleNamespace(root=root), geometrie)
             if geometrie:
                 root.geometry(geometrie)
         else:
-            root.geometry("980x740")
+            glide_main_window.open_with(root, 980, 740)
     except OSError:
         pass  # Erster Start: Die Oberfläche bestimmt die Größe wie bisher.
     root.configure(bg=grund)

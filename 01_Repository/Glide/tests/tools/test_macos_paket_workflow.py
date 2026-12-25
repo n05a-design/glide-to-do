@@ -41,7 +41,8 @@ class MacWorkflowTests(unittest.TestCase):
         self.source = WORKFLOW.read_text(encoding="utf-8")
 
     def test_native_runner_branch_and_minimum_permission_contract(self):
-        self.assertIn('branches: ["main", "codex/**"]', self.source)
+        # Ein eigener push-Auslöser baute auf main ein zweites Paket ohne Wiederholungskette.
+        self.assertNotRegex(self.source, r"(?m)^  push:|^on:.*push")
         self.assertRegex(self.source, r"(?m)^  workflow_dispatch:$")
         self.assertRegex(self.source, r"(?m)^  workflow_call:$")
         self.assertIn("runs-on: macos-15", self.source)

@@ -1,8 +1,8 @@
 ﻿# Änderungsverlauf
 
-## 1.4.1 – 24.12.2026
+## 1.4.1 – 25.12.2026
 
-Vorabversion, unsigniert. Entwicklungskandidat, noch nicht veröffentlicht. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden.
+Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden.
 
 - Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.
 - Listen und Ordner ohne eigenes Pixelsymbol zeigen in der Seitenleiste und unter „Angeheftet“ ein Standardsymbol ihrer Art.
@@ -25,6 +25,17 @@ Vorabversion, unsigniert. Entwicklungskandidat, noch nicht veröffentlicht. Sie 
 - Die Einträge der Seitenleiste beginnen an derselben Textkante.
 
 Technischer Stand: App 1.4.1, Glide-System V1.141.21, Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
+
+## Entwicklungsstand nach 1.4.1 (System V1.141.22, 25.12.2026)
+
+Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächsten Meilensteins 1.4.1.
+
+- „Sicherungen vergleichen“ und „Daten und Sicherheit“ bleiben auf kleinen Bildschirmen mit großer Schrift vollständig lesbar (M3.4.2).
+- Das Hauptfenster passt auf kleine Bildschirme, etwa bei Full HD mit 150 % Skalierung. Vorher lag die Fußzeile unter der Taskleiste (HQA-024).
+- Die Einstellungen öffnen sich nach dem Verschieben des Hauptfensters wieder über ihm; eigene Größe und Lage bleiben erhalten (HQA-023).
+- CSV-Import und Belegzeiten kürzen auch bei großer Skalierung keinen Text mehr (M3.4.2).
+- Dialoge berücksichtigen am Mac das Dock (HQA-025, nativ noch zu prüfen).
+- „Startseite einrichten“: Knopf „Auf Standard setzen“ statt gekürztem Text (HQA-026).
 
 ## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026)
 

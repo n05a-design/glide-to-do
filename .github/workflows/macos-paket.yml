@@ -31,13 +31,8 @@ on:
       nachtest:
         type: string
         default: keiner
-  push:
-    branches: ["main", "codex/**"]
-    paths:
-      - "01_Repository/Glide/src/**"
-      - "01_Repository/Glide/packaging/**"
-      - "01_Repository/Glide/requirements/**"
-      - ".github/workflows/macos-paket.yml"
+  # Kein eigener push-Auslöser: Er baute auf main ein zweites Paket ohne
+  # Wiederholungskette. python-app.yml und release.yml rufen diesen Bau auf.
 
 permissions:
   contents: read

@@ -4,11 +4,13 @@
 
 Misst alle Dialoge mit `tests/tools/dialog_messung.py` in natürlicher Größe und
 in der Mindestgröße. Kein Bedienelement darf verschwinden oder über den Rand
-seines Elternrahmens ragen. Bei genügend Bildschirmhöhe zusätzlich mit 150 %.
+seines Elternrahmens ragen, keine Beschriftung gekürzt stehen. Bei genügend
+Bildschirmhöhe zusätzlich mit 150 % (beide Sprachen) und 200 %.
 
 Auf kleinen Bildschirmen zählt auch die Lage: Windows meldet Glide bei Full HD
 1280 × 720 (150 %) und 960 × 540 (200 %). Das Hauptfenster ist dort höher als
-der Bildschirm; jeder Dialog muss trotzdem über der Taskleiste enden.
+der Bildschirm; jeder Dialog muss trotzdem über der Taskleiste enden. Auf dem
+kleinsten Bildschirm kommt die sehr große Schrift hinzu.
 
 Aufruf: python3 -B tests/integration/test_dialoge_m342.py [--app PFAD]
 """
@@ -26,10 +28,10 @@ AUSGENOMMEN = {"galerie"}
 KLEINE_SCHIRME = ("1280x720",) if sys.platform == "darwin" else ("1280x720", "960x540")
 
 
-def messen(ordner, skalierung, app, schirm=None):
-    ziel = Path(ordner) / f"s{int(skalierung * 100)}-{schirm}"
+def messen(ordner, skalierung, app, schirm=None, sprache="de", schrift="mittel"):
+    ziel = Path(ordner) / f"s{int(skalierung * 100)}-{schirm}-{sprache}-{schrift}"
     befehl = [sys.executable, "-B", str(WURZEL / "tests/tools/dialog_messung.py"), "--out", str(ziel),
-              "--skalierung", str(skalierung)]
+              "--skalierung", str(skalierung), "--sprache", sprache, "--schrift", schrift]
     if schirm:
         befehl += ["--bildschirm", schirm]
     if app:
@@ -53,7 +55,7 @@ def befunde(messung, lage_pruefen=False):
         if name in AUSGENOMMEN:
             continue
         for lage in ("natuerlich", "klein"):
-            for art in ("weg", "rand"):
+            for art in ("weg", "rand", "text"):
                 if werte.get(lage, {}).get(art):
                     ergebnis.append(f"{name}, {lage} {werte[lage]['groesse']}: {art} {werte[lage][art]}")
     return ergebnis
@@ -86,12 +88,16 @@ def main():
     root.destroy()
     rot = 0
     with tempfile.TemporaryDirectory(prefix="glide-m342-") as ordner:
-        laeufe = [(skalierung, None) for skalierung in ((1.0, 1.5) if hoch else (1.0,))]
-        for skalierung, schirm in laeufe + [(1.0, schirm) for schirm in KLEINE_SCHIRME]:
-            messung = messen(ordner, skalierung, args.app, schirm)
+        laeufe = [(1.0, None, "de", "mittel")]
+        if hoch:
+            laeufe += [(1.5, None, "de", "mittel"), (1.5, None, "en", "mittel"), (2.0, None, "de", "mittel")]
+        laeufe += [(1.0, schirm, "de", "mittel") for schirm in KLEINE_SCHIRME]
+        laeufe += [(1.0, KLEINE_SCHIRME[-1], "de", "sehr_gross")]
+        for skalierung, schirm, sprache, schrift in laeufe:
+            messung = messen(ordner, skalierung, args.app, schirm, sprache, schrift)
             liste = befunde(messung, lage_pruefen=schirm is not None)
             rot += len(liste)
-            titel = f"auf {schirm}" if schirm else f"bei {int(skalierung * 100)} %"
+            titel = f"auf {schirm}, Schrift {schrift}" if schirm else f"bei {int(skalierung * 100)} %, {sprache}"
             print(f"{'ROT' if liste else 'OK '} {len(messung)} Dialoge {titel}", *liste, sep="\n    ")
     if sys.platform == "win32":
         rot += monitor_pruefen()

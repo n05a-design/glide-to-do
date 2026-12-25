@@ -347,6 +347,76 @@ class ProductSettingsTests(unittest.TestCase):
             app.show_settings_dialog()
         self.assertEqual(third, ["general"], "nach „Über“ öffnet der reguläre Einstieg wieder „Allgemein“")
 
+    def reopen(self, change=None):
+        """Öffnet die Einstellungen über den echten modalen Weg; liefert die angezeigte Geometrie."""
+        root, seen = self.root, {}
+
+        def in_dialog():
+            dialog = self.app._settings_dialog
+            if dialog is None or getattr(dialog, "_glide_shown_at", None) is None:
+                root.after(20, in_dialog)
+                return
+            seen.update(rect=(dialog.winfo_x(), dialog.winfo_y(), dialog.winfo_width(), dialog.winfo_height()),
+                        dialog=dialog)
+            if change:
+                dialog.geometry(change)
+                dialog.update()
+            self.app._settings_controller.cancel()
+
+        root.after(20, in_dialog)
+        self.app.show_settings_dialog()
+        root.update()
+        return seen
+
+    def move_main(self, x, y):
+        self.root.geometry(f"860x700+{x}+{y}")
+        self.root.update()
+
+    def test_reopened_settings_follow_the_main_window(self):
+        """HQA-023: Die wiederverwendeten Einstellungen stehen über dem Hauptfenster, nicht an der alten Stelle."""
+        self.move_main(0, 0)
+        first = self.reopen()
+        self.move_main(260, 40)
+        second = self.reopen()
+        self.assertIs(second["dialog"], first["dialog"], "der Dialog wird wiederverwendet")
+        moved = second["rect"][0] - first["rect"][0], second["rect"][1] - first["rect"][1]
+        self.assertEqual(moved, (260, 40))
+        self.assertEqual(second["rect"][2:], first["rect"][2:])
+        self.assertEqual(self.errors, [])
+
+    def test_reopened_settings_keep_what_the_user_chose(self):
+        self.move_main(0, 0)
+        self.reopen(change="700x520+30+90")
+        for _ in range(2):  # die Wahl übersteht auch ein Öffnen ohne Änderung
+            self.assertEqual(self.reopen()["rect"], (30, 90, 700, 520))
+        self.move_main(200, 20)
+        self.assertEqual(self.reopen()["rect"], (230, 110, 700, 520), "die eigene Lage wandert mit")
+
+    def test_reopened_settings_keep_a_chosen_size_over_the_main_window(self):
+        self.move_main(0, 0)
+        x, y = self.reopen()["rect"][:2]
+        self.reopen(change=f"700x520+{x}+{y}")
+        self.move_main(200, 20)
+        over = self.root.winfo_rootx() + (860 - 700) // 2, self.root.winfo_rooty() + (700 - 520) // 3
+        self.assertEqual(self.reopen()["rect"], (*over, 700, 520))
+
+    def test_reopened_settings_stay_on_a_smaller_screen_and_recover(self):
+        """Bildschirmwechsel: verkleinert samt Mindestgröße, danach wieder in voller Größe."""
+        import form_dialog
+        self.move_main(0, 0)
+        full = self.reopen()["rect"][2:]
+        minimum = self.app._settings_dialog.minsize()
+        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 0, 600, 440), 30)):
+            x, y, width, height = self.reopen()["rect"]
+        self.assertTrue(x >= 0 and y >= 0 and x + width <= 600 and y + 30 + height <= 440, (x, y, width, height))
+        self.assertEqual(self.reopen()["rect"][2:], full)
+        self.assertEqual(self.app._settings_dialog.minsize(), minimum)
+
+    def test_settings_restore_a_minimised_main_window(self):
+        with patch.object(self.root, "state", lambda: "iconic"), patch.object(self.root, "deiconify") as restore:
+            self.open(lambda dialog: None)
+        restore.assert_called_once_with()
+
     def test_language_switch_translates_both_categories(self):
         module, app = self.module, self.app
         previous = module.glide_i18n.get_language()

@@ -4,14 +4,16 @@
 
 Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md). Technische Nachweise mit Commit-Zuordnung stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
-| Arbeit | Status am 23.12.2026 | Restpunkt |
+| Arbeit | Status am 25.12.2026 | Restpunkt |
 |---|---|---|
-| HQA-001 bis HQA-013 und persönliche macOS-Runde | In `main` integriert. Persönliche Runde abgeschlossen. | Prüfung der fertigen Distribution bleibt ein eigener Schritt. |
+| HQA-001 bis HQA-013 und persönliche macOS-Runde | In `main` integriert. Persönliche Runde abgeschlossen. | In v1.4.1 enthalten. |
 | M3.4.1 Formulardialoge und D116 Standardsymbole | Implementiert und in `main` integriert. | Persönliche Sichtprüfung der noch offenen Plattformfälle, insbesondere Windows und DPI. |
-| M3.4.2 Verwaltungsdialoge | Für 1.4.1 umgesetzt (System V1.141.21): 26 Dialoge gemessen, belegte Mängel an Aktionsleisten und Bildlauf behoben. Linux/Tk 8.6 geprüft. | Nativer Lauf auf macOS und Windows, persönliche Abnahme. |
-| M3.4.2b, M3.4.3 und M3.4.4 | Folgearbeiten eingeplant. | Komplexe Masken, gemeinsame Komponenten und Hauptansichten nach der geplanten Reihenfolge abarbeiten. |
-| M3.4.5 und Glide-1.4.0-Freigabeprüfung | Technische Prüfung begonnen. Lokale macOS-Prüfung abgeschlossen. | Die Prüfung der Distribution und die Veröffentlichungsentscheidung sind offen. Die M3.4-Gesamtmigration läuft getrennt weiter. |
-| CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | Prüfergebnisse des finalen Main-Stands bestätigen. |
+| M3.4.2 Verwaltungsdialoge | Für 1.4.1 umgesetzt (System V1.141.21): 26 Dialoge gemessen, belegte Mängel an Aktionsleisten und Bildlauf behoben. Linux/Tk 8.6 geprüft. | Restbefunde und HQA-023 bis HQA-026 in V1.141.22 unter Linux behoben; nativer Gegentest und persönliche Abnahme. |
+| M3.4.2b und M3.4.3 (Glide 1.4.2) | Beauftragt am 25.12.2026, in Arbeit auf `entwicklung`. | Komplexe Masken einzeln, danach gemeinsame Komponenten. |
+| M3.4.4 (Glide 1.4.3) | Messung wird mit 1.4.2 vorbereitet. | Hauptansichten; Reste aus HQA-024. |
+| Veröffentlichung | Glide 1.4.1 am 25.12.2026 als unsignierte Vorabversion veröffentlicht. | Persönliche Abnahme, Homebrew und winget nur mit eigener Freigabe. |
+| M3.4.5 | Offen. | Abschlussqualifizierung nach M3.4.4 (Glide 1.4.4). |
+| CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | – |
 | Checkpoint, G6.6 und Folgeprodukte | Historischer Wiederherstellungspunkt und freigegebener M2-Pin vorhanden. | Neuen Stand nach Abschluss der Unified Foundation belegen. STEPS und Chess & Chains je Host qualifizieren und freigeben. |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 

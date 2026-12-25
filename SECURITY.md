@@ -1,6 +1,6 @@
 # Security policy
 
-Status as of 23.11.2026 · Glide 1.0.2 · data format 27
+Status as of 25.12.2026 · Glide 1.4.1 · data format 27
 
 [Read this policy in German](SECURITY.de.md).
 
