@@ -74,14 +74,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/python-app.yml/runs?head_sha=$GITHUB_SHA&event=push&status=completed&per_page=20")
-          url=$(printf '%s' "$runs" | jq -r '[.workflow_runs[] | select(.conclusion == "success")][0].html_url // empty')
-          if [ -n "$url" ]; then
-            matrix=gruen
-          else
-            url=$(printf '%s' "$runs" | jq -r '.workflow_runs[0].html_url // empty')
-            if [ -n "$url" ]; then matrix=rot; else matrix=fehlt; fi
-          fi
+          # Push-Läufe können bei der Grundstufe enden (pruefstufe.py). Es zählt
+          # nur ein Lauf mit dem Sammeljob der Vollmatrix, auch manuell gestartet.
+          matrix=fehlt; url=""
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/python-app.yml/runs?head_sha=$GITHUB_SHA&status=completed&per_page=50")
+          for id in $(printf '%s' "$runs" | jq -r '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id'); do
+            nachweis=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" | jq -r '[.jobs[] | select(.name == "Vollmatrix-Nachweis (ohne Merge-Freigabe)") | .conclusion][0] // empty')
+            [ -n "$nachweis" ] || continue
+            if [ "$nachweis" = success ]; then matrix=gruen; else matrix=rot; fi
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
+            [ "$matrix" = rot ] || break
+          done
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Vollmatrix „Glide-Prüfung“ für $GITHUB_SHA: $matrix ${url}" >> "$GITHUB_STEP_SUMMARY"
