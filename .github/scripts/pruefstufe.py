@@ -73,8 +73,12 @@ class Git:
 
 
 def tor_gruen(lauf: dict, name: str, repo: str, hole) -> bool:
-    """Der Lauf stammt aus diesem Repository und sein Sammeljob ``name`` ist grün."""
-    if (lauf.get("status") != "completed" or lauf.get("conclusion") != "success"
+    """Der Lauf stammt aus diesem Repository und sein Sammeljob ``name`` ist grün.
+
+    Der Sammeljob wird erst nach allen Pflichtjobs grün. Der Lauf selbst darf noch
+    laufen: Auto-Merge greift, bevor der Schattenbetrieb als letzter Job endet.
+    """
+    if (lauf.get("conclusion") not in (None, "success")
             or str(lauf.get("path", "")).split("@")[0] != pruefeingaben.WORKFLOW
             or (lauf.get("head_repository") or {}).get("full_name") != repo):
         return False
