@@ -159,7 +159,7 @@ def fall_l2_tag_und_start(lauf):
         texte += modal_texte(lauf, app.show_home_tiles_dialog)
         erwartet = {"en": {"Lighten the day", "Reschedule", "Cancel", "Set up home", "Save", "Restore default"},
                     "de": {"Tag entlasten", "Umplanen", "Abbrechen", "Startseite einrichten", "Speichern",
-                           "Standard wiederherstellen"}}
+                           "Auf Standard setzen"}}
         fehlt = erwartet[sprache] - set(texte)
         assert not fehlt, f"{sprache}: fehlt {sorted(fehlt)}"
         return [text for text in texte if not text.startswith("Alpha")]

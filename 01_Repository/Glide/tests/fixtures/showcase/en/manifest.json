@@ -1,5 +1,5 @@
 {
-  "app_version": "1.4.1",
+  "app_version": "1.4.2",
   "format_version": 27,
   "sprache": "en",
   "thema": "City Light · Photo journey",
@@ -110,11 +110,11 @@
   "dateien": {
     "Glide-Showcase.glidebackup": {
       "bytes": 10323481,
-      "sha256": "dc596e3a04415e93d1c0797614b3ad1ca016aa3b3f5636dcac79b710ef711ae4"
+      "sha256": "c5bfcf74853bdbc4b493dc00236bcad1e3def038dffea046eb69117da43bddfc"
     },
     "Glide-Showcase_App.glideapp": {
       "bytes": 10373979,
-      "sha256": "87b4f1c61c8cadb31fb5dcec6d08d81fec145a58d6da685a2d4475cc0505c33a"
+      "sha256": "c105b9b59a4320cbaef5dfbd292e6d9e4007e36dc9b7c0705f5160722b768112"
     },
     "Glide-Showcase.glidetemplates": {
       "bytes": 16774,

@@ -1,6 +1,6 @@
 # Vorlagen im Unternehmensalltag
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungsstand 1.1.0) · Aufgabenformat 27 · Vorlagenformat 2
+Stand 25.12.2026 · Glide 1.4.2 (Entwicklungsstand 1.1.0) · Aufgabenformat 27 · Vorlagenformat 2
 
 3.28 ergänzt vier integrierte Tagebuchvorlagen: Tagesnotiz, Dankbarkeit,
 Wochenrückblick und Jahresordner mit Quartalen. Sie verwenden Notizseiten und

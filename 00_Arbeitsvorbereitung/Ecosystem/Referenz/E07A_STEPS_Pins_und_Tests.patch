@@ -1,0 +1,212 @@
+diff --git a/GLIDE_INTEGRATION_MANIFEST.json b/GLIDE_INTEGRATION_MANIFEST.json
+index 9e447b7..7bbbc51 100644
+--- a/GLIDE_INTEGRATION_MANIFEST.json
++++ b/GLIDE_INTEGRATION_MANIFEST.json
+@@ -4,19 +4,19 @@
+   "canonical_repository": "https://github.com/n05a-design/glide-to-do",
+   "checkpoint": {
+     "path": "manifests/glide/CHECKPOINT.json",
+-    "snapshot": "240d2b605216bc2def0dbe99bda8c7cc10f07cea28ac9f41aaddfb1a8726f3b9",
+-    "source_commit": "3c43321bc1ffcee34e7ace57e9b0b2d587eb9f01",
+-    "shell": "0.17.0",
+-    "bento": "0.8.0",
++    "snapshot": "c4f322ae26da1d21b410c47d52525995ed097c2180b85c2d8c5e2cf5adadb4dd",
++    "source_commit": "effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643",
++    "shell": "0.23.2",
++    "bento": "0.11.0",
+     "shell_compat_since": "0.6.2",
+-    "bento_shell_min": "0.12.0",
+-    "glide_system": "1.131.0",
+-    "catalog": "2026.12.07",
++    "bento_shell_min": "0.19.1",
++    "glide_system": "1.141.21",
++    "catalog": "2026.12.15",
+     "shell_manifest": "glide_shell/SHELL_MANIFEST.json",
+     "bento_manifest": "glide_bento/BENTO_MANIFEST.json",
+     "adopted_manifest_sha256": {
+-      "shell": "5e3c3e44ad725a2ff140e86a2047cbef7f3e64b0afd668e83dd0f0bf10bc000c",
+-      "bento": "11e2d35f44aaf67a38f6061374492610d764a0450bd7e45c80d494e275d52700"
++      "shell": "68c57deeb503a3315d6e46fee0f5bca3f352d9a3fff36fbb6917b14d8c3123b9",
++      "bento": "55f86ae499053ee2d830d7fcc5647a8720ef1496ad978b82f6e1d71e2ea6a3f7"
+     }
+   },
+   "standards": {
+diff --git a/scripts/check_glide_integration.py b/scripts/check_glide_integration.py
+index a0abe94..db9856d 100644
+--- a/scripts/check_glide_integration.py
++++ b/scripts/check_glide_integration.py
+@@ -11,7 +11,7 @@ import tomllib
+ from rehearse_glide_adoption import is_link, source_files
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-SNAPSHOT = "240d2b605216bc2def0dbe99bda8c7cc10f07cea28ac9f41aaddfb1a8726f3b9"
++SNAPSHOT = "c4f322ae26da1d21b410c47d52525995ed097c2180b85c2d8c5e2cf5adadb4dd"
+ PRODUCT_IDS = ["glide", "steps", "chess-and-chains"]
+ PACKAGE_MANIFESTS = {"glide_shell": "SHELL_MANIFEST.json", "glide_bento": "BENTO_MANIFEST.json"}
+ 
+diff --git a/tests/test_glide_shell_integration.py b/tests/test_glide_shell_integration.py
+index 32ec7ac..dd9b908 100644
+--- a/tests/test_glide_shell_integration.py
++++ b/tests/test_glide_shell_integration.py
+@@ -1,4 +1,4 @@
+-"""Integration and design-contract tests for Glide Shell 0.17.0 in STEPS."""
++"""Integration and design-contract tests for Glide Shell 0.23.2 in STEPS."""
+ 
+ from __future__ import annotations
+ 
+@@ -25,7 +25,7 @@ from app.ui.theme import ThemeManager, apply_window_geometry, fit_text
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-GLIDE_COMMIT = "3c43321bc1ffcee34e7ace57e9b0b2d587eb9f01"
++GLIDE_COMMIT = "effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643"
+ 
+ 
+ class TestGlideShellIntegration(unittest.TestCase):
+@@ -33,13 +33,13 @@ class TestGlideShellIntegration(unittest.TestCase):
+         self.enterContext(patch.dict(os.environ, {"STEPS_DATA_DIR": self.enterContext(tempfile.TemporaryDirectory())}))
+ 
+     def test_glide_shell_version_manifest_and_isolation(self):
+-        self.assertEqual(glide_shell.SHELL_VERSION, "0.17.0")
++        self.assertEqual(glide_shell.SHELL_VERSION, "0.23.2")
+         manifest_path = ROOT / "glide_shell" / "SHELL_MANIFEST.json"
+         self.assertTrue(manifest_path.is_file())
+         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+         self.assertEqual(manifest["paket"], "glide_shell")
+-        self.assertEqual(manifest["shell_version"], "0.17.0")
+-        self.assertEqual(manifest["glide_system_version"], "1.131.0")
++        self.assertEqual(manifest["shell_version"], "0.23.2")
++        self.assertEqual(manifest["glide_system_version"], "1.141.21")
+         self.assertEqual(manifest["quell_commit"], GLIDE_COMMIT)
+         self.assertTrue(manifest["quelle_unveraendert"])
+         self.assertEqual(manifest["lizenz"], "MPL-2.0")
+@@ -47,7 +47,7 @@ class TestGlideShellIntegration(unittest.TestCase):
+         self.assertTrue((ROOT / "glide_shell" / "DESIGN_RICHTLINIEN.md").is_file())
+ 
+         status = selftest.check_manifest(folder=ROOT / "glide_shell")
+-        self.assertIn("49 files match manifest", status)
++        self.assertIn("50 files match manifest", status)
+         self.assertIn(GLIDE_COMMIT[:12], status)
+ 
+     def test_music_core_remains_free_of_tkinter_and_glide_shell(self):
+@@ -92,7 +92,7 @@ class TestGlideShellIntegration(unittest.TestCase):
+         if code == 2 and not require_tk:
+             self.skipTest("No Tk graphics display available")
+         self.assertEqual(code, 0, text)
+-        self.assertIn("Glide Shell 0.17.0: 16/16 checks passed", text)
++        self.assertIn("Glide Shell 0.23.2: 16/16 checks passed", text)
+ 
+     def test_glide_bento_selftest_passes_all_16_checks(self):
+         """Run the manifest check `python -B -m glide_bento.selftest`.
+diff --git a/tests/test_package_artifacts.py b/tests/test_package_artifacts.py
+index 0a4fb8e..41573fb 100644
+--- a/tests/test_package_artifacts.py
++++ b/tests/test_package_artifacts.py
+@@ -125,11 +125,11 @@ class TestPackageArtifacts(unittest.TestCase):
+                     "-c",
+                     "import glide_shell; "
+                     "from glide_shell import app_host, selftest; "
+-                    "assert glide_shell.SHELL_VERSION == '0.17.0'; "
+-                    "assert '49 files match manifest' in selftest.check_manifest(); "
++                    "assert glide_shell.SHELL_VERSION == '0.23.2'; "
++                    "assert '50 files match manifest' in selftest.check_manifest(); "
+                     "from glide_bento import BENTO_VERSION; "
+                     "from glide_shell.software_catalog import load_ecosystem; "
+-                    "assert BENTO_VERSION == '0.8.0'; "
++                    "assert BENTO_VERSION == '0.11.0'; "
+                     "assert [p.id for p in load_ecosystem().products()] == ['glide', 'steps', 'chess-and-chains']; "
+                     "from app.knowledge import list_reviewed_progressions; "
+                     "from app.main import main, create_desktop_host; "
+diff --git a/tests/test_settings_framework_defects.py b/tests/test_settings_framework_defects.py
+index 77bd81c..c990b8e 100644
+--- a/tests/test_settings_framework_defects.py
++++ b/tests/test_settings_framework_defects.py
+@@ -12,7 +12,6 @@ from __future__ import annotations
+ 
+ import contextlib
+ import tkinter as tk
+-from tkinter import font as tkfont
+ import unittest
+ 
+ from app.ui import layout_policy
+@@ -64,7 +63,7 @@ class SettingsFrameworkFindings(unittest.TestCase):
+         self.assertEqual(root.bind_all("<Button-4>"), "")
+ 
+     def test_foreign_global_wheel_binding_survives_leaving_the_scroll_area(self):
+-        """Defect A (SettingsView `bind_all`/`unbind_all`), see UPSTREAM_REQUESTS.md."""
++        """Former defect A, fixed upstream with the ScrollRouter-based SettingsView."""
+         window, root = self.open()
+         root.bind_all("<MouseWheel>", lambda _event: None)
+         before = root.bind_all("<MouseWheel>")
+@@ -73,8 +72,7 @@ class SettingsFrameworkFindings(unittest.TestCase):
+         view.canvas.event_generate("<Enter>")
+         view.canvas.event_generate("<Leave>")
+         root.update()
+-        with known_defect(self, "A: bind_all wheel scope"):
+-            self.assertEqual(root.bind_all("<MouseWheel>"), before)
++        self.assertEqual(root.bind_all("<MouseWheel>"), before)
+ 
+     # -- P6-B: localised choice labels ------------------------------------------
+     def test_every_multi_option_choice_shows_localised_unique_names_and_stores_ids(self):
+@@ -119,8 +117,21 @@ class SettingsFrameworkFindings(unittest.TestCase):
+         self.assertEqual(menu.cget("text"), _choice_names(setting, "de")[setting.default])
+ 
+     # -- P6-C: header at the narrowest window --------------------------------------
++    def assert_header_is_stacked(self, view, language):
++        """Title above, search row below; label and entry of that row do not overlap or clip."""
++        title, label, entry = view.title_label, view._search_placeholder, view.search_entry
++        for widget in (title, label, entry):
++            self.assertGreater(widget.winfo_width(), 1, "precondition: header laid out")
++        row_top = min(label.winfo_rooty(), entry.winfo_rooty())
++        self.assertGreaterEqual(row_top, title.winfo_rooty() + title.winfo_height(), language)
++        self.assertGreaterEqual(entry.winfo_rootx() - (label.winfo_rootx() + label.winfo_width()), 8, language)
++        self.assertLessEqual(title.winfo_reqwidth(), title.winfo_width(), language)
++        self.assertLessEqual(label.winfo_reqwidth(), label.winfo_width(), language)
++        right = view.header.winfo_rootx() + view.header.winfo_width()
++        self.assertLessEqual(entry.winfo_rootx() + entry.winfo_width(), right, language)
++
+     def test_header_title_and_search_keep_a_gap_at_the_compact_minimum_width(self):
+-        """Defect B: at the 480 px compact minimum the title and search entry touch."""
++        """Former defect B, fixed upstream: the search row sits below the title."""
+         for language in ("de", "en"):
+             window, root = self.open(language=language, geometry="1000x700")
+             window.toggle_compact_mode()
+@@ -129,36 +140,15 @@ class SettingsFrameworkFindings(unittest.TestCase):
+             view = window.open_settings("general").view
+             root.update()
+             root.update()
+-            title, entry = view.title_label, view.search_entry
+             self.assertEqual(root.winfo_width(), layout_policy.COMPACT_MIN[0], "precondition: compact minimum applied")
+-            self.assertGreater(title.winfo_width(), 1, "precondition: title laid out")
+-            self.assertGreater(entry.winfo_width(), 1, "precondition: search entry laid out")
+-            gaps = {
+-                "entry": entry.winfo_x() - (title.winfo_x() + title.winfo_width()),
+-                "placeholder": view._search_placeholder.winfo_x() - (title.winfo_x() + title.winfo_width()),
+-            }
+-            gap = min(gaps.values())
+-            title_font = tkfont.Font(root=root, font=title.cget("font"))
+-            profile = (
+-                root.tk.call("tk", "windowingsystem"), root.tk.call("info", "patchlevel"),
+-                title_font.actual("family"), title_font.actual("size"), title_font.metrics("linespace"),
+-            )
+-            # Measured at 480 px on Windows 11 against the pinned checkpoint.
+-            if profile == ("win32", "9.0.4", "Arial", 22, 34):
+-                if language == "en":
+-                    self.assertGreaterEqual(gap, 8, (language, profile, gaps))
+-                    continue
+-                self.assertGreaterEqual(gap, 0, (language, profile, gaps))
+-            with known_defect(self, f"B: compact header gap ({language}, {profile})"):
+-                self.assertGreaterEqual(gap, 8, (language, profile, gaps))
++            self.assert_header_is_stacked(view, language)
+ 
+     def test_header_has_room_at_the_normal_minimum_width(self):
+         for language in ("de", "en"):
+             window, root = self.open(language=language, geometry=f"{layout_policy.NORMAL_MIN[0]}x700")
+             view = window.open_settings("general").view
+             root.update()
+-            title, placeholder = view.title_label, view._search_placeholder
+-            self.assertGreaterEqual(placeholder.winfo_x() - (title.winfo_x() + title.winfo_width()), 16, language)
++            self.assert_header_is_stacked(view, language)
+ 
+     # -- E13-C: licence view wrap -------------------------------------------------
+     def test_glide_licence_view_text_is_clipped_at_the_compact_minimum(self):

@@ -1,6 +1,6 @@
 # Glide Shell – Arbeitshandbuch für KI-Agenten
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide-System V1.141.21 · Glide Shell 0.23.2 (kompatibel seit 0.6.2) · Glide Bento 0.11.0 · Aufgabenformat 27
+Stand 25.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide-System V1.141.27 · Glide Shell 0.24.0 (kompatibel seit 0.6.2) · Glide Bento 0.12.0 · Aufgabenformat 27
 
 Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell zu arbeiten oder sie in einem Folgeprojekt zu nutzen: Zweck, alle 29 Bausteine, Host-Verträge, Regeln, Tests, Prüfwege, Versionierung, Übernahme/Rückkehr, Git-Ablauf und Stolperstellen. Es **verweist** auf die führenden Quellen und doppelt deren Regeln nicht. Bei Widerspruch gelten die verlinkten Quellen.
 
@@ -206,8 +206,8 @@ python3 -B tests/integration/test_modalvertrag.py
 | Gezielte Teilprüfung | Befehle oben | Shell allein |
 | CI-Grundstufe | `python3 -B tests/tools/ci_grundstufe.py --protokoll <Ordner>` | alle Unit- und Werkzeugtests, Analysen, Stand-/Link-/Ablageprüfung, Datenschutz, Startprobe |
 | Vollprüfung | `python3 -B tests/tools/pruefen.py --zugang-nativ --modus voll --protokoll <Ordner> --timeout 900` | zusätzlich alle Suiten aus `SUITEN` (darunter T312, T316, T318, T320, T330, T333, Startwege) und Beispiel-/Releasedaten |
-| GitHub | `.github/workflows/python-app.yml` | Grundstufe, Linux- und Windows-Vollprüfung bei jedem PR |
-| macOS-Paket | `.github/workflows/macos-paket.yml` (Push auf `main`; per `workflow_dispatch` mit `vollpruefung`) | Bundlebau mit eigener Tk 9.1, isolierter Start, optional native Vollprüfung |
+| GitHub | `.github/workflows/python-app.yml` | Prüfstufen nach [`pruefstufe.py`](../../../.github/scripts/pruefstufe.py); PRs nach `main` immer voll |
+| macOS-Paket | `.github/workflows/macos-paket.yml` (Aufruf durch `python-app.yml` und `release.yml`; per `workflow_dispatch` mit `vollpruefung`) | Bundlebau mit eigener Tk 9.1, isolierter Start, optional native Vollprüfung |
 
 Der Selbsttest selbst ist zugleich der schnellste Nachweis auf einem fremden Rechner:
 

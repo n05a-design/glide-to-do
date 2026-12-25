@@ -1,56 +1,160 @@
 # E07-A – STEPS: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.1 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** (aus `main` @ `93bd1124a8d5e275edbe3d09365154b9ce327049`, GitHub-CI vollständig grün) · Shell 0.12.0 / Bento 0.5.0 · Softwarekatalog `2026.11.29` · Glide-System V1.103
+Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **Etappe A am 25.12.2026 übernommen ([steps #338](https://github.com/n05a-design/steps/pull/338), Main `2affc41d`), native Abnahme und Etappe B offen**
 
-Separat einsetzbarer Auftrag für den Entwicklungsagenten von STEPS (https://github.com/n05a-design/steps). Früher als E03 geführt (Zuordnung im [Entwicklungsplan §4.8.9](../Glide_Entwicklungsplan.md#489-fortschreibung-der-roadmap-d110-28112026)). Beide Folgeprojekte sollten denselben finalen `git-blobs`-Checkpoint **`75ec9e4f27811ea0`** nutzen; tatsächlich übernommen haben beide den Nachfolger `8a63d166…` (Bento 0.5.1, siehe Abschnitt 3). Dieser Glide-Auftrag hat STEPS nicht verändert.
+Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [STEPS](https://github.com/n05a-design/steps). Etappe A hat der Inhaber am 25.12.2026 freigegeben; sie ist ausgeführt. Etappe B beginnt erst mit einem eigenen Inhaberauftrag, bis dahin gilt der Pin `c4f322ae`. Die Abschnitte 2 bis 7 beschreiben Ausgangsstand und Ausführung von Etappe A, die Abnahme in Abschnitt 8 ist offen.
 
-## 1. Ziel
+## 1. Ziel und Grenzen
 
-Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibliothek und Lernbereiche bleiben in STEPS; Bento und Shell übernehmen Darstellung, Fenster, Einstellungen, allgemeine Bedienung und die gemeinsame Ökosystem-Softwareübersicht. Das Projekt migriert **einmal** von Shell 0.6.2 auf den gemeinsamen Stand (**Shell 0.12.0**, kompatibel seit `0.6.2`, und erste Übernahme von **Bento 0.5.0**).
+**Etappe A** hebt STEPS von Shell 0.17.0 und Bento 0.8.0 auf den Stand aus Glide 1.4.1. Sie ist seit dem 25.12.2026 ausgeführt. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
 
-## 2. Bekannter Ausgangsstand (öffentlich gelesen, vom Agenten zu prüfen)
+Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibliothek und Lernbereiche bleiben in STEPS. Die musikalische Fachlogik wird nicht zur Angleichung an Glide verändert. Speicherformat, `settings.json`, Altimport, Korpora und Exportverträge bleiben unverändert.
 
-- STEPS `main` @ `c00c7aae` (gelesen 28.11.2026), `VERSION` 0.8.0-dev, letzte Veröffentlichung v0.1.0, Python ≥ 3.11; `glide_shell` 0.6.2 aus Glide `7dcd8dc0`, kein Bento.
-- Funktionsbestand und Tests prüft der Agent vor jeder Änderung; Arbeitsstand sichern.
+## 2. Ausgangsstand
 
-## 3. Verbindlicher Framework-Checkpoint (E06 Final / E07)
+| Punkt | Stand (gelesen 25.12.2026, vor Beginn neu prüfen) |
+|---|---|
+| Main | `c545416175f9aef53799aeb06d466528d68c87a7`, Version 0.10.0-dev, Python ab 3.11 |
+| Eingebundener Pin | `240d2b605216bc2def0dbe99bda8c7cc10f07cea28ac9f41aaddfb1a8726f3b9` aus Glide `3c43321bc1ffcee34e7ace57e9b0b2d587eb9f01`, Shell 0.17.0, Bento 0.8.0, System V1.131.0 |
+| Ablage der Pakete | `glide_shell/` und `glide_bento/` in der Repository-Wurzel |
 
-**Freigegeben und vollständig verifiziert.** Verbindlicher gemeinsamer Checkpoint für STEPS und Chess & Chains:
+Ist Main weitergelaufen, zuerst den Unterschied lesen und die betroffenen Zeilen dieses Auftrags neu prüfen. Fremde lokale Änderungen, Stashes und Worktrees sichern und nicht anfassen.
 
-- **Snapshot-Kennung:** `75ec9e4f27811ea072702c1a6ab42e32e9a7034efb8abd27092593723a1f4c27` (Kurzform `75ec9e4f27811ea0`)
-- **Quellcommit (`main`):** `93bd1124a8d5e275edbe3d09365154b9ce327049` (PR #202 gemergt; GitHub-CI `Glide-Dokumentation` `46323091770`, `CodeQL` `46323091481`, `Glide-Paket macOS arm64` `46323091732`, `Glide-Prüfung` `46323091768` inkl. Linux/Windows Tk 9.1 Vollprüfung und Windows PyInstaller vollständig `success`)
-- **Vertrag:** `source_byte_contract: git-blobs`, `source_has_local_changes: false`, 69 Dateien (Shell `0.12.0`, Bento `0.5.0`, `ECOSYSTEM_CATALOG.json` `2026.11.29`, 6 `brand_assets/*.{svg,png}`, Werkzeuge und portabler 22-Punkte-Standard)
-- **Provenienzabgleich 05.12.2026 (dokumentiert, nicht neu freigegeben):** Historischer E07-Ausgangspunkt bleibt `75ec9e4f27811ea0` (oben). Tatsächlich übernommen haben beide Folgeprojekte am 01.12.2026 den Snapshot `8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895` aus Quellcommit `e950875776234c7409f163f8f2fc3cb3c16b4d8c` (`git-blobs`, ohne lokale Abweichungen, 69 Dateien; Shell `0.12.0`, Bento `0.5.1`, Glide-System 1.105, App 1.2.1, Katalog `2026.11.29`).
-  - Manifeste: [STEPS `manifests/glide/CHECKPOINT.json` @ `04d0f17`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/manifests/glide/CHECKPOINT.json), [STEPS `GLIDE_INTEGRATION_MANIFEST.json`](https://github.com/n05a-design/steps/blob/04d0f17fede6442e83843e727954002f988ea277/GLIDE_INTEGRATION_MANIFEST.json), [Chess & Chains `GLIDE_INTEGRATION_MANIFEST.json` @ `e1b5140`](https://github.com/n05a-design/chess-and-chains/blob/e1b5140bb7d1dd14fec2e2c821f576db027ded4f/GLIDE_INTEGRATION_MANIFEST.json).
-  - Byteprüfung: `framework_checkpoint.py --commit` erzeugt beide Snapshots aus Git-Blobs mit identischen Pfaden, Größen und SHA-256; `--pruefen` meldet „unverändert“. Die dokumentierten Kennungen entstehen bei Windows-Pfadsortierung, unter Linux liefert das Werkzeug wegen der Sortierung eine andere Kennung (Werkzeugbefund). Die Folgeprojekte vendoren 65 der 69 Dateien bytegleich; die beiden Manifeste sind die übernommenen Fassungen, die zwei Werkzeuge liegen nicht im Projekt.
-  - Unterschied zu `75ec9e4f`: 20 Dateien, darunter Bento-Code (`__init__.py`, `card.py`, `layout.py`, `selftest.py`, Python-3.11-Importfix), Bento- und Shell-Dokumente, beide Manifeste und `tools/shell_uebernehmen.py`; Shell-Python-Code unverändert.
-  - Belege: [QA-Nachlauf](../../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-prüfnachlauf-und-e07-provenienz-05122026). Ein neuer kanonischer Checkpoint braucht eine Inhaberentscheidung; Änderungen an STEPS gehören in einen eigenen Auftrag dort.
-- **Historische Nachweise (unverändert erhalten):** `0c7c725f04cc9a9a` (E06-V lokal), `a75783840fa855fe` (`a5662506`), `4e8758439cf3ffe7`, `11188a482886d777cf70ce597a79d6ebb854cb53` (E06-Korrektur). Benötigt werden `CHECKPOINT.json`, beide Framework-Pakete samt `brand_assets/` und die Werkzeuge.
+## 3. Verbindlicher Framework-Checkpoint
 
-1. Checkpoint prüfen: `python3 -B <checkpoint>/tools/framework_checkpoint.py --pruefen <checkpoint>` → „unverändert“.
-2. Aktuellen Ausgangsstand im Folgeprojekt belegen. Commit, Shell-/Bento-Manifeste und Host-Version gegen den historischen Hinweis in Abschnitt 2 prüfen. Abweichungen vor der Übernahme klären und vorhandene Änderungen sichern.
-3. Vorab prüfen: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --pruefen --mit-bento <quellordner>`; jeder Befund unter „Host-Vertrag“ wird zuerst im Projekt gelöst.
-4. Übernehmen mit Sicherung außerhalb des Projekts: `python3 -B <checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <ordner> <quellordner>` (der Checkpoint vermerkt `framework_snapshot` im Manifest der Kopie und übernimmt `ECOSYSTEM_CATALOG.json` sowie `brand_assets/{glide,steps,chess-and-chains}.{svg,png}`). Für dieses Projekt ist es die erste Bento-Übernahme.
-5. Rückkehr: `--zurueck <sicherung>` verwendet den ausgegebenen Sicherungsordner und stellt den gesicherten 0.6.2-Zustand bytegenau wieder her (entfernt unverändertes Bento und `brand_assets/`). Abweichungen und fremde Dateien zuerst klären.
-6. Vertrag und Grenzen: `src/glide_shell/AKTUALISIERUNG.md` im Checkpoint.
+| Merkmal | Wert |
+|---|---|
+| Kennung | `c4f322ae26da1d21b410c47d52525995ed097c2180b85c2d8c5e2cf5adadb4dd` |
+| Quelle | Glide `effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643` (Tag `v1.4.1`), Tree `599f30220d8b6d3e62cf3459fa854e7fe6a16a6d` |
+| Vertrag | Format 2, `git-blobs`, `posix-path-codepoint`, 75 Dateien, keine lokalen Abweichungen |
+| Fassungen | Shell 0.23.2 (kompatibel seit 0.6.2), Bento 0.11.0 (verlangt Shell ab 0.19.1), Glide-System V1.141.21, Katalog `2026.12.15`, Glide 1.4.1 |
+| Quellmanifeste (SHA-256) | Shell `de692299f3eabb796fab94541a77d9d079f2e559402a2f61f889277c925f9e7f`, Bento `55f86ae499053ee2d830d7fcc5647a8720ef1496ad978b82f6e1d71e2ea6a3f7` |
+| Dateiliste mit Prüfsummen | [Manifest](../Checkpoints/Glide_Framework_Checkpoint_1.4.1_release_effa859a.json), SHA-256 `735245e38991ca4c1d072eec16165d9ca2d88663c82ff5e6dfdd88cf11f511e3` |
+| Lizenz und Anleitungen | MPL-2.0 (`LICENSE` je Paket), README, Aktualisierung, Neuprojekt- und Migrationsanleitung DE/EN, Startprompt für KI-Agenten |
+| Status | Kandidat für die erste Ökosystem-Synchronisierung. Kein Abschluss der Unified Foundation und noch kein freigegebener Consumer-Pin |
 
-Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben unverändert.
+Der Nachweis zu Reproduzierbarkeit, Wiederherstellung und Vorabproben steht in der [G6-Matrix](../Glide_G6_Integrationsmatrix_und_Plan.md#121-checkpoint-c4f322ae). Den Ordner erzeugt jeder Glide-Klon mit vollständiger Historie bytegleich neu. Die Kopie des Manifests gehört dazu, weil `created` sonst abweicht und der Host die Prüfsumme der Manifestdatei führt:
 
-## 4. Pflicht: produktive Integration (nicht nur Dateien kopieren)
+```sh
+# im Glide-Repository, <ck> ist ein neuer Ordner außerhalb jedes Repositorys
+python3 -B 01_Repository/Glide/scripts/pflege/framework_checkpoint.py <ck> --commit effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643 --basis 7dcd8dc0
+cp 00_Arbeitsvorbereitung/Checkpoints/Glide_Framework_Checkpoint_1.4.1_release_effa859a.json <ck>/CHECKPOINT.json
+python3 -B <ck>/tools/framework_checkpoint.py --pruefen <ck>      # erwartet: „unverändert“
+```
 
-| System | Verpflichtend | Erwartung |
+Nie aus einem Glide-Arbeitsbaum übernehmen. Die Framework-Kopien im Host bleiben unverändert.
+
+**Schnittstellen gegenüber dem Pin in STEPS.** Keine öffentliche Schnittstelle ist entfernt oder in der Signatur geändert. Neu sind das Modul `design_contract` sowie `HeaderCard.set_glass`, `SidebarSurface.set_radius/.set_surface`, `padded_entry`, `single_line_height`, `card_surface_geometry`, `update_card_surface`, `update_glass_edges`, `SettingsDraft.accept_saved/.raw`, `window_geometry.place_over` und `WorkspaceHost.set_labels/.set_sidebar_radius/.set_sidebar_suppressed` samt `navigation_factory`, `show_actionbar` und `show_status`. Der Vergleich des Werkzeugs erfasst nur Namen und Signaturen der Shell, keine Verhaltensänderung und kein Bento. Verhalten belegen deshalb die Tests in Abschnitt 7.
+
+## 4. Etappe A: Ausführung
+
+Auf einem eigenen Produktbranch in STEPS arbeiten. `<ck>`, `<stage>` und `<sicherung>` liegen außerhalb des Repositorys in kurzen lokalen Pfaden. `<glide>` ist der Glide-Klon.
+
+1. **Ausgang belegen.** `python -B scripts/check_glide_integration.py` und die vollständige Suite auf der unveränderten Basis ausführen und das Ergebnis festhalten.
+2. **Übernahme über einen Zwischenordner.** Direkt auf die Repository-Wurzel angewendet bricht `shell_uebernehmen.py` mit Exitcode 2 ab: Der Host-Scan liest auch `research/STEPS_Bibliothek/`, und die dortige Datei `Ordnerliste.py` enthält kein Python. Die Datei nicht verändern. Stattdessen nur die Programmquellen prüfen lassen:
+
+   ```sh
+   mkdir <stage> && cp -a app src design glide_shell glide_bento <stage>/
+   python3 -B <ck>/tools/shell_uebernehmen.py --mit-bento --sicherung <sicherung> <stage>
+   python3 -B <ck>/tools/shell_uebernehmen.py --pruefen --mit-bento <stage>
+   cp -a <stage>/glide_shell <stage>/glide_bento .
+   ```
+
+   Entfernt der neue Stand keine Datei, genügt das Kopieren. `diff -r` zwischen `<stage>` und Repository muss danach für beide Pakete leer sein.
+3. **Pins und Tests nachführen.** Das Checkpoint-Manifest kopieren und den [Referenzpatch](Referenz/E07A_STEPS_Pins_und_Tests.patch) anwenden. Er passt auf Main `c5454161`; bei neuerem Main die Stellen aus der Tabelle unten von Hand nachziehen.
+
+   ```sh
+   cp <ck>/CHECKPOINT.json manifests/glide/CHECKPOINT.json
+   git apply <glide>/00_Arbeitsvorbereitung/Ecosystem/Referenz/E07A_STEPS_Pins_und_Tests.patch
+   python -B scripts/check_glide_integration.py      # erwartet: PASS
+   ```
+4. **Dokumente nachführen** (Tabelle unten). Datierte Berichte unter `docs/audit/`, `docs/audits/` und `docs/handover/` bleiben unverändert.
+5. **Host-Anpassungen** aus Abschnitt 5 mit Kennzeichen „in A“ umsetzen.
+6. **Prüfen und abnehmen** nach Abschnitt 7, Pull Request im Projekt nach dessen Regeln.
+
+| Datei | Änderung |
+|---|---|
+| `manifests/glide/CHECKPOINT.json` | Manifest des Checkpoints |
+| `GLIDE_INTEGRATION_MANIFEST.json` | Kennung, Quellcommit, Versionen, Katalog, Prüfsummen der übernommenen Manifeste |
+| `scripts/check_glide_integration.py` | `SNAPSHOT` |
+| `tests/test_glide_shell_integration.py` | Commit, Versionen, 49 auf 50 Shell-Dateien |
+| `tests/test_package_artifacts.py` | Versionen im Wheel-Test, 49 auf 50 Dateien |
+| `tests/test_settings_framework_defects.py` | Der Merker für den behobenen Mausraddefekt entfällt zugunsten der echten Prüfung. Der Kopf wird als gestapelter Aufbau geprüft (480 px und 860 px, DE/EN, nichts abgeschnitten) |
+| `README.md`, `README.de.md`, `CHANGELOG.md` | Versionen und Übernahmeeintrag |
+| `docs/governance/glide/INVENTORY.json`, `UPSTREAM_REQUESTS.md`, `VALIDATION.md` | Pin, Status der Anforderungen (Abschnitt 6), neuer Prüfnachweis |
+| `docs/roadmap/ROADMAP_AND_RESOURCE_PLAN.md` | aktueller Framework-Stand |
+| `docs/design/GLIDE_DESIGN_CONTRACT.md`, beide `glide-shell`-Skills | nur, soweit sie einen aktuellen Stand behaupten |
+
+`docs/governance/glide/upstream/` ist eine eigene Achse mit eigenem Pin. Sie wird nur in einem eigenen Schritt fortgeschrieben, nicht nebenbei.
+
+## 5. Bereiche: direkt kompatibel oder anzupassen
+
+„In A“ heißt: Teil der ersten Etappe. „Keine“ heißt: In der Vorabprobe lief der Bereich mit unverändertem Hostcode.
+
+| Bereich | Einstieg in STEPS | Anpassung | Zu prüfen |
+|---|---|---|---|
+| AppHost | `app/main.py`, `create_desktop_host` | keine | Start, Schließen, SIGTERM, `add_shutdown` des WorkspaceHost |
+| WorkspaceHost | `app/ui/main_window.py` | keine. `_SettingsUnlistedRegistry` bleibt, weil die Shell kein `listed=False` kennt | Navigation, Kompaktleiste, Fußzeile, Fokus nach Rückkehr, eigene Klaviaturleiste |
+| SettingsView | `app/ui/settings_panel.py` | keine. `labeled_choice` bleibt für Auswahlfelder mit mehr als vier Optionen | Vorschau, Übernehmen, Verwerfen, `confirm_leave`, Suche, Themewechsel |
+| SettingsRegistry | `app/settings.py`, `build_registry` | keine | Schlüssel, Standardwerte, Altimport, atomares Speichern |
+| Startseite, Bento-Karten und Raster | `app/ui/ecosystem.py`, `StartPage` | keine | schmale und breite Fenster, Kennzahlen, Leerzustand |
+| Scrollen | `BentoViewport` in `app/ui/ecosystem.py` | keine Pflicht. Die Eigenlösung läuft neben dem gemeinsamen Weg. Ablösung durch `ScrollRouter` ist Etappe B | Mausrad, Trackpad, verschachtelte Flächen, zweites Fenster |
+| Produktinformation | Produktseiten in `app/ui/ecosystem.py` | keine | Kriterien in Abschnitt 8 |
+| Komponentengalerie | Dialog 900×690 und Dialog 575×460 in `app/ui/ecosystem.py` | **in A:** Größe über `apply_window_geometry` begrenzen und mit `window_geometry.place_over` über das Hauptfenster setzen | 1280×720 mit Taskleiste, 125 % und 150 % |
+| Symbole | `action_picker`, eigene Musiksymbole | keine. `symbols` und `symbol_picker` nur bei tatsächlichem Bedarf einführen | Musiksymbole unverändert |
+| ThemeProvider | `app/ui/theme.py` | keine | Hell, Dunkel, Akzent `#209F95`, Schriftgrößen, Kontrast |
+| Fokus und Dialoge | `app/ui/dialog_support.py`, `ModalDialog` | keine Pflicht. Der Dialog setzt den Anfangsfokus selbst, HQA-018 betrifft ihn nicht. Umstellung auf `wait_modal` ist Etappe B | Anfangsfokus, Tab, Escape, Fokusrückgabe |
+| Fensterverwaltung | `apply_window_geometry`, `SCREEN_RESERVE` | keine Pflicht. Setzt Größe, nicht Position | zweiter Monitor, kleine Bildschirme |
+| Hostspezifische Einstellungen | Akzent, Hintergrund, Ecken, Schrift, Animation, Hinweise, Sprache; intern Fenster- und Seitenleistenwerte | keine | Wirkung vor und nach Neustart |
+| Musikfunktionen | `src/`, Harmonik, MIDI, Wissensbasis | **verboten zur bloßen Angleichung** | vollständige Suite, Ergebnisse identisch |
+| Leistung | siehe Abschnitt 7 | beobachten | Messung vor und nach der Übernahme auf dem Zielgerät |
+| Datenspeicherung | `settings.json`, Altimport `preferences.json` | keine | Dateien vor und nach dem Lauf vergleichen |
+| Paketierung | `pyproject.toml`, native Entwicklungsbauten | keine im Wheel. `package-data` deckt `*.json`, `*.md`, `LICENSE` und `brand_assets/` | Katalog, Logos und Lizenz im fertigen Windows-, macOS- und Linux-Paket |
+
+**Sichtbare Änderungen, die gewollt sind:** linksbündige Navigation, abgerundete Seitenleistenfläche mit Trennlinie über der Fußzeile, Kopf, Kategorien und Aktionen der Einstellungen als Bento-Karten, nach innen gesetzter Fokusrahmen. Der Einstellungsinhalt wird dadurch niedriger. Mit eingeblendeter Klaviaturleiste bleiben bei 1100×760 rund 260 px Scrollhöhe. Der Inhalt bleibt vollständig erreichbar. Ob das reicht oder STEPS die Klaviaturleiste in den Einstellungen ausblendet, entscheidet der Inhaber in der Sichtabnahme.
+
+## 6. Eigene Übergangslösungen
+
+| Lösung in STEPS | Stand am neuen Checkpoint | Handlung |
 |---|---|---|
-| Shell-Fundament | ja | `AppHost` mit `add_shutdown`/`shutdown`, `workspaces` für die Fachbereiche, `modal_session`, `window_lifetime`, `desktop_adapter`, `runtime_paths` |
-| Designsystem | ja | `color_roles.ThemeProvider` mit eigener STEPS-Markenfarbe (`#209F95`); eigene allgemeine Farb-/Knopf-/Suchfeldlösungen kontrolliert ablösen (`controls`) |
-| Einstellungen | ja | `settings_registry` neben dem eigenen Speicherformat; kein Formatwechsel ohne Sicherung |
-| Gemeinsamer Softwarekatalog & Marketing (E06-M) | ja | „Über“ mit `software_catalog.system_info`; vollständige Softwareübersicht produktiv über `glide_bento.marketing.PortfolioView(..., current_id="steps", include_current=True)` direkt aus `ECOSYSTEM_CATALOG.json` und `glide_shell/brand_assets/` (siehe Abschnitt 4.1) |
-| Symbole | ja | `symbols`/`symbol_picker`; fachliche Sammlungen als Anbieter des Projekts mit Lizenzangabe |
-| Bento | ja, wo Kennzahlen/Übersichten bestehen | `charts`/`data` mit Daten des Projekts; Fachberechnung bleibt im Projekt |
-| Caches/Hintergrund | wo Ressourcen oder lange Arbeit anfallen | `resources.BoundedCache`, `background.TaskQueue`; keine unbegrenzten Caches |
-| Konformität | ja | `python -m glide_shell.conformance <quellordner>` → conform; Selbsttests Shell 16/16, Bento 16/16 |
-| Entwicklungsstandards | ja | Portable **22-Punkte-Abschlussregel** aus `glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md` (§10) / `AI_GUIDE_NEW_PROJECTS.md` im Projekt verankern (ohne Glide-spezifische Versionsnummern) |
+| Merker für `bind_all` beim Mausrad (Anforderung A) | im Framework behoben | Merker entfernen, Anforderung schließen |
+| Schmaler Einstellungskopf (Anforderung B) | im Framework behoben, Suche steht unter dem Titel | Anforderung schließen |
+| `LicenseView` mit fester Umbruchbreite 520 (Anforderung E) | offen | behalten, an Glide gemeldet |
+| `labeled_choice` für mehr als vier Optionen | offen | behalten |
+| `_SettingsUnlistedRegistry` | offen | behalten |
 
-### 4.1 Verbindliche Abnahmekriterien für das gemeinsame Ökosystem-Marketing (E06-M)
+Fehlt eine allgemeine Funktion, wird sie nicht im Host nachgebaut, sondern gemeldet: anforderndes Projekt, Anwendungsfall, Checkpoint, genutzte Komponenten, fehlende Funktion, Datenvertrag, Interaktion, Wiederverwendbarkeit, Plattformen, Designanforderungen, Abnahmekriterien und Risiken ([Entwicklungsplan §4.8.2](../Glide_Entwicklungsplan.md#482-governance-und-rückmeldevertrag)).
+
+## 7. Prüfung
+
+**Vorabprobe vom 25.12.2026** (Linux, Tk 8.6, Xvfb, künstliche Daten, Wegwerfkopie):
+
+- Die vollständige Suite umfasst 1.341 Tests. Auf der alten Basis scheiterten neun an der flachen Historie des Prüfklons. Dieselben neun scheiterten auf dem neuen Stand. Ein vollständiger Klon ist deshalb Voraussetzung für die Abnahme.
+- Neu rot waren nur Prüfungen, die alte Versionen, Dateizahlen oder die beiden behobenen Defekte festschrieben. Mit dem Referenzpatch sind sie grün. Ein Produktfehler wurde nicht gefunden.
+- Diese Anleitung wurde danach auf einem frischen Klon von der Checkpoint-Erzeugung bis zum bestandenen Integrationsprüfer ausgeführt.
+
+| Vorgang (Median, Linux/Xvfb) | Basis | Neuer Stand |
+|---|---|---|
+| Start | 208 bis 222 ms | 232 bis 246 ms |
+| Einstellungen öffnen | 35 bis 37 ms | 69 bis 77 ms |
+| Kategorie wechseln | 37 bis 42 ms | 47 bis 53 ms |
+| Zurück zur Startseite | 22 bis 25 ms | 52 bis 57 ms |
+
+Der Zuwachs ist relativ deutlich, die Bedienung bleibt unter 100 ms. Auf Windows und macOS neu messen. Glide-Zahlen sind kein Ersatz.
+
+**Pflicht in der Host-Umsetzung:** Integrationsprüfer, vollständige Suite aus vollständigem Klon, Selbsttests der übernommenen Kopie (Shell 16/16, Bento 16/16), `python -m glide_shell.conformance`, Linkprüfung, CI samt Paket- und Plattformjobs, native Bedienung unter Windows und macOS. `unittest discover -t .` funktioniert in STEPS nicht, weil `tests` kein importierbares Paket ist; Testmodule beim Namen nennen oder den CI-Aufruf verwenden.
+
+## 8. Abnahme
+
+Nicht bestanden ist die Abnahme, solange ein Punkt fehlt oder nur simuliert ist.
+
+- Prüfungen aus Abschnitt 7 grün, Fachregressionen unverändert, Nutzerdaten und Formate unverändert.
+- Native Sicht- und Bedienabnahme unter Windows (100, 125, 150 und 200 %) und macOS: Hell und Dunkel, DE und EN, schmal und breit, Tastatur, Mausrad, Trackpad, Escape, erneutes Öffnen. Screenreader getrennt ausweisen.
+- Native Pakete enthalten Katalog, Logos und Lizenz.
+- Rückweg einmal ausgeführt (siehe unten).
+- Die 22-Punkte-Abschlussregel aus `glide_shell/KI_ANLEITUNG_NEUE_PROJEKTE.md` ist im Projekt verankert.
+
+**Gemeinsame Softwareübersicht:**
 
 - **Gemeinsamen Softwarekatalog produktiv übernehmen:** `software_catalog.load_ecosystem()` und `glide_bento.marketing.PortfolioView` ohne eigene parallele Marketing- oder Katalogkopie einbinden.
 - **Alle drei Projekte anzeigen:** **Glide**, **STEPS** und **Chess & Chains** erscheinen gemeinsam in fester Reihenfolge (`include_current=True`).
@@ -62,19 +166,33 @@ Nie aus einem Glide-Arbeitsbaum übernehmen; verwaltete Framework-Kopien bleiben
 - **Gemeinsame Ressourcen verwenden:** Ausschließlich die über den Checkpoint mitgelieferten Katalog- und Logo-Dateien nutzen; keine getrennten lokalen Marketing-Kopien oder doppelten Logos pflegen.
 - **Produktive Sicht- und Bediennachweise erstellen:** Aufnahmen in Hell/Dunkel, DE/EN, schmaler und breiter Fenstergröße sowie Nachweis für Fokus, Schließen (Escape), Wiederöffnen und Link-Klick-Callback.
 
-## 5. Rückmeldevertrag
+**Rückweg.** `<sicherung>` ist der Ordner `framework-<Zeitstempel>`, den das Werkzeug ausgibt.
 
-Fehlende allgemeine Funktionen nicht lokal bauen, sondern melden: anforderndes Projekt, Anwendungsfall, Checkpoint, genutzte Komponenten, fehlende Funktion, Datenvertrag, Interaktion, Wiederverwendbarkeit, Plattformen, Designanforderungen, Abnahmekriterien, Risiken ([Entwicklungsplan §4.8.2](../Glide_Entwicklungsplan.md#482-governance-und-rückmeldevertrag)).
+```sh
+python3 -B <ck>/tools/shell_uebernehmen.py --mit-bento --zurueck <sicherung> <stage>
+```
 
-## 6. Abnahme
+Danach beide Pakete aus `<stage>` zurückkopieren, dabei die neuen Dateien `glide_shell/design_contract.py` und `glide_bento/design_projection.py` entfernen, und die übrigen Dateien mit Git zurücknehmen. Einfacher ist der Revert des Pull Requests. In der Vorabprobe waren beide Pakete nach dem Rückweg bytegleich zur Basis. Einstellungen und Nutzerdaten sind nicht betroffen, weil sich kein Format ändert.
 
-Start und Bedienung (Windows; macOS/Linux soweit verfügbar), Konformität und Selbsttests aus der Kopie grün, alle Kriterien aus Abschnitt 4.1 inkl. Sicht- und Bediennachweisen erfüllt, Fachregressionen vor und nach der Integration grün, Datensicherung vor Formatänderungen, Leistungsmessung vorher/nachher mit eigenen Werkzeugen (keine Übernahme der Glide-Zahlen), Liste gemeldeter Framework-Anforderungen, Kompatibilitätszeile für die Matrix in Glide. Alle Prüfläufe unbeaufsichtigt (kein Dialog wartet auf den Inhaber).
+**Rückmeldung an Glide:** Commit und Pull Request in STEPS, übernommene Kennung, Prüfergebnisse je Plattform, Messwerte, offene Abnahmen und neue Framework-Anforderungen für die [G6-Matrix](../Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66).
 
-## Folgeauftrag Unified Foundation M1/M2 (13.12.2026)
+## 9. Etappe B: spätere gemeinsame Komponenten
 
-Startbasis für diesen Nachlauf ist der geprüfte Main `9ecd905a5b4e2b1729ccae72f403d809b87c37cc` (historischer Vergleich `4cd451811582a9c5ba33f655afd4fb53def46930`). Die produktive `SettingsView` ist vorhanden. Der eingebundene Pin `240d2b605216bc2d` bleibt bis zur gesondert freigegebenen Übernahme gültig. Der am 13.12.2026 vom Inhaber freigegebene M2-Übernahmepin ist `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` aus Glide-Main `448515ff31ece5361c863aa0130e9a8097bdf7b1` mit Shell 0.18.0, Bento 0.9.0 und System V1.133.1. Shell-Manifest SHA-256: `5b90a5219d3329019ae1bd3891083b86fcdf7aecc58c041df8e8bae602555b6d`. Bento-Manifest SHA-256: `1c04e263c35faddca59436187334e2f510f274b1f3b5ed2516fd8b839af76bac`. Vor Start Pin, Quellcommit und beide Manifest-Prüfsummen mit dem [QA-Nachweis](../../01_Repository/Glide/docs/07_QA_BERICHT.md#m2-checkpoint-nach-auftrag-02) abgleichen. Nur auf isoliertem Produktbranch und nach eigenem Host-Auftrag beginnen.
+Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:
 
-1. Mit künstlichen Daten die bestehenden Einstellungen aus app/settings.py und app/ui/settings_panel.py gegen das vorhandene Inventar abgleichen. Typ, Standard, DE/EN-Label, Bereich, Zeitpunkt, Zurücksetzen, Altbestand und Kategorie A–E aus dem Masterplan belegen.
-2. Aus der Checkpoint-Ablage ausführen: `python -B <Checkpoint>/tools/shell_uebernehmen.py --mit-bento --sicherung <Sicherung-außerhalb-Repo> .`. Danach denselben Werkzeugpfad mit `--pruefen --mit-bento .` ausführen. Update- und Rückkehrprobe aus einer getrennten synthetischen Kopie mit `--zurueck <Sicherung> --mit-bento .`.
-3. Produktspezifische Adapter prüfen. Temporäre Scroll- oder Header-Anpassungen erst entfernen, wenn die neue gemeinsame Oberfläche denselben Tastatur-, Fremdbindungs- und Geometrievertrag nachweist. Produktspeicherung, Systemsprachmarke und Fachzustand im Host belassen.
-4. Abnahme in STEPS: scripts/check_glide_integration.py, Deckung des normalisierten settings.json, DE/EN, Apply/Reset und Statusaktionen aus dem realen SettingsPanel, vollständige STEPS-Suite. Format- und Produktdaten unverändert verifizieren. Plattform, Revision, Logs, Paketstatus und verbleibende Owner-Gates in dessen kanonischer Übergabe nachführen. Ergebnis und Checkpoint-ID an Glide M2 zurückmelden.
+| Thema | Auslöser |
+|---|---|
+| Gemeinsame Formularbausteine | M3.4.3 bis M3.4.5 abgeschlossen und in die Shell überführt |
+| Nutzbare Bildschirmfläche ohne Taskleiste in der Shell | Umsetzung der gemeldeten Anforderung; danach Galerie und Dialoge umstellen |
+| `ScrollRouter` statt `BentoViewport`-Eigenlösung, `wait_modal` statt eigenem `grab_set` | nach Etappe A, nur mit messbarem Nutzen und eigener Regression |
+| `listed=False`, Auswahlfelder ab fünf Optionen, flexible Lizenzansicht | nach Umsetzung im Framework die Übergangslösungen aus Abschnitt 6 entfernen |
+
+Auflage aus HQA-027: Ein `BentoGrid` braucht eine vorgegebene Breite, etwa durch ein Canvas-Fenster mit fester Breite; ein Fenster, das seine Breite aus dem Raster bezieht, kann unter macOS endlos umschalten. Bildlaufleisten dürfen beim Ein- und Ausblenden keine Inhaltsbreite ändern. Die vorhandenen Raster des Hosts sind nach Codedurchsicht vom 25.12.2026 nicht betroffen, ein Lauf am Mac dazu steht aus.
+
+## 10. Herkunft früherer Fassungen
+
+Dieser Abschnitt ist reine Geschichte. Der vollständige frühere Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md).
+
+- **E07, freigegeben 30.11.2026.** Kopfzeile damals: Stand 30.11.2026 (E07 freigegeben) · Glide 1.2.1 (Entwicklungs- und Abnahmestand) · Aufgabenformat 27 · Finaler Checkpoint **`75ec9e4f27811ea0`** aus `93bd1124a8d5e275edbe3d09365154b9ce327049`, Shell 0.12.0, Bento 0.5.0.
+- **Provenienzabgleich 05.12.2026.** Tatsächlich übernommen wurde `8a63d166a5f9ce85b0a3394bc3e3d6f26955fbfc8926abd47070bb8849c86895` aus `e950875776234c7409f163f8f2fc3cb3c16b4d8c` (Bento 0.5.1). Beleg: [QA-Nachlauf](../../01_Repository/Glide/docs/07_QA_BERICHT.md#d112-prüfnachlauf-und-e07-provenienz-05122026).
+- **M2, freigegeben 13.12.2026.** Pin `d10a92005e2e2c50c76d5cadb2049a1c9973d601b14d2b36a80fc12e75ccc6ae` aus `448515ff31ece5361c863aa0130e9a8097bdf7b1`. STEPS führt am gelesenen Main weiter den älteren Pin `240d2b60…` aus Abschnitt 2 und übernahm den M2-Pin nicht.

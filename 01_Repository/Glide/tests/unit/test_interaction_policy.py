@@ -152,6 +152,22 @@ class ScrollPolicyTests(unittest.TestCase):
     def test_scroll_target_is_clamped(self):
         self.assertEqual(policy.scroll_target(990, 1000, 0, 200, 1000, 16), 800 / 1000)
 
+    def test_whole_steps_keep_the_rest_for_the_next_event(self):
+        rest, moved = 0, 0
+        for pixels in (5, 5, 5, 5, -30, 10):  # feine Meldungen einer Geste, zusammen 0 px
+            steps, rest = policy.whole_steps(rest + pixels, 16)
+            self.assertLess(abs(rest), 16)
+            moved += steps * 16
+        self.assertEqual(moved + rest, 0)
+        self.assertEqual(policy.whole_steps(40, 16), (2, 8))
+        self.assertEqual(policy.whole_steps(-40, 16), (-2, -8))
+
+    def test_rows_that_fit(self):
+        self.assertEqual(policy.rows_that_fit(8, 42, 336), 8)
+        self.assertEqual(policy.rows_that_fit(8, 42, 335), 7)
+        self.assertEqual(policy.rows_that_fit(8, 42, 900), 8)
+        self.assertEqual(policy.rows_that_fit(8, 42, 10), 1)
+
     def test_inner_scroll_consumes(self):
         dialog = _Knoten('dialog')
         body = _Knoten('body', dialog)

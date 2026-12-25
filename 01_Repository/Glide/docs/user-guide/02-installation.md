@@ -1,6 +1,6 @@
 # Installation – Glide user guide
 
-Status as of 24.12.2026 · Glide 1.4.1 · Task format 27
+Status as of 25.12.2026 · Glide 1.4.2 · Task format 27
 
 **Deutsch:** [Funktionen – Eigenständiger Start](../20_FUNKTIONEN.md#eigenständiger-start-3450), [§13 Bekannte Grenzen](../20_FUNKTIONEN.md#13-bekannte-grenzen), [technischer Schnellstart](../../README.md#schnellstart-aus-dem-quellstand) · [Guide contents](README.md) · Previous: [Getting started](01-getting-started.md) · Next: [Tasks and lists](03-tasks-and-lists.md)
 
@@ -127,7 +127,7 @@ On Windows: `python src\glide\app.pyw`. Keep the resources in `src/glide/resourc
 
 ## Window size
 
-The main window needs at least **860 × 700 px**. Compact mode (**View › Compact mode**, Ctrl/Cmd+Shift+K) works down to **480 × 560 px**. In small windows, controls that do not fit move into the "⋯" button, the context menu, the menu bar or a shortcut. They are never squeezed or cut off.
+The main window needs at least **860 × 700 px**. On smaller screens it shrinks to fit the available space. Compact mode (**View › Compact mode**, Ctrl/Cmd+Shift+K) works down to **480 × 560 px**. In small windows, controls that do not fit move into the "⋯" button, the context menu, the menu bar or a shortcut. They are never squeezed or cut off.
 
 ## Your data folder
 

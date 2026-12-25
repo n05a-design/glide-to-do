@@ -12,25 +12,26 @@ Das Modul kennt weder Daten noch Texte; Farben, Ränder und die Bildlaufleiste
 kommen vom Aufrufer. Lange Titel und Hinweise brechen um, statt den Dialog auf
 Bildschirmbreite zu dehnen.
 """
-import sys
 import tkinter as tk
+from tkinter import ttk
 from types import SimpleNamespace
 
 import interaction_policy as glide_interaction
 from glide_shell import window_geometry
 from glide_shell.custom_controls import ThemedAutoScrollbar
+from glide_shell.text_fit import follow_width
+from glide_shell.window_geometry import usable_area, window_rectangle
+from glide_shell.workspaces import touchpad_vertical
 
+WHEEL_STEPS = 3   # Schritte je Raststufe des Mausrads, rund drei Textzeilen
 SCROLL_STEP = 16  # yscrollincrement: Tk rundet jede Bildlaufposition auf dieses Raster
 TEXT_MARGIN = 8   # Abstand eines fokussierten Elements zum Rand des Sichtfelds
 BAR_WIDTH = 10
 CONTENT_MIN_HEIGHT = 96   # Resthöhe von Liste, Tabelle oder Textfeld in der Mindestgröße
 MIN_SCREEN_SHARE = 0.88   # wie ListApp.DIALOG_MAX_SCREEN_SHARE
 MIN_DIALOG_SIDE = 360     # kleiner begrenzt der Bildschirmanteil keinen Dialog
-TASKBAR_RESERVE = 40      # untere Systemleiste, wo das System die nutzbare Fläche nicht nennt
-MENU_BAR_RESERVE = 40     # Menüleiste von macOS: Höher gelegene Fenster schiebt das System darunter
-MAX_TITLE_HEIGHT = 60     # größerer Abstand zwischen Rahmen und Inhalt ist keine Titelleiste
-MAX_SIDE_FRAME = 20       # ebenso für den seitlichen Fensterrahmen
-INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
+SETTLED_AFTER_MS = 250    # bis dahin hat das Fenstersystem die angeforderte Lage übernommen
+INNER_SCROLLERS = (tk.Text, tk.Listbox, ttk.Treeview, tk.Canvas)
 
 
 def wrapped_label(parent, theme, text, font, *, color="text", width=460, **options):
@@ -48,6 +49,78 @@ def wrap_with(area, *labels, limit=700):
     area.bind("<Configure>", wrap, add="+")
 
 
+def outline_focus(border, app):
+    """Zeigt an der Außenlinie eines Feldes, dass der Fokus darin liegt.
+
+    Tk meldet FocusIn und FocusOut auch an die Rahmen über dem fokussierten
+    Element. Die Bindung an der Außenlinie gilt deshalb für jeden Inhalt,
+    gleich ob Eingabezeile, Textfeld, Liste oder Auswahlfeld.
+    """
+    border.bind("<FocusIn>", lambda _event: border.configure(bg=app.theme["selection"]), add="+")
+    border.bind("<FocusOut>", lambda _event: border.configure(bg=app.theme["input_border"]), add="+")
+
+
+def selection_colors(root, theme):
+    """Dieselbe Auswahlfarbe in allen Textfeldern des Fensters, auch in später gebauten.
+
+    Ohne Vorgabe nimmt Tk die Farbe der Plattform; zwei Felder derselben Maske
+    markierten ihren Text dadurch verschieden.
+    """
+    colors = {"selectBackground": theme["selection"], "selectForeground": theme["selection_text"]}
+    for option, color in colors.items():
+        for kind in ("Entry", "Text"):
+            root.option_add(f"*{kind}.{option}", color)
+    offen = [root]
+    while offen:
+        widget = offen.pop()
+        offen.extend(widget.winfo_children())
+        if widget.winfo_class() in ("Entry", "Text"):
+            widget.configure(**{option.lower(): color for option, color in colors.items()})
+
+
+def note(parent, theme, text, font, *, color="muted", side="left"):
+    """Erläuterung in einem Formular: bricht an der verfügbaren Breite um, statt abzuschneiden."""
+    label = tk.Label(parent, text=text, bg=theme["bg"], fg=theme[color], font=font,
+                     anchor="e" if side == "right" else "w", justify=side, wraplength=300)
+    follow_width(label)
+    return label
+
+
+def row_height(linespace):
+    """Zeilenhöhe der Dialogtabellen: 38 px, bei größerer Schrift deren Zeilenabstand mit Rand."""
+    return max(38, linespace + 8)
+
+
+def columns_that_fit(area, measure, count):
+    """`count` Karten in `area` nebeneinander, solange jede ihre Kennzahl zeigt, sonst untereinander.
+
+    `measure` ist die Klasse der nicht umbrechenden Inhalte (Kennzahlen). Ihr
+    Platzbedarf wächst mit der Schriftgröße, die übrigen Texte brechen um.
+    Rückgabe: Anordnen von Hand, nötig nach einem Neuaufbau der Karten.
+    """
+    def columns(used):
+        for index in range(count):
+            area.grid_columnconfigure(index, weight=int(index < used), uniform="cards" if index < used else "")
+
+    def need(widget):
+        widths = [child.winfo_reqwidth() for child in widget.winfo_children() if isinstance(child, measure)]
+        return max(widths + [need(child) for child in widget.winfo_children()], default=0)
+
+    def arrange(_event=None):
+        cards = area.winfo_children()
+        if not cards or area.winfo_width() <= 1:
+            return
+        gap = 2 * int(cards[0].grid_info()["padx"]) + 2 * int(cards[0].pad_x) + TEXT_MARGIN
+        used = count if area.winfo_width() >= count * (need(area) + gap) else 1
+        columns(used)
+        for index, card in enumerate(cards):
+            card.grid_configure(row=index // used, column=index % used)
+
+    columns(count)
+    area.bind("<Configure>", arrange, add="+")
+    return arrange
+
+
 def on_settle(dialog, action):
     """Merkt eine Anpassung vor, die `settle` vor dem Zentrieren des Dialogs ausführt."""
     dialog._glide_settle = getattr(dialog, "_glide_settle", ()) + (action,)
@@ -61,77 +134,23 @@ def settle(dialog):
     dialog.update_idletasks()
 
 
-def _windows_monitor(window):
-    """(nutzbare Fläche des Bildschirms unter `window`, Höhe einer Titelleiste) laut Windows."""
-    import ctypes
-    from ctypes import wintypes
-
-    class MonitorInfo(ctypes.Structure):
-        _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT), ("work", wintypes.RECT),
-                    ("flags", wintypes.DWORD)]
-
-    user32 = ctypes.WinDLL("user32")
-    user32.MonitorFromWindow.argtypes = (wintypes.HWND, wintypes.DWORD)
-    user32.MonitorFromWindow.restype = wintypes.HMONITOR
-    user32.GetMonitorInfoW.argtypes = (wintypes.HMONITOR, ctypes.POINTER(MonitorInfo))
-    info = MonitorInfo(size=ctypes.sizeof(MonitorInfo))
-    nearest = 2
-    if not user32.GetMonitorInfoW(user32.MonitorFromWindow(window.winfo_id(), nearest), ctypes.byref(info)):
-        return None
-    work = info.work
-    # SM_CYCAPTION, SM_CYSIZEFRAME und SM_CXPADDEDBORDER ergeben den Rahmen über dem Inhalt,
-    # SM_CXSIZEFRAME und SM_CXPADDEDBORDER den Rahmen an jeder Seite.
-    title = sum(user32.GetSystemMetrics(index) for index in (4, 33, 92))
-    side = sum(user32.GetSystemMetrics(index) for index in (32, 92))
-    return (work.left, work.top, work.right - work.left - 2 * side, work.bottom - work.top), title
-
-
-def usable_area(parent):
-    """((links, oben, Breite, Höhe), Titelhöhe): Platz für einen Dialog über `parent`.
-
-    Windows nennt die Fläche ohne Taskleiste für den Bildschirm, auf dem
-    `parent` steht. Sonst gilt Tks Bildschirm abzüglich der Systemleisten.
-    Steht `parent` mit der Mitte daneben, also auf einem weiteren Bildschirm,
-    den Tk nicht meldet, reicht die Fläche bis an dessen Ränder; der Dialog
-    spränge sonst auf den Hauptbildschirm.
-
-    Tk legt mit `geometry` die Außenkante fest, die Breite zählt aber nur den
-    Inhalt. Die Fläche ist deshalb um beide seitlichen Fensterrahmen schmaler.
-    """
-    if sys.platform == "win32":
-        try:
-            monitor = _windows_monitor(parent)
-            if monitor is not None:
-                return monitor
-        except (AttributeError, OSError, ValueError):
-            pass
-    title = max(0, min(parent.winfo_rooty() - parent.winfo_y(), MAX_TITLE_HEIGHT))
-    side = max(0, min(parent.winfo_rootx() - parent.winfo_x(), MAX_SIDE_FRAME))
-    x, y, width, height = _rectangle(parent)
-    screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
-    if 0 <= x + width // 2 < screen_width and 0 <= y + height // 2 < screen_height:
-        top = MENU_BAR_RESERVE if sys.platform == "darwin" else 0
-        return (0, top, screen_width - 2 * side, screen_height - TASKBAR_RESERVE - top), title
-    left, top = min(0, x), min(0, y - title)
-    return (left, top, max(screen_width, x + width) - left - 2 * side, max(screen_height, y + height) - top), title
-
-
-def _rectangle(window):
-    return window.winfo_rootx(), window.winfo_rooty(), window.winfo_width(), window.winfo_height()
-
-
-def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE):
+def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE, chosen=False):
     """Größe und Lage eines Dialogs: vollständig auf der nutzbaren Fläche des Bildschirms.
 
     Der eine Weg für alle Dialoge, mit und ohne eigene Größenvorgabe. Eine
     Mindestgröße, die nicht auf den Bildschirm passt, wird verkleinert: Der
     Inhalt hat Bildlauf, unerreichbare Schaltflächen haben keinen Ausweg.
+    `chosen`: Die Größe hat der Nutzer eingestellt; sie gilt auch, wenn der
+    Inhalt mehr wünscht.
     """
     area, title = usable_area(parent)
-    width = min(max(width, dialog.winfo_reqwidth()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
-    height = min(max(height, dialog.winfo_reqheight()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
+    if not chosen:
+        width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
+                                                     max(height, dialog.winfo_reqheight()))
+    width = min(width, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
+    height = min(height, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
     least = limit_minsize(dialog, area, title)
-    placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), _rectangle(parent), area, title,
+    placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), window_rectangle(parent), area, title,
                                         anchor)
     dialog.geometry(window_geometry.format_geometry(*placed))
     dialog._glide_layout_measured = True
@@ -142,6 +161,7 @@ def limit_minsize(dialog, area, title):
     least = dialog.minsize()
     fitting = min(least[0], area[2]), min(least[1], area[3] - title)
     if fitting != tuple(least):
+        dialog._glide_minsize_before_limit = getattr(dialog, "_glide_minsize_before_limit", tuple(least))
         dialog.minsize(*fitting)
     return fitting
 
@@ -154,6 +174,66 @@ def prepare(dialog, parent):
     settle(dialog)
     requested = window_geometry.parse(dialog.geometry()) or (0, 0)
     place(dialog, parent, *requested[:2])
+
+
+def watch_placement(dialog):
+    """Merkt nach dem Anzeigen die Ausgangslage eines wiederverwendeten Dialogs (HQA-023).
+
+    Was beim Schließen davon abweicht, hat der Nutzer eingestellt. Das
+    Fenstersystem darf die angeforderte Lage um seinen Rahmen verschieben;
+    deshalb zählt die angezeigte, nicht die angeforderte.
+    """
+    dialog._glide_shown_at = None
+
+    def settled():
+        dialog._glide_shown_at = window_geometry.parse(dialog.geometry())
+
+    dialog._glide_shown_job = dialog.after(SETTLED_AFTER_MS, settled)
+
+
+def keep_placement(dialog, parent):
+    """Hält beim Schließen fest, was der Nutzer an Größe und Lage geändert hat."""
+    job, dialog._glide_shown_job = getattr(dialog, "_glide_shown_job", None), None
+    if job is not None:
+        dialog.after_cancel(job)
+    shown, closed = getattr(dialog, "_glide_shown_at", None), window_geometry.parse(dialog.geometry())
+    if shown and closed:
+        # Eine Wahl gilt weiter, auch wenn der Dialog danach unverändert geöffnet und geschlossen wird.
+        sized, moved = getattr(dialog, "_glide_user_choice", (False, False))
+        size, position = closed[:2], closed[2:]
+        dialog._glide_user_choice = sized or shown[:2] != size, moved or shown[2:] != position
+        # Hat nur der Bildschirmrand den Dialog verkleinert oder verschoben, bleibt die eigentliche Wahl gemerkt.
+        # Eine neue Wahl ersetzt sie: Ohne Verschieben des Hauptfensters läuft `place_again` nicht bis zum Ende.
+        wished_size, wished_position = getattr(dialog, "_glide_wished", (None, None))
+        dialog._glide_wished = (wished_size if shown[:2] == size else None,
+                                wished_position if shown[2:] == position else None)
+        closed = *(dialog._glide_wished[0] or size), *(dialog._glide_wished[1] or position)
+    dialog._glide_closed_at = closed, window_rectangle(parent)
+
+
+def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
+    """Lage eines wiederverwendeten Dialogs beim erneuten Öffnen (HQA-023).
+
+    Ohne Eingriff des Nutzers steht der Dialog wie beim ersten Öffnen über
+    `parent`. Eine selbst gewählte Größe bleibt. Eine selbst gewählte Lage
+    bleibt ebenfalls, auch auf einem anderen Bildschirm, solange `parent` an
+    seinem Platz ist; danach wandert sie mit und bleibt auf dessen Bildschirm.
+    """
+    closed, before = getattr(dialog, "_glide_closed_at", (None, None))
+    sized, moved = getattr(dialog, "_glide_user_choice", (False, False))
+    anchor = None
+    width, height = closed[:2] if sized else dialog._glide_wanted_size
+    if moved:
+        now = window_rectangle(parent)
+        shift = now[0] - before[0], now[1] - before[1]
+        if shift == (0, 0):
+            return
+        anchor = closed[2] + shift[0], closed[3] + shift[1]
+    wished = getattr(dialog, "_glide_minsize_before_limit", None)
+    if wished is not None:
+        dialog.minsize(*wished)  # die Verkleinerung galt dem vorherigen Bildschirm
+    dialog._glide_wished = (width, height) if sized else None, anchor
+    place(dialog, parent, width, height, anchor=anchor, share=share, chosen=sized)
 
 
 def keep_below(content):
@@ -180,11 +260,16 @@ def keep_below(content):
     on_settle(dialog, apply)
 
 
-def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
+def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=None):
     """Baut Bildlaufbereich und feste Aktionsleiste in `dialog`.
 
     Rückgabe: `.body` nimmt den Inhalt auf, `.footer` die Schaltflächen
-    (außerhalb des Bildlaufs).
+    (außerhalb des Bildlaufs). `fluid`: Öffnungsbreite eines Inhalts, der
+    sich jeder Breite unterordnet (Raster stapeln, Texte brechen um) und deshalb
+    keine eigene verlangt. Er ist von Anfang an so breit: Mit seiner natürlichen
+    Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl,
+    unter macOS ohne Ende. `open_height` begrenzt
+    die Höhe des Dialogs beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
     """
     background = theme["bg"]
     footer = tk.Frame(dialog, bg=background)
@@ -199,42 +284,49 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left", fill="both", expand=True)
     outer = tk.Frame(canvas, bg=background)
-    window = canvas.create_window((0, 0), window=outer, anchor="nw")
+    window = canvas.create_window((0, 0), window=outer, anchor="nw", width=fluid)
     body = tk.Frame(outer, bg=background)
     body.pack(fill="both", expand=True, padx=pad_x, pady=(pad_y, 0))
     # Ohne gesetzten Anfangsfokus beginnt Tab im Inhalt, nicht bei den Schaltflächen
     # (Tk folgt der Stapelreihenfolge der Geschwister).
     footer.lift()
 
-    armed = {"on": False, "width": 0}
+    armed = {"on": False, "width": 0, "need": 0, "job": None}
+
+    def wanted_width():
+        return 1 if fluid else outer.winfo_reqwidth()
+
+    def wanted_height(need):
+        if open_height is None:
+            return need
+        return min(need, max(CONTENT_MIN_HEIGHT, open_height - footer.winfo_reqheight() - footer_gap - pad_y))
 
     def fit(_event=None):
         if not dialog.winfo_exists():
             return
-        need = outer.winfo_reqheight()
+        need = armed["need"] = outer.winfo_reqheight()
         if canvas.winfo_width() <= 1:
             # Noch nicht angezeigt (der Dialog wird vor der Platzierung verborgen): die
             # natürliche Größe folgt dem Inhalt, bevor Tk Ereignisse liefert.
-            canvas.configure(height=need, width=outer.winfo_reqwidth())
+            canvas.configure(height=wanted_height(need), width=wanted_width())
             return
         width = max(240, canvas.winfo_width())
         height = max(canvas.winfo_height(), need)
         # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
         if need > canvas.winfo_height() + 1:
             if not scrollbar.winfo_manager():
-                scrollbar.pack(side="right", fill="y", before=canvas)
-                # Die Leiste steht im rechten Rand: Der Inhalt behält Breite und Flucht zur Aktionsleiste.
-                body.pack_configure(padx=(pad_x, max(0, pad_x - BAR_WIDTH)))
+                # Die Leiste liegt über dem rechten Rand des Inhalts und ändert keine Breite. Sonst bricht der
+                # Text beim Ein- und Ausblenden anders um, und unter macOS schaltet die neue Höhe sie endlos um.
+                scrollbar.place(relx=1, rely=0, relheight=1, anchor="ne")
         elif scrollbar.winfo_manager():
-            scrollbar.pack_forget()
-            body.pack_configure(padx=pad_x)
+            scrollbar.place_forget()
         canvas.itemconfigure(window, width=width, height=height)
         canvas.configure(scrollregion=(0, 0, width, height))
         # Erst mit angeordnetem Bildlaufbereich folgt der Bildlauf dem Fokus (kein Bildlauf aus einem Zwischenzustand).
         armed["on"] = canvas.winfo_height() > 1 and dialog.winfo_viewable()
         # Die natürliche Dialoggröße folgt weiter dem Inhalt.
-        if canvas.winfo_reqheight() != need or canvas.winfo_reqwidth() != outer.winfo_reqwidth():
-            canvas.configure(height=need, width=outer.winfo_reqwidth())
+        if canvas.winfo_reqheight() != wanted_height(need) or canvas.winfo_reqwidth() != wanted_width():
+            canvas.configure(height=wanted_height(need), width=wanted_width())
 
         if armed["width"] != width:
             # Beschriftungen, die der Breite folgen, melden ihre neue Höhe erst nach der
@@ -244,6 +336,21 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
 
     outer.bind("<Configure>", fit)
     canvas.bind("<Configure>", fit)
+
+    def content_changed(event):
+        """Wächst oder schrumpft der offene Inhalt (Reiter, Zusatzfelder, umbrechender Text), zieht der Bildlauf nach.
+
+        Der Inhalt hat im Bildlaufbereich eine feste Höhe und meldet neuen Bedarf nicht selbst; seine Teile tun es.
+        """
+        if event.widget is dialog or armed["job"] is not None or outer.winfo_reqheight() == armed["need"]:
+            return
+
+        def follow():
+            armed["job"] = None
+            fit()
+        armed["job"] = later(0, follow)
+
+    dialog.bind("<Configure>", content_changed, add="+")
 
     def reveal(widget):
         """Scrollt ein fokussiertes Element ins Sichtfeld (Unterkante gewinnt)."""
@@ -322,18 +429,35 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16):
     dialog.bind("<<PrevWindow>>", lambda _event: step(-1), add="+")
     dialog.bind("<Destroy>", ended, add="+")
 
-    def wheel(event):
-        step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+    def scroll(widget, step, steps):
+        """Bildlauf um `steps` Schritte, sofern kein inneres Feld das Rad in Richtung `step` selbst verbraucht."""
         if not scrollbar.winfo_manager():
             return None
-        if glide_interaction.inner_scroll_consumes(event.widget, (outer, dialog), canvas, step, INNER_SCROLLERS):
+        if glide_interaction.inner_scroll_consumes(widget, (outer, dialog), canvas, step, INNER_SCROLLERS):
             return None
-        canvas.yview_scroll(step, "units")
+        if steps:
+            canvas.yview_scroll(steps, "units")
         return "break"
+
+    def wheel(event):
+        step = -1 if getattr(event, "num", 0) == 4 or getattr(event, "delta", 0) > 0 else 1
+        return scroll(event.widget, step, step * WHEEL_STEPS)
+
+    def touchpad(event):
+        # Tk 9 meldet Zwei-Finger-Gesten in Pixeln und nicht als Mausrad.
+        vertical = -touchpad_vertical(event.delta)
+        if not vertical:
+            return None
+        steps, armed["rest"] = glide_interaction.whole_steps(armed.get("rest", 0) + vertical, SCROLL_STEP)
+        return scroll(event.widget, -1 if vertical < 0 else 1, steps)
 
     dialog.bind("<FocusIn>", focus_in, add="+")
     for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
         dialog.bind(sequence, wheel, add="+")
+    try:
+        dialog.bind("<TouchpadScroll>", touchpad, add="+")
+    except tk.TclError:
+        pass  # vor Tk 9 meldet das System Gesten als Mausrad
     def natural_size():
         """Natürliche Größe festlegen: Beschriftungen, die erst nach der Breite umbrechen
         (`dialog_label`), ändern ihren Höhenbedarf erst nach der Anordnung."""

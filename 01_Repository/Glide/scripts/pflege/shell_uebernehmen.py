@@ -1143,8 +1143,13 @@ _HOST_SKIP_DIRS = frozenset({
 })
 
 
-def host_vertrag(ordner, shell_dir=QUELLE):
-    """Befunde der Regel `host-api` für alle Host-Module unter `ordner.parent` gegen `shell_dir`."""
+def host_vertrag(ordner, shell_dir=QUELLE, auslassen=()):
+    """Befunde der Regel `host-api` für alle Host-Module unter `ordner.parent` gegen `shell_dir`.
+
+    `auslassen` nennt Ordner oder Dateien relativ zu `ordner.parent`, die keinen
+    Host-Code enthalten, etwa Messdaten mit der Endung `.py`.
+    """
+    ausgelassen = [pathlib.PurePosixPath(str(a).replace("\\", "/")) for a in auslassen]
     modul = _conformance_modul()
     wurzel = ordner.parent.resolve()
     kandidaten = []
@@ -1154,6 +1159,8 @@ def host_vertrag(ordner, shell_dir=QUELLE):
                 continue
             rel = pfad.relative_to(wurzel)
             if any(teil in _HOST_SKIP_DIRS for teil in rel.parts[:-1]):
+                continue
+            if any(pathlib.PurePosixPath(rel.as_posix()).is_relative_to(a) for a in ausgelassen):
                 continue
             try:
                 aufgeloest = pfad.resolve(strict=True)
@@ -1166,9 +1173,10 @@ def host_vertrag(ordner, shell_dir=QUELLE):
     for datei in sorted(set(kandidaten)):
         try:
             befunde.extend(modul.host_api_findings(shell_dir, datei))
-        except SyntaxError as fehler:
+        except (SyntaxError, ValueError) as fehler:  # ValueError: Nullbytes, falsche Kodierung
             befunde.append(modul.Finding("host-api", str(datei), getattr(fehler, "lineno", 0) or 0,
-                                         f"host module cannot be parsed ({fehler.msg})"))
+                                         f"host module cannot be parsed ({getattr(fehler, 'msg', fehler)}); "
+                                         "kein Host-Code: mit --host-auslassen ausnehmen"))
     return befunde
 
 
@@ -1310,6 +1318,8 @@ def main(argv=None):
                         help="Projektwurzel des Folgeprojekts für den Agenten-Bootstrap (Standard: automatisch ermittelt)")
     parser.add_argument("--mit-bento", "--with-bento", action="store_true",
                         help="glide_bento neben glide_shell übernehmen bzw. prüfen (BENTO_MANIFEST.json, Shell-Kompatibilität)")
+    parser.add_argument("--host-auslassen", action="append", default=[], metavar="PFAD",
+                        help="Ordner oder Datei ohne Host-Code, relativ zum Quellordner; mehrfach möglich")
     args = parser.parse_args(argv)
     ordner = zielordner(args.ziel)
     if ordner is None:
@@ -1338,7 +1348,9 @@ def main(argv=None):
     except QuellFehler as fehler:
         print(f"Quelle unbrauchbar: {fehler}")
         return QUELLFEHLER
-    befunde = host_vertrag(ordner) if args.commit is None else []
+    befunde = host_vertrag(ordner, auslassen=args.host_auslassen) if args.commit is None else []
+    if args.host_auslassen:
+        print("Host-Prüfung ohne: " + ", ".join(args.host_auslassen))
     if args.pruefen:
         code = _pruefen_ausgeben(ordner, quelle, agenten_bootstrap=args.agenten_bootstrap,
                                  projekt_root=projekt_root_dir)

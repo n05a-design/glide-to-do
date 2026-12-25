@@ -19,7 +19,11 @@ from glide_shell.window_geometry import (  # noqa: F401 – bisherige Aufrufstel
     MAX_SIDE, SCREEN_RESERVE, VISIBLE_MARGIN, format_geometry, keep_visible, parse)
 
 NORMAL_MIN = (860, 700)
+# Gemessen am 25.12.2026 (HQA-024): Bis hierher bleiben alle Ansichten bedienbar. Es ist
+# die Untergrenze für kleine Bildschirme, keine neue Mindestgröße.
+NORMAL_FLOOR = (740, 460)
 COMPACT_MIN = (480, 560)
+COMPACT_FLOOR = (480, 460)  # Untergrenze der Kompaktansicht auf kleinen Bildschirmen
 COMPACT_DEFAULT_WIDTH = 480
 COMPACT_DEFAULT_HEIGHT = 760
 SETTING = "compact_window"
@@ -77,13 +81,24 @@ def compact_geometry(normal, saved, screen_width, screen_height, origin=(0, 0)):
     return format_geometry(*clamp(new_width, new_height, new_x, y, screen_width, screen_height, origin=origin))
 
 
-def normal_geometry(remembered, current):
+def fitting_minimum(width, height):
+    """`NORMAL_MIN`, auf einem kleineren Bildschirm dessen nutzbare Fläche bis `NORMAL_FLOOR`."""
+    return tuple(min(wanted, max(floor, room))
+                 for wanted, floor, room in zip(NORMAL_MIN, NORMAL_FLOOR, (width, height)))
+
+
+def fitting_compact_minimum(height):
+    """`COMPACT_MIN`, bei weniger nutzbarer Höhe diese bis `COMPACT_FLOOR`."""
+    return COMPACT_MIN[0], min(COMPACT_MIN[1], max(COMPACT_FLOOR[1], height))
+
+
+def normal_geometry(remembered, current, minimum=NORMAL_MIN):
     """Fensterlage beim Verlassen: die vor dem Eintritt gemerkte, sonst die aktuelle mit Normalmindestmaß."""
     parsed = parse(remembered) or parse(current)
     if parsed is None:
         return format_geometry(1280, 860)
     width, height, x, y = parsed
-    return format_geometry(max(NORMAL_MIN[0], width), max(NORMAL_MIN[1], height), x, y)
+    return format_geometry(max(minimum[0], width), max(minimum[1], height), x, y)
 
 
 def pack_above(row, tools):

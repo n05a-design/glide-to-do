@@ -1,6 +1,6 @@
 # Grafik-Master und zentrale Logo-Übersicht
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
 
 Am 05.11.2026 zusammengeführt und gekürzt: alle aktiven Logo-Quellen, Verwendungen und künftigen Aktualisierungsschritte stehen hier. Frühere Logo-Dateien sind auf ausdrücklichen Benutzerauftrag im Grafikarchiv erhalten; diese Ausnahme betrifft Grafiken, keine zusätzlichen Dokumentarchive.
 
@@ -38,8 +38,8 @@ App-Pfade ohne Projektpräfix beziehen sich auf `01_Repository/Glide`; die Grafi
 | Website-/Browser-Favicon und SVG-/PNG-Vorschauen | `20_Grafik_Master/03_Fav-Icon/favicon.svg`, `.ico`, `favicon-{16,32,64,256,512}.png` | Generator ausführen; bei tatsächlicher Webnutzung Deployment und Browsercache gesondert aktualisieren |
 | Startbare Python-Lieferfassung | `07_Python-Versionen/logo.py`, `brand.py`, `svg_geometry.py`, Appdatei und `resources/logo` | `scripts/pflege/abgleich_07.py` ausführen und Hashgleichheit prüfen |
 | Dokumentation / GitHub-README / Produktidentität | Root-README, `01_Repository/Glide/README.md`, `assets/marketing`, `docs/decisions/PRODUCT_IDENTITY.md`, Assets-/Paket-README | README-Symbol und Bildlinks prüfen. Reale Aufnahmen mit isoliertem Showcase erneuern und jede Ansicht einmal zeigen. |
-| GitHub-Kartenvorschau | `assets/marketing/1.4/github-social-preview-en.png` (bisher `assets/marketing/github-social-preview.png`) und Repository → Settings → General → Social preview | English-first-Markenkarte mit App-Symbol, Leittext und aktueller Showcase-Aufnahme. Die Karte misst 1280 × 640 px und bleibt unter 1 MB. Das GitHub-Social-Preview-Feld muss separat in den Repository-Einstellungen aktualisiert werden. Die README-Galerie wird über den Repository-Branch aktualisiert. |
-| Projektseite und Demo | `assets/marketing/`, `tests/tools/projektseite_aufnahmen.py`, `05_Probelisten_Testdaten/Showcase/` | Ansichten mit dem aktuellen Build aufnehmen. Je Bild ein eigener Arbeitskontext. Bilder der Projektseiten liegen je Version in einem Unterordner, zuletzt `1.4/`. |
+| GitHub-Kartenvorschau | `assets/marketing/1.4/github-social-preview-en.png` (archiviert: `assets/marketing/Archiv/1.0/github-social-preview.png`) und Repository → Settings → General → Social preview | English-first-Markenkarte mit App-Symbol, Leittext und aktueller Showcase-Aufnahme. Die Karte misst 1280 × 640 px und bleibt unter 1 MB. Das GitHub-Social-Preview-Feld muss separat in den Repository-Einstellungen aktualisiert werden. Die README-Galerie wird über den Repository-Branch aktualisiert. |
+| Projektseite und Demo | `assets/marketing/1.4/`, `assets/marketing/Archiv/1.0/`, `tests/tools/projektseite_aufnahmen.py`, `05_Probelisten_Testdaten/Showcase/` | Ansichten mit dem aktuellen Build aufnehmen. Je Bild ein eigener Arbeitskontext. Bilder der Projektseiten liegen je Versionslinie in einem Unterordner (`assets/marketing/<Major.Minor>/`, derzeit `1.4/`); Altstände gehören nach `Archiv/<Major.Minor>/` (D124). |
 | Bestehende native Lieferpakete und installierte Kopien | `build/windows`, `build/macos`, Downloads/Installationsziele | Nur durch neuen geprüften nativen Bau und bewusste Lieferung ersetzen; Ressourcen nicht nachträglich in signierte Pakete kopieren |
 | Historische QA-Bilder, Originalreferenzen und alte Pakete | datierte Nachweise / Grafikarchiv | Als historische Belege unverändert lassen; nicht als aktuellen Logo-Stand verwenden |
 
@@ -68,10 +68,10 @@ Anschließend aktuelle Dokumentationsaufnahme/Verweise, Änderungsverlauf, Entwi
 In `01_Repository/Glide` unter Windows mit Python 3.14 und Tk 9:
 
 ```powershell
-py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing
+py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing/1.4
 ```
 
-Das Werkzeug öffnet echte Ansichten und Dialoge aus einer separaten Kopie des Showcase. Das README verlinkt die aktuelle Galerie. Vor dem Ersetzen Motiv, Auflösung, Titelleiste, Schattenfarbe, Beschriftungen und Inhalt der jeweiligen Ansicht prüfen.
+Das Werkzeug öffnet echte Ansichten und Dialoge aus einer separaten Kopie des Showcase. Ein Aufruf direkt nach `assets/marketing` oder `assets/marketing/Archiv` wird zum Schutz der Ablagetrennung abgewiesen (D124). Das README verlinkt die aktuelle Galerie. Vor dem Ersetzen Motiv, Auflösung, Titelleiste, Schattenfarbe, Beschriftungen und Inhalt der jeweiligen Ansicht prüfen.
 
 Neue Marketingaufnahmen entstehen nicht mit diesem Standardaufruf, weil er vorhandene Dateien überschreibt. Sie folgen dem [Master-Prompt](../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Master-Prompt.md) mit eigenem Zielordner und Präfix.
 
@@ -90,7 +90,7 @@ Schriften im Marketing sind Rubik und DM Mono aus den vorhandenen Originalen. Lo
 
 ## Weitere Grafikquellen
 
-`05_Inspiration` enthält nur noch eigene Entwurfsbelege (Logo- und Oberflächenvergleiche). Sie sind keine aktuelle Logo-Quelle. Fremdbilder wurden am 21.11.2026 entfernt und werden nicht mehr eingecheckt.
+`05_Inspiration` enthält nur noch eigene Entwurfsbelege (Logo- und Oberflächenvergleiche). Sie sind keine aktuelle Logo-Quelle. Fremdbilder wurden am 21.11.2026 entfernt und werden nicht mehr eingecheckt. Frühere D62-Logostände (`2026-Glide-Logo-*`) liegen archiviert unter `01_Logo/Archiv/Logo_D62_2026-11-05/` (D124).
 
 `07_Fonts` enthält die unveränderten Originale und Lizenztexte für Rubik, Charis SIL, DM Serif Display und DM Mono. Die Runtime führt zusätzlich DejaVu Sans als internen Symbolbegleiter und Pixelify Sans für Pixel-Überschriften; Details im Schriftkatalog und Veröffentlichungsdokument.
 

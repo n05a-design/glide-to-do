@@ -5,8 +5,8 @@
 Lädt den Showcase in eine temporäre Ablage und startet Glide darauf neu, damit die
 Oberfläche vollständig in der Sprache des Showcase erscheint. Aufruf aus 01_Repository/Glide:
 
-    py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing
-    python3 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing --sprache en
+    py -3.14 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing/1.4
+    python3 -B tests/tools/projektseite_aufnahmen.py --out assets/marketing/1.4 --sprache en
 
 Unter macOS nimmt `screencapture` nur das eigene Glide-Fenster auf (Fensternummer über
 CoreGraphics); unter Windows `PrintWindow`.
@@ -21,16 +21,58 @@ import importlib.machinery
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 import tempfile
 
+import ablagegroesse
 from releasedaten import save_windows_screenshot
 from pruefe_showcase import photo
 from showcase import TITEL, ziel_fuer
 
 REPO = Path(__file__).resolve().parents[2]
 LISTEN_SZENEN = ("list", "board", "table", "split", "item")
+
+
+def produktlinie():
+    linie = ablagegroesse.versionslinie((REPO / "VERSION").read_text(encoding="utf-8").strip())
+    if not linie:
+        raise SystemExit("D124: gültige VERSION erforderlich")
+    return linie
+
+
+def standard_praefix() -> str:
+    return f"glide-{produktlinie()}-"
+
+
+def pruefe_ausgabe(ordner, szenen):
+    """Vor dem Start alle Ziele prüfen, auch benutzerdefinierte Szenen."""
+    marketing = REPO / "assets/marketing"
+    ziel = ordner.resolve()
+    linie = produktlinie()
+    intern = (ziel.is_relative_to(marketing) or ordner.absolute().is_relative_to(marketing)
+              or ziel.is_relative_to(marketing.resolve()))
+    if intern:
+        if marketing.resolve() != marketing:
+            raise SystemExit("D124: Marketingpfad enthält einen symbolischen Link")
+        try:
+            aktiv = ablagegroesse.aktive_marketinglinie(marketing)
+        except ValueError as fehler:
+            raise SystemExit(str(fehler)) from fehler
+        if linie != aktiv or ziel != marketing / aktiv:
+            raise SystemExit(f"D124: Ausgabe nur in der aktiven Linie {aktiv} oder extern vorbereiten")
+    for name, *_ in szenen:
+        datei = f"{name}.png"
+        pfad = ziel / datei
+        if (Path(datei).name != datei or PureWindowsPath(datei).name != datei
+                or ":" in datei or name in (".", "..") or pfad.is_symlink()
+                or pfad.resolve().parent != ziel):
+            raise SystemExit(f"D124: unzulässiger Dateiname {datei!r}")
+        if intern and ablagegroesse.marketingfehler((linie, datei), linie):
+            raise SystemExit(f"D124: abweichende Dateiversion {datei!r}")
+    return ziel
+
+
 ARTEN = ("home", "today", "calendar", "global", "folder", "pages", "relief", "locations",
          "settings", "week", *LISTEN_SZENEN)
 def galerie(sprache):
@@ -83,7 +125,7 @@ def main(argv=None):
     parser.add_argument("--sprache", choices=("de", "en"), default="de")
     parser.add_argument("--showcase", type=Path)
     parser.add_argument("szenen", nargs="*", type=szene)
-    parser.add_argument("--prefix", default="glide-1.0-")
+    parser.add_argument("--prefix", default=standard_praefix())
     parser.add_argument("--nur-laden", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.nur_laden:
@@ -100,13 +142,14 @@ def main(argv=None):
         app.release_data_lock()
         root.destroy()
         return 0 if ok else 1
+    endung = "-en" if args.sprache == "en" else ""
+    scenes = args.szenen or [(args.prefix + name + endung, design, art, title)
+                             for name, design, art, title in galerie(args.sprache)]
+    args.out = pruefe_ausgabe(args.out, scenes)
     if sys.platform not in ("win32", "darwin"):
         raise SystemExit("Aufnahme nur unter Windows und macOS; für Linux tests/tools/screenshots.py verwenden.")
     args.showcase = args.showcase or ziel_fuer(args.sprache) / "Glide-Showcase_App.glideapp"
     T = TITEL[args.sprache]
-    endung = "-en" if args.sprache == "en" else ""
-    scenes = args.szenen or [(args.prefix + name + endung, design, art, title)
-                             for name, design, art, title in galerie(args.sprache)]
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="glide-projektseite-") as ordner:
         # Erst laden (eigener Prozess), dann wie beim Nutzer auf dem Bestand starten:

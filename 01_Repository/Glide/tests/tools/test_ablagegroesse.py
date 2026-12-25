@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 """Regeln der Ablagegröße; ohne Git, ohne App-Import, ohne Nutzerdaten."""
 
+import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import ablagegroesse as ablage
 
@@ -132,6 +136,113 @@ class Ablagegroesse(unittest.TestCase):
         # Dauerhafte und geschützte Referenzen bleiben geschützt.
         geschuetzt = [(planung("3.30.0"), MB), (planung("3.50.7"), MB)]
         self.assertEqual(regeln(*geschuetzt, *eintraege[1:], aktuell="1.0.0"), [])
+
+    def test_marketing_assets_require_versioned_folders_and_archive(self):
+        erlaubt = [
+            (Q + "assets/marketing/README.md", 4096),
+            (Q + "assets/marketing/1.4/glide-1.4-tag-de-dark.webp", MB),
+            (Q + "assets/marketing/1.4/github-social-preview-en.png", MB),
+            (Q + "assets/marketing/Archiv/README.md", 4096),
+            (Q + "assets/marketing/Archiv/1.0/glide-1.0-heute.png", MB),
+            (Q + "assets/marketing/Archiv/1.0/github-social-preview.png", MB),
+        ]
+        self.assertEqual(regeln(*erlaubt, aktuell="1.4.1"), [])
+        fehler = [
+            Q + "assets/marketing/glide-1.0-heute.png",
+            Q + "assets/marketing/github-social-preview.png",
+            Q + "assets/marketing/1.0/glide-1.0-heute.png",
+            Q + "assets/marketing/1.4/glide-1.0-heute.png",
+            Q + "assets/marketing/1.4/alt-heute.png",
+            Q + "assets/marketing/1.4/github-social-preview.png",
+            Q + "assets/marketing/Archiv/old.png",
+            Q + "assets/marketing/Archiv/alt/old.png",
+            Q + "assets/marketing/sonstiges/banner.png",
+        ]
+        for pfad in fehler:
+            with self.subTest(pfad=pfad):
+                self.assertEqual(regeln((pfad, MB), aktuell="1.4.1"), [("Marketingablage", pfad)])
+
+    def test_graphics_and_prep_directories_reject_loose_legacy_files(self):
+        erlaubt = [
+            ("20_Grafik_Master/01_Logo/svg/Logo_Glide-01.svg", 4096),
+            ("20_Grafik_Master/01_Logo/Exporte/Logo_Glide-01.png", 4096),
+            ("20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/2026-Glide-Logo.ai", MB),
+            ("20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/Exporte/2026-Glide-Logo-in-App.png", 4096),
+            ("00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/Glide_UX01_Gelb_24_dark.png", 4096),
+        ]
+        self.assertEqual(regeln(*erlaubt, aktuell="1.4.1"), [])
+        fehler = [
+            "20_Grafik_Master/01_Logo/old.svg",
+            "20_Grafik_Master/01_Logo/Exporte/2026-Glide-Logo-in-App.png",
+            "00_Arbeitsvorbereitung/loose.png",
+        ]
+        for pfad in fehler:
+            with self.subTest(pfad=pfad):
+                self.assertEqual(regeln((pfad, 4096), aktuell="1.4.1"), [("Grafikablage", pfad)])
+
+
+    def test_d124_versteckte_altstaende(self):
+        for pfad in (
+            ablage.MARKETINGBEREICH + "Archiv/1.0/DE/GLIDE-1.4-Tag.png",
+            ablage.MARKETINGBEREICH + "1.4/Glide-1.0-Tag.png",
+            ablage.MARKETINGBEREICH + "Archiv/1.4/banner.png",
+            ablage.LOGO_BEREICH + "Exporte/alt/2026-glide-logo.png",
+            "00_Arbeitsvorbereitung/.Bild.ICO",
+        ):
+            with self.subTest(pfad=pfad):
+                self.assertTrue(regeln((pfad, MB), aktuell="1.4.1"))
+
+    def test_marketing_uebergang(self):
+        bild = (ablage.MARKETINGBEREICH + "1.4/glide-1.4-tag-de-dark.webp", MB)
+        for version in ("1.4.2", "1.4.3", "1.4.3-rc.1"):
+            self.assertEqual(regeln(bild, aktuell=version), [])
+        for version in ("1.5.0", "2.0.0"):
+            self.assertTrue(regeln(bild, aktuell=version))
+            self.assertEqual(ablage.befunde([bild], version, marketinglinie="1.4"), [])
+            neu = (ablage.MARKETINGBEREICH + version[:-2] + f"/glide-{version[:-2]}-neu.webp", MB)
+            self.assertTrue(ablage.befunde([bild, neu], version, marketinglinie="1.4"))
+            alt = (bild[0].replace("marketing/", "marketing/Archiv/"), MB)
+            self.assertEqual(ablage.befunde([alt, neu], version, marketinglinie=version[:-2]), [])
+
+    def test_marketing_readme_fuehrt_genau_eine_linie(self):
+        with TemporaryDirectory() as tmp:
+            ordner = Path(tmp)
+            readme = ordner / "README.md"
+            marke = "<!-- D124: 1.4 -->\n"
+            readme.write_text(marke + "[Linie](1.4/)", encoding="utf-8")
+            self.assertEqual(ablage.aktive_marketinglinie(ordner), "1.4")
+            for text in ("", marke + "[Linie](1.5/)", marke * 2 + "[Linie](1.4/)"):
+                readme.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    ablage.aktive_marketinglinie(ordner)
+
+    def test_aufnahmeziele(self):
+        import projektseite_aufnahmen as aufnahme
+
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve() / "Glide"
+            marketing = repo / "assets/marketing"
+            marketing.mkdir(parents=True)
+            (repo / "VERSION").write_text("1.4.1", encoding="utf-8")
+            (marketing / "README.md").write_text("<!-- D124: 1.4 -->\n[Linie](1.4/)", encoding="utf-8")
+            with patch.object(aufnahme, "REPO", repo), patch.object(aufnahme.sys, "platform", "linux"):
+                extern = Path(tmp).resolve() / "Bilder mit Leerzeichen"
+                self.assertEqual(aufnahme.pruefe_ausgabe(extern, [("Übersicht",)]), extern)
+                aktiv = marketing / "1.4"
+                aktiv.mkdir()
+                self.assertEqual(aufnahme.pruefe_ausgabe(aktiv, [("glide-1.4-tag-en",)]), aktiv)
+                if os.name != "nt":
+                    (aktiv / "seite.png").symlink_to(extern / "seite.png")
+                    (Path(tmp) / "alias").symlink_to(marketing / "Archiv")
+                    for ziel in (Path(tmp) / "alias", marketing / "1.4"):
+                        with self.assertRaisesRegex(SystemExit, "D124"):
+                            aufnahme.pruefe_ausgabe(ziel, [("seite",)])
+                for ziel in ("Archiv/1.0", "../marketing/Archiv/1.0", "1.0", "1.4/alt", "unbekannt"):
+                    with self.subTest(ziel=ziel), self.assertRaisesRegex(SystemExit, "D124"):
+                        aufnahme.main(["--out", str(marketing / ziel)])
+                for name in ("../alt", "C:\\alt", "/alt", "glide-1.0-alt"):
+                    with self.subTest(name=name), self.assertRaisesRegex(SystemExit, "D124"):
+                        aufnahme.main(["--out", str(marketing / "1.4"), name + "=light:home"])
 
 
 if __name__ == "__main__":

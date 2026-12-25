@@ -1,6 +1,6 @@
 # Manuelle Prüfung – Glide
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Inhaltsstand damals (08.12.2026): Glide 1.3.1, Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Inhaltsstand damals (08.12.2026): Glide 1.3.1, Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
 > **Inhaberbestätigung M1 (17.12.2026):** Die persönliche macOS-Abnahme (alle sechs vorgesehenen Bereiche) sowie die persönliche Windows-A10-Abnahme des qualifizierten `main`-Commits `e7705836` wurden am 17.12.2026 durch den Inhaber als bestanden bestätigt und als Freigabe für die produktive lokale G6.2-Integration auf `735bf214` (System `V1.138`) hinterlegt. Diese Bestätigung gilt ausschließlich für den `main`-Stand `e7705836`; für den neuen produktiv integrierten G6.2-Kandidaten (einschließlich Screenreader-/Sichtprüfung aller drei Seitenleistenzustände in `ListApp`) bleibt eine erneute Abnahme offen.
 
@@ -71,6 +71,21 @@ Diese Nachweise stammen aus Ständen vor 1.4.1. Sie bleiben getrennt und ersetze
 | Skalierung 125, 150 und 200 % | nur simuliert, keine Abnahme. Bei Full HD und 200 % liegen Schaltflächen großer Dialoge wahrscheinlich außerhalb des Bildschirms | wie oben; W2 bis W5 bleiben offen |
 | Weitere Release-Bedingungen | offen | [Release-Gate-Register](Glide_1_4_Release_Readiness.md#release-gate-register) |
 
+### Persönliche Restabnahme 1.4.2
+
+Nur was seit 1.4.1 neu ist oder am Gerät offen blieb. Geprüft wird das fertige 1.4.2-Paket, etwa 20 Minuten je Gerät. W1 bis W15 oben lassen sich im selben Durchgang mit diesem Paket eintragen; ein getrennter Durchgang mit 1.4.1 entfällt dann. Automatische Läufe ersetzen keine Zeile.
+
+| Nr. | Gerät | Prüfung | Erwartet | Gehört zu | Ergebnis |
+|---|---|---|---|---|---|
+| R1 | Windows und Mac | Glide groß ziehen, beenden, auf einem kleineren Bildschirm oder mit 150 % starten | Das Fenster passt, die Fußzeile liegt über Taskleiste oder Dock | HQA-024, HQA-025 | offen |
+| R2 | Windows und Mac | Einstellungen öffnen und schließen, Hauptfenster verschieben, erneut öffnen; danach selbst verschieben und wiederholen | Über dem Hauptfenster, beim zweiten Mal an der selbst gewählten Stelle | HQA-023 | offen |
+| R3 | Windows | Bei 150 und 200 %: Punktdetails, Vorlage bearbeiten, Benachrichtigungen, Sicherungen vergleichen | Aktionen sichtbar, der Inhalt scrollt | M3.4.2, M3.4.2b | offen |
+| R4 | Windows | Zeichenfarbe und Pixelsymbol bei 200 % | Alle Werkzeuge, gewählte Farbe und beide Aktionen sichtbar | M3.4.3 | offen |
+| R5 | Windows und Mac | In einem Formular mit Tab durch die Felder gehen, Text markieren, eine falsche Eingabe bestätigen | Fokusrahmen, Auswahlfarbe und Meldung überall gleich | M3.4.3 | offen |
+| R6 | Windows und Mac | Projektübersicht mit sehr großer Schrift | Tabelle, Diagramme und Titel lesbar | M3.4.3 | offen |
+| R7 | Windows | Fenster mit offenem Dialog zwischen zwei Monitoren mit verschiedener Skalierung ziehen | Dialog bleibt vollständig und scharf | W5, A10 | offen |
+| R8 | Mac mit VoiceOver, Windows mit NVDA, Linux mit Orca | Hauptfenster, ein Formular, Einstellungen | Felder und Aktionen werden angesagt | W8, [Abschnitt C](#c-optionale-spätere-bildschirmleserprüfung-bis-bedarf-zurückgestellt) | offen |
+
 ### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
 
 1. Das Windows-x64-Artefakt der erfolgreichen Vollmatrix zum PR-Head entpacken. Commit, Workflow, SHA-256, Windows-Build, mitgeliefertes Python und Tcl/Tk festhalten. In einer frischen PowerShell vor dem Start `$env:GLIDE_DATA_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("glide-a10-" + [guid]::NewGuid())` setzen. Nur den synthetischen Showcase importieren.
@@ -93,7 +108,7 @@ Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichta
 - [ ] **Überschrift-Flächen:** In Light und Dark dürfen Titel- oder Überschrift-Widgets keine andersfarbige Fensterfläche innerhalb der Kopf- oder Inhaltskarte zeigen; Hintergrund muss mit der semantischen Kartenfläche des Trägers übereinstimmen.
 - [ ] **Plattformen:** macOS, Windows und Linux nur getrennt als nativ geprüft protokollieren. Tk-/DPI-Simulation ist kein nativer Plattformnachweis. Screenshots, Geometriemessungen, Quellhash und tatsächliche Abweichungen dem QA-Bericht zuordnen.
 
-Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
+Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112-04122026). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
 
 ## Interaktive Nachabnahme Phase III (05.12.2026)
 

@@ -1,6 +1,6 @@
-# Glide 1.4.1 – Release-Readiness und Release-Gate-Register
+# Glide 1.4.x – Release-Readiness und Release-Gate-Register
 
-Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
@@ -8,7 +8,7 @@ Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Gl
 
 ## Ergebnis
 
-**Freigegeben als unsignierte Vorabversion, sobald die unter „Release-blockierend“ genannten Punkte erledigt sind.** Bis dahin wird kein Tag gesetzt. Am Programmcode ist kein blockierender Befund nachgewiesen.
+**Veröffentlicht am 25.12.2026** als unsignierte Vorabversion [v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) mit zehn Dateien aus `effa859a`. Dieses Register gehört zu 1.4.1 und wird für spätere Versionen nicht weitergeführt; der Text des Release und seine Dateien bleiben unverändert.
 
 ## Konsolidierung (23.12.2026, nach der Erstprüfung)
 
@@ -20,7 +20,7 @@ Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Gl
 |---|---|
 | Release-Kandidat (Quellstand) | Main `22a38de1e81546ec02c81612dda6cdd898b1d19c`, Tree `2cd0d9ac0eff091707817133c36f29d94dfbf343` |
 | Persönlich abgenommener Stand | `893d7036`; Verzeichnis `01_Repository/Glide/src` (Git-Tree `9ce17e41`) und `app.pyw` (SHA-256 `ad4818a5…`) sind identisch mit dem Kandidaten |
-| Framework-Checkpoint (Release-Bezug) | `f5083096706aee4e`, Format 2, 75 Dateien, ohne lokale Abweichungen; [Manifestkopie](Checkpoints/Glide_Framework_Checkpoint_1.4.0_release_22a38de1.json). Kein Abschluss der Unified Foundation, kein Consumer-Pin geändert. Der Punkt `3508f1c5…` bleibt historisch unverändert |
+| Framework-Checkpoint (Release-Bezug) | `f5083096706aee4e`, Format 2, 75 Dateien, ohne lokale Abweichungen; [Manifestkopie](Checkpoints/Glide_Framework_Checkpoint_1.4.0_release_22a38de1.json). Kein Abschluss der Unified Foundation, kein Consumer-Pin geändert. Der Punkt `3508f1c5…` bleibt historisch unverändert. Nachfolger aus v1.4.1: `c4f322ae` |
 | Runtime der Pakete | macOS: CPython 3.14.5, Tcl/Tk 9.1.0, arm64 · Windows: CPython 3.14.7, Tcl/Tk 9.1.0, x64 |
 | Runtime der lokalen Prüfung | CPython 3.14.11, macOS 27.3.1, Apple M2 |
 | Abhängigkeiten | `requirements/` mit Hash-Pins (pypdf 7.4.2); Lizenzmanifest durch `pruefe_bauabhaengigkeiten.py` gedeckt |
@@ -66,7 +66,7 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 
 ## Installation und Update (synthetische Daten)
 
-Öffentlich zuletzt: v1.2.1 (Vorabversion). Probe mit dem Code des Tags und dem Kandidaten:
+Vorgänger von 1.4.1 ist v1.2.1. Probe vom 23.12.2026 mit dem Code dieses Tags und dem Kandidaten 1.4.0:
 
 - 1.2.1-Bestand (25 Listen, 46 Punkte, 26 Anhänge) mit 1.4.0 geöffnet und neu gestartet: Aufgabendatei ohne Änderung, Einstellungen nur ergänzt (vier neue Schlüssel, fünf neue Kacheln ausgeblendet), Anhänge bytegleich.
 - App-Sicherung aus 1.2.1 in leeren Ordner mit 1.4.0 wiederhergestellt: inhaltlich wie die Wiederherstellung mit 1.2.1 selbst (Unterschied nur Verlaufskennungen und Zeitstempel).
@@ -74,7 +74,7 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 
 ## Release-Gate-Register
 
-### Release-blockierend
+### Release-blockierend bis zum Tag (erledigt mit der Veröffentlichung am 25.12.2026)
 Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.1` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
 
 Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)). Im Windows-Paket aus PR 284 (`9dec8339`, Lauf 51595269963) ist das geprüft; die endgültigen Release-Dateien beider Systeme sind noch zu prüfen.
@@ -87,7 +87,7 @@ Ergebnisse trägt der Inhaber in der [Windows-Abnahme 1.4.1](Glide_Manuelle_Prue
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
 
 ### Distribution und Paketierung (A-57, A-59)
-Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.1 (einschließlich 1.4.0) ist finalisiert. Projektseiten und Installationsanleitung verweisen bereits auf die künftige Release-Seite `v1.4.1`; bis zur Veröffentlichung ist dieses Ziel nicht erreichbar, deshalb die Seiten erst mit der Veröffentlichung nach Main übernehmen. A-60 ist erfüllt (Stand integriert).
+Release, Prüfsummen und Projektseiten sind veröffentlicht. Offen sind Homebrew- und winget-Metadaten; sie brauchen eine eigene Freigabe. A-60 ist erfüllt (Stand integriert).
 
 ### Geplante Unified-Foundation-Weiterentwicklung
 A-09/A-61 (G6.6 Glide-Anteil), A-17, A-32 bis A-36 (M3.4.2 bis M3.4.5), A-58 (abschließender Checkpoint der Foundation).
@@ -107,7 +107,7 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 
 - Die Arbeitsbranches der Konsolidierung sind nach der Integration remote aufgeräumt. Bei der Kontrolle nach PR #282 war nur `main` vorhanden.
 - Der frühere Stand vor M3 (`4f7a3793`) ist Vorfahr von Main; den Branch `backup/main-vor-m3-2026-12-19` gibt es remote nicht mehr.
-- Wiederherstellungspunkte: Tags `v1.0.2`, `v1.0.3`, `v1.2.1`; Main `22a38de1`; die beiden Framework-Checkpoints.
+- Wiederherstellungspunkte: Tag `v1.4.1` (die Tags `v1.0.2`, `v1.0.3` und `v1.2.1` sind am 24. und 25.12.2026 entfernt worden); Main `22a38de1`; die beiden Framework-Checkpoints.
 - Lokale Arbeitsordner, Abnahmebestand, qualifizierte Runtime und Prüflogs bleiben unangetastet.
 
 ## Bekannte Einschränkungen

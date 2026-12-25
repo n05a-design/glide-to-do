@@ -80,6 +80,9 @@ _verification_temp*
 # Expliziter Benutzerauftrag 05.11.2026: bisherige Logo-Dateien aufbewahren.
 !20_Grafik_Master/01_Logo/Archiv/
 !20_Grafik_Master/01_Logo/Archiv/**
+# Inhaberentscheidung D124 (25.12.2026): abgelöste Marketing-Assets getrennt archivieren.
+!01_Repository/Glide/assets/marketing/Archiv/
+!01_Repository/Glide/assets/marketing/Archiv/**
 *_Z/
 *.fetch
 *.orig

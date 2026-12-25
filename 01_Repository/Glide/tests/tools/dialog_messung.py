@@ -6,7 +6,8 @@ Grundlage von `tests/integration/test_dialoge_m342.py`. Öffnet jeden Dialog der
 isolierten Ablage und meldet je Dialog, natürlich und in der kleinsten
 erlaubten Größe:
 
-- `weg`: angeordnete Bedienelemente oder Texte ohne Platz (Tk blendet sie aus),
+- `weg`: angeordnete Bedienelemente oder Texte ohne Platz (Tk blendet sie aus)
+  sowie Text-, Listen- und Tabellenfelder mit weniger als zwei sichtbaren Zeilen,
 - `rand`: Teile außerhalb des Dialogs, die kein Bildlauf erreicht,
 - `text`: Beschriftungen, die schmaler oder niedriger stehen als ihr Text,
 - `schirm`: wie weit der Dialog unter die nutzbare Bildschirmhöhe reicht.
@@ -18,6 +19,7 @@ erlaubten Größe:
 Abstände in Pixeln bleiben, wie unter Windows. Eine Simulation, keine DPI-Abnahme.
 """
 import argparse
+import copy
 import importlib.machinery
 import importlib.util
 import json
@@ -32,6 +34,9 @@ from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
 ROLLT = ("Canvas", "Text", "Listbox", "Treeview")
+GEZEICHNET = ("GlideCheckbutton", "GlideRadiobutton")  # Beschriftung auf Canvas gezeichnet
+LANGER_TITEL = "Angebot, Unterlagen und Rückfragen zum Winterprojekt gemeinsam prüfen " * 3
+LESBAR = 48  # zwei Zeilen: weniger Resthöhe macht ein Ergebnis- oder Listenfeld unbrauchbar
 
 
 def lade_app(quelle):
@@ -105,6 +110,8 @@ def befunde(dialog):
                 if not (rollt or widget.winfo_class() in ROLLT) and kind.winfo_reqwidth() > 1:
                     weg.append(name_von(kind))
                 continue
+            if kind.winfo_class() in ROLLT[1:] and kind.winfo_height() < LESBAR <= kind.winfo_reqheight():
+                weg.append(f"nur {kind.winfo_height()} px hoch: {name_von(kind)} {kind}")
             x, y = kind.winfo_rootx(), kind.winfo_rooty()
             kasten = (x, y, x + kind.winfo_width(), y + kind.winfo_height())
             innen_rollt = rollt or widget.winfo_class() in ROLLT
@@ -112,16 +119,56 @@ def befunde(dialog):
                 aus = max(sicht[0] - kasten[0], sicht[1] - kasten[1], kasten[2] - sicht[2], kasten[3] - sicht[3])
                 if aus > 1:
                     rand.append((name_von(kind), aus))
-            if kind.winfo_class() in ("Label", "Button") and str(kind.cget("text")).strip():
+            if kind.winfo_class() in ("Label", "Button", "Checkbutton", "Radiobutton") and str(kind.cget("text")).strip():
                 fehlt = (kind.winfo_reqwidth() - kind.winfo_width(), kind.winfo_reqheight() - kind.winfo_height())
                 if fehlt[0] > 1 and int(str(kind.cget("width")) or 0) != 1 or fehlt[1] > 1:
                     text.append((name_von(kind), *fehlt))
+            if type(kind).__name__ in GEZEICHNET and (kasten_text := kind.bbox("text")):
+                # Für Tk nur ein Canvas: Beschnitten ist, was der gezeichnete Text über die Fläche hinausragt.
+                fehlt = (kasten_text[2] - kind.winfo_width(), kasten_text[3] - kind.winfo_height())
+                if max(fehlt) > 1:
+                    text.append((name_von(kind), *fehlt))
+                elif kind.winfo_reqheight() - kind.winfo_height() > 1:
+                    text.append((f"gestaucht {name_von(kind)}", 0, kind.winfo_reqheight() - kind.winfo_height()))
             gehe(kind, (max(sicht[0], kasten[0]), max(sicht[1], kasten[1]),
                         min(sicht[2], kasten[2]), min(sicht[3], kasten[3])), innen_rollt)
 
     x, y = dialog.winfo_rootx(), dialog.winfo_rooty()
     gehe(dialog, (x, y, x + dialog.winfo_width(), y + dialog.winfo_height()), False)
     return {"weg": weg, "rand": rand, "text": text}
+
+
+def eingaben(dialog, theme):
+    """Eingaben mit fremder Auswahlfarbe oder einem Feldrahmen, der den Fokus nicht zeigt."""
+    rahmenfarbe, fokusfarbe = str(theme["input_border"]), str(theme["selection"])
+    fehlt, stapel = [], [dialog]
+    while stapel:
+        w = stapel.pop()
+        stapel.extend(c for c in w.winfo_children() if c.winfo_class() not in ("Toplevel", "Menu"))
+        if not w.winfo_ismapped() or not (w.winfo_class() in ("Entry", "Text", "Listbox") or type(w).__name__ == "AppOptionMenu"):
+            continue
+        if w.winfo_class() in ("Entry", "Text") and str(w.cget("selectbackground")) != fokusfarbe:
+            fehlt.append(f"Auswahlfarbe {w}")
+        feld = w.master
+        if feld is dialog or feld.winfo_class() != "Frame" or feld.master.winfo_class() != "Frame":
+            continue
+        rahmen = feld.master
+        if str(feld.cget("bg")) != str(theme["input"]) or str(rahmen.cget("bg")) not in (rahmenfarbe, fokusfarbe):
+            continue
+        w.focus_force()
+        dialog.update()
+        # Ein Fenster im Hintergrund bekommt keinen Fokus; dann gibt es nichts zu prüfen.
+        if w.winfo_exists() and dialog.focus_get() is w and str(rahmen.cget("bg")) != fokusfarbe:
+            fehlt.append(f"Fokusrahmen {w}")
+    return fehlt
+
+
+def im_bildlauf(widget, dialog):
+    while widget is not dialog:
+        widget = widget.master
+        if widget.winfo_class() == "Canvas":
+            return True
+    return False
 
 
 def achsen(dialog):
@@ -136,7 +183,7 @@ def achsen(dialog):
         if w.winfo_class() == "Label" and str(w.cget("text")).strip():
             x = w.winfo_rootx() - dialog.winfo_rootx() + int(str(w.cget("padx"))) + int(str(w.cget("bd")))
             links[x] = links.get(x, 0) + 1
-        elif type(w).__name__ == "RoundedButton" or hasattr(w, "command") and hasattr(w, "text"):
+        elif (type(w).__name__ == "RoundedButton" or hasattr(w, "command") and hasattr(w, "text")) and not im_bildlauf(w, dialog):
             ende = w.winfo_rooty() + w.winfo_height() - dialog.winfo_rooty()
             unten.append((dialog.winfo_height() - ende, w.winfo_height(),
                           dialog.winfo_width() - (w.winfo_rootx() - dialog.winfo_rootx() + w.winfo_width())))
@@ -204,8 +251,80 @@ def bestand(app, mod, ordner):
         "handbuch": app.show_manual_dialog, "kuerzel": app.show_shortcuts_dialog, "galerie": app.show_component_gallery,
         "vorlagenvorschau": lambda: app.confirm_template_preview(vorlage),
         "auswahl": lambda: app.choose_items_dialog("Punkte wählen", "Punkte aus allen Listen"),
+        "auswahl_langer_titel": lambda: app.choose_items_dialog("Punkte wählen", LANGER_TITEL),
+        "meldung_langer_titel": lambda: app.themed_message_dialog(LANGER_TITEL, "Kurzer Hinweis.", kind="yesno"),
         "meldung": lambda: app.themed_message_dialog("Hinweis", "Ein längerer Hinweistext zum Vorgang. " * 6,
                                                      kind="yesnocancel"),
+    }
+
+
+def masken(app, mod, ordner):
+    """M3.4.2b: komplexe Masken; Wert ist der Öffner oder (Öffner, Vorbereitung des offenen Dialogs)."""
+    app.set_active_list(app.lists[-2]["id"])
+    aufgabe = app.lists[-2]["items"][0]
+    aufgabe.update(description="Text zur Aufgabe.\n" * 4, planned_date="2026-12-28", planned_time="09:30",
+                   repeat={"art": "taeglich"}, links=[app.lists[-2]["items"][1]["id"]])
+    langtext = app.new_item("Erste Zeile des Langtexts\nZweite Zeile\nDritte Zeile", kind="long")
+    app.lists[-2]["items"].append(langtext)
+    assert app.save_items()
+
+    def reiter(name):
+        def vorbereiten(dialog):
+            dialog._activate_item_form_tab(name)
+        return (lambda: app.item_form_dialog(mode="edit", item=aufgabe)), vorbereiten
+
+    app.settings.update(app.saved_filters.normalize_settings(dict(app.settings, saved_filters=[
+        {"id": f"f{n}", "name": f"Offene Aufgaben Nummer {n}"} for n in range(8)])))
+    seite = app.new_list_object("Sichtprobe", [], list_kind="page", rich_note={"text": "Gesicherter Text\n" * 80})
+    sicherung = dict(app.data_payload(), lists=[seite] + copy.deepcopy(app.lists))
+    plan = mod.glide_page_restore.prepare(copy.deepcopy(app.data_payload()), sicherung, seite["id"], set())
+    modell = mod.glide_drawing.DrawingModel.blank(32)
+
+    def planung():
+        app.selected_items_for_change = lambda *_a, **_k: [aufgabe["id"], app.lists[-2]["items"][1]["id"]]
+        try:
+            app.set_planning_selected()
+        finally:
+            del app.selected_items_for_change
+
+    def vorlage():
+        with mod.TemplateDraft(app, app.templates[0]) as entwurf:
+            entwurf.edit()
+
+    def gesamtausgabe():
+        # Die Ausgabe wartet auf den Abbruch, damit ihr Fortschrittsfenster beim Messen offen ist.
+        schreiben = mod.glide_markdown_tree.write_tree
+        mod.glide_markdown_tree.write_tree = lambda *_a, cancel, **_k: cancel.wait(30)
+        try:
+            app.export_all_markdown(target=str(ordner / "ausgabe"))
+        finally:
+            mod.glide_markdown_tree.write_tree = schreiben
+
+    def zeichnung():
+        app.create_drawing_from_model(modell, "Zeichnung mit Bildfolge")
+        idle(app.root)
+        return app.current_drawing_editor()
+
+    return {
+        "punkt_neu": lambda: app.item_form_dialog(allow_list_choice=True),
+        "punkt_langtext": lambda: app.item_form_dialog(mode="edit", item=langtext),
+        **{"punkt_" + name: reiter(name) for name in ("content", "planning", "repeat", "organization", "more")},
+        "planung_mehrere": planung,
+        "filterverwaltung": lambda: app.saved_filters.show_manager(),
+        "karten_waehlen": lambda: app.workspace.choose_cards(scope="list:" + app.lists[-2]["id"]),
+        "auftrag": app.edit_exchange_recipe,
+        "vorlage": vorlage,
+        "pixelsymbol": lambda: app.page_icon_dialog("list", app.lists[-1]["id"]),
+        "seite_wiederherstellen": lambda: app.page_restore_preview(plan, sicherung),
+        "projektuebersicht": app.show_project_dashboard,
+        "tageshinweise": app.show_daily_hints,
+        "gesamtausgabe": gesamtausgabe,
+        "bildfolge": lambda: app.drawing_animation_dialog(zeichnung()),
+        "bildfolge_vorschau": lambda: zeichnung().show_animation_preview(),
+        "zeichenfarbe": lambda: app.drawing_color_dialog("#336699"),
+        "symbolvorschau": lambda: app.drawing_icon_preview(modell),
+        "zeichnung_uebernehmen": lambda: app.drawing_import_preview_dialog(modell, "Datei.png", allow_replace=True,
+                                                                           current_title="Zeichnung"),
     }
 
 
@@ -213,8 +332,10 @@ def bildschirm_vorgeben(mod, breite, hoehe):
     """Tk meldet einen kleineren Bildschirm; die Monitorabfrage von Windows entfällt dafür."""
     mod.tk.Misc.winfo_screenwidth = lambda _fenster: breite
     mod.tk.Misc.winfo_screenheight = lambda _fenster: hoehe
-    if hasattr(mod.glide_form, "_windows_monitor"):
-        mod.glide_form._windows_monitor = lambda _fenster: None
+    window_geometry = sys.modules["glide_shell.window_geometry"]
+    for ort in (window_geometry, mod.glide_form):
+        if hasattr(ort, "_windows_monitor"):
+            ort._windows_monitor = lambda _fenster, _lage=None: None
 
 
 def main():
@@ -229,6 +350,7 @@ def main():
     parser.add_argument("--leiste", type=int, default=40, help="Höhe der Taskleiste bei 100 %%")
     parser.add_argument("--bildschirm", help="kleineren Bildschirm vorgeben, etwa 1280x720 (Full HD bei 150 %%)")
     parser.add_argument("--dialog", action="append")
+    parser.add_argument("--masken", action="store_true", help="komplexe Masken (M3.4.2b) statt der Dialoge aus M3.4.2")
     parser.add_argument("--bild", action="store_true", help="PNG je Dialog (ImageMagick `import`)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -261,6 +383,8 @@ def main():
 
         def messe(dialog, *_a, **_k):
             app.ensure_dialog_min_width(dialog)
+            if aktuell.get("vorbereiten"):
+                aktuell.pop("vorbereiten")(dialog)
             dialog.deiconify()
             dialog.lift()
             idle(dialog, 8)
@@ -279,12 +403,19 @@ def main():
                 klein = kleinste_groesse(klein, vorgabe)
                 dialog.geometry("%dx%d" % klein)
                 idle(dialog, 8)
+                # `form_dialog.build` passt seine Höhe 30 ms nach einem Breitenwechsel an.
+                dialog.after(60, lambda: dialog.setvar("glide_messung_ruhe", 1))
+                dialog.wait_variable("glide_messung_ruhe")
+                idle(dialog)
                 aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))
+            aktuell["natuerlich"]["eingaben"] = eingaben(dialog, app.theme)
             dialog.destroy()
             idle(root)
 
         app.run_modal = messe
         oeffner = bestand(app, mod, Path(ordner))
+        if args.masken:
+            oeffner = masken(app, mod, Path(ordner))
         idle(root)
         for name, oeffne in oeffner.items():
             if args.dialog and name not in args.dialog:
@@ -293,6 +424,8 @@ def main():
             aktuell["name"] = name
             fehler.clear()
             vorher = set(root.winfo_children())
+            if isinstance(oeffne, tuple):
+                oeffne, aktuell["vorbereiten"] = oeffne
             try:
                 oeffne()
                 if "natuerlich" not in aktuell:

@@ -35,6 +35,74 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## M3.4.3 Gemeinsame Bausteine (System V1.141.24, 25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Aufruferzahlen und Einordnung führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `test_dialoge_m342.py`, 28 Dialoge und 22 Masken in sieben Läufen | Ohne offenen Befund; prüft neu Fokusrahmen, Auswahlfarbe, Höhe der Fußaktionen und gestauchte Schaltflächen |
+| Gegenprobe Fokusrahmen auf V1.141.23 | 31 Befunde, auf V1.141.24 keiner |
+| `test_hauptfenster142.py` | 9/9; der Fall zur tiefen Fensterlage ist ohne die Korrektur rot |
+| Bento-Layout, Shell-Konformität, Bedienregeln, Katalogansicht, Systemregister, Modulbudget | Bestanden |
+
+`test_glide_system.py` vergleicht die README der Lieferung jetzt mit den gelieferten Paketen statt mit dem Quellbaum. Sonst wäre jeder Frameworkwechsel zwischen zwei Lieferungen rot. Offen sind der native Lauf auf Windows und macOS und die persönliche Abnahme.
+
+Nachtrag V1.141.25 (Linux/Tk 8.6, künstliche Daten): Einfrieren am Mac (HQA-027) sowie die Reste zu HQA-023 und HQA-024 aus dem zweiten Mac-Lauf korrigiert. `test_dialoge_m342.py` 14 von 14 Messläufen, `test_hauptfenster142.py` 12/12, `test_settings_glide.py` 21/21; fünf neue Fälle sind ohne die Korrekturen rot. Das Einfrieren selbst tritt unter Linux nicht auf, belegt sind dort die pendelnden Breiten. Der Gegentest am Mac (Commit `da2f7a05`) bestätigt: Beide Masken öffnen ohne Einfrieren.
+
+Nachtrag V1.141.26: Die Windows-Vollprüfung von `4d463157` (Lauf 51804532643) hielt in `test_tag3390` an, weil „Tag entlasten“ 707 statt höchstens 700 px hoch öffnete. Die Öffnungshöhe zählt jetzt den ganzen Dialog; unter Linux 690 px bei mittlerer und großer Schrift. Die Linux-Vollprüfung von `7ed2ae4f` (Lauf 51808695245) hielt in `test_settings_glide` an: Eine kleiner gewählte Größe der Einstellungen wuchs auf den Platzbedarf des Inhalts (HQA-023). Korrigiert; `test_settings_glide.py` 22/22 und `test_g62_workspace_integration.py` 23/23 unter Linux/Tk 8.6, die drei roten Fälle zusätzlich mit großer Schrift rot vor und grün nach der Korrektur.
+
+Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Suiten ab `test_wiederholung3391`, davon 52 grün, eine übersprungen (`test_altfassung_format27`, 1.4.1 nutzt bereits Format 27) und eine rot (`test_settings_glide`, 510 statt 500 px). Auf dem korrigierten Stand `92fcb62c` sind `test_tag3390` und `test_settings_glide` (22 Fälle) grün, auch mit Tk 9.0.4. Die übrigen Suiten belegt dort erst die Vollprüfung.
+
+Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
+
+## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. `test_dialoge_m342.py` misst 28 Dialoge und 22 Masken in sieben Läufen ohne offenen Befund; die begründeten Ausnahmen stehen im Test. Messwerte je Maske führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge). Die neuen Fälle in `test_hauptfenster142.py` und `test_settings_glide.py` sind auf `c360d845` rot. Gezielte Regression: 16 Suiten und alle fünf Gruppen von `test_arbeitsmodi.py` grün. Die Vollprüfung folgt auf `entwicklung`; zweiter Lauf unter Windows und macOS sowie persönliche Abnahme stehen aus.
+
+Die Windows-Paketprüfung aktualisiert seit V1.141.23 von 1.4.1. Release und Tag 1.2.1 sind auf Entscheidung des Inhabers entfernt.
+
+Checkpoint `c4f322ae`: vier Erzeugungen gleich, isolierte Selbsttests 16/16 und 16/16, T375 und T376 bestanden, Vorabproben STEPS (1.341 Tests) und Chess & Chains (365 Oberflächentests). Linux/Tk 8.6, künstliche Daten. Einzelheiten [G6 Abschnitt 12](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66).
+
+## Folgestand nach 1.4.1: HQA-023 bis HQA-026 und Restbefunde aus M3.4.2 (25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Messwerte, Korrekturen und Rot–Grün-Belege stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-023--einstellungen-öffnen-an-der-alten-stelle). Der Windows-Gegentest auf dem Stand von 1.4.1 bestätigt HQA-021, HQA-023 und die zu hohe Mindestgröße aus HQA-024 (simulierte Bildschirme, keine physische Skalierung) und fand drei weitere Dialogbefunde; sie sind im Abschnitt M3.4.2 des Registers behoben. Betroffene Prüfungen: `test_settings_glide.py`, `test_hauptfenster142.py`, `test_dialoge_m342.py`, `test_compact_mode.py`, `test_dialog_messung.py`. Der Gegentest der Korrekturen unter Windows und macOS sowie die persönliche Abnahme stehen aus.
+
+## Ablage- und Werkzeugnachlauf D124: Marketing- und Grafik-Assets (25.12.2026)
+
+Kein App-Code, keine Versionsänderung (`VERSION` 1.4.1, System V1.141.22 unverändert). 42 überholte Dateien per `git mv` in klar benannte Archiv-Unterordner überführt: 35 Dateien aus `assets/marketing/` nach `assets/marketing/Archiv/1.0/`, 5 D62-Logo-Dateien aus `20_Grafik_Master/01_Logo/` (inkl. `Exporte/`) nach `Archiv/Logo_D62_2026-11-05/` und 2 historische UX-01-PNGs aus `00_Arbeitsvorbereitung/` nach `Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`. `ablagegroesse.py` prüft neu die Regeln `Marketingablage` und `Grafikablage`; `projektseite_aufnahmen.py` verwendet das Präfix der aktuellen Versionslinie und sperrt unversionierte Zielordner. Lokale CI-Grundstufe auf macOS (CPython 3.14.11, Nachweis `lauf-h5z3csh1`): Exitcode 0, alle Schritte bestanden (605 Python-Quelldateien, 1253 Links, `test_ablagegroesse.py` 16/16, `test_pruefeingaben.py`/`.github/scripts` 54/54, `standpruefung.py` 183 Dokumente, `ablagegroesse.py` 2059 Dateien / 202 MB, Tk-Startprobe, Datenschutz, Synchronisation; 5 erwartete Lieferstand-Hinweise aus PR #295). Aktive Logo-SVGs bytegleich; `logo_abgleich.py --pruefen` meldet auf macOS ausschließlich plattformbedingte Raster-PNG/ICO-Unterschiede gegenüber den Windows-generierten Dateien.
+
+## D124-Peer-Review
+
+Unabhängige Prüfung von `5de0f0c8` gegen den Elternstand und die veröffentlichte Fassung `effa859a`. Die 35 Marketingbilder, fünf D62-Logo-Dateien und zwei UX-Nachweise sind paarweise SHA-256-identisch. Die Umordnung bewahrt die Git-Blobs. Die Bildlinie umfasst 30 Dateien, einschließlich beider Social Previews. Die 35 Archivbilder enthalten das frühere Banner ohne Versionspräfix.
+
+| Befund | Gegenprobe und Korrektur | Nachweis |
+|---|---|---|
+| D124-01 · P1 | `ablagegroesse.py` übersah abweichende Archivpräfixe, verschachtelte D62-Exporte und Großschreibung. Die Gegenproben prüfen beide Linien, lose Bilder und die doppelte Ablage einer Linie. | `9bed7428`, T269 |
+| D124-02 · P0 | `projektseite_aufnahmen.py` akzeptierte Archivziele und Szenennamen mit Pfadanteilen. Vor dem App-Start werden Ziel, Dateiname und bestehende Links geprüft. Externe Produktionsordner bleiben möglich. | `9bed7428`, T269 |
+| D124-03 · P1 | Beim Wechsel von 1.4 auf 1.5 oder 2.0 würde die alte Bildlinie sofort rot. Der [Bildvertrag](../assets/marketing/README.md) hält die freigegebene Linie bis zum gemeinsamen Wechsel fest. | `9bed7428`, T269 mit simulierten Versionsständen |
+| D124-04 · P1 | PRs nach `entwicklung` hatten keinen eigenen Lauf auf dem Merge-Stand. `python-app.yml` führt dort die Grundstufe aus. Der Pflichtcheck für Main bleibt an den Main-PR gebunden. | `969f1418`, Stufen- und Tortests |
+
+Auf `969f1418` bestand die lokale Grundstufe mit Python 3.14.11 und einem Lieferhinweis. T269 bestand 20/20, die GitHub-Skripttests 56/56. Die Linkprüfung fand zusätzlich 24 veraltete Sprungmarken in aktiven Dateien. Die Verweise wurden an die vorhandenen Abschnitte angepasst.
+
+Die fünf Lieferabweichungen stammen aus `324efda3` (PR #295, integriert über `a087d798`). Vier Lieferdateien sind mit der veröffentlichten Quelle bytegleich. Das neue Modul fehlt auch im Release. Zuordnung jeweils von `src/glide/` nach `07_Python-Versionen/`.
+
+| Quelle | Lieferung | Änderung im Folgestand |
+|---|---|---|
+| `app.pyw` | `Glide-Aufgaben-und-Listen_v1.4.1.pyw` | Fenstersteuerung, Umbruch und Schaltflächentext |
+| `compact_mode.py` | gleichnamig | Anpassbare Mindestmaße |
+| `form_dialog.py` | gleichnamig | Spalten, Dialogposition und nutzbare Fläche |
+| `main_window.py` | fehlt | Neues Modul für Fenstergrenzen und Größenwechsel |
+| `settings_dialog.py` | gleichnamig | Position beim Öffnen und Schließen |
+
+Den vollständigen Kandidaten nach Abschluss des Produktmeilensteins mit `abgleich_07.py` liefern und `ci_grundstufe.py --lieferstand-streng` ausführen. Bis dahin bleibt die strenge Lieferprüfung offen.
+
+Der lokale Logo-Vergleich meldete 21 abweichende Rasterdateien. Die dekodierten RGBA-Werte der 12 Laufzeitbilder, zwei Paket-PNGs und sieben ICO-Größen sind pixelgleich. Die acht weiteren Exporte sind bytegleiche Kopien dieser Dateien. Die D80-Master, Laufzeit-SVGs, Shell-Marke und Favicon stimmen in den vorgesehenen Zuordnungen überein.
+
+**CI (25.12.2026).** `macos-paket.yml` hat keinen eigenen `push`-Auslöser mehr. Er baute auf `main` ein zweites Paket ohne Wiederholungskette und stand ohne freien Runner rot, obwohl derselbe Stand im Pull Request auf dem Mac grün war.
+
+**Berichtigung zu macOS (25.12.2026).** `tk scaling` ändert unter macOS die Schriftgröße nicht. Mac-Läufe „bei 150 %“ haben deshalb den Fall 100 % wiederholt und sind kein Nachweis für eine Skalierung. Das betrifft auch den macOS-Anteil der Dialogprüfungen zu 1.4.1 im folgenden Abschnitt; die Lage auf kleinen Bildschirmen ist davon unberührt.
+
 ## Glide 1.4.1: HQA-018 bis HQA-022 und M3.4.2 (24.12.2026)
 
 Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 21 Fällen und 14 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
@@ -968,6 +1036,8 @@ python -B -c "import os,tempfile;p=tempfile.mktemp();open(p,'w').write('x');a=os
 Erwartet ist `False True`. Danach belegt PR #216 mit seiner Testdiagnose die Meldung im Lauf. Korrekturvorschlag für eine Produktionsrunde (nicht umgesetzt, `src/glide` bleibt unverändert): `st_ctime_ns` aus der Kennung entfernen oder plattformunabhängig ersetzen (`st_dev`, `st_ino`, `st_size`, `st_mtime_ns`), dazu ein Unit-Test für den Erfolgsfall mit Dateipfad. Bis dahin bleibt die Windows-Vollprüfung rot, und das Windows-Paket entsteht nicht.
 
 ### Merge-Tor: Ruleset-Befund und Pflichtcheck-Vorschlag
+
+**Historischer Befund vom 05.12.2026.** Das Merge-Tor ist seither aktiv; die heutigen Auslöser und Prüfstufen beschreibt [`pruefstufe.py`](../../../.github/scripts/pruefstufe.py).
 
 Per API gelesen, nichts geändert: Ruleset `basic` (27260514, alle Branches, aktiv) enthält nur `copilot_code_review`; `rules/branches/main` liefert nur diese Regel, `branches/main/protection` antwortet 404. Es gibt also keine Pflichtchecks. Befund und Sammeljob-Empfehlung stehen in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026). Exakte Jobnamen und Auslöser für die Entscheidung:
 
@@ -1926,7 +1996,7 @@ Quellstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-expe
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.4.1
+# QA-Bericht – Glide 1.4.2
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -3027,7 +3097,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 

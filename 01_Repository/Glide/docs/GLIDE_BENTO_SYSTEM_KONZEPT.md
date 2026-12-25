@@ -1,6 +1,6 @@
 # Glide Bento Box System – Architektur- und UI-Kompositionskonzept
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat in diesem Arbeitsstand; letzter veröffentlichter Prerelease v1.2.1) · Glide Bento 0.11.0 · Glide Shell 0.23.2 (Bento-Mindestversion ≥ 0.19.1) · Glide-System V1.141.21 · Aufgabenformat 27 · Entscheidungen D100, D106, D110, D112
+Stand 25.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide Bento 0.12.0 · Glide Shell 0.24.0 (Bento-Mindestversion ≥ 0.24.0) · Glide-System V1.141.27 · Aufgabenformat 27 · Entscheidungen D100, D106, D110, D112
 
 Das **Glide Bento Box System** (Kurzbezeichnung: **Glide Bento**, Paketname: `glide_bento`) ist eine wiederverwendbare, modulare UI-Kompositionsschicht für kartenbasierte Benutzeroberflächen, Bento-Dashboards und adaptive Inhaltsraster in Python/Tkinter. Es bildet die architektonische **Ebene B** im Glide-Gesamtsystem.
 
@@ -58,7 +58,7 @@ Glide Bento schließt die Lücke zwischen generischen Shell-Widgets und konkrete
 
 ```text
 01_Repository/Glide/src/glide/glide_bento/
-├── __init__.py                # Öffentliche API, BENTO_VERSION = "0.10.2", SHELL_MIN_VERSION = "0.19.1"
+├── __init__.py                # Öffentliche API, BENTO_VERSION = "0.12.0", SHELL_MIN_VERSION = "0.24.0"
 ├── tokens.py                  # Semantische Design-Tokens und Skalen
 ├── context.py                 # BentoContext & Host-Provider (Theme, Fonts, Icons)
 ├── specs.py                   # BentoCardSpec, BentoGridSpec, BentoLane, BentoBand, BentoLayoutPlan
@@ -83,7 +83,7 @@ Glide Bento schließt die Lücke zwischen generischen Shell-Widgets und konkrete
 
 ### Bento 0.4.0: Datenverträge, 17 Visualisierungsbausteine & 55 Kompositionen (E03/E04)
 
-- **Kompatibilität:** Beim Import prüft `__init__.py` über `glide_shell.compat.require_shell("0.11.0", "glide_bento")` die installierte Shell und bricht bei älteren Fassungen mit `ShellVersionError` ab.
+- **Kompatibilität:** Beim Import prüft `__init__.py` über `glide_shell.compat.require_shell(SHELL_MIN_VERSION, "glide_bento")` die installierte Shell und bricht bei älteren Fassungen mit `ShellVersionError` ab.
 - **Tk-freie Datenverträge (`glide_bento.data`):** `Point`, `Series`, `series`, `extent`, `nice_ticks`, `scale`, `format_value`, `Node`, `Edge`, `layer_layout`, `Span`, `time_extent`. Fehlende Werte bleiben ausdrücklich fehlend (`None`) und werden niemals still als `0` gezeichnet.
 - **17 Visualisierungsbausteine (`glide_bento.charts`, Basisklasse `BentoChart`):**
   1. `BarChart` · 2. `LineChart` (mit Zoom/Pan) · 3. `ScatterChart` · 4. `PieChart` (Kreis/Ring) · 5. `Sparkline` · 6. `Heatmap` · 7. `CalendarHeatmap` · 8. `ProgressBar` · 9. `RadialProgress` · 10. `MultiProgress` · 11. `Timeline` · 12. `GraphChart` (Graph/Baum inkl. Zyklusbehandlung) · 13. `RadarChart` · 14. `BentoTable` (sortierbare Tabelle) · 15. `Badge` · 16. `StatusDot` · 17. `MetricTrend`.

@@ -170,7 +170,7 @@ Alle Pakete liegen auf der Release-Seite, jeweils mit einer SHA-256-Prüfsumme. 
 
 **Beim Update:** Lege vorher eine Sicherung an. Deine Inhalte liegen getrennt vom Programm. Ein Rückwechsel auf eine ältere Version ist nicht zugesichert.
 
-**Noch offen:** Eine vollständige Prüfung mit Screenreadern steht aus. Bekannte Einschränkungen nennt die [Release-Seite](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Einzelheiten zu jedem Paket stehen in der [Installationsanleitung (Englisch)](01_Repository/Glide/docs/user-guide/02-installation.md).
+**Noch offen:** Eine vollständige Prüfung mit Screenreadern steht aus. Prüfstand und Grenzen beschreibt der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md). Einzelheiten zu jedem Paket stehen in der [Installationsanleitung (Englisch)](01_Repository/Glide/docs/user-guide/02-installation.md).
 
 ## Schnellstart und Systemanforderungen
 
@@ -229,7 +229,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat; letzter veröffentlichter Prerelease v1.2.1) · Aufgabenformat 27 · Glide-System V1.141.21 · Glide Shell 0.23.2 · Glide Bento 0.11.0
+Stand 25.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1 vom 25.12.2026) · Aufgabenformat 27 · Glide-System V1.141.27 · Glide Shell 0.24.0 · Glide Bento 0.12.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

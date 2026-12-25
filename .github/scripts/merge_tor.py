@@ -33,6 +33,7 @@ from pathlib import Path
 
 # Pflichtjobs der Vollmatrix in der Reihenfolge des Workflows.
 PFLICHTJOBS = (
+    "pruefstufe",
     "grundstufe",
     "windows-powershell-bootstrap",
     "integrationssuiten-linux",
@@ -55,6 +56,10 @@ ERWARTET_UEBERSPRUNGEN = {
     "pull_request": frozenset(),
     "workflow_dispatch": frozenset(),
 }
+
+# Meldet pruefstufe.py auf einem Push „grund“, entfallen auch diese Jobs. Für
+# Pull Requests und manuelle Volläufe gilt das nie.
+NUR_VOLLSTUFE = frozenset({"integrationssuiten-linux", "vollpruefung-windows", "paket-windows"})
 
 VOLLMODI = ("", "voll")
 
@@ -89,6 +94,12 @@ def bewerte_mac(needs: dict, ereignis: str) -> tuple[bool, list[tuple[str, str, 
     return gruen, zeilen
 
 
+def nur_grundstufe(needs: dict) -> bool:
+    eintrag = needs.get("pruefstufe")
+    return (isinstance(eintrag, dict) and eintrag.get("result") == "success"
+            and (eintrag.get("outputs") or {}).get("stufe") == "grund")
+
+
 def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[tuple[str, str, str]]]:
     """Gibt (grün, Zeilen) zurück; Zeile = (Job, Ergebnis, Bewertung)."""
     zeilen: list[tuple[str, str, str]] = []
@@ -97,6 +108,8 @@ def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[t
     if ereignis == "workflow_dispatch" and bereich not in VOLLMODI:
         return False, [("(Bereich)", bereich, "kein Vollmatrixlauf")]
     erlaubt_skip = ERWARTET_UEBERSPRUNGEN[ereignis]
+    if ereignis == "push" and nur_grundstufe(needs):
+        erlaubt_skip = erlaubt_skip | NUR_VOLLSTUFE
     gruen = True
     for job in PFLICHTJOBS:
         if job == MAC_JOB:
@@ -124,8 +137,8 @@ def bewerte(needs: dict, ereignis: str, bereich: str = "") -> tuple[bool, list[t
     return gruen, zeilen
 
 
-def zusammenfassung(gruen: bool, zeilen, kontext: dict) -> str:
-    teile = ["## Merge-Tor (Vollmatrix)", ""]
+def zusammenfassung(gruen: bool, zeilen, kontext: dict, titel: str = "Merge-Tor (Vollmatrix)") -> str:
+    teile = [f"## {titel}", ""]
     for name, wert in kontext.items():
         if wert:
             teile.append(f"- {name}: `{wert}`")
@@ -157,7 +170,11 @@ def main(argv=None) -> int:
         "Geprüfter Commit (github.sha)": os.environ.get("GITHUB_SHA", ""),
         "PR-Head": os.environ.get("GLIDE_PR_HEAD_SHA", ""),
     }
-    text = zusammenfassung(gruen, zeilen, kontext)
+    titel = "Merge-Tor (Vollmatrix)"
+    if args.ereignis != "pull_request":
+        titel = ("Grundstufen-Nachweis (keine Vollmatrix)" if args.ereignis == "push" and nur_grundstufe(needs)
+                 else "Vollmatrix-Nachweis (ohne Merge-Freigabe)")
+    text = zusammenfassung(gruen, zeilen, kontext, titel)
     print(text)
     ziel = os.environ.get("GITHUB_STEP_SUMMARY")
     if ziel:

@@ -79,6 +79,21 @@ class Bewertung(unittest.TestCase):
                     daten = needs(paket_macos=a, paket_macos_versuch_2=b, paket_macos_versuch_3=c)
                     self.assertEqual(merge_tor.bewerte(daten, ereignis)[0], erwartet)
 
+    def test_base_stage_excuses_skips_only_on_push(self):
+        daten = needs(**{name: "skipped" for name in merge_tor.NUR_VOLLSTUFE | {"paket-macos"}})
+        self.assertFalse(merge_tor.bewerte(daten, "push")[0], "ohne gemeldete Stufe")
+        daten["pruefstufe"]["outputs"] = {"stufe": "voll"}
+        self.assertFalse(merge_tor.bewerte(daten, "push")[0])
+        daten["pruefstufe"]["outputs"] = {"stufe": "grund"}
+        self.assertTrue(merge_tor.bewerte(daten, "push")[0])
+        self.assertFalse(merge_tor.bewerte(daten, "pull_request")[0])
+        self.assertFalse(merge_tor.bewerte(daten, "workflow_dispatch", "voll")[0])
+        for name in ("grundstufe", "windows-powershell-bootstrap"):
+            self.assertFalse(merge_tor.bewerte({**daten, name: {"result": "skipped"}}, "push")[0], name)
+        self.assertFalse(merge_tor.bewerte({**daten, "vollpruefung-windows": {"result": "failure"}}, "push")[0])
+        daten["pruefstufe"]["result"] = "failure"
+        self.assertFalse(merge_tor.bewerte(daten, "push")[0])
+
     def test_unassigned_runner_never_excuses_another_job(self):
         for job_name in merge_tor.PFLICHTJOBS:
             if job_name != merge_tor.MAC_JOB:
@@ -152,7 +167,8 @@ class Workflowbindung(unittest.TestCase):
         """PR 278: Push- und PR-Lauf meldeten denselben Pflichtcheck am selben Head; der grüne
         Push-Lauf (ohne macOS-Paket) gab den Auto-Merge frei, während der PR-Lauf neu startete."""
         zeile = re.search(r"(?m)^    name: (.*)$", self.tor).group(1)
-        self.assertEqual(zeile, "${{ github.event_name == 'pull_request' && 'Merge-Tor (Vollmatrix)' || "
+        self.assertEqual(zeile, "${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'Merge-Tor (Vollmatrix)' || "
+                                "needs.pruefstufe.outputs.stufe == 'grund' && 'Grundstufen-Nachweis (keine Vollmatrix)' || "
                                 "'Vollmatrix-Nachweis (ohne Merge-Freigabe)' }}")
         fundstellen = [(p.name, z) for p in sorted(WORKFLOWS.glob("*.yml"))
                        for z in p.read_text(encoding="utf-8").splitlines()
@@ -165,7 +181,15 @@ class Workflowbindung(unittest.TestCase):
         trigger = self.app.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
         pr = trigger.split("  pull_request:", 1)[1].split("\n  workflow_dispatch:", 1)[0]
         self.assertNotIn("paths", pr)
-        self.assertIn('branches: ["main"]', pr)
+        self.assertIn('branches: ["main", "entwicklung"]', pr)
+
+    def test_entwicklungs_pr_prueft_grundstufe_ohne_main_tor(self):
+        ausschluss = "github.base_ref != 'entwicklung'"
+        self.assertNotIn(ausschluss, job(self.app, "grundstufe"))
+        for name in ("merge-tor", "windows-powershell-bootstrap", "schattenbetrieb"):
+            self.assertIn(ausschluss, job(self.app, name))
+        for name in ("integrationssuiten-linux", "vollpruefung-windows", "paket-macos"):
+            self.assertIn("needs.pruefstufe", job(self.app, name))
 
     def test_mac_package_is_called_in_the_same_run_for_pull_requests(self):
         mac = job(self.app, "paket-macos")

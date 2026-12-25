@@ -1,8 +1,8 @@
-# Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
+# Glide 1.4.x – Vollständigkeitsaudit der Unified Foundation
 
-Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
-**Aktueller Status (23.12.2026):** Das [Release-Gate-Register](Glide_1_4_Release_Readiness.md) führt den gegenwärtigen Stand. Die Tabellen unten bleiben mit ihren damaligen Angaben (PR #270, #271 und weitere sind inzwischen integriert).
+**Aktueller Status (25.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 
@@ -10,7 +10,7 @@ Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Version
 
 ## Aktueller Abgleich vom 23.12.2026
 
-Der [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140) führt den aktuellen Arbeitsstatus. Maßgeblich für konkrete Prüfergebnisse ist der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die folgenden datierten Auswertungen dokumentieren den damaligen Stand. Insbesondere sind M3.4.1, D116 und die HQA-Korrekturen inzwischen in Main `22a38de1` integriert. Die persönliche macOS-Runde ist abgeschlossen. Die persönliche Windows-/DPI-Abnahme und die Veröffentlichungsentscheidung sind offen.
+Der [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140) führt den aktuellen Arbeitsstatus. Maßgeblich für konkrete Prüfergebnisse ist der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die folgenden datierten Auswertungen dokumentieren den damaligen Stand. Insbesondere sind M3.4.1, D116 und die HQA-Korrekturen inzwischen in Main `22a38de1` integriert. Die persönliche macOS-Runde ist abgeschlossen. Die persönliche Windows-/DPI-Abnahme ist offen.
 
 ## 1. Verbindlicher Ausgangsstand und Prüfgrundlage
 
@@ -67,21 +67,21 @@ Zustände: COMPLETE · IMPLEMENTED_UNQUALIFIED · PARTIAL · MISSING · DEFERRED
 
 ### 4.0 Verbindliches Statusregister
 
-Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalte rechts) bezieht sich auf den tatsächlich definierten Umfang der Zeile**, nicht auf die Versionsnummer. Felder: *Impl* = Implementierung im Quellcode, *Integr* = in Main (M), im offenen PR #270 (P270) oder nicht integriert, *Auto* = automatisierte Qualifizierung (Grundstufe, Suiten, Red-Green), *Nativ* = native macOS-/Windows-Qualifizierung, *Persönl* = persönliche Abnahme des Inhabers, *Veröff* = Veröffentlichung (alle 1.4-Stände sind unveröffentlicht). Zeichen: ✔ erfüllt, ○ offen, – nicht anwendbar, ◐ teilweise.
+Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalte rechts) bezieht sich auf den tatsächlich definierten Umfang der Zeile**, nicht auf die Versionsnummer. Felder: *Impl* = Implementierung im Quellcode, *Integr* = in Main (M), auf `entwicklung` (E) oder nicht integriert, *Auto* = automatisierte Qualifizierung (Grundstufe, Suiten, Red-Green), *Nativ* = native macOS-/Windows-Qualifizierung, *Persönl* = persönliche Abnahme des Inhabers, *Veröff* = eigener Veröffentlichungsnachweis; alles mit M ist in v1.4.1 enthalten. Zeichen: ✔ erfüllt, ○ offen, – nicht anwendbar, ◐ teilweise.
 
 | ID | Anforderung (Kurzform) | Impl | Integr | Auto | Nativ | Persönl | Veröff | Gesamt |
 |---|---|---|---|---|---|---|---|---|
 | A-01 | M0 Ausgangsstände | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
 | A-02 | M1 Modulbasis, Übernahme, Rückkehr | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
-| A-03 | Format-2-Checkpoint 1.4.0 | ✔ | M | ✔ | – | ○ (Pin-Freigabe) | – | COMPLETE (Reproduzierbarkeit isoliert: A-58) |
+| A-03 | Format-2-Checkpoint 1.4.0 | ✔ | M | ✔ | – | ○ (Pin-Freigabe) | – | COMPLETE (Reproduzierbarkeit isoliert: A-58; Nachfolger `c4f322ae` aus v1.4.1) |
 | A-04 | G6.1 Hostvertrag | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
 | A-05 | G6.2 Seitenleiste | ✔ | M | ✔ | ✔ macOS · ○ Windows-DPI | ○ | – | COMPLETE (technisch) |
 | A-06 | G6.3 Einstellungen | ✔ | M | ✔ | ✔ | ✔ | – | COMPLETE |
 | A-07 | G6.4 Produktidentität | ✔ | M | ✔ | ✔ macOS | ○ | – | COMPLETE (technisch) |
 | A-08 | G6.5 Lizenzdarstellung | – | – | – | – | Zurückstellung erteilt | – | DEFERRED_APPROVED |
 | A-09 | G6.6 Matrix, Glide-Anteil | ◐ | M | ✔ | – | – | – | PARTIAL (Schließung: A-61) |
-| A-10 | E07A STEPS-Pin | – | – | – | – | eigener Host-Auftrag | – | DEFERRED_APPROVED |
-| A-11 | E07B Chess & Chains-Pin | – | – | – | – | eigener Host-Auftrag | – | DEFERRED_APPROVED |
+| A-10 | E07A STEPS-Pin | ◐ (Etappe A, Host-Main) | – | – | – | ○ | – | PARTIAL (Abnahme im Host, Etappe B) |
+| A-11 | E07B Chess & Chains-Pin | ◐ (Etappe A, Host-Main) | – | – | – | ○ | – | PARTIAL (Abnahme im Host, Etappe B) |
 | A-12 | D112 Unified Header Card | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
 | A-13 | M3.1 Designinventar | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
 | A-14 | M3.2 Gestaltungsvertrag | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
@@ -94,13 +94,13 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
 | A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
 | A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
-| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ● | – | ● | ○ | ○ | – | PARTIAL |
-| A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
-| A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ✔ | M, Restbefunde E | ✔ | ✔ 1.4.1 · ○ Restbefunde | ○ | – | IMPLEMENTED_UNQUALIFIED (persönliche Abnahme offen) |
+| A-33 | M3.4.2b komplexe Masken | ✔ (V1.141.23, Restbefunde V1.141.24) | – | ◐ | ◐ Windows auf V1.141.23 mit Restbefunden | ○ | – | PARTIAL (nativer Gegentest, Abnahme) |
+| A-34 | M3.4.3 gemeinsame Komponenten | ✔ (V1.141.24) | – | ◐ | ○ | ○ | – | PARTIAL (nativer Gegentest, Abnahme) |
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
-| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | P271 | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
+| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | M | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
 | A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-42 | Individuelles Icon je Liste/Ordner | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-43 | Systemglyphen `ICONS` | ✔ | M | ✔ | – | – | – | COMPLETE |
@@ -110,11 +110,11 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-53 | Altes UX-01 (D101): Gelb im Dunkelmodus | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
 | A-54 | Altes UX-02: Unterstreichung mit Aussparung (Skip Ink) | – | – | – | – | Tk bietet es nicht, technisch bewertet | – | DEFERRED_APPROVED (technisch) |
 | A-55 | Altes UX-03 (D103): Verknüpfungschip im Seitenkopf | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
-| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | P271 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
-| A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ◐ | M/P270 | ◐ | ○ | ○ | ○ | PARTIAL (Abschnitt 8, A-59) |
-| A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (erst nach Abschluss der Foundation) |
-| A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ◐ | ○ | ○ | ○ | PARTIAL (Teil von M3.4.5) |
-| A-60 | Version-/Dokumentationsintegrität dauerhaft | ✔ | P270 | ✔ | – | – | – | IMPLEMENTED_UNQUALIFIED (Merge offen) |
+| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | M | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
+| A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ✔ | M | ✔ | ✔ | ✔ Freigabe 24.12. | ✔ v1.4.1 | COMPLETE |
+| A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (Zwischenpunkt `c4f322ae` reproduzierbar und isoliert wiederhergestellt; Abschluss nach M3.4.5) |
+| A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ✔ | ◐ | ○ | ✔ v1.4.1 | PARTIAL (Homebrew, winget und Signierung offen) |
+| A-60 | Version-/Dokumentationsintegrität dauerhaft | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-61 | G6.6 Glide-seitig (ausführbare Anforderungen) | ◐ | M | ◐ | – | – | – | PARTIAL; E07A/E07B bleiben getrennte Host-Aufträge |
 
 ### 4.1 Ursprünglich für 1.4 vorgesehen (M0 bis M3 des Inhaberauftrags)
@@ -123,15 +123,15 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 |---|---|---|---|---|---|---|---|---|---|
 | A-01 | IA M0, EP M0 | Ausgangsstände, Checkpoints, Abgleich dokumentiert | Vorhanden | EP M0 („GEPRÜFT“) | – | – | – | – | COMPLETE |
 | A-02 | IA M1, EP M1 | Gleiche Modulbasis, klare Quelle, reproduzierbare Übernahme, Rückkehr | Werkzeuge `shell_uebernehmen.py`, `framework_checkpoint.py`, Manifest und `--pruefen` vorhanden; Linux/Windows/macOS-CI grün | QA „M2-Checkpoint“ | M2-Pin `d10a9200…` am 13.12.2026 freigegeben | – | – | – | COMPLETE |
-| A-03 | IA M1, D109, D104 | Format-2-Checkpoint des qualifizierten Quellstands | Erzeugt: Kennung `3508f1c50dd6014b`, Commit `5fcdf129…`, Shell 0.22.1, Bento 0.11.0, System V1.141.0, 75 Dateien, keine lokalen Abweichungen, `--pruefen` ok | Abschnitt 6, `Checkpoints/` | **Kein** Consumer-Pin freigegeben | Freigabe durch den Inhaber, wenn STEPS oder Chess & Chains übernehmen | P3 | Inhaber entscheidet pro Host (E07A/E07B) | COMPLETE (Checkpoint) |
+| A-03 | IA M1, D109, D104 | Format-2-Checkpoint des qualifizierten Quellstands | Erzeugt: Kennung `3508f1c50dd6014b`, Commit `5fcdf129…`, Shell 0.22.1, Bento 0.11.0, System V1.141.0, 75 Dateien, keine lokalen Abweichungen, `--pruefen` ok | Abschnitt 6, `Checkpoints/` | **Kein** Consumer-Pin freigegeben | Freigabe durch den Inhaber, wenn STEPS oder Chess & Chains übernehmen | P3 | Nachfolger aus v1.4.1: `c4f322ae26da1d21` (`effa859a`, Shell 0.23.2, Bento 0.11.0, System V1.141.21, 75 Dateien), Kandidat für die erste Ökosystem-Synchronisierung | COMPLETE (Checkpoint) |
 | A-04 | G6.1 | Hostvertrag und Einstellungsinventar | In Main (PR #249) | G6 Abschnitt 11 | erteilt | – | – | – | COMPLETE |
 | A-05 | G6.2, D113 | Seitenleiste mit drei Zuständen, ein Umschalter | In Main (PR #263/#264); Suiten T407, WorkspaceHost | G6 Abschnitt 11 | technisch erteilt | Persönliche macOS-/Windows-Abnahme, Windows-DPI | P2 | Abnahme durch den Inhaber (siehe A-20) | COMPLETE (technisch) |
 | A-06 | G6.3, D114 | Einstellungen als kategorisierte Oberfläche | In Main (PR #250), Shell 0.18.0 / Bento 0.9.0 | G6 | erteilt | – | – | – | COMPLETE |
 | A-07 | G6.4 | Produktidentität, Info-Menü | In Main (PR #265, `b6143008`) | G6 | erteilt | Persönliche Abnahme | P2 | wie A-20 | COMPLETE (technisch) |
 | A-08 | G6.5, D114 | Lizenzdarstellung nur zur Information | Nicht umgesetzt, Bausteine und Tests erhalten | G6 Abschnitt 11 | Zurückstellung durch Inhaberentscheidung 18.12.2026 | Umsetzung nur auf neuen Auftrag | P3 | Keine; Lizenzseite bleibt als zurückgestellt ausgewiesen | DEFERRED_APPROVED |
-| A-09 | G6.6 | Systemübergreifende Matrix mit tatsächlichen Pins | Restmatrix Stand 18.12.2026 vorhanden, Pins unverändert (`d10a9200…`). Abschluss je Host steht aus | G6 Abschnitt 11 | – | Abschluss braucht E07A/E07B und native Abnahmen | P2 | Nach Entscheidung zu A-10/A-11 schließen | PARTIAL |
-| A-10 | EP M2, E07A | STEPS: SettingsPanel auf qualifizierten Pin | Außerhalb dieses Repositories; STEPS nutzt SettingsView mit älterem Pin | EP „STEPS E07A/M2“ | eigener Host-Auftrag nötig | Host-Auftrag, DE/EN, native Prüfung, Manifest, Rückkehr | P2 | Auftrag des Inhabers abwarten; Pin-Wechsel nicht automatisch | DEFERRED_APPROVED |
-| A-11 | EP M2, E07B | Chess & Chains: SettingsWindow auf freigegebenen Pin | wie A-10 | EP „Chess & Chains E07B/M2“ | eigener Host-Auftrag nötig | wie A-10 | P2 | wie A-10 | DEFERRED_APPROVED |
+| A-09 | G6.6 | Systemübergreifende Matrix mit tatsächlichen Pins | Restmatrix Stand 25.12.2026 mit den tatsächlichen Pins der Hauptzweige: STEPS und Chess & Chains seit Etappe A beide `c4f322ae`; native Abnahme offen | G6 Abschnitt 12 | – | Abschluss braucht E07A/E07B und native Abnahmen | P2 | Nach Entscheidung zu A-10/A-11 schließen | PARTIAL |
+| A-10 | EP M2, E07A | STEPS: SettingsPanel auf qualifizierten Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` in STEPS-Main `2affc41d` ([steps #338](https://github.com/n05a-design/steps/pull/338)) | E07A | – | Native Prüfung und Abnahme im Host | P2 | Etappe B nach M3.4.5 | PARTIAL |
+| A-11 | EP M2, E07B | Chess & Chains: SettingsWindow auf freigegebenen Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` in Chess-&-Chains-Main `c550a864` ([chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106)) | E07B | – | wie A-10 | P2 | wie A-10 | PARTIAL |
 | A-12 | D112 | Unified Header Card | In Main, Suiten grün, VIS-01 bis VIS-05 aufgesetzt | QA, `test_hintergrund330`, D32-Kante 128 | erteilt, Inhaberabnahme 19.12.2026 | – | – | – | COMPLETE |
 | A-13 | M3.1, EP M3 | Designinventar mit gezählten Baselines | `Glide_M3_1_Designinventar.md` | Plan/Inventar | erteilt | – | – | – | COMPLETE |
 | A-14 | M3.2, D115 | Gestaltungsvertrag in der Shell, Rollen | `design_contract.py` (Shell), `design_projection.py` (Bento), Rollenreferenz | Vertrags- und Importtests (T409) | Variante A durch den Inhaber | – | – | – | COMPLETE |
@@ -145,12 +145,12 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 
 | ID | Paket | Soll | Ist | Nachweis | Freigabe | Rest | Prio | Nächste Maßnahme | Zustand |
 |---|---|---|---|---|---|---|---|---|---|
-| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1; **Windows-Qualifizierung fehlgeschlagen**: `test_eingabe3333` Zeile 653, Lauf 50660317541, Fokus folgte im Bildlauf nicht; Ursache und Korrektur in Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
+| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | In Main (PR #270, System V1.141.1). Die zunächst rote Windows-Prüfung ist behoben (Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Persönliche Abnahme | P1 | Sichtprüfung durch den Inhaber | IMPLEMENTED_UNQUALIFIED |
 | A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
-| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1) | M3P | – | 305 Argumente | P2 | Native Prüfung und persönliche Abnahme auf macOS und Windows | PARTIAL |
-| A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`, 72 Argumente) | Nicht begonnen | M3P | – | 150 Argumente, nur einzeln | P3 | Erst nach A-32; Zeichen- und Pixelwerkstatt bleiben ausgenommen | MISSING |
-| A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Nicht begonnen, bewusst hinter A-30/A-32 | M3P | – | Höchste Reichweite | P3 | Erst nach abgenommenen A-30 bis A-32 | MISSING |
-| A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Nicht begonnen | M3P | – | 678 Argumente | P3 | Messkampagne | MISSING |
+| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1), Restbefunde in V1.141.22 | [HQA-Register](Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge) | – | Nativer Gegentest der Restbefunde | P2 | Persönliche Abnahme auf macOS und Windows | IMPLEMENTED_UNQUALIFIED |
+| A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`) | Umgesetzt in V1.141.23: 22 Zustände gemessen, belegte Mängel behoben | M3P, Abschnitt M3.4.2b | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | Zeichen- und Pixelwerkstatt bleiben ausgenommen | PARTIAL |
+| A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Umgesetzt in V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: Aufrufer gemessen, belegte Abweichungen behoben | M3P, Abschnitt M3.4.3 | – | Lauf auf Windows und macOS, persönliche Abnahme | P3 | – | PARTIAL |
+| A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Umsetzung nicht begonnen; erste Messung mit acht Befunden | M3P, Abschnitt M3.4.4 | – | 696 Argumente | P3 | Umsetzung in 1.4.3 | MISSING |
 | A-36 | M3.4.5 | Abschlussqualifizierung, tote Parameter, Host-Übernahme der Projektion, Plattformqualifizierung auf geschlossenem Kandidaten | Nicht begonnen | M3P | Version/Release nur auf ausdrückliche Freigabe | alles | P3 | nach A-30 bis A-35 | MISSING |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
 
@@ -186,11 +186,11 @@ Korrektur (PR #270, 5530fb4d, PR #271 aae57106): Nur das tatsächlich fokussiert
 
 | Zustand | Anzahl | IDs |
 |---|---|---|
-| COMPLETE | 23 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 5 | A-30, A-31, A-40, A-56, A-60 |
-| PARTIAL | 6 | A-09, A-17, A-57, A-58, A-59, A-61 |
-| MISSING | 5 | A-32 bis A-36 |
-| DEFERRED_APPROVED | 4 | A-08, A-10, A-11, A-54 |
+| COMPLETE | 25 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55, A-57, A-60 (mit den genannten Hinweisen) |
+| IMPLEMENTED_UNQUALIFIED | 5 | A-30 bis A-32, A-40, A-56 |
+| PARTIAL | 9 | A-09 bis A-11, A-17, A-33, A-34, A-58, A-59, A-61 |
+| MISSING | 2 | A-35, A-36 |
+| DEFERRED_APPROVED | 2 | A-08, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |
 
@@ -265,7 +265,7 @@ Kopie der Manifestdatei: [Checkpoints/Glide_Framework_Checkpoint_1.4.0.json](Che
 
 ### 6.1 Reproduzierbarkeit und Wiederherstellung (20.12.2026, isolierte Umgebung)
 
-Der Checkpoint `3508f1c50dd6014b…` bleibt der historische Wiederherstellungspunkt für Glide 1.4.0. Es entsteht kein weiterer. Nachweis in einem Wegwerf-Ordner außerhalb des Repositorys, ohne neue Klone:
+Der Checkpoint `3508f1c50dd6014b…` bleibt der historische Wiederherstellungspunkt für Glide 1.4.0. Auf Inhaberauftrag vom 25.12.2026 entstand zusätzlich der Zwischen-Checkpoint `c4f322ae` aus v1.4.1 ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). Nachweis in einem Wegwerf-Ordner außerhalb des Repositorys, ohne neue Klone:
 
 - **Erneute Erzeugung** aus dem Commit `5fcdf129…` (`framework_checkpoint.py --commit`): dieselbe Kennung `3508f1c50dd6014b`, alle 75 Dateien byte-gleich zum gespeicherten Checkpoint (`diff -r`). Einziger Unterschied ist der Zeitstempel `created`, der nicht in die Kennung eingeht. `--pruefen`: „unverändert“.
 - **Wiederherstellung als Framework-Quelle:** Die Quelldateien des Checkpoints wurden in ein isoliertes Folgeprojekt kopiert. `glide_shell` und `glide_bento` ließen sich importieren (Shell 0.22.1, Bento 0.11.0). 70 Quelldateien stimmen byte-gleich mit den Git-Blobs des Commits überein; drei erzeugte Dateien (Lizenztext und zwei Manifeste) stehen nicht als Blob im Commit und sind durch die Manifestprüfung abgedeckt.
@@ -345,5 +345,5 @@ Messprotokoll je Dialog (Werkzeug: die Messskripte `dlg_probe*.py` des Pakets M3
 1. Review und Merge des Draft-PR für M3.4.1 (Branch `claude/glide-m34-formulardialoge`).
 2. Bestätigung der D116-Typ-Matrix (Abschnitt 5), insbesondere SYM-T07 bis SYM-T10.
 3. Persönliche Abnahmen A-20 (macOS, Windows, DPI, Screenreader).
-4. Ob und wann der Framework-Checkpoint `3508f1c5…` als Consumer-Pin für STEPS oder Chess & Chains freigegeben wird.
+4. Native Abnahme der Etappe A (`c4f322ae`) in STEPS und Chess & Chains; beide Übernahmen sind seit dem 25.12.2026 in `main`.
 5. Roadmap 1.4.x/1.5 (Abschnitt 9).

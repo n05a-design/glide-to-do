@@ -1,8 +1,8 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
-Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
+**Aktueller Stand je Produkt, Checkpoint und Übernahmeetappen: [Abschnitt 12](#12-restmatrix-g66).** Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 
 ## 1. Arbeitsweise und Belegarten
 
@@ -212,18 +212,118 @@ Der aktuelle [D115-Nachfolgecheckpoint](../01_Repository/Glide/docs/07_QA_BERICH
 
 Native Bedienung auf macOS und Windows (Maus, Trackpad, Tastatur, Fokus, DPI), Screenreader, persönliche Abnahme, A10, die OneDrive-Cloud-Verfügbarkeit des Archivs, alle Eigenschaften der Abschnitt-9-Liste „nicht bewertet“. P08 bleibt BLOCKIERT, PDF-Fail-close aktiv, M15 deaktiviert, Aufgabenformat 27, Austauschformat 2, Checkpoint-Format 2 unverändert.
 
-## 11. Restmatrix G6.6 (Stand 18.12.2026)
+<a id="11-restmatrix-g66-stand-18122026"></a>
 
-| Paket / Punkt | Stand | Beleg | Offen |
+## 12. Restmatrix G6.6
+
+Stand 25.12.2026. Diese Fassung ersetzt die Restmatrix vom 18.12.2026; deren Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md). Vorabproben und Messwerte stammen von Linux mit Tk 8.6, Xvfb und künstlichen Daten. Sie ersetzen keine native Prüfung und keine persönliche Abnahme.
+
+**Ergebnis.** Der Glide-Anteil von G6.6 ist bis auf die nativen Abnahmen ausgeführt. Etappe A von E07-A und E07-B ist seit dem 25.12.2026 in `main` beider Hosts, native Abnahme und Etappe B sind offen. G6.6 ist deshalb insgesamt **nicht abgeschlossen**. G6.5 bleibt durch Inhaberentscheidung zurückgestellt und blockiert G6.6 nicht.
+
+### 12.1 Checkpoint c4f322ae
+
+| Nachweis | Ergebnis |
+|---|---|
+| Kennung und Quelle | `c4f322ae26da1d21b410c47d52525995ed097c2180b85c2d8c5e2cf5adadb4dd` aus `effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643` (Tag `v1.4.1`), Tree `599f30220d8b6d3e62cf3459fa854e7fe6a16a6d` |
+| Quelle qualifiziert | Main-Lauf „Glide-Prüfung“ `51710428660`, CodeQL, Dokumentation und macOS-Paket auf demselben Commit erfolgreich |
+| Vertrag | Format 2, `git-blobs`, `posix-path-codepoint`, 75 Dateien, keine lokalen Abweichungen |
+| Fassungen | Shell 0.23.2 (kompatibel seit 0.6.2), Bento 0.11.0 (verlangt Shell ab 0.19.1), Glide-System V1.141.21, Glide 1.4.1, Katalog `2026.12.15` |
+| Schnittstellen | Gegenüber 0.6.2, 0.17.0 und 0.18.0 nur Ergänzungen, nichts entfernt oder in der Signatur geändert. Datenformate unverändert |
+| Reproduzierbarkeit | Vier Erzeugungen mit Python 3.11, 3.12 und 3.13 und verschiedenen Vergleichsbasen ergeben dieselbe Kennung. `--pruefen`: „unverändert“ |
+| Isolierte Wiederherstellung | Aus einer Kopie außerhalb des Repositorys: Shell-Selbsttest 16/16, Bento-Selbsttest 16/16. T375 und T376 bestanden, einschließlich Aktualisierung von 0.6.2 und bytegenauem Rückweg |
+| Python 3.11 | Alle Dateien lassen sich mit 3.11 einlesen. Der Import mit Oberfläche ist dort mangels Tk nicht geprüft |
+| Inhalt | Beide Pakete mit MPL-2.0-Lizenztext, Markenressourcen, Katalog, Anleitungen DE/EN für Aktualisierung, Neuprojekte und Migration, KI-Startprompt, `shell_uebernehmen.py`, `framework_checkpoint.py` |
+| Manifest | [Glide_Framework_Checkpoint_1.4.1_release_effa859a.json](Checkpoints/Glide_Framework_Checkpoint_1.4.1_release_effa859a.json) mit SHA-256 je Datei |
+| Unterschied zum Vorgänger `f5083096` | Im Programmcode nur `modal_session.py` (HQA-018) und `window_geometry.py` (`place_over`, HQA-021), dazu Versionen und Dokumente |
+
+Der Checkpoint ist der **Kandidat für die erste Ökosystem-Synchronisierung**. Er schließt die Unified Foundation nicht ab. Der Abschluss-Checkpoint entsteht erst nach M3.4.5. Frühere Checkpoints und ihre Manifeste bleiben unverändert. Eine Freigabe als Consumer-Pin ist nicht erteilt.
+
+Grenzen des Werkzeugs: Der Quellcommit geht in die Kennung ein. Ein Checkpoint aus einem späteren Commit hat deshalb auch bei gleichem Framework-Inhalt eine andere Kennung; verbindlich ist nur die Erzeugung mit `--commit effa859a…`. Der Schnittstellenvergleich erfasst nur die Shell und keine Verhaltensänderung. Der feste Text `known_limitations` im Manifest beschreibt einen älteren Produktivstand; maßgeblich ist Abschnitt 12.2. `verification` ist leer, die Nachweise stehen hier.
+
+### 12.2 Drei Produkte im Vergleich
+
+| Aspekt | Glide | STEPS | Chess & Chains |
 |---|---|---|---|
-| G6.1 Hostvertrag | abgeschlossen, in Main | PR #249 | Consumer-Pin-Freigabe getrennt |
-| G6.2 Seitenleiste (Variante B) | in Main integriert | PR #263, Main-Qualifikation, PR #264 (Doku) | persönliche macOS-/Windows-Abnahme, Windows-DPI |
-| G6.3 Einstellungen | abgeschlossen, in Main | PR #250 | – |
-| G6.4 Produktidentität | **in Main integriert und qualifiziert** | PR #265, Merge `b6143008` (Tree `f1499e74` = geprüfter Kopf `ef52ef16`); 18 Pflichtprüfungen grün, Linux/Windows-Vollprüfung, native macOS-Vollprüfung (Lauf 50405028856) | persönliche macOS-/Windows-Abnahme |
-| G6.5 Lizenzdarstellung | **bewusst zurückgestellt (Inhaberentscheidung)** | Bausteine und Tests erhalten | keine Umsetzung; G6.6 kann ohne G6.5 schließen, die Lizenzseite ist als zurückgestellt auszuweisen |
-| Main-Checkpoint | **neu** `bc03bb04b217b6d8…` aus `b6143008` (Format 2, 73 Dateien, `--pruefen` ok); löst `5010aa70…` ab | QA-Bericht | Kandidat, nicht als Consumer-Pin freigegeben |
-| Consumer-Pins (STEPS, Chess & Chains) | unverändert (M2-Pin `d10a9200…`) | – | Freigabe getrennt |
-| Persönliche Abnahme macOS/Windows | offen | – | gilt nicht für neue Produktänderungen |
-| Windows-DPI 100/125/150/200 %, Screenreader | offen | – | Inhaber |
-| CodeQL (I12) | Umstellung vorbereitet, **nicht ausgeführt** | QA-Bericht, Abschnitt G6.4 | Inhaberentscheidung, getrennte Nachweise (Lauf erfolgreich / `.pyw`-Abdeckung) |
+| Gelesener Stand vor Etappe A | `effa859a`, 1.4.1 | Main `c5454161`, 0.10.0-dev | Main `f2148acd` |
+| Framework-Stand vor Etappe A | Quelle selbst: Shell 0.23.2, Bento 0.11.0 | `240d2b60` aus `3c43321b`: Shell 0.17.0, Bento 0.8.0, System V1.131.0 | `6fbd4ecd` aus `49f05a1a`: Shell 0.18.0, Bento 0.9.1, System V1.133.2 |
+| Ziel | `c4f322ae`, erfüllt | `c4f322ae`, erfüllt in Main `2affc41d` nach Auftrag [E07-A](Ecosystem/E07A_STEPS_Integration.md) | `c4f322ae`, erfüllt in Main `c550a864` nach Auftrag [E07-B](Ecosystem/E07B_Chess_and_Chains_Integration.md) |
+| Produktive Einsatzorte | AppHost, WorkspaceHost, HeaderCard, SettingsView, Produktseiten, SymbolPicker, BoundedCache, BentoGrid in der Projektübersicht, `modal_session` | AppHost, WorkspaceHost, SettingsView, Produktseiten, ThemeProvider, BentoGrid und Karten der Startseite, Galerie, `action_picker` | AppHost, WorkspaceHost, HeaderCard, SettingsView, Produktseiten, ThemeProvider, BentoGrid, Galerie, SymbolPicker, BoundedCache, TaskQueue, ScrollRouter |
+| Schnittstellen zum Ziel | identisch | nur Ergänzungen, Hostcode lief unverändert | nur Ergänzungen, Hostcode lief unverändert, 113 Hostmodule konform |
+| Einstellungen | SettingsView im eigenen Dialog, Fenster wird bei erneutem Öffnen geholt (HQA-023) | SettingsView als Arbeitsbereich mit eigener Klaviaturleiste | SettingsView im eigenen Fenster mit Vorschau ohne Speichern |
+| Navigation | WorkspaceHost mit Listenbaum über `navigation_factory` (D113) | WorkspaceHost, Einstellungen über eigene Registry nicht gelistet | WorkspaceHost, Brett besitzt sein Seitenpanel selbst (ADR-010) |
+| Tastatur und Fokus | HQA-018 enthalten, automatisch und auf dem Mac geprüft | eigener `ModalDialog` setzt den Fokus selbst; HQA-018 dort nicht wirksam und nicht nötig | fünf Bereiche mit `wait_modal` erhalten HQA-018 mit dem Update; drei Dialoge mit eigenem `grab_set` getrennt prüfen |
+| Scrollen | eigene Wege und ScrollRouter in der Seitenleiste | eigener `BentoViewport`, verträglich; der frühere `bind_all`-Defekt ist im Ziel behoben | genau ein ScrollRouter je Fenster |
+| Themes | eigene Designprofile, Hell und Dunkel | ThemeProvider, Akzent `#209F95`; Hell und Dunkel verglichen | ThemeProvider mit eigener Markenfarbe; Hell und Dunkel verglichen |
+| Skalierung | Windows bei 125, 150 und 200 % persönlich offen | nicht geprüft; Galerie 900×690 ohne Begrenzung | nicht geprüft; Einstellungsfenster 980×680 reicht nach Codelage bei 1280×720 unter die Taskleiste |
+| Sprache | DE und EN | DE und EN, Kopf bei 480 und 860 px geprüft | DE und EN |
+| Paketierung | Release 1.4.1 mit Windows- und macOS-Paket, unsigniert | Wheel mit Katalog, Logos und Lizenz geprüft; native Entwicklungsbauten nach Übernahme prüfen | Paketinhalt deklariert; native Bauten nach Übernahme prüfen |
+| Native Tests | CI Linux, Windows, macOS auf `effa859a` grün | auf dem Ziel nicht gelaufen | auf dem Ziel nicht gelaufen |
+| Screenreader | persönliche Abnahme offen; Tk stellt eigene Zeichenflächen nur begrenzt dar | offen, dieselbe Grenze | offen, dieselbe Grenze; Textbrett als eigener Weg vorhanden |
+| Hostspezifische Ausnahmen | Listenbaum, Startseite, Formulare in `form_dialog.py`, Seitenleistenabstände in `sidebar_host.py` | Musikfachlogik, Klaviaturleiste, `labeled_choice`, `_SettingsUnlistedRegistry` | Brett, Engine, Studien, Puzzles, `GlideDropdown`, `place_dialog` |
+| Rückweg | Git-Revert, frühere Checkpoints | Sicherung des Werkzeugs, Rückweg bytegleich geprüft | Sicherung des Werkzeugs, Rückweg bytegleich geprüft |
+| Status | Glide-Anteil ausgeführt, persönliche Abnahmen offen | **Etappe A in Main ([#338](https://github.com/n05a-design/steps/pull/338)), native Abnahme und Etappe B offen** | **Etappe A in Main ([#106](https://github.com/n05a-design/chess-and-chains/pull/106)), native Abnahme und Etappe B offen** |
 
+### 12.3 Glide-Pakete G6.1 bis G6.6
+
+| Paket | Stand | Offen |
+|---|---|---|
+| G6.1 Hostvertrag | in Main (PR #249) | – |
+| G6.2 Seitenleiste | in Main (PR #263) | Windows-Sichtprüfung, Windows-DPI |
+| G6.3 Einstellungen | in Main (PR #250) | – |
+| G6.4 Produktidentität | in Main (PR #265) | Windows-Sichtprüfung |
+| G6.5 Lizenzdarstellung | **zurückgestellt (Inhaberentscheidung)**, Bausteine und Tests bleiben erhalten | keine Umsetzung |
+| G6.6 Glide-Anteil | Checkpoint, Matrix, beide Übernahmeaufträge und Vorabproben liegen vor | Screenreader, Windows-DPI, Windows-Abnahme nach [Prüfliste](Glide_Manuelle_Pruefung.md) |
+| G6.6 Host-Anteil | Etappe A in beiden Hosts in Main | Native Abnahme je Host, Etappe B mit eigenen Inhaberaufträgen |
+
+CodeQL läuft seit PR #267 in der erweiterten Einrichtung einschließlich `.pyw`. Der frühere offene Punkt ist damit erledigt.
+
+### 12.4 Rückschau auf die HQA-Verbesserungen
+
+Zuordnung: **A** bereits in der Glide Shell, **B** bereits im Bento-System, **C** geeignet für eine gemeinsame Komponente, **D** nur Glide-Host, **E** Anforderung im jeweiligen Folgeprodukt.
+
+| Thema | Zuordnung | Begründung und Folge |
+|---|---|---|
+| HQA-018 Anfangsfokus | A | In `modal_session`. Chess & Chains profitiert über `wait_modal`, STEPS ist nicht betroffen |
+| HQA-021 Fenstergeometrie | A, C, E | `place_over` liegt in der Shell. Die nutzbare Bildschirmfläche ohne Taskleiste (`form_dialog.usable_area`) liegt nur in Glide und wird von beiden Hosts gebraucht: Kandidat für die Shell. Die Dialoggrößen selbst passt jeder Host an |
+| HQA-017 Textachsen der Seitenleiste | D | Die Korrektur steckt in `sidebar_host.py` und kommt mit keinem Shell-Update mit. Zur allgemeinen Regel siehe unten |
+| HQA-023 Einstellungen erneut öffnen | D | Chess & Chains zerstört das Fenster beim Schließen, STEPS nutzt einen Arbeitsbereich. Der Fehler kann dort so nicht auftreten |
+| Einstellungen und Produktinformation | B | `SettingsView`, `ProductAboutView` und `PortfolioView` sind in allen drei Produkten im Einsatz, `LicenseView` in STEPS und Chess & Chains (in Glide zurückgestellt, G6.5) |
+| Gemeinsame Formulararchitektur | D, später C | `form_dialog.py` bleibt in Glide, bis M3.4.3 bis M3.4.5 sie stabilisiert haben. Danach Etappe B |
+| HQA-015 Bildskalierung | D | Glides Weg für nicht ganzzahlige Verkleinerung. STEPS und Chess & Chains verkleinern nur ganzzahlig. Auslagern erst bei einem zweiten Bedarf |
+| Ressourcenverwaltung | A | `BoundedCache` und `TaskQueue` sind vorhanden und in Chess & Chains produktiv |
+| HQA-016 Daten im fertigen Paket | D, E | In Glide behoben. Beide Hosts deklarieren die Dateien, den Nachweis im nativen Paket führt die Übernahme |
+| HQA-001 bis HQA-014, HQA-019, HQA-020, HQA-022 | D | Glides Menüs, Inspektor, Archiv, Kompaktmodus, Stundenraster, Skill-Export und Sicherungsübersicht. Kein gemeinsamer Bedarf belegt |
+
+**Allgemeine Textachsenregel: keine neue Regel nötig.** D115 legt gemeinsame linke Textachsen und gleiche semantische Abstände bereits verbindlich für Glide, Shell, Bento, STEPS und Chess & Chains fest. Was fehlt, ist die Einhaltung an einer Stelle: Im `WorkspaceHost` beginnen Navigationstexte und Fußzeile bei 19 px, Gruppenüberschriften bei 13 px (gemessen unter Linux). Sichtbar wird das nur mit Gruppennamen; STEPS und Chess & Chains zeigen derzeit keine. Empfehlung: Achse in der Shell angleichen und mit einem Messtest sichern. Glides `sidebar_host.py` wandert nicht in die Shell.
+
+### 12.5 Etappen der Übernahme
+
+**Etappe A** hebt beide Hosts auf `c4f322ae`. **Kein offenes Glide-Paket ist dafür Voraussetzung.**
+
+| Offenes Paket | Voraussetzung für Etappe A? | Begründung |
+|---|---|---|
+| M3.4.2b Komplexe Masken | nein | Glides Formulare liegen im Host |
+| M3.4.3 Gemeinsame Komponenten | nein | Betrifft zuerst Glides Hilfen; Bento-Standardwerte bleiben unverändert. Für Etappe B nötig |
+| M3.4.4 Hauptansichten | nein | Nur Glide-Oberflächen |
+| M3.4.5 Abschluss | nein | Voraussetzung für den Abschluss-Checkpoint und Etappe B |
+| D116 Folgepunkte, G6.5 | nein | Glide-Symbole beziehungsweise zurückgestellt |
+| Framework-Anforderungen aus 12.6 | nein | Beide Hosts haben funktionierende Übergangslösungen |
+| Glides Windows-DPI- und Screenreader-Abnahme | nein | Jeder Host braucht eine eigene Abnahme |
+
+Nötig sind nur der Checkpoint, ein Inhaberauftrag je Host und die native Prüfung dort. Empfohlene Reihenfolge: zuerst Chess & Chains, dann STEPS. In STEPS läuft das Übernahmewerkzeug bis zur Umsetzung der ersten Anforderung nur über einen Zwischenordner.
+
+**Etappe B** folgt aus dem Abschluss-Checkpoint nach M3.4.5 und umfasst nur Komponenten, die bis dahin tatsächlich in Shell oder Bento liegen.
+
+### 12.6 Framework-Anforderungen aus den Vorabproben
+
+| Nr. | Anforderung | Ort | Anlass |
+|---|---|---|---|
+| 1 | Host-Scan einschränkbar machen oder Dateien ohne Python-Inhalt mit Hinweis überspringen | `shell_uebernehmen.py` | STEPS bricht an einer Datei in `research/` ab |
+| 2 | Umbruchbreite an die Fläche anpassen statt fest 520 | `LicenseView` | STEPS |
+| 3 | Übersetzte Beschriftungen auch bei mehr als vier Optionen | `SettingsView`, Auswahlfeld | STEPS, Chess & Chains |
+| 4 | Arbeitsbereiche ohne Navigationseintrag (`listed=False`) | `Workspace` | STEPS |
+| 5 | Gruppenüberschrift auf die Textachse der Navigation legen | `WorkspaceHost` | D115, Abschnitt 12.4 |
+| 6 | Nutzbare Bildschirmfläche ohne Taskleiste bereitstellen | `window_geometry` | STEPS, Chess & Chains |
+| 7 | Festen Text `known_limitations` aktualisieren | `framework_checkpoint.py` | Checkpoint c4f322ae |
+
+Alle sieben Punkte sind in System V1.141.24 mit Shell 0.24.0 und Bento 0.12.0 umgesetzt (25.12.2026). Für Punkt 1 gibt es `--host-auslassen`. Etappe A bleibt beim Checkpoint `c4f322ae`; die Hosts übernehmen die neuen Fassungen erst mit dem Checkpoint der Etappe B.

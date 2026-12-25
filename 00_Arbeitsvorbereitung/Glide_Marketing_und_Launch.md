@@ -1,6 +1,6 @@
 # Glide – Marketingstrategie und Launch
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat) · öffentlich verfügbar ist die Vorabversion 1.2.1
+Stand 25.12.2026 · Glide 1.4.2 · öffentlich verfügbar ist die Vorabversion 1.4.1
 
 **Führende strategische Marketingquelle (D123).** Dieses Dokument legt fest, wen Glide anspricht, welche Botschaften gelten, wie Marketingbilder aussehen und in welcher Reihenfolge produziert und veröffentlicht wird. Es wurde am 23.12.2026 auf Inhaberauftrag vollständig neu gefasst; die frühere Fassung zu Glide 1.0.2 trägt Git.
 
@@ -44,7 +44,7 @@ Weiterhin erlaubt und erwünscht sind sachliche Angaben zu Datenordner, Open Sou
 
 ### 1.3 Öffentlicher Stand und nächste Version
 
-Öffentlich ist 1.2.1. Nächstes Release ist 1.4.1, 1.4.0 erscheint nicht einzeln (Inhaber, 24.12.2026). Material dafür darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
+Öffentlich ist seit dem 25.12.2026 die Vorabversion 1.4.1, 1.4.0 erschien nicht einzeln (Inhaber, 24.12.2026). Material zu einer späteren Version erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
 
 ## 2. Positionierung
 
@@ -232,8 +232,8 @@ Gemeinsame Szenen verwenden definierte Kombinationen (D1+D2, D1+D3, D1+D2 mit Ve
 |---|---|
 | Laufende Produktion | kurzer lokaler Ordner außerhalb von OneDrive: `~/gq/glide-marketing/<lauf-id>/` |
 | Abgenommene Master, Rohaufnahmen, Videos | Ordner `Glide-Marketing/` neben der Repository-Kopie, nicht darin |
-| Optimierte, tatsächlich verwendete Bilder | `01_Repository/Glide/assets/marketing/1.4/`, nur mit Freigabe |
-| Vorhandene Bilder von Glide 1.0.2 | bleiben unverändert, wo sie sind |
+| Optimierte, tatsächlich verwendete Bilder | `01_Repository/Glide/assets/marketing/1.4/` (aktive Versionslinie, D124), nur mit Freigabe |
+| Vorhandene Bilder von Glide 1.0.2 | `01_Repository/Glide/assets/marketing/Archiv/1.0/` (archiviert, unverändert, D124) |
 
 Budget: Paket A höchstens 3 GB, B höchstens 5 GB, C höchstens 7 GB, zusammen 15 GB. Die Produktion hält an, bevor auf dem Aufnahmegerät weniger als 25 GB frei sind. GitHub-Bilder bleiben zusammen unter 6 MB. Der Inhaber kann Ort und Budget jederzeit ändern, bevor Paket A beginnt; danach nur mit vollständigem Umzug.
 
