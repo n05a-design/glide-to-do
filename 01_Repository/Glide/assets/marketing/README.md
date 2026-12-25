@@ -16,7 +16,7 @@ Hier liegen ausschließlich die für GitHub-Projektseiten und Social-Preview opt
 1. **Keine losen Dateien** direkt in `assets/marketing/` oder `assets/marketing/Archiv/` (Ausnahme: diese `README.md`-Dateien).
 2. **Aktive Bilder** liegen ausschließlich in `assets/marketing/<Major.Minor>/`, gemäß der D124-Markierung am Seitenanfang und dem aktiven Ordnerlink.
 3. **Alte Stände** werden bei der Freigabe einer neuen Bildlinie nach `assets/marketing/Archiv/<Major.Minor>/` verschoben (`git mv`), nicht neben die aktive Linie gelegt.
-4. **Dateinamen** der Form `glide-<Major.Minor>-*` müssen zur Versionslinie ihres Ordners passen.
+4. **Dateinamen** der Form `glide-<Major.Minor>-*` müssen zur Versionslinie ihres Ordners passen. Im aktiven Ordner sind nur diese Namen und `github-social-preview-<de|en>.png` zulässig.
 5. **Rohdaten, Videos und editierbare Master** bleiben außerhalb des Repositorys (`glide-marketing/`).
 
 ## Übergang zwischen Produktlinien

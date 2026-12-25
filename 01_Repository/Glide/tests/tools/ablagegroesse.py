@@ -30,6 +30,9 @@ Ordnerregeln für Marketing- und Grafik-Assets ergänzt.
    aktive Marketinglinie `<Major.Minor>/` sowie `Archiv/README.md` und
    `Archiv/<Major.Minor>/` – keine losen Bilder, keine Altstände neben der
    aktiven Linie und keine abweichende Dateiversion `glide-<Major.Minor>-*`.
+   In der aktiven Linie sind nur `glide-<Major.Minor>-*` und
+   `github-social-preview-<de|en>.png` zulässig, damit kein Altstand ohne
+   Versionsangabe im Namen unbemerkt daneben liegt.
 7. Grafikablage (D124): keine losen Logo-Dateien direkt unter
    `20_Grafik_Master/01_Logo/`, keine überholten `2026-Glide-Logo*`-Exporte
    unter `Exporte/` und keine losen Bilddateien direkt unter
@@ -63,6 +66,7 @@ GRENZE_MB = 50
 MARKETINGBEREICH = QUELLBAUM + "assets/marketing/"
 MARKETING_VERSION_ORDNER = re.compile(r"^[0-9]+\.[0-9]+$")
 MARKETING_DATEI_VERSION = re.compile(r"^glide-([0-9]+\.[0-9]+)(?:[-_.]|$)", re.IGNORECASE)
+MARKETING_VORSCHAUBILD = re.compile(r"^github-social-preview-(?:de|en)\.png$")
 LOGO_BEREICH = "20_Grafik_Master/01_Logo/"
 ARBEITSVORBEREITUNG_BILDER = re.compile(
     r"^00_Arbeitsvorbereitung/[^/]+\.(?:png|jpe?g|webp|gif|svg|ico|icns|tiff?|bmp|avif|heic)$",
@@ -156,6 +160,8 @@ def marketingfehler(rel, linie):
     treffer = MARKETING_DATEI_VERSION.match(teile[-1])
     if treffer and treffer.group(1) != ordner:
         return f"Dateiversion {treffer.group(1)} passt nicht zum Marketingordner {ordner}"
+    if not historisch and not treffer and not MARKETING_VORSCHAUBILD.match(teile[-1]):
+        return f"In {ordner}/ nur glide-{ordner}-* und github-social-preview-<de|en>.png zulässig"
     return None
 
 
