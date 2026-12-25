@@ -18,6 +18,8 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 | Marketing-/Grafik-Ablage (D124) | Umgesetzt am 25.12.2026 auf `entwicklung`. | Altstände unter `assets/marketing/Archiv/1.0/`, `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`; CI-Regeln `Marketingablage` und `Grafikablage` in `ablagegroesse.py`. |
 
+D124-Nachlauf mit [Prüfnachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#d124-peer-review). Die freigegebene Bildlinie bleibt während des Versionswechsels aktiv. Der Lieferabgleich folgt dem Abschluss von M3.4.2b und M3.4.3 im gemeinsamen Stand.
+
 Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Das [Freigaberegister](Glide_1_4_Release_Readiness.md) wurde mit PR #282 integriert.
 
 
@@ -1030,7 +1032,7 @@ flowchart LR
 
 ### 4.6 Umsetzungsstand Glide 1.1.0 (Arbeitsprotokoll 26.11.2026)
 
-Branch `feature/glide-1-1-product-experience` ab `main` `6c3a64eb` (lokal, nicht gepusht). Status nach D51 getrennt: **Implementierung** im Quellstand, **Prüfung** gezielt (keine eingefrorene Vollprüfung, keine native Matrix), **Lieferung** keine (`VERSION` 1.3.0, kein Versionswechsel, `07_Python-Versionen` und Pakete unverändert), **Menschenabnahme** offen. Prüfnachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#entwicklungsstand-nach-glide-103-ziel-110-26112026).
+Branch `feature/glide-1-1-product-experience` ab `main` `6c3a64eb` (lokal, nicht gepusht). Status nach D51 getrennt: **Implementierung** im Quellstand, **Prüfung** gezielt (keine eingefrorene Vollprüfung, keine native Matrix), **Lieferung** keine (`VERSION` 1.3.0, kein Versionswechsel, `07_Python-Versionen` und Pakete unverändert), **Menschenabnahme** offen. Prüfnachweise: [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#quellstand-nach-glide-130-ziel-110-26112026).
 
 | Phase / Kennung | Ausgangsstand | Anforderung | Status | Komponenten | Prüfnachweis | Offene Befunde | Nächste Aktion |
 |---|---|---|---|---|---|---|---|
@@ -1278,7 +1280,7 @@ Ergänzte Zeilen:
 
 #### 4.7.9 Teil 06: KI-Arbeitsbereich, Prompts, Kontexte, Dokumente (28.11.2026)
 
-Arbeitskopie unverändert: Worktree `glide-1-1-0-dev-0144e8`, Branch `claude/glide-sync-master-auftrag-ef27c1`, HEAD `dfcbae7f` (= Entwurfs-PR #201, nicht verändert); Teil 05–06 nur im Arbeitsbaum. Datenvertrag: [KI-Arbeitsbereich](../01_Repository/Glide/docs/06_DATA_BACKUP_MIGRATION.md#ki-arbeitsbereich-teil-06-28112026).
+Arbeitskopie unverändert: Worktree `glide-1-1-0-dev-0144e8`, Branch `claude/glide-sync-master-auftrag-ef27c1`, HEAD `dfcbae7f` (= Entwurfs-PR #201, nicht verändert); Teil 05–06 nur im Arbeitsbaum. Datenvertrag: [KI-Arbeitsbereich](../01_Repository/Glide/docs/06_DATA_BACKUP_MIGRATION.md#ki-arbeitsbereich-teil-06-fortgeschrieben-02122026).
 
 | Ergebnis | Status | Nachweis / Grenze |
 |---|---|---|
@@ -1498,7 +1500,7 @@ Weitere Befunde: Die erste Baseline war ungültig, weil die modale Galerie auf m
 
 **Umsetzung:** `glide_shell.controls.HeaderCard` (Shell 0.13.0) stellt Identitäts-, Kompakt- und Werkzeugslots mit Theme-/Flächenrollen bereit. Glide belegt sie mit vorhandener Kopfidentität und vorhandenen Such-/Werkzeugbereichen; die 10-px-Grenze `CONTENT_TOOLBAR_GAP`, Geometrie- und Bedienflächengrenzen bleiben bestehen. Die Shell-Demo und Galerie verwenden den Baustein. Bento 0.5.2 bleibt eigenständig; sein Designvertrag beschreibt nur die gemeinsame Karten- und Fluchtsemantik. Systemregister V1.116 und bestehendes `GLIDE_INTEGRATION_MANIFEST.json` führen den Integrationsvertrag.
 
-**Prüfung und Abnahme:** Automatisierte Shell-API-, Selbsttest-, Demohost-, Checkpoint- und Integrationsprüfungen sowie Theme-, Geometrie-, Such-/Werkzeug-, Ansichtswechsel-, Kompakt- und Gleichheitstests für die globalen Karten-Innenabstände sind Pflicht. Die Kopfkarte verwendet dieselben 18 × 15 px wie Glides Inhaltskacheln, auch im Kompaktmodus. Nach dem Owner-Screenshot prüfen gezielte macOS/Tk-9.0-Regressionen, dass Werkzeugflächen von Zeichnung, Galerie und Seite dieselbe Kartenrolle verwenden; der Werkzeugspaltenabstand hält alle acht Zeichenwerkzeuge bei 860 × 700 sichtbar. Die tatsächlichen Läufe mit synthetischen Testdaten stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). Native Vorher-/Nachher-Screenshots, menschliche Sicht-/Bedienabnahme, weitere DPI-/Plattformmatrix sowie Folgeprojektübernahmen bleiben offen und sind nicht als bestanden zu werten. App 1.3.0 ist lokaler Entwicklungskandidat; `07_Python-Versionen` ist abgeglichen, aber nicht neu paketiert oder freigegeben. Datenformate und PDF-Fail-close bleiben unverändert; P08 bleibt BLOCKIERT.
+**Prüfung und Abnahme:** Automatisierte Shell-API-, Selbsttest-, Demohost-, Checkpoint- und Integrationsprüfungen sowie Theme-, Geometrie-, Such-/Werkzeug-, Ansichtswechsel-, Kompakt- und Gleichheitstests für die globalen Karten-Innenabstände sind Pflicht. Die Kopfkarte verwendet dieselben 18 × 15 px wie Glides Inhaltskacheln, auch im Kompaktmodus. Nach dem Owner-Screenshot prüfen gezielte macOS/Tk-9.0-Regressionen, dass Werkzeugflächen von Zeichnung, Galerie und Seite dieselbe Kartenrolle verwenden; der Werkzeugspaltenabstand hält alle acht Zeichenwerkzeuge bei 860 × 700 sichtbar. Die tatsächlichen Läufe mit synthetischen Testdaten stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112-04122026). Native Vorher-/Nachher-Screenshots, menschliche Sicht-/Bedienabnahme, weitere DPI-/Plattformmatrix sowie Folgeprojektübernahmen bleiben offen und sind nicht als bestanden zu werten. App 1.3.0 ist lokaler Entwicklungskandidat; `07_Python-Versionen` ist abgeglichen, aber nicht neu paketiert oder freigegeben. Datenformate und PDF-Fail-close bleiben unverändert; P08 bleibt BLOCKIERT.
 
 **Nachtrag nach Merge und Produktionsrunde (04.12.2026):** PR #212 ist gemergt; App 1.3.0 wurde gemäß D104 als lokaler Kandidat gestartet. Die Python-Fassung in `07_Python-Versionen` ist mit der Quelle abgeglichen (158 Code-Dateien, 169 Ressourcen, keine SHA-256-Abweichung), ohne natives Paket oder Release. App 1.3.0, System V1.116, Shell 0.13.0 und Bento 0.5.2 sind getrennt dokumentiert; Datenformate bleiben 27/2/2/2. Die erneute GitHub-Matrix gehört zum Folge-PR; der plattformspezifische Linux/Tk-9.1-Canvas-Überstand, native visuelle Abnahme und externe Folgeprojektübernahmen bleiben offen. P08 und PDF-Fail-close bleiben unverändert.
 
@@ -1717,7 +1719,7 @@ Verbindliche Entscheidungen stehen in der [Arbeitsrichtung](../01_Repository/Gli
 | WA-08 | persönlicher Soll-Ist-Schätzfaktor | ◇ im Register, P2 in §21.70 | Modellentscheidung | Inhaber |
 | WA-20 | Wochenabsicht | ○ Vorschlag | Speichermodell | Inhaber |
 | WA-53–WA-59 | sieben Marktvorschläge aus §21.70 | ○ Vorschlag | Reihung | Inhaber |
-| WA-60 | Installation per Terminal: winget (Windows) und Homebrew Cask (macOS) aus den Release-Dateien | ○ Vorschlag, Vorlagen 14.11.2026 | [Veröffentlichung](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#winget-und-homebrew-entwurf): Release veröffentlichen, Tap anlegen, einreichen | Inhaber |
+| WA-60 | Installation per Terminal: winget (Windows) und Homebrew Cask (macOS) aus den Release-Dateien | ○ Vorschlag, Vorlagen 14.11.2026 | [Veröffentlichung](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#winget-und-homebrew-paketmanager-strategie): Release veröffentlichen, Tap anlegen, einreichen | Inhaber |
 | D83 | sechs Gestaltungsregeln auf bestehende Bereiche übertragen | ○ | im jeweils nächsten UI-Paket des Bereichs | je Paket |
 | Tempo Mac | `test_seitenkarten/druck_tempo` 1,1176 bei Grenze 1,10 | ✅ V1.79 ([§21.168](#21168-mac-temponachprüfung-designabfragen-beim-pinnwandaufbau-v179-21112026)) | – | – |
 | Systemregister | Verhaltensspalte wiederholt rund 48 KB Handbuchtext | ○ | auf Kennung, Modul, Test und Link kürzen | Produktionsrunde |
@@ -5200,7 +5202,7 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
 
 **B – Umsetzung:** Werkzeug-, Symmetrie-, Muster-, Farb-, Zellen-, Auswahl-, Zoom-, Undo- und Speicherdarstellung folgen der aktiven Sprache. Auswahl-, Kopier-, Abbruch-, Pipetten-, Undo- und Redo-Meldungen sind DE/EN; Zeichen-/Aktionskennungen, Daten und Bearbeitungsabläufe bleiben unverändert. T118 ergänzt `drawing_locale`, T329 sichert alle dynamischen Zeicheneditor-Schlüssel ab. Lokaler Glide-System-Katalog V1.56; App 1.0.0, Format 26.
 
-**C – Gezielte Prüfung:** `tests/unit/test_i18n.py` 22/22; `test_arbeitsmodi.py --fall feedback_locale` und `--fall drawing_locale` jeweils 1/1; `test_pixel3350.py` bestanden; `test_glide_system.py` 5/5; `test_standpruefung.py` 27/27. Die lokale CI-Grundstufe bestand nach der Umsetzung mit Exitcode 0; Details und zugelassene Liefer-/Netzwerkhinweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d93-etappe-2-zeicheneditor-deen-lokaler-kandidat-20112026). `git diff --check` bestand.
+**C – Gezielte Prüfung:** `tests/unit/test_i18n.py` 22/22; `test_arbeitsmodi.py --fall feedback_locale` und `--fall drawing_locale` jeweils 1/1; `test_pixel3350.py` bestanden; `test_glide_system.py` 5/5; `test_standpruefung.py` 27/27. Die lokale CI-Grundstufe bestand nach der Umsetzung mit Exitcode 0; Details und zugelassene Liefer-/Netzwerkhinweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#d93-etappe-2-zeicheneditor-status-v156-20112026). `git diff --check` bestand.
 
 **D – Grenzen und Git:** Weitere Zeichenwerkzeug-/Dialogtexte, externe Referenz-/Exportmeldungen, dynamische Undo-Toasts außerhalb dieses Arbeitswegs, weitere Dialoge, große-Schrift-/native Sichtprüfung und vollständige Etappe 2 bleiben offen. Diese Arbeit ist nur lokal; kein Commit, Push, Release oder Lieferabgleich wurde angefordert oder ausgeführt.
 
@@ -5649,7 +5651,7 @@ Commit `ed9f230b3eef9c12dde21061a9687586007c5011` stellt „Kompaktmodus“ und 
 
 Auftrag, Inventar und Rest sind im [Phase-III-Register](Glide_Phase3_Register.md#startseitenauftrag-phase-iii) verankert. Produktiver Einstieg, persönliche Konfiguration und gemeinsamer Vertrag sind implementiert. Messreihen und Abnahmegrenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#phase-iii-arbeitsüberblick-auf-der-startseite). Dashboard-Paket 01 hat einen aktuellen Undo/Redo-Nachlauf sowie den DE/EN-Dokumentationsabgleich; menschliche Sicht-/Bedienabnahme und der Lieferabgleich bleiben offen. Die Phasenabnahme mit Versionswechsel auf den vorgesehenen App-Kandidaten bleibt D51 zugeordnet. Portierungen verwenden den bestätigten Framework-Checkpoint und übernehmen den neuen Vertrag erst mit dem jeweils separat freigegebenen Integrationsschnitt.
 
-**Paket 02 – Aufgaben-/Inline-Erfassung (01.12.2026):** Die Bestandsmatrix und die technische Abschlussrunde sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#aufgaben-und-inline-erfassung-paket-02-technische-abschlussrunde-01122026) geführt. Die Erfassungswege nutzen vorhandene Aufgaben- und Pinnwandmutationen; gezielte Regressionen sind grün. Aufgaben- und Kartenablage bleiben getrennte Transaktionen. Paket 02 bleibt teilweise umgesetzt, bis menschliche Sicht-, Tastatur-, Fokus- und native Plattformabnahme erfolgt ist. `07_Python-Versionen` bleibt unverändert. Paket 03 bleibt bis zur ausdrücklichen weiteren Freigabe zurückgestellt.
+**Paket 02 – Aufgaben-/Inline-Erfassung (01.12.2026):** Die Bestandsmatrix und die technische Abschlussrunde sind im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#aufgaben--und-inline-erfassung--paket-02-technische-abschlussrunde-01122026) geführt. Die Erfassungswege nutzen vorhandene Aufgaben- und Pinnwandmutationen; gezielte Regressionen sind grün. Aufgaben- und Kartenablage bleiben getrennte Transaktionen. Paket 02 bleibt teilweise umgesetzt, bis menschliche Sicht-, Tastatur-, Fokus- und native Plattformabnahme erfolgt ist. `07_Python-Versionen` bleibt unverändert. Paket 03 bleibt bis zur ausdrücklichen weiteren Freigabe zurückgestellt.
 
 ### Windows-Dialog-Shutdown: technischer Kandidatennachlauf (08.12.2026)
 

@@ -9,7 +9,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22 · Glide Shell 0.23.2 
 - **Dokumentationsabgleich:** Dieser Arbeitsstand führt System V1.141.22 und den Agenten-Skill `glide-to-do` 1.6.
 - **Abgeschlossen:** Persönliche macOS-Abnahmerunde HQA-013, lokale Grundstufe und nativer macOS-Volllauf des Kandidaten `893d7036`. Die Plattform- und Paketnachweise stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 - **Offen:** persönliche Abnahme von 1.4.1, Windows-Sicht-/DPI-Abnahme, Screenreader, Folgepakete der Designmigration und die Übernahme der Frameworks in Folgeprodukte. Status und Restpunkte stehen im [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140).
-- **OneDrive-Arbeitskopie:** Am 25.12.2026 mit den drei GitHub-Repositories abgeglichen (inkl. Reparatur beschädigter `steps`-Objekte und SHA-256-gesicherter Vorab-Backups unter `Sicherungen/`). Der Abgleich von `glide-to-do` folgt dem Branch `entwicklung` (inkl. D124).
+- **OneDrive-Arbeitskopie:** Lokal auf `5de0f0c8` geprüft. Alle 2.059 Dateien stimmen nach Normalisierung der Zeilenenden überein. `git fsck` meldet beschädigte lose Objekte, zwei Packs haben keinen Index. Die Server-Synchronisierung ist offen. Vor weiteren Arbeiten `origin/entwicklung` neu abfragen, aktive Worktrees und PRs prüfen und einen getrennten lokalen Arbeitsstand verwenden. Projektmaterial, Lesefassung, Windows-Abnahme und lokale Nachweise schützen.
 
 ## Marketing und Launch (24.12.2026)
 

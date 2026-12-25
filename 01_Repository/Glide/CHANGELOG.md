@@ -42,6 +42,8 @@ Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächst
 
 Startseite, Heute, „Mehr anzeigen“, „Angeheftet“, Seiten, Listen, Notizen, Zeichnungen und Einstellungen beginnen an derselben Textkante. Bisher lagen bis zu 5 px dazwischen. Eingeklappte Ansichten und angeheftete Einträge folgen derselben Kante.
 
+- **D124-Nachlauf:** Die Bildfreigabe bleibt bei einem Versionswechsel erhalten. Aufnahmewerkzeuge prüfen Ziel und Namen vor dem Start. Entwicklungs-PRs prüfen den Merge-Stand mit der Grundstufe.
+
 ## Dokumentation: Projektseiten zu 1.4.1 (24.12.2026)
 
 Kein Produktcode, keine Versionsänderung. Projektseiten auf Deutsch und Englisch, Installationsanleitung, Handbucheinstiege und technische README beschreiben Glide 1.4.1, das nächste Release, und verweisen für Pakete und Prüfsummen auf die Release-Seite. Neue Bilder liegen unter `assets/marketing/1.4/`. Kreativkonzept, Motivzuordnung und ein Formular für die Windows-Abnahme sind ergänzt.
@@ -774,7 +776,7 @@ Nachabnahme desselben lokalen Versionskandidaten:
 
 ## Vertriebsentwürfe – 14.11.2026
 
-- **Installation per Terminal (WA-60, Vorschlag):** Vorlagen für `winget install Shaye.Glide` und einen Homebrew-Cask aus den Release-Dateien unter `packaging/winget` und `packaging/homebrew`; nichts eingereicht, Prüfsummen bis zum veröffentlichten Release offen. Startmenüeintrag erst mit dem Inno-Setup-Installer. [Veröffentlichung](docs/10_VEROEFFENTLICHUNG.md#winget-und-homebrew-entwurf)
+- **Installation per Terminal (WA-60, Vorschlag):** Vorlagen für `winget install Shaye.Glide` und einen Homebrew-Cask aus den Release-Dateien unter `packaging/winget` und `packaging/homebrew`; nichts eingereicht, Prüfsummen bis zum veröffentlichten Release offen. Startmenüeintrag erst mit dem Inno-Setup-Installer. [Veröffentlichung](docs/10_VEROEFFENTLICHUNG.md#winget-und-homebrew-paketmanager-strategie)
 - App 3.62.0 und Datenformat 26 unverändert.
 
 ## Prüfwerkzeuge – 14.11.2026

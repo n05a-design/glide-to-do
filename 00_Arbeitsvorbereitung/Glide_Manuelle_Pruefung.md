@@ -93,7 +93,7 @@ Automatisierte Geometrie- und Interaktionsprüfungen ersetzen keine reale Sichta
 - [ ] **Überschrift-Flächen:** In Light und Dark dürfen Titel- oder Überschrift-Widgets keine andersfarbige Fensterfläche innerhalb der Kopf- oder Inhaltskarte zeigen; Hintergrund muss mit der semantischen Kartenfläche des Trägers übereinstimmen.
 - [ ] **Plattformen:** macOS, Windows und Linux nur getrennt als nativ geprüft protokollieren. Tk-/DPI-Simulation ist kein nativer Plattformnachweis. Screenshots, Geometriemessungen, Quellhash und tatsächliche Abweichungen dem QA-Bericht zuordnen.
 
-Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
+Die Automatisierungsresultate und die noch nicht ausgeführte menschliche Abnahme stehen im [D112-QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112-04122026). P08 bleibt BLOCKIERT; PDF-Fail-close bleibt unverändert.
 
 ## Interaktive Nachabnahme Phase III (05.12.2026)
 

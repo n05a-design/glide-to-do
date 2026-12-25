@@ -43,6 +43,33 @@ Linux/Tk 8.6 unter Xvfb, künstliche Daten. Messwerte, Korrekturen und Rot–Gr�
 
 Kein App-Code, keine Versionsänderung (`VERSION` 1.4.1, System V1.141.22 unverändert). 42 überholte Dateien per `git mv` in klar benannte Archiv-Unterordner überführt: 35 Dateien aus `assets/marketing/` nach `assets/marketing/Archiv/1.0/`, 5 D62-Logo-Dateien aus `20_Grafik_Master/01_Logo/` (inkl. `Exporte/`) nach `Archiv/Logo_D62_2026-11-05/` und 2 historische UX-01-PNGs aus `00_Arbeitsvorbereitung/` nach `Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`. `ablagegroesse.py` prüft neu die Regeln `Marketingablage` und `Grafikablage`; `projektseite_aufnahmen.py` verwendet das Präfix der aktuellen Versionslinie und sperrt unversionierte Zielordner. Lokale CI-Grundstufe auf macOS (CPython 3.14.11, Nachweis `lauf-h5z3csh1`): Exitcode 0, alle Schritte bestanden (605 Python-Quelldateien, 1253 Links, `test_ablagegroesse.py` 16/16, `test_pruefeingaben.py`/`.github/scripts` 54/54, `standpruefung.py` 183 Dokumente, `ablagegroesse.py` 2059 Dateien / 202 MB, Tk-Startprobe, Datenschutz, Synchronisation; 5 erwartete Lieferstand-Hinweise aus PR #295). Aktive Logo-SVGs bytegleich; `logo_abgleich.py --pruefen` meldet auf macOS ausschließlich plattformbedingte Raster-PNG/ICO-Unterschiede gegenüber den Windows-generierten Dateien.
 
+## D124-Peer-Review
+
+Unabhängige Prüfung von `5de0f0c8` gegen den Elternstand und die veröffentlichte Fassung `effa859a`. Die 35 Marketingbilder, fünf D62-Logo-Dateien und zwei UX-Nachweise sind paarweise SHA-256-identisch. Die Umordnung bewahrt die Git-Blobs. Die Bildlinie umfasst 30 Dateien, einschließlich beider Social Previews. Die 35 Archivbilder enthalten das frühere Banner ohne Versionspräfix.
+
+| Befund | Gegenprobe und Korrektur | Nachweis |
+|---|---|---|
+| D124-01 · P1 | `ablagegroesse.py` übersah abweichende Archivpräfixe, verschachtelte D62-Exporte und Großschreibung. Die Gegenproben prüfen beide Linien, lose Bilder und die doppelte Ablage einer Linie. | `9bed7428`, T269 |
+| D124-02 · P0 | `projektseite_aufnahmen.py` akzeptierte Archivziele und Szenennamen mit Pfadanteilen. Vor dem App-Start werden Ziel, Dateiname und bestehende Links geprüft. Externe Produktionsordner bleiben möglich. | `9bed7428`, T269 |
+| D124-03 · P1 | Beim Wechsel von 1.4 auf 1.5 oder 2.0 würde die alte Bildlinie sofort rot. Der [Bildvertrag](../assets/marketing/README.md) hält die freigegebene Linie bis zum gemeinsamen Wechsel fest. | `9bed7428`, T269 mit simulierten Versionsständen |
+| D124-04 · P1 | PRs nach `entwicklung` hatten keinen eigenen Lauf auf dem Merge-Stand. `python-app.yml` führt dort die Grundstufe aus. Der Pflichtcheck für Main bleibt an den Main-PR gebunden. | `969f1418`, Stufen- und Tortests |
+
+Auf `969f1418` bestand die lokale Grundstufe mit Python 3.14.11 und einem Lieferhinweis. T269 bestand 20/20, die GitHub-Skripttests 56/56. Die Linkprüfung fand zusätzlich 24 veraltete Sprungmarken in aktiven Dateien. Die Verweise wurden an die vorhandenen Abschnitte angepasst.
+
+Die fünf Lieferabweichungen stammen aus `324efda3` (PR #295, integriert über `a087d798`). Vier Lieferdateien sind mit der veröffentlichten Quelle bytegleich. Das neue Modul fehlt auch im Release. Zuordnung jeweils von `src/glide/` nach `07_Python-Versionen/`.
+
+| Quelle | Lieferung | Änderung im Folgestand |
+|---|---|---|
+| `app.pyw` | `Glide-Aufgaben-und-Listen_v1.4.1.pyw` | Fenstersteuerung, Umbruch und Schaltflächentext |
+| `compact_mode.py` | gleichnamig | Anpassbare Mindestmaße |
+| `form_dialog.py` | gleichnamig | Spalten, Dialogposition und nutzbare Fläche |
+| `main_window.py` | fehlt | Neues Modul für Fenstergrenzen und Größenwechsel |
+| `settings_dialog.py` | gleichnamig | Position beim Öffnen und Schließen |
+
+Den vollständigen Kandidaten nach Abschluss des Produktmeilensteins mit `abgleich_07.py` liefern und `ci_grundstufe.py --lieferstand-streng` ausführen. Bis dahin bleibt die strenge Lieferprüfung offen.
+
+Der lokale Logo-Vergleich meldete 21 abweichende Rasterdateien. Die dekodierten RGBA-Werte der 12 Laufzeitbilder, zwei Paket-PNGs und sieben ICO-Größen sind pixelgleich. Die acht weiteren Exporte sind bytegleiche Kopien dieser Dateien. Die D80-Master, Laufzeit-SVGs, Shell-Marke und Favicon stimmen in den vorgesehenen Zuordnungen überein.
+
 **CI (25.12.2026).** `macos-paket.yml` hat keinen eigenen `push`-Auslöser mehr. Er baute auf `main` ein zweites Paket ohne Wiederholungskette und stand ohne freien Runner rot, obwohl derselbe Stand im Pull Request auf dem Mac grün war.
 
 **Berichtigung zu macOS (25.12.2026).** `tk scaling` ändert unter macOS die Schriftgröße nicht. Mac-Läufe „bei 150 %“ haben deshalb den Fall 100 % wiederholt und sind kein Nachweis für eine Skalierung. Das betrifft auch den macOS-Anteil der Dialogprüfungen zu 1.4.1 im folgenden Abschnitt; die Lage auf kleinen Bildschirmen ist davon unberührt.
