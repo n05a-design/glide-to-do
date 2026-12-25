@@ -48,6 +48,8 @@ Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Aufruferzahlen und Einordnu
 
 `test_glide_system.py` vergleicht die README der Lieferung jetzt mit den gelieferten Paketen statt mit dem Quellbaum. Sonst wäre jeder Frameworkwechsel zwischen zwei Lieferungen rot. Offen sind der native Lauf auf Windows und macOS und die persönliche Abnahme.
 
+Nachtrag V1.141.25 (Linux/Tk 8.6, künstliche Daten): Einfrieren am Mac (HQA-027) sowie die Reste zu HQA-023 und HQA-024 aus dem zweiten Mac-Lauf korrigiert. `test_dialoge_m342.py` 14 von 14 Messläufen, `test_hauptfenster142.py` 12/12, `test_settings_glide.py` 21/21; fünf neue Fälle sind ohne die Korrekturen rot. Das Einfrieren selbst tritt unter Linux nicht auf, belegt sind dort die pendelnden Breiten. Der Gegentest am Mac (Commit `da2f7a05`) bestätigt: Beide Masken öffnen ohne Einfrieren.
+
 ## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
 
 Linux/Tk 8.6 unter Xvfb, künstliche Daten. `test_dialoge_m342.py` misst 28 Dialoge und 22 Masken in sieben Läufen ohne offenen Befund; die begründeten Ausnahmen stehen im Test. Messwerte je Maske führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge). Die neuen Fälle in `test_hauptfenster142.py` und `test_settings_glide.py` sind auf `c360d845` rot. Gezielte Regression: 16 Suiten und alle fünf Gruppen von `test_arbeitsmodi.py` grün. Die Vollprüfung folgt auf `entwicklung`; zweiter Lauf unter Windows und macOS sowie persönliche Abnahme stehen aus.

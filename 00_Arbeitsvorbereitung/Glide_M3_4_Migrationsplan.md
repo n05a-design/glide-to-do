@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 25.12.2026 · Glide 1.4.1, System V1.141.24 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind am 25.12.2026 für 1.4.2 beauftragt, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 25.12.2026 · Glide 1.4.1, System V1.141.25 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind am 25.12.2026 für 1.4.2 beauftragt, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -101,7 +101,7 @@ Ausgangsplanung vom 19.12.2026:
 
 **Vorbereitet am 25.12.2026 für Glide 1.4.3. Umgesetzt ist nichts.** Zählung auf V1.141.24: 696 Abstandsargumente außerhalb von Dialogen in 148 Funktionen (Ausgangsmessung 678), davon 532 in `ListApp`. Die meisten stehen in `_render_home` (73), `create_ui` (35) und `render_detail_pane` (31).
 
-Gemessen wurden 17 Ansichten mit den Showcase-Daten (Linux/Tk 8.6, 1360 × 860, Textbeginn in Fensterpixeln). Als Arbeit gilt nur, was dieselbe Bedeutung hat und verschieden aussieht:
+Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und Pinnwand, mit den Showcase-Daten (Linux/Tk 8.6, 1360 × 860, Textbeginn in Fensterpixeln). Als Arbeit gilt nur, was dieselbe Bedeutung hat und verschieden aussieht:
 
 | Nr. | Befund | Messwert | Vorschlag für 1.4.3 | Einordnung |
 |---|---|---|---|---|
@@ -111,10 +111,12 @@ Gemessen wurden 17 Ansichten mit den Showcase-Daten (Linux/Tk 8.6, 1360 × 860, 
 | H4 | Übersichtszeilen kürzen Namen auf 24 Zeichen, obwohl die Zeile rund 710 px breit ist | „Reisestempel · Lichtw...“, „Abendrunde · Offene F...“ | Die Grenze für Knopftexte (D61) gilt nicht für Objektnamen in Zeilen; nach Breite kürzen wie `text_fit.fit` | C |
 | H5 | „Verspätet“ stellt den Pfad vor die Aufgabe, der Aufgabentext fällt zuerst weg; „Labels“ macht es umgekehrt | „Stadtlicht · Fotorei... › Reiseplan — 5. Fotoauswahl für das“ | Aufgabe zuerst, Pfad danach | D |
 | H6 | Kopfkachel zeigt in Notizen, Seiten und Zeichnungen keine Suche, sonst schon | Kopfkachel 48 px niedriger | Klären, ob beabsichtigt; keine Änderung ohne Entscheidung | D |
+| H7 | Kalender: Titel und Schaltflächen stehen ohne Karte auf der Fensterfläche, Tagestexte kleben am Kartenrand | Textbeginn 292 px, 2 bis 3 px neben dem Rand; Wochenrückblick 310 px in einer Karte | Karte und Achse wie im Wochenrückblick; Kalenderkoordinaten bleiben unberührt | D |
+| H8 | Notizbuch: Das Suchfeld schrumpft auf einen Rest neben „Zeitraum: alle Tage“ | rund 45 px bei 1360 px Fensterbreite, Platzhalter zeigt „Suc“ | Mindestbreite für Suchfelder, Zeitraum bei Platzmangel in eine zweite Zeile | D |
 
-- **Reihenfolge.** H4 und H5 zuerst, sie verlieren Inhalt. Danach H1 bis H3 gemeinsam mit den Fensterresten aus HQA-024 (zwei Aktionsreihen, 720 px Breite bei 125 %).
+- **Reihenfolge.** H4, H5 und H8 zuerst, sie verlieren Inhalt oder Bedienbarkeit. Danach H7. Dann H1 bis H3 gemeinsam mit den Fensterresten aus HQA-024 (zwei Aktionsreihen, 720 px Breite bei 125 %).
 - **Ohne Befund.** Heute, Tabelle, Listenansicht, Galerie und Zeicheneditor zeigen auf ihren Zeilen keine abweichende Textachse. Kalender-, Zeichen- und Pinnwandkoordinaten bleiben ausgeschlossen.
-- **Noch zu messen.** Woche, Kalender, Pinnwand, Bücher, globale Suche, dazu Windows und macOS.
+- **Noch zu messen.** Globale Suche und Einstellungen, kleine Fenster und große Schrift, dazu Windows und macOS.
 
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung
 Entfernen toter Parameter, Dokumentation der Rollennutzung je Ansicht (Rollenreferenz ergänzt um „genutzt von“), Entscheidung über die Übernahme der Bento-Projektion durch den Host, **vollständige Plattformqualifizierung** (macOS, Windows, Linux-Hintergrundlauf) auf dem geschlossenen Integrationskandidaten, Versions- und Auslieferungsentscheidung (Glide 1.4 nur auf ausdrückliche Freigabe).

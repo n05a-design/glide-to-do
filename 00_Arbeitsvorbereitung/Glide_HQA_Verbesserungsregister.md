@@ -1,6 +1,6 @@
 # Glide 1.4.1 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.25
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -210,7 +210,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 
 ## HQA-023 – Einstellungen öffnen an der alten Stelle
 
-**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativ bestätigt.**
+**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativ bestätigt; Rest vom Mac in V1.141.25 behoben, Gegentest dazu offen.**
 
 - **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
 - **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen. Auch eine auf einem kleinen Bildschirm verkleinerte Mindestgröße blieb bestehen.
@@ -218,10 +218,11 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 - **Geltungsbereich.** Nur die Einstellungen verwenden ihr Fenster wieder. Alle anderen Dialoge entstehen neu und sind nicht betroffen, ihre Platzierung ist unverändert. Einordnung D (Glide-Host). Als gemeinsamer Baustein käme die Regel erst infrage, wenn ein zweites Programm sein Fenster wiederverwendet.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fünf neue Fälle in `test_settings_glide.py`; auf dem Stand von 1.4.1 scheitern Lage, mitgeführte Wahl und minimiertes Hauptfenster.
 - **Nativer Gegentest (25.12.2026, Commit `a087d798`).** Windows mit zwei Monitoren und macOS: behoben. Der Mac zeigte einen Rest: Schob der Bildschirmrand einen selbst verschobenen Dialog zurück, merkte er sich diese Lage und stand danach bis 134 px zu hoch. Seit V1.141.23 bleibt die eigentliche Wahl gemerkt; ein eigener Fall in `test_settings_glide.py` ist ohne die Korrektur rot.
+- **Zweiter Mac-Lauf (25.12.2026, Commit `8bd9a640`).** Die Lage kommt nach dem Bildschirmrand wieder. Rest: Eine danach neu gewählte Lage oder Größe ging verloren, weil die gemerkte frühere Wahl stehen blieb, auch ohne Bildschirmrand. Seit V1.141.25 ersetzt die neue Wahl sie; zwei weitere Fälle in `test_settings_glide.py` sind ohne die Korrektur rot.
 
 ## HQA-024 – Hauptfenster auf kleinen Bildschirmen
 
-**P2 · Hauptfenster · neues Fenster in System V1.141.22, gemerkte Größe und Kompaktmodus in V1.141.23 behoben und unter Windows bestätigt; tiefe Fensterlage in V1.141.24 behoben, nativer Gegentest dazu offen.**
+**P2 · Hauptfenster · neues Fenster in System V1.141.22, gemerkte Größe und Kompaktmodus in V1.141.23 behoben und unter Windows bestätigt; tiefe Fensterlage in V1.141.24 und seitlicher Überstand in V1.141.25 behoben, nativer Gegentest dazu offen.**
 
 - **Befund (24.12.2026, bei HQA-021 notiert).** Bei Full HD und 150 % sieht Glide unter Windows 1280 × 720. Mit Taskleiste, Titel und Menü bleiben rund 620 px Höhe, vorgeschrieben waren 700. Die Fußzeile lag unter der Taskleiste und das Fenster ließ sich nicht verkleinern. Der erste Start öffnete zudem mit 860 px Höhe.
 - **Messung (25.12.2026, Linux/Tk 8.6, künstliche Daten).** 15 Ansichten bei 14 Größen von 640 bis 1280 px Breite und 460 bis 700 px Höhe, in mittlerer und großer Schrift, mit breiter, schmaler und ausgeblendeter Seitenleiste und offenem Inspektor.
@@ -242,6 +243,8 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 - **Rest für M3.4.4.** Die zwei Aktionsreihen der Übersichten bei weniger als 580 px Höhe (Full HD mit 200 %) und die Breite der Auswahlaktionen.
 - **Rot–Grün.** `test_hauptfenster142.py` (T418) mit vier Fällen für V1.141.22 und drei für V1.141.23 und einem für V1.141.24, ohne die jeweilige Korrektur rot; dazu Unit-Tests in `test_compact_mode.py`.
 - **Einordnung.** D (Glide-Host): Die Grenzen beschreiben Glides Ansichten.
+- **Zweiter Mac-Lauf (25.12.2026, Commit `8bd9a640`).** Höhe ohne Befund. Ein bildschirmbreites Fenster behielt auf 1280 × 720 seine Lage bei x = 100 und ragte 100 px nach rechts hinaus. Seit V1.141.25 rückt ein ohnehin angepasstes Fenster auch waagerecht auf den Bildschirm; eine selbst gewählte Lage, die sonst passt, bleibt. Eigener Fall in `test_hauptfenster142.py`.
+- **Dritter Mac-Lauf (25.12.2026, Commit `da2f7a05`).** 1000 × 700 bei 500, 400 steht auf 1280 × 800 vollständig auf dem Bildschirm. Rest: Eine Lage links außerhalb (x = −300) blieb. Sie rückt jetzt ebenso herein, außer dort steht ein weiterer Bildschirm.
 
 ## HQA-025 – Dialoge und das Dock am Mac
 
@@ -272,3 +275,13 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.24
 - **Zweiter Windows-Lauf (25.12.2026, Commit `8bd9a640`, simulierte Bildschirme).** „Benachrichtigungen“ und „Punkte wählen“ behoben. `test_dialoge_m342.py`: 8 von 14 Messläufen grün. Übrig: In „Zeichenfarbe“ auf 960 × 540 waren „Abbrechen“ und „Übernehmen“ auf 18 px gestaucht, bei sehr großer Schrift fehlten sie. Im Pixelsymbol fehlten Kreis und Auswahl. In der Projekttabelle und in „Daten und Sicherheit“ fehlten Beschriftungen 2 px. Nur bei simulierten 200 %: Titel des Langtexts 10 px, Tabelle der Filterverwaltung 30 px hoch.
 - **Korrektur (System V1.141.24).** Alle sechs Zeichendialoge nutzen `form_dialog.build`: Der Inhalt scrollt, die Aktionen bleiben stehen. Reicht die Höhe nicht, stehen die Werkzeuge des Pixeleditors in zwei Spalten. Die Bento-Tabelle verteilt ihre Breite selbst. Umbruch und Mindesthöhe der übrigen Stellen sind angepasst. In „Zeichenfarbe“ lag außerdem das Farbfeld der aktuellen Farbe unsichtbar unter seiner Zeile; es ist wieder zu sehen. `dialog_messung.py` meldet jetzt gestauchte Schaltflächen, die Ausnahme für das Auswahl-Werkzeug entfällt.
 - **Offen.** Nativer Lauf auf V1.141.24 unter Windows, zweiter Lauf am Mac, persönliche Abnahme auf beiden. Bis dahin gilt „alle Aktionen vollständig sichtbar“ unter Windows nicht als belegt.
+
+## HQA-027 – Einfrieren am Mac beim Öffnen einer Maske
+
+**P1 · Formulardialoge · nur im Entwicklungsstand nach 1.4.1 (`8bd9a640`, `4d463157`) · behoben in System V1.141.25, am Mac bestätigt.**
+
+- **Befund (25.12.2026, macOS 27.3.1, Tk 9.1.0).** Bei Schriftgröße „Sehr groß“ friert Glide beim Öffnen eines Langtext-Punkts ein. Die Projektübersicht hängt bei simulierten 175 und 200 %. Stand 1.4.1 und `a087d798` öffnen die Punktmaske normal.
+- **Ursache.** Zwei Rückkopplungen in `form_dialog.build`. Beim Ein- und Ausblenden der Bildlaufleiste war der Inhalt kurz 10 px breiter oder schmaler, der Text brach anders um und die neue Höhe schaltete die Leiste wieder um. In der Projektübersicht bestimmte vor dem Anzeigen die Spaltenzahl die Breite und die Breite die Spaltenzahl. Unter Linux treten dieselben Breiten auf (502, 512 und 522 px sowie 756, 1544 und 2316 px), die Folge endet dort aber.
+- **Korrektur.** Die Bildlaufleiste liegt über dem rechten Rand und ändert keine Breite. Formbare Inhalte erhalten ihre Öffnungsbreite beim Aufbau. Aussehen und Dialoggrößen sind unverändert. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Zwei Fälle in `test_hauptfenster142.py` prüfen die Breiten und sind ohne die Korrektur rot.
+- **Nativer Gegentest (25.12.2026, Commit `da2f7a05`, macOS).** Beide Hänger sind weg. Langtext-Punkt bei „Sehr groß“ auf echtem Bildschirm: zwei Läufe, 992 × 966, ruhig bis 560 × 440. Projektübersicht bei simulierten 100, 125, 150, 175, 200 und 250 %: 900 × 978 bei 175 und 200 %, ruhig bis 820 × 620.

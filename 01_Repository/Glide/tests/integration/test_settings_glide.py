@@ -402,13 +402,42 @@ class ProductSettingsTests(unittest.TestCase):
         area = form_dialog.usable_area(self.root)[0]
         self.move_main(0, 0)
         self.reopen(change="700x520+30+90")
-        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 0, area[2], 560), 30)):
+        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 40, area[2], 520), 30)):
             self.move_main(0, 120)
             for _ in range(2):
                 clamped = self.reopen()["rect"]
                 self.assertLessEqual(clamped[1] + 30 + clamped[3], 560)
         self.move_main(0, 0)
         self.assertEqual(self.reopen()["rect"], (30, 90, 700, 520))
+
+    def test_reopened_settings_prefer_the_latest_choice_after_the_screen_edge(self):
+        """Eine neue Wahl ersetzt die Lage, die sich Glide am Bildschirmrand gemerkt hatte."""
+        import form_dialog
+        area = form_dialog.usable_area(self.root)[0]
+        self.move_main(0, 0)
+        self.reopen(change="700x520+30+90")
+        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 40, area[2], 520), 30)):
+            self.move_main(0, 120)
+            self.reopen()
+        start = self.move_main(0, 0)
+        self.reopen(change="680x500+60+70")
+        for _ in range(2):
+            self.assertEqual(self.reopen()["rect"], (60, 70, 680, 500))
+        end = self.move_main(200, 20)
+        self.assertEqual(self.reopen()["rect"], (60 + end[0] - start[0], 70 + end[1] - start[1], 680, 500))
+
+    def test_reopened_settings_prefer_the_latest_choice_without_the_screen_edge(self):
+        """Dasselbe ohne Bildschirmrand: Hauptfenster verschoben, unverändert geöffnet, dann neu gewählt."""
+        self.move_main(0, 0)
+        self.reopen(change="700x520+30+90")
+        start = self.move_main(100, 20)
+        for _ in range(2):
+            self.reopen()
+        self.reopen(change="680x500+60+70")
+        for _ in range(2):
+            self.assertEqual(self.reopen()["rect"], (60, 70, 680, 500))
+        end = self.move_main(200, 40)
+        self.assertEqual(self.reopen()["rect"], (60 + end[0] - start[0], 70 + end[1] - start[1], 680, 500))
 
     def test_reopened_settings_keep_a_chosen_size_over_the_main_window(self):
         self.move_main(0, 0)
@@ -424,9 +453,9 @@ class ProductSettingsTests(unittest.TestCase):
         self.move_main(0, 0)
         full = self.reopen()["rect"][2:]
         minimum = self.app._settings_dialog.minsize()
-        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 0, 600, 440), 30)):
+        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 40, 600, 400), 30)):
             x, y, width, height = self.reopen()["rect"]
-        self.assertTrue(x >= 0 and y >= 0 and x + width <= 600 and y + 30 + height <= 440, (x, y, width, height))
+        self.assertTrue(x >= 0 and y >= 40 and x + width <= 600 and y + 30 + height <= 440, (x, y, width, height))
         self.assertEqual(self.reopen()["rect"][2:], full)
         self.assertEqual(self.app._settings_dialog.minsize(), minimum)
 

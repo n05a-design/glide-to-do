@@ -187,6 +187,8 @@ Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folge
 | `ScrollRouter` statt `BentoViewport`-Eigenlösung, `wait_modal` statt eigenem `grab_set` | nach Etappe A, nur mit messbarem Nutzen und eigener Regression |
 | `listed=False`, Auswahlfelder ab fünf Optionen, flexible Lizenzansicht | nach Umsetzung im Framework die Übergangslösungen aus Abschnitt 6 entfernen |
 
+Auflage aus HQA-027: Ein `BentoGrid` braucht eine vorgegebene Breite, etwa durch ein Canvas-Fenster mit fester Breite; ein Fenster, das seine Breite aus dem Raster bezieht, kann unter macOS endlos umschalten. Bildlaufleisten dürfen beim Ein- und Ausblenden keine Inhaltsbreite ändern. Die vorhandenen Raster des Hosts sind nach Codedurchsicht vom 25.12.2026 nicht betroffen, ein Lauf am Mac dazu steht aus.
+
 ## 10. Herkunft früherer Fassungen
 
 Dieser Abschnitt ist reine Geschichte. Der vollständige frühere Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md).

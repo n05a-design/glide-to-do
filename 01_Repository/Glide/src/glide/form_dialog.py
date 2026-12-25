@@ -200,9 +200,11 @@ def keep_placement(dialog, parent):
         size, position = closed[:2], closed[2:]
         dialog._glide_user_choice = sized or shown[:2] != size, moved or shown[2:] != position
         # Hat nur der Bildschirmrand den Dialog verkleinert oder verschoben, bleibt die eigentliche Wahl gemerkt.
+        # Eine neue Wahl ersetzt sie: Ohne Verschieben des Hauptfensters läuft `place_again` nicht bis zum Ende.
         wished_size, wished_position = getattr(dialog, "_glide_wished", (None, None))
-        closed = (*(wished_size if wished_size and shown[:2] == size else size),
-                  *(wished_position if wished_position and shown[2:] == position else position))
+        dialog._glide_wished = (wished_size if shown[:2] == size else None,
+                                wished_position if shown[2:] == position else None)
+        closed = *(dialog._glide_wished[0] or size), *(dialog._glide_wished[1] or position)
     dialog._glide_closed_at = closed, window_rectangle(parent)
 
 
@@ -255,13 +257,15 @@ def keep_below(content):
     on_settle(dialog, apply)
 
 
-def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=False, open_height=None):
+def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=None):
     """Baut Bildlaufbereich und feste Aktionsleiste in `dialog`.
 
     Rückgabe: `.body` nimmt den Inhalt auf, `.footer` die Schaltflächen
-    (außerhalb des Bildlaufs). `fluid`: Der Inhalt ordnet sich jeder Breite
-    unter (Raster stapeln, Texte brechen um) und verlangt deshalb keine eigene;
-    der Aufrufer legt Mindest- und Öffnungsbreite fest. `open_height` begrenzt
+    (außerhalb des Bildlaufs). `fluid`: Öffnungsbreite eines Inhalts, der
+    sich jeder Breite unterordnet (Raster stapeln, Texte brechen um) und deshalb
+    keine eigene verlangt. Er ist von Anfang an so breit: Mit seiner natürlichen
+    Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl,
+    unter macOS ohne Ende. `open_height` begrenzt
     die Höhe des Inhalts beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
     """
     background = theme["bg"]
@@ -277,7 +281,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=False, open_heigh
     canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left", fill="both", expand=True)
     outer = tk.Frame(canvas, bg=background)
-    window = canvas.create_window((0, 0), window=outer, anchor="nw")
+    window = canvas.create_window((0, 0), window=outer, anchor="nw", width=fluid)
     body = tk.Frame(outer, bg=background)
     body.pack(fill="both", expand=True, padx=pad_x, pady=(pad_y, 0))
     # Ohne gesetzten Anfangsfokus beginnt Tab im Inhalt, nicht bei den Schaltflächen
@@ -306,12 +310,11 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=False, open_heigh
         # Die Leiste erscheint nur bei Bedarf; sonst bleibt die Geometrie unverändert.
         if need > canvas.winfo_height() + 1:
             if not scrollbar.winfo_manager():
-                scrollbar.pack(side="right", fill="y", before=canvas)
-                # Die Leiste steht im rechten Rand: Der Inhalt behält Breite und Flucht zur Aktionsleiste.
-                body.pack_configure(padx=(pad_x, max(0, pad_x - BAR_WIDTH)))
+                # Die Leiste liegt über dem rechten Rand des Inhalts und ändert keine Breite. Sonst bricht der
+                # Text beim Ein- und Ausblenden anders um, und unter macOS schaltet die neue Höhe sie endlos um.
+                scrollbar.place(relx=1, rely=0, relheight=1, anchor="ne")
         elif scrollbar.winfo_manager():
-            scrollbar.pack_forget()
-            body.pack_configure(padx=pad_x)
+            scrollbar.place_forget()
         canvas.itemconfigure(window, width=width, height=height)
         canvas.configure(scrollregion=(0, 0, width, height))
         # Erst mit angeordnetem Bildlaufbereich folgt der Bildlauf dem Fokus (kein Bildlauf aus einem Zwischenzustand).

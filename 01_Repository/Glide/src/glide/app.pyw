@@ -35709,10 +35709,10 @@ class ListApp:
         # zweispaltig und gequetscht zugleich.
         dialog.minsize(560, 440)
 
-        # Gemeinsames Gerüst (M3.4.2b): Der Bildlauf folgt dem Fokus, die
-        # Aktionsleiste bleibt stehen.
+        # Gemeinsames Gerüst (M3.4.2b): Der Bildlauf folgt dem Fokus, die Aktionsleiste bleibt stehen.
+        opening_width = ResponsiveColumns.required_width(chrome=2 * self.DIALOG_PAD_X + 40)
         form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y,
-                                 footer_gap=12, fluid=True)
+                                 footer_gap=12, fluid=opening_width)
         inner, footer, sync_scroll = form.body, form.footer, form.fit
 
         title_label = glide_form.wrapped_label(inner, self.theme, title, app_font(16, "bold"), width=640)
@@ -36385,7 +36385,7 @@ class ListApp:
         title_entry.bind("<Return>", submit)
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
-        self._center_dialog(dialog, min_width=ResponsiveColumns.required_width(chrome=2 * self.DIALOG_PAD_X + 40))
+        self._center_dialog(dialog, min_width=opening_width)
         self._schedule_windows_chrome_theme(dialog)
         title_widget.focus_set()
         if editing:
@@ -72890,7 +72890,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             pass
         fenster = self._new_dialog(glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"), minsize=(820, 620))
         self._project_dashboard_window = fenster
-        form = glide_form.build(fenster, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=0, fluid=True)
+        form = glide_form.build(fenster, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=0, fluid=900)
         kopf = tk.Frame(form.body, bg=self.theme["bg"])
         kopf.pack(fill="x", pady=(0, 4))
         tk.Label(kopf, text=glide_i18n.t("ui.project_dashboard.title", "Projektübersicht"), bg=self.theme["bg"], fg=self.theme["text"],
@@ -73924,7 +73924,7 @@ class TemplateDraft(ListApp):
     def edit(self):
         dialog = self.dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.edit_template.edit_template", "Vorlage bearbeiten"), background=self.theme["bg"],
                                                              minsize=(800, 640))
-        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=16, fluid=True)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=16, fluid=1050)
         body, footer = form.body, form.footer
         tk.Label(body, text=glide_i18n.t("ui.edit_template.edit_template", "Vorlage bearbeiten"), font=app_font(16, "bold"),
                  bg=self.theme["bg"], fg=self.theme["text"]).pack(anchor="w")

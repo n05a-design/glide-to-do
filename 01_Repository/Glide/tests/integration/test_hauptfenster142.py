@@ -119,6 +119,18 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.assertEqual(self.window.fitted(self.root, f"1000x{room - 20}+100+{top + 5}", (0, 0, 1280, 720)),
                          f"1000x{room - 20}+100+{top + 5}")
 
+    def test_adjusted_window_does_not_stick_out_sideways(self):
+        """So breit wie der Bildschirm und bei x = 100 gemerkt, ragte das Fenster 100 px nach rechts hinaus."""
+        self.screen = "150"
+        left, top, width, room = self.window.available(self.root)
+        fitted = self.window.fitted(self.root, f"{width}x860+100+50", (0, 0, width, 720))
+        self.assertEqual(fitted, f"{width}x{room}+{left}+{top}")
+        self.assertEqual(self.window.fitted(self.root, f"1000x{room}+-300+100", (0, 0, 1280, 720)), f"1000x{room}+{left}+{top}")
+        self.assertEqual(self.window.fitted(self.root, f"1000x{room}+-300+100", (-1280, 0, 2560, 720)), f"1000x{room}+-300+{top}",
+                         "ein Bildschirm links daneben")
+        beside = f"{width}x{room}+100+{top}"
+        self.assertEqual(self.window.fitted(self.root, beside, (0, 0, width, 720)), beside, "eigene Lage bleibt")
+
     def test_compact_mode_fits_the_smallest_screen(self):
         self.screen = "200"
         self.window.open_with(self.root, 860, self.room()[1])
@@ -141,6 +153,52 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.app.leave_compact_mode()
         self.wait(lambda: (self.root.winfo_width(), self.root.winfo_height()) == (1000, self.room()[1]))
         self.assertEqual(self.root.minsize(), (860, self.room()[1]))
+
+    def body_widths(self, build):
+        """Alle Breiten, die der Inhalt eines Formulardialogs beim Aufbau und bei Größenwechseln annimmt."""
+        seen = []
+        original = self.mod.glide_form.build
+
+        def watched(dialog, *args, **kwargs):
+            form = original(dialog, *args, **kwargs)
+            form.body.bind("<Configure>", lambda event: seen.append(event.width), add="+")
+            return form
+
+        with patch.object(self.mod.glide_form, "build", watched):
+            build()
+        return seen
+
+    def test_scrollbar_never_changes_the_width_of_the_form(self):
+        """Mac-Hänger: Der Inhalt sprang mit der Bildlaufleiste zwischen 502 und 522 px, seine Höhe schaltete sie um."""
+        self.app.settings["ui_font_size"] = "sehr_gross"
+        self.app.apply_ui_font()
+        item = self.app.new_item("Erste Zeile\nZweite Zeile", kind="long")
+        margin = 2 * self.app.DIALOG_PAD_X
+        opening = self.mod.ResponsiveColumns.required_width(chrome=margin + 40)
+
+        def resize(dialog, parent=None):
+            for size in ("560x440", "560x1000", f"{opening}x500", "560x440"):
+                dialog.geometry(size)
+                self.run_.idle(6)
+            dialog.destroy()
+
+        with patch.object(self.app, "run_modal", resize):
+            seen = self.body_widths(lambda: self.app.item_form_dialog(mode="edit", item=item))
+        # Nur die beiden Fensterbreiten: Jeder Sprung durch die Leiste käme als dritte Breite hinzu.
+        self.assertEqual(set(seen), {560 - margin, opening - margin}, seen)
+
+    def test_project_overview_never_measures_its_own_columns(self):
+        """Mac-Hänger: Ohne feste Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl."""
+        scaling = self.root.tk.call("tk", "scaling")
+        self.addCleanup(self.root.tk.call, "tk", "scaling", scaling)
+        self.root.tk.call("tk", "scaling", float(scaling) * 2)
+        self.app.apply_ui_font()
+        task = self.app.new_item("Aufgabe", due="2026-12-28")
+        self.app.lists.append(self.app.new_list_object("Projekt mit einem längeren Namen", [task]))
+        seen = self.body_widths(self.app.show_project_dashboard)
+        self.run_.idle(6)
+        self.assertEqual(set(seen), {900 - 2 * self.app.DIALOG_PAD_X})
+        self.app._project_dashboard_window.destroy()
 
     def test_item_form_follows_the_keyboard_focus(self):
         """M3.4.2b: Tab holt jedes Bedienelement der Punktmaske in den sichtbaren Bereich."""
