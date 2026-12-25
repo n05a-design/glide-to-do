@@ -11,9 +11,9 @@ Am 04.11.2026 zusammengeführt und gekürzt: historische Sitzungs- und Lieferzus
 | [Übergabe](Glide_Uebergabe.md) | Einstieg: aktueller Git-/Arbeitskopienstand, Prüfbelege, Archivstatus und offene Tore |
 | [Meilenstein-Plan v1.0](Glide_Meilenstein_v1_Plan.md) | Verbindlicher Schnittpunkt und Fahrplan für Release Version 1.0 (Homebrew, winget, i18n, D93) |
 | [Entwicklungsplan](Glide_Entwicklungsplan.md) | Einzige Roadmap mit Aufgabenstatus, Paketgrenzen und offenen Entscheidungen |
-| [E07-A STEPS](Ecosystem/E07A_STEPS_Integration.md) | Vorbereiteter, separater Integrationsauftrag für STEPS (E07-A, früher E03); Übergabe erst nach Freigabe des E06-Checkpoints |
-| [E07-B Chess & Chains](Ecosystem/E07B_Chess_and_Chains_Integration.md) | Vorbereiteter, separater Integrationsauftrag für Chess & Chains (E07-B, früher E03); Übergabe erst nach Freigabe des E06-Checkpoints |
-| [G6: Integrationsmatrix und Plan](Glide_G6_Integrationsmatrix_und_Plan.md) | Tatsächlicher Integrationsstand von D113/D114 in Glide, Einstellungsinventar, Reference-Edition-Bewertung, Arbeitspakete G6.1 bis G6.6 und Owner-Entscheidungen (Entscheidungsvorlage, keine Umsetzung) |
+| [E07-A STEPS](Ecosystem/E07A_STEPS_Integration.md) | Ausführbarer Übernahmeauftrag für STEPS (E07-A, früher E03) auf Checkpoint `c4f322ae`; Beginn erst mit eigenem Inhaberauftrag |
+| [E07-B Chess & Chains](Ecosystem/E07B_Chess_and_Chains_Integration.md) | Ausführbarer Übernahmeauftrag für Chess & Chains (E07-B, früher E03) auf Checkpoint `c4f322ae`; Beginn erst mit eigenem Inhaberauftrag |
+| [G6: Integrationsmatrix und Plan](Glide_G6_Integrationsmatrix_und_Plan.md) | Tatsächlicher Integrationsstand von D113/D114 in Glide, Einstellungsinventar, Reference-Edition-Bewertung, Arbeitspakete G6.1 bis G6.6, Produktvergleich für Glide, STEPS und Chess & Chains, HQA-Rückschau und Übernahmeetappen |
 | [Glide 1.4 Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) | Verbindliche Soll-/Ist-Matrix der Unified Foundation mit Zuständen, Nachweisen, D116-Typmatrix, Checkpoint, Roadmap 1.4.x und Abnahmekriterien der offenen Pakete |
 | [Glide 1.4.0 Release-Readiness](Glide_1_4_Release_Readiness.md) | Aktuelles Release-Gate-Register, Referenzstand, Distributions- und Updateprüfungen, GO/NO-GO. |
 | [Analyse](Glide_Analyse.md) | Datierte technische und fachliche Befunde mit Quellenstand und Prüfgrenzen |
