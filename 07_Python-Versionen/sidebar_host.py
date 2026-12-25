@@ -31,6 +31,9 @@ from glide_shell.workspaces import (
 )
 
 SYSTEM_ICON_WIDTH = 28
+# Entspricht dem festen linken Zellabstand der Systemnavigation (ttk.Treeview, 4 px).
+SYSTEM_TEXT_GAP = glide_design.SPACING[4]
+SYSTEM_TEXT_INSET = SYSTEM_ICON_WIDTH + SYSTEM_TEXT_GAP
 SYSTEM_ICON_RISE = 2
 _MISSING = object()
 _DEFAULT_LABELS = {
@@ -39,6 +42,31 @@ _DEFAULT_LABELS = {
     "show": "Leiste einblenden",
     "settings": "Einstellungen",
 }
+
+
+def label_text_gap(label):
+    """Packabstand hinter der Symbolspalte, mit dem der Text eines Labels auf der Textachse beginnt.
+
+    Tk zählt Rahmen und Innenabstand des Labels vor den Text; die Vorgabe für
+    den Rahmen unterscheidet sich je Plattform (Windows 2 px, X11 1 px).
+    """
+    own = sum(label.winfo_pixels(label.cget(option)) for option in ("borderwidth", "padx", "highlightthickness"))
+    return max(0, SYSTEM_TEXT_GAP - own)
+
+
+def pack_caption(label, start=0, pady=0):
+    """Packt eine Zeilenbeschriftung auf die Textachse; `start` ist die noch freie Breite davor."""
+    label.pack(side="left", fill="x", expand=True, padx=(start + label_text_gap(label), 0), pady=pady)
+
+
+def paint_collapsed_header(label, marker_image, theme, text):
+    """Eingeklappte Ansichten: Pfeil und Text auf den Achsen der Systemnavigation (HQA-017)."""
+    marker = marker_image(label, "▸", label.cget("font"), theme["muted"])
+    slot = tk.PhotoImage(master=label, width=SYSTEM_TEXT_INSET, height=marker.height())
+    slot.tk.call(slot, "copy", marker, "-to", (SYSTEM_ICON_WIDTH - marker.width()) // 2, 0)
+    label._icon_slot = slot
+    label.configure(text=text, image=slot, compound="left", bd=0, padx=0, pady=2,
+                    bg=theme["card"], fg=theme["muted"])
 
 
 def sidebar_labels(translate=None):
@@ -557,7 +585,7 @@ class _SettingsNavigationButton(_SettingsButton):
         self.symbol_shift = app.symbol_row_shift(SETTINGS_GLYPH) - SYSTEM_ICON_RISE
         super().__init__(parent, host.labels["settings"], host.on_settings, host.roles, variant="quiet",
                          size="small", font=app.sidebar_section_font(), text_anchor="w",
-                         text_inset=SYSTEM_ICON_WIDTH + 3)
+                         text_inset=SYSTEM_TEXT_INSET)
 
     def _surface(self, parent):
         if getattr(self, "enabled", False) and (self.hovered or self.pressed):

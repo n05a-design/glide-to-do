@@ -1,6 +1,6 @@
 # Grafik-Master und zentrale Logo-Übersicht
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
 
 Am 05.11.2026 zusammengeführt und gekürzt: alle aktiven Logo-Quellen, Verwendungen und künftigen Aktualisierungsschritte stehen hier. Frühere Logo-Dateien sind auf ausdrücklichen Benutzerauftrag im Grafikarchiv erhalten; diese Ausnahme betrifft Grafiken, keine zusätzlichen Dokumentarchive.
 
@@ -38,8 +38,8 @@ App-Pfade ohne Projektpräfix beziehen sich auf `01_Repository/Glide`; die Grafi
 | Website-/Browser-Favicon und SVG-/PNG-Vorschauen | `20_Grafik_Master/03_Fav-Icon/favicon.svg`, `.ico`, `favicon-{16,32,64,256,512}.png` | Generator ausführen; bei tatsächlicher Webnutzung Deployment und Browsercache gesondert aktualisieren |
 | Startbare Python-Lieferfassung | `07_Python-Versionen/logo.py`, `brand.py`, `svg_geometry.py`, Appdatei und `resources/logo` | `scripts/pflege/abgleich_07.py` ausführen und Hashgleichheit prüfen |
 | Dokumentation / GitHub-README / Produktidentität | Root-README, `01_Repository/Glide/README.md`, `assets/marketing`, `docs/decisions/PRODUCT_IDENTITY.md`, Assets-/Paket-README | README-Symbol und Bildlinks prüfen. Reale Aufnahmen mit isoliertem Showcase erneuern und jede Ansicht einmal zeigen. |
-| GitHub-Kartenvorschau | `assets/marketing/github-social-preview.png` und Repository → Settings → General → Social preview | English-first-Markenkarte mit App-Symbol, Leittext und aktueller Showcase-Aufnahme. Die Karte misst 1280 × 640 px und bleibt unter 1 MB. Das GitHub-Social-Preview-Feld muss separat in den Repository-Einstellungen aktualisiert werden. Die README-Galerie wird über den Repository-Branch aktualisiert. |
-| Projektseite und Demo | `assets/marketing/`, `tests/tools/projektseite_aufnahmen.py`, `05_Probelisten_Testdaten/Showcase/` | Ansichten mit dem aktuellen Build aufnehmen. Je Bild ein eigener Arbeitskontext. Alte Marketing-Bilder aus dem aktiven Ordner entfernen. |
+| GitHub-Kartenvorschau | `assets/marketing/1.4/github-social-preview-en.png` (bisher `assets/marketing/github-social-preview.png`) und Repository → Settings → General → Social preview | English-first-Markenkarte mit App-Symbol, Leittext und aktueller Showcase-Aufnahme. Die Karte misst 1280 × 640 px und bleibt unter 1 MB. Das GitHub-Social-Preview-Feld muss separat in den Repository-Einstellungen aktualisiert werden. Die README-Galerie wird über den Repository-Branch aktualisiert. |
+| Projektseite und Demo | `assets/marketing/`, `tests/tools/projektseite_aufnahmen.py`, `05_Probelisten_Testdaten/Showcase/` | Ansichten mit dem aktuellen Build aufnehmen. Je Bild ein eigener Arbeitskontext. Bilder der Projektseiten liegen je Version in einem Unterordner, zuletzt `1.4/`. |
 | Bestehende native Lieferpakete und installierte Kopien | `build/windows`, `build/macos`, Downloads/Installationsziele | Nur durch neuen geprüften nativen Bau und bewusste Lieferung ersetzen; Ressourcen nicht nachträglich in signierte Pakete kopieren |
 | Historische QA-Bilder, Originalreferenzen und alte Pakete | datierte Nachweise / Grafikarchiv | Als historische Belege unverändert lassen; nicht als aktuellen Logo-Stand verwenden |
 

@@ -1,6 +1,6 @@
 # Import and export – Glide user guide
 
-Status as of 24.11.2026 · Glide 1.4.0 · Task format 27
+Status as of 24.12.2026 · Glide 1.4.1 · Task format 27
 
 **Deutsch:** [Funktionen §11 Import, Ausgabe und Austausch](../20_FUNKTIONEN.md#11-import-ausgabe-und-austausch), [Austauschformat](../06_DATA_BACKUP_MIGRATION.md#austauschformat-glideexchange) · [Guide contents](README.md) · Previous: [Pixel workshop](08-pixel-workshop.md) · Next: [Backups](10-backups.md)
 
@@ -44,4 +44,4 @@ Glide itself never contacts an AI service. You exchange files with a tool of you
 - **Provide for AI …** writes a `.glideexchange` request or a `.glidecontext` package, or copies it to the clipboard. It contains your selected context, instructions and the response schema. Five built-in instructions help, for example splitting a note into tasks or suggesting labels. You can also write your own instructions. **Preview …** shows the exact content before anything leaves the dialog.
 - **Import AI result …** reads the answer. New tasks are added after a preview. A change proposal is checked field by field and marked applicable, conflict, not found or invalid. Only applicable changes are applied, after an automatic pre-backup, as one undo step.
 - **Show exchange format …** shows the exchange format specification.
-- **Export AI skill …** exports the **`glide-to-do` agent skill**. It lets AI agents with skill support prepare Glide import files. Installation for each agent is in the [skill README](../../skills/glide-to-do/README.md).
+- **Export AI skill …** exports the **`glide-to-do` agent skill**. It lets AI agents with skill support prepare Glide import files. Installation for each agent is in the [skill README](../../skills/glide-to-do/README.md). The skill is also available as a separate ZIP file on the [release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1).

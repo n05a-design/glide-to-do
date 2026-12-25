@@ -1,6 +1,8 @@
 # GLIDE – PROFESSIONAL PRODUCT VISUALS & MARKETING ASSET PRODUCTION
 
-Stand 23.12.2026 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.0
+Stand 24.12.2026 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.1
+
+**Fortschreibung 24.12.2026:** Nächstes Release ist 1.4.1. Für neue Aufnahmen gilt der fertige Kandidat 1.4.1 statt 1.4.0, auch in Dateinamen, Befehlen und Register. Bis dahin keine neuen Serien aufnehmen.
 
 Du produzierst die Bildwelt für Glide: echte Produktaufnahmen, Detailbilder, Kompositionen, Mockups, Kurzvideos und Exporte für Web, GitHub, Social Media, Presse und Release-Kommunikation. Du arbeitest als Art Director und Produktionsingenieur zugleich. **Führe die Arbeit aus. Schreibe kein weiteres Konzept.** Strategie und Gestaltungsregeln stehen in diesem Auftrag. Eigene Entscheidungen triffst du dort, wo Abschnitt 14 sie dir überlässt.
 
@@ -139,7 +141,7 @@ Deutsche Texte sind vom Inhaber vorgegeben und bleiben im Wortlaut. Englische Fa
 
 | Nr. | Überschrift | Motive |
 |---|---|---|
-| 01 | Hero mit Marken-Claim | gewählter Pilot |
+| 01 | Hero mit Marken-Claim | H-B dunkel |
 | 02 | Ein Gedanke. Viele Möglichkeiten. | M02, M06 |
 | 03 | Mach deinen Tag planbar. | M03, F04, F06 |
 | 04 | Deine Projekte im Zusammenhang. | M01, F02, F03 |
@@ -241,7 +243,16 @@ Die dunkle Fassung ist eine eigene Komposition und keine Farbumkehr. Bei direkte
 
 ### 7.1 Drei gleichrangige Hero-Piloten
 
-Alle drei werden mit demselben Aufwand ausgearbeitet. Es gibt keine Rangfolge und keine Empfehlung im Dateinamen. **Der Inhaber wählt anhand der real produzierten Motive.** H-C ist die vorläufige Tendenz des Inhabers; das ist kein Grund, H-A oder H-B schwächer auszuarbeiten.
+Alle drei werden mit demselben Aufwand ausgearbeitet. Dateinamen enthalten keine Rangfolge und keine Empfehlung.
+
+**Bildpriorität des Inhabers (24.12.2026), ab jetzt für jede weitere Produktion verbindlich:**
+
+1. H-B dunkel als Einstieg, mit dem konkreten Zeitblock zur Bildauswahl.
+2. H-A dunkel und hell, gleichwertig.
+3. H-B hell als Kontrast.
+4. H-C dunkel als Verbindung von Tag und Projekt.
+
+Dunkle Darstellungen überwiegen. Helle zeigen gezielt die Vielseitigkeit. Mehrere Perspektiven sind erwünscht.
 
 **H-A · Kreative Projektpinnwand**
 
@@ -662,7 +673,7 @@ Trage Programmversion, Ergebnis und Abweichungen ein und lege ein Bild der geöf
 | Web-Abschnitte | M02, M03, M05–M10, Details aus F | MA oder freigestelltes Fenster mit Transparenz (PNG-Master, WebP-Export) |
 | Web mobil | eigene Komposition K6 oder G5 | ME-Zuschnitt, 1080 und 720 px breit; nie das verkleinerte Desktopbild |
 | GitHub-Vorschau | im Pilot je Hero eine Fassung: Ausschnitt stark vergrößert, englischer Claim, Logo, keine Versionsnummer | 1280×640, PNG oder JPG unter 1 MB; bei 320 px Breite noch erkennbar |
-| README | gewählter Hero, M03, M02, M05, M07 in dieser Folge, danach höchstens vier aus F | 1920 px breit, je Bild höchstens 400 KB, alle zusammen höchstens 3 MB; Hell/Dunkel über `<picture>` |
+| README | H-B, H-A, M05, M02, aufklappbar F10, F08 und F01, danach H-C; M07 bei den Funktionen. M03 nicht zusätzlich zu H-B | 1920 px breit, je Bild höchstens 400 KB, alle zusammen höchstens 3 MB; Hell/Dunkel über `<picture>` |
 | Instagram | K6, Karussell M06 | 1080×1350, 1080×1080, Story 1080×1920; Wichtiges mittig für das Profilraster |
 | LinkedIn | M01, M02, Karussell | 1200×627, 1080×1080 |
 | X, Mastodon | M01, M05 | 1280×720, 1080×1080 |

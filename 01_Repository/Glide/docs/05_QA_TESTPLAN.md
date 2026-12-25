@@ -101,7 +101,7 @@ Eigene Austauschaufträge zusätzlich an beiden Eingängen prüfen: Feldvalidier
 
 **UI-Nachlauf 02.11.2026:** `test_arbeitsmodi.py --fall ansichtssymbole` prüft Symbolvertrag/Klartextnamen/aktive Ansicht/Tastatur in vier Größen-/Schriftkombinationen und alle drei Zeilenaktionen. `beta350` prüft zusätzlich reale X-/Y-Kanten der Block-Einfügemarke; `test_aufgaben3380.py --fall klicks` begrenzt die tatsächlichen Textboxen aller Zeilenknöpfe, auch im Schrift-Rückfall. `test_wiederanlauf.py --fall freigabe` prüft Rückmeldung und unveränderte Original-/Einstellungsbytes bei gesperrtem Hintergrundwechsel. [Nachweise](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/oberflaeche_2026-11-02/README.md).
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27
 
 **1.3.0-Nachlauf 05.12.2026 (T323/T325):** Die KI-Anzeigeablesung wertet Kopf- und Folgezeilen umgebrochener Langtexte aus, verlangt den vollständigen Text als ganze Wörter und wartet den Nachumbruch ab; `gegenprobe_zeilentext()` sichert fehlende und veränderte Inhalte rot ab. [Nachweis](07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026).
 
@@ -144,6 +144,8 @@ Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27
 **3.67.0 – Shell-Paket 4, Erscheinungsbild und Bedienelemente:** `test_custom_controls.py` (T312, aktuell 12 Fälle) prüft eigene Canvas-Steuerelemente (`custom_controls.py`, M098), einschließlich wiederkehrender ButtonFlow-Breiten und Neuvermessung nach echter Fenstergrößenänderung. Entkopplung über Host-Hooks, Modulbudget WA-50 und Shell-Importregel D86. [Nachweis](07_QA_BERICHT.md#prüfstand-3670--shell-paket-4-custom_controlspy-16112026).
 
 **3.66.0 – Agenten-Skill-Zentrierung (D92):** `test_agenten_skill.py` (T321, 15 Fälle) sichert die Formatbindung an Aufgabenformat 26; `test_ki_ausgabe_darstellung.py` (T325) prüft die optische Darstellung von KI-Ausgaben im GUI. [Nachweis](07_QA_BERICHT.md#prüfstand-3660--agenten-skill-zentrierung-und-ki-darstellungsprüfung-16112026).
+
+**1.4.1 – Dialoge und Anfangsfokus (M3.4.2, HQA-018, HQA-019):** `test_dialoge_m342.py` prüft die Aktionsleisten von 26 Dialogen und auf 1280 × 720 und 960 × 540 auch ihre Lage (HQA-021), `test_korrekturen141.py` den Fokus der Schnellerfassung, den Kompaktmodus und das Stundenraster. `test_modalvertrag.py` prüft zusätzlich den Anfangsfokus, auch bei verspätet angezeigtem Feld. Unter Windows zusätzlich bei 150 und 200 % ansehen.
 
 **3.65.0 – Fokusrückgabe (D87):** `test_modalvertrag.py` prüft in `fokus`, `fokus_verschoben`, `fokus_verschachtelt`, `fokus_ziel_weg` und `fokus_drittes_fenster`, dass der Fokus nach dem Schließen ins aufrufende Fenster zurückkehrt, ein verschwundenes Ziel ohne Fehler auf das Fenster fällt und ein drittes Fenster seinen Fokus behält. Drei neue Gegenproben entfernen Rückgabe, Merken und Fremdfensterschutz. Ohne Systemfokus des Prüfprozesses zählt, was sich das Fenster merkt (`focus_lastfor`). Die Sichtprüfung am Mac bleibt Handarbeit (D87, [Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md#offene-sichtprüfung-3650-fokusrückgabe-d87)).
 

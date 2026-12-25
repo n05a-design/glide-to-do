@@ -35,6 +35,18 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## Glide 1.4.1: HQA-018 bis HQA-022 und M3.4.2 (24.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 21 Fällen und 14 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
+
+Native Mac-Prüfung auf `527a5452` und `4bae1919` (macOS 27.3.1, Tk 9.1.0): Paket, DMG und Startprobe grün, kein Produktfehler. Zwei Prüfungen maßen auf dem Mac falsch und sind korrigiert; der Gegentest auf dem Mac ist auf `5ee8f2ca` grün. `dialog_messung.py` hielt die macOS-Vorgabe von 15 px für eine eigene Mindesthöhe und maß vier Dialoge damit statt mit 400 px. `kompakt_verlorenes_loslassen` holte Glide nach dem Wechsel zum Finder im Hintergrundmodus nicht zurück, die folgende Taste kam deshalb nicht an. Die Erwartungen beider Prüfungen sind unverändert.
+
+Die Windows-Vollprüfung auf `4bae1919` war in `test_modalvertrag.py` rot. `fokus_drittes_fenster` traf einen Produktfehler aus HQA-018: Der verzögerte Anfangsfokus eines Dialogs nahm einem inzwischen geöffneten dritten Fenster den Fokus. Er ist behoben, die neuen Fälle `fokus_drittes_sofort` und `fokus_drittes_ausstehend` belegen ihn. Der letzte Fokusversuch wartet außerdem auf ein geöffnetes, noch nicht angezeigtes Fenster, weil Tk dessen Fokuswunsch sonst verwirft. `escape` schickte die Taste nach festen 40 ms, bevor der Dialog den Fokus hatte; der Fall wartet jetzt höchstens 5 s auf diesen Fokus und scheitert, wenn er ausbleibt. Beides ist unter Linux vorher rot und nachher grün; der Gegentest unter Windows ist auf `876b8897` grün (Fälle 6 von 6, Gegenproben 14 von 14).
+
+HQA-021: Auf kleinen Bildschirmen (Full HD bei 150 und 200 %) ragten Dialoge samt Schaltflächen unter die Taskleiste. `test_dialoge_m342.py` prüft deshalb auch die Lage auf 1280 × 720 und 960 × 540; der vorherige Stand scheitert mit 41 Überständen, der neue besteht (Linux/Tk 8.6, simulierter Bildschirm). Windows bestätigte auf `aff0db30` die Lage über der Taskleiste und zeigte bei 960 × 540 noch 6 bis 8 px Überstand rechts, weil der seitliche Fensterrahmen fehlte. Er zählt jetzt mit; auf `a942ecd6` ist die Prüfung unter Windows und macOS grün.
+
+HQA-022: Der Sicherungsübersicht fehlte das Suchfeld, die Tabelle schnitt unter Windows Zeilen ab. Die Dialogmessung überging nicht angeordnete Elemente und meldet sie jetzt; der vorherige Stand ist damit rot, der neue grün (Linux/Tk 8.6). Windows und macOS stehen dafür aus. `test_tagpaket33314.py` blieb seit HQA-018 unter Linux hängen, weil es Escape vor dem Anfangsfokus des Zeitblockdialogs schickte; der Test wartet jetzt höchstens 5 s auf diesen Fokus.
+
 ## HQA-016 Einstellungen im fertigen Paket (24.12.2026)
 
 Release-blockierender Befund aus der Paketprüfung unter Windows, unter macOS bestätigt. Die bisherigen grünen Paketjobs belegen das Öffnen der Einstellungen nicht. Seit dieser Korrektur gehört es zur Startprobe beider Pakete. Einzelheiten stehen im [HQA-Register](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar).
@@ -1914,7 +1926,7 @@ Quellstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-expe
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.4.0
+# QA-Bericht – Glide 1.4.1
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -3015,7 +3027,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 

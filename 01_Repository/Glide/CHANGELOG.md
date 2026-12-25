@@ -1,8 +1,38 @@
 ﻿# Änderungsverlauf
 
-## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026, vorgesehen für 1.4.1)
+## 1.4.1 – 24.12.2026
+
+Vorabversion, unsigniert. Entwicklungskandidat, noch nicht veröffentlicht. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden.
+
+- Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.
+- Listen und Ordner ohne eigenes Pixelsymbol zeigen in der Seitenleiste und unter „Angeheftet“ ein Standardsymbol ihrer Art.
+- Seitenleiste: „Mehr anzeigen“ blendet Labels, Vorlagen und Papierkorb ein; „Einstellungen“ sitzt fest am unteren Rand.
+- Aufgabeninspektor: einheitliche Feldmaße, klarere Abschnitte und bei ausreichender Breite zwei Spalten.
+- Archivierte Listen und Ordner lassen sich direkt in ihrer Kachel mit „Aus Archiv zurückholen“ wiederherstellen.
+- Datei › Neu anlegen › Aus Vorlage öffnet die Vorlagenauswahl direkt aus dem Hauptmenü.
+- Formulardialoge behalten ihre Schaltflächen auch bei wenig Platz sichtbar, scrollen den Inhalt und brechen lange Titel um.
+- Behoben (macOS): Symbole erscheinen beim ersten Start zuverlässig, und gleichzeitige Aufrufe der Einstellungen öffnen nur einen Dialog.
+- Der Agenten-Skill 1.6 ist mit Glide 1.4.1 abgeglichen.
+- Die PDF-Bibliothek pypdf 7.4.2 enthält Sicherheitskorrekturen.
+- Schnellerfassung und andere Dialoge öffnen mit dem Cursor im ersten Eingabefeld. Vorher ging sofort getippter Text verloren.
+- Druck, Kalenderexport, KI-Import, App-Sicherung, „Daten und Sicherheit“ und die Verwaltungsdialoge halten ihre Schaltflächen auch in kleinen Fenstern und bei großer Skalierung erreichbar.
+- Dialoge bleiben auf kleinen Bildschirmen vollständig sichtbar, etwa bei Full HD mit 150 oder 200 % Skalierung. Vorher konnten Schaltflächen unter der Taskleiste liegen.
+- Sicherungsübersicht: Das Suchfeld ist wieder sichtbar, die Tabellenzeilen sind nicht mehr abgeschnitten.
+- Kompaktmodus: Der Knopf „More“ ist in der englischen Oberfläche wieder sichtbar, lange Aufgabentitel enden mit „…“.
+- Die Überschrift des Stundenrasters erscheint in der englischen Oberfläche auf Englisch.
+- „KI-Skill exportieren“ findet den Skill jetzt auch im fertigen Paket.
+- Verkleinerte Fotos erscheinen unter Windows und Linux nicht mehr als grobes Mosaik.
+- Die Einträge der Seitenleiste beginnen an derselben Textkante.
+
+Technischer Stand: App 1.4.1, Glide-System V1.141.21, Glide Shell 0.23.2, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
+
+## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026)
 
 Startseite, Heute, „Mehr anzeigen“, „Angeheftet“, Seiten, Listen, Notizen, Zeichnungen und Einstellungen beginnen an derselben Textkante. Bisher lagen bis zu 5 px dazwischen. Eingeklappte Ansichten und angeheftete Einträge folgen derselben Kante.
+
+## Dokumentation: Projektseiten zu 1.4.1 (24.12.2026)
+
+Kein Produktcode, keine Versionsänderung. Projektseiten auf Deutsch und Englisch, Installationsanleitung, Handbucheinstiege und technische README beschreiben Glide 1.4.1, das nächste Release, und verweisen für Pakete und Prüfsummen auf die Release-Seite. Neue Bilder liegen unter `assets/marketing/1.4/`. Kreativkonzept, Motivzuordnung und ein Formular für die Windows-Abnahme sind ergänzt.
 
 ## HQA-014 Kopfzeile nach dem Kompaktmodus (24.12.2026)
 
@@ -125,23 +155,6 @@ Keine Versionsänderung von App, System, Shell, Bento oder Formaten. **pypdf 7.4
 ## Dependency-Pflege: pypdf 7.4.1, CodeQL-Action 4.39.7 (21.12.2026)
 
 App, System, Shell, Bento und Formate unverändert (kein Versionsschnitt durch Bauabhängigkeiten). **CodeQL-Action 4.39.7** (PR 272, Commit-Pin `536ab0cf…` bestätigt als Tag v4.39.7): schließt GHSA-r4rr-x8p7-qv2x (Registry-Tokens aus `init` konnten in späteren Schritten, Debug-Artefakten oder dem Actions-Cache sichtbar werden); `codeql.yml` setzt `tools` nicht und behält `contents: read` (Analyse zusätzlich `security-events: write`). **pypdf 7.4.1** (PR 273, Sicherheit: Speicherbegrenzung für den ASCII85-Filter, keine Weiterreichung dekodierter XObject-/XMP-Ströme): Pins und Hashes beider Plattformen gegen die PyPI-Originaldateien geprüft (Wheel `0704ea47…`, Quellpaket `b4bea2fa…`, selbst berechnet), Lizenzbeleg byteidentisch zu 7.3.1 (SHA-256 `a97ac230…` unverändert), Manifest auf Version und Quelle 7.4.1 nachgeführt. pypdf ist nicht nur Bauabhängigkeit: `ai_workspace.extract_pdf_worker` liest damit optional PDF-Text und `package_spec` nimmt es als verstecktes Import in die Pakete auf; Rückfall ohne Modul bleibt `backend_missing`. Gleichheit mit 7.3.1 an synthetischen PDF (Text, verschlüsselt, beschädigt, abgeschnitten) und `test_ai_workspace` belegt. **Neu:** `scripts/pflege/pruefe_bauabhaengigkeiten.py` (prüft Pins, Hashes, Plattformparität, BUILD-Listen, Manifest und Lizenzbelege; `--artefakte` vergleicht mit PyPI, `--schreiben` führt nur Version/Quelle bei byteidentischem Beleg nach); die Paritätsprüfung in `test_paket_macos_licenses` umfasst jetzt pypdf und alle gemeinsam gepinnten Pakete samt Hashes. `dependabot.yml`: pypdf (ausgeliefert) und die Paketierungswerkzeuge (nur Bau) bilden getrennte Gruppen.
-
-## 1.4.0 – 24.12.2026
-
-Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0 und 1.3.1, die nicht veröffentlicht wurden.
-
-- Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.
-- Listen und Ordner ohne eigenes Pixelsymbol zeigen in der Seitenleiste und unter „Angeheftet“ ein Standardsymbol ihrer Art.
-- Seitenleiste: „Mehr anzeigen“ blendet Labels, Vorlagen und Papierkorb ein; „Einstellungen“ sitzt fest am unteren Rand.
-- Aufgabeninspektor: einheitliche Feldmaße, klarere Abschnitte und bei ausreichender Breite zwei Spalten.
-- Archivierte Listen und Ordner lassen sich direkt in ihrer Kachel mit „Aus Archiv zurückholen“ wiederherstellen.
-- Datei › Neu anlegen › Aus Vorlage öffnet die Vorlagenauswahl direkt aus dem Hauptmenü.
-- Formulardialoge behalten ihre Schaltflächen auch bei wenig Platz sichtbar, scrollen den Inhalt und brechen lange Titel um.
-- Behoben (macOS): Symbole erscheinen beim ersten Start zuverlässig, und gleichzeitige Aufrufe der Einstellungen öffnen nur einen Dialog.
-- Der Agenten-Skill 1.6 ist mit Glide 1.4.0 abgeglichen.
-- Die PDF-Bibliothek pypdf 7.4.2 enthält Sicherheitskorrekturen.
-
-Technischer Stand: App 1.4.0, Glide-System V1.141.20, Glide Shell 0.23.1, Glide Bento 0.11.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.2.1.
 
 ## M3.3 D32-Referenzkante an VIS-05 angepasst (19.12.2026)
 

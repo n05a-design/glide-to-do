@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from functools import lru_cache
 import i18n as glide_i18n
+from glide_shell.text_fit import fit as fit_text
 
 
 @lru_cache(maxsize=4096)
@@ -108,6 +109,31 @@ VIEW_SUBTITLES = {
     "folder": "Ordner",
 }
 DEFAULT_SUBTITLE = "Lokal gespeichert"
+
+
+TREE_TITLE_INSET = 32  # Baumeinrückung und Innenabstand vor bzw. hinter dem Text
+
+
+def fit_tree_titles(tree, texts):
+    """Kürzt lange Titel einer Baumliste sichtbar mit „…“ statt sie abzuschneiden (HQA-019).
+
+    `texts` ordnet jeder Zeile (Vorsatz, Titel) zu. Nur die Titelspalte dehnt
+    sich; die Fälligkeitsspalte behält ihre Breite.
+    """
+    if tree is None or not tree.winfo_exists() or tree.winfo_width() <= 1:
+        return
+    font = tree.tk.call("ttk::style", "lookup", tree.cget("style") or "Treeview", "-font") or "TkDefaultFont"
+
+    def measure(text):
+        return int(tree.tk.call("font", "measure", font, "-displayof", str(tree), text))
+
+    width = tree.winfo_width() - TREE_TITLE_INSET
+    if "due" in tree.cget("displaycolumns"):
+        width -= int(tree.column("due", "width"))
+    for identity, (prefix, title) in texts.items():
+        fitted = prefix + fit_text(title, measure, width - measure(prefix))
+        if tree.exists(identity) and tree.item(identity, "text") != fitted:
+            tree.item(identity, text=fitted)
 
 
 def count_text(count, one, many):

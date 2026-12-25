@@ -1,6 +1,6 @@
 # Getting started – Glide user guide
 
-Status as of 16.12.2026 · Glide 1.4.0 development candidate · Task format 27
+Status as of 24.12.2026 · Glide 1.4.1 development candidate · Task format 27
 
 **Deutsch:** [Funktionen §1 Grundbegriffe](../20_FUNKTIONEN.md#1-grundbegriffe), [§2 Seitenleiste und Navigation](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§7 Startseite](../20_FUNKTIONEN.md#7-startseite) · [Guide contents](README.md) · Next: [Installation](02-installation.md)
 
@@ -50,7 +50,7 @@ The sidebar shows system rows: **Home**, **Today**, **Labels**, **Templates** an
 - Drag entries to reorder them, or drop them onto a folder to move them in. Dragging an item onto **Today** plans it for the day shown.
 - Alt+↑/↓ moves the selected row among its siblings, Alt+→ moves it into the folder above, Alt+← moves it up one level. Every move can be undone.
 - Up to 20 pages can be **pinned** from their context menu.
-- **View › Interface › Narrow sidebar** shows a 64 px icon strip instead of the trees; in the 1.3.1 development candidate, the header sidebar button cycles **expanded → compact → hidden → expanded**, and **Settings** lives in the fixed sidebar footer, **Edit › Settings** (macOS app menu), **Ctrl/Cmd+,**, and the compact mode menu.
+- **View › Interface › Narrow sidebar** shows a 64 px icon strip instead of the trees; the header sidebar button cycles **expanded → compact → hidden → expanded**, and **Settings** lives in the fixed sidebar footer, **Edit › Settings** (macOS app menu), **Ctrl/Cmd+,**, and the compact mode menu.
 
 ## Home
 

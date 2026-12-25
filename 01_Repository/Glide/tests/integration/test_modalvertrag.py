@@ -38,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 
 REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -108,6 +109,21 @@ class Umgebung:
             return self.root.focus_get()
         except (KeyError, self.tk.TclError):
             return None
+
+    def warte_auf_fokus(self, fenster, limit=5.0):
+        """Wartet, bis der Fokus im Fenster liegt; bleibt er aus, ist der Vertrag gebrochen.
+
+        Der Dialog bekommt den Fokus erst mit der Anzeige seines Inhalts
+        (HQA-018). Ein fester Zeitpunkt träfe je nach Rechner davor oder danach.
+        """
+        ende = time.monotonic() + limit
+        while time.monotonic() < ende:
+            self.root.update()
+            fokus = self.fokus()
+            if fokus is not None and fokus.winfo_toplevel() is fenster:
+                return
+            time.sleep(.005)
+        raise Vertragsbruch(f"Dialog erhielt binnen {limit:g} s keinen Fokus: {self.fokus()!r}")
 
     def pruefe_fokus(self, fenster, erwartet, wann):
         """Der Fokus liegt auf `erwartet`; ohne Systemfokus zählt, was das Fenster sich merkt."""
@@ -227,6 +243,7 @@ def fall_escape(u):
                 # der Prüfprozess keinen Systemfokus (anderes Programm vorn),
                 # ginge Escape sonst verloren; der Fokus innerhalb des Dialogs
                 # wird deshalb ausdrücklich gesetzt.
+                u.warte_auf_fokus(d)
                 eingabe = d.nametowidget("eingabe")
                 eingabe.focus_set()
                 eingabe.event_generate("<Escape>", when="now")
@@ -457,16 +474,42 @@ def fall_fokus(u):
     stand = {}
 
     def waehrend():
-        u.root.update_idletasks()
+        u.warte_auf_fokus(d)
         stand["fokus"] = d.focus_get()
+        stand["feld"] = str(d.focus_lastfor())
         d.destroy()
 
     u.ablauf([waehrend])
     u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("feld", "").endswith(".eingabe"),
+             f"der Dialog merkt sich {stand.get('feld')!r} statt des fokussierten Felds (HQA-018)")
     fokus = stand.get("fokus")
     u.pruefe(fokus is not None and str(fokus).startswith(str(d)),
              f"Fokus lag während des Wartens nicht im Dialog: {fokus!r}")
     u.pruefe_fokus(u.root, feld, "nach dem Schließen")
+
+
+def fall_fokus_spaet_angezeigt(u):
+    """Ein Feld im Bildlaufbereich wird erst nach dem Fenster angezeigt und erhält trotzdem den Fokus (HQA-018)."""
+    d = u.dialog()
+    flaeche = u.tk.Canvas(d, width=200, height=80)
+    flaeche.pack()
+    rahmen = u.tk.Frame(flaeche)
+    spaet = u.tk.Entry(rahmen, name="spaet")
+    spaet.pack()
+    spaet.focus_set()
+    fenster = flaeche.create_window(0, 0, window=rahmen, anchor="nw", state="hidden")
+    d.after(60, lambda: flaeche.itemconfigure(fenster, state="normal"))
+    stand = {}
+
+    def waehrend():
+        u.root.update()
+        stand["feld"] = str(d.focus_lastfor())
+        d.destroy()
+
+    u.root.after(700, waehrend)
+    u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("feld", "").endswith(".spaet"), f"Fokus ging an {stand.get('feld')!r} statt an das späte Feld")
 
 
 def fall_fokus_verschoben(u):
@@ -569,6 +612,69 @@ def fall_fokus_drittes_fenster(u):
     u.pruefe(u.root.focus_lastfor() is feld, "der gemerkte Fokus des Hauptfensters ging verloren")
 
 
+def fall_fokus_drittes_sofort(u):
+    """Ein drittes Fenster, das vor dem Anfangsfokus des Dialogs den Fokus nimmt, behält ihn."""
+    u.feld_im_hauptfenster()
+    d = u.dialog()
+    stand = {}
+
+    def drittes_oeffnen():
+        # Solange der Dialog den Griff hält, gehört ihm der Fokus (Windows
+        # erzwingt das); der Vertrag gilt für ein Fenster nach der Freigabe.
+        stand["griff"] = u.grab()
+        d.grab_release()
+        drittes = u.tk.Toplevel(u.root)
+        drittes.geometry("240x100+200+200")
+        drittes.focus_force()
+        stand["drittes"] = drittes
+
+    def schliessen():
+        fokus = u.fokus()
+        stand["behalten"] = fokus is not None and fokus.winfo_toplevel() is stand["drittes"]
+        stand["fokus"] = repr(fokus)
+        d.destroy()
+        stand["drittes"].destroy()
+
+    # Zeitgeber laufen vor Leerlaufaufträgen: Das Öffnen liegt nach dem Griff und vor dem Anfangsfokus.
+    u.root.after(0, drittes_oeffnen)
+    u.root.after(600, schliessen)
+    u.laufen(lambda: u.app.run_modal(d))
+    u.pruefe(stand.get("griff") is d, f"Vorbedingung: Dialog hielt beim Öffnen keinen Griff ({stand.get('griff')!r})")
+    u.pruefe(stand.get("behalten"), f"drittes Fenster verlor den Fokus an {stand.get('fokus')}")
+
+
+def fall_fokus_drittes_ausstehend(u):
+    """Der letzte Fokusversuch des Dialogs wartet auf ein geöffnetes, noch nicht angezeigtes Fenster."""
+    from glide_shell import modal_session
+    d = u.dialog()
+    u.root.update()
+    drittes = u.tk.Toplevel(u.root)
+    drittes.geometry("240x100+200+200")
+    drittes.focus_force()
+    u.pruefe(not drittes.winfo_ismapped(), "Vorbedingung: drittes Fenster ist schon angezeigt")
+    # macOS gibt dem dritten Fenster den Fokus beim Anzeigen ohnehin zurück; der
+    # verfrühte Zugriff des Dialogs zählt deshalb unabhängig vom Endstand.
+    verfrueht = []
+    original = d.focus_force
+
+    def focus_force():
+        if not drittes.winfo_ismapped():
+            verfrueht.append(True)
+        original()
+
+    d.focus_force = focus_force
+    # Ältere Fassungen kennen `settled` nicht: Rot soll dort der Produktfehler sein, kein TypeError.
+    argumente = (d, modal_session.FOCUS_WAITS_MS, True)
+    modal_session._settle_focus(*argumente[:len(inspect.signature(modal_session._settle_focus).parameters)])
+    ende = time.monotonic() + .6
+    while time.monotonic() < ende:
+        u.root.update()
+        time.sleep(.005)
+    fokus = u.fokus()
+    u.pruefe(not verfrueht, "Dialog nahm den Fokus, bevor das dritte Fenster angezeigt war")
+    u.pruefe(fokus is not None and fokus.winfo_toplevel() is drittes, f"drittes Fenster verlor den Fokus an {fokus!r}")
+
+
 def fall_menue(u):
     """Ein Menübefehl kehrt sofort zurück; seine Arbeit öffnet im Leerlauf einen Unterdialog."""
     a = u.dialog(titel="A")
@@ -660,10 +766,13 @@ FAELLE = {
     "wiederverwendbar": fall_wiederverwendbar,
     "wiederholt": fall_wiederholt,
     "fokus": fall_fokus,
+    "fokus_spaet_angezeigt": fall_fokus_spaet_angezeigt,
     "fokus_verschoben": fall_fokus_verschoben,
     "fokus_verschachtelt": fall_fokus_verschachtelt,
     "fokus_ziel_weg": fall_fokus_ziel_weg,
     "fokus_drittes_fenster": fall_fokus_drittes_fenster,
+    "fokus_drittes_sofort": fall_fokus_drittes_sofort,
+    "fokus_drittes_ausstehend": fall_fokus_drittes_ausstehend,
     "menue": fall_menue,
     "hauptfenster_abbau": fall_hauptfenster_abbau,
     "dialogfabrik": fall_dialogfabrik,
@@ -686,8 +795,14 @@ GEGENPROBEN = {
     "ohne_fokusrueckgabe": ("return_focus", "target.focus_set()", "pass", "fokus_verschoben"),
     "ohne_fokusmerken": ("remember_focus", "widget = window.focus_lastfor()", "widget = None",
                          "fokus_verschoben"),
+    "ohne_anfangsfokus": ("_focus_field", "field.focus_force()", "dialog.focus_force()", "fokus"),
+    "ohne_anzeigewarten": ("_settle_focus", "pending = _display_pending(dialog)", "pending = False", "fokus_spaet_angezeigt"),
+    "ohne_fensterwarten": ("_settle_focus", "pending = pending or _window_pending(dialog)", "pass",
+                           "fokus_drittes_ausstehend"),
     "ohne_fremdfensterschutz": ("return_focus", "return False  # ein drittes Fenster behält den Fokus",
                                 "pass", "fokus_drittes_fenster"),
+    "ohne_anfangsfokusschutz": ("_settle_focus", "return  # ein inzwischen geöffnetes Fenster behält den Fokus",
+                                "pass", "fokus_drittes_sofort"),
 }
 
 

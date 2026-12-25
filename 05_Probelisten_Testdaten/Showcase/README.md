@@ -1,6 +1,6 @@
 # Stadtlicht · Glide-Showcase
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Vorlagen 2 · [English version](en/README.md)
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Vorlagen 2 · [English version](en/README.md)
 
 Eine Fotoreise durch sieben Städte: Wuppertal, Berlin, München, Wien, Monaco, Bilbao und Seoul. Zwei Wochen mit der Bahn und zwei Flügen, danach die Auswahl für ein kleines Reisebuch. Der Showcase zeigt denselben Bestand aus vielen Blickwinkeln: Reiseplan, Reiseführer mit einer Seite pro Stadt, Reisetagebuch, Galerie, Pixelstempel und drei Pinnwände.
 
@@ -16,6 +16,8 @@ Unter macOS `Showcase_Start.command` direkt aus dem Finder öffnen. Unter Window
 
 Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsstand-Stadtlicht`; eigene Änderungen bleiben dort gespeichert. Die Beispieldaten sind auf Freitag, den 20.11.2026, bezogen. In Heute und Kalender lässt sich dieser Tag direkt auswählen.
 
+Auf macOS den Terminal-Befehl verwenden. Öffnet Finder stattdessen den Python-Quelltext oder erscheint `zsh: no such file or directory: /usr/bin/env python3`, hat Finder Interpreter und Argument als einzigen Dateinamen behandelt. Im Terminal löst `/usr/bin/env python3` den Interpreter getrennt auf. Der Starter verwendet den Python-Lieferstand aus `07_Python-Versionen`. Für die Abnahme eines neueren Quellcommits Glide aus dessen Quelle mit getrenntem `GLIDE_DATA_DIR` starten und die App-Sicherung dort wiederherstellen.
+
 | Datei | Verwendung |
 |---|---|
 | [Glide-Showcase_App.glideapp](Glide-Showcase_App.glideapp) | Gesamtes Beispiel mit Startseite, globaler Pinnwand, Einstellungen und Reisetagebuch. Für einen separaten Datenordner. |
@@ -23,8 +25,6 @@ Der Starter lädt die App-Sicherung beim ersten Öffnen in den Ordner `Arbeitsst
 | [Glide-Showcase.glidetemplates](Glide-Showcase.glidetemplates) | Abendnotiz mit Datums- und Stadtfeld sowie die wiederkehrende Checkliste für jeden Stadtwechsel. |
 | [Stadtlicht.canvas](Stadtlicht.canvas) | JSON Canvas 1.0 aus der globalen Pinnwand mit Karten, Bereich und beschrifteten Verbindungen. |
 | [manifest.json](manifest.json) | Dokumente, Formatversion und SHA-256 der vier Dateien. |
-
-Auf macOS den Terminal-Befehl verwenden. Öffnet Finder stattdessen den Python-Quelltext oder erscheint `zsh: no such file or directory: /usr/bin/env python3`, hat Finder Interpreter und Argument als einzigen Dateinamen behandelt. Im Terminal löst `/usr/bin/env python3` den Interpreter getrennt auf. Der Starter verwendet den Python-Lieferstand aus `07_Python-Versionen`. Für die Abnahme eines neueren Quellcommits Glide aus dessen Quelle mit getrenntem `GLIDE_DATA_DIR` starten und die App-Sicherung dort wiederherstellen.
 
 ## Ein Rundgang durch die Funktionen
 

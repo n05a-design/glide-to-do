@@ -327,7 +327,7 @@ _ensure_streams()
 APP_NAME = "Glide"
 APP_TAGLINE = "Aufgaben und Listen"
 APP_PRODUCT_NAME = f"{APP_NAME} \u2013 {APP_TAGLINE}"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
 APP_RELEASE_NAME = "Entwicklungsstand"
 # Feste Kennungen (entschieden am 26.09.2026, PRODUCT_IDENTITY). Sie ändern
 # sich nie mehr: Systembenachrichtigungen, Taskleistengruppe und
@@ -10550,7 +10550,7 @@ class PageEditor(RichNoteEditor):
         toolbar = ButtonFlow(leiste_host if leiste_host is not None else self,
                              bg=theme['card'], gap=6,
                              on_layout=app.schedule_fixed_layout_sync if leiste_host is not None else None,
-                             single_line=True, required=(glide_i18n.t("editor.toolbar.more", 'Mehr'),))
+                             single_line=True, required=('Mehr',))
         self.toolbar = toolbar
         # In der äußeren Werkzeugzeile trennt CONTENT_TOOLBAR_GAP bereits
         # Leiste und Karte. Der alte Innenabstand würde ihre Höhe zusätzlich
@@ -11538,10 +11538,12 @@ class PageEditor(RichNoteEditor):
             text=self.app.shorten_to_width(full_title, title_font, max(1, event.width-8))))
         self.app.add_tooltip(title, full_title)
         schrift = self.app.style.lookup(live_style, 'font') or app_font(11)
+        self._live_texts = {}
         for identity, text, done, due, depth in items:
             marker = self.app.task_marker(done, schrift)
+            self._live_texts[identity] = ('  ' * min(depth, 12) + marker + '  ', ' '.join(text.split()))
             self.live_tree.insert('', 'end', iid=identity,
-                                  text='  ' * min(depth, 12) + marker + '  ' + ' '.join(text.split()),
+                                  text=''.join(self._live_texts[identity]),
                                   values=(self.app.format_due_display(due) if due else '',))
         self.live_tree.configure(displaycolumns=('due',) if any(row[3] for row in items) else ())
         if not items:
@@ -11557,6 +11559,7 @@ class PageEditor(RichNoteEditor):
             for k in ('x', 'v', 'a'): self.live_tree.bind(f'<{mod_key}-{k}>', lambda _e: 'break')
         for seq in (('<Delete>', '<BackSpace>', '<Command-BackSpace>') if IS_MACOS else ('<Delete>', '<BackSpace>')):
             self.live_tree.bind(seq, lambda _e: 'break')
+        self.live_tree.bind('<Configure>', lambda _event: glide_metrics.fit_tree_titles(self.live_tree, self._live_texts), add='+')
         if had_focus:
             self.live_tree.focus_set()
         footer = tk.Frame(self._live_host, bg=theme['card']); footer.pack(fill='x', pady=(3, 0))
@@ -21803,21 +21806,19 @@ class ListApp:
     def show_data_safety_overview(self, event=None):
         """Zentrale Übersicht „Daten und Sicherheit“ (DS-10) mit Bento-Karten und echten lokalen Werten."""
         t = glide_i18n.t
-        dialog = glide_modal_session.create_dialog(self.root, t("ui.data_safety.title", "Daten und Sicherheit"), transient=False)
-        dialog.geometry("960x780")
+        dialog = glide_modal_session.create_dialog(self.root, t("ui.data_safety.title", "Daten und Sicherheit"), background=self.theme["bg"], transient=False)
         dialog.minsize(720, 560)
         self._data_safety_dialog = dialog
-        outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=20, pady=16)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=16, footer_gap=10)
+        outer = form.body
         tk.Label(outer, text=t("ui.data_safety.title", "Daten und Sicherheit"), bg=self.theme["bg"], fg=self.theme["text"],
                  font=app_font(17, "bold"), anchor="w").pack(fill="x")
         tk.Label(outer, text=t("ui.data_safety.subtitle", "Was Glide über den Schutz deiner Daten weiß – nur lokal ermittelte Werte. "
                                "Nicht Geprüftes steht als „nicht geprüft“."),
                  bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(10), anchor="w", justify="left",
                  wraplength=860).pack(fill="x", pady=(2, 10))
-        # Fußzeile zuerst verankern, damit „Schließen“ nie aus dem Fenster rutscht.
-        footer = ButtonFlow(outer, bg=self.theme["bg"])
-        footer.pack(side="bottom", fill="x", pady=(10, 0))
+        footer = ButtonFlow(form.footer, bg=self.theme["bg"])
+        footer.pack(fill="x")
         footer.add(self._make_dialog_button(footer, t("button.close", "Schließen"), dialog.destroy, "muted"))
         raster = tk.Frame(outer, bg=self.theme["bg"])
         raster.pack(fill="both", expand=True)
@@ -21942,16 +21943,17 @@ class ListApp:
             ]).pack(fill="x", pady=(8, 0))
 
         aufbauen()
+        self._center_dialog(dialog, min_width=960, min_height=780)
         self._data_safety_rebuild = aufbauen
         return dialog
 
     def show_storage_status(self, event=None):
         self.refresh_storage_sizes()
-        dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), transient=False)
+        dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), background=self.theme["bg"], transient=False)
         dialog.geometry("680x480")
         dialog.minsize(480, 360)
         outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=20, pady=20)
+        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=20)
         tk.Label(outer, text=glide_i18n.t("ui.show_storage_status.storage_status", "Speicherstatus"), bg=self.theme["bg"], fg=self.theme["text"],
                  font=app_font(17, "bold"), anchor="w").pack(fill="x", pady=(0, 12))
         footer = ButtonFlow(outer, bg=self.theme["bg"])
@@ -24015,7 +24017,7 @@ class ListApp:
         theme = self.theme
         self.plan_grid_frame = tk.Frame(self.list_frame_outer.inner, bg=theme["card"], width=self.PLAN_GRID_WIDTH)
         self.plan_grid_frame.pack_propagate(False)
-        self.plan_grid_title = tk.Label(self.plan_grid_frame, text="STUNDENRASTER", bg=theme["card"],
+        self.plan_grid_title = tk.Label(self.plan_grid_frame, text=glide_planning.grid_heading(), bg=theme["card"],
                                         fg=theme["muted"], font=app_font(8, "bold"), anchor="w")
         self.plan_grid_title.pack(fill="x", padx=12, pady=(10, 4))
         canvas = self.plan_grid_canvas = tk.Canvas(self.plan_grid_frame, bg=theme["card"], highlightthickness=0,
@@ -24103,7 +24105,7 @@ class ListApp:
                 canvas.create_rectangle(x1 - 2, y1 - 2, x2 + 2, y2 + 2,
                                         outline=theme["text"], width=2, dash=(3, 2), tags=("keyboard_focus",))
         focused = self.find_item_in_lists(getattr(self, "_plan_grid_focus_id", None))
-        self.plan_grid_title.configure(text="STUNDENRASTER" + self.calendar_grid_caption() +
+        self.plan_grid_title.configure(text=glide_planning.grid_heading() + self.calendar_grid_caption() +
             (f" · {self.item_display_text(focused[0])[:32]}" if focused else ""))
         if not bloecke:
             canvas.create_text(links + 8, 14, anchor="nw", width=max(80, breite - links - 16), fill=theme["muted"],
@@ -28106,7 +28108,6 @@ class ListApp:
         dialog._glide_task_field={"item_id":item_id,"field":field,"picker":picker if field!="importance" else None,
                                  "variable":variable if field=="importance" else None,
                                  "submit":submit,"cancel":cancel,"status":status}
-        form.fit()
         self._center_dialog(dialog,min_width=360)
         if anchor is not None:
             try:
@@ -28114,12 +28115,7 @@ class ListApp:
                     x,y=anchor.winfo_rootx(),anchor.winfo_rooty()+anchor.winfo_height()+4
                 else:
                     x,y=map(int,anchor)
-                width,height=dialog.winfo_width(),dialog.winfo_height()
-                left,top=min(0,self.root.winfo_rootx()),min(0,self.root.winfo_rooty())
-                right=max(dialog.winfo_screenwidth(),self.root.winfo_rootx()+self.root.winfo_width())
-                bottom=max(dialog.winfo_screenheight(),self.root.winfo_rooty()+self.root.winfo_height())
-                x=max(left,min(x,right-width));y=max(top,min(y,bottom-height))
-                dialog.geometry(f"{x:+d}{y:+d}")
+                glide_form.place(dialog, self.root, 360, anchor=(x, y))
             except (tk.TclError,ValueError,TypeError):
                 pass
         self._schedule_windows_chrome_theme(dialog)
@@ -30616,6 +30612,7 @@ class ListApp:
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         zeichnen()
         # Drei Auswahlen nebeneinander brauchen Breite.
+        glide_form.keep_below(rahmen)
         self._center_dialog(dialog, min_width=840, min_height=700)
         self._schedule_windows_chrome_theme(dialog)
         liste.focus_set()
@@ -33480,7 +33477,6 @@ class ListApp:
         self._make_dialog_button(leiste, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted").pack(side="right", padx=(0, 8))
         dialog.bind("<Return>", uebernehmen)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
-        form.fit()
         self._center_dialog(dialog, min_width=480)
         self._schedule_windows_chrome_theme(dialog)
         if eingaben:
@@ -34325,46 +34321,12 @@ class ListApp:
     def _center_dialog(self, dialog, min_width=420, min_height=0):
         """Setzt Größe und Position eines Dialogs zentriert über dem Hauptfenster.
 
-        Ein Dialog darf nie höher werden als der Bildschirm: Sonst stünden die
-        Schaltflächen unter dem sichtbaren Rand und wären nicht erreichbar. Die
-        vollständige Eingabemaske ist absichtlich lang und bringt für diesen
-        Fall eine eigene Bildlaufleiste mit.
+        Der Dialog bleibt samt Schaltflächen auf der nutzbaren Fläche des
+        Bildschirms, auf dem das Hauptfenster steht (`form_dialog.place`).
         """
         dialog.withdraw()
-        dialog.update_idletasks()
-        width = max(dialog.winfo_reqwidth(), min_width)
-        height = max(dialog.winfo_reqheight(), min_height)
-        try:
-            usable_height = int(dialog.winfo_screenheight() * self.DIALOG_MAX_SCREEN_SHARE)
-            height = min(height, max(360, usable_height))
-            usable_width = int(dialog.winfo_screenwidth() * self.DIALOG_MAX_SCREEN_SHARE)
-            width = min(width, max(360, usable_width))
-        except tk.TclError:
-            pass
-        try:
-            parent_w = self.root.winfo_width()
-            parent_h = self.root.winfo_height()
-            parent_x = self.root.winfo_rootx()
-            parent_y = self.root.winfo_rooty()
-            x = parent_x + max((parent_w - width) // 2, 0)
-            y = parent_y + max((parent_h - height) // 3, 0)
-            # Ein Dialog darf nicht aus dem sichtbaren Bereich rutschen. Die
-            # Grenzen umfassen deshalb den Hauptbildschirm UND das Hauptfenster:
-            # winfo_screenwidth meldet unter Windows nur den Hauptmonitor. Ein
-            # Fenster auf dem zweiten Monitor wurde vorher auf den ersten
-            # zurückgeklemmt – der Dialog erschien auf dem falschen Bildschirm.
-            screen_w = dialog.winfo_screenwidth()
-            screen_h = dialog.winfo_screenheight()
-            left = min(0, parent_x)
-            top = min(0, parent_y)
-            right = max(screen_w, parent_x + parent_w)
-            bottom = max(screen_h, parent_y + parent_h)
-            x = max(left, min(x, max(left, right - width)))
-            y = max(top, min(y, max(top, bottom - height)))
-        except tk.TclError:
-            x, y = 200, 150
-        dialog.geometry(f"{width}x{height}+{x}+{y}")
-        dialog._glide_layout_measured = True
+        glide_form.settle(dialog)
+        glide_form.place(dialog, self.root, min_width, min_height, share=self.DIALOG_MAX_SCREEN_SHARE)
         dialog.deiconify()
 
     def _make_field(self, master, inner="input"):
@@ -34514,6 +34476,7 @@ class ListApp:
         liegt seit 3.62.0 in `modal_session.ensure_min_width`.
         """
         glide_modal_session.ensure_min_width(dialog, self.DIALOG_MAX_SCREEN_SHARE)
+        glide_form.prepare(dialog, self.root)
 
     def run_modal(self, dialog, parent=None):
         """Führt einen modalen Dialog aus und stellt den vorherigen Griff wieder her.
@@ -34653,7 +34616,6 @@ class ListApp:
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
 
-        form.fit()
         self._center_dialog(dialog)
         self._schedule_windows_chrome_theme(dialog)
         entry.focus_set()
@@ -35073,7 +35035,6 @@ class ListApp:
         dialog.bind("<Return>", submit)
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
-        form.fit()
         self._center_dialog(dialog, min_width=520)
         self._schedule_windows_chrome_theme(dialog)
         listbox.focus_set()
@@ -35277,6 +35238,7 @@ class ListApp:
         self._make_dialog_button(footer, glide_i18n.t("button.close", "Schließen"), close, "muted").pack(side="right")
         dialog.bind("<Escape>", close)
         dialog.protocol("WM_DELETE_WINDOW", close)
+        glide_form.keep_below(list_border)
         self._center_dialog(dialog, min_width=620)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)
@@ -37332,6 +37294,7 @@ class ListApp:
         ).pack(side="right")
 
         reload_locations()
+        glide_form.keep_below(list_border)
         self._center_dialog(dialog, min_width=680, min_height=460)
         self._schedule_windows_chrome_theme(dialog)
         search_entry.focus_set()
@@ -39378,7 +39341,6 @@ class ListApp:
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted"))
         buttons.add(self._make_dialog_button(buttons, glide_i18n.t("button.save", "Speichern"), submit, "confirm"))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
-        form.fit()
         self._center_dialog(dialog, min_width=520, min_height=320)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)
@@ -52562,6 +52524,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         tree.bind("<Return>", open_task)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         refresh()
+        glide_form.keep_below(frame)
         self._center_dialog(dialog, min_width=780, min_height=520)
         self._schedule_windows_chrome_theme(dialog)
         tree.focus_set()
@@ -53719,7 +53682,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     def confirm_template_preview(self, template):
         dialog = glide_modal_session.create_dialog(self.root, glide_i18n.t("ui.confirm_template_preview.check_and_create_template", 'Vorlage prüfen und anlegen'))
-        body = tk.Frame(dialog, bg=self.theme['bg']); body.pack(fill='both', expand=True, padx=20, pady=16)
+        body = tk.Frame(dialog, bg=self.theme['bg']); body.pack(fill='both', expand=True, padx=self.DIALOG_PAD_X, pady=16)
         tk.Label(body, text=glide_i18n.t("ui.confirm_template_preview.filled_preview", 'Gefüllte Vorschau'), bg=self.theme['bg'], fg=self.theme['text'],
                  font=app_font(15, 'bold'), anchor='w').pack(fill='x')
         tk.Label(body, text=glide_i18n.t("ui.confirm_template_preview.create_makes_a_new", 'Mit „Anlegen“ entsteht ein neuer Eintrag. Abbrechen erhält den bisherigen Bestand.'),
@@ -53746,7 +53709,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         area = tk.Frame(body, bg=self.theme['bg']); area.pack(fill='both', expand=True)
         text = tk.Text(area, wrap='word', height=16, width=60, bg=self.theme['input'], fg=self.theme['text'],
                        relief='flat', font=app_font(11), padx=10, pady=10)
-        self._attach_field_scrollbar(area, text); text.pack(fill='both', expand=True)
+        self._attach_field_scrollbar(area, text); text.pack(fill='both', expand=True); glide_form.keep_below(area)
         names = {glide_objects.uri('list', entry['id']): str(entry.get('title') or glide_i18n.t("editor.toolbar.list", 'Liste'))
                  for entry in self.lists + template.get('payload', {}).get('lists', [])}
         text.insert('1.0', glide_pages.template_preview(template, names)); text.configure(state='disabled')
@@ -62957,6 +62920,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         tree.bind("<Double-Button-1>", accept)
         entry.bind("<Down>", lambda _event: (tree.focus_set(), tree.selection_set(tree.get_children()[:1])) and "break")
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        glide_form.keep_below(frame)
         self._center_dialog(dialog, min_width=620)
         self._schedule_windows_chrome_theme(dialog)
         entry.focus_set()
@@ -63671,7 +63635,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         dialog.bind("<Return>", submit)
         dialog.bind("<Escape>", cancel)
         dialog.protocol("WM_DELETE_WINDOW", cancel)
-        form.fit()
         self._center_dialog(dialog, min_width=460)
         self._schedule_windows_chrome_theme(dialog)
         field.date_entry.focus_set()
@@ -66060,9 +66023,11 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def find_agent_skill_dir(self):
         """Sucht den KI-Skill-Ordner 'skills/glide-to-do' an bekannten Pfaden."""
         base = os.path.dirname(os.path.abspath(__file__))
+        # HQA-020: im Paket neben der App, in der Quelle neben `src`, bei 07_Python-Versionen im Quellbaum.
         kandidaten = [
-            os.path.abspath(os.path.join(base, "..", "..", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(base, "skills", "glide-to-do")),
+            os.path.abspath(os.path.join(base, "..", "..", "skills", "glide-to-do")),
+            os.path.abspath(os.path.join(base, "..", "01_Repository", "Glide", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(base, "..", "Resources", "skills", "glide-to-do")),
             os.path.abspath(os.path.join(sys.prefix, "share", "glide", "skills", "glide-to-do")),
         ]
@@ -67010,9 +66975,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                             or glide_i18n.t("ui.show_exchange_import_dialog.the_file_could_not", "Die Datei konnte nicht gelesen werden."))
             return "break"
 
-        dialog = self._new_dialog(glide_i18n.t("ui.show_exchange_import_dialog.import_ai_result", "KI-Ergebnis importieren"))
-        aussen = tk.Frame(dialog, bg=self.theme["bg"])
-        aussen.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        dialog = self._new_dialog(glide_i18n.t("ui.show_exchange_import_dialog.import_ai_result", "KI-Ergebnis importieren"), minsize=(480, 360))
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=14)
+        aussen = form.body
         self.dialog_label(aussen, glide_i18n.t("ui.show_exchange_import_dialog.import_ai_result", "KI-Ergebnis importieren"), bold=True, size=16)
         self.dialog_label(aussen, os.path.basename(pfad), color="muted", pady=(0, 10))
         erzeuger = (nutzlast.get("generator") or {}).get("type", "unbekannt")
@@ -67036,8 +67001,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             "Vorhandene Inhalte bleiben unverändert; der Vorgang ist ein einziger "
             "Rückgängig-Schritt."), color="muted", pady=(0, 10))
         meldung = self.dialog_label(aussen, "", color="delete", pady=(0, 0))
-        knoepfe = ButtonFlow(aussen, bg=self.theme["bg"])
-        knoepfe.pack(fill="x", pady=(14, 0))
+        knoepfe = ButtonFlow(form.footer, bg=self.theme["bg"])
+        knoepfe.pack(fill="x")
 
         def uebernehmen():
             ergebnis = self.apply_exchange_payload(nutzlast, attachment_source=pfad)
@@ -67099,7 +67064,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                              "confirm", width=190))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted", width=120))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
-        form.fit()
         self._center_dialog(dialog, min_width=760, min_height=560)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)
@@ -67279,6 +67243,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_exchange_patch_dialog.apply", '{anwendbar} übernehmen', anwendbar=anwendbar), uebernehmen, "confirm",
                                                  width=160))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        glide_form.keep_below(rahmen)
         self._center_dialog(dialog, min_width=640, min_height=480)
         self._schedule_windows_chrome_theme(dialog)
         self.run_modal(dialog)
@@ -67735,7 +67700,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         dialog.geometry("800x600")
         dialog.minsize(600, 480)
         outer = tk.Frame(dialog, bg=theme["bg"])
-        outer.pack(fill="both", expand=True, padx=20, pady=16)
+        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=16)
         self.dialog_label(outer, glide_i18n.t("ui.show_backup_catalog.backup_overview", "Sicherungsübersicht"), bold=True, size=16)
         self.dialog_label(outer, glide_i18n.t("ui.show_backup_catalog.automatic_backups_and_files", "Automatische Sicherungen und selbst gewählte Dateien. "
                           "Die Übersicht verändert keine Sicherung."), color="muted", pady=(4, 10))
@@ -67755,14 +67720,16 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         query = tk.StringVar(dialog)
         frame, field = self._make_field(search)
         frame.pack(side="left", fill="x", expand=True)
+        field.pack(fill="both", expand=True, padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         entry = tk.Entry(field, name="backup_filter", textvariable=query, font=app_font(10),
                          bg=theme["input"], fg=theme["text"], insertbackground=theme["text"],
                          relief="flat", bd=0, highlightthickness=0)
         entry.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         area = tk.Frame(outer, bg=theme["bg"])
         area.pack(fill="both", expand=True)
+        glide_form.keep_below(area)
         tree = GlideTreeview(area, name="backup_files", columns=("date", "size", "kind"),
-                            show="tree headings", selectmode="browse", height=7)
+                            show="tree headings", selectmode="browse", height=7, style="Dialog.Treeview")
         tree.heading("#0", text=glide_i18n.t("menu.file", "Datei"))
         tree.column("#0", width=260, minwidth=110, stretch=True)
         for key, title, width in (("date", glide_i18n.t("ui.show_backup_catalog.changed", "Geändert"), 128), ("size", glide_i18n.t("drawing.frame.size", "Größe"), 86),
@@ -68036,6 +68003,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("button.close", "Schließen"), dialog.destroy, "muted", width=120))
         knoepfe.add(self._make_dialog_button(knoepfe, glide_i18n.t("ui.show_backup_compare_dialog.compare", "Vergleichen"), vergleichen, "confirm", width=140))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
+        glide_form.keep_below(rahmen)
         self._center_dialog(dialog, min_width=680, min_height=560)
         self._schedule_windows_chrome_theme(dialog)
         if len(namen) > 1:
@@ -68126,6 +68094,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         zuordnung_rahmen = tk.Frame(body, bg=self.theme["bg"])
         hinweis = tk.Label(body, text="", bg=self.theme["bg"], fg=self.theme["delete"],
                            font=app_font(10), justify="left", wraplength=700, anchor="w")
+        glide_form.wrap_with(canvas, kopfzeile, hinweis)
         vorschau = tk.Text(body, name="csv_preview", height=9, wrap="none", relief="flat",
                            bg=self.theme["input"], fg=self.theme["text"],
                            insertbackground=self.theme["text"], font=app_font(10),
@@ -68907,8 +68876,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def show_print_dialog(self, event=None, fmt=None):
         """Druckansicht wählen, erzeugen und im Standardprogramm öffnen."""
         dialog = self._new_dialog(glide_i18n.t("ui.show_print_dialog.print_and_pdf", "Drucken und PDF"))
-        outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=18)
+        outer = form.body
         tk.Label(outer, text=glide_i18n.t("ui.show_print_dialog.print_and_pdf", "Drucken und PDF"), font=app_font(15, "bold"),
                  bg=self.theme["bg"], fg=self.theme["text"]).pack(anchor="w")
         tk.Label(outer, text=glide_i18n.t("ui.show_print_dialog.glide_creates_a_print", "Glide erzeugt eine Druckansicht und öffnet sie im Standardprogramm. "
@@ -68975,8 +68944,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.open_external_path(pfad)
             return "break"
 
-        footer = ButtonFlow(outer, bg=self.theme["bg"], gap=10)
-        footer.pack(fill="x", pady=(18, 0))
+        footer = ButtonFlow(form.footer, bg=self.theme["bg"], gap=10)
+        footer.pack(fill="x")
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_print_dialog.save_as_html", "Als HTML speichern"),
                                             lambda: ausgeben(True), "export"))
@@ -69282,8 +69251,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def show_calendar_export_dialog(self, event=None, scope=None):
         """Umfang und Inhalt wählen, Kalenderdatei schreiben und öffnen."""
         dialog = self._new_dialog(glide_i18n.t("ui.show_calendar_export_dialog.calendar_file_ics", "Kalenderdatei (ICS)"))
-        outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=18)
+        outer = form.body
         tk.Label(outer, text=glide_i18n.t("ui.show_calendar_export_dialog.calendar_file_ics", "Kalenderdatei (ICS)"), font=app_font(15, "bold"),
                  bg=self.theme["bg"], fg=self.theme["text"]).pack(anchor="w")
         tk.Label(outer, text=glide_i18n.t("ui.show_calendar_export_dialog.glide_writes_the_due", "Glide schreibt die Fälligkeiten als ICS-Datei. Apple Kalender, Outlook, "
@@ -69358,8 +69327,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             var.trace_add("write", vorschau)
         auswahl.trace_add("write", vorschau)
         vorschau()
-        footer = ButtonFlow(outer, bg=self.theme["bg"], gap=10)
-        footer.pack(fill="x", pady=(18, 0))
+        footer = ButtonFlow(form.footer, bg=self.theme["bg"], gap=10)
+        footer.pack(fill="x")
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.save", "Speichern"), lambda: ausgeben(False), "export"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("ui.show_calendar_export_dialog.save_and_open", "Speichern und öffnen"),
@@ -70293,8 +70262,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     def ask_app_backup_sections(self, summary, path):
         """Inhaltsvorschau mit einzeln zuschaltbaren Bereichen."""
         dialog = self._new_dialog(glide_i18n.t("ui.ask_app_backup_sections.restore_app_backup", "App-Sicherung wiederherstellen"))
-        outer = tk.Frame(dialog, bg=self.theme["bg"])
-        outer.pack(fill="both", expand=True, padx=self.DIALOG_PAD_X, pady=self.DIALOG_PAD_Y)
+        form = glide_form.build(dialog, self.theme, pad_x=self.DIALOG_PAD_X, pad_y=self.DIALOG_PAD_Y, footer_gap=20)
+        outer = form.body
         tk.Label(outer, text=glide_i18n.t("ui.ask_app_backup_sections.what_this_archive_contains", "Das steckt in diesem Archiv"), font=app_font(15, "bold"),
                  bg=self.theme["bg"], fg=self.theme["text"]).pack(anchor="w")
         tk.Label(outer, text=os.path.basename(path), font=app_font(10),
@@ -70349,8 +70318,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             dialog.destroy()
             return "break"
 
-        footer = ButtonFlow(outer, bg=self.theme["bg"], gap=10)
-        footer.pack(fill="x", pady=(20, 0))
+        footer = ButtonFlow(form.footer, bg=self.theme["bg"], gap=10)
+        footer.pack(fill="x")
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted"))
         footer.add(self._make_dialog_button(footer, glide_i18n.t("button.restore", "Wiederherstellen"), submit, "confirm"))
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
@@ -71585,6 +71554,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         fuss.pack(side="bottom", fill="x", pady=(14, 0))
         flaeche = tk.Frame(body, bg=self.theme["card"])
         flaeche.pack(fill="both", expand=True)
+        if not embedded:
+            glide_form.keep_below(flaeche)
         # Der Verlauf zeigte vier Spalten ohne Überschrift.
         # Wer die Reihenfolge nicht kannte, musste raten, was in welcher Spalte
         # steht – und ohne Überschriftenzeile gibt es auch keine Trennlinien
@@ -73605,7 +73576,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                  "muted").pack(side="right", padx=(0, 10))
 
         manual_actions = ButtonFlow(dialog, bg=self.theme["bg"])
-        manual_actions.pack(side="bottom", fill="x", padx=24, pady=10)
+        manual_actions.pack(side="bottom", fill="x", padx=self.DIALOG_PAD_X, pady=10, before=outer)
         manual_actions.add(self._make_dialog_button(manual_actions, glide_i18n.t("ui.show_print_dialog.save_as_html", "Als HTML speichern"), self.export_manual, "export"))
         manual_actions.add(self._make_dialog_button(manual_actions, glide_i18n.t("ui.show_print_dialog.open_and_print", "Öffnen und drucken"), lambda: self.export_manual(True), "import"))
         suche = tk.StringVar()
@@ -73888,7 +73859,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             for label in key_labels:
                 label.configure(wraplength=key_width)
             for label in meaning_labels:
-                label.configure(wraplength=max(150, width - key_width - 22))
+                label.configure(wraplength=max(150, width - key_width - 30))
 
         canvas.bind("<Configure>", resize_table)
         table.bind("<Configure>", lambda _event: canvas.configure(scrollregion=canvas.bbox("all")))

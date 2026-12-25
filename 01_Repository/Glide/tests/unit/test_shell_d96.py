@@ -39,6 +39,29 @@ class Fenstergeometrie(unittest.TestCase):
                          (-(800 - window_geometry.VISIBLE_MARGIN), 0))
 
 
+class Dialoglage(unittest.TestCase):
+    def test_hauptfenster_groesser_als_der_bildschirm(self):
+        # Full HD bei 150 %, Taskleiste 40, Hauptfenster in Vorgabegröße.
+        lage = window_geometry.place_over(860, 640, (0, 31, 1280, 860), (0, 0, 1280, 680), title=31)
+        self.assertEqual(lage, (860, 640, 210, 9))
+        self.assertLessEqual(lage[3] + 31 + lage[1], 680)
+
+    def test_zu_grosser_dialog_wird_verkleinert(self):
+        self.assertEqual(window_geometry.place_over(1200, 900, (0, 0, 1280, 860), (0, 0, 960, 500), title=30),
+                         (960, 470, 0, 0))
+
+    def test_passender_dialog_bleibt_mittig_im_oberen_drittel(self):
+        self.assertEqual(window_geometry.place_over(600, 400, (100, 100, 1200, 700), (0, 0, 1920, 1040), title=30),
+                         (600, 400, 400, 200))
+
+    def test_zweiter_bildschirm_links_und_anker(self):
+        flaeche = (-1920, 0, 1920, 1040)
+        self.assertEqual(window_geometry.place_over(600, 400, (-1000, 700, 900, 700), flaeche, title=30),
+                         (600, 400, -850, 610))
+        self.assertEqual(window_geometry.place_over(400, 200, (0, 0, 1, 1), flaeche, anchor=(-50, 1000)),
+                         (400, 200, -400, 840))
+
+
 class Systemmodus(unittest.TestCase):
     def test_erkennung_scheitert_ohne_ausnahme(self):
         def kaputt():

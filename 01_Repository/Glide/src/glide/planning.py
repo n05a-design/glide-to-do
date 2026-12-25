@@ -9,6 +9,11 @@ CHOICES = (("today", "Heute"), ("tomorrow", "Morgen"),
            ("date", "Datum"), ("unplan", "Ohne Tag"))
 
 
+def grid_heading():
+    """Überschrift des Stundenrasters in der eingestellten Sprache."""
+    return glide_i18n.t("ui.build_smart_view_menu.hour_grid", "Stundenraster").upper()
+
+
 def target_day(choice, reference, week_start="monday"):
     """Relative Ziele beziehen sich auf heute; Wochenende ist Sa, am Sa/So heute."""
     if choice == "unplan":

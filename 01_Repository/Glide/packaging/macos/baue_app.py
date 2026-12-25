@@ -106,6 +106,9 @@ def baue(ziel, symbol=None):
         shutil.copy2(QUELLE / name, glide / name)
     shutil.copytree(QUELLE / "resources", glide / "resources",
                     ignore=shutil.ignore_patterns("archiv", "__pycache__", ".DS_Store"))
+    # Für „KI-Skill exportieren“ (HQA-020).
+    shutil.copytree(REPO / "skills" / "glide-to-do", glide / "skills" / "glide-to-do",
+                    ignore=shutil.ignore_patterns("__pycache__", ".*"))
     # tkdnd für das Ziehen aus dem Finder (27.09.2026); nur die macOS-Teile.
     if (QUELLE / "vendor").is_dir():
         shutil.copytree(QUELLE / "vendor", glide / "vendor",

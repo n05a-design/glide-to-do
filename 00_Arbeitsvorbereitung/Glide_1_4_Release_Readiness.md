@@ -1,8 +1,10 @@
-# Glide 1.4.0 – Release-Readiness und Release-Gate-Register
+# Glide 1.4.1 – Release-Readiness und Release-Gate-Register
 
-Stand 24.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
+
+**Fortschreibung 24.12.2026:** Der Inhaber plant das Release als 1.4.1. 1.4.0 wird nicht einzeln veröffentlicht, ein Tag `v1.4.0` entsteht nicht. Die Nachweise unten gelten für die genannten Commits und Pakete von 1.4.0. Die Pakete von 1.4.1 sind neu zu prüfen.
 
 ## Ergebnis
 
@@ -58,7 +60,7 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 | Windows Installer, portabler Ordner (x64) | Gebaut aus demselben Quellbaum (Lauf 51387551513); eigenständig mit Python 3.14 und Tcl/Tk 9.1, Lizenzordner und SBOM enthalten |
 | Signierung Windows | **Keine.** SmartScreen wird warnen |
 | Installations-/Updateprobe Windows | **Bestanden** (Lauf 51424675982, PR 280): 1.2.1 installiert, auf 1.4.0 aktualisiert, installierte Dateien gleich dem Paket, Startmenü und Versionseintrag, Selbsttest ohne Python im Suchpfad, Deinstallation; künstliche Benutzerdaten bytegleich |
-| Portable ZIP, Skill-ZIP, `.sha256`, Release Notes | Entstehen erst im Release-Entwurf (`release.yml`, Auslöser Tag `v1.4.0`; legt nur einen Entwurf an) |
+| Portable ZIP, Skill-ZIP, `.sha256`, Release Notes | Entstehen erst im Release-Entwurf (`release.yml`, Auslöser Tag `v1.4.1`; legt nur einen Entwurf an) |
 | Python-Lieferung, Showcase DE/EN, Vorlagen, Dokumentation | Im Repository; Teil des Quellstands, nicht als eigene Release-Datei angehängt |
 | Homebrew, winget | Vorlagen noch auf 1.0.2. Prüfsummen und URLs können erst aus den Dateien des Release-Entwurfs erzeugt werden |
 
@@ -73,17 +75,19 @@ PR 278 wurde ohne abgeschlossenes macOS-Paket integriert. Push- und PR-Lauf meld
 ## Release-Gate-Register
 
 ### Release-blockierend
-Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.0` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
+Vollmatrix und macOS-Paketbau müssen auf dem Main-Commit, der den Tag `v1.4.1` erhält, erfolgreich abschließen. Der [macOS-Paketbau auf `25738392`](https://github.com/n05a-design/glide-to-do/actions/runs/51460849831) wurde abgebrochen, weil GitHub keinen macOS-Runner zuteilte; ein Fehler in Glide ist darin nicht belegt.
 
-Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)).
+Seit 24.12.2026 zusätzlich: Die Einstellungen müssen sich in beiden fertigen Paketen öffnen lassen ([HQA-016](Glide_HQA_Verbesserungsregister.md#hqa-016--einstellungen-im-fertigen-paket-nicht-erreichbar)). Im Windows-Paket aus PR 284 (`9dec8339`, Lauf 51595269963) ist das geprüft; die endgültigen Release-Dateien beider Systeme sind noch zu prüfen.
 
 ### Noch erforderliche Plattformabnahme (A-20, A-40, A-56)
 Blockiert die gekennzeichnete Vorabversion nicht, bleibt aber offen und darf nicht als erfolgt gelten.
 
+Ergebnisse trägt der Inhaber in der [Windows-Abnahme 1.4.1](Glide_Manuelle_Pruefung.md#windows-abnahme-141) ein.
+
 Windows-Sichtabnahme (auch A-05, A-07, A-15), Windows-DPI 100/125/150/200 %, Monitorwechsel, VoiceOver, NVDA, Orca, Tastatur- und Fokusprüfung von Hand. A-30, A-31, A-40 und A-56 sind integriert und automatisiert geprüft, die Windows-Abnahme steht aus. Die automatischen NVDA-/Orca-Jobs sind in der Vollmatrix übersprungen.
 
 ### Distribution und Paketierung (A-57, A-59)
-Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.0 ist mit der Freigabe vom 24.12.2026 finalisiert. A-60 ist erfüllt (Stand integriert).
+Release-Entwurf über Tag erzeugen; daraus Prüfsummen, Homebrew- und winget-Metadaten; Systemanforderungen, Installations- und Updatehinweise und bekannte Einschränkungen in die Release Notes. Der CHANGELOG-Abschnitt 1.4.1 (einschließlich 1.4.0) ist finalisiert. Projektseiten und Installationsanleitung verweisen bereits auf die künftige Release-Seite `v1.4.1`; bis zur Veröffentlichung ist dieses Ziel nicht erreichbar, deshalb die Seiten erst mit der Veröffentlichung nach Main übernehmen. A-60 ist erfüllt (Stand integriert).
 
 ### Geplante Unified-Foundation-Weiterentwicklung
 A-09/A-61 (G6.6 Glide-Anteil), A-17, A-32 bis A-36 (M3.4.2 bis M3.4.5), A-58 (abschließender Checkpoint der Foundation).
@@ -111,7 +115,7 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 - Unsignierte beziehungsweise nur ad-hoc signierte Pakete.
 - Ziehen aus dem Finder setzt macOS 14 voraus (`tkdnd`-Bibliothek); darunter fällt die Funktion weg. Dokumentiert ist macOS ab 12; geprüft wurde nur auf macOS 15 (CI) und 27.
 - Keine Dateizuordnungen in beiden Paketen.
-- Der Deinstallationsschlüssel unter Windows heißt `{0A756FC5-5DDB-4B0F-9EC8-B4AA85753597}}_is1` (doppelte schließende Klammer aus `AppId` in `glide_setup.iss`, seit 1.2.1). Er bleibt unverändert, damit Updates greifen. Die winget-Vorlage nennt ihn mit nur einer Klammer; beim Erzeugen der 1.4.0-Metadaten ist der tatsächliche Schlüssel einzusetzen.
+- Der Deinstallationsschlüssel unter Windows heißt `{0A756FC5-5DDB-4B0F-9EC8-B4AA85753597}}_is1` (doppelte schließende Klammer aus `AppId` in `glide_setup.iss`, seit 1.2.1). Er bleibt unverändert, damit Updates greifen. Die winget-Vorlage nennt ihn mit nur einer Klammer; beim Erzeugen der 1.4.1-Metadaten ist der tatsächliche Schlüssel einzusetzen.
 - Ein sporadischer Linux-Zeitüberlauf beim Beenden per SIGTERM ist ungeklärt (zweimal beobachtet). Die Diagnose im Test bleibt aktiv; Speichern und Datensperre waren in den grünen Läufen korrekt.
 - GitHub vergibt macOS-Runner zeitweise nicht („capacity constraints“).
 
@@ -119,7 +123,7 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 
 - **Signierung (23.12.2026):** vorerst weiter unsigniert beziehungsweise ad-hoc signiert. Zertifikate oder Abonnements bestehen nicht. Die SmartScreen- und Gatekeeper-Hinweise bleiben als bekannte Einschränkung in den Release Notes und Installationshinweisen.
 
-- **Veröffentlichung (24.12.2026):** 1.4.0 erscheint als unsignierte Vorabversion. Die Freigabe umfasst den Merge der Release-Angaben bei grünen Prüfungen, den Tag `v1.4.0` auf grünem Main und die Veröffentlichung des geprüften Entwurfs. Paketmanager-Einreichungen und ein reguläres Release sind nicht enthalten.
+- **Veröffentlichung (24.12.2026):** 1.4.1 (ersetzt das nicht einzeln veröffentlichte 1.4.0) erscheint als unsignierte Vorabversion. Die Freigabe umfasst den Merge der Release-Angaben bei grünen Prüfungen, den Tag `v1.4.1` auf grünem Main und die Veröffentlichung des geprüften Entwurfs. Paketmanager-Einreichungen und ein reguläres Release sind nicht enthalten.
 
 ## Offene Inhaberentscheidungen
 
@@ -127,4 +131,4 @@ Abgeschlossen bleiben A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43
 
 ## Nach 1.4.0
 
-M3.4.2 → M3.4.2b → M3.4.3 → M3.4.4 → M3.4.5, dann G6.6 und die Framework-Übernahme (E07A, E07B), danach Glide 1.5 mit M4 bis M7.
+M3.4.2 ist für 1.4.1 umgesetzt, die native Abnahme steht aus. Danach M3.4.2b → M3.4.3 → M3.4.4 → M3.4.5, dann G6.6 und die Framework-Übernahme (E07A, E07B), danach Glide 1.5 mit M4 bis M7.

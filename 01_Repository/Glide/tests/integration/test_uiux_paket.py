@@ -793,6 +793,10 @@ def fall_b12_b13(lauf):
     titel_font = app.tree.tag_configure("today_next_title", "font")
     familie, groesse, *stil = lauf.root.tk.splitlist(titel_font)
     assert int(groesse) == app.ui_font_size(1) and "bold" in stil, titel_font
+    if lauf.mod.tk.TkVersion < 9:
+        # Tk 8.6 kennt keine Zelltags: mark_next_task_title hebt dort die Zeile hervor.
+        assert "today_next_title" in app.tree.item(zeile, "tags"), "Zeilenrückfall fehlt"
+        return "keine doppelten Dreiecke; Tk 8.6 ohne Zelltags: Titelstil auf der ganzen Zeile"
     zelltag = lauf.root.tk.call(str(app.tree), "tag", "cell", "has", "today_next_title", (zeile, "#0"))
     assert int(zelltag) == 1, "Titelzelle nicht fett"
     for spalte in ("due", "labels", "source"):
@@ -876,12 +880,20 @@ def fall_b16(lauf):
                 lauf.idle(2)
                 schritte.append(round((text.yview()[0] - vorher) * gesamt))
             nativ, bild = schritte
+            if lauf.mod.tk.TkVersion < 9:
+                # Ohne tk::MouseWheel scrollt die App zeilenweise weiter; der
+                # Pixelvergleich gilt nur für Tk 9. Richtung und Wirkung bleiben Pflicht.
+                assert nativ * delta < 0 and bild * delta < 0, ("Rad über Bild wirkungslos", key, delta, bild, nativ)
+                groesster = max(groesster, abs(bild))
+                proben += 1
+                continue
             assert 0 < abs(nativ) <= 60, ("Nativer Textschritt", key, delta, nativ)
             assert abs(bild - nativ) <= 1, ("Sprung über Bild", key, delta, bild, nativ)
             groesster = max(groesster, abs(bild))
             proben += 1
     assert ed.document() == dokument, "Scrollen verändert Seiteninhalt"
-    return f"{len(keys)} Bildanker erreicht, {proben} Raststücke wie über Text, größter Schritt {groesster} px"
+    art = "wie über Text" if lauf.mod.tk.TkVersion >= 9 else "zeilenweise (Tk 8.6 ohne tk::MouseWheel)"
+    return f"{len(keys)} Bildanker erreicht, {proben} Raststücke {art}, größter Schritt {groesster} px"
 
 
 def fall_b17_b19(lauf):

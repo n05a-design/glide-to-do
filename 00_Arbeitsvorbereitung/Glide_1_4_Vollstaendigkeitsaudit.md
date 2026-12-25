@@ -1,6 +1,6 @@
-# Glide 1.4 – Vollständigkeitsaudit der Unified Foundation
+# Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (23.12.2026):** Das [Release-Gate-Register](Glide_1_4_Release_Readiness.md) führt den gegenwärtigen Stand. Die Tabellen unten bleiben mit ihren damaligen Angaben (PR #270, #271 und weitere sind inzwischen integriert).
 
@@ -94,7 +94,7 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
 | A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
 | A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
-| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ○ | – | ○ | ○ | ○ | – | MISSING |
+| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ● | – | ● | ○ | ○ | – | PARTIAL |
 | A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
@@ -147,7 +147,7 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 |---|---|---|---|---|---|---|---|---|---|
 | A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1; **Windows-Qualifizierung fehlgeschlagen**: `test_eingabe3333` Zeile 653, Lauf 50660317541, Fokus folgte im Bildlauf nicht; Ursache und Korrektur in Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
 | A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
-| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Nicht begonnen | M3P | – | 305 Argumente | P2 | Messkampagne je Teilpaket vor jeder Änderung | MISSING |
+| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1) | M3P | – | 305 Argumente | P2 | Native Prüfung und persönliche Abnahme auf macOS und Windows | PARTIAL |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`, 72 Argumente) | Nicht begonnen | M3P | – | 150 Argumente, nur einzeln | P3 | Erst nach A-32; Zeichen- und Pixelwerkstatt bleiben ausgenommen | MISSING |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Nicht begonnen, bewusst hinter A-30/A-32 | M3P | – | Höchste Reichweite | P3 | Erst nach abgenommenen A-30 bis A-32 | MISSING |
 | A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Nicht begonnen | M3P | – | 678 Argumente | P3 | Messkampagne | MISSING |

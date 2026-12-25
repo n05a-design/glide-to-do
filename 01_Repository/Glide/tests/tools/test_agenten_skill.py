@@ -23,6 +23,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -530,6 +531,17 @@ class AgentenSkillTests(unittest.TestCase):
                 self.assertIn("glide-to-do/SKILL.md", namen)
                 self.assertIn("glide-to-do/MANIFEST.json", namen)
                 self.assertIn("glide-to-do/VERTEILUNG.md", namen)
+
+    def test_app_findet_den_skill_neben_der_app_wie_im_paket(self):
+        """HQA-020: Im Paket liegt `skills/glide-to-do` im selben Ordner wie die App."""
+        app = self.kopfloses_glide()
+        with tempfile.TemporaryDirectory() as ordner:
+            basis = Path(ordner).resolve() / "Glide" / "_internal"
+            basis.mkdir(parents=True)
+            with patch.object(self.app, "__file__", str(basis / "glide_app.py")):
+                self.assertIsNone(app.find_agent_skill_dir())
+                shutil.copytree(SKILL, basis / "skills" / "glide-to-do")
+                self.assertEqual(Path(app.find_agent_skill_dir()), basis / "skills" / "glide-to-do")
 
 
 if __name__ == "__main__":

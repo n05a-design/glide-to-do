@@ -1,6 +1,6 @@
-# Glide 1.4.0 – HQA-Verbesserungsregister
+# Glide 1.4.1 – HQA-Verbesserungsregister
 
-Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20
+Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -156,9 +156,68 @@ Stand 22.12.2026 · Glide 1.4.0 · Glide-System V1.141.20
 
 ## HQA-017 – Textkante der Seitenleiste
 
-**P3 · Seitenleiste · Korrektur auf eigenem Branch vorbereitet, vorgesehen für 1.4.1. Systemversion und Lieferstand `07_Python-Versionen` folgen bei der Integration.**
+**P3 · Seitenleiste · Korrektur in Main, enthalten in 1.4.1 (System V1.141.21).**
 
 - **Befund (24.12.2026, Windows-Aufnahme des Inhabers).** Der linke Abstand der Einträge auf oberster Ebene ist uneinheitlich. Textbeginn in der Aufnahme: „Angeheftet“ und „Einstellungen“ 48 px, Systemzeilen 49 px, Bereichsüberschriften 53 px.
 - **Ursache.** Vier Bauarten setzten den Abstand hinter der Symbolspalte je für sich: ttk-Zelle 4 px, Bereichsüberschrift 5 px, „Angeheftet“ 0 px, Einstellungsfuß 3 px. Bei Labels kommen Rahmen und Innenabstand hinzu, unter Windows 3 px und unter X11 2 px. Der bisherige Test verglich die Außenkante des Überschriften-Labels und ließ den Versatz durch.
 - **Korrektur.** `sidebar_host.SYSTEM_TEXT_INSET` führt die Textkante. `label_text_gap` rechnet den eigenen Rand des Labels heraus. „Ansichten“ im eingeklappten Zustand nutzt dieselben Achsen.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` prüft Text- und Symbolachse in Deutsch und Englisch, allen Schriftgrößen, Hell und Dunkel sowie auf- und zugeklappt. Vor der Korrektur scheitert die Prüfung. Sichtprüfung unter Windows und macOS steht aus.
+
+## HQA-018 – Anfangsfokus modaler Dialoge
+
+**P2 · Schnellerfassung und alle Dialoge über `run_modal` · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026).** Die Schnellerfassung öffnet ohne Cursor im Titelfeld, sofort getippter Text geht verloren.
+- **Ursache.** `modal_session.bring_to_front` rief `focus_force` auf dem Fenster auf, nachdem der Dialog sein Feld fokussiert hatte.
+- **Korrektur.** Der Fokus geht auf das gemerkte Feld. Ist es noch nicht angezeigt, folgen kurze Wiederholungen; beim Schließen entfällt der ausstehende Versuch.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py` und `test_modalvertrag.py` mit vier neuen Gegenproben. Unter macOS im Vordergrund grün, unter Windows offen.
+- **Nachkorrektur.** Die Windows-Vollprüfung auf `4bae1919` zeigte, dass der verzögerte Anfangsfokus einem inzwischen geöffneten dritten Fenster den Fokus nahm. Dieses Fenster behält ihn jetzt, auch wenn es noch nicht angezeigt ist (Fälle `fokus_drittes_sofort` und `fokus_drittes_ausstehend`).
+
+## HQA-019 – Kompaktmodus und Stundenraster
+
+**P3 · Kompaktmodus und Tagesplan · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026).** In der englischen Oberfläche fehlt der Knopf „More“, lange Aufgabentitel sind ohne „…“ abgeschnitten, die Überschrift des Stundenrasters bleibt deutsch.
+- **Korrektur.** Der Knopf behält seinen Platz, `view_metrics.fit_tree_titles` kürzt nach Spaltenbreite, `planning.grid_heading` folgt der Sprache.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_korrekturen141.py`. Unter macOS und Windows offen.
+
+## HQA-020 – KI-Skill im fertigen Paket
+
+**P2 · Paketbau Windows und macOS · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026).** „KI-Skill exportieren“ scheitert im Paket, weil der Ordner `skills/glide-to-do` fehlt.
+- **Korrektur.** Der Paketbau nimmt den Skill auf, die Suche findet ihn im Paket.
+- **Nachweis.** Unit-Tests grün. Maßgeblich sind die Paketjobs der CI und die Startprobe auf beiden Plattformen.
+
+## HQA-021 – Dialoge auf kleinen Bildschirmen
+
+**P2 · alle Dialoge · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Windows, simulierter Bildschirm).** Bei 1280 × 720 (Full HD bei 150 %) ragen 24 von 26 Dialogen unter die Taskleiste, bei 960 × 540 (200 %) 25 von 26. Betroffen sind die Schaltflächen am unteren Rand.
+- **Ursache.** Dialoge standen über dem Hauptfenster und durften so weit reichen wie dieses. Das Hauptfenster startet mit 1280 × 860 und ist mindestens 700 px hoch, auf diesen Bildschirmen also immer höher als die nutzbare Fläche. Taskleiste, Titelleiste und seitlicher Fensterrahmen zählten nicht mit, feste Mindestgrößen bis 660 px passten nicht. Der Fall tritt im normalen Betrieb ein.
+- **Korrektur.** `form_dialog.place` setzt Größe und Lage aller Dialoge auf der nutzbaren Fläche des Bildschirms, auf dem das Hauptfenster steht; Windows nennt sie ohne Taskleiste. Zu große Mindestgrößen werden verkleinert. Speicherstatus, Sicherungsübersicht und Komponenten-Galerie stehen jetzt ebenfalls über dem Hauptfenster. Sicherungsübersicht und Verlauf behalten auch in der Mindestgröße ihre Liste.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_dialoge_m342.py` prüft zusätzlich die Lage auf 1280 × 720 und 960 × 540: vorher 41 Überstände, nachher keiner. Dazu Unit-Tests für `window_geometry.place_over`.
+- **Offen.** Gegentest unter Windows und macOS, Ansicht mit echter Skalierung und zweitem Bildschirm. Die Mindestgröße des Hauptfensters (860 × 700) passt weiterhin nicht auf diese Bildschirme und ist nicht Teil dieser Korrektur.
+
+## HQA-022 – Suchfeld der Sicherungsübersicht
+
+**P2 · Sicherungsübersicht · Korrektur für 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Vom Suchfeld ist nur ein Strich zu sehen, die Tabelle schneidet Zeilen ab.
+- **Ursache.** Der innere Feldrahmen aus `_make_field` war nie angeordnet. Der Tabelle fehlte der Stil `Dialog.Treeview`, unter Windows galten deshalb 17 px Zeilenhöhe.
+- **Korrektur.** Feldrahmen angeordnet, Tabelle nutzt den Dialogstil. Alle übrigen Aufrufe von `_make_field` und alle Tabellen in Dialogen sind im Code geprüft und nicht betroffen.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `dialog_messung.py` meldet jetzt nicht angeordnete Eingabefelder und Tabellen ohne Stil; `test_dialoge_m342.py` ist auf dem vorherigen Stand rot. Gegentest unter Windows und macOS offen.
+
+## HQA-023 – Einstellungen öffnen an der alten Stelle
+
+**P3 · Einstellungen · nach 1.4.1.**
+
+- **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
+- **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen.
+
+## M3.4.2 – Verwaltungs-, Austausch- und Informationsdialoge
+
+- **Messung (24.12.2026, Linux/Tk 8.6, künstliche Daten).** 26 Dialoge bei 100, 150 und 200 %. Vor der Änderung bei 100 % Befunde in 12 Dialogen, bei 150 % 14 Befunde.
+- **Korrektur.** Aktionsleisten sind vor dem Inhalt verankert; Druck, Kalenderexport, KI-Import, App-Sicherung sowie „Daten und Sicherheit“ scrollen ihren Inhalt. Listen behalten eine Mindesthöhe. Funktion und Reihenfolge der Bedienelemente sind unverändert.
+- **Rest.** Bei 1280 × 800 überdeckt eine simulierte Taskleiste 3 bis 6 px. Ein Optionstext im CSV-Import ist bei 200 % und Mindestgröße um 12 px gekürzt.
+- **Offen.** Nativer Lauf und persönliche Abnahme auf macOS und Windows.

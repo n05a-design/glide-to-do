@@ -95,12 +95,9 @@ class SettingsDialog:
         self.draft = self.host.draft
         self.monogram_factory = monogram_factory
         self.previous_language = app.settings.get("language", "system")
-        self.waiting_for_focus = False
-        self.initial = "general"
         dialog._glide_modal_finished = tk.BooleanVar(master=dialog, value=False)
         dialog.glide_close = self.cancel
         dialog.bind("<Destroy>", self.closed, add="+")
-        dialog.bind("<FocusIn>", self.focus_on_open, add="+")
         actions = {}
         for name, (group, category, label, _) in HOST_ACTIONS.items():
             # Data storage currently shares its card with the data category's history preference.
@@ -134,20 +131,15 @@ class SettingsDialog:
         if self.view.search_var.get():
             self.view.search_var.set("")
         target = initial if initial in self.view.nav_items else "general"
-        self.initial = target
         if self.view.active != target:
             self.view.select(target)
         self.view.canvas.yview_moveto(0)
         self.view.nav_canvas.yview_moveto(0)
         dialog._glide_modal_finished.set(False)
-        self.waiting_for_focus = True
+        # Der Fokus gilt schon vor der Anzeige; Tk setzt ihn, sobald die Zeile sichtbar ist.
+        self.view.nav_items[target].focus_set()
         self.app._schedule_windows_chrome_theme(dialog)
         self.app.run_modal(dialog)
-
-    def focus_on_open(self, event):
-        if event.widget is self.dialog and self.waiting_for_focus:
-            self.waiting_for_focus = False
-            self.view.nav_items.get(self.initial, self.view.nav_items["general"]).focus_set()
 
     def cancel_chrome_retries(self):
         dialog = self.dialog

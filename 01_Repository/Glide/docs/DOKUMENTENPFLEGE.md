@@ -2,7 +2,7 @@
 
 **Schutzauftrag 08.11.2026:** Im laufenden Gesamt-/Steps-Audit bleiben die historischen Originalnachweise erhalten. Die vorbereitete Alterskürzung von `tests/qa-3.50.0` und der zugehörigen Releaseplanungsfixture wurde zurückgenommen; 225 Dateien gegen die Git-Blobs von Main `d7e017f` geprüft. `ablagegroesse.GESCHUETZTE_QA_VERSIONEN` und `GESCHUETZTE_REFERENZEN` schützen diesen konkreten Bestand auch vor `ablage_kuerzen.py`. Die Größen-, Bild- und Fremdrestprüfungen gelten weiter. Der ursprüngliche Kürzungsnachweis bleibt datierte Vorgeschichte, der [Bewahrungsnachtrag](../tests/qa-3.50.7/validierung_2026-11-07/bewahrung_nachtrag.json) belegt die Rücknahme. Allgemeine neue Archivkopien entstehen dadurch nicht.
 
-Stand 20.12.2026 · Glide 1.4.0 · Aufgabenformat 27 · Entscheidungen D01–D123
+Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Entscheidungen D01–D123
 
 Am 04.11.2026 zusammengeführt und gekürzt: chronologische Auditwiederholungen durch Provenienzverweise ersetzt; geltende Regeln und Zuständigkeiten erhalten.
 
@@ -86,7 +86,7 @@ Für die strategische Weiterentwicklung nach Glide 1.0.2 gilt folgende verbindli
 | **13. Agenten-Einstiege** | [AGENTS.md](../../../AGENTS.md), [Arbeitsregeln](../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md), [Copilot](../../../.github/copilot-instructions.md) | Autonome KI-Agenten, Entwickler | AI Workflow Architect | `.agents/skills/`, `.claude/skills/` | Neue Systemregeln, Einstiegs-Workflows | Verifikation agentenneutraler Adapter |
 | **14. Release-Status** | [CHANGELOG](../CHANGELOG.md), [Meilensteinplan](../../../00_Arbeitsvorbereitung/Glide_Meilenstein_v1_Plan.md), [QA-Bericht](07_QA_BERICHT.md), GitHub Tag | Öffentlichkeit, Projektbeteiligte | Release Lead & Auditor | Projekt-READMEs, Release Notes | Release-Cuts, Prerelease-Publikationen | Vier-Augen-Prüfung & Standprüfung |
 
-**Marketing-Ablage (Inhaberauftrag 23.12.2026, D123):** `00_Arbeitsvorbereitung/Marketing/` enthält die Übersicht, den Master-Prompt und das datierte Recherche- und Kreativkonzept. Das Konzept bleibt abweichend von der Löschregel für Recherchen als Beleg erhalten, wird nicht fortgeschrieben und ist keine Regelquelle. App-Gestaltung führt weiterhin allein [Design Richtlinien](DESIGN_RICHTLINIEN.md).
+**Marketing-Ablage (Inhaberauftrag 23.12.2026, D123):** `00_Arbeitsvorbereitung/Marketing/` enthält die Übersicht, den Master-Prompt und das datierte Recherche- und Kreativkonzept. Die Recherche im Konzept bleibt abweichend von der Löschregel als Beleg unverändert und ist keine Regelquelle. Produktgeschichte und Motivtexte stehen dort seit 24.12.2026 in datierten Fortschreibungen; die Motivzuordnung führt die [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben). Ändert sich ein Bild oder Alternativtext der READMEs, beide Stellen im selben Schnitt nachführen. App-Gestaltung führt weiterhin allein [Design Richtlinien](DESIGN_RICHTLINIEN.md).
 
 Neue Dokumente nur, wenn kein bestehendes das Thema trägt. Neue Fachquellen gehören in diese Matrix und den [Index](00_INDEX.md); Einstiegsdateien verweisen auf sie. Der datierte [Bestandsaufnahmebericht](../../../00_Arbeitsvorbereitung/Glide_Projektbestandsaufnahme_2026-11-10.md) bleibt ein historischer Befund und wird nicht als zweites aktuelles Systemregister fortgeschrieben.
 
