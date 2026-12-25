@@ -1,6 +1,6 @@
-# Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
+# Glide 1.4.x – Vollständigkeitsaudit der Unified Foundation
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.26 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (25.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
@@ -80,8 +80,8 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-07 | G6.4 Produktidentität | ✔ | M | ✔ | ✔ macOS | ○ | – | COMPLETE (technisch) |
 | A-08 | G6.5 Lizenzdarstellung | – | – | – | – | Zurückstellung erteilt | – | DEFERRED_APPROVED |
 | A-09 | G6.6 Matrix, Glide-Anteil | ◐ | M | ✔ | – | – | – | PARTIAL (Schließung: A-61) |
-| A-10 | E07A STEPS-Pin | ◐ (Host-Branch) | – | – | – | ○ | – | PARTIAL (Merge und Abnahme im Host) |
-| A-11 | E07B Chess & Chains-Pin | ◐ (Host-Branch) | – | – | – | ○ | – | PARTIAL (Merge und Abnahme im Host) |
+| A-10 | E07A STEPS-Pin | ◐ (Etappe A, Host-Main) | – | – | – | ○ | – | PARTIAL (Abnahme im Host, Etappe B) |
+| A-11 | E07B Chess & Chains-Pin | ◐ (Etappe A, Host-Main) | – | – | – | ○ | – | PARTIAL (Abnahme im Host, Etappe B) |
 | A-12 | D112 Unified Header Card | ✔ | M | ✔ | ✔ macOS | ✔ 19.12. | – | COMPLETE |
 | A-13 | M3.1 Designinventar | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
 | A-14 | M3.2 Gestaltungsvertrag | ✔ | M | ✔ | – | ✔ | – | COMPLETE |
@@ -129,9 +129,9 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-06 | G6.3, D114 | Einstellungen als kategorisierte Oberfläche | In Main (PR #250), Shell 0.18.0 / Bento 0.9.0 | G6 | erteilt | – | – | – | COMPLETE |
 | A-07 | G6.4 | Produktidentität, Info-Menü | In Main (PR #265, `b6143008`) | G6 | erteilt | Persönliche Abnahme | P2 | wie A-20 | COMPLETE (technisch) |
 | A-08 | G6.5, D114 | Lizenzdarstellung nur zur Information | Nicht umgesetzt, Bausteine und Tests erhalten | G6 Abschnitt 11 | Zurückstellung durch Inhaberentscheidung 18.12.2026 | Umsetzung nur auf neuen Auftrag | P3 | Keine; Lizenzseite bleibt als zurückgestellt ausgewiesen | DEFERRED_APPROVED |
-| A-09 | G6.6 | Systemübergreifende Matrix mit tatsächlichen Pins | Restmatrix Stand 25.12.2026 mit den tatsächlichen Pins der Hauptzweige: STEPS `240d2b60`, Chess & Chains `6fbd4ecd`. Etappe A auf `c4f322ae` ist in beiden Hosts als Entwurfs-PR umgesetzt; Merge und native Abnahme offen | G6 Abschnitt 12 | – | Abschluss braucht E07A/E07B und native Abnahmen | P2 | Nach Entscheidung zu A-10/A-11 schließen | PARTIAL |
-| A-10 | EP M2, E07A | STEPS: SettingsPanel auf qualifizierten Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` im Host-Branch umgesetzt ([steps #338](https://github.com/n05a-design/steps/pull/338), Entwurf) | E07A | Merge im Host | Merge, native Prüfung und Abnahme im Host | P2 | Etappe B nach M3.4.5 | PARTIAL |
-| A-11 | EP M2, E07B | Chess & Chains: SettingsWindow auf freigegebenen Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` im Host-Branch umgesetzt ([chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106), Entwurf) | E07B | Merge im Host | wie A-10 | P2 | wie A-10 | PARTIAL |
+| A-09 | G6.6 | Systemübergreifende Matrix mit tatsächlichen Pins | Restmatrix Stand 25.12.2026 mit den tatsächlichen Pins der Hauptzweige: STEPS und Chess & Chains seit Etappe A beide `c4f322ae`; native Abnahme offen | G6 Abschnitt 12 | – | Abschluss braucht E07A/E07B und native Abnahmen | P2 | Nach Entscheidung zu A-10/A-11 schließen | PARTIAL |
+| A-10 | EP M2, E07A | STEPS: SettingsPanel auf qualifizierten Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` in STEPS-Main `2affc41d` ([steps #338](https://github.com/n05a-design/steps/pull/338)) | E07A | – | Native Prüfung und Abnahme im Host | P2 | Etappe B nach M3.4.5 | PARTIAL |
+| A-11 | EP M2, E07B | Chess & Chains: SettingsWindow auf freigegebenen Pin | Host-Auftrag am 25.12.2026 erteilt; Etappe A auf `c4f322ae` in Chess-&-Chains-Main `c550a864` ([chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106)) | E07B | – | wie A-10 | P2 | wie A-10 | PARTIAL |
 | A-12 | D112 | Unified Header Card | In Main, Suiten grün, VIS-01 bis VIS-05 aufgesetzt | QA, `test_hintergrund330`, D32-Kante 128 | erteilt, Inhaberabnahme 19.12.2026 | – | – | – | COMPLETE |
 | A-13 | M3.1, EP M3 | Designinventar mit gezählten Baselines | `Glide_M3_1_Designinventar.md` | Plan/Inventar | erteilt | – | – | – | COMPLETE |
 | A-14 | M3.2, D115 | Gestaltungsvertrag in der Shell, Rollen | `design_contract.py` (Shell), `design_projection.py` (Bento), Rollenreferenz | Vertrags- und Importtests (T409) | Variante A durch den Inhaber | – | – | – | COMPLETE |
@@ -345,5 +345,5 @@ Messprotokoll je Dialog (Werkzeug: die Messskripte `dlg_probe*.py` des Pakets M3
 1. Review und Merge des Draft-PR für M3.4.1 (Branch `claude/glide-m34-formulardialoge`).
 2. Bestätigung der D116-Typ-Matrix (Abschnitt 5), insbesondere SYM-T07 bis SYM-T10.
 3. Persönliche Abnahmen A-20 (macOS, Windows, DPI, Screenreader).
-4. Merge der Etappe A (`c4f322ae`) in STEPS und Chess & Chains nach nativer Prüfung im jeweiligen Host.
+4. Native Abnahme der Etappe A (`c4f322ae`) in STEPS und Chess & Chains; beide Übernahmen sind seit dem 25.12.2026 in `main`.
 5. Roadmap 1.4.x/1.5 (Abschnitt 9).

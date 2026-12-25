@@ -1,6 +1,6 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
 **Aktueller Stand je Produkt, Checkpoint und Übernahmeetappen: [Abschnitt 12](#12-restmatrix-g66).** Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 
@@ -218,7 +218,7 @@ Native Bedienung auf macOS und Windows (Maus, Trackpad, Tastatur, Fokus, DPI), S
 
 Stand 25.12.2026. Diese Fassung ersetzt die Restmatrix vom 18.12.2026; deren Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md). Vorabproben und Messwerte stammen von Linux mit Tk 8.6, Xvfb und künstlichen Daten. Sie ersetzen keine native Prüfung und keine persönliche Abnahme.
 
-**Ergebnis.** Der Glide-Anteil von G6.6 ist bis auf die nativen Abnahmen ausgeführt. E07-A und E07-B sind vorbereitet und nicht begonnen. G6.6 ist deshalb insgesamt **nicht abgeschlossen**. G6.5 bleibt durch Inhaberentscheidung zurückgestellt und blockiert G6.6 nicht.
+**Ergebnis.** Der Glide-Anteil von G6.6 ist bis auf die nativen Abnahmen ausgeführt. Etappe A von E07-A und E07-B ist seit dem 25.12.2026 in `main` beider Hosts, native Abnahme und Etappe B sind offen. G6.6 ist deshalb insgesamt **nicht abgeschlossen**. G6.5 bleibt durch Inhaberentscheidung zurückgestellt und blockiert G6.6 nicht.
 
 ### 12.1 Checkpoint c4f322ae
 
@@ -244,9 +244,9 @@ Grenzen des Werkzeugs: Der Quellcommit geht in die Kennung ein. Ein Checkpoint a
 
 | Aspekt | Glide | STEPS | Chess & Chains |
 |---|---|---|---|
-| Gelesener Stand | `effa859a`, 1.4.1 | Main `c5454161`, 0.10.0-dev | Main `f2148acd` |
-| Genutzter Framework-Stand | Quelle selbst: Shell 0.23.2, Bento 0.11.0 | `240d2b60` aus `3c43321b`: Shell 0.17.0, Bento 0.8.0, System V1.131.0 | `6fbd4ecd` aus `49f05a1a`: Shell 0.18.0, Bento 0.9.1, System V1.133.2 |
-| Ziel | `c4f322ae`, erfüllt | `c4f322ae` nach Auftrag [E07-A](Ecosystem/E07A_STEPS_Integration.md) | `c4f322ae` nach Auftrag [E07-B](Ecosystem/E07B_Chess_and_Chains_Integration.md) |
+| Gelesener Stand vor Etappe A | `effa859a`, 1.4.1 | Main `c5454161`, 0.10.0-dev | Main `f2148acd` |
+| Framework-Stand vor Etappe A | Quelle selbst: Shell 0.23.2, Bento 0.11.0 | `240d2b60` aus `3c43321b`: Shell 0.17.0, Bento 0.8.0, System V1.131.0 | `6fbd4ecd` aus `49f05a1a`: Shell 0.18.0, Bento 0.9.1, System V1.133.2 |
+| Ziel | `c4f322ae`, erfüllt | `c4f322ae`, erfüllt in Main `2affc41d` nach Auftrag [E07-A](Ecosystem/E07A_STEPS_Integration.md) | `c4f322ae`, erfüllt in Main `c550a864` nach Auftrag [E07-B](Ecosystem/E07B_Chess_and_Chains_Integration.md) |
 | Produktive Einsatzorte | AppHost, WorkspaceHost, HeaderCard, SettingsView, Produktseiten, SymbolPicker, BoundedCache, BentoGrid in der Projektübersicht, `modal_session` | AppHost, WorkspaceHost, SettingsView, Produktseiten, ThemeProvider, BentoGrid und Karten der Startseite, Galerie, `action_picker` | AppHost, WorkspaceHost, HeaderCard, SettingsView, Produktseiten, ThemeProvider, BentoGrid, Galerie, SymbolPicker, BoundedCache, TaskQueue, ScrollRouter |
 | Schnittstellen zum Ziel | identisch | nur Ergänzungen, Hostcode lief unverändert | nur Ergänzungen, Hostcode lief unverändert, 113 Hostmodule konform |
 | Einstellungen | SettingsView im eigenen Dialog, Fenster wird bei erneutem Öffnen geholt (HQA-023) | SettingsView als Arbeitsbereich mit eigener Klaviaturleiste | SettingsView im eigenen Fenster mit Vorschau ohne Speichern |
@@ -261,7 +261,7 @@ Grenzen des Werkzeugs: Der Quellcommit geht in die Kennung ein. Ein Checkpoint a
 | Screenreader | persönliche Abnahme offen; Tk stellt eigene Zeichenflächen nur begrenzt dar | offen, dieselbe Grenze | offen, dieselbe Grenze; Textbrett als eigener Weg vorhanden |
 | Hostspezifische Ausnahmen | Listenbaum, Startseite, Formulare in `form_dialog.py`, Seitenleistenabstände in `sidebar_host.py` | Musikfachlogik, Klaviaturleiste, `labeled_choice`, `_SettingsUnlistedRegistry` | Brett, Engine, Studien, Puzzles, `GlideDropdown`, `place_dialog` |
 | Rückweg | Git-Revert, frühere Checkpoints | Sicherung des Werkzeugs, Rückweg bytegleich geprüft | Sicherung des Werkzeugs, Rückweg bytegleich geprüft |
-| Status | Glide-Anteil ausgeführt, persönliche Abnahmen offen | **Etappe A im Host-Branch umgesetzt ([#338](https://github.com/n05a-design/steps/pull/338)), Merge und native Abnahme offen** | **Etappe A im Host-Branch umgesetzt ([#106](https://github.com/n05a-design/chess-and-chains/pull/106)), Merge und native Abnahme offen** |
+| Status | Glide-Anteil ausgeführt, persönliche Abnahmen offen | **Etappe A in Main ([#338](https://github.com/n05a-design/steps/pull/338)), native Abnahme und Etappe B offen** | **Etappe A in Main ([#106](https://github.com/n05a-design/chess-and-chains/pull/106)), native Abnahme und Etappe B offen** |
 
 ### 12.3 Glide-Pakete G6.1 bis G6.6
 
@@ -273,7 +273,7 @@ Grenzen des Werkzeugs: Der Quellcommit geht in die Kennung ein. Ein Checkpoint a
 | G6.4 Produktidentität | in Main (PR #265) | Windows-Sichtprüfung |
 | G6.5 Lizenzdarstellung | **zurückgestellt (Inhaberentscheidung)**, Bausteine und Tests bleiben erhalten | keine Umsetzung |
 | G6.6 Glide-Anteil | Checkpoint, Matrix, beide Übernahmeaufträge und Vorabproben liegen vor | Screenreader, Windows-DPI, Windows-Abnahme nach [Prüfliste](Glide_Manuelle_Pruefung.md) |
-| G6.6 Host-Anteil | nicht begonnen | E07-A und E07-B mit eigenen Inhaberaufträgen |
+| G6.6 Host-Anteil | Etappe A in beiden Hosts in Main | Native Abnahme je Host, Etappe B mit eigenen Inhaberaufträgen |
 
 CodeQL läuft seit PR #267 in der erweiterten Einrichtung einschließlich `.pyw`. Der frühere offene Punkt ist damit erledigt.
 

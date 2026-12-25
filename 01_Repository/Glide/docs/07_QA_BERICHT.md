@@ -50,7 +50,11 @@ Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Aufruferzahlen und Einordnu
 
 Nachtrag V1.141.25 (Linux/Tk 8.6, künstliche Daten): Einfrieren am Mac (HQA-027) sowie die Reste zu HQA-023 und HQA-024 aus dem zweiten Mac-Lauf korrigiert. `test_dialoge_m342.py` 14 von 14 Messläufen, `test_hauptfenster142.py` 12/12, `test_settings_glide.py` 21/21; fünf neue Fälle sind ohne die Korrekturen rot. Das Einfrieren selbst tritt unter Linux nicht auf, belegt sind dort die pendelnden Breiten. Der Gegentest am Mac (Commit `da2f7a05`) bestätigt: Beide Masken öffnen ohne Einfrieren.
 
-Nachtrag V1.141.26: Die Windows-Vollprüfung von `4d463157` (Lauf 51804532643) hielt in `test_tag3390` an, weil „Tag entlasten“ 707 statt höchstens 700 px hoch öffnete. Die Öffnungshöhe zählt jetzt den ganzen Dialog; unter Linux 690 px bei mittlerer und großer Schrift. Die Suiten nach `test_tag3390` sind für diesen Stand unter Windows noch nicht gelaufen. Die Linux-Vollprüfung von `7ed2ae4f` (Lauf 51808695245) hielt in `test_settings_glide` an: Eine kleiner gewählte Größe der Einstellungen wuchs auf den Platzbedarf des Inhalts (HQA-023). Korrigiert; `test_settings_glide.py` 22/22 und `test_g62_workspace_integration.py` 23/23 unter Linux/Tk 8.6, die drei roten Fälle zusätzlich mit großer Schrift rot vor und grün nach der Korrektur.
+Nachtrag V1.141.26: Die Windows-Vollprüfung von `4d463157` (Lauf 51804532643) hielt in `test_tag3390` an, weil „Tag entlasten“ 707 statt höchstens 700 px hoch öffnete. Die Öffnungshöhe zählt jetzt den ganzen Dialog; unter Linux 690 px bei mittlerer und großer Schrift. Die Linux-Vollprüfung von `7ed2ae4f` (Lauf 51808695245) hielt in `test_settings_glide` an: Eine kleiner gewählte Größe der Einstellungen wuchs auf den Platzbedarf des Inhalts (HQA-023). Korrigiert; `test_settings_glide.py` 22/22 und `test_g62_workspace_integration.py` 23/23 unter Linux/Tk 8.6, die drei roten Fälle zusätzlich mit großer Schrift rot vor und grün nach der Korrektur.
+
+Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Suiten ab `test_wiederholung3391`, davon 52 grün, eine übersprungen (`test_altfassung_format27`, 1.4.1 nutzt bereits Format 27) und eine rot (`test_settings_glide`, 510 statt 500 px). Auf dem korrigierten Stand `92fcb62c` sind `test_tag3390` und `test_settings_glide` (22 Fälle) grün, auch mit Tk 9.0.4. Die übrigen Suiten belegt dort erst die Vollprüfung.
+
+Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
 
 ## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
 
@@ -1992,7 +1996,7 @@ Quellstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-expe
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.4.1
+# QA-Bericht – Glide 1.4.2
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -3093,7 +3097,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 24.12.2026 · Glide 1.4.1 · Aufgabenformat 27
+Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 

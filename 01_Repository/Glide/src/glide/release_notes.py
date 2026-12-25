@@ -21,6 +21,13 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.4.2": (
+        "Punktdetails, Vorlagen und Zeichendialoge halten ihre Schaltflächen auch bei wenig Platz und großer Schrift erreichbar.",
+        "Das Hauptfenster passt sich beim Start an kleinere Bildschirme an und bleibt vollständig sichtbar.",
+        "Eingabefelder in Dialogen zeigen am Rahmen, welches Feld den Fokus hat.",
+        "Die Einstellungen öffnen über dem Hauptfenster; deine gewählte Größe und Lage bleiben erhalten.",
+        "Aufgaben, Listen und Einstellungen bleiben beim Versionswechsel unverändert.",
+    ),
     "1.4.1": (
         "Ein einheitliches Gestaltungssystem prägt Kopfkachel, Karten, Schaltflächen und Dialoge.",
         "Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.",

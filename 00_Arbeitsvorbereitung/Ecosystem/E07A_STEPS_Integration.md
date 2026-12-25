@@ -1,12 +1,12 @@
 # E07-A – STEPS: Shared Framework Integration (Arbeitsauftrag)
 
-Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **vorbereitet, Host-Übernahme nicht begonnen**
+Stand 25.12.2026 · Ziel-Checkpoint **`c4f322ae26da1d21`** aus Glide 1.4.1 (`effa859a`) · Shell 0.23.2 / Bento 0.11.0 · Glide-System V1.141.21 · **Etappe A am 25.12.2026 übernommen ([steps #338](https://github.com/n05a-design/steps/pull/338), Main `2affc41d`), native Abnahme und Etappe B offen**
 
-Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [STEPS](https://github.com/n05a-design/steps). Er beginnt erst mit einem eigenen Inhaberauftrag für STEPS. Bis dahin bleibt der dort eingebundene Pin gültig. Dieser Glide-Auftrag hat STEPS nicht verändert.
+Eigenständig ausführbarer Auftrag für den Entwicklungsagenten von [STEPS](https://github.com/n05a-design/steps). Etappe A hat der Inhaber am 25.12.2026 freigegeben; sie ist ausgeführt. Etappe B beginnt erst mit einem eigenen Inhaberauftrag, bis dahin gilt der Pin `c4f322ae`. Die Abschnitte 2 bis 7 beschreiben Ausgangsstand und Ausführung von Etappe A, die Abnahme in Abschnitt 8 ist offen.
 
 ## 1. Ziel und Grenzen
 
-**Etappe A** hebt STEPS von Shell 0.17.0 und Bento 0.8.0 auf den Stand aus Glide 1.4.1. Sie ist ab Inhaberfreigabe ausführbar. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
+**Etappe A** hebt STEPS von Shell 0.17.0 und Bento 0.8.0 auf den Stand aus Glide 1.4.1. Sie ist seit dem 25.12.2026 ausgeführt. **Etappe B** übernimmt später die Komponenten, die sich in M3.4.3 bis M3.4.5 stabilisieren (Abschnitt 9).
 
 Keyboard, Tonleitern, Akkorde, Progressionen, Harmonik, MIDI-Export, Wissensbibliothek und Lernbereiche bleiben in STEPS. Die musikalische Fachlogik wird nicht zur Angleichung an Glide verändert. Speicherformat, `settings.json`, Altimport, Korpora und Exportverträge bleiben unverändert.
 

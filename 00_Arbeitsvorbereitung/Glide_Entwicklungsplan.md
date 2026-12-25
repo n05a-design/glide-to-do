@@ -9,13 +9,13 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | HQA-001 bis HQA-013 und persönliche macOS-Runde | In `main` integriert. Persönliche Runde abgeschlossen. | In v1.4.1 enthalten. |
 | M3.4.1 Formulardialoge und D116 Standardsymbole | Implementiert und in `main` integriert. | Persönliche Sichtprüfung der noch offenen Plattformfälle, insbesondere Windows und DPI. |
 | M3.4.2 Verwaltungsdialoge | Für 1.4.1 umgesetzt (System V1.141.21): 26 Dialoge gemessen, belegte Mängel an Aktionsleisten und Bildlauf behoben. Linux/Tk 8.6 geprüft. | Restbefunde und HQA-023 bis HQA-026 in V1.141.22 unter Linux behoben; nativer Gegentest und persönliche Abnahme. |
-| M3.4.2b (Glide 1.4.2) | Umgesetzt in System V1.141.23: 22 Zustände gemessen, belegte Mängel behoben ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). Linux/Tk 8.6 geprüft. Der Windows-Lauf auf `8bd9a640` fand Restbefunde, behoben in V1.141.24. | Nativer Gegentest der Restbefunde und persönliche Abnahme. |
-| M3.4.3 (Glide 1.4.2) | Umgesetzt in System V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: gemeinsame Bausteine, einheitliche Fokus- und Auswahlzustände, Framework-Anforderungen aus G6 Abschnitt 12.6 ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). | Nativer Gegentest und persönliche Abnahme. |
+| M3.4.2b (Glide 1.4.2) | Umgesetzt in System V1.141.23: 22 Zustände gemessen, belegte Mängel behoben ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). Linux/Tk 8.6 geprüft. Der Windows-Lauf auf `8bd9a640` fand Restbefunde, behoben in V1.141.24. | Restbefunde auf Windows und Mac nachgeprüft; persönliche Abnahme offen. |
+| M3.4.3 (Glide 1.4.2) | Umgesetzt in System V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: gemeinsame Bausteine, einheitliche Fokus- und Auswahlzustände, Framework-Anforderungen aus G6 Abschnitt 12.6 ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). | Auf Windows und Mac nachgeprüft; persönliche Abnahme offen. |
 | M3.4.4 (Glide 1.4.3) | Erste Messung über 26 Ansichten liegt vor, acht belegte Befunde ([Migrationsplan](Glide_M3_4_Migrationsplan.md)). | Hauptansichten; Reste aus HQA-024. |
-| Veröffentlichung | Glide 1.4.1 am 25.12.2026 als unsignierte Vorabversion veröffentlicht. | Persönliche Abnahme, Homebrew und winget nur mit eigener Freigabe. |
+| Veröffentlichung | Glide 1.4.1 am 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.2 ist als Entwicklungsstand festgeschrieben, nicht veröffentlicht. | Persönliche Abnahme, Homebrew und winget nur mit eigener Freigabe. |
 | M3.4.5 | Offen. | Abschlussqualifizierung nach M3.4.4 (Glide 1.4.4). |
 | CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | – |
-| Checkpoint, G6.6 und Folgeprodukte | Zwischen-Checkpoint `c4f322ae` aus v1.4.1 belegt. Etappe A in beiden Hosts als Entwurfs-PR umgesetzt. | Merge und native Abnahme je Host. Etappe B nach M3.4.5 ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). |
+| Checkpoint, G6.6 und Folgeprodukte | Zwischen-Checkpoint `c4f322ae` aus v1.4.1 belegt. Etappe A am 25.12.2026 in beiden Hosts in `main` ([steps #338](https://github.com/n05a-design/steps/pull/338), [chess-and-chains #106](https://github.com/n05a-design/chess-and-chains/pull/106)). | Native Abnahme je Host. Etappe B nach M3.4.5 ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
 | Marketing-/Grafik-Ablage (D124) | Umgesetzt am 25.12.2026 auf `entwicklung`. | Altstände unter `assets/marketing/Archiv/1.0/`, `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`; CI-Regeln `Marketingablage` und `Grafikablage` in `ablagegroesse.py`. |
 
@@ -338,7 +338,7 @@ flowchart TD
 
 ### 4.1 Vollständige Feature-Matrix (Post-Release Glide 1.0.2 & Roadmap)
 
-Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.1 sowie dem aktuellen Entwicklungsstand auf `main`:
+Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.2 sowie dem aktuellen Entwicklungsstand auf `main`:
 
 | Produktbereich | Feature-ID | Funktion & Umfang | Tatsächliches Quellmodul | Implementierungssymbol | Release v1.0.2 | Main | Geplanter Ausbau | Dokumentationsreferenz | Prüfbeleg |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1447,7 +1447,7 @@ Inhaberauftrag vom 28.11.2026: Vor der Aktualisierung von STEPS und Chess & Chai
 | E04 | Bento Visualization & Composition System | alt E04 (Bento-Ausbau) | umgesetzt, lokal (§4.8.10) |
 | E05 | Performance, Rendering & Caching Foundation | alt E05 | teilweise, lokal (§4.8.10) |
 | E06 | Unified Framework Integration Checkpoint | neu (Teile alt E02/E03) | Historischer Checkpoint `a75783840fa855fe` aus `a5662506`. Bytevertrag und Rückkehr lokal korrigiert. Finaler Checkpoint und Freigabe offen. [E06-Abschlussprüfung](../01_Repository/Glide/docs/07_QA_BERICHT.md#e06-abschlussprüfung-und-freigabestand-28112026) |
-| E07-A / E07-B | Cross-Project Integration STEPS / Chess & Chains | alt E03 | vorbereitet, nicht begonnen |
+| E07-A / E07-B | Cross-Project Integration STEPS / Chess & Chains | alt E03 | Etappe A in beiden Hosts in `main` (25.12.2026), native Abnahme und Etappe B offen |
 | E08 | Framework Iteration & Ecosystem Quality Gate | alt E06 (Plattformabnahme) und Rückführung | offen |
 | – | Produktionsrunde Glide, Veröffentlichung | alt E07, alt E08 | offen, Inhaberentscheidung; nicht umnummeriert, bleiben eigene Produktionsschritte |
 
