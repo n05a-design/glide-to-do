@@ -1,6 +1,6 @@
 # Glide – Arbeitsregeln
 
-Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion vom 25.12.2026) · Glide-System V1.141.21 · Glide Bento 0.11.0 · Glide Shell 0.23.2 · Aufgabenformat 27
+Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion; Folgestand in Entwicklung) · Glide-System V1.141.22 · Glide Bento 0.11.0 · Glide Shell 0.23.2 · Aufgabenformat 27
 
 ## Produktgrenzen
 
@@ -137,6 +137,8 @@ Nicht anwendbare Punkte sind im Abschlussbericht ausdrücklich **mit Begründung
 ## Prüfphasen
 
 D51 bündelt mehrere zusammenhängende Pakete in einer Phase: gezielte Unit-/Bereichsprüfungen während der Arbeit, Versionswechsel, eingefrorene Vollprüfung, native Matrix und Lieferung am Phasenende. Die vorgeschlagenen Phasen und E-P1–E-P5 sind noch nicht als Gesamtumfang bestätigt; D17/D42/D43 und Datenformat-Tore gelten weiter.
+
+Prüfstufen der CI und Rolle des Branches `entwicklung`: [Arbeitsrichtung](docs/ARBEITSRICHTUNG.md#prüfstufen-und-arbeitsbranch-inhaberentscheidung-24122026).
 
 ## Abschlusskriterium
 

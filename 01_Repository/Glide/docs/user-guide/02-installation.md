@@ -127,7 +127,7 @@ On Windows: `python src\glide\app.pyw`. Keep the resources in `src/glide/resourc
 
 ## Window size
 
-The main window needs at least **860 × 700 px**. Compact mode (**View › Compact mode**, Ctrl/Cmd+Shift+K) works down to **480 × 560 px**. In small windows, controls that do not fit move into the "⋯" button, the context menu, the menu bar or a shortcut. They are never squeezed or cut off.
+The main window needs at least **860 × 700 px**. On smaller screens it shrinks to fit the available space. Compact mode (**View › Compact mode**, Ctrl/Cmd+Shift+K) works down to **480 × 560 px**. In small windows, controls that do not fit move into the "⋯" button, the context menu, the menu bar or a shortcut. They are never squeezed or cut off.
 
 ## Your data folder
 

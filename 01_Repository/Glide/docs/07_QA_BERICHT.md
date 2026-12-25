@@ -35,6 +35,14 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## Folgestand nach 1.4.1: HQA-023 bis HQA-026 und Restbefunde aus M3.4.2 (25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. Messwerte, Korrekturen und Rot–Grün-Belege stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-023--einstellungen-öffnen-an-der-alten-stelle). Der Windows-Gegentest auf dem Stand von 1.4.1 bestätigt HQA-021, HQA-023 und die zu hohe Mindestgröße aus HQA-024 (simulierte Bildschirme, keine physische Skalierung) und fand drei weitere Dialogbefunde; sie sind im Abschnitt M3.4.2 des Registers behoben. Betroffene Prüfungen: `test_settings_glide.py`, `test_hauptfenster142.py`, `test_dialoge_m342.py`, `test_compact_mode.py`, `test_dialog_messung.py`. Der Gegentest der Korrekturen unter Windows und macOS sowie die persönliche Abnahme stehen aus.
+
+**CI (25.12.2026).** `macos-paket.yml` hat keinen eigenen `push`-Auslöser mehr. Er baute auf `main` ein zweites Paket ohne Wiederholungskette und stand ohne freien Runner rot, obwohl derselbe Stand im Pull Request auf dem Mac grün war.
+
+**Berichtigung zu macOS (25.12.2026).** `tk scaling` ändert unter macOS die Schriftgröße nicht. Mac-Läufe „bei 150 %“ haben deshalb den Fall 100 % wiederholt und sind kein Nachweis für eine Skalierung. Das betrifft auch den macOS-Anteil der Dialogprüfungen zu 1.4.1 im folgenden Abschnitt; die Lage auf kleinen Bildschirmen ist davon unberührt.
+
 ## Glide 1.4.1: HQA-018 bis HQA-022 und M3.4.2 (24.12.2026)
 
 Linux/Tk 8.6 unter Xvfb, künstliche Daten. Befunde, Korrekturen und Restpunkte stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md). `test_dialoge_m342.py` besteht mit 26 Dialogen bei 100 und 150 % und scheitert am vorherigen Quellstand. `test_modalvertrag.py` besteht mit 21 Fällen und 14 Gegenproben. Der native Lauf auf Windows und die persönliche Abnahme stehen aus.
@@ -968,6 +976,8 @@ python -B -c "import os,tempfile;p=tempfile.mktemp();open(p,'w').write('x');a=os
 Erwartet ist `False True`. Danach belegt PR #216 mit seiner Testdiagnose die Meldung im Lauf. Korrekturvorschlag für eine Produktionsrunde (nicht umgesetzt, `src/glide` bleibt unverändert): `st_ctime_ns` aus der Kennung entfernen oder plattformunabhängig ersetzen (`st_dev`, `st_ino`, `st_size`, `st_mtime_ns`), dazu ein Unit-Test für den Erfolgsfall mit Dateipfad. Bis dahin bleibt die Windows-Vollprüfung rot, und das Windows-Paket entsteht nicht.
 
 ### Merge-Tor: Ruleset-Befund und Pflichtcheck-Vorschlag
+
+**Historischer Befund vom 05.12.2026.** Das Merge-Tor ist seither aktiv; die heutigen Auslöser und Prüfstufen beschreibt [`pruefstufe.py`](../../../.github/scripts/pruefstufe.py).
 
 Per API gelesen, nichts geändert: Ruleset `basic` (27260514, alle Branches, aktiv) enthält nur `copilot_code_review`; `rules/branches/main` liefert nur diese Regel, `branches/main/protection` antwortet 404. Es gibt also keine Pflichtchecks. Befund und Sammeljob-Empfehlung stehen in der [Übergabe](https://github.com/n05a-design/glide-to-do/blob/181a3df891dc60f09a48497b8480a56610a05777/00_Arbeitsvorbereitung/Glide_Uebergabe.md#repository-schutz-und-merge-tor-befund-05122026). Exakte Jobnamen und Auslöser für die Entscheidung:
 

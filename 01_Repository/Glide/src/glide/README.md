@@ -1,7 +1,7 @@
-# Glide-System V1.141.21
+# Glide-System V1.141.22
 
-Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.21` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.22` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.22** | 25.12.2026 | HQA-023: Lage der Einstellungen beim erneuten Öffnen. HQA-024: Hauptfenster auf kleinen Bildschirmen, neues Modul `main_window.py`. HQA-025: Dock am Mac. HQA-026: Knopftext „Auf Standard setzen“. Restbefunde aus M3.4.2 in CSV-Import, Belegzeiten, Sicherungsvergleich und Datensicherheit. Kein eigener Push-Auslöser im Mac-Paketbau. Test T418. | App 1.4.1 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.21** | 24.12.2026 | M3.4.2: Aktionsleisten der Verwaltungs-, Austausch- und Informationsdialoge verankert. HQA-017: gemeinsame Textkante der Seitenleiste. HQA-018: Anfangsfokus modaler Dialoge. HQA-019: Kompaktmodus und Stundenraster auf Englisch, gekürzte Titel. HQA-020: Agenten-Skill in den Paketen. Werkzeug T414, Tests T415 bis T417. | App 1.4.1 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.20** | 24.12.2026 | HQA-014: Kopfzeile bleibt beim Wechsel in den und aus dem Kompaktmodus über der Werkzeugzeile. HQA-015: Verkleinerte Fotos ohne Mosaik, neuer Baustein `image_preview.scaled_copy`. HQA-016: Pakete enthalten die Laufzeitdateien von `glide_shell`. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
 | **V1.141.19** | 23.12.2026 | Agenten-Skill 1.6 mit Glide 1.4.0 abgeglichen. Der Dateiname des Skill-Exports folgt dem Manifest. | App 1.4.0 · Shell 0.23.1 · Bento 0.11.0 · Formate 27/2/2/2 |
@@ -221,11 +222,11 @@ Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Aufgabenformat 27 �
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 167 | 166 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 168 | 167 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 416 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 417 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -446,8 +447,9 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M162 | [`settings_dialog.py`](settings_dialog.py) | D114/G6.3: Einstellungen in Bento-Karten und Host-Renderer | Normaler App-Einstieg, fünf Host-Aktionen | Produktiv | Glide-spezifisch | T402 |
 | M163 | [`sidebar_host.py`](sidebar_host.py) | D113/G6.2 (Variante B): Glide-Navigationsadapter, Persistenzbrücke (`SidebarStateBridge`), produktiver `ListAppWorkspaceController` (`mount_listapp_workspace_host`) und `G62WorkspacePrototype` | Verlustfreie Abbildung von `sidebar_visible`/`sidebar_narrow` mit Erhalt von `sidebar_narrow` beim Ausblenden (`toggle_visibility_target`/`toggle_narrow_target`), transaktionaler Rückrufbindung (`host.on_sidebar_state`, `bind_shortcuts`), langlebigem `GlideNavigationAdapter` ohne Widget-Zerstörung, DE/EN Locale-Kopplung inkl. dynamischem Kopfschalter-Tooltip (`toggle_tooltip`, `sidebar.toggle.*`), `Systemschrift und gemeinsame Symbol- und Textachsen für den Einstellungsfuß sowie `core_accessibility`-Bindung des Einstellungsfußes (`_sync_settings_button_accessibility`) und direkter `host.area`-Nutzung | Produktiv integriert (`app.pyw`, Variante B) | Glide-spezifisch; WA-50-Budget eingehalten | T406, T407 |
 | M164 | [`product_identity.py`](product_identity.py) | D114/G6.4: Produktidentität für „Über diese App“ und „Weitere Projekte“ | Tk- und netzfrei: `running_catalog` legt die tatsächliche App-Version als abgeleitete Ansicht über den gemeinsamen Katalog (Katalogdatei und fremde Produkte unverändert), `about_info` bildet die Technikzeilen des Hosts | Produktiv | Glide-spezifisch | T408, T402 |
-| M167 | [`form_dialog.py`](form_dialog.py) | M3.4.1: Gerüst der Formulardialoge nach der Schnellerfassung (Bildlaufbereich, feste Aktionsleiste, Umbruch langer Titel) | `build(dialog, theme, pad_x, pad_y)`, `wrapped_label`; seit M3.4.2 `wrap_with`, `keep_below`, `on_settle` und `settle`; seit HQA-021 `place`, `usable_area`, `limit_minsize` und `prepare` | Produktiv | Glide-spezifisch | T-Katalog: `test_eingabe3333` |
+| M167 | [`form_dialog.py`](form_dialog.py) | M3.4.1: Gerüst der Formulardialoge nach der Schnellerfassung (Bildlaufbereich, feste Aktionsleiste, Umbruch langer Titel) | `build(dialog, theme, pad_x, pad_y)`, `wrapped_label`; seit M3.4.2 `wrap_with`, `keep_below`, `on_settle` und `settle`; seit HQA-021 `place`, `usable_area`, `limit_minsize` und `prepare`; seit V1.141.22 `columns_that_fit`; seit HQA-023 `watch_placement`, `keep_placement` und `place_again` für wiederverwendete Dialoge | Produktiv | Glide-spezifisch | T-Katalog: `test_eingabe3333` |
 | M168 | [`standard_symbols.py`](standard_symbols.py) | D116/SYM-01: Standardsymbol je Objektart (zehn Arten), Vorrang des eigenen Symbols, einheitlicher neutraler Rückfall; Bildsymbole 12 × 12 in 16 × 16 für Seitenleiste und Angeheftet | `kind_of`, `glyph`, `art_for`, `photo_data`, `photo` | Produktiv | Glide-spezifisch | T-Katalog: `test_symbol_policy`, `test_sidebar_teil04` | Tk nur in `photo`, keine Speicheränderung |
+| M169 | [`main_window.py`](main_window.py) | HQA-024: Mindestgröße und Startgröße des Hauptfensters auf kleinen Bildschirmen | `available`, `minimum`, `limit`, `open_with`, `restorable`, `follow`; Grenzen Tk-frei in `compact_mode.fitting_minimum` | Produktiv | Glide-spezifisch | T418 |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 
@@ -1246,6 +1248,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T415 | [`test_dialoge_m342.py`](../../tests/integration/test_dialoge_m342.py) | M3.4.2: Aktionsleisten der 26 Dialoge bei 100 % und, wenn der Bildschirm reicht, 150 % erreichbar; Lage auf 1280 × 720 und 960 × 540 (Teil von `pruefen.SUITEN`) |
 | T416 | [`test_korrekturen141.py`](../../tests/integration/test_korrekturen141.py) | HQA-018 und HQA-019: Anfangsfokus der Schnellerfassung, Mehr-Knopf und gekürzte Titel im Kompaktmodus, Stundenraster auf Englisch (Teil von `pruefen.SUITEN`) |
 | T417 | [`test_dialog_messung.py`](../../tests/tools/test_dialog_messung.py) | Messgröße von T414: Ohne eigene Mindesthöhe gelten 400 px, auch bei der macOS-Vorgabe von 15 px; eigene Mindesthöhen bleiben. Nutzbare Fläche abzüglich seitlicher Fensterrahmen (HQA-021) |
+| T418 | [`test_hauptfenster142.py`](../../tests/integration/test_hauptfenster142.py) | HQA-024: Mindestgröße folgt dem Bildschirm und kehrt zurück, erster Start, gemerkte Größe, Kompaktmodus (Teil von `pruefen.SUITEN`) |
 
 <!-- GLIDE-SYSTEM:TESTS-END -->
 

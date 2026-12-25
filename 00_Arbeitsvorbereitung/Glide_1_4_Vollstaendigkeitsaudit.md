@@ -1,8 +1,8 @@
 # Glide 1.4.1 – Vollständigkeitsaudit der Unified Foundation
 
-Stand 24.12.2026 · Glide 1.4.1 · Glide-System V1.141.21 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
-**Aktueller Status (23.12.2026):** Das [Release-Gate-Register](Glide_1_4_Release_Readiness.md) führt den gegenwärtigen Stand. Die Tabellen unten bleiben mit ihren damaligen Angaben (PR #270, #271 und weitere sind inzwischen integriert).
+**Aktueller Status (25.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 
@@ -10,7 +10,7 @@ Dieser Bericht ist die verbindliche Soll-/Ist-Matrix für Glide 1.4. Die Version
 
 ## Aktueller Abgleich vom 23.12.2026
 
-Der [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140) führt den aktuellen Arbeitsstatus. Maßgeblich für konkrete Prüfergebnisse ist der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die folgenden datierten Auswertungen dokumentieren den damaligen Stand. Insbesondere sind M3.4.1, D116 und die HQA-Korrekturen inzwischen in Main `22a38de1` integriert. Die persönliche macOS-Runde ist abgeschlossen. Die persönliche Windows-/DPI-Abnahme und die Veröffentlichungsentscheidung sind offen.
+Der [Entwicklungsplan](Glide_Entwicklungsplan.md#hqa--lokale-produktabnahme-140) führt den aktuellen Arbeitsstatus. Maßgeblich für konkrete Prüfergebnisse ist der [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026). Die folgenden datierten Auswertungen dokumentieren den damaligen Stand. Insbesondere sind M3.4.1, D116 und die HQA-Korrekturen inzwischen in Main `22a38de1` integriert. Die persönliche macOS-Runde ist abgeschlossen. Die persönliche Windows-/DPI-Abnahme ist offen.
 
 ## 1. Verbindlicher Ausgangsstand und Prüfgrundlage
 
@@ -67,7 +67,7 @@ Zustände: COMPLETE · IMPLEMENTED_UNQUALIFIED · PARTIAL · MISSING · DEFERRED
 
 ### 4.0 Verbindliches Statusregister
 
-Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalte rechts) bezieht sich auf den tatsächlich definierten Umfang der Zeile**, nicht auf die Versionsnummer. Felder: *Impl* = Implementierung im Quellcode, *Integr* = in Main (M), im offenen PR #270 (P270) oder nicht integriert, *Auto* = automatisierte Qualifizierung (Grundstufe, Suiten, Red-Green), *Nativ* = native macOS-/Windows-Qualifizierung, *Persönl* = persönliche Abnahme des Inhabers, *Veröff* = Veröffentlichung (alle 1.4-Stände sind unveröffentlicht). Zeichen: ✔ erfüllt, ○ offen, – nicht anwendbar, ◐ teilweise.
+Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalte rechts) bezieht sich auf den tatsächlich definierten Umfang der Zeile**, nicht auf die Versionsnummer. Felder: *Impl* = Implementierung im Quellcode, *Integr* = in Main (M), auf `entwicklung` (E) oder nicht integriert, *Auto* = automatisierte Qualifizierung (Grundstufe, Suiten, Red-Green), *Nativ* = native macOS-/Windows-Qualifizierung, *Persönl* = persönliche Abnahme des Inhabers, *Veröff* = eigener Veröffentlichungsnachweis; alles mit M ist in v1.4.1 enthalten. Zeichen: ✔ erfüllt, ○ offen, – nicht anwendbar, ◐ teilweise.
 
 | ID | Anforderung (Kurzform) | Impl | Integr | Auto | Nativ | Persönl | Veröff | Gesamt |
 |---|---|---|---|---|---|---|---|---|
@@ -94,13 +94,13 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-23 | CodeQL | – | M | ✔ | – | – | – | COMPLETE |
 | A-30 | M3.4.1 Formulardialoge (12 Dialoge) | ✔ 7 migriert, 5 gemessen ohne Mangel | M (PR #270, Merge `13dcaf48`, 20.12.2026) | ✔ macOS, Fokusvertrag korrigiert (327f4655) | ✔ Windows-Vollprüfung grün (Lauf 50681909594; zuvor rot: 50660317541, 50677294470), Linux, CodeQL, Paketierung grün | ○ (auf dem zusammengeführten Main) | – | IMPLEMENTED_UNQUALIFIED (integriert; persönliche Abnahme offen) |
 | A-31 | M3.4.1 übrige sechs Dialoge | ✔ (in A-30 erledigt) | M (PR #270) | ✔ macOS | ✔ wie A-30 | ○ | – | IMPLEMENTED_UNQUALIFIED (wie A-30) |
-| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ● | – | ● | ○ | ○ | – | PARTIAL |
+| A-32 | M3.4.2 Verwaltungs-/Info-Dialoge (26) | ✔ | M, Restbefunde E | ✔ | ✔ 1.4.1 · ○ Restbefunde | ○ | – | IMPLEMENTED_UNQUALIFIED (persönliche Abnahme offen) |
 | A-33 | M3.4.2b komplexe Masken | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-34 | M3.4.3 gemeinsame Komponenten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-35 | M3.4.4 Hauptansichten | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ○ | – | ○ | ○ | ○ | – | MISSING |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
-| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | P271 | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
+| A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | M | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
 | A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-42 | Individuelles Icon je Liste/Ordner | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-43 | Systemglyphen `ICONS` | ✔ | M | ✔ | – | – | – | COMPLETE |
@@ -110,11 +110,11 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-53 | Altes UX-01 (D101): Gelb im Dunkelmodus | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
 | A-54 | Altes UX-02: Unterstreichung mit Aussparung (Skip Ink) | – | – | – | – | Tk bietet es nicht, technisch bewertet | – | DEFERRED_APPROVED (technisch) |
 | A-55 | Altes UX-03 (D103): Verknüpfungschip im Seitenkopf | ✔ | M | ✔ | ✔ macOS | ○ nicht gesondert dokumentiert | – | COMPLETE |
-| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | P271 | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
-| A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ◐ | M/P270 | ◐ | ○ | ○ | ○ | PARTIAL (Abschnitt 8, A-59) |
+| A-56 | Symbolregistrierung: Standardsymbole, einheitlicher neutraler Fallback | ✔ (`standard_symbols.py`, ICONS, Textrückfälle) | M | ✔ | ○ | ○ | – | IMPLEMENTED_UNQUALIFIED |
+| A-57 | Release-Readiness: Verträge, Notizen, Handbuch, Showcase, Lizenzen, Prüfsummen | ✔ | M | ✔ | ✔ | ✔ Freigabe 24.12. | ✔ v1.4.1 | COMPLETE |
 | A-58 | Neuer Framework-Checkpoint auf finalem Quellstand, Wiederherstellbarkeit isoliert belegt | ◐ (1.4.0-Punkt vorhanden) | – | ◐ | – | – | – | PARTIAL (erst nach Abschluss der Foundation) |
-| A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ◐ | ○ | ○ | ○ | PARTIAL (Teil von M3.4.5) |
-| A-60 | Version-/Dokumentationsintegrität dauerhaft | ✔ | P270 | ✔ | – | – | – | IMPLEMENTED_UNQUALIFIED (Merge offen) |
+| A-59 | Installierbarer Distributionskandidat (macOS arm64, DMG, Windows x64/Installer/portabel, Python-Lieferung, Skill, Handbuch DE/EN, Showcase, Lizenzinventar, SHA-256, Homebrew/winget-Vorlagen) | ◐ | M | ✔ | ◐ | ○ | ✔ v1.4.1 | PARTIAL (Homebrew, winget und Signierung offen) |
+| A-60 | Version-/Dokumentationsintegrität dauerhaft | ✔ | M | ✔ | – | – | – | COMPLETE |
 | A-61 | G6.6 Glide-seitig (ausführbare Anforderungen) | ◐ | M | ◐ | – | – | – | PARTIAL; E07A/E07B bleiben getrennte Host-Aufträge |
 
 ### 4.1 Ursprünglich für 1.4 vorgesehen (M0 bis M3 des Inhaberauftrags)
@@ -145,9 +145,9 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 
 | ID | Paket | Soll | Ist | Nachweis | Freigabe | Rest | Prio | Nächste Maßnahme | Zustand |
 |---|---|---|---|---|---|---|---|---|---|
-| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | Im **offenen Draft-PR #270** (Commit `a31c84e4`, System V1.141.1; **Windows-Qualifizierung fehlgeschlagen**: `test_eingabe3333` Zeile 653, Lauf 50660317541, Fokus folgte im Bildlauf nicht; Ursache und Korrektur in Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Merge durch den Inhaber, native Qualifizierung auf dem geschlossenen Kandidaten | P1 | PR #270 prüfen und mergen | IMPLEMENTED_UNQUALIFIED |
+| A-30 | M3.4.1 – die sechs vorbereiteten Formulardialoge | `themed_input_dialog`, `themed_choice_dialog`, `themed_due_dialog`, `edit_task_field`, `ask_template_fields`, `create_container_dialog` | In Main (PR #270, System V1.141.1). Die zunächst rote Windows-Prüfung ist behoben (Abschnitt 4.2a). Fünf Dialoge nutzen das Hostmodul `form_dialog.py`; `create_container_dialog` wurde geprüft und bewusst nicht migriert (eigener Bildlauf, feste Aktionsleiste, kein Mangel) | Messung `dlg_probe.py`; Rot-Grün in `test_eingabe3333` (Dialogbreite 1504 px); 40 Aufnahmen im Normalfall pixelgleich | – | Persönliche Abnahme | P1 | Sichtprüfung durch den Inhaber | IMPLEMENTED_UNQUALIFIED |
 | A-31 | M3.4.1 – die übrigen sechs Dialoge des Plans | `show_journal_filter_dialog`, `show_daily_hint_settings`, `show_table_columns_dialog`, `show_exchange_spec_dialog`, `themed_page_details_dialog`, `SavedFilters.edit_dialog` | Gemessen (DE/EN, hell/dunkel, begrenzte Höhe, langer Titel, Probe `dlg_probe2.py`). Mangel bei Tabellenspalten und Austauschformat (Aktionen unerreichbar bei 36 % Bildschirmhöhe) und bei der Seitendetails-Überschrift (Breite 1500 px): migriert bzw. umbrochen, Normalfall pixelgleich. Journal-Filter, Tageshinweise und gespeicherte Filter ohne Mangel, unverändert | `test_eingabe3333` (Rot-Grün gegen vorherigen Stand), zehn betroffene GUI-Suiten grün | – | wie A-30 | P1 | wie A-30 | IMPLEMENTED_UNQUALIFIED |
-| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1) | M3P | – | 305 Argumente | P2 | Native Prüfung und persönliche Abnahme auf macOS und Windows | PARTIAL |
+| A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1), Restbefunde in V1.141.22 | [HQA-Register](Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge) | – | Nativer Gegentest der Restbefunde | P2 | Persönliche Abnahme auf macOS und Windows | IMPLEMENTED_UNQUALIFIED |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`, 72 Argumente) | Nicht begonnen | M3P | – | 150 Argumente, nur einzeln | P3 | Erst nach A-32; Zeichen- und Pixelwerkstatt bleiben ausgenommen | MISSING |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Nicht begonnen, bewusst hinter A-30/A-32 | M3P | – | Höchste Reichweite | P3 | Erst nach abgenommenen A-30 bis A-32 | MISSING |
 | A-35 | M3.4.4 | Hauptansichten, beginnt mit Messkampagne | Nicht begonnen | M3P | – | 678 Argumente | P3 | Messkampagne | MISSING |
@@ -186,10 +186,10 @@ Korrektur (PR #270, 5530fb4d, PR #271 aae57106): Nur das tatsächlich fokussiert
 
 | Zustand | Anzahl | IDs |
 |---|---|---|
-| COMPLETE | 23 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 5 | A-30, A-31, A-40, A-56, A-60 |
-| PARTIAL | 6 | A-09, A-17, A-57, A-58, A-59, A-61 |
-| MISSING | 5 | A-32 bis A-36 |
+| COMPLETE | 25 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55, A-57, A-60 (mit den genannten Hinweisen) |
+| IMPLEMENTED_UNQUALIFIED | 5 | A-30 bis A-32, A-40, A-56 |
+| PARTIAL | 5 | A-09, A-17, A-58, A-59, A-61 |
+| MISSING | 4 | A-33 bis A-36 |
 | DEFERRED_APPROVED | 4 | A-08, A-10, A-11, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |

@@ -1,6 +1,6 @@
 # Dokumentationsindex
 
-Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion vom 25.12.2026) · Aufgabenformat 27 · Glide-System V1.141.21 · Glide Bento 0.11.0 · Glide Shell 0.23.2
+Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion; Folgestand in Entwicklung) · Aufgabenformat 27 · Glide-System V1.141.22 · Glide Bento 0.11.0 · Glide Shell 0.23.2
 
 Am 04.11.2026 zusammengeführt und gekürzt: ersetzte Sitzungsstände und historische Prioritäten aus dem Einstieg entfernt. Dieser Index beschreibt Zuständigkeiten; datierte Prüfungsergebnisse stehen im QA-Bericht.
 

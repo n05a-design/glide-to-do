@@ -517,7 +517,7 @@ with tempfile.TemporaryDirectory(prefix='glide-startseite-') as directory:
         def reset_modal(dialog, parent=None):
             idle()
             buttons = [w for w in descendants(dialog) if isinstance(w, mod.RoundedButton)]
-            next(w for w in buttons if w.text == 'Standard wiederherstellen').command()
+            next(w for w in buttons if w.text == 'Auf Standard setzen').command()
             listbox = next(w for w in descendants(dialog) if isinstance(w, (mod.tk.Listbox, mod.GlideListbox)))
             assert listbox.size() == len(app.HOME_TILE_KEYS)
             next(w for w in buttons if w.text == 'Speichern').command()

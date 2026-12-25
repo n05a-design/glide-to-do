@@ -6,7 +6,8 @@ Grundlage von `tests/integration/test_dialoge_m342.py`. Öffnet jeden Dialog der
 isolierten Ablage und meldet je Dialog, natürlich und in der kleinsten
 erlaubten Größe:
 
-- `weg`: angeordnete Bedienelemente oder Texte ohne Platz (Tk blendet sie aus),
+- `weg`: angeordnete Bedienelemente oder Texte ohne Platz (Tk blendet sie aus)
+  sowie Text-, Listen- und Tabellenfelder mit weniger als zwei sichtbaren Zeilen,
 - `rand`: Teile außerhalb des Dialogs, die kein Bildlauf erreicht,
 - `text`: Beschriftungen, die schmaler oder niedriger stehen als ihr Text,
 - `schirm`: wie weit der Dialog unter die nutzbare Bildschirmhöhe reicht.
@@ -32,6 +33,8 @@ from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[2]
 ROLLT = ("Canvas", "Text", "Listbox", "Treeview")
+LANGER_TITEL = "Angebot, Unterlagen und Rückfragen zum Winterprojekt gemeinsam prüfen " * 3
+LESBAR = 48  # zwei Zeilen: weniger Resthöhe macht ein Ergebnis- oder Listenfeld unbrauchbar
 
 
 def lade_app(quelle):
@@ -105,6 +108,8 @@ def befunde(dialog):
                 if not (rollt or widget.winfo_class() in ROLLT) and kind.winfo_reqwidth() > 1:
                     weg.append(name_von(kind))
                 continue
+            if kind.winfo_class() in ROLLT[1:] and kind.winfo_height() < LESBAR <= kind.winfo_reqheight():
+                weg.append(f"nur {kind.winfo_height()} px hoch: {name_von(kind)} {kind}")
             x, y = kind.winfo_rootx(), kind.winfo_rooty()
             kasten = (x, y, x + kind.winfo_width(), y + kind.winfo_height())
             innen_rollt = rollt or widget.winfo_class() in ROLLT
@@ -112,7 +117,7 @@ def befunde(dialog):
                 aus = max(sicht[0] - kasten[0], sicht[1] - kasten[1], kasten[2] - sicht[2], kasten[3] - sicht[3])
                 if aus > 1:
                     rand.append((name_von(kind), aus))
-            if kind.winfo_class() in ("Label", "Button") and str(kind.cget("text")).strip():
+            if kind.winfo_class() in ("Label", "Button", "Checkbutton", "Radiobutton") and str(kind.cget("text")).strip():
                 fehlt = (kind.winfo_reqwidth() - kind.winfo_width(), kind.winfo_reqheight() - kind.winfo_height())
                 if fehlt[0] > 1 and int(str(kind.cget("width")) or 0) != 1 or fehlt[1] > 1:
                     text.append((name_von(kind), *fehlt))
@@ -204,6 +209,8 @@ def bestand(app, mod, ordner):
         "handbuch": app.show_manual_dialog, "kuerzel": app.show_shortcuts_dialog, "galerie": app.show_component_gallery,
         "vorlagenvorschau": lambda: app.confirm_template_preview(vorlage),
         "auswahl": lambda: app.choose_items_dialog("Punkte wählen", "Punkte aus allen Listen"),
+        "auswahl_langer_titel": lambda: app.choose_items_dialog("Punkte wählen", LANGER_TITEL),
+        "meldung_langer_titel": lambda: app.themed_message_dialog(LANGER_TITEL, "Kurzer Hinweis.", kind="yesno"),
         "meldung": lambda: app.themed_message_dialog("Hinweis", "Ein längerer Hinweistext zum Vorgang. " * 6,
                                                      kind="yesnocancel"),
     }
@@ -279,6 +286,10 @@ def main():
                 klein = kleinste_groesse(klein, vorgabe)
                 dialog.geometry("%dx%d" % klein)
                 idle(dialog, 8)
+                # `form_dialog.build` passt seine Höhe 30 ms nach einem Breitenwechsel an.
+                dialog.after(60, lambda: dialog.setvar("glide_messung_ruhe", 1))
+                dialog.wait_variable("glide_messung_ruhe")
+                idle(dialog)
                 aktuell["klein"] = dict(groesse=[dialog.winfo_width(), dialog.winfo_height()], **befunde(dialog))
             dialog.destroy()
             idle(root)
