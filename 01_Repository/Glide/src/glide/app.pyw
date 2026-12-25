@@ -23352,7 +23352,7 @@ class ListApp:
                 days = [self.plan_day()]
         days = tuple(dict.fromkeys(day_relief.iso_day(day) for day in days))
         dialog, body, footer = self._daily_dialog(glide_i18n.t("ui.show_day_relief.lighten_the_day", "Tag entlasten"), 820, 620,
-                                                    open_height=480)  # zwei Tabellen: der Rest rollt
+                                                    open_height=690)  # zwei Tabellen: der Rest rollt
         self._daily_label(body, glide_i18n.t("ui.show_day_relief.mark_tasks_choose_a", "Aufgaben markieren, Ziel wählen und mit „Umplanen“ bestätigen. "
                           "Die Fälligkeiten bleiben erhalten."), color="muted")
         label = (glide_i18n.t("ui.show_day_relief.day", 'Tag: {format_due_display}', format_due_display=self.format_due_display(days[0])) if len(days) == 1 else

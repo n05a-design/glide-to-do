@@ -134,16 +134,19 @@ def settle(dialog):
     dialog.update_idletasks()
 
 
-def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE):
+def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE, chosen=False):
     """Größe und Lage eines Dialogs: vollständig auf der nutzbaren Fläche des Bildschirms.
 
     Der eine Weg für alle Dialoge, mit und ohne eigene Größenvorgabe. Eine
     Mindestgröße, die nicht auf den Bildschirm passt, wird verkleinert: Der
     Inhalt hat Bildlauf, unerreichbare Schaltflächen haben keinen Ausweg.
+    `chosen`: Die Größe hat der Nutzer eingestellt; sie gilt auch, wenn der
+    Inhalt mehr wünscht.
     """
     area, title = usable_area(parent)
-    width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
-                                                 max(height, dialog.winfo_reqheight()))
+    if not chosen:
+        width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
+                                                     max(height, dialog.winfo_reqheight()))
     width = min(width, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
     height = min(height, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
     least = limit_minsize(dialog, area, title)
@@ -230,7 +233,7 @@ def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
     if wished is not None:
         dialog.minsize(*wished)  # die Verkleinerung galt dem vorherigen Bildschirm
     dialog._glide_wished = (width, height) if sized else None, anchor
-    place(dialog, parent, width, height, anchor=anchor, share=share)
+    place(dialog, parent, width, height, anchor=anchor, share=share, chosen=sized)
 
 
 def keep_below(content):
@@ -266,7 +269,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=No
     keine eigene verlangt. Er ist von Anfang an so breit: Mit seiner natürlichen
     Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl,
     unter macOS ohne Ende. `open_height` begrenzt
-    die Höhe des Inhalts beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
+    die Höhe des Dialogs beim Öffnen (dehnbare Tabellen); der Rest liegt im Bildlauf.
     """
     background = theme["bg"]
     footer = tk.Frame(dialog, bg=background)
@@ -294,7 +297,9 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=No
         return 1 if fluid else outer.winfo_reqwidth()
 
     def wanted_height(need):
-        return need if open_height is None else min(need, open_height)
+        if open_height is None:
+            return need
+        return min(need, max(CONTENT_MIN_HEIGHT, open_height - footer.winfo_reqheight() - footer_gap - pad_y))
 
     def fit(_event=None):
         if not dialog.winfo_exists():
