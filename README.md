@@ -170,7 +170,7 @@ All packages are on the release page, each with a SHA-256 checksum. Python and e
 
 **Updating:** Make a backup first. Your content is stored separately from the program. Going back to an older version is not guaranteed to work.
 
-**Still open:** Full screen reader testing has not been done yet. The [release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) lists known limitations. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
+**Still open:** Full screen reader testing has not been done yet. The [QA report (German)](01_Repository/Glide/docs/07_QA_BERICHT.md) describes what has been tested and what has not. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
 
 ## Quickstart and system requirements
 
@@ -229,7 +229,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 24.12.2026 · Glide 1.4.1 development candidate · Latest published prerelease v1.2.1 · Task format 27 · Glide System V1.141.22 · Glide Shell 0.23.2 · Glide Bento 0.11.0
+Status as of 25.12.2026 · Glide 1.4.1 prerelease, published 25.12.2026 · Task format 27 · Glide System V1.141.22 · Glide Shell 0.23.2 · Glide Bento 0.11.0
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>
