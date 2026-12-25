@@ -167,7 +167,7 @@ Die Erstellung externer Pull Requests an `microsoft/winget-pkgs` und die Veröff
 
 ## GitHub-Auftritt
 
-**Projektseiten zu 1.4.1 – Zielfassung 24.12.2026 (lokal, nicht veröffentlicht):** `README.md` und `README.de.md` beschreiben den Zustand direkt nach dem Erscheinen von 1.4.1. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.1`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
+**Projektseiten zu 1.4.1 – Zielfassung 24.12.2026:** `README.md` und `README.de.md` beschreiben den Zustand direkt nach dem Erscheinen von 1.4.1. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.1`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
 
 Reihenfolge am Veröffentlichungstag:
 
