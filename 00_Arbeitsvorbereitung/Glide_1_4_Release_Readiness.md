@@ -1,6 +1,6 @@
 # Glide 1.4.1 – Release-Readiness und Release-Gate-Register
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.23 · Shell 0.23.2 · Bento 0.11.0 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
@@ -20,7 +20,7 @@ Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Gl
 |---|---|
 | Release-Kandidat (Quellstand) | Main `22a38de1e81546ec02c81612dda6cdd898b1d19c`, Tree `2cd0d9ac0eff091707817133c36f29d94dfbf343` |
 | Persönlich abgenommener Stand | `893d7036`; Verzeichnis `01_Repository/Glide/src` (Git-Tree `9ce17e41`) und `app.pyw` (SHA-256 `ad4818a5…`) sind identisch mit dem Kandidaten |
-| Framework-Checkpoint (Release-Bezug) | `f5083096706aee4e`, Format 2, 75 Dateien, ohne lokale Abweichungen; [Manifestkopie](Checkpoints/Glide_Framework_Checkpoint_1.4.0_release_22a38de1.json). Kein Abschluss der Unified Foundation, kein Consumer-Pin geändert. Der Punkt `3508f1c5…` bleibt historisch unverändert |
+| Framework-Checkpoint (Release-Bezug) | `f5083096706aee4e`, Format 2, 75 Dateien, ohne lokale Abweichungen; [Manifestkopie](Checkpoints/Glide_Framework_Checkpoint_1.4.0_release_22a38de1.json). Kein Abschluss der Unified Foundation, kein Consumer-Pin geändert. Der Punkt `3508f1c5…` bleibt historisch unverändert. Nachfolger aus v1.4.1: `c4f322ae` |
 | Runtime der Pakete | macOS: CPython 3.14.5, Tcl/Tk 9.1.0, arm64 · Windows: CPython 3.14.7, Tcl/Tk 9.1.0, x64 |
 | Runtime der lokalen Prüfung | CPython 3.14.11, macOS 27.3.1, Apple M2 |
 | Abhängigkeiten | `requirements/` mit Hash-Pins (pypdf 7.4.2); Lizenzmanifest durch `pruefe_bauabhaengigkeiten.py` gedeckt |

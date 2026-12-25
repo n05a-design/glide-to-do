@@ -1,10 +1,12 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 25.12.2026 · Glide 1.4.1, System V1.141.22 · **Planung, keine Freigabe.** M3.4 bleibt bis zur persönlichen Pilotabnahme (`Glide_M3_3_Pilotabnahme.md`) und bis zur ausdrücklichen Entscheidung des Inhabers über Push/Merge der M3-Commits gesperrt. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 25.12.2026 · Glide 1.4.1, System V1.141.23 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind am 25.12.2026 für 1.4.2 beauftragt, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
 Statische Zählung über `app.pyw` (AST, 19.12.2026): **55 Funktionen, die einen Dialog anlegen** (`_new_dialog`, `create_dialog`, `_daily_dialog`), mit **612 von 1290** Abstandsargumenten (396 davon Literalzahlen). Die Schnellerfassung (21 Argumente, 17 über Rollen) ist der einzige migrierte Dialog. Die übrigen 678 Argumente liegen außerhalb von Dialogfunktionen (Hauptansichten, Zeilen, Werkzeugleisten, Startseite). Gemeinsame Hilfen und ihre Aufrufzahlen: `_make_dialog_button` 246, `_make_field_label` 64, `_make_option_menu` 43, `_make_field` 42, `_center_dialog` 56, `_new_dialog` 31, `_daily_dialog` 9, `_dialog_scrollbar` 7, `_capture_text_field` 6.
+
+Nachzählung auf V1.141.23 (25.12.2026): 53 Dialogfunktionen mit 590 von 1293 Argumenten (366 Literale), 703 außerhalb. `_make_dialog_button` 243, `_make_field_label` 63, `_make_option_menu` 42, `_make_field` 42, `_center_dialog` 56, `_new_dialog` 30, `_daily_dialog` 8, `_dialog_scrollbar` 6, `_capture_text_field` 5.
 
 Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordinaten, native Geometrie, berechnete Breiten, Fachmaße, Seitenleiste D113, Startseiten-Spaltenschwellen). Es gibt **keine globale Ersetzung**: jedes Paket ist ein eigener Zweig mit eigenem Nachweis.
 
@@ -38,8 +40,27 @@ Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordi
 - **Risiken:** Tabellenbreiten (`EXCLUDED: computed_widths`), Austausch-/Importdialoge sind funktionskritisch; viele eigene Mindestgrößen.
 - **Tests/Nachweis/Abnahme/Rückkehr:** wie M3.4.1; zusätzlich Import/Export-Abläufe der Suiten unverändert grün. Aufteilung in drei Teilpakete (Verwaltung, Austausch, Info) empfohlen, je ein PR.
 
-### M3.4.2b – komplexe Masken (16 Funktionen, 150 Argumente)
-`item_form_dialog` (807 Zeilen, 72 Argumente, eigener Bildlauf), Zeichen-/Animationsdialoge, `page_icon_dialog` (Fachmaße), Projektübersicht, Auswahlkarten. **Nur nach M3.4.1/M3.4.2 und nur einzeln**; Zeichen- und Pixelwerkstatt bleiben ausgenommen.
+### M3.4.2b – komplexe Masken
+**Umgesetzt in System V1.141.23 (25.12.2026), nativer Gegentest und persönliche Abnahme offen.** Ausgangsmessung 19.12.2026: 16 Funktionen, 150 Argumente. Geprüft sind 22 Zustände, jeder in natürlicher und in kleinster Größe, bei 100 % DE, 150 % DE und EN, 200 % DE, auf 1280 × 720 und 960 × 540, dort auch mit sehr großer Schrift (`tests/tools/dialog_messung.py --masken`, Linux/Tk 8.6, künstliche Daten).
+
+**Soll für alle Masken:** Aktionsleiste immer sichtbar und rechtsbündig, Inhalt scrollt, Texte brechen um statt abzuschneiden, Felder einer Zeile beginnen auf einer Achse, der Bildlauf folgt dem Tastaturfokus. Funktionen, Feldreihenfolge, Fehlerprüfung, Abbruch und Übernahme bleiben gleich. Abstände wurden nur dort geändert, wo ein Mangel gemessen ist.
+
+| Maske | Gemessen vorher | Änderung und Grund | Rest |
+|---|---|---|---|
+| Punkt anlegen/bearbeiten, fünf Reiter (`item_form_dialog`) | Bei 200 % bis 474 px gekürzte Beziehungstexte und bis 256 px gekürzte Erläuterungen; Knopf „Entfernen“ schrumpft auf „E…“; Kalenderknopf im Planungsblock auf wenige Pixel; Mindestbreite wächst auf 772 px | Eigener Bildlauf durch `form_dialog.build` ersetzt; Erläuterungen brechen um; Planungsblock nutzt die volle Breite auf der Achse der Fälligkeit; „Entfernen“ hat Vorrang vor dem Text; die Uhrzeit rückt unter das Datum, wenn die Zeile nicht reicht | – |
+| Bearbeitungstag und Aufwand (`set_planning_selected`) | 200 %, Mindestgröße: Aktionsleiste nicht erreichbar, Hinweis 59 px gekürzt | `form_dialog.build`; Aktionen rechtsbündig wie in allen Formularen | – |
+| Inhalte anheften (`choose_cards`) | Aktionsleiste bei 200 % 32 px über den Rand, auf 960 × 540 nicht sichtbar | `keep_below`: Die Liste gibt nach, nicht die Aktionen | – |
+| Eigener Auftrag (`edit_exchange_recipe`) | 200 %: Anweisungsfeld 22 px hoch, Fehlertext und Aktionen fehlen; doppelte Feldrahmen | `form_dialog.build`; Fehlermeldung steht in der festen Leiste; ein Rahmen je Feld | – |
+| Vorlage bearbeiten (`TemplateDraft.edit`) | 960 × 540: Baum 32 px hoch, untere Aktionen angeschnitten | `form_dialog.build`; Baum behält fünf Zeilen | – |
+| Pixelsymbol (`page_icon_dialog`) | Aktionsleiste ab 150 % in der Mindestgröße nicht sichtbar | `keep_below` | Statuszeile endet am Rand; bei 500 px Höhe ist das unterste Werkzeug nur über seine Taste erreichbar. Zeichenfläche und Raster sind geschützt |
+| Projektübersicht (`show_project_dashboard`) | Kein Bildlauf: bei 200 % 12 Bestandteile, auf 960 × 540 ebenso viele nicht erreichbar | `form_dialog.build` | Bei großer Schrift kürzt die Bento-Tabelle Köpfe und Werte; Aufgabe der Komponente, M3.4.3 |
+| Tageshinweise und die übrigen Tagesdialoge (`_daily_dialog`, 8 Aufrufer) | Eigener Bildlauf neben `form_dialog.build` | Auf dasselbe Gerüst gelegt; Öffnungshöhe von „Tag entlasten“ bleibt begrenzt | – |
+| Seite wiederherstellen | Vorschau drückt die Aktionen aus dem Bild | Vorschau mit zehn Zeilen, dehnbar | – |
+| Filterverwaltung, Gesamtausgabe, Bildfolge, Bildfolgenvorschau, Zeichenfarbe, Symbolvorschau, Zeichnung übernehmen | Keine Befunde | Unverändert; die Architektur ist sachgerecht | Zeichen- und Animationsgeometrie geschützt |
+
+- **Einordnung (§ Framework).** D: Die Masken und ihr Gerüst `form_dialog.py` liegen im Glide-Host. C: Gerüst, Umbruchhilfen und die nutzbare Bildschirmfläche sind Kandidaten für die Shell (M3.4.3, Etappe B). B: die Spaltenbreiten der Bento-Tabelle.
+- **Regression.** `test_dialoge_m342.py` misst alle Masken in sieben Läufen; Ausnahmen stehen dort einzeln mit Grund. `test_hauptfenster142.py` prüft, dass Tab jedes Bedienelement der Punktmaske in den sichtbaren Bereich holt. `test_tag3390.py` prüft weiter die Öffnungshöhe der Tagesentlastung.
+- **Offen.** Lauf auf Windows und macOS, persönliche Abnahme.
 
 ### M3.4.3 – Gemeinsame Komponenten und Hilfen
 - **Module:** `_make_dialog_button` (246 Aufrufer), `_make_field_label`, `_make_field`, `_make_option_menu`, `_capture_text_field`, `_daily_dialog`, `_dialog_scrollbar`, Bento-Bausteine (`glide_bento`), Werkzeugleisten.

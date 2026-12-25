@@ -29,7 +29,7 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.addCleanup(self.run_.ende)
         self.app, self.root, self.mod = self.run_.app, self.run_.root, self.run_.mod
         self.window = self.mod.glide_main_window
-        area = patch.object(self.mod.glide_form, "usable_area", lambda _parent: (SCREENS[self.screen], TITLE))
+        area = patch.object(self.mod.glide_form, "usable_area", lambda _parent, _rectangle=None: (SCREENS[self.screen], TITLE))
         area.start()
         self.addCleanup(area.stop)
         self.run_.idle()
@@ -82,6 +82,43 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.window.limit(self.root)
         self.assertFalse(self.window.restorable(self.root, 900, height))
 
+    def test_remembered_large_window_is_limited_to_the_screen(self):
+        """Eine Größe vom großen Bildschirm ragte auf 1280 × 720 um 270 px unter die Taskleiste."""
+        config = Path(self.mod.BASE_DIR, "window.conf")
+        for screen in ("150", "200"):
+            self.screen = screen
+            left, top, width, height = self.window.available(self.root)
+            self.root.geometry(f"300x300+{left}+{top}")
+            self.run_.idle()
+            corner = self.root.winfo_x(), self.root.winfo_y()  # Menüleiste von X11 und macOS eingerechnet
+            self.move(100, 50)
+            config.write_text("1280x860+100+50", encoding="utf-8")
+            with patch.object(self.mod, "desktop_bounds", lambda _root: SCREENS[screen]):
+                self.app.restore_window_position()
+            expected = max(860, width), max(460, height)
+            self.wait(lambda: (self.root.winfo_width(), self.root.winfo_height()) == expected)
+            self.wait(lambda: (self.root.winfo_x(), self.root.winfo_y()) == corner)
+        self.screen = "large"
+        self.window.limit(self.root)
+        config.write_text("1280x860+100+50", encoding="utf-8")
+        self.app.restore_window_position()
+        self.wait(lambda: self.root.geometry() == "1280x860+100+50")
+
+    def test_window_across_two_screens_keeps_its_width(self):
+        self.screen = "150"
+        height = self.room()[1]
+        self.assertEqual(self.window.fitted(self.root, f"1900x{height}+100+10", (0, 0, 2560, 720)), f"1900x{height}+100+10")
+        self.assertEqual(self.window.fitted(self.root, f"1900x{height}+100+10", (0, 0, 1280, 720)), f"1264x{height}+0+10")
+
+    def test_compact_mode_fits_the_smallest_screen(self):
+        self.screen = "200"
+        self.window.open_with(self.root, 860, self.room()[1])
+        self.run_.idle()
+        self.app.enter_compact_mode()
+        self.wait(lambda: self.root.winfo_height() == max(460, self.room()[1]))
+        self.assertEqual(self.root.minsize(), (480, max(460, self.room()[1])))
+        self.app.leave_compact_mode()
+
     def test_compact_mode_keeps_its_own_minimum(self):
         self.screen = "150"
         self.window.open_with(self.root, 1000, self.room()[1])
@@ -95,6 +132,31 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.app.leave_compact_mode()
         self.wait(lambda: (self.root.winfo_width(), self.root.winfo_height()) == (1000, self.room()[1]))
         self.assertEqual(self.root.minsize(), (860, self.room()[1]))
+
+    def test_item_form_follows_the_keyboard_focus(self):
+        """M3.4.2b: Tab holt jedes Bedienelement der Punktmaske in den sichtbaren Bereich."""
+        self.screen = "200"
+        seen = []
+
+        def walk(dialog, parent=None):
+            self.run_.idle(6)
+            area = next(w for w in self.app.iter_descendants(dialog)
+                        if w.winfo_class() == "Canvas" and str(w.cget("yscrollincrement")) == "16")
+            for _ in range(60):
+                dialog.event_generate("<<NextWindow>>")
+                self.run_.idle()
+                widget = dialog.nametowidget(dialog.tk.call("focus", "-lastfor", str(dialog)))
+                if str(widget) in seen:
+                    break
+                seen.append(str(widget))
+                if str(widget).startswith(str(area) + ".") and widget.winfo_height() < area.winfo_height():
+                    top = widget.winfo_rooty() - area.winfo_rooty()
+                    self.assertTrue(-1 <= top and top + widget.winfo_height() <= area.winfo_height() + 1, (str(widget), top))
+            dialog.destroy()
+
+        with patch.object(self.app, "run_modal", walk):
+            self.app.item_form_dialog(allow_list_choice=True)
+        self.assertGreater(len(seen), 8)
 
 
 if __name__ == "__main__":

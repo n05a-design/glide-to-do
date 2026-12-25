@@ -93,7 +93,7 @@ jobs:
           if (-not (Test-Path $setupExe)) { throw "Erwarteter Installer fehlt: $setupExe" }
           $hash = (Get-FileHash -Path $setupExe -Algorithm SHA256).Hash.ToLower()
           "$hash  Glide-$version-windows-x64-setup.exe" | Out-File -FilePath "$setupExe.sha256" -Encoding ascii
-      - name: Installation, Update von 1.2.1 und Deinstallation prüfen
+      - name: Installation, Update vom Vorgänger und Deinstallation prüfen
         run: |
           $version = (Get-Content ../../VERSION -Raw).Trim()
           python -B pruefe_installer_windows.py --installer "$env:RUNNER_TEMP/paket/installer/Glide-$version-windows-x64-setup.exe" --paket "$env:RUNNER_TEMP/paket/bau/dist/Glide" --version $version --bericht "$env:RUNNER_TEMP/paket/installerprobe.json"

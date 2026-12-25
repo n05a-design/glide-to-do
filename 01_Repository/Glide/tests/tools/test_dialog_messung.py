@@ -33,7 +33,7 @@ class Fensterrahmen(unittest.TestCase):
         titel, rahmen = 31, 8
         fenster = SimpleNamespace(**{f"winfo_{name}": (lambda wert=wert: wert) for name, wert in dict(
             x=0, y=0, rootx=rahmen, rooty=titel, width=1280, height=800, screenwidth=960, screenheight=540).items()})
-        with mock.patch.object(form_dialog, "_windows_monitor", lambda _fenster: None), \
+        with mock.patch.object(form_dialog, "_windows_monitor", lambda _fenster, _lage=None: None), \
                 mock.patch.object(form_dialog.sys, "platform", "win32"):
             flaeche, hoehe = form_dialog.usable_area(fenster)
         self.assertEqual((flaeche, hoehe), ((0, 0, 944, 500), titel))

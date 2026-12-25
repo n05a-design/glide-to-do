@@ -1,6 +1,6 @@
 # Glide 1.4.1 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22
+Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.23
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -210,17 +210,18 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22
 
 ## HQA-023 – Einstellungen öffnen an der alten Stelle
 
-**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativer Gegentest offen.**
+**P3 · Einstellungen · nach 1.4.1 · behoben in System V1.141.22, nativ bestätigt.**
 
 - **Befund (24.12.2026, Sichtprüfung unter Windows).** Wird das Hauptfenster verschoben, erscheinen die Einstellungen beim zweiten Öffnen an der vorherigen Stelle.
 - **Ursache.** `open_settings_dialog` verwendet den vorhandenen Dialog wieder und zentriert ihn nur beim ersten Öffnen. Auch eine auf einem kleinen Bildschirm verkleinerte Mindestgröße blieb bestehen.
 - **Korrektur.** `form_dialog.place_again` stellt den Dialog bei jedem Öffnen wie beim ersten Mal über das Hauptfenster. Eine selbst gewählte Größe bleibt. Eine selbst gewählte Lage bleibt ebenfalls, solange das Hauptfenster an seinem Platz ist; danach wandert sie mit und bleibt auf dessen Bildschirm. Ein minimiertes Hauptfenster wird vor dem Öffnen angezeigt.
 - **Geltungsbereich.** Nur die Einstellungen verwenden ihr Fenster wieder. Alle anderen Dialoge entstehen neu und sind nicht betroffen, ihre Platzierung ist unverändert. Einordnung D (Glide-Host). Als gemeinsamer Baustein käme die Regel erst infrage, wenn ein zweites Programm sein Fenster wiederverwendet.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fünf neue Fälle in `test_settings_glide.py`; auf dem Stand von 1.4.1 scheitern Lage, mitgeführte Wahl und minimiertes Hauptfenster.
+- **Nativer Gegentest (25.12.2026, Commit `a087d798`).** Windows mit zwei Monitoren und macOS: behoben. Der Mac zeigte einen Rest: Schob der Bildschirmrand einen selbst verschobenen Dialog zurück, merkte er sich diese Lage und stand danach bis 134 px zu hoch. Seit V1.141.23 bleibt die eigentliche Wahl gemerkt; ein eigener Fall in `test_settings_glide.py` ist ohne die Korrektur rot.
 
 ## HQA-024 – Hauptfenster auf kleinen Bildschirmen
 
-**P2 · Hauptfenster · behoben in System V1.141.22, nativer Gegentest offen.**
+**P2 · Hauptfenster · neues Fenster in System V1.141.22, gemerkte Größe und Kompaktmodus in V1.141.23 behoben; zweiter nativer Gegentest offen.**
 
 - **Befund (24.12.2026, bei HQA-021 notiert).** Bei Full HD und 150 % sieht Glide unter Windows 1280 × 720. Mit Taskleiste, Titel und Menü bleiben rund 620 px Höhe, vorgeschrieben waren 700. Die Fußzeile lag unter der Taskleiste und das Fenster ließ sich nicht verkleinern. Der erste Start öffnete zudem mit 860 px Höhe.
 - **Messung (25.12.2026, Linux/Tk 8.6, künstliche Daten).** 15 Ansichten bei 14 Größen von 640 bis 1280 px Breite und 460 bis 700 px Höhe, in mittlerer und großer Schrift, mit breiter, schmaler und ausgeblendeter Seitenleiste und offenem Inspektor.
@@ -233,9 +234,11 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22
 | Vorlagen sowie Listen und Ordner | 580 px Höhe | die untere der beiden Aktionsreihen ragt über den Rand |
 | Inspektor neben Liste und Tabelle | 460 px Höhe | scrollt |
 
-- **Entscheidung.** Keine pauschale Absenkung. 860 × 700 gilt überall, wo es auf den Bildschirm passt. Sonst begrenzt die nutzbare Fläche die Mindestgröße, höchstens bis 740 × 460. `main_window.py` setzt sie beim Start, nach dem Verlassen des Kompaktmodus und nach dem Verschieben auf einen anderen Bildschirm. Der erste Start passt sich ebenfalls an; eine gemerkte Größe und Lage bleibt, wie sie war.
+- **Entscheidung.** Keine pauschale Absenkung. 860 × 700 gilt überall, wo es auf den Bildschirm passt. Sonst begrenzt die nutzbare Fläche die Mindestgröße, höchstens bis 740 × 460. `main_window.py` setzt sie beim Start, nach dem Verlassen des Kompaktmodus und nach dem Verschieben auf einen anderen Bildschirm. Der erste Start passt sich ebenfalls an.
+- **Windows-Gegentest (25.12.2026, Commit `a087d798`).** Ein neues Fenster passt. Eine gemerkte Größe von 1280 × 860 ragte auf 1280 × 720 um 270 px und auf 960 × 540 um 450 px unter die Taskleiste, der Kompaktmodus auf 960 × 540 um 100 px.
+- **Korrektur (V1.141.23).** `main_window.fitted` begrenzt eine gemerkte Größe auf den Bildschirm, auf dem sie liegt. Eine Lage, deren Größe passt, bleibt unverändert, ebenso ein über zwei Bildschirme gezogenes Fenster. Der Kompaktmodus gibt auf kleinen Bildschirmen bis 460 px Höhe nach.
 - **Rest für M3.4.4.** Die zwei Aktionsreihen der Übersichten bei weniger als 580 px Höhe (Full HD mit 200 %) und die Breite der Auswahlaktionen.
-- **Rot–Grün.** `test_hauptfenster142.py` (T418) mit vier Fällen, ohne die Korrektur alle rot; dazu Unit-Tests in `test_compact_mode.py`.
+- **Rot–Grün.** `test_hauptfenster142.py` (T418) mit vier Fällen für V1.141.22 und drei für V1.141.23, ohne die jeweilige Korrektur rot; dazu Unit-Tests in `test_compact_mode.py`.
 - **Einordnung.** D (Glide-Host): Die Grenzen beschreiben Glides Ansichten.
 
 ## HQA-025 – Dialoge und das Dock am Mac
@@ -262,4 +265,6 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.22
 - **Windows-Messung (25.12.2026, Stand 1.4.1, simulierte Bildschirme).** Die Taskleiste verdeckt keinen der 26 Dialoge. Neu auf 960 × 540 mit großer Schrift: In „Sicherungen vergleichen“ blieb vom Ergebnisfeld nichts übrig, in „Daten und Sicherheit“ war die Einleitung bis 53 px gekürzt. Unter Linux reproduziert (26 px Resthöhe; Einleitung 61 px, Kennzahl 12 px).
 - **Korrektur (System V1.141.22).** „Sicherungen vergleichen“ nutzt das Gerüst aus `form_dialog.build`: Der Inhalt scrollt, das Ergebnisfeld behält sechs Zeilen, die Aktionen bleiben stehen. In „Daten und Sicherheit“ folgt die Einleitung der Breite, und die drei Karten stehen untereinander, sobald eine Kennzahl nicht mehr in ihre Spalte passt (`columns_that_fit`). In natürlicher Größe bleiben beide unverändert. `dialog_messung.py` meldet jetzt Felder unter zwei Zeilen; `test_dialoge_m342.py` misst zusätzlich 960 × 540 mit sehr großer Schrift und ist auf dem Stand von 1.4.1 rot. Einordnung D.
 - **Mac-Messung (25.12.2026, Stand 1.4.1, macOS 27.3.1, Tk 9.1.0).** Alle Bedienelemente erreichbar, Bildlauf und viermaliges Öffnen fehlerfrei. Bestätigt sind der CSV-Import bei sehr großer Schrift und HQA-023. Neu: Ein Titel mit 247 Zeichen dehnte Auswahl- und Hinweisdialog auf 1504 px. Beide brechen den Titel jetzt um (Einordnung D); die Messung führt sie mit langem Titel als eigene Fälle. Skalierung ist auf dem Mac nicht simulierbar, dort zählt `--schrift sehr_gross`.
-- **Offen.** Nativer Lauf und persönliche Abnahme auf macOS und Windows.
+- **Nativer Gegentest (25.12.2026, Commit `a087d798`).** Lange Titel, Sicherungsvergleich und Datensicherheit sind auf beiden Systemen in Ordnung. Übrig: Tabellenzeilen mit 38 px bei 45 px hoher Schrift (200 %), 2 px Umbruch in „Handbuch“ und „Daten und Sicherheit“, unter Windows auf 960 × 540 mit sehr großer Schrift eine 28 px hohe Tabelle in „Benachrichtigungen“ und 40 px in „Punkte wählen“, am Mac das Ende der Option „An die geöffnete Liste anhängen“ im CSV-Import.
+- **Korrektur (System V1.141.23).** Die Zeilenhöhe der Dialogtabellen folgt der Schrift. Der Umbruch lässt 8 px Rand statt 4, weil eine Beschriftung unter Windows 6 px für Rahmen und Innenabstand braucht. Beide Listendialoge nutzen `form_dialog.build`. Die Option bricht um; `dialog_messung.py` misst jetzt auch gezeichnete Kontrollkästchen, die Tk nur als Zeichenfläche kennt. Einordnung D.
+- **Offen.** Zweiter nativer Lauf und persönliche Abnahme auf macOS und Windows.

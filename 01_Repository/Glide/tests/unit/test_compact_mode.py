@@ -131,6 +131,11 @@ class SmallScreenTests(unittest.TestCase):
             with self.subTest(room=room):
                 self.assertEqual(compact_mode.fitting_minimum(*room), expected)
 
+    def test_compact_minimum_follows_the_usable_height_down_to_its_floor(self):
+        for height, expected in ((900, 560), (560, 560), (500, 500), (300, 460)):
+            with self.subTest(height=height):
+                self.assertEqual(compact_mode.fitting_compact_minimum(height), (480, expected))
+
     def test_leaving_compact_mode_uses_the_given_minimum(self):
         self.assertEqual(compact_mode.normal_geometry('900x610+20+30', '480x560+0+0', (860, 600)), '900x610+20+30')
         self.assertEqual(compact_mode.normal_geometry('900x610+20+30', '480x560+0+0'), '900x700+20+30')

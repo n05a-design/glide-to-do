@@ -245,8 +245,8 @@ class SettingsDialog:
         label = tk.Label(parent, text=text, bg=parent.cget("bg"), fg=view.context.resolve_color("text_muted"),
                          font=view.context.resolve_font(view.context.tokens.font_size_small), anchor="w", justify="left")
         label.pack(fill="x")
-        label.bind("<Configure>", lambda event: label.configure(wraplength=max(1, event.width - 4))
-                   if int(label.cget("wraplength")) != max(1, event.width - 4) else None)
+        label.bind("<Configure>", lambda event: label.configure(wraplength=max(1, event.width - form_dialog.TEXT_MARGIN))
+                   if int(label.cget("wraplength")) != max(1, event.width - form_dialog.TEXT_MARGIN) else None)
         return label
 
     @staticmethod
