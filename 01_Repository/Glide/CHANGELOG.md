@@ -45,7 +45,7 @@ Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächst
 - Ein Fenster in tiefer Lage öffnet auf einem kleineren Bildschirm oberhalb der Taskleiste (HQA-024).
 - Punktdetails und Projektübersicht frieren am Mac bei sehr großer Schrift nicht mehr ein. Der Fehler bestand nur im Entwicklungsstand (HQA-027).
 - Ein an den Bildschirm angepasstes Hauptfenster ragt auch seitlich nicht hinaus (HQA-024).
-- Eine neu gewählte Lage oder Größe der Einstellungen bleibt auch nach einer früheren Wahl erhalten (HQA-023).
+- Eine neu gewählte Lage oder Größe der Einstellungen bleibt auch nach einer früheren Wahl erhalten, auch wenn sie kleiner ist als der Platzbedarf des Inhalts (HQA-023).
 - „Weitere Projekte“ nennt Glide 1.4.1 als veröffentlichte Fassung.
 - Technisch: Glide Shell 0.24.0 und Glide Bento 0.12.0, Formate 27/2/2/2 unverändert.
 - **Ablage und CI (D124):** Alte Marketingbilder (`glide-1.0-*`, früheres `github-social-preview.png`) nach `assets/marketing/Archiv/1.0/`, überholte D62-Logos nach `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und zwei historische UX-01-Bilder nach `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/` verschoben. `ablagegroesse.py` und `projektseite_aufnahmen.py` erzwingen die Trennung dauerhaft.

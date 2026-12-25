@@ -447,11 +447,21 @@ class ProductSettingsTests(unittest.TestCase):
         over = self.root.winfo_rootx() + (860 - 700) // 2, self.root.winfo_rooty() + (700 - 520) // 3
         self.assertEqual(self.reopen()["rect"], (*over, 700, 520))
 
+    def test_reopened_settings_keep_a_size_below_the_natural_one(self):
+        """Eine kleiner gewählte Größe wuchs auf den Wunsch des Inhalts, sobald das Hauptfenster verschoben war."""
+        self.move_main(0, 0)
+        self.reopen(change="660x490+60+70")
+        self.move_main(200, 20)
+        dialog = self.app._settings_dialog
+        with patch.object(dialog, "winfo_reqheight", lambda: 560):
+            self.assertEqual(self.reopen()["rect"][2:], (660, 490))
+
     def test_reopened_settings_stay_on_a_smaller_screen_and_recover(self):
         """Bildschirmwechsel: verkleinert samt Mindestgröße, danach wieder in voller Größe."""
         import form_dialog
         self.move_main(0, 0)
-        full = self.reopen()["rect"][2:]
+        self.reopen()
+        full = self.reopen()["rect"][2:]  # die Mindestbreite deckt den Inhalt erst, wenn er einmal angezeigt war
         minimum = self.app._settings_dialog.minsize()
         with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 40, 600, 400), 30)):
             x, y, width, height = self.reopen()["rect"]

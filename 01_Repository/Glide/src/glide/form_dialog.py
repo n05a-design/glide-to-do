@@ -134,16 +134,19 @@ def settle(dialog):
     dialog.update_idletasks()
 
 
-def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE):
+def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SHARE, chosen=False):
     """Größe und Lage eines Dialogs: vollständig auf der nutzbaren Fläche des Bildschirms.
 
     Der eine Weg für alle Dialoge, mit und ohne eigene Größenvorgabe. Eine
     Mindestgröße, die nicht auf den Bildschirm passt, wird verkleinert: Der
     Inhalt hat Bildlauf, unerreichbare Schaltflächen haben keinen Ausweg.
+    `chosen`: Die Größe hat der Nutzer eingestellt; sie gilt auch, wenn der
+    Inhalt mehr wünscht.
     """
     area, title = usable_area(parent)
-    width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
-                                                 max(height, dialog.winfo_reqheight()))
+    if not chosen:
+        width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
+                                                     max(height, dialog.winfo_reqheight()))
     width = min(width, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
     height = min(height, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
     least = limit_minsize(dialog, area, title)
@@ -230,7 +233,7 @@ def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
     if wished is not None:
         dialog.minsize(*wished)  # die Verkleinerung galt dem vorherigen Bildschirm
     dialog._glide_wished = (width, height) if sized else None, anchor
-    place(dialog, parent, width, height, anchor=anchor, share=share)
+    place(dialog, parent, width, height, anchor=anchor, share=share, chosen=sized)
 
 
 def keep_below(content):
