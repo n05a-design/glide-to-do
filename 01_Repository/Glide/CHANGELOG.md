@@ -36,6 +36,7 @@ Noch nicht veröffentlicht. Die App-Version bleibt bis zum Abschluss des nächst
 - CSV-Import und Belegzeiten kürzen auch bei großer Skalierung keinen Text mehr (M3.4.2).
 - Dialoge berücksichtigen am Mac das Dock (HQA-025, nativ noch zu prüfen).
 - „Startseite einrichten“: Knopf „Auf Standard setzen“ statt gekürztem Text (HQA-026).
+- **Ablage und CI (D124):** Alte Marketingbilder (`glide-1.0-*`, früheres `github-social-preview.png`) nach `assets/marketing/Archiv/1.0/`, überholte D62-Logos nach `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und zwei historische UX-01-Bilder nach `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/` verschoben. `ablagegroesse.py` und `projektseite_aufnahmen.py` erzwingen die Trennung dauerhaft.
 
 ## HQA-017 Gemeinsame Textkante in der Seitenleiste (24.12.2026)
 

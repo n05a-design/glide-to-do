@@ -16,6 +16,7 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. | – |
 | Checkpoint, G6.6 und Folgeprodukte | Historischer Wiederherstellungspunkt und freigegebener M2-Pin vorhanden. | Neuen Stand nach Abschluss der Unified Foundation belegen. STEPS und Chess & Chains je Host qualifizieren und freigeben. |
 | M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
+| Marketing-/Grafik-Ablage (D124) | Umgesetzt am 25.12.2026 auf `entwicklung`. | Altstände unter `assets/marketing/Archiv/1.0/`, `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`; CI-Regeln `Marketingablage` und `Grafikablage` in `ablagegroesse.py`. |
 
 Die lokalen M3.3-Zweige `claude/glide-vis-*` dokumentieren ältere Zwischenstände. VIS-01 bis VIS-06, UX-01/02 und die Korrektur des macOS-Symbolstarts liegen mit neuer Nummerierung in Main (unter anderem `45c25d33`, `c652daa7`, `bf905a12`, `40111df1`). Die Arbeitszweige bleiben als Nachweise erhalten. Der Eintrag aus `c52345eb` zur HQA-002-Standangabe wird durch das aktuelle HQA-Register abgedeckt. Das [Freigaberegister](Glide_1_4_Release_Readiness.md) wurde mit PR #282 integriert.
 

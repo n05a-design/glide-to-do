@@ -44,7 +44,9 @@ class Eingaben(unittest.TestCase):
 
     def test_documentation_and_marketing_count_for_none(self):
         for pfad in ("README.md", "README.de.md", "CLAUDE.md", "00_Arbeitsvorbereitung/Glide_Uebergabe.md",
-                     G + "docs/07_QA_BERICHT.md", G + "AGENTS.md", G + "assets/marketing/glide-1.0-heute.png",
+                     G + "docs/07_QA_BERICHT.md", G + "AGENTS.md",
+                     G + "assets/marketing/1.4/glide-1.4-tag-de-dark.webp",
+                     G + "assets/marketing/Archiv/1.0/glide-1.0-heute.png",
                      "20_Grafik_Master/07_Fonts/x.ttf", ".github/ISSUE_TEMPLATE/fehler.yml"):
             self.pruefe(pfad, ())
 

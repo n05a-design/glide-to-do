@@ -133,6 +133,47 @@ class Ablagegroesse(unittest.TestCase):
         geschuetzt = [(planung("3.30.0"), MB), (planung("3.50.7"), MB)]
         self.assertEqual(regeln(*geschuetzt, *eintraege[1:], aktuell="1.0.0"), [])
 
+    def test_marketing_assets_require_versioned_folders_and_archive(self):
+        erlaubt = [
+            (Q + "assets/marketing/README.md", 4096),
+            (Q + "assets/marketing/1.4/glide-1.4-tag-de-dark.webp", MB),
+            (Q + "assets/marketing/1.4/github-social-preview-en.png", MB),
+            (Q + "assets/marketing/Archiv/README.md", 4096),
+            (Q + "assets/marketing/Archiv/1.0/glide-1.0-heute.png", MB),
+            (Q + "assets/marketing/Archiv/1.0/github-social-preview.png", MB),
+        ]
+        self.assertEqual(regeln(*erlaubt, aktuell="1.4.1"), [])
+        fehler = [
+            Q + "assets/marketing/glide-1.0-heute.png",
+            Q + "assets/marketing/github-social-preview.png",
+            Q + "assets/marketing/1.0/glide-1.0-heute.png",
+            Q + "assets/marketing/1.4/glide-1.0-heute.png",
+            Q + "assets/marketing/Archiv/old.png",
+            Q + "assets/marketing/Archiv/alt/old.png",
+            Q + "assets/marketing/sonstiges/banner.png",
+        ]
+        for pfad in fehler:
+            with self.subTest(pfad=pfad):
+                self.assertEqual(regeln((pfad, MB), aktuell="1.4.1"), [("Marketingablage", pfad)])
+
+    def test_graphics_and_prep_directories_reject_loose_legacy_files(self):
+        erlaubt = [
+            ("20_Grafik_Master/01_Logo/svg/Logo_Glide-01.svg", 4096),
+            ("20_Grafik_Master/01_Logo/Exporte/Logo_Glide-01.png", 4096),
+            ("20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/2026-Glide-Logo.ai", MB),
+            ("20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/Exporte/2026-Glide-Logo-in-App.png", 4096),
+            ("00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/Glide_UX01_Gelb_24_dark.png", 4096),
+        ]
+        self.assertEqual(regeln(*erlaubt, aktuell="1.4.1"), [])
+        fehler = [
+            "20_Grafik_Master/01_Logo/old.svg",
+            "20_Grafik_Master/01_Logo/Exporte/2026-Glide-Logo-in-App.png",
+            "00_Arbeitsvorbereitung/loose.png",
+        ]
+        for pfad in fehler:
+            with self.subTest(pfad=pfad):
+                self.assertEqual(regeln((pfad, 4096), aktuell="1.4.1"), [("Grafikablage", pfad)])
+
 
 if __name__ == "__main__":
     unittest.main()

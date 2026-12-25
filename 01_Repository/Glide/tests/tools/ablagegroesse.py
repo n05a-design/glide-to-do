@@ -5,14 +5,15 @@
 Aufruf aus `01_Repository/Glide`:
     python3 -B tests/tools/ablagegroesse.py
 
-Prüft alle versionierten Dateien der Ablage (`git ls-files`) gegen fünf Regeln.
+Prüft alle versionierten Dateien der Ablage (`git ls-files`) gegen sieben Regeln.
 Anlass: Bis 3.33.6 legten `versionswechsel.py` und `showcase_abgleich.py` bei
 jedem Lauf vollständige Kopien des Showcase und der Beispieldaten in
 Archivordner, und jede Vollprüfung brachte rund 25 MB Fensterbilder mit. Die
 Arbeitskopie wuchs dadurch an einem Tag von 1,2 auf 2,0 GB, obwohl Git alle
 Vorfassungen ohnehin vorhält. Am 03.10.2026 hat der Inhaber Archive und
 Nachweise auf die sieben neuesten Versionen und Bildschirmfotos auf die drei
-neuesten begrenzt.
+neuesten begrenzt. Mit D124 (25.12.2026) wurden zusätzlich strikte
+Ordnerregeln für Marketing- und Grafik-Assets ergänzt.
 
 1. Fehlreste: keine `*.fetch`-Dateien (Reste abgebrochener Übertragungen).
 2. Archivkopien: keine Glide-Datendateien in Archivordnern unter
@@ -25,6 +26,14 @@ neuesten begrenzt.
    Bildordner (`fenster/`, `fensterbilder/`, `screenshots/`); Vollprüfungen nach
    3.33.6 versionieren den Ordner `fenster/` gar nicht mehr.
 5. Einzeldateien bis 50 MB; GitHub warnt ab 50 MB und lehnt ab 100 MB ab.
+6. Marketingablage (D124): unter `assets/marketing/` nur `README.md`, die
+   aktuelle Versionslinie `<Major.Minor>/` sowie `Archiv/README.md` und
+   `Archiv/<Major.Minor>/` – keine losen Bilder, keine Altstände neben der
+   aktiven Linie und keine abweichende Dateiversion `glide-<Major.Minor>-*`.
+7. Grafikablage (D124): keine losen Logo-Dateien direkt unter
+   `20_Grafik_Master/01_Logo/`, keine überholten `2026-Glide-Logo*`-Exporte
+   unter `Exporte/` und keine losen Bilddateien direkt unter
+   `00_Arbeitsvorbereitung/`.
 
 Liefert Exitcode 1 bei einem Fund. Die Regeln selbst sind Tk-frei und ohne
 Git testbar (`test_ablagegroesse.py`); `scripts/pflege/ablage_kuerzen.py`
@@ -51,6 +60,14 @@ FENSTERBILDER_BIS = (3, 33, 6)
 # Die Altersgrenze gilt für jeden dieser Bildordner; das Git-Verbot nach 3.33.6 nur für `fenster/`.
 BILDORDNER = frozenset({"fenster", "fensterbilder", "screenshots"})
 GRENZE_MB = 50
+MARKETINGBEREICH = QUELLBAUM + "assets/marketing/"
+MARKETING_VERSION_ORDNER = re.compile(r"^\d+\.\d+$")
+MARKETING_DATEI_VERSION = re.compile(r"^glide-(\d+\.\d+)-")
+LOGO_BEREICH = "20_Grafik_Master/01_Logo/"
+ARBEITSVORBEREITUNG_BILDER = re.compile(
+    r"^00_Arbeitsvorbereitung/[^/]+\.(?:png|jpe?g|webp|gif|svg)$",
+    re.IGNORECASE,
+)
 _V = r"(\d+\.\d+\.\d+)"
 # Pfade, deren Version die Aufbewahrung bestimmt.
 VERSIONIERT = (
@@ -78,6 +95,16 @@ DAUERHAFT = frozenset(
 
 def als_tupel(version):
     return tuple(int(teil) for teil in version.split("."))
+
+
+def versionslinie(version):
+    """Major.Minor einer Versionsangabe (z. B. 1.4 aus 1.4.1), sonst None."""
+    if not version:
+        return None
+    teile = version.split(".")
+    if len(teile) < 2 or not all(teil.isdigit() for teil in teile[:2]):
+        return None
+    return f"{teile[0]}.{teile[1]}"
 
 
 def pfadversion(pfad):
@@ -133,6 +160,50 @@ def befunde(eintraege, aktuell=None):
                               f"{version} liegt vor den {BILDER_VERSIONEN} neuesten Versionen"))
         if groesse > GRENZE_MB * 1024 * 1024:
             funde.append(("Dateigröße", pfad, f"{groesse / 1048576:.0f} MB über {GRENZE_MB} MB"))
+        if pfad.startswith(MARKETINGBEREICH):
+            rel = PurePosixPath(pfad[len(MARKETINGBEREICH):]).parts
+            if len(rel) == 1:
+                if rel[0] != "README.md":
+                    funde.append(("Marketingablage", pfad,
+                                  "Lose Dateien dürfen nicht direkt in assets/marketing/ liegen; "
+                                  "aktive Stände nach <Major.Minor>/, Altstände nach Archiv/<Major.Minor>/"))
+            elif rel[0] == "Archiv":
+                if len(rel) == 2:
+                    if rel[1] != "README.md":
+                        funde.append(("Marketingablage", pfad,
+                                      "Archivierte Marketingdateien gehören in einen Versionsordner "
+                                      "Archiv/<Major.Minor>/"))
+                elif not MARKETING_VERSION_ORDNER.fullmatch(rel[1]):
+                    funde.append(("Marketingablage", pfad,
+                                  f"Archivordner {rel[1]!r} unter assets/marketing/Archiv/ muss "
+                                  "eine Versionslinie <Major.Minor> tragen"))
+            elif not MARKETING_VERSION_ORDNER.fullmatch(rel[0]):
+                funde.append(("Marketingablage", pfad,
+                              f"Unterordner {rel[0]!r} unter assets/marketing/ muss "
+                              "<Major.Minor> oder Archiv sein"))
+            else:
+                linie = versionslinie(aktuell)
+                if linie and rel[0] != linie:
+                    funde.append(("Marketingablage", pfad,
+                                  f"Älterer Marketingstand {rel[0]} gehört nach "
+                                  f"assets/marketing/Archiv/{rel[0]}/, nicht neben die aktive Linie {linie}"))
+                treffer = MARKETING_DATEI_VERSION.match(rel[-1])
+                if treffer and treffer.group(1) != rel[0]:
+                    funde.append(("Marketingablage", pfad,
+                                  f"Dateiversion {treffer.group(1)} passt nicht zum Marketingordner {rel[0]}"))
+        if pfad.startswith(LOGO_BEREICH):
+            rel = PurePosixPath(pfad[len(LOGO_BEREICH):]).parts
+            if len(rel) == 1 and rel[0].lower() != "readme.md":
+                funde.append(("Grafikablage", pfad,
+                              "Keine losen Logo-Dateien direkt unter 20_Grafik_Master/01_Logo/; "
+                              "aktive Master nach svg/, Altstände nach Archiv/"))
+            elif len(rel) >= 2 and rel[0] == "Exporte" and rel[1].startswith("2026-Glide-Logo"):
+                funde.append(("Grafikablage", pfad,
+                              "Überholte D62-Logo-Exporte gehören nach 20_Grafik_Master/01_Logo/Archiv/"))
+        if ARBEITSVORBEREITUNG_BILDER.fullmatch(pfad):
+            funde.append(("Grafikablage", pfad,
+                          "Keine losen Bilddateien direkt unter 00_Arbeitsvorbereitung/; "
+                          "in passenden Fach- oder Archivordner legen"))
     return funde
 
 
@@ -160,7 +231,8 @@ def zusammenfassung(eintraege, funde):
     gesamt = sum(groesse for _, groesse in eintraege) / 1048576
     text = f"{len(eintraege)} versionierte Dateien, {gesamt:.0f} MB"
     if not funde:
-        return (text + f"; keine Archivkopien, Fehlreste, Dateien über {GRENZE_MB} MB, Archive und "
+        return (text + f"; keine Archivkopien, Fehlreste, Dateien über {GRENZE_MB} MB, "
+                f"Marketing-/Grafikablage getrennt (D124), Archive und "
                 f"Nachweise nur der {ARCHIV_VERSIONEN} neuesten, Fensterbilder nur der "
                 f"{BILDER_VERSIONEN} neuesten Versionen; ausdrücklich geschützte QA-Stände und Referenzfixtures bleiben erhalten")
     regeln = sorted({regel for regel, _, _ in funde})

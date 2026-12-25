@@ -79,7 +79,7 @@ Pfade relativ zur Repository-Wurzel. Dieser Auftrag ist ohne die Strategiedokume
 | Schriften | `01_Repository/Glide/src/glide/resources/fonts/` (Rubik, DM Mono, OFL) |
 | Fotos des Inhabers | `01_Repository/Glide/tests/fixtures/showcase/bilder/` (14 PNG, längste Kante 640 px), Herkunft in `../quellen.json`. Die großen Originale liegen nur lokal in der OneDrive-Kopie unter `20_Grafik_Master/06_Beispielbilder/`: 12 mit 2880 bis 5000 px, die beiden Bilbao-Bilder nur 1000 px. Nur lesen und verkleinerte Kopien in die Marketingbestände legen |
 | Runtime | `01_Repository/Glide/packaging/runtime/README.md`, `tests/tools/qa_runtime_macos.py` |
-| Vorhandene Marketingbilder | `01_Repository/Glide/assets/marketing/`: 34 Bilder `glide-1.0-*.png` von Glide 1.0.2 ohne Retina und `github-social-preview.png` mit altem Versionshinweis; historisch, unverändert lassen |
+| Vorhandene Marketingbilder | `01_Repository/Glide/assets/marketing/Archiv/1.0/`: 34 Bilder `glide-1.0-*.png` von Glide 1.0.2 ohne Retina und `github-social-preview.png` mit altem Versionshinweis; historisch, getrennt archiviert (D124) |
 
 Fehlt D123 oder die Strategie im gewählten Commit, weil sie noch nicht integriert ist, gelten die Festlegungen dieses Auftrags.
 
@@ -569,7 +569,7 @@ Jede Szene steht in `szenen.json`. Das Manifest wird vor der Aufnahme geschriebe
 | `pruefe_showcase.py` (`photo`) | Fensteraufnahme auf macOS über `screencapture -x -o -l`, eigenes Fenster ohne Schatten | Wiederverwenden |
 | `releasedaten.py` (`save_windows_screenshot`) | Fensteraufnahme auf Windows | Wiederverwenden |
 
-**Zwei Fallen:** `showcase.py` ohne `--ziel` überschreibt die kanonischen Bestände. `projektseite_aufnahmen.py` mit `--out assets/marketing` und Standardpräfix `glide-1.0-` überschreibt vorhandene Bilder. Gib immer eigenen Zielordner und Präfix an.
+**Zwei Fallen:** `showcase.py` ohne `--ziel` überschreibt die kanonischen Bestände. `projektseite_aufnahmen.py` weist seit D124 `--out assets/marketing` und `--out assets/marketing/Archiv` zurück und nutzt standardmäßig das Präfix der aktuellen Versionslinie (`glide-<Major.Minor>-`). Gib trotzdem immer eigenen Zielordner und Präfix an.
 
 ```bash
 cd "$HOME/gq/glide-marketing/quelle/01_Repository/Glide"
@@ -742,7 +742,7 @@ Diese Orte stehen vor der Produktion fest. Melde vor Beginn, wenn einer nicht nu
 |---|---|
 | Laufende Produktion | `~/gq/glide-marketing/<lauf-id>/`, lokal und außerhalb von OneDrive |
 | **Führende Ablage** für abgenommene Master, Rohaufnahmen und Videos | Ordner `Glide-Marketing/1.4.0/` **neben** der Repository-Kopie des Inhabers, nicht darin. Übertragung erst nach dem jeweiligen Tor, mit Prüfsummenvergleich |
-| Optimierte GitHub-Bilder | `01_Repository/Glide/assets/marketing/1.4/`, neben den unveränderten `glide-1.0-*`; nur tatsächlich benötigte Dateien und erst nach Freigabe |
+| Optimierte GitHub-Bilder | `01_Repository/Glide/assets/marketing/1.4/` (Altstände getrennt in `assets/marketing/Archiv/1.0/`, D124); nur tatsächlich benötigte Dateien und erst nach Freigabe |
 | Werkzeuge, Szenenmanifeste ohne Bilddaten, Vorlagen ohne Bilddaten | `01_Repository/Glide/tests/tools/` |
 | Logos und Markenquellen | bleiben in `20_Grafik_Master/` |
 

@@ -14,7 +14,7 @@ Einstieg für Bilder, Texte, Webseite und Kampagnen. Diese Seite zeigt Zuständi
 
 | Dokument | Rolle | Führt |
 |---|---|---|
-| [Arbeitsrichtung](../../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Entscheidungen des Inhabers | D72, D74, D80, D123 |
+| [Arbeitsrichtung](../../01_Repository/Glide/docs/ARBEITSRICHTUNG.md) | Entscheidungen des Inhabers | D72, D74, D80, D123, D124 |
 | [Veröffentlichung, Produktkommunikation](../../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#produktkommunikation) | führend | veröffentlichte Produkttexte, GitHub-Beschreibung, Topics |
 | [Funktionen](../../01_Repository/Glide/docs/20_FUNKTIONEN.md) | führend | was Glide kann, Tastenkürzel |
 | [Marketingstrategie](../Glide_Marketing_und_Launch.md) | führend | Strategie und Bildsprache |
@@ -61,8 +61,8 @@ Nicht geändert wurden datierte Belege, der Änderungsverlauf und die als histor
 
 | Material | Ort |
 |---|---|
-| Vorhandene Bilder von Glide 1.0.2 | [assets/marketing](../../01_Repository/Glide/assets/marketing/), unverändert |
-| Neue optimierte GitHub-Bilder | [assets/marketing/1.4](../../01_Repository/Glide/assets/marketing/1.4/), seit dem 25.12.2026 auf den Projektseiten |
+| Vorhandene Bilder von Glide 1.0.2 (Archiv, D124) | [assets/marketing/Archiv/1.0](../../01_Repository/Glide/assets/marketing/Archiv/1.0/), unverändert archiviert |
+| Aktive optimierte GitHub-Bilder (D124) | [assets/marketing/1.4](../../01_Repository/Glide/assets/marketing/1.4/), seit dem 25.12.2026 auf den Projektseiten |
 | Originalfotos des Inhabers | `20_Grafik_Master/06_Beispielbilder/`, nur auf dem Mac, nicht in Git |
 | Showcase | `01_Repository/Glide/tests/fixtures/showcase/`, nur als Kopie verwenden |
 | Rohaufnahmen, Videos, editierbare Master | außerhalb des Repositorys, [Strategie §6.3](../Glide_Marketing_und_Launch.md#63-speicherort-und-budget) |
