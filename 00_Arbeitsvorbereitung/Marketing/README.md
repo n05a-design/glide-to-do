@@ -62,7 +62,7 @@ Nicht geändert wurden datierte Belege, der Änderungsverlauf und die als histor
 | Material | Ort |
 |---|---|
 | Vorhandene Bilder von Glide 1.0.2 | [assets/marketing](../../01_Repository/Glide/assets/marketing/), unverändert |
-| Neue optimierte GitHub-Bilder | [assets/marketing/1.4](../../01_Repository/Glide/assets/marketing/1.4/), Veröffentlichung nur nach Freigabe |
+| Neue optimierte GitHub-Bilder | [assets/marketing/1.4](../../01_Repository/Glide/assets/marketing/1.4/), seit dem 25.12.2026 auf den Projektseiten |
 | Originalfotos des Inhabers | `20_Grafik_Master/06_Beispielbilder/`, nur auf dem Mac, nicht in Git |
 | Showcase | `01_Repository/Glide/tests/fixtures/showcase/`, nur als Kopie verwenden |
 | Rohaufnahmen, Videos, editierbare Master | außerhalb des Repositorys, [Strategie §6.3](../Glide_Marketing_und_Launch.md#63-speicherort-und-budget) |
@@ -88,15 +88,15 @@ Die Dateien liegen unter `01_Repository/Glide/assets/marketing/1.4/` und heißen
 
 ### Mit dem fertigen Stand 1.4.1 nachführen
 
-Die Projektseiten nennen den auf `entwicklung` zusammengeführten Stand 1.4.1 (einschließlich HQA-017–020 und M3.4.2). Texte und GitHub-Bilder sind nachgeführt.
+Alle Punkte sind mit 1.4.1 in Main. Texte und GitHub-Bilder sind nachgeführt.
 
-| Punkt | Stand 24.12.2026 | Betroffen |
+| Punkt | Stand 25.12.2026 | Betroffen |
 |---|---|---|
 | Textkante der Seitenleiste (HQA-017) | in Main | Text steht; `pinnwand` (vier Dateien) und `paar` (zwei Dateien) am 24.12.2026 neu aufgenommen |
-| Stundenraster auf Englisch | in `entwicklung` (Text nachgeführt) | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour zeigt „HOUR GRID“ |
-| KI-Skill-Export im Paket | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
-| Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein Bild betroffen |
-| Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in `entwicklung` (Text nachgeführt) | In „Neu in 1.4.1“ ergänzt; kein GitHub-Bild betroffen |
+| Stundenraster auf Englisch | in Main | GitHub-Bilder nicht betroffen, der Rasterkopf ist nicht im Ausschnitt; englische Tour zeigt „HOUR GRID“ |
+| KI-Skill-Export im Paket | in Main | In „Neu in 1.4.1“ ergänzt; Handbuchseite 09 nennt die Skill-ZIP als zweiten Weg |
+| Fokus der Schnellerfassung, „More“ und lange Titel im Kompaktmodus | in Main | In „Neu in 1.4.1“ ergänzt; kein Bild betroffen |
+| Dialogpaket M3.4.2, große Dialoge bei hoher Skalierung | in Main | In „Neu in 1.4.1“ ergänzt; kein GitHub-Bild betroffen |
 | Version, Standzeilen, technische Kennungen | Quellstand 1.4.1 | `VERSION`, Standzeilen und Projektseiten auf 1.4.1 angehoben |
 
 Tour, PDFs, Hero- und Serienmotive der lokalen Ablage sind mit 1.4.1 (`4bae1919`) neu erstellt, Lauf 10. Alle 44 Ansichten wurden neu aufgenommen, 30 davon sind mit 1.4.0 pixelgleich. Die übrigen unterscheiden sich in der Seitenleiste, der englischen Überschrift des Stundenrasters, der Bearbeitungszeit auf der Konzeptseite und im Fenstertitel.

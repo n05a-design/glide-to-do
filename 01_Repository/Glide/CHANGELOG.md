@@ -1,8 +1,8 @@
 ﻿# Änderungsverlauf
 
-## 1.4.1 – 24.12.2026
+## 1.4.1 – 25.12.2026
 
-Vorabversion, unsigniert. Entwicklungskandidat, noch nicht veröffentlicht. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden.
+Vorabversion, unsigniert. Sie enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden.
 
 - Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Die Kopfkachel bündelt Titel, Ansichten, Suche und Werkzeuge und bleibt in kleinen Fenstern bedienbar.
 - Listen und Ordner ohne eigenes Pixelsymbol zeigen in der Seitenleiste und unter „Angeheftet“ ein Standardsymbol ihrer Art.
