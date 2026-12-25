@@ -119,12 +119,15 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.assertEqual(self.window.fitted(self.root, f"1000x{room - 20}+100+{top + 5}", (0, 0, 1280, 720)),
                          f"1000x{room - 20}+100+{top + 5}")
 
-    def test_adjusted_window_does_not_stick_out_on_the_right(self):
+    def test_adjusted_window_does_not_stick_out_sideways(self):
         """So breit wie der Bildschirm und bei x = 100 gemerkt, ragte das Fenster 100 px nach rechts hinaus."""
         self.screen = "150"
         left, top, width, room = self.window.available(self.root)
         fitted = self.window.fitted(self.root, f"{width}x860+100+50", (0, 0, width, 720))
         self.assertEqual(fitted, f"{width}x{room}+{left}+{top}")
+        self.assertEqual(self.window.fitted(self.root, f"1000x{room}+-300+100", (0, 0, 1280, 720)), f"1000x{room}+{left}+{top}")
+        self.assertEqual(self.window.fitted(self.root, f"1000x{room}+-300+100", (-1280, 0, 2560, 720)), f"1000x{room}+-300+{top}",
+                         "ein Bildschirm links daneben")
         beside = f"{width}x{room}+100+{top}"
         self.assertEqual(self.window.fitted(self.root, beside, (0, 0, width, 720)), beside, "eigene Lage bleibt")
 
@@ -152,13 +155,13 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.assertEqual(self.root.minsize(), (860, self.room()[1]))
 
     def body_widths(self, build):
-        """Breiten (Bildlauffläche, Inhalt) aller Größenwechsel im Inhalt eines Formulardialogs."""
+        """Alle Breiten, die der Inhalt eines Formulardialogs beim Aufbau und bei Größenwechseln annimmt."""
         seen = []
         original = self.mod.glide_form.build
 
         def watched(dialog, *args, **kwargs):
             form = original(dialog, *args, **kwargs)
-            form.body.bind("<Configure>", lambda event: seen.append((form.canvas.winfo_width(), event.width)), add="+")
+            form.body.bind("<Configure>", lambda event: seen.append(event.width), add="+")
             return form
 
         with patch.object(self.mod.glide_form, "build", watched):
@@ -170,18 +173,19 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.app.settings["ui_font_size"] = "sehr_gross"
         self.app.apply_ui_font()
         item = self.app.new_item("Erste Zeile\nZweite Zeile", kind="long")
+        margin = 2 * self.app.DIALOG_PAD_X
+        opening = self.mod.ResponsiveColumns.required_width(chrome=margin + 40)
 
         def resize(dialog, parent=None):
-            for size in ("560x440", "560x1000", "992x500", "560x440"):
+            for size in ("560x440", "560x1000", f"{opening}x500", "560x440"):
                 dialog.geometry(size)
                 self.run_.idle(6)
             dialog.destroy()
 
         with patch.object(self.app, "run_modal", resize):
             seen = self.body_widths(lambda: self.app.item_form_dialog(mode="edit", item=item))
-        margin = 2 * self.app.DIALOG_PAD_X
-        self.assertEqual([pair for pair in seen if pair[0] > 1 and pair[1] != pair[0] - margin], [])
-        self.assertGreater(len(seen), 3)
+        # Nur die beiden Fensterbreiten: Jeder Sprung durch die Leiste käme als dritte Breite hinzu.
+        self.assertEqual(set(seen), {560 - margin, opening - margin}, seen)
 
     def test_project_overview_never_measures_its_own_columns(self):
         """Mac-Hänger: Ohne feste Breite bestimmte die Spaltenzahl die Breite und die Breite die Spaltenzahl."""
@@ -193,7 +197,7 @@ class HauptfensterAufKleinenBildschirmen(unittest.TestCase):
         self.app.lists.append(self.app.new_list_object("Projekt mit einem längeren Namen", [task]))
         seen = self.body_widths(self.app.show_project_dashboard)
         self.run_.idle(6)
-        self.assertEqual({width for _canvas, width in seen}, {900 - 2 * self.app.DIALOG_PAD_X})
+        self.assertEqual(set(seen), {900 - 2 * self.app.DIALOG_PAD_X})
         self.app._project_dashboard_window.destroy()
 
     def test_item_form_follows_the_keyboard_focus(self):

@@ -222,7 +222,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.25
 
 ## HQA-024 – Hauptfenster auf kleinen Bildschirmen
 
-**P2 · Hauptfenster · neues Fenster in System V1.141.22, gemerkte Größe und Kompaktmodus in V1.141.23 behoben und unter Windows bestätigt; tiefe Fensterlage in V1.141.24 und Überstand rechts in V1.141.25 behoben, nativer Gegentest dazu offen.**
+**P2 · Hauptfenster · neues Fenster in System V1.141.22, gemerkte Größe und Kompaktmodus in V1.141.23 behoben und unter Windows bestätigt; tiefe Fensterlage in V1.141.24 und seitlicher Überstand in V1.141.25 behoben, nativer Gegentest dazu offen.**
 
 - **Befund (24.12.2026, bei HQA-021 notiert).** Bei Full HD und 150 % sieht Glide unter Windows 1280 × 720. Mit Taskleiste, Titel und Menü bleiben rund 620 px Höhe, vorgeschrieben waren 700. Die Fußzeile lag unter der Taskleiste und das Fenster ließ sich nicht verkleinern. Der erste Start öffnete zudem mit 860 px Höhe.
 - **Messung (25.12.2026, Linux/Tk 8.6, künstliche Daten).** 15 Ansichten bei 14 Größen von 640 bis 1280 px Breite und 460 bis 700 px Höhe, in mittlerer und großer Schrift, mit breiter, schmaler und ausgeblendeter Seitenleiste und offenem Inspektor.
@@ -244,6 +244,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.25
 - **Rot–Grün.** `test_hauptfenster142.py` (T418) mit vier Fällen für V1.141.22 und drei für V1.141.23 und einem für V1.141.24, ohne die jeweilige Korrektur rot; dazu Unit-Tests in `test_compact_mode.py`.
 - **Einordnung.** D (Glide-Host): Die Grenzen beschreiben Glides Ansichten.
 - **Zweiter Mac-Lauf (25.12.2026, Commit `8bd9a640`).** Höhe ohne Befund. Ein bildschirmbreites Fenster behielt auf 1280 × 720 seine Lage bei x = 100 und ragte 100 px nach rechts hinaus. Seit V1.141.25 rückt ein ohnehin angepasstes Fenster auch waagerecht auf den Bildschirm; eine selbst gewählte Lage, die sonst passt, bleibt. Eigener Fall in `test_hauptfenster142.py`.
+- **Dritter Mac-Lauf (25.12.2026, Commit `da2f7a05`).** 1000 × 700 bei 500, 400 steht auf 1280 × 800 vollständig auf dem Bildschirm. Rest: Eine Lage links außerhalb (x = −300) blieb. Sie rückt jetzt ebenso herein, außer dort steht ein weiterer Bildschirm.
 
 ## HQA-025 – Dialoge und das Dock am Mac
 
