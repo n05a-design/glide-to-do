@@ -111,11 +111,16 @@ class NachDemMerge(unittest.TestCase):
         self.pruefe("voll", eltern=("basis",))
         self.pruefe("voll", head_sha="fremd")
         self.pruefe("voll", conclusion="failure")
-        self.pruefe("voll", status="in_progress")
+        self.pruefe("voll", status="in_progress", conclusion=None, job=(pruefstufe.TOR_PR, None))
         self.pruefe("voll", event="push")
         self.pruefe("voll", path=".github/workflows/anders.yml")
         self.pruefe("voll", head_repository={"full_name": "fork/glide"})
         self.pruefe("voll", head_repository=None)
+
+    def test_auto_merge_starts_main_before_the_pull_request_run_ends(self):
+        """PR 300: Auto-Merge griff 3 s nach dem grünen Tor, der PR-Lauf endete erst 17 s
+        später. Main fand deshalb keinen Nachweis und prüfte denselben Tree noch einmal voll."""
+        self.pruefe("grund", status="in_progress", conclusion=None)
 
     def test_only_the_green_gate_of_the_pull_request_counts(self):
         """Ein grüner Entwurfs- oder Push-Lauf ist kein Nachweis (vgl. PR 278)."""
