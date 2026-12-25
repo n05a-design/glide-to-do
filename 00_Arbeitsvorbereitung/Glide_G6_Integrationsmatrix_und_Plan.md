@@ -261,7 +261,7 @@ Grenzen des Werkzeugs: Der Quellcommit geht in die Kennung ein. Ein Checkpoint a
 | Screenreader | persönliche Abnahme offen; Tk stellt eigene Zeichenflächen nur begrenzt dar | offen, dieselbe Grenze | offen, dieselbe Grenze; Textbrett als eigener Weg vorhanden |
 | Hostspezifische Ausnahmen | Listenbaum, Startseite, Formulare in `form_dialog.py`, Seitenleistenabstände in `sidebar_host.py` | Musikfachlogik, Klaviaturleiste, `labeled_choice`, `_SettingsUnlistedRegistry` | Brett, Engine, Studien, Puzzles, `GlideDropdown`, `place_dialog` |
 | Rückweg | Git-Revert, frühere Checkpoints | Sicherung des Werkzeugs, Rückweg bytegleich geprüft | Sicherung des Werkzeugs, Rückweg bytegleich geprüft |
-| Status | Glide-Anteil ausgeführt, persönliche Abnahmen offen | **vorbereitet, Host-Auftrag fehlt** | **vorbereitet, Host-Auftrag fehlt** |
+| Status | Glide-Anteil ausgeführt, persönliche Abnahmen offen | **Etappe A im Host-Branch umgesetzt ([#338](https://github.com/n05a-design/steps/pull/338)), Merge und native Abnahme offen** | **Etappe A im Host-Branch umgesetzt ([#106](https://github.com/n05a-design/chess-and-chains/pull/106)), Merge und native Abnahme offen** |
 
 ### 12.3 Glide-Pakete G6.1 bis G6.6
 

@@ -35,6 +35,14 @@ Getrennter deutscher Stadtlicht-Showcase mit System V1.141.5, Python 3.14.11 und
 
 **Globale Suche nach Wiederherstellung (23.12.2026).** Der Inhaber bestätigte die Suche nach „Test“ und das Öffnen des wiederhergestellten Punkts in „Archivprobe“ aus „Heute“. Der Punkt war nach dem Neustart weiterhin vorhanden.
 
+## M3.4.2b und native Restbefunde (System V1.141.23, 25.12.2026)
+
+Linux/Tk 8.6 unter Xvfb, künstliche Daten. `test_dialoge_m342.py` misst 28 Dialoge und 22 Masken in sieben Läufen ohne offenen Befund; die begründeten Ausnahmen stehen im Test. Messwerte je Maske führt der [Migrationsplan](../../../00_Arbeitsvorbereitung/Glide_M3_4_Migrationsplan.md), die nativen Restbefunde das [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge). Die neuen Fälle in `test_hauptfenster142.py` und `test_settings_glide.py` sind auf `c360d845` rot. Gezielte Regression: 16 Suiten und alle fünf Gruppen von `test_arbeitsmodi.py` grün. Die Vollprüfung folgt auf `entwicklung`; zweiter Lauf unter Windows und macOS sowie persönliche Abnahme stehen aus.
+
+Die Windows-Paketprüfung aktualisiert seit V1.141.23 von 1.4.1. Release und Tag 1.2.1 sind auf Entscheidung des Inhabers entfernt.
+
+Checkpoint `c4f322ae`: vier Erzeugungen gleich, isolierte Selbsttests 16/16 und 16/16, T375 und T376 bestanden, Vorabproben STEPS (1.341 Tests) und Chess & Chains (365 Oberflächentests). Linux/Tk 8.6, künstliche Daten. Einzelheiten [G6 Abschnitt 12](../../../00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66).
+
 ## Folgestand nach 1.4.1: HQA-023 bis HQA-026 und Restbefunde aus M3.4.2 (25.12.2026)
 
 Linux/Tk 8.6 unter Xvfb, künstliche Daten. Messwerte, Korrekturen und Rot–Grün-Belege stehen im [HQA-Verbesserungsregister](../../../00_Arbeitsvorbereitung/Glide_HQA_Verbesserungsregister.md#hqa-023--einstellungen-öffnen-an-der-alten-stelle). Der Windows-Gegentest auf dem Stand von 1.4.1 bestätigt HQA-021, HQA-023 und die zu hohe Mindestgröße aus HQA-024 (simulierte Bildschirme, keine physische Skalierung) und fand drei weitere Dialogbefunde; sie sind im Abschnitt M3.4.2 des Registers behoben. Betroffene Prüfungen: `test_settings_glide.py`, `test_hauptfenster142.py`, `test_dialoge_m342.py`, `test_compact_mode.py`, `test_dialog_messung.py`. Der Gegentest der Korrekturen unter Windows und macOS sowie die persönliche Abnahme stehen aus.

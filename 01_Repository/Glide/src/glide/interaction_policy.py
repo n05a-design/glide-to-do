@@ -189,6 +189,12 @@ def scroll_target(top, bottom, current, view, total, step, margin=8):
     return max(0, min(wanted, max(0, total - view))) / total
 
 
+def whole_steps(pixels, step):
+    """(ganze Schritte, Rest in Pixeln) einer feinen Bildlaufgeste; der Rest zählt zur nächsten Meldung."""
+    steps = int(pixels / step)
+    return steps, pixels - steps * step
+
+
 def inner_scroll_consumes(widget, stops, own, step, scroll_types):
     """Ob ein verschachteltes Bildlaufelement das Mausrad selbst verbraucht.
 

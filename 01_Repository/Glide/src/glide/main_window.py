@@ -25,9 +25,9 @@ def _menu_height():
     return ctypes.windll.user32.GetSystemMetrics(15)  # SM_CYMENU
 
 
-def available(root):
-    """(links, oben, Breite, Höhe) für den Inhalt des Hauptfensters auf seinem Bildschirm."""
-    (left, top, width, height), title = form_dialog.usable_area(root)
+def available(root, rectangle=None):
+    """(links, oben, Breite, Höhe) für den Inhalt des Hauptfensters auf seinem Bildschirm oder dem unter `rectangle`."""
+    (left, top, width, height), title = form_dialog.usable_area(root, rectangle)
     return left, top, width, height - title - _menu_height()
 
 
@@ -54,6 +54,33 @@ def open_with(root, width, height):
     fitting_width, fitting_height = max(1, min(width, room_x)), max(1, min(height, room_y))
     root.geometry(window_geometry.format_geometry(
         fitting_width, fitting_height, left + (room_x - fitting_width) // 2, top))
+
+
+def fitted(root, geometry, bounds, floor=compact_mode.NORMAL_FLOOR):
+    """Gemerkte Geometrie, begrenzt auf den Bildschirm, auf dem sie liegt.
+
+    Eine Größe von einem größeren Bildschirm ließe die Fußzeile sonst unter der
+    Taskleiste. Eine Lage, deren Größe passt, bleibt. `bounds` ist (links,
+    oben, Breite, Höhe) aller Bildschirme: Ein bewusst über zwei Bildschirme
+    gezogenes Fenster behält seine Breite. `floor` ist die Untergrenze.
+    """
+    parsed = window_geometry.parse(geometry)
+    if parsed is None:
+        return geometry
+    width, height, x, y = parsed
+    rectangle = None
+    if x is not None:
+        right, bottom = bounds[0] + bounds[2], bounds[1] + bounds[3]
+        left, top = max(bounds[0], min(x, right - 1)), max(bounds[1], min(y, bottom - 1))
+        rectangle = left, top, max(1, min(x + width, right) - left), max(1, min(y + height, bottom) - top)
+    left, top, room_x, room_y = available(root, rectangle)
+    if height > room_y:
+        height = max(floor[1], room_y)
+        y = None if y is None else top
+    if width > room_x and (x is None or x < bounds[0] or x + width > bounds[0] + bounds[2]):
+        width = max(floor[0], room_x)
+        x = None if x is None else left
+    return window_geometry.format_geometry(width, height, x, y)
 
 
 def restorable(root, width, height):

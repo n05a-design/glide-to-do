@@ -369,28 +369,46 @@ class ProductSettingsTests(unittest.TestCase):
         return seen
 
     def move_main(self, x, y):
-        self.root.geometry(f"860x700+{x}+{y}")
+        """Verschiebt das Hauptfenster; liefert seine tatsächliche Lage (60 px Abstand zur Menüleiste von macOS)."""
+        self.root.geometry(f"860x700+{x}+{y + 60}")
         self.root.update()
+        return self.root.winfo_rootx(), self.root.winfo_rooty()
 
     def test_reopened_settings_follow_the_main_window(self):
         """HQA-023: Die wiederverwendeten Einstellungen stehen über dem Hauptfenster, nicht an der alten Stelle."""
-        self.move_main(0, 0)
+        start = self.move_main(0, 0)
         first = self.reopen()
-        self.move_main(260, 40)
+        end = self.move_main(260, 40)
         second = self.reopen()
         self.assertIs(second["dialog"], first["dialog"], "der Dialog wird wiederverwendet")
         moved = second["rect"][0] - first["rect"][0], second["rect"][1] - first["rect"][1]
-        self.assertEqual(moved, (260, 40))
+        self.assertEqual(moved, (end[0] - start[0], end[1] - start[1]))
+        self.assertNotEqual(moved, (0, 0))
         self.assertEqual(second["rect"][2:], first["rect"][2:])
         self.assertEqual(self.errors, [])
 
     def test_reopened_settings_keep_what_the_user_chose(self):
-        self.move_main(0, 0)
+        start = self.move_main(0, 0)
         self.reopen(change="700x520+30+90")
         for _ in range(2):  # die Wahl übersteht auch ein Öffnen ohne Änderung
             self.assertEqual(self.reopen()["rect"], (30, 90, 700, 520))
-        self.move_main(200, 20)
-        self.assertEqual(self.reopen()["rect"], (230, 110, 700, 520), "die eigene Lage wandert mit")
+        end = self.move_main(200, 20)
+        self.assertEqual(self.reopen()["rect"], (30 + end[0] - start[0], 90 + end[1] - start[1], 700, 520),
+                         "die eigene Lage wandert mit")
+
+    def test_reopened_settings_remember_the_choice_not_the_screen_edge(self):
+        """Schiebt nur der Bildschirmrand den Dialog zurück, gilt danach wieder die gewählte Lage und Größe."""
+        import form_dialog
+        area = form_dialog.usable_area(self.root)[0]
+        self.move_main(0, 0)
+        self.reopen(change="700x520+30+90")
+        with patch.object(form_dialog, "usable_area", lambda _parent: ((0, 0, area[2], 560), 30)):
+            self.move_main(0, 120)
+            for _ in range(2):
+                clamped = self.reopen()["rect"]
+                self.assertLessEqual(clamped[1] + 30 + clamped[3], 560)
+        self.move_main(0, 0)
+        self.assertEqual(self.reopen()["rect"], (30, 90, 700, 520))
 
     def test_reopened_settings_keep_a_chosen_size_over_the_main_window(self):
         self.move_main(0, 0)

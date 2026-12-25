@@ -23,6 +23,7 @@ NORMAL_MIN = (860, 700)
 # die Untergrenze für kleine Bildschirme, keine neue Mindestgröße.
 NORMAL_FLOOR = (740, 460)
 COMPACT_MIN = (480, 560)
+COMPACT_FLOOR = (480, 460)  # Untergrenze der Kompaktansicht auf kleinen Bildschirmen
 COMPACT_DEFAULT_WIDTH = 480
 COMPACT_DEFAULT_HEIGHT = 760
 SETTING = "compact_window"
@@ -84,6 +85,11 @@ def fitting_minimum(width, height):
     """`NORMAL_MIN`, auf einem kleineren Bildschirm dessen nutzbare Fläche bis `NORMAL_FLOOR`."""
     return tuple(min(wanted, max(floor, room))
                  for wanted, floor, room in zip(NORMAL_MIN, NORMAL_FLOOR, (width, height)))
+
+
+def fitting_compact_minimum(height):
+    """`COMPACT_MIN`, bei weniger nutzbarer Höhe diese bis `COMPACT_FLOOR`."""
+    return COMPACT_MIN[0], min(COMPACT_MIN[1], max(COMPACT_FLOOR[1], height))
 
 
 def normal_geometry(remembered, current, minimum=NORMAL_MIN):
