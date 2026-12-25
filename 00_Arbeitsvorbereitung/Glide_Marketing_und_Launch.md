@@ -1,6 +1,6 @@
 # Glide – Marketingstrategie und Launch
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat) · öffentlich verfügbar ist die Vorabversion 1.2.1
+Stand 25.12.2026 · Glide 1.4.1 · öffentlich verfügbar ist die Vorabversion 1.4.1
 
 **Führende strategische Marketingquelle (D123).** Dieses Dokument legt fest, wen Glide anspricht, welche Botschaften gelten, wie Marketingbilder aussehen und in welcher Reihenfolge produziert und veröffentlicht wird. Es wurde am 23.12.2026 auf Inhaberauftrag vollständig neu gefasst; die frühere Fassung zu Glide 1.0.2 trägt Git.
 
@@ -44,7 +44,7 @@ Weiterhin erlaubt und erwünscht sind sachliche Angaben zu Datenordner, Open Sou
 
 ### 1.3 Öffentlicher Stand und nächste Version
 
-Öffentlich ist 1.2.1. Nächstes Release ist 1.4.1, 1.4.0 erscheint nicht einzeln (Inhaber, 24.12.2026). Material dafür darf produziert werden. Es erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau, und es steht nie neben einem Download, der 1.2.1 liefert. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
+Öffentlich ist seit dem 25.12.2026 die Vorabversion 1.4.1, 1.4.0 erschien nicht einzeln (Inhaber, 24.12.2026). Material zu einer späteren Version erscheint erst mit dem veröffentlichten Stand oder mit deutlicher Kennzeichnung als Vorschau. Die Pakete bleiben laut Inhaber vorerst unsigniert. Installationshinweise nennen deshalb mögliche Warnungen von macOS und Windows.
 
 ## 2. Positionierung
 

@@ -1,6 +1,6 @@
 # Glide-Marketing: Übersicht
 
-Stand 24.12.2026 · Glide 1.4.1 (Entwicklungskandidat) · öffentlich verfügbar ist 1.2.1
+Stand 25.12.2026 · Glide 1.4.1 · öffentlich verfügbar ist die Vorabversion 1.4.1
 
 Einstieg für Bilder, Texte, Webseite und Kampagnen. Diese Seite zeigt Zuständigkeiten und Entscheidungen. Inhalte stehen im jeweils führenden Dokument.
 
@@ -42,8 +42,8 @@ Bei Widersprüchen gilt: Inhaberentscheidung, dann Produktkommunikation und Funk
 | Speicherort und Budget | **Festgelegt, änderbar bis zum Produktionsbeginn:** `Glide-Marketing/` neben der Repository-Kopie, 15 GB insgesamt |
 | Hero | **Entschieden (24.12.2026):** H-B dunkel als Einstieg, danach H-A dunkel und hell, H-B hell, H-C dunkel. **Offen:** Abnahme der neuen GitHub-Zuschnitte |
 | Englische Kurzbotschaften | **Offen:** Abnahme mit den Projektseiten |
-| Projektseiten | **Zielfassung fertig, nicht veröffentlicht:** README in beiden Sprachen beschreibt den Zustand nach Erscheinen von 1.4.1. **Offen:** Freigabe |
-| Veröffentlichung | **Offen:** erst mit Glide 1.4.1 oder als gekennzeichnete Vorschau, Freigabe je Kanal |
+| Projektseiten | **Veröffentlicht (25.12.2026):** README in beiden Sprachen beschreibt 1.4.1 |
+| Veröffentlichung | Glide 1.4.1 ist seit dem 25.12.2026 öffentlich. **Offen:** Freigabe je weiterem Kanal |
 | Webseite | **Offen:** Aufbau liegt vor, Umsetzung ist nicht beauftragt |
 
 ## Bereinigte Aussagen
@@ -103,9 +103,9 @@ Tour, PDFs, Hero- und Serienmotive der lokalen Ablage sind mit 1.4.1 (`4bae1919`
 
 | Kanal | Texte | Bilder | Verantwortung | Freigabe |
 |---|---|---|---|---|
-| GitHub-Projektseiten | [README.md](../../README.md), [README.de.md](../../README.de.md) | Tabelle oben | Redaktion: Claude im Auftrag des Inhabers | Inhaber: offen |
+| GitHub-Projektseiten | [README.md](../../README.md), [README.de.md](../../README.de.md) | Tabelle oben | Redaktion: Claude im Auftrag des Inhabers | veröffentlicht am 25.12.2026 |
 | GitHub-Vorschau | englischer Marken-Claim | `github-social-preview-en.png` | Upload: Inhaber | Inhaber: offen |
-| Release Notes | führend ist die Release-Vorbereitung | keine | Release-Vorbereitung | Inhaber: Release als 1.4.1 geplant |
+| Release Notes | führend ist die Release-Vorbereitung | keine | Release-Vorbereitung | veröffentlicht am 25.12.2026 |
 | Webseite | [Kreativkonzept](Glide_Marketing_Konzept.md#vertiefte-fassung) | Webexporte aus Lauf 10 | nicht beauftragt | offen |
 | Social Media | [Module S1 bis S6](Glide_Marketing_Konzept.md#wiederverwendbare-social-module) | Hoch- und Quadratformate aus Lauf 10; für S5 und S6 fehlen Quadrate | Veröffentlichung: Inhaber | je Kanal offen |
 | Vorführung, Präsentation, Presse, Einstieg | [Bausteine je Kanal](Glide_Marketing_Konzept.md#bausteine-je-kanal) | interne Tour und PDFs aus Lauf 10 (1.4.1) | Inhaber | intern nutzbar, öffentlich offen |
