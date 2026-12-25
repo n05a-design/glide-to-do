@@ -4,10 +4,12 @@
 # Der mitgelieferte Fremdcode (src/glide/vendor) wird nicht automatisch
 # aktualisiert: Eine neue Fassung braucht eine Entscheidung und eine geprüfte
 # Prüfsumme in vendor/provenance.json (CI-Schritt „Fremdcode“).
+# Ziel ist entwicklung; Sicherheitsaktualisierungen stellt GitHub immer gegen main.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "entwicklung"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -22,6 +24,7 @@ updates:
 
   - package-ecosystem: "pip"
     directory: "/01_Repository/Glide/requirements"
+    target-branch: "entwicklung"
     schedule:
       interval: "weekly"
       day: "monday"
