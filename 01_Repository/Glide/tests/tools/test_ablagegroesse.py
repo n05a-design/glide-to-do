@@ -152,6 +152,8 @@ class Ablagegroesse(unittest.TestCase):
             Q + "assets/marketing/github-social-preview.png",
             Q + "assets/marketing/1.0/glide-1.0-heute.png",
             Q + "assets/marketing/1.4/glide-1.0-heute.png",
+            Q + "assets/marketing/1.4/alt-heute.png",
+            Q + "assets/marketing/1.4/github-social-preview.png",
             Q + "assets/marketing/Archiv/old.png",
             Q + "assets/marketing/Archiv/alt/old.png",
             Q + "assets/marketing/sonstiges/banner.png",
@@ -197,7 +199,7 @@ class Ablagegroesse(unittest.TestCase):
         for version in ("1.5.0", "2.0.0"):
             self.assertTrue(regeln(bild, aktuell=version))
             self.assertEqual(ablage.befunde([bild], version, marketinglinie="1.4"), [])
-            neu = (ablage.MARKETINGBEREICH + version[:-2] + "/neu.webp", MB)
+            neu = (ablage.MARKETINGBEREICH + version[:-2] + f"/glide-{version[:-2]}-neu.webp", MB)
             self.assertTrue(ablage.befunde([bild, neu], version, marketinglinie="1.4"))
             alt = (bild[0].replace("marketing/", "marketing/Archiv/"), MB)
             self.assertEqual(ablage.befunde([alt, neu], version, marketinglinie=version[:-2]), [])
