@@ -28,8 +28,10 @@ MIN_SCREEN_SHARE = 0.88   # wie ListApp.DIALOG_MAX_SCREEN_SHARE
 MIN_DIALOG_SIDE = 360     # kleiner begrenzt der Bildschirmanteil keinen Dialog
 TASKBAR_RESERVE = 40      # untere Systemleiste, wo das System die nutzbare Fläche nicht nennt
 MENU_BAR_RESERVE = 40     # Menüleiste von macOS: Höher gelegene Fenster schiebt das System darunter
+MENU_BAR_MIN = 24         # niedrigste Menüleiste von macOS
 MAX_TITLE_HEIGHT = 60     # größerer Abstand zwischen Rahmen und Inhalt ist keine Titelleiste
 MAX_SIDE_FRAME = 20       # ebenso für den seitlichen Fensterrahmen
+SETTLED_AFTER_MS = 250    # bis dahin hat das Fenstersystem die angeforderte Lage übernommen
 INNER_SCROLLERS = (tk.Text, tk.Listbox, tk.Canvas)
 
 
@@ -46,6 +48,36 @@ def wrap_with(area, *labels, limit=700):
         for label in labels:
             label.configure(wraplength=max(240, min(limit, event.width - TEXT_MARGIN)))
     area.bind("<Configure>", wrap, add="+")
+
+
+def columns_that_fit(area, measure, count):
+    """`count` Karten in `area` nebeneinander, solange jede ihre Kennzahl zeigt, sonst untereinander.
+
+    `measure` ist die Klasse der nicht umbrechenden Inhalte (Kennzahlen). Ihr
+    Platzbedarf wächst mit der Schriftgröße, die übrigen Texte brechen um.
+    Rückgabe: Anordnen von Hand, nötig nach einem Neuaufbau der Karten.
+    """
+    def columns(used):
+        for index in range(count):
+            area.grid_columnconfigure(index, weight=int(index < used), uniform="cards" if index < used else "")
+
+    def need(widget):
+        widths = [child.winfo_reqwidth() for child in widget.winfo_children() if isinstance(child, measure)]
+        return max(widths + [need(child) for child in widget.winfo_children()], default=0)
+
+    def arrange(_event=None):
+        cards = area.winfo_children()
+        if not cards or area.winfo_width() <= 1:
+            return
+        gap = 2 * int(cards[0].grid_info()["padx"]) + 2 * int(cards[0].pad_x) + TEXT_MARGIN
+        used = count if area.winfo_width() >= count * (need(area) + gap) else 1
+        columns(used)
+        for index, card in enumerate(cards):
+            card.grid_configure(row=index // used, column=index % used)
+
+    columns(count)
+    area.bind("<Configure>", arrange, add="+")
+    return arrange
 
 
 def on_settle(dialog, action):
@@ -86,6 +118,28 @@ def _windows_monitor(window):
     return (work.left, work.top, work.right - work.left - 2 * side, work.bottom - work.top), title
 
 
+def _mac_area(parent, title):
+    """Nutzbare Fläche unter macOS samt Dock oder None (mehrere Bildschirme, unbekannt).
+
+    Ohne eigene Vorgabe nennt Tk Aqua als größte Fenstergröße die sichtbare
+    Fläche ohne Menüleiste und Dock, vereinigt über alle Bildschirme und
+    abzüglich der Titelleiste. Auf welcher Seite ein seitliches Dock steht,
+    sagt sie nicht; dann bleiben beide Seiten frei.
+    """
+    probe = tk.Toplevel(parent)
+    try:
+        probe.withdraw()
+        width, height = probe.maxsize()
+    finally:
+        probe.destroy()
+    screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
+    side = screen_width - width
+    height = min(height + title, screen_height - MENU_BAR_MIN) + MENU_BAR_MIN - MENU_BAR_RESERVE
+    if not (0 <= side < screen_width // 4 and screen_height // 2 < height < screen_height):
+        return None
+    return side, MENU_BAR_RESERVE, screen_width - 2 * side, height
+
+
 def usable_area(parent):
     """((links, oben, Breite, Höhe), Titelhöhe): Platz für einen Dialog über `parent`.
 
@@ -110,6 +164,10 @@ def usable_area(parent):
     x, y, width, height = _rectangle(parent)
     screen_width, screen_height = parent.winfo_screenwidth(), parent.winfo_screenheight()
     if 0 <= x + width // 2 < screen_width and 0 <= y + height // 2 < screen_height:
+        if sys.platform == "darwin":
+            area = _mac_area(parent, title)
+            if area is not None:
+                return area, title
         top = MENU_BAR_RESERVE if sys.platform == "darwin" else 0
         return (0, top, screen_width - 2 * side, screen_height - TASKBAR_RESERVE - top), title
     left, top = min(0, x), min(0, y - title)
@@ -128,8 +186,10 @@ def place(dialog, parent, width=0, height=0, *, anchor=None, share=MIN_SCREEN_SH
     Inhalt hat Bildlauf, unerreichbare Schaltflächen haben keinen Ausweg.
     """
     area, title = usable_area(parent)
-    width = min(max(width, dialog.winfo_reqwidth()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
-    height = min(max(height, dialog.winfo_reqheight()), max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
+    width, height = dialog._glide_wanted_size = (max(width, dialog.winfo_reqwidth()),
+                                                 max(height, dialog.winfo_reqheight()))
+    width = min(width, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenwidth() * share)))
+    height = min(height, max(MIN_DIALOG_SIDE, int(dialog.winfo_screenheight() * share)))
     least = limit_minsize(dialog, area, title)
     placed = window_geometry.place_over(max(width, least[0]), max(height, least[1]), _rectangle(parent), area, title,
                                         anchor)
@@ -142,6 +202,7 @@ def limit_minsize(dialog, area, title):
     least = dialog.minsize()
     fitting = min(least[0], area[2]), min(least[1], area[3] - title)
     if fitting != tuple(least):
+        dialog._glide_minsize_before_limit = getattr(dialog, "_glide_minsize_before_limit", tuple(least))
         dialog.minsize(*fitting)
     return fitting
 
@@ -154,6 +215,58 @@ def prepare(dialog, parent):
     settle(dialog)
     requested = window_geometry.parse(dialog.geometry()) or (0, 0)
     place(dialog, parent, *requested[:2])
+
+
+def watch_placement(dialog):
+    """Merkt nach dem Anzeigen die Ausgangslage eines wiederverwendeten Dialogs (HQA-023).
+
+    Was beim Schließen davon abweicht, hat der Nutzer eingestellt. Das
+    Fenstersystem darf die angeforderte Lage um seinen Rahmen verschieben;
+    deshalb zählt die angezeigte, nicht die angeforderte.
+    """
+    dialog._glide_shown_at = None
+
+    def settled():
+        dialog._glide_shown_at = window_geometry.parse(dialog.geometry())
+
+    dialog._glide_shown_job = dialog.after(SETTLED_AFTER_MS, settled)
+
+
+def keep_placement(dialog, parent):
+    """Hält beim Schließen fest, was der Nutzer an Größe und Lage geändert hat."""
+    job, dialog._glide_shown_job = getattr(dialog, "_glide_shown_job", None), None
+    if job is not None:
+        dialog.after_cancel(job)
+    shown, closed = getattr(dialog, "_glide_shown_at", None), window_geometry.parse(dialog.geometry())
+    if shown and closed:
+        # Eine Wahl gilt weiter, auch wenn der Dialog danach unverändert geöffnet und geschlossen wird.
+        sized, moved = getattr(dialog, "_glide_user_choice", (False, False))
+        dialog._glide_user_choice = sized or shown[:2] != closed[:2], moved or shown[2:] != closed[2:]
+    dialog._glide_closed_at = closed, _rectangle(parent)
+
+
+def place_again(dialog, parent, *, share=MIN_SCREEN_SHARE):
+    """Lage eines wiederverwendeten Dialogs beim erneuten Öffnen (HQA-023).
+
+    Ohne Eingriff des Nutzers steht der Dialog wie beim ersten Öffnen über
+    `parent`. Eine selbst gewählte Größe bleibt. Eine selbst gewählte Lage
+    bleibt ebenfalls, auch auf einem anderen Bildschirm, solange `parent` an
+    seinem Platz ist; danach wandert sie mit und bleibt auf dessen Bildschirm.
+    """
+    closed, before = getattr(dialog, "_glide_closed_at", (None, None))
+    sized, moved = getattr(dialog, "_glide_user_choice", (False, False))
+    anchor = None
+    width, height = closed[:2] if sized else dialog._glide_wanted_size
+    if moved:
+        now = _rectangle(parent)
+        shift = now[0] - before[0], now[1] - before[1]
+        if shift == (0, 0):
+            return
+        anchor = closed[2] + shift[0], closed[3] + shift[1]
+    wished = getattr(dialog, "_glide_minsize_before_limit", None)
+    if wished is not None:
+        dialog.minsize(*wished)  # die Verkleinerung galt dem vorherigen Bildschirm
+    place(dialog, parent, width, height, anchor=anchor, share=share)
 
 
 def keep_below(content):

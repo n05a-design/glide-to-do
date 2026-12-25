@@ -7,6 +7,7 @@ import tkinter as tk
 import appearance
 import backdrop
 import font_catalog
+import form_dialog
 import i18n
 import render_retention
 import sidebar_policy
@@ -66,6 +67,8 @@ def open_settings_dialog(app, monogram_factory, initial=None):
         if initial:
             current.view.select(initial)
         return
+    if app.root.state() == "iconic":
+        app.root.deiconify()  # ein Dialog über einem minimierten Hauptfenster bliebe unsichtbar
     context = settings_context(app)
     if current is not None:
         if current.context == context:
@@ -128,6 +131,7 @@ class SettingsDialog:
             if self.view.draft.is_dirty():
                 self.view.discard()
             self.host.reconcile_design_pair()
+            form_dialog.place_again(dialog, self.app.root, share=self.app.DIALOG_MAX_SCREEN_SHARE)
         if self.view.search_var.get():
             self.view.search_var.set("")
         target = initial if initial in self.view.nav_items else "general"
@@ -139,6 +143,7 @@ class SettingsDialog:
         # Der Fokus gilt schon vor der Anzeige; Tk setzt ihn, sobald die Zeile sichtbar ist.
         self.view.nav_items[target].focus_set()
         self.app._schedule_windows_chrome_theme(dialog)
+        form_dialog.watch_placement(dialog)
         self.app.run_modal(dialog)
 
     def cancel_chrome_retries(self):
@@ -150,6 +155,7 @@ class SettingsDialog:
 
     def cancel(self, _event=None):
         self.cancel_chrome_retries()
+        form_dialog.keep_placement(self.dialog, self.app.root)
         self.dialog.grab_release()
         self.dialog.withdraw()
         self.dialog._glide_modal_finished.set(True)
