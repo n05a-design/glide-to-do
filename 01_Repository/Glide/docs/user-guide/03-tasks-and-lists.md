@@ -1,6 +1,6 @@
 # Tasks and lists – Glide user guide
 
-Status as of 24.12.2026 · Glide 1.4.1 · Task format 27
+Status as of 25.12.2026 · Glide 1.4.2 · Task format 27
 
 **File → New → From template** opens the template picker. Fill in any requested fields, then review the preview before creating the item.
 

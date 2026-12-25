@@ -1,6 +1,6 @@
-# Glide 1.4.1 – HQA-Verbesserungsregister
+# Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.26
+Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.27
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -285,7 +285,7 @@ Stand 25.12.2026 · Glide 1.4.1 · Glide-System V1.141.26
 
 **P1 · Formulardialoge · nur im Entwicklungsstand (`8bd9a640`, `4d463157`) · behoben in System V1.141.25, am Mac bestätigt.**
 
-- **Befund (25.12.2026, macOS 27.3.1, Tk 9.1.0).** Bei Schriftgröße „Sehr groß“ friert Glide beim Öffnen eines Langtext-Punkts ein. Die Projektübersicht hängt bei simulierten 175 und 200 %. Stand 1.4.1 und `a087d798` öffnen die Punktmaske normal.
+- **Befund (25.12.2026, macOS 27.3.1, Tk 9.1.0).** Bei Schriftgröße „Sehr groß“ friert Glide beim Öffnen eines Langtext-Punkts ein. Die Projektübersicht hängt bei simulierten 175 und 200 %. Die veröffentlichte Fassung 1.4.1 und `a087d798` öffnen die Punktmaske normal.
 - **Ursache.** Zwei Rückkopplungen in `form_dialog.build`. Beim Ein- und Ausblenden der Bildlaufleiste war der Inhalt kurz 10 px breiter oder schmaler, der Text brach anders um und die neue Höhe schaltete die Leiste wieder um. In der Projektübersicht bestimmte vor dem Anzeigen die Spaltenzahl die Breite und die Breite die Spaltenzahl. Unter Linux treten dieselben Breiten auf (502, 512 und 522 px sowie 756, 1544 und 2316 px), die Folge endet dort aber.
 - **Korrektur.** Die Bildlaufleiste liegt über dem rechten Rand und ändert keine Breite. Formbare Inhalte erhalten ihre Öffnungsbreite beim Aufbau. Aussehen und Dialoggrößen sind unverändert. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Zwei Fälle in `test_hauptfenster142.py` prüfen die Breiten und sind ohne die Korrektur rot.

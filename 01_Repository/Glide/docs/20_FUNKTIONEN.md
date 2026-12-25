@@ -29,7 +29,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Unified Header Card (D112, Shell 0.13.0/System V1.116):** Die vorhandene Kopfidentität und die je Ansicht bereits existierende Such-/Werkzeugzeile teilen eine Shell-Kartenfläche. Kopf- und Inhaltskacheln fluchten und nutzen global 18 × 15 px Innenabstand genau einmal; Überschriftflächen folgen in Light/Dark der Karte. In der schmalen Heute-Ansicht wird die vorhandene Suchlöschaktion platzsparend als `×` gezeigt, während Tooltip und zugänglicher Name ausgeschrieben bleiben; der Ansichtsumschalter hebt nach Listen-, Tabellen- und Pinnwandwechsel die tatsächlich aktive Ansicht hervor. Der Kompaktmodus erhält keine neue Suchzeile; App-/Format- und Lieferstände bleiben getrennt.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 25.12.2026 · Glide 1.4.1 (veröffentlichte Vorabversion; Folgestand in Entwicklung) · Aufgabenformat 27 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
+Stand 25.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
 
 ### Thematische Navigation
 

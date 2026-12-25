@@ -1,6 +1,6 @@
 # Glide M3.3 – Pilotbericht Schnellerfassung
 
-Stand: 24.12.2026 · App 1.4.1 · Inhaltsstand damals (19.12.2026): lokaler Entwicklungsschnitt (nicht gepusht), System V1.140.0, Shell 0.22.0, Bento 0.11.0, App 1.3.1 · Plattform der Messungen: **macOS 27.3 arm64, CPython 3.14.11, Tcl/Tk 9.1.0 (Aqua)**, `tk scaling` 1,3346, synthetische Daten in isolierter Ablage (`GLIDE_DATA_DIR`). Windows- und Sichtabnahme durch den Inhaber stehen **aus**.
+Stand: 25.12.2026 · App 1.4.2 · Inhaltsstand damals (19.12.2026): lokaler Entwicklungsschnitt (nicht gepusht), System V1.140.0, Shell 0.22.0, Bento 0.11.0, App 1.3.1 · Plattform der Messungen: **macOS 27.3 arm64, CPython 3.14.11, Tcl/Tk 9.1.0 (Aqua)**, `tk scaling` 1,3346, synthetische Daten in isolierter Ablage (`GLIDE_DATA_DIR`). Windows- und Sichtabnahme durch den Inhaber stehen **aus**.
 
 ## 1. Gegenstand und Grenzen
 

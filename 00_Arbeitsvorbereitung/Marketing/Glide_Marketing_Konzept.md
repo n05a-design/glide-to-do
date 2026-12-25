@@ -13,7 +13,7 @@
 > | Frage, ob „lokal“, „privat“ und „ruhig“ führen dürfen | entschieden: D72 und D74 bleiben verbindlich |
 > | Speicherort nach der Produktion vorschlagen | Speicherort und Budget stehen vor der Produktion fest |
 
-Stand 23.12.2026. Empfehlung: Glide zeigt sich über **eine echte Aufgabe, die vom Einfall über Seite und Pinnwand bis in den Tagesplan wandert**. Diese Verbindung ist im Produkt belegt und in keinem der 15 betrachteten Auftritte das Hauptmotiv. Die Bildwelt nutzt frontale echte Fenster, Nebelblau und Nachtblau aus dem Logoschatten, Gelb als seltenes Signal und Fotos des Inhabers als Inhalt.
+<!-- historisch --> Stand 23.12.2026. Empfehlung: Glide zeigt sich über **eine echte Aufgabe, die vom Einfall über Seite und Pinnwand bis in den Tagesplan wandert**. Diese Verbindung ist im Produkt belegt und in keinem der 15 betrachteten Auftritte das Hauptmotiv. Die Bildwelt nutzt frontale echte Fenster, Nebelblau und Nachtblau aus dem Logoschatten, Gelb als seltenes Signal und Fotos des Inhabers als Inhalt.
 
 Der Produktionsauftrag für Codex liegt separat als Master-Prompt vor und kommt ohne dieses Dokument aus.
 
@@ -29,7 +29,7 @@ Der Produktionsauftrag für Codex liegt separat als Master-Prompt vor und kommt 
 
 ## 1. Aktuelle Produktanalyse
 
-**Stand [T].** Veröffentlicht ist seit dem 25.12.2026 Glide 1.4.1 als [Vorabversion](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) für Windows x64 und macOS arm64, Aufgabenformat 27. Inhaltsstand damals (Main `22a38de1`, Tree `2cd0d9ac`): Glide 1.4.0, Glide-System V1.141.18, Shell 0.23.1, Bento 0.11.0. Die persönliche macOS-Abnahme von 1.4.0 wurde am 23.12.2026 abgeschlossen. Offen sind Windows-Abnahme, Windows-DPI und Screenreader. Die Pakete bleiben vorerst unsigniert.
+**Stand [T].** Quellstand ist Glide 1.4.2, veröffentlicht ist seit dem 25.12.2026 Glide 1.4.1 als [Vorabversion](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) für Windows x64 und macOS arm64, Aufgabenformat 27. Inhaltsstand damals (Main `22a38de1`, Tree `2cd0d9ac`): Glide 1.4.0, Glide-System V1.141.18, Shell 0.23.1, Bento 0.11.0. Die persönliche macOS-Abnahme von 1.4.0 wurde am 23.12.2026 abgeschlossen. Offen sind Windows-Abnahme, Windows-DPI und Screenreader. Die Pakete bleiben vorerst unsigniert.
 
 **Eigene Sichtung [T].** Ich habe die App unter Linux mit künstlichen Daten gestartet und Startseite, Planung, Listen, Pinnwände, Seiten, Galerie, Werkstatt, Suche, Vorlagen, alle zehn Designs und alle acht Akzente angesehen. macOS und Windows habe ich nicht selbst aufgenommen.
 
