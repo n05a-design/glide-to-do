@@ -121,6 +121,22 @@ class SeitenleisteMitTk(unittest.TestCase):
         self.host.show("w3")
         self.root.update()
 
+    def test_fokus_zeigt_die_ganze_zeile_auch_am_ende(self):
+        canvas = self.host.sidebar_canvas
+        for height in range(410, 422):
+            self.root.geometry(f"900x{height}")
+            self.root.update()
+            for key, start in (("w12", 0), ("w19", 0), ("w5", 1)):
+                with self.subTest(height=height, key=key):
+                    canvas.yview_moveto(start)
+                    self.root.update()
+                    button = self.host.nav_buttons[key]
+                    button.event_generate("<FocusIn>")
+                    self.root.update()
+                    top = button.winfo_rooty() - canvas.winfo_rooty()
+                    self.assertGreaterEqual(top, 0)
+                    self.assertLessEqual(top + button.winfo_height(), canvas.winfo_height())
+
     def test_zyklus_persistenz_und_arbeitskontext(self):
         ansicht = self.host.view("w3")
         for erwartet in ("compact", "hidden", "expanded", "compact", "hidden", "expanded"):

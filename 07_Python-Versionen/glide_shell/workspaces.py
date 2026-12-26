@@ -784,10 +784,14 @@ class WorkspaceHost(tk.Frame):
             sicht = self.sidebar_canvas.canvasy(0)
             hoehe = self.sidebar_canvas.winfo_height()
             gesamt = max(1, self.sidebar_nav.winfo_height())
+            # Canvas rounds to the nearest scroll increment. Round outwards
+            # so that the focused edge cannot land outside the viewport.
+            step = max(1, int(self.sidebar_canvas.cget("yscrollincrement")))
             if top < sicht:
-                self.sidebar_canvas.yview_moveto(top / gesamt)
+                self.sidebar_canvas.yview_moveto((top // step * step) / gesamt)
             elif bottom > sicht + hoehe:
-                self.sidebar_canvas.yview_moveto((bottom - hoehe) / gesamt)
+                target = (bottom - hoehe + step - 1) // step * step
+                self.sidebar_canvas.yview_moveto(target / gesamt)
         except tk.TclError:
             pass
 

@@ -2,7 +2,7 @@
 
 Bento 0.12.0 benötigt Glide Shell `0.24.0`.
 
-Stand 26.12.2026 · Glide 1.4.2 · Bento Version 0.12.0 · Glide Shell ≥ 0.24.0 · Glide-System V1.141.38 · Entscheidungen D100, D106, D110, D112
+Stand 26.12.2026 · Glide 1.4.2 · Bento Version 0.12.0 · Glide Shell ≥ 0.24.0 · Glide-System V1.141.39 · Entscheidungen D100, D106, D110, D112
 
 Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 

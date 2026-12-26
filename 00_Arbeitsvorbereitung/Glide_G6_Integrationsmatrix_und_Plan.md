@@ -1,6 +1,6 @@
 # G6: Integrationsmatrix, Reference-Edition-Bewertung und Implementierungsplan
 
-Stand 25.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
+Stand 26.12.2026 · Glide 1.4.2 · Aufgabenformat 27 · Einstellungen/Austausch/Checkpoint jeweils 2 · Inhaltsstand damals (13.12.2026): Glide 1.3.1, Shell 0.18.0 · Bento 0.9.0 · Glide-System V1.133.1 (D115/D116-Katalog, G6.3 technisch V1.133.0). Die historische Matrix basiert auf Main `28f17bac` und Checkpoint `bcdd407c191fa8b2`.
 
 **Aktueller Stand je Produkt, Checkpoint und Übernahmeetappen: [Abschnitt 12](#12-restmatrix-g66).** Abschnitte 1–4 dokumentieren den historischen Stand `28f17bac`. Abschnitt 5 führt den G6.1-Hostvertrag mit den G6.3-Folgebelegen, Abschnitt 8 die gegenwärtige Umsetzung. G6.2 ist integriert (Main `4e56d56c`); G6.4 ist seit dem 19.12.2026 über PR #265 in Main integriert (`b6143008`); G6.5 ist durch Inhaberentscheidung bewusst zurückgestellt.
 
@@ -297,6 +297,8 @@ Zuordnung: **A** bereits in der Glide Shell, **B** bereits im Bento-System, **C*
 **Allgemeine Textachsenregel: keine neue Regel nötig.** D115 legt gemeinsame linke Textachsen und gleiche semantische Abstände bereits verbindlich für Glide, Shell, Bento, STEPS und Chess & Chains fest. Was fehlt, ist die Einhaltung an einer Stelle: Im `WorkspaceHost` beginnen Navigationstexte und Fußzeile bei 19 px, Gruppenüberschriften bei 13 px (gemessen unter Linux). Sichtbar wird das nur mit Gruppennamen; STEPS und Chess & Chains zeigen derzeit keine. Empfehlung: Achse in der Shell angleichen und mit einem Messtest sichern. Glides `sidebar_host.py` wandert nicht in die Shell.
 
 ### 12.5 Etappen der Übernahme
+
+Am 26.12.2026 auf beiden Main-Ständen bestätigt. STEPS führt den Pin in `manifests/glide/CHECKPOINT.json` (23 erfolgreiche PR-Checks), Chess & Chains in `integrations/glide_shell/CHECKPOINT.json` (34 erfolgreiche PR-Checks). Beide nutzen Shell 0.23.2 und Bento 0.11.0. Vor Etappe B die Aktionszeile der Einstellungen bei 480 px in DE und EN sowie Fokus nach Größenänderung im jeweiligen Host erneut prüfen. G6.5 bleibt zurückgestellt.
 
 **Etappe A** hebt beide Hosts auf `c4f322ae`. **Kein offenes Glide-Paket ist dafür Voraussetzung.**
 

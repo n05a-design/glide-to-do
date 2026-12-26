@@ -1,15 +1,15 @@
 # Glide M3.2 – Rollenreferenz des Gestaltungsvertrags (D115)
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.38 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.0), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.1), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
 
 Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskalierung des Hosts; `font` = Grundwert, Schriftstufe über `scaled_font_size`; `fixed` = skaliert nicht (Haarlinie, Fokusring).
 
-| Rolle | Wert | Bedeutung | Skalierung | Ebene | Anwendung | Bento-Token | Produktiv genutzt |
+| Rolle | Wert | Bedeutung | Skalierung | Ebene | Anwendung | Bento-Token | Genutzt von |
 |---|---|---|---|---|---|---|---|
 | `space.inline` | 4 | Smallest gap between related elements on one line | geometry | shell | icon and text, chip and chip, counter beside a field | — | Pilot Schnellerfassung |
 | `space.tight` | 6 | Tight gap inside one group | geometry | shell | label and field, rows of one group | `header_icon_gap` | Pilot Schnellerfassung |
-| `space.control` | 8 | Gap between controls of one bar | geometry | shell | action bars, field groups | `gap_compact`, `header_gap`, `footer_gap` | Pilot Schnellerfassung |
-| `space.group` | 12 | Gap between functional groups | geometry | shell | dialog and form groups, card to card (gap_default) | `gap_default` | Pilot Schnellerfassung |
+| `space.control` | 8 | Gap between controls of one bar | geometry | shell | action bars, field groups | `gap_compact`, `header_gap`, `footer_gap` | Schnellerfassung, Kopfkachel mit Werkzeugzeile |
+| `space.group` | 12 | Gap between functional groups | geometry | shell | dialog and form groups, card to card (gap_default) | `gap_default` | Schnellerfassung, Ende der Seitenleiste |
 | `space.section` | 16 | Gap between sections | geometry | shell | section to section, grid margin (gap_relaxed, grid_margin) | `gap_relaxed`, `grid_margin` | — |
 | `inset.dialog` | 24 / 18 | Outer margin of dialog content (horizontal, vertical) | geometry | shell | modal dialogs of the Glide surface; Ausnahme: dialogs with their own domain geometry | — | Pilot Schnellerfassung |
 | `inset.card` | 18 / 15 | Card inner margin (D112) | geometry | bento | cards of the Bento start page; Ausnahme: compact cards use inset.card_compact | `card_padding_x`, `card_padding_y` | — |
@@ -50,5 +50,5 @@ Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskali
 
 - Eine Rolle hat genau einen Namen, eine Bedeutung und einen Wert; `validate()` prüft Eindeutigkeit und Vollständigkeit (T409).
 - Neue Rollen nur mit nachgewiesenem Bedarf (mindestens zwei Ansichten mit gleicher Bedeutung); keine zusätzliche Token-Ebene.
-- Hosts übernehmen Rollen ausdrücklich; die Einführung ändert keine Oberfläche. Außerhalb des Piloten (Schnellerfassung) nutzt derzeit **keine** Ansicht die Rollen.
+- Hosts übernehmen Rollen ausdrücklich; die Einführung ändert keine Oberfläche. Direkte Zugriffe über `ui_design.quick_capture_layout` und `header_layout` zählen als Nutzung. Gleiche Zahlen allein belegen keine Rollenbindung. Die gemeinsame Kopfkachel verwendet `tools_gap` in `app.pyw`, die Navigation `sidebar_end_gap` in `sidebar_host.py`. Ein Strich bezeichnet fehlende direkte Nutzung über den Vertrag.
 - Der Vertrag importiert kein Tkinter, keine Bento- oder Hostmodule und enthält keine Nutzerdaten.
