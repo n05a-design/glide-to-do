@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 und #319 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -142,7 +142,7 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 - **Korrektur (V1.141.37).** Folge der Korrektur aus V1.141.35: Nach einem Sprung auf ein breites Fenster blieb die Werkzeugleiste zweizeilig.
 - **Gegentest abgeschlossen (V1.141.37), Reste behoben (V1.141.38).** Die Gegenprobe auf beiden Plattformen gilt für V1.141.37. Für V1.141.38 prüft T420 die Kopfhöhe nach Schriftwechsel und den Höhenvergleich zweier Werkzeugzeilen. Windows und Linux bestanden in Lauf 51959462145, die native Mac-Gegenprobe steht aus. Der Mac-Paketstart deckt sie nicht ab.
 - **Vermessen ohne Befund.** Einstellungen bei 1360 × 860, 740 × 460 und 860 × 700 mit großer Schrift.
-- **Offen.** R13 bis R15 auf Mac und Windows, R16 nur auf Windows. Die vermutete Rundung der Shell-Standardnavigation wurde unter Windows bestätigt (bis 5 px) und in Shell 0.24.1 korrigiert. Gegenprobe auf Mac und Linux offen.
+- **Offen.** R13 bis R15 auf Mac und Windows, R16 nur auf Windows. Die vermutete Rundung der Shell-Standardnavigation wurde unter Windows bestätigt (bis 5 px) und in Shell 0.24.1 korrigiert. Mac-Gegenprobe und Linux-Einzelbeleg erforderlich. Die allgemeine Linux-Unit-Suite läuft vor dem Start von Xvfb. Der gesonderte T393-Schritt der Vollprüfung wertet einen Skip als Fehler.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.
 
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung

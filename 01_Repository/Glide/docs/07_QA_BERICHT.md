@@ -56,6 +56,21 @@ Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Su
 
 Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
 
+### Integration und Abnahmebasis nach PR 319 (26.12.2026)
+
+[PR #319](https://github.com/n05a-design/glide-to-do/pull/319) wurde um 20:12:49 UTC gemergt. Main `00980f87478e6e7c58f4af2fd24ac9089d7679c2`, Entwicklung `8d72ce6b7682a3b2e576e8e44535089ffc4447c9` und Test-Merge `699bfa94b1b890310575b2f0363d650d6f3f57fd` haben Tree `3ffa2d6ffda545b599f2d01be0796b6063d3add8`. [Main 52002385651](https://github.com/n05a-design/glide-to-do/actions/runs/52002385651) bestätigte den geprüften Tree. Dokumentation 52002385640 und CodeQL 52002385668 bestanden. Die neue Main-Vollmatrix vor Veröffentlichung bleibt erforderlich. Die Nachweise von #313 gelten für dessen früheren Tree.
+
+[PR-Lauf 51980997670](https://github.com/n05a-design/glide-to-do/actions/runs/51980997670) bestand mit Pflichtgate 160749364913. Je 164 Schritte auf Windows und Linux, persönliche Sichtprüfung ausgenommen. T420 jeweils 26/26, T371 Format 28 schreibgeschützt mit unverändertem Bestand. Windows `themenfarbe` 142,778 s, 300 Titelprüfungen, reguläres Ende nach dem Diagnoseauszug. Sechster erfolgreicher E2-Vergleich ohne Wiederverwendung. E2 bleibt im Schattenbetrieb.
+
+| Prüfpaket | SHA-256 | Umfang |
+|---|---|---|
+| Windows x64 ZIP | `b2a772448b0598b421ecb38b00a4710234364d394ddf4b49599133976e1a2602` | Python 3.14.7, Tk 9.1.0, isolierter Start |
+| Windows Setup | `b1775289ba39d51962727a5c39e831f4761f6fde839119aadadf2c3b215c26af` | 11 Schritte einschließlich Update von 1.4.1 und Deinstallation |
+| Mac arm64 TAR | `b4450d7874b9562fe3b3679988a0ac1226058adf2cada98580b945a67880d4e3` | Python 3.14.5, Tk 9.1.0, isolierter Start, Ad-hoc-Signatur |
+| Mac arm64 DMG | `9fc47c44abc163754457c87dde63a6d4619c49cad5982c1660b6055773a86298` | Entwicklungsartefakt ohne Developer-ID und Notarisierung |
+
+Der Linux-Unit-Lauf von #319 mit 38 übersprungenen Tests weist die Tk-Fokusprobe T393 nicht einzeln nach. Die Linux-Vollprüfung führt sie künftig zusätzlich unter Xvfb mit Tk 9.1 aus. Fehlende Ausführung, Skip oder Fehler lassen den bestehenden Job scheitern. Die gesonderte native Mac-Prüfung gehört zu [Lauf 52003412447](https://github.com/n05a-design/glide-to-do/actions/runs/52003412447). Status nur anhand der tatsächlich ausgeführten Schritte werten. Persönliche Ergebnisse stehen ausschließlich in der Prüfliste.
+
 ### Gegenprüfung M3.4.4 und Shell-Nachlauf (26.12.2026)
 
 **Integration.** [PR #313](https://github.com/n05a-design/glide-to-do/pull/313) übernahm `e98f2404de8d1a897a87148ecc349a6300e17935` in Main `07b9821b2e9b75f01cf2977b51b51f95d770d63e`, gleicher Tree `9aef34ae1c0378b729d4b7ab8b12afc77afee8cd`. [Lauf 51959462145](https://github.com/n05a-design/glide-to-do/actions/runs/51959462145) bestand Grundstufe, Windows und Linux (je 164 ausgeführte Schritte, Sichtprüfung ausgenommen), beide Paketjobs und das Pflichtgate. T420 jeweils 26 Tests, T371 öffnete mit der gelieferten 1.4.2 das Format 28 schreibgeschützt und ließ die Datei unverändert. Windows-Installer mit Update von 1.4.1 und Deinstallation, alle elf Schritte bestanden. Mac arm64 mit Python 3.14.5 und Tk 9.1.0 gebaut und isoliert gestartet. Die beiden neuen T420-Fälle sind auf Mac offen. Keine persönliche oder Releasefreigabe.

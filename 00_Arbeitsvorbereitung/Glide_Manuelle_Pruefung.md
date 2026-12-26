@@ -73,6 +73,8 @@ Diese Nachweise stammen aus Ständen vor 1.4.1. Sie bleiben getrennt und ersetze
 
 ### Persönliche Restabnahme 1.4.2
 
+**Prüfstand für R13 bis R16 (26.12.2026)** [PR #319, Lauf 51980997670](https://github.com/n05a-design/glide-to-do/actions/runs/51980997670), Test-Merge `699bfa94`, Tree `3ffa2d6f` wie Main `00980f87`. Windows x64 mit Python 3.14.7 und macOS arm64 mit Python 3.14.5, beide mit Tk 9.1.0. Nur künstlichen Bestand mit eigenem `GLIDE_DATA_DIR` benutzen. Hash, Datum, Sprache, Design, Schrift und tatsächliche Skalierung je Plattform protokollieren. R13 bis R15 auf beiden Plattformen, R16 ausschließlich unter Windows mit echten 150 oder 200 Prozent. Frühere Bestätigungen behalten ihren ursprünglichen Umfang.
+
 Nur was seit 1.4.1 neu ist oder am Gerät offen blieb. Geprüft wird das fertige 1.4.2-Paket, etwa 20 Minuten je Gerät. W1 bis W15 oben lassen sich im selben Durchgang mit diesem Paket eintragen; ein getrennter Durchgang mit 1.4.1 entfällt dann. Automatische Läufe ersetzen keine Zeile.
 
 | Nr. | Gerät | Prüfung | Erwartet | Gehört zu | Ergebnis |
