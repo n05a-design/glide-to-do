@@ -467,20 +467,33 @@ def bildlaufende(lauf):
     canvas.destroy()
     # Aufgeklapptes Auswahlfeld: Die mit den Pfeiltasten gewählte Zeile ist ganz zu sehen, abwärts wie aufwärts.
     fenster.geometry("400x500+100+20")
-    rand, _wert = lauf.app._make_option_menu(fenster, tk.StringVar(fenster, "Wert 0"), [f"Wert {n}" for n in range(23)])[:2]
+    wert = tk.StringVar(fenster, "Wert 0")
+    rand, _wert = lauf.app._make_option_menu(fenster, wert, [f"Wert {n}" for n in range(23)])[:2]
     rand.pack()
     lauf.ruhe()
     menue = next(w for w in nachfahren(fenster) if isinstance(w, lauf.mod.AppOptionMenu))
+
+    def ganz_sichtbar(zeilen, stelle, was):
+        zeile = zeilen.rows[stelle][0]
+        oben = zeile.winfo_rooty() - zeilen.winfo_rooty()
+        assert 0 <= oben and oben + zeile.winfo_height() <= zeilen.winfo_height(), \
+            f"[{lauf.name}] {was}, Auswahlzeile {stelle}: {oben} bis {oben + zeile.winfo_height()} von {zeilen.winfo_height()} px"
+    # Schon beim Aufklappen, ohne weitere Eingabe, steht der geltende Wert im Bild.
+    for stelle in range(23):
+        wert.set(f"Wert {stelle}")
+        menue._open_popup()
+        lauf.ruhe()
+        assert menue._choices.curselection() == (stelle,), (stelle, menue._choices.curselection())
+        ganz_sichtbar(menue._choices, stelle, "Aufklappen")
+        menue._close_popup()
+        lauf.ruhe()
     menue._open_popup()
     lauf.ruhe()
     zeilen = menue._choices
     for stelle in (*range(23), *range(22, -1, -1)):
         zeilen.see(stelle)
         lauf.root.update_idletasks()
-        zeile = zeilen.rows[stelle][0]
-        oben = zeile.winfo_rooty() - zeilen.winfo_rooty()
-        assert 0 <= oben and oben + zeile.winfo_height() <= zeilen.winfo_height(), \
-            f"[{lauf.name}] Auswahlzeile {stelle}: {oben} bis {oben + zeile.winfo_height()} von {zeilen.winfo_height()} px"
+        ganz_sichtbar(zeilen, stelle, "Pfeiltasten")
     menue._close_popup()
     fenster.destroy()
     lauf.ruhe()

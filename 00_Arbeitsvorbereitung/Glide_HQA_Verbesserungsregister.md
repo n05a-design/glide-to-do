@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.30
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.31
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -302,6 +302,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.30
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_feldfehler.py` prüft jede Maske bei 1280 × 720 und 960 × 540, dort mit größter Schrift auf Deutsch und Englisch: Meldung unter dem Feld, Fokus, Sichtbarkeit, keine doppelte Meldung, ruhende Anordnung.
 - **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** „Anhang umbenennen“ bei 960 × 540 und größter Schrift: Die Meldung endete 3 px (Deutsch) und 6 px (Englisch) unter dem Rand. Tk rundet jede Bildlaufposition auf 16 px; am Ende des Inhalts rundete es je nach Höhe um bis zu 7 px nach oben. `scroll_target` rundet das Ende jetzt selbst auf. Betroffen war jeder Dialog mit Bildlauf. `test_feldfehler.py` und `test_interaction_policy.py` prüfen 32 Inhaltshöhen, vorher rot. Dieselbe Rundung schnitt in langen Auswahlfeldern die mit den Pfeiltasten gewählte Zeile um bis zu 14 px ab; auch sie nutzt jetzt `scroll_target`.
 - **Nachtrag V1.141.29 (Windows-Gegentest auf `1a3cf309`).** Beim blockierten Wechsel zu einem anderen Punkt fehlte unter Windows der Grund. Das Feld verlor den Fokus dort erst nach der Meldung, und die Prüfung beim Verlassen ersetzte den Text durch den Fehler allein. `FieldErrors` hält Fehler und Grund getrennt; dieselbe Meldung ohne Grund ersetzt sie nicht mehr. `test_feldfehler.py` stellt die Reihenfolge nach, vorher rot.
+- **Nachtrag V1.141.31 (Windows-Gegentest auf `407a69f6`).** In Auswahlfeldern mit mehr als sieben Einträgen lag der geltende Eintrag beim Aufklappen oft über dem sichtbaren Bereich, etwa „keine Wiederholung“ bei −59 bis −22 px. Glide rollte zu ihm, bevor die Fläche ihre Höhe hatte. Den Fehler gab es schon vorher (−29 bis 8 px), die Rundung aus V1.141.29 vergrößerte ihn. Der Bildlauf folgt jetzt nach dem Anzeigen. `test_feldfehler.py` klappt ein Feld mit jedem der 23 Werte auf, vorher rot mit demselben Messwert.
 
 ## HQA-029 – Mehrzeiliger Punkt nur teilweise ausgewählt
 
