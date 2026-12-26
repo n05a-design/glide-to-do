@@ -19,10 +19,9 @@ import threading
 import time
 
 faulthandler.enable()
-try:
-    faulthandler.dump_traceback_later(timeout=60, repeat=True, file=sys.stderr)
-except Exception:
-    pass
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import stapelwaechter  # noqa: E402
+waechter_beenden = stapelwaechter.starten(60)
 
 def _test_watchdog():
     time.sleep(120)
@@ -408,9 +407,6 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-updates-') as tmp:
         except Exception:
             pass
 
-try:
-    faulthandler.cancel_dump_traceback_later()
-except Exception:
-    pass
+waechter_beenden()
 
 print('UI-Erweiterungen: OK (Farben, Artwechsel, Abstände, Startseite, Vorlagen, Einstellungen und Neustart)')

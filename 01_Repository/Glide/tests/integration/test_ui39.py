@@ -2,18 +2,19 @@
 """3.9: reale Dropdown-Ereignisse, Dialoggeometrie, Aktionsparität und Persistenz."""
 import copy
 import argparse
-import atexit
-import faulthandler
 import importlib.machinery
 import importlib.util
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import traceback
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO/'tests/tools'))
+import stapelwaechter  # noqa: E402
 parser = argparse.ArgumentParser()
 parser.add_argument('--app', type=Path, default=REPO/'src/glide/app.pyw')
 parser.add_argument('--dropdown-only', action='store_true')
@@ -30,8 +31,7 @@ def descendants(widget):
 with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
     os.environ['GLIDE_DATA_DIR'] = temp
     os.environ['GLIDE_TEST_MODE'] = '1'
-    faulthandler.dump_traceback_later(120, repeat=True)
-    atexit.register(faulthandler.cancel_dump_traceback_later)
+    waechter_beenden = stapelwaechter.starten(120)
     progress('loading app')
     loader = importlib.machinery.SourceFileLoader('glide_ui39', str(args.app))
     spec = importlib.util.spec_from_loader(loader.name, loader)
@@ -252,5 +252,5 @@ with tempfile.TemporaryDirectory(prefix='glide-ui39-') as temp:
         assert not errors, errors
         print('UI 3.9: OK (beide Themes, eingebettete Dropdowns, Außerklick, Tastatur, Grabs, Geometrie, Aktionen, Speicherung)')
     finally:
-        faulthandler.cancel_dump_traceback_later()
+        waechter_beenden()
         app.cancel_pending_callbacks(); app.release_data_lock(); root.destroy()

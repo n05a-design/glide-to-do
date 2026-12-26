@@ -10,7 +10,6 @@ das nicht.
 """
 import argparse
 import copy
-import faulthandler
 import hashlib
 import json
 from pathlib import Path
@@ -25,6 +24,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tests/tools"))
 from arbeitsmodi_gruppen import GRUPPEN, gruppen  # noqa: E402
+import stapelwaechter  # noqa: E402
 from showcase import BRIEFING_TITLE, MAIN_TITLE, NOTIZ_TITLE  # noqa: E402
 sys.path.insert(0, str(REPO / "tests/integration"))
 from test_uiux_paket import Lauf, knopf_befunde, knoepfe, sichtbarer_ausschnitt  # noqa: E402
@@ -6227,7 +6227,7 @@ def main():
         bericht_sichern()
         print(f"START {name}", flush=True)
         # Diagnose ohne geändertes Zeitlimit oder abgefangene Testfehler.
-        faulthandler.dump_traceback_later(120, repeat=True)
+        waechter_beenden = stapelwaechter.starten(120)
         with tempfile.TemporaryDirectory(prefix=f"glide-arbeitsmodi-{name}-") as daten:
             lauf = None
             try:
@@ -6257,7 +6257,7 @@ def main():
                     if hasattr(lauf, 'editor_host_trace'):
                         ergebnis['faelle'][name]['editor_host_trace'] = lauf.editor_host_trace
                     abbauen(lauf)
-        faulthandler.cancel_dump_traceback_later()
+        waechter_beenden()
         ergebnis["faelle"][name]["dauer_s"] = round(time.monotonic() - started, 3)
         ergebnis["faelle"][name]["gestartet_unix"] = wall_started
         print(f"ENDE {name}: {ergebnis['faelle'][name]['dauer_s']:.3f} s", flush=True)
