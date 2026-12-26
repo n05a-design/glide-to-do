@@ -34,8 +34,8 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         app.show_warning = lambda *a, **k: errors.append(repr(a))
         return root, app
 
-    def settle():
-        deadline = time.monotonic() + 0.25
+    def settle(seconds=0.25):
+        deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             root.update()
             time.sleep(0.01)
@@ -382,6 +382,61 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
                     fehler.append((von, nach, geoeffnet(), markiert))
         assert not fehler, (len(fehler), fehler[:4])
         print(f"Wechsel zwischen {len(ziele)} Zielen in fünf Bereichen geprüft")
+
+        # HQA-032: Nach jedem Weg aus einer Liste mit offenen Details oder Nebenansicht und zurück füllt die Liste
+        # wieder die ganze Breite und steht allein im Inhaltsbereich.
+        liste = app.new_list_object("Volle Breite", [app.new_item("Erste Aufgabe"), app.new_item("Zweite Aufgabe")])
+        zweite = app.new_list_object("Daneben", [app.new_item("Dritte Aufgabe")])
+        app.lists.extend((liste, zweite))
+        assert app.save_items()
+
+        def zur_liste():
+            app.set_active_list(liste["id"])
+
+        def brett():
+            zur_liste()
+            app.workspace.set_mode("board")
+
+        def details():
+            assert app.open_task_inspector(liste["items"][0]["id"])
+
+        def details_folgen():
+            app.settings["detail_pane"], app._inspector_suppressed = True, None
+            app.tree.selection_set(liste["items"][0]["id"])
+            app.sync_detail_pane(force=True)
+
+        def schliessen():
+            app.settings["detail_pane"] = False
+            app.close_task_inspector(discard=True)
+            app.close_side_view()
+
+        flaeche = app.list_frame_outer
+        wege = {"Startseite": app.set_home_view, "Vorlagen": app.set_template_view, "Pinnwand": brett,
+                "Heute": app.set_plan_day_view, "Tabelle": app.set_table_view,
+                "Seite": lambda: app.set_active_list(page["id"]), "andere Liste": lambda: app.set_active_list(zweite["id"])}
+        for fenster in ("1280x840", "900x800"):
+            root.geometry(f"{fenster}+20+20")
+            zur_liste()
+            settle()
+            anfang = app.content_frame.pack_slaves()
+            assert flaeche in anfang and app.content_frame.winfo_width() == flaeche.winfo_width(), (fenster, anfang)
+            for name, oeffnen in (("Details", details), ("mitlaufende Details", details_folgen),
+                                  ("Nebenansicht", lambda: app.open_side_view(zweite["id"]))):
+                # Schmal zählen die Ziele mit eigener Fläche; die übrigen bleiben im selben Rahmen.
+                for ziel, weg in list(wege.items())[:7 if fenster == "1280x840" else 3]:
+                    oeffnen()
+                    settle(.12)
+                    assert app.detail_pane.winfo_ismapped() or app.side_pane.winfo_ismapped(), (fenster, name, ziel)
+                    weg()
+                    settle(.12)
+                    zur_liste()
+                    app.workspace.set_mode("list")
+                    schliessen()
+                    settle(.12)
+                    stand = (app.content_frame.winfo_width() - flaeche.winfo_width(), str(flaeche.pack_info()["padx"]),
+                             app.content_frame.pack_slaves())
+                    assert stand == (0, "0", anfang), (fenster, name, ziel, stand, anfang)
+        print("Volle Listenbreite nach jedem Rückweg geprüft")
 
         print(f"Sidebar and search geometry verified: {home}")
     finally:

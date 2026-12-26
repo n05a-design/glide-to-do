@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.29
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -300,6 +300,8 @@ Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
 - **Korrektur.** `FieldErrors` in `form_dialog.py` zeigt den Fehler direkt unter dem Feld, setzt den Fokus und bringt Feld und Meldung zusammen ins Bild. Umgestellt sind Inspektor, Schnellerfassung, Punktmaske, Texteingaben, Label, Anhangsname, Fälligkeit, Planung, Erinnerung, Liste und Ordner, Seitendetails, Notizbuchfilter, gespeicherte Filter und Sammeländerung. Scheitert der Wechsel zu einem anderen Punkt an einer ungültigen Eingabe, ergänzt die Meldung: „Erst korrigieren oder verwerfen, dann wechselt Glide zum anderen Punkt.“
 - **Bewusst unverändert.** Meldungen ohne Feldbezug (Schreibschutz, Speicherfehler, Ablage von Anhängen), die laufende Bilanz in „Tag entlasten“ und das Umbenennen direkt in der Liste. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_feldfehler.py` prüft jede Maske bei 1280 × 720 und 960 × 540, dort mit größter Schrift auf Deutsch und Englisch: Meldung unter dem Feld, Fokus, Sichtbarkeit, keine doppelte Meldung, ruhende Anordnung.
+- **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** „Anhang umbenennen“ bei 960 × 540 und größter Schrift: Die Meldung endete 3 px (Deutsch) und 6 px (Englisch) unter dem Rand. Tk rundet jede Bildlaufposition auf 16 px; am Ende des Inhalts rundete es je nach Höhe um bis zu 7 px nach oben. `scroll_target` rundet das Ende jetzt selbst auf. Betroffen war jeder Dialog mit Bildlauf. `test_feldfehler.py` und `test_interaction_policy.py` prüfen 32 Inhaltshöhen, vorher rot. Dieselbe Rundung schnitt in langen Auswahlfeldern die mit den Pfeiltasten gewählte Zeile um bis zu 14 px ab; auch sie nutzt jetzt `scroll_target`.
+- **Nachtrag V1.141.29 (Windows-Gegentest auf `1a3cf309`).** Beim blockierten Wechsel zu einem anderen Punkt fehlte unter Windows der Grund. Das Feld verlor den Fokus dort erst nach der Meldung, und die Prüfung beim Verlassen ersetzte den Text durch den Fehler allein. `FieldErrors` hält Fehler und Grund getrennt; dieselbe Meldung ohne Grund ersetzt sie nicht mehr. `test_feldfehler.py` stellt die Reihenfolge nach, vorher rot.
 
 ## HQA-029 – Mehrzeiliger Punkt nur teilweise ausgewählt
 
@@ -309,6 +311,7 @@ Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
 - **Ursache.** Jede Textzeile ist eine eigene Tabellenzeile. Ein Klick auf eine Folgezeile wählte diese statt des Punkts; Aktionen auf die Auswahl fanden dann keinen Punkt.
 - **Korrektur.** Ein Klick auf eine Folgezeile wählt den Punkt. `task_selection.mark_lines` färbt die übrigen Zeilen in der Auswahlfarbe. Folgezeilen tragen keine Checkbox und haken nicht ab. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Auswahl“ in `test_feldfehler.py`, auf 1.4.2 vor der Korrektur rot; `test_task_selection.py` prüft die Färbung ohne Tk.
+- **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** Alle Zeilen waren eingefärbt, die erste behielt im hellen Design aber ihre dunkle Schrift (Kontrast 3,2 statt 4,9). Bei Tk gewinnt der zuerst angelegte Farbtag, die Auswahlfarbe stand zuletzt. Sie steht jetzt vor allen Textfarben. Unter Windows überdeckte aus demselben Grund die Hoverfarbe die weiteren Zeilen, solange die Maus auf dem Punkt stand. `test_feldfehler.py` liest die gezeichnete Farbe vom Bildschirm, vorher rot.
 
 ## HQA-030 – Schwarze Felder im schreibgeschützten Bestand
 
@@ -318,6 +321,7 @@ Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
 - **Ursache.** Gesperrte Eingabefelder hatten keine eigene Farbe und übernahmen die des Betriebssystems.
 - **Korrektur.** `form_dialog.selection_colors` gibt gesperrten Eingabefeldern den Grund des normalen Zustands und gedämpften Text aus dem Design. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Schreibschutz“ in `test_feldfehler.py` in beiden Designs; vorher galt der Grund der Plattform.
+- **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** Die Eingabefelder sind bestätigt, gesperrte Auswahlfelder wirkten leer: weiße Schrift auf weißem Grund. Auswahlfelder sind Beschriftungen und hatten keine eigene Farbe für den gesperrten Zustand; dasselbe galt für die Labelauswahl. `selection_colors` gibt jetzt allen Beschriftungen die gedämpfte Schriftfarbe des Designs. Der Fall „Schreibschutz“ prüft beides, vorher rot. Der neue Fall „Plattformfarben“ setzt für alles, was Glide der Plattform überlässt, eine Signalfarbe und sucht sie in allen Feldern: Er fand die Auswahl in mehrzeiligen Feldern ohne Fokus und den Rahmen des Minutenfelds der Benachrichtigung. Beide folgen jetzt dem Design. Menüs zeichnet die Plattform selbst.
 
 ## HQA-031 – Aus einer Zeichnung nicht zur Liste
 
@@ -327,3 +331,12 @@ Stand 25.12.2026 · Glide 1.4.2 · Glide-System V1.141.28
 - **Ursache.** Der Bereich „Listen“ nahm die Markierung in „Seiten“ und „Notizen“ zurück, nicht in „Zeichnungen“. Für Glide galt weiter die Zeichnung. Betroffen waren auch Galerien und Ordner sowie der Rückweg.
 - **Korrektur.** Alle Bereiche nutzen `sidebar_host.release_other_sections`; markiert ist immer nur einer. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` klickt jedes Paar aus elf Zielen in fünf Bereichen in beide Richtungen; vorher sieben von 110 Wechseln rot.
+
+## HQA-032 – Liste nutzt nach dem Rückweg nur einen Teil der Fläche
+
+**P2 · Hauptfenster · beobachtet in der persönlichen macOS-Abnahme von 1.4.2 (`1a3cf309`), auch in 1.4.1 · behoben in System V1.141.29, erneute persönliche Abnahme offen.**
+
+- **Befund (25.12.2026).** „Ich weiß nicht was gerade innerhalb der Listen los ist, aber irgendwie wird gerade nur 60% der Breite genutzt.“ Betroffen sind alle Listenarten, auch Zeichnungen, bis zum Neustart.
+- **Ursache.** Inspektor und Nebenansicht halten rechts neben dem Inhalt Platz frei. Wechselte man mit offenen Details zur Startseite, in eine Übersicht oder zur Pinnwand, merkte sich Glide die Liste samt diesem Platz und stellte sie so wieder her: 366 px blieben leer, beim nächsten Mal 732 px. Der Windows-Gegentest maß bei 1920 px Fensterbreite 1558, 1192 und 826 px. Beim Rückweg mit offener Nebenansicht kehrte zusätzlich die Startseite unter der Liste zurück und nahm ihr die halbe Höhe.
+- **Korrektur.** Glide gibt den Platz vor jedem Merken und vor jedem Zurückholen frei. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` geht mit Details, mitlaufenden Details und Nebenansicht zu sieben Zielen und zurück, im schmalen Fenster zu drei; vorher rot.

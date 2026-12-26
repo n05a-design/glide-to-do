@@ -3452,12 +3452,10 @@ class OptionRows(tk.Canvas):
         self.update_idletasks()
         row = self.rows[index][0]
         total = max(1, self.inner.winfo_height())
-        first, last = self.yview()
-        top, bottom = row.winfo_y(), row.winfo_y() + row.winfo_height()
-        if top < first * total:
-            self.yview_moveto(top / total)
-        elif bottom > last * total:
-            self.yview_moveto((bottom - self.winfo_height()) / total)
+        target = glide_interaction.scroll_target(row.winfo_y(), row.winfo_y() + row.winfo_height(), self.canvasy(0),
+                                                 self.winfo_height(), total, int(self["yscrollincrement"]), margin=0)
+        if target is not None:
+            self.yview_moveto(target)
 
     def bbox(self, index):
         if not isinstance(index, int):
@@ -5874,6 +5872,8 @@ class ItemWorkspace:
             # `before_refresh` fände die Zeilen bereits ausgeblendet vor und
             # verlöre damit die Reihenfolge für den Rückweg zur Liste.
             if not self._saved_chrome:
+                app.restore_inspector_content()  # Lage ohne Nebenbereich merken (HQA-032)
+                app.restore_side_surface()
                 self._saved_chrome = [(widget, widget.pack_info()) for widget in app.content_frame.pack_slaves()]
                 if app.input_frame.winfo_manager() == "pack":
                     self._saved_chrome.append((app.input_frame, app.input_frame.pack_info()))
@@ -28031,7 +28031,7 @@ class ListApp:
                 preview.pack(fill="x",pady=(8,0))
                 def capacity(*_args):
                     parsed,error=picker.read()
-                    preview.configure(text=("" if error == errors.text else error) if error else (
+                    preview.configure(text=("" if error == errors.error else error) if error else (
                                                      self.planning_available_text(parsed[0],[item_id]) if parsed[0] else glide_i18n.t("ui.capacity.no_work_day", "Ohne Bearbeitungstag")))
                 picker.on_change = capacity
                 picker.date_entry.bind("<KeyRelease>",capacity,add="+")
@@ -29907,6 +29907,9 @@ class ListApp:
                         self._header_toolbar_saved_pack.append((widget, widget.pack_info()))
                         widget.pack_forget()
             if not self._home_saved_pack:
+                # Ohne den Platz für Inspektor oder Nebenansicht merken, sonst bleibt er beim Rückweg leer (HQA-032).
+                self.restore_inspector_content()
+                self.restore_side_surface()
                 self._home_saved_pack = [(widget, widget.pack_info())
                                          for widget in self.content_frame.pack_slaves()
                                          if widget not in (self.home_frame, self.template_actions, self.overview_search_row)]
@@ -29927,6 +29930,8 @@ class ListApp:
                         widget.pack(**info)
                 self._header_toolbar_saved_pack = None
             if self._home_saved_pack:
+                self.restore_inspector_content()  # sonst kehrt die Startseite unter der Liste zurück (HQA-032)
+                self.restore_side_surface()
                 self.home_frame.pack_forget()
                 for widget, info in self._home_saved_pack:
                     widget.pack(**info)
@@ -35455,7 +35460,7 @@ class ListApp:
         custom_border.pack(fill="x", pady=(4, 0))
         field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
         minutes_entry = tk.Entry(field, textvariable=block.minutes_var, bg=self.theme["input"], fg=self.theme["text"],
-                 insertbackground=self.theme["text"], relief="flat", bd=0, font=app_font(11),
+                 insertbackground=self.theme["text"], relief="flat", bd=0, highlightthickness=0, font=app_font(11),
                  selectbackground=self.theme["selection"], selectforeground=self.theme["selection_text"])
         minutes_entry.pack(fill="x", padx=self.FIELD_PAD_X, pady=self.FIELD_PAD_Y)
         glide_core_accessibility.bind_entry(
@@ -36033,7 +36038,7 @@ class ListApp:
             due = parsed[0] if parsed else None
             error = error or due_error
             # Was schon am Feld steht, wiederholt die Vorschau nicht.
-            repeat_preview.configure(text=("" if error == errors.text else error) if error else self.repeat_preview_text(rule, due))
+            repeat_preview.configure(text=("" if error == errors.error else error) if error else self.repeat_preview_text(rule, due))
 
         preview_traces = [(variable, variable.trace_add("write", refresh_repeat_preview))
             for variable in (repeat_var, interval_var, end_var, *position_vars, *weekday_vars,
@@ -47562,6 +47567,9 @@ class ListApp:
             )
 
         if hasattr(self, "tree"):
+            # Bei Tk gewinnt der zuerst angelegte Tag: Ablageziel und Auswahlfarbe stehen deshalb vor allen Textfarben.
+            self.tree.tag_configure("drop_target", background=self.theme["input_border"])
+            self.tree.tag_configure("selected_line", background=self.theme["selection"], foreground=self.theme["selection_text"])
             self.tree.tag_configure("today_source", foreground=self.theme["muted"],
                                     font=app_font(glide_design.FONT_SIZES["source"]))
             # B13 (15.10.2026): Die hervorgehobene Zeile behält die normale
@@ -47583,26 +47591,15 @@ class ListApp:
             # Detailzeilen stehen unter ihrem Punkt und treten zurück.
             self.tree.tag_configure("detail", foreground=self.theme["muted"])
             self.tree.tag_configure("folder_list", foreground=self.theme["text"])
-            self.tree.tag_configure(
-                "group_item",
-                foreground=self.theme["text"],
-                font=self.group_row_font(),
-            )
-            self.tree.tag_configure(
-                "heading_item",
-                foreground=self.theme["text"],
-                font=self.heading_row_font(),
-            )
+            self.tree.tag_configure("group_item", foreground=self.theme["text"], font=self.group_row_font())
+            self.tree.tag_configure("heading_item", foreground=self.theme["text"], font=self.heading_row_font())
             # Die Abstandszeile über einer Überschrift bleibt leer und unsichtbar.
             self.tree.tag_configure("spacer", foreground=self.theme["card"])
-            self.tree.tag_configure("drop_target", background=self.theme["input_border"])
             self.tree.tag_configure("hover", background=self.theme["hover"])
             for color_key in self.LIST_COLOR_KEYS:
                 self.tree.tag_configure(f"listcolor_{color_key}", foreground=self.theme[color_key])
             for color_key in self.ITEM_COLOR_KEYS:
                 self.tree.tag_configure(f"itemcolor_{color_key}", foreground=self.theme[color_key])
-            # Zuletzt angelegt und damit stärker als jede Textfarbe darüber.
-            self.tree.tag_configure("selected_line", background=self.theme["selection"], foreground=self.theme["selection_text"])
 
         for button in self.buttons:
             color_key = getattr(button, "color_key", "accent")
@@ -63486,7 +63483,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             preview.pack(fill="x", pady=(10, 0))
             def update_capacity(_event=None):
                 value, error = field.read()
-                preview.configure(text=("" if error == errors.text else error) if error else (glide_i18n.t("calendar.none_planned", "Ohne Bearbeitungstag")
+                preview.configure(text=("" if error == errors.error else error) if error else (glide_i18n.t("calendar.none_planned", "Ohne Bearbeitungstag")
                     if value[0] is None else
                     self.format_due_display(value[0]) + " · " + self.planning_available_text(value[0], planning_preview_ids)))
             field.on_change = lambda _value: update_capacity()
