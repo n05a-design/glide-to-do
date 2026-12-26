@@ -101,7 +101,7 @@ class PruefablaufTests(unittest.TestCase):
         logdir = self.root / "ausgabe"
         report = self.root / "arbeitsmodi.json"
         integration = Path(__file__).resolve().parents[1] / "integration"
-        code = f"""import sys,time,faulthandler
+        code = f"""import sys,time
 from types import SimpleNamespace
 sys.path.insert(0, {str(integration)!r})
 import test_arbeitsmodi as suite
@@ -115,8 +115,8 @@ def blockierender_fall(run):
     Path({str(report.with_suffix(".ready"))!r}).touch()
     time.sleep(30)
 suite.fall_werkzeugzeile=blockierender_fall
-dump=faulthandler.dump_traceback_later
-faulthandler.dump_traceback_later=lambda seconds,repeat=False: dump(.1,repeat=repeat)
+starten=suite.stapelwaechter.starten
+suite.stapelwaechter.starten=lambda sekunden: starten(.1)
 sys.argv=['test_arbeitsmodi.py','--fall','werkzeugzeile','--report',{str(report)!r}]
 suite.main()
 """
@@ -154,6 +154,15 @@ suite.main()
         self.assertEqual(progress["faelle"], {})
         self.assertTrue(self.guard.stopped)
         self.assertEqual(len(self.guard.rows), 1)
+
+    def test_green_run_still_reports_the_duration_of_slow_cases(self):
+        code = "print('ENDE kurz: 3.000 s'); print('ENDE lang: 118.250 s'); print('Timeout (120 s)! Stapelauszug')"
+        run = pruefen.Prueflauf(self.root / "ausgabe", 30)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertTrue(run.prozess("dauer", [sys.executable, "-B", "-c", code]))
+        self.assertIn("ENDE lang: 118.250 s", output.getvalue())
+        self.assertIn("Timeout (120 s)", output.getvalue())
+        self.assertNotIn("ENDE kurz", output.getvalue())
 
     def test_timeout_exports_byte_output_without_guard(self):
         logdir = self.root / "ausgabe"

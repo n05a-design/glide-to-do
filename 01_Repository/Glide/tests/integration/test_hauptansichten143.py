@@ -504,6 +504,42 @@ class Hauptansichten(unittest.TestCase):
                         self.size(width, 860)
                         self.assertEqual(app.content_toolbar.winfo_height(), expected[width])
 
+    def test_two_toolbar_rows_have_one_height(self):
+        app = self.app
+        app.set_active_list(app.lists[-1]["id"])
+        for width in (1160, 860):
+            heights = set()
+            for start in ((1360,), (1160, 860), (1280, 860), (1000,), (860, 1160)):
+                for step in (*start, width):
+                    self.size(step, 860)
+                heights.add(app.content_toolbar.winfo_height())
+            with self.subTest(width=width):
+                self.assertEqual(len(heights), 1, heights)
+
+    def test_header_height_follows_the_font_size(self):
+        app = self.app
+        app.set_active_list(app.lists[-1]["id"])
+
+        def choose(font):
+            """Ablauf der Einstellungen nach „Speichern“."""
+            app.settings["ui_font_size"] = font
+            app._ui_font_family = None
+            app.apply_ui_font()
+            app.apply_theme()
+            app.update_header_title()
+            app.refresh_tree()
+            self.idle()
+            return app.header_card.winfo_height()
+        for width in (860, 1000, 1280):
+            with self.subTest(width=width):
+                self.size(width, 860)
+                for font in (list(app.UI_FONT_SIZE_CHOICES)[-1], "mittel"):
+                    height = choose(font)
+                    app._header_height_key = None
+                    app.schedule_fixed_layout_sync()
+                    self.idle()
+                    self.assertEqual(height, app.header_card.winfo_height())
+
     def test_moved_header_buttons_arrange_the_toolbar_again(self):
         """Meldet Tk die Kopfbreite zuletzt, war die Leiste noch mit den Knöpfen darin aufgeteilt."""
         app = self.app
