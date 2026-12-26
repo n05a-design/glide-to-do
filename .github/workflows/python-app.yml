@@ -194,6 +194,27 @@ jobs:
           python -B packaging/runtime/baue_runtime.py --tcl-quelle "$RUNNER_TEMP/voll-quellen/tcl" --tk-quelle "$RUNNER_TEMP/voll-quellen/tk" --python-quelle "$RUNNER_TEMP/voll-quellen/python" --ziel "$RUNNER_TEMP/voll-runtime"
           echo "PYTHONPATH=$RUNNER_TEMP/voll-runtime/python-extension" >> "$GITHUB_ENV"
 
+      - name: T393 – fokussierte Zeile unter Xvfb vollständig sichtbar
+        if: github.event.inputs.bereich != 'ui-nachlauf' && github.event.inputs.bereich != 'ui39'
+        run: |
+          GLIDE_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/t393.XXXXXXXX")" || exit 1
+          export GLIDE_DATA_DIR
+          xvfb-run -a --server-args="-screen 0 1400x1100x24" python -B - <<'PY'
+          import sys
+          import unittest
+          import tkinter as tk
+
+          sys.path.insert(0, "tests/unit")
+          from test_shell_seitenleiste import SeitenleisteMitTk
+
+          if tk.TkVersion != 9.1:
+              raise SystemExit(f"T393 benötigt Tk 9.1, gefunden {tk.TkVersion}")
+          case = SeitenleisteMitTk("test_fokus_zeigt_die_ganze_zeile_auch_am_ende")
+          result = unittest.TextTestRunner(verbosity=2).run(case)
+          if result.testsRun != 1 or result.skipped or not result.wasSuccessful():
+              raise SystemExit("T393 wurde nicht vollständig bestanden")
+          PY
+
       - name: Vollprüfstand Linux
         if: github.event.inputs.bereich != 'ui-nachlauf' && github.event.inputs.bereich != 'ui39'
         run: dbus-run-session -- python -B tests/tools/pruefen.py --zugang-nativ --modus voll --protokoll "$RUNNER_TEMP/integration" --timeout 900

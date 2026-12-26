@@ -300,6 +300,8 @@ Zuordnung: **A** bereits in der Glide Shell, **B** bereits im Bento-System, **C*
 
 Am 26.12.2026 auf beiden Main-Ständen bestätigt. STEPS führt den Pin in `manifests/glide/CHECKPOINT.json` (23 erfolgreiche PR-Checks), Chess & Chains in `integrations/glide_shell/CHECKPOINT.json` (34 erfolgreiche PR-Checks). Beide nutzen Shell 0.23.2 und Bento 0.11.0. Vor Etappe B die Aktionszeile der Einstellungen bei 480 px in DE und EN sowie Fokus nach Größenänderung im jeweiligen Host erneut prüfen. G6.5 bleibt zurückgestellt.
 
+**Etappe B bleibt offen.** Main `00980f87` ist kein freigegebener Etappe-B-Pin. Nach M3.4.5 den Format-2-Stand isoliert aus Git-Blobs wiederherstellen und Commit, Tree, Kompatibilität, Hashes, Lizenzen und Anleitungen prüfen. Die jeweiligen Aufträge führen die Host-Proben einschließlich Tastaturfokus, Paketierung und Rückweg. Der gemeinsame Formularrahmen setzt belegten Bedarf und eine gesonderte Entscheidung voraus.
+
 **Etappe A** hebt beide Hosts auf `c4f322ae`. **Kein offenes Glide-Paket ist dafür Voraussetzung.**
 
 | Offenes Paket | Voraussetzung für Etappe A? | Begründung |
