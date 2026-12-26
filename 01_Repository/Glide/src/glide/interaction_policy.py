@@ -210,6 +210,9 @@ def scroll_target(top, bottom, current, view, total, step, margin=8):
     nicht, entscheidet allein die Unterkante: Die Oberkante liegt dann zwischen zwei Rasterschritten,
     und die Oberkantenregel würde die Ansicht bei jedem weiteren Fokusereignis (unter Windows auch durch
     `focus_force`) um einen Schritt zurücksetzen.
+
+    Auch das Ende des Inhalts ist auf das Raster aufgerundet (Tk lässt den Überstand zu): `total - view`
+    selbst rundete Tk um bis zu einen halben Schritt nach oben, und die letzte Zeile blieb angeschnitten (HQA-028).
     """
     clipped = bottom - top > view - 2 * margin
     if clipped:
@@ -221,7 +224,8 @@ def scroll_target(top, bottom, current, view, total, step, margin=8):
     else:
         return None
     total = max(1.0, float(total))
-    return max(0, min(wanted, max(0, total - view))) / total
+    last = max(0, -int((view - total) // step) * step)
+    return max(0, min(wanted, last)) / total
 
 
 def whole_steps(pixels, step):

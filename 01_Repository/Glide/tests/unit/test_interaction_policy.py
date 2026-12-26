@@ -152,6 +152,14 @@ class ScrollPolicyTests(unittest.TestCase):
     def test_scroll_target_is_clamped(self):
         self.assertEqual(policy.scroll_target(990, 1000, 0, 200, 1000, 16), 800 / 1000)
 
+    def test_scroll_target_reaches_the_very_end_in_every_height(self):
+        # HQA-028: Tk rundet jede Position auf das nächste Raster; das Ende muss danach noch sichtbar sein.
+        for total in range(500, 533):
+            for view in (200, 207):
+                position = round(policy.scroll_target(total - 20, total, 0, view, total, 16) * total)
+                self.assertEqual(position % 16, 0, (total, view))
+                self.assertTrue(0 <= position + view - total < 16, (total, view, position))
+
     def test_whole_steps_keep_the_rest_for_the_next_event(self):
         rest, moved = 0, 0
         for pixels in (5, 5, 5, 5, -30, 10):  # feine Meldungen einer Geste, zusammen 0 px

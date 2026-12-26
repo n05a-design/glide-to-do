@@ -96,17 +96,22 @@ class FieldErrors:
     def __init__(self, area, theme, font):
         self.area, self.theme, self.font = area, theme, font
         self.canvas = area if isinstance(area, tk.Canvas) else None
-        self.text, self.widget, self.label, self.row = "", None, None, None
+        self.error, self.text, self.widget, self.label, self.row = "", "", None, None, None
         self._target, self._padding, self._focused, self._job = None, (0, 0), False, None
         area._glide_field_errors = self
 
-    def show(self, widget, text, *, focus=True):
+    def show(self, widget, text, *, focus=True, reason=""):
         """Meldet `text` am Feld `widget`; mit `focus` springt die Eingabe dorthin.
 
         Ohne `focus` (Prüfung beim Verlassen eines Feldes) bleibt der Fokus, wo
-        der Nutzer ihn hingesetzt hat, und dieses Element steht still.
+        der Nutzer ihn hingesetzt hat, und dieses Element steht still. Meldet
+        diese Prüfung den gezeigten Fehler nur erneut, bleibt ein mit `reason`
+        ergänzter Grund stehen: Beim Klick auf einen anderen Punkt verliert das
+        Feld je nach Plattform erst danach den Fokus.
         """
-        self.text, self.widget, self._target = str(text), widget, field_row(widget)
+        if focus or widget is not self.widget or str(text) != self.error:
+            self.error, self.text = str(text), f"{text} {reason}".strip()
+        self.widget, self._target = widget, field_row(widget)
         if focus:
             self._focused = True
             widget.focus_set()
@@ -115,7 +120,8 @@ class FieldErrors:
     def clear(self):
         """Nimmt die Meldung zurück; ein folgendes `show` im selben Schritt ersetzt sie ohne Zwischenbild."""
         if self._target is not None:
-            self.text, self.widget, self._target, self._focused = "", None, None, False
+            self.error = self.text = ""
+            self.widget, self._target, self._focused = None, None, False
             self._queue()
 
     def message_of(self, widget):
@@ -223,7 +229,7 @@ def focus_error(state, reason=""):
     """
     errors = state.get("errors")
     if errors is not None and errors.widget is not None and errors.widget.winfo_exists():
-        errors.show(errors.widget, f"{errors.text} {reason}".strip())
+        errors.show(errors.widget, errors.error, reason=reason)
     return "break"
 
 
@@ -244,11 +250,15 @@ def selection_colors(root, theme):
     Ohne Vorgabe nimmt Tk die Farbe der Plattform; zwei Felder derselben Maske
     markierten ihren Text dadurch verschieden. Gesperrte Eingabefelder waren
     bei dunklem macOS und hellem Design schwarz (HQA-030): Ein leerer Wert
-    heißt für Tk „derselbe Grund wie im normalen Zustand“.
+    heißt für Tk „derselbe Grund wie im normalen Zustand“. Auswahlfelder sind
+    Beschriftungen; gesperrt schrieb macOS sie weiß auf weiß. In mehrzeiligen
+    Feldern bleibt die Auswahl auch ohne Fokus in der Auswahlfarbe, sonst stünde
+    ihre helle Schrift auf dem Grau der Plattform.
     """
     selection = {"selectBackground": theme["selection"], "selectForeground": theme["selection_text"]}
     locked = {"disabledBackground": "", "readonlyBackground": "", "disabledForeground": theme["muted"]}
-    colors = {"Entry": {**selection, **locked}, "Text": selection}
+    colors = {"Entry": {**selection, **locked}, "Text": {**selection, "inactiveSelectBackground": theme["selection"]},
+              "Label": {"disabledForeground": theme["muted"]}}
     for kind, options in colors.items():
         for option, color in options.items():
             root.option_add(f"*{kind}.{option}", color)
@@ -557,10 +567,7 @@ def build(dialog, theme, *, pad_x, pad_y, footer_gap=16, fluid=0, open_height=No
             if last.winfo_rooty() + last.winfo_height() <= canvas.winfo_rooty() + canvas.winfo_height():
                 return
         top, bottom = widget.winfo_rooty() - outer.winfo_rooty(), last.winfo_rooty() + last.winfo_height() - outer.winfo_rooty()
-        if show_range(canvas, top, bottom):
-            # Die Schrittweite kann den letzten Rest verfehlen: dann bis zum Ende scrollen.
-            if last.winfo_rooty() + last.winfo_height() > canvas.winfo_rooty() + canvas.winfo_height():
-                canvas.yview_moveto(1.0)
+        show_range(canvas, top, bottom)
 
     pending = set()
 

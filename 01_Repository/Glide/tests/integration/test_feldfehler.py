@@ -25,6 +25,7 @@ from dialog_messung import bildschirm_vorgeben, idle, im_bildlauf, lade_app  # n
 
 LAEUFE = (("1280x720", "mittel", "de"), ("960x540", "sehr_gross", "de"), ("960x540", "sehr_gross", "en"))
 LEISTE = 40
+PLATTFORM = "#ff00fe"  # steht für jede Farbe, die Glide der Plattform überlässt
 
 
 def nachfahren(widget):
@@ -42,6 +43,9 @@ class Lauf:
         self.hoehe = int(schirm.split("x")[1])
         bildschirm_vorgeben(mod, *map(int, schirm.split("x")))
         self.root = root = mod.tk.Tk()
+        for farbe in ("disabledForeground", "disabledBackground", "readonlyBackground", "selectBackground", "selectForeground",
+                      "inactiveSelectBackground", "highlightBackground", "highlightColor", "insertBackground"):
+            root.option_add(f"*{farbe}", PLATTFORM, "widgetDefault")
         self.stoerungen = []
         root.report_callback_exception = lambda *e: self.stoerungen.append("".join(traceback.format_exception(*e))[-900:])
         self.app = app = mod.ListApp(root)
@@ -362,7 +366,25 @@ def inspektor(lauf):
         lauf.ruhe(.15)
         assert app._detail_state["item_id"] == erste and app.tree.selection() == (erste,), (zeile, app.tree.selection())
         lauf.pruefe("Inspektor, anderer Punkt", root, datum, errors)
-        assert grund in errors.text, errors.text
+        assert errors.text.count(grund) == 1, errors.text
+        # Danach meldet auch das Verlassen des Feldes denselben Fehler (unter Windows bei jedem Klick): Der Grund bleibt.
+        app.commit_detail_pane()
+        lauf.ruhe()
+        lauf.pruefe("Inspektor, anderer Punkt und Feld verlassen", root, datum, errors)
+        assert errors.text.count(grund) == 1, errors.text
+    if daneben:
+        # Der Weg aus dem Windows-Gegentest: Der Cursor steht schon im Titel, dann ein echter Klick auf einen anderen Punkt.
+        felder["text"].focus_force()
+        lauf.ruhe(.15)
+        assert root.focus_get() is felder["text"], root.focus_get()
+        app.tree.see(zweite)
+        x, y, _breite, hoehe = app.tree.bbox(zweite)
+        for ereignis in ("<ButtonPress-1>", "<ButtonRelease-1>"):
+            app.tree.event_generate(ereignis, x=x + 90, y=y + hoehe // 2)
+        lauf.ruhe(.2)
+        assert app._detail_state["item_id"] == erste, "Der blockierte Wechsel bleibt beim alten Punkt"
+        lauf.pruefe("Inspektor, anderer Punkt aus dem Titelfeld", root, datum, errors)
+        assert errors.text.count(grund) == 1, errors.text
     # Weitere Felder melden sich ebenfalls bei sich.
     setze(datum, "28.12.2026")
     for name in ("text", "estimated_minutes", "time_spent_minutes"):
@@ -386,6 +408,83 @@ def inspektor(lauf):
     lauf.ruhe()
     assert not lauf.stoerungen, lauf.stoerungen
     print(f"OK  [{lauf.name}] Inspektor: Verlassen, Speichern, Schließen, {'anderer Punkt, ' if daneben else ''}vier Felder", flush=True)
+
+
+def gezeichnet(lauf, punkt, zeilen):
+    """Die Schrift jeder Zeile steht in der Auswahlfarbe auf dem Schirm, gleich welchen weiteren Farbtag sie trägt.
+
+    Bei Tk gewinnt der zuerst angelegte Tag; `tag_configure` nennt nur die Vorgabe, nicht die gezeichnete Farbe.
+    """
+    app, tree = lauf.app, lauf.app.tree
+    vorher = app.settings["design"]
+    for design in ("dark", "light"):
+        app.settings["design"] = design
+        app.apply_theme()
+        app.refresh_tree(selected_id=punkt)
+        for angeklickt, maus in ((zeilen[0], ()), (zeilen[1], ()), (zeilen[0], zeilen)):
+            tree.selection_set(angeklickt)
+            app.set_hover_rows(tree, maus)
+            lauf.ruhe(.15)
+            grund, soll, normal = (tuple(c // 257 for c in lauf.root.winfo_rgb(app.theme[name])) for name in ("selection", "selection_text", "text"))
+            for zeile in zeilen:
+                x, y, breite, hoehe = tree.bbox(zeile, "#0")
+                links, oben = tree.winfo_rootx() + x, tree.winfo_rooty() + y
+                ausschnitt = f"{min(breite, 260) - 60}x{hoehe - 6}+{links + 60}+{oben + 3}"
+                roh = subprocess.run(["import", "-silent", "-window", "root", "-crop", ausschnitt, "+repage", "-depth", "8", "ppm:-"],
+                                     capture_output=True, check=True, timeout=30).stdout
+                bild = lauf.mod.tk.PhotoImage(master=lauf.root, data=roh)
+                alle = [bild.get(i, j) for i in range(bild.width()) for j in range(bild.height())]
+                punkte, flaeche = set(alle), max(set(alle), key=alle.count)
+                assert flaeche == grund, f"[{lauf.name}] {design}, {zeile}, Maus darauf {bool(maus)}: Fläche {flaeche} statt {grund}"
+
+                def abstand(rgb, farbe):
+                    return sum(abs(a - b) for a, b in zip(rgb, farbe))
+                # Die Schriftmitte ist der Bildpunkt, der am weitesten vom Grund entfernt ist.
+                fern = max(punkte, key=lambda rgb: abstand(rgb, grund))
+                assert abstand(fern, grund) > 200, f"[{lauf.name}] {design}, {zeile}: keine Schrift im Bild"
+                assert soll == normal or abstand(fern, soll) < abstand(fern, normal), \
+                    f"[{lauf.name}] {design}, {zeile}: Schrift {fern} statt {soll}"
+    app.set_hover_rows(tree, ())
+    app.settings["design"] = vorher
+    app.apply_theme()
+    app.refresh_tree(selected_id=punkt)
+    lauf.ruhe()
+
+
+def bildlaufende(lauf):
+    """HQA-028: Eine Meldung am Ende der Maske ist bei jeder Inhaltshöhe ganz zu sehen, auch neben dem Bildlaufraster."""
+    tk, form = lauf.mod.tk, lauf.mod.glide_form
+    fenster = tk.Toplevel(lauf.root)
+    canvas = tk.Canvas(fenster, width=200, height=200, highlightthickness=0, bd=0, yscrollincrement=form.SCROLL_STEP)
+    canvas.pack()
+    lauf.ruhe()
+    for hoehe in range(500, 500 + 2 * form.SCROLL_STEP):
+        canvas.configure(scrollregion=(0, 0, 200, hoehe))
+        canvas.yview_moveto(0)
+        assert form.show_range(canvas, hoehe - 60, hoehe)
+        sichtbar = canvas.canvasy(canvas.winfo_height())
+        assert sichtbar >= hoehe, f"[{lauf.name}] Inhalt {hoehe} px: {hoehe - sichtbar:.0f} px der Meldung unter dem Rand"
+    canvas.destroy()
+    # Aufgeklapptes Auswahlfeld: Die mit den Pfeiltasten gewählte Zeile ist ganz zu sehen, abwärts wie aufwärts.
+    fenster.geometry("400x500+100+20")
+    rand, _wert = lauf.app._make_option_menu(fenster, tk.StringVar(fenster, "Wert 0"), [f"Wert {n}" for n in range(23)])[:2]
+    rand.pack()
+    lauf.ruhe()
+    menue = next(w for w in nachfahren(fenster) if isinstance(w, lauf.mod.AppOptionMenu))
+    menue._open_popup()
+    lauf.ruhe()
+    zeilen = menue._choices
+    for stelle in (*range(23), *range(22, -1, -1)):
+        zeilen.see(stelle)
+        lauf.root.update_idletasks()
+        zeile = zeilen.rows[stelle][0]
+        oben = zeile.winfo_rooty() - zeilen.winfo_rooty()
+        assert 0 <= oben and oben + zeile.winfo_height() <= zeilen.winfo_height(), \
+            f"[{lauf.name}] Auswahlzeile {stelle}: {oben} bis {oben + zeile.winfo_height()} von {zeilen.winfo_height()} px"
+    menue._close_popup()
+    fenster.destroy()
+    lauf.ruhe()
+    print(f"OK  [{lauf.name}] Bildlauf erreicht das Ende bei jeder Höhe und jede Auswahlzeile", flush=True)
 
 
 def auswahl(lauf):
@@ -412,6 +511,8 @@ def auswahl(lauf):
             app.find_item(punkt)[0]["done"] = False
         griff = [band for knopf, band in zip(app._row_action_buttons, app._row_action_bands) if knopf._row_owner == punkt]
         assert griff and all(str(band.cget("bg")) == app.theme["selection"] for band in griff), "Griffspalte folgt der Auswahl"
+    if sys.platform.startswith("linux"):
+        gezeichnet(lauf, punkt, zeilen)
     farben = tree.tag_configure("selected_line")
     assert (str(farben["background"]), str(farben["foreground"])) == (app.theme["selection"], app.theme["selection_text"])
     app.refresh_tree(selected_id=punkt)
@@ -436,6 +537,12 @@ def schreibschutz(lauf):
             felder = [w for w in nachfahren(app.detail_pane) if isinstance(w, mod.tk.Entry)]
             gesperrt = [w for w in felder if str(w.cget("state")) == "disabled"]
             assert len(gesperrt) >= 4, felder
+            # Auswahlfelder und die Labelauswahl sind Beschriftungen: Ihre gesperrte Schrift gab bisher die Plattform vor.
+            auswahlen = [w for w in nachfahren(app.detail_pane) if w.winfo_class() == "Label" and str(w.cget("state")) == "disabled"]
+            assert sum(isinstance(w, mod.AppOptionMenu) for w in auswahlen) >= 4 and len(auswahlen) >= 5, auswahlen
+            for feld in auswahlen:
+                farben = str(feld.cget("bg")), str(feld.cget("disabledforeground"))
+                assert farben == (app.theme["input"], app.theme["muted"]), (design, feld, farben)
             for feld in gesperrt:
                 grund = str(feld.cget("disabledbackground")) or str(feld.cget("bg"))
                 assert grund == app.theme["input"] and str(feld.cget("disabledforeground")) == app.theme["muted"], (design, feld, grund)
@@ -446,11 +553,40 @@ def schreibschutz(lauf):
     print(f"OK  [{lauf.name}] Gesperrte Felder in beiden Designs", flush=True)
 
 
+def plattformfarben(lauf):
+    """HQA-030: Kein Eingabefeld, Textfeld oder Auswahlfeld nimmt in irgendeinem Zustand eine Farbe der Plattform.
+
+    Bei dunklem Betriebssystem und hellem Glide-Design (oder umgekehrt) wäre genau dieser Zustand unlesbar.
+    """
+    app, tk = lauf.app, lauf.mod.tk
+    app.set_home_view()
+    lauf.ruhe(.15)
+    app.set_active_list(lauf.liste["id"])
+    assert app.open_task_inspector(lauf.aufgaben[1]["id"])
+    lauf.ruhe(.15)
+    funde, gesehen = [], 0
+    for widget in nachfahren(lauf.root):
+        art = widget.winfo_class()
+        if art not in ("Entry", "Text", "Label"):
+            continue
+        gesehen += 1
+        for option in widget.keys():
+            ohne_ring = option.startswith("highlight") and not float(str(widget.cget("highlightthickness")))
+            zeigt_nur = art == "Label" and not option.startswith("disabled")  # Beschriftungen haben weder Auswahl noch Schreibmarke
+            if not ohne_ring and not zeigt_nur and str(widget.cget(option)) == PLATTFORM:
+                funde.append((art, option, str(widget)))
+    assert gesehen > 100 and isinstance(app.detail_pane, tk.Frame), gesehen
+    assert not funde, (len(funde), funde[:5])
+    app.close_task_inspector(discard=True)
+    lauf.ruhe()
+    print(f"OK  [{lauf.name}] Keine Plattformfarben in {gesehen} Feldern und Beschriftungen", flush=True)
+
+
 def einzellauf(schirm, schrift, sprache):
     with tempfile.TemporaryDirectory(prefix="glide-ff-") as ordner:
         os.environ["GLIDE_DATA_DIR"] = str(Path(ordner) / "daten")
         lauf = Lauf(schirm, schrift, sprache, ordner)
-        for pruefung in (auswahl, inspektor, schnellerfassung, dialoge, punktmaske, schreibschutz):
+        for pruefung in (auswahl, bildlaufende, inspektor, schnellerfassung, dialoge, punktmaske, schreibschutz, plattformfarben):
             pruefung(lauf)
         lauf.root.destroy()
 

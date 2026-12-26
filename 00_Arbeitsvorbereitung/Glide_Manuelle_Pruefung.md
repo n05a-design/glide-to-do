@@ -85,9 +85,10 @@ Nur was seit 1.4.1 neu ist oder am Gerät offen blieb. Geprüft wird das fertige
 | R6 | Windows und Mac | Projektübersicht mit sehr großer Schrift | Tabelle, Diagramme und Titel lesbar | M3.4.3 | Mac bestätigt (Inhaber, 25.12.2026, `6c1e16a5`); Windows offen |
 | R7 | Windows | Fenster mit offenem Dialog zwischen zwei Monitoren mit verschiedener Skalierung ziehen | Dialog bleibt vollständig und scharf | W5, A10 | offen |
 | R8 | Mac mit VoiceOver, Windows mit NVDA, Linux mit Orca | Hauptfenster, ein Formular, Einstellungen | Felder und Aktionen werden angesagt | W8, [Abschnitt C](#c-optionale-spätere-bildschirmleserprüfung-bis-bedarf-zurückgestellt) | offen |
-| R9 | Windows und Mac | In einer Liste einen mehrzeiligen Langtext auf der ersten und der zweiten Zeile anklicken | Alle Zeilen in der Auswahlfarbe, rechts öffnet der Langtext | HQA-029 | offen |
-| R10 | Mac | Bei dunklem macOS und hellem Glide-Design einen schreibgeschützten Bestand öffnen und eine Aufgabe ansehen | Felder in den Farben des Designs, Text lesbar | HQA-030 | offen |
+| R9 | Windows und Mac | In einer Liste einen mehrzeiligen Langtext auf der ersten und der zweiten Zeile anklicken | Alle Zeilen in der Auswahlfarbe mit gleicher Schriftfarbe, rechts öffnet der Langtext | HQA-029 | offen |
+| R10 | Mac | Bei dunklem macOS und hellem Glide-Design einen schreibgeschützten Bestand öffnen und eine Aufgabe ansehen | Eingabe- und Auswahlfelder in den Farben des Designs, Text lesbar | HQA-030 | offen |
 | R11 | Windows und Mac | Eine Zeichnung öffnen und in der Seitenleiste auf eine Liste und einen Ordner klicken | Das Ziel öffnet sich, nur seine Zeile ist markiert | HQA-031 | offen |
+| R12 | Windows und Mac | In einer Liste Details öffnen, zur Startseite, zurück zur Liste, Details schließen; danach dasselbe mit der Nebenansicht | Die Liste füllt danach die ganze Fläche | HQA-032 | offen |
 
 ### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
 
