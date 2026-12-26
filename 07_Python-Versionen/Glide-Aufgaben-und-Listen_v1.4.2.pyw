@@ -19425,8 +19425,8 @@ class ListApp:
             etikett.place(x=sx - x, y=sy - y)
             etikett.lower()
         for etikett in etiketten[len(stuecke):]:
-            etikett.place_forget()
-        rahmen._backdrop_labels = etiketten
+            etikett.destroy()  # Als Reserve verwiese es auf ein freigegebenes Bild; Tk lehnt dann jedes configure ab.
+        rahmen._backdrop_labels = etiketten[:len(stuecke)]
         rahmen._backdrop_sig = signatur
 
     @staticmethod
@@ -24546,7 +24546,7 @@ class ListApp:
             button._row_owner = row
             band = bands[index]
             band.place(x=self.tree.winfo_x()-self.ROW_GRIP_MARGIN,
-                       y=self.tree.winfo_y()+bbox[1], width=self.ROW_GRIP_MARGIN, height=bbox[3])
+                       y=self.tree.winfo_y()+bbox[1], width=self.ROW_GRIP_MARGIN, height=glide_selection.lines_height(self, row, bbox))
             button._checklist_step = schritt
             if schritt is not None:
                 button.command = lambda r=row, b=button: self.show_checklist_step_menu(r, b)
