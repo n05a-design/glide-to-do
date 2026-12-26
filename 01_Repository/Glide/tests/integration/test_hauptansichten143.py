@@ -233,6 +233,53 @@ class Hauptansichten(unittest.TestCase):
                 self.size(860, height)
                 self.assertEqual(len(self.footer_buttons()), count)
 
+    def test_more_button_opens_every_moved_action(self):
+        app = self.app
+        self.small_screen(860, 460)
+        self.size(860, 460)
+        for name, show in (("calendar", app.open_calendar_view), ("week", app.calendar_open_week_review),
+                           ("library", app.set_library_view)):
+            with self.subTest(view=name), patch.object(tk.Menu, "tk_popup") as popup:
+                show()
+                self.idle()
+                more = self.footer_buttons()[-1]
+                self.assertTrue(more.text.startswith("Mehr"))
+                more.command()
+                popup.assert_called_once()
+                self.assertEqual(app.menus[-1].index("end") + 1, len(app._page_more_specs))
+
+    def test_search_and_view_change_after_scrolling_show_content(self):
+        app = self.app
+        for number in range(60):
+            app.lists.append(app.new_list_object(f"Rollprobe {number}", list_kind="note"))
+        self.size(1000, 700)
+
+        def assert_filled():
+            self.assertLessEqual(app.home_canvas.canvasy(0), max(0, app.home_content.winfo_reqheight() - 100))
+            self.assertEqual(app.home_content.winfo_rooty(), app.home_canvas.winfo_rooty())
+        for query in ("rollprobe 5", "gibt es nicht", ""):
+            with self.subTest(query=query):
+                app.overview_search_var.set("")
+                app.set_notes_view()
+                self.idle()
+                app.home_canvas.yview_moveto(1)
+                self.idle()
+                self.assertGreater(app.home_canvas.canvasy(0), 500)
+                app.overview_search_var.set(query or "rollprobe")
+                self.idle()
+                assert_filled()
+        for name, show in (("pages", app.set_pages_view), ("drawings", app.set_drawings_view),
+                           ("library", app.set_library_view), ("templates", app.set_template_view),
+                           ("history", lambda: app._activate_system_view(app.HISTORY_VIEW)), ("home", app.set_home_view)):
+            with self.subTest(view=name):
+                app.set_notes_view()
+                self.idle()
+                app.home_canvas.yview_moveto(1)
+                self.idle()
+                show()
+                self.idle()
+                assert_filled()
+
     def test_overdue_hint_keeps_its_actions(self):
         app = self.app
         self.small_screen(740, 460)

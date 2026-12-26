@@ -41029,7 +41029,7 @@ class ListApp:
                  self.drawing_summary(e)) for e in entries]
         self.render_overview_sections(body, [(glide_i18n.t("ui.render_drawings_page.all_drawings", "Alle Zeichnungen"), rows, glide_i18n.t("ui.render_drawings_page.no_drawings_yet_new", "Noch keine Zeichnungen. „Neue Zeichnung“ legt eine an."),
                                               self.overview_empty_action("drawings"))])
-        self._bind_home_wheel(card)
+        glide_overview.finish_page(self, card)
 
     def build_sidebar_section(self, key, titel, oeffnen, titel_hinweis, plus_befehl, plus_hinweis, abstand):
         """Überschrift mit Klapppfeil, Titel und „+“, darunter ein eigener Baum.
@@ -41521,7 +41521,7 @@ class ListApp:
                            glide_i18n.t("ui.render_notes_page.no_notes_yet_new", "Noch keine Notizen. „Neue Notiz“ legt eine an."),
                            self.overview_empty_action("notes")))
         self.render_overview_sections(innen, abschnitte)
-        self._bind_home_wheel(karte)
+        glide_overview.finish_page(self, karte)
 
     # Mitgelieferte Seitenvorlagen als Markdown: Dieselbe Umwandlung wie für
     # KI-Berichte macht daraus Seiten mit echten Aufgaben. {Datum} wird beim
@@ -54234,7 +54234,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 action=(zustand.primary[1], self.empty_state_command(zustand.primary[0]), "confirm"),
                 secondary_action=(zustand.secondary[1], self.empty_state_command(zustand.secondary[0]), "muted"))
             self._pages_empty_state.pack(fill="x", pady=(4, 4))
-            self._bind_home_wheel(karte)
+            glide_overview.finish_page(self, karte)
             return
         self._pages_empty_state = None
         self.render_overview_sections(innen, (
@@ -54242,7 +54242,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet"), zeilen(zuletzt), glide_i18n.t("ui.render_pages_page.no_page_opened_yet", "Noch keine Seite geöffnet.")),
             (glide_i18n.t("ui.render_pages_page.all_pages", "Alle Seiten"), zeilen(alle), glide_i18n.t("ui.render_pages_page.no_pages_yet_new", "Noch keine Seiten. „Neue Seite“ oder einen KI-Bericht "
                                           "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))))
-        self._bind_home_wheel(karte)
+        glide_overview.finish_page(self, karte)
 
     def remember_recent_page(self, list_id):
         zuletzt = [value for value in (self.settings.get("page_recent") or []) if value != list_id]
@@ -57400,6 +57400,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             for widget in self.home_content.winfo_children():
                 widget.destroy()
             self.show_history_dialog(embedded=True)
+            self._home_rendered_view = self.HISTORY_VIEW
+            self._layout_home_canvas()
             return
         if self.view_mode == self.PAGES_VIEW:
             self.update_stats_label()
