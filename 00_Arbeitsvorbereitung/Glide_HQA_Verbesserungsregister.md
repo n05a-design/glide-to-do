@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.29
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.30
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -312,6 +312,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.29
 - **Korrektur.** Ein Klick auf eine Folgezeile wählt den Punkt. `task_selection.mark_lines` färbt die übrigen Zeilen in der Auswahlfarbe. Folgezeilen tragen keine Checkbox und haken nicht ab. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Auswahl“ in `test_feldfehler.py`, auf 1.4.2 vor der Korrektur rot; `test_task_selection.py` prüft die Färbung ohne Tk.
 - **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** Alle Zeilen waren eingefärbt, die erste behielt im hellen Design aber ihre dunkle Schrift (Kontrast 3,2 statt 4,9). Bei Tk gewinnt der zuerst angelegte Farbtag, die Auswahlfarbe stand zuletzt. Sie steht jetzt vor allen Textfarben. Unter Windows überdeckte aus demselben Grund die Hoverfarbe die weiteren Zeilen, solange die Maus auf dem Punkt stand. `test_feldfehler.py` liest die gezeichnete Farbe vom Bildschirm, vorher rot.
+- **Nachtrag V1.141.30 (macOS-Gegentest auf `407a69f6`).** Schrift und Flächen aller Zeilen sind am Mac bestätigt. Die schmale Griffspalte links blieb neben den Folgezeilen weiß, weil ihr Farbband nur so hoch wie die erste Zeile war. Es reicht jetzt über alle sichtbaren Zeilen (`task_selection.lines_height`). `test_feldfehler.py` misst die Höhe, vorher rot.
 
 ## HQA-030 – Schwarze Felder im schreibgeschützten Bestand
 
@@ -340,3 +341,13 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.29
 - **Ursache.** Inspektor und Nebenansicht halten rechts neben dem Inhalt Platz frei. Wechselte man mit offenen Details zur Startseite, in eine Übersicht oder zur Pinnwand, merkte sich Glide die Liste samt diesem Platz und stellte sie so wieder her: 366 px blieben leer, beim nächsten Mal 732 px. Der Windows-Gegentest maß bei 1920 px Fensterbreite 1558, 1192 und 826 px. Beim Rückweg mit offener Nebenansicht kehrte zusätzlich die Startseite unter der Liste zurück und nahm ihr die halbe Höhe.
 - **Korrektur.** Glide gibt den Platz vor jedem Merken und vor jedem Zurückholen frei. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` geht mit Details, mitlaufenden Details und Nebenansicht zu sieben Zielen und zurück, im schmalen Fenster zu drei; vorher rot.
+- **Gegentest.** macOS auf `407a69f6`: 52 zufällige Runden bei 900 bis 1536 px Fensterbreite ohne Befund; dasselbe Skript findet im alten Stand elf Fehler in 15 Runden. Windows steht aus.
+
+## HQA-033 – Designwechsel bricht im Glasdesign ab
+
+**P1 · Design · gefunden von `test_startseite3332.py`, nur im Entwicklungsstand V1.141.29 · behoben in System V1.141.30.**
+
+- **Befund (26.12.2026).** Der Wechsel von einem Glasdesign zu einem anderen Design konnte mit einem Fehler abbrechen; das Fenster blieb halb umgefärbt.
+- **Ursache.** Der Verlaufshintergrund liegt in kleinen Bildstücken. Brauchte ein Rahmen weniger Stücke als zuvor, blieben die übrigen ausgeblendet als Reserve, ihr Bild war aber schon freigegeben. Tk lehnt an einem solchen Element jede Änderung ab. Seit V1.141.29 setzt `selection_colors` beim Designwechsel eine Farbe an allen Beschriftungen und traf darauf.
+- **Korrektur.** Überzählige Bildstücke werden entfernt statt ausgeblendet. Zusätzlich bricht ein einzelnes Element ohne gültiges Bild den Wechsel nicht mehr ab. Einordnung D.
+- **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_startseite3332.py` prüft vor jedem Designwechsel, dass kein Element auf ein freigegebenes Bild verweist; vorher rot.

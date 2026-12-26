@@ -376,7 +376,7 @@ def inspektor(lauf):
         # Der Weg aus dem Windows-Gegentest: Der Cursor steht schon im Titel, dann ein echter Klick auf einen anderen Punkt.
         felder["text"].focus_force()
         lauf.ruhe(.15)
-        assert root.focus_get() is felder["text"], root.focus_get()
+        assert root.focus_lastfor() is felder["text"], root.focus_lastfor()  # auch ohne aktives Fenster gültig
         app.tree.see(zweite)
         x, y, _breite, hoehe = app.tree.bbox(zweite)
         for ereignis in ("<ButtonPress-1>", "<ButtonRelease-1>"):
@@ -511,6 +511,9 @@ def auswahl(lauf):
             app.find_item(punkt)[0]["done"] = False
         griff = [band for knopf, band in zip(app._row_action_buttons, app._row_action_bands) if knopf._row_owner == punkt]
         assert griff and all(str(band.cget("bg")) == app.theme["selection"] for band in griff), "Griffspalte folgt der Auswahl"
+        _x, oben, _breite, _hoehe = tree.bbox(zeilen[0])
+        _x, unten, _breite, hoehe = tree.bbox(zeilen[-1])
+        assert all(band.winfo_height() == unten + hoehe - oben for band in griff), "Griffspalte reicht über alle Zeilen"
     if sys.platform.startswith("linux"):
         gezeichnet(lauf, punkt, zeilen)
     farben = tree.tag_configure("selected_line")

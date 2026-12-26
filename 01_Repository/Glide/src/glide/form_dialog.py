@@ -267,7 +267,10 @@ def selection_colors(root, theme):
         widget = offen.pop()
         offen.extend(widget.winfo_children())
         if widget.winfo_class() in colors:
-            widget.configure(**{option.lower(): color for option, color in colors[widget.winfo_class()].items()})
+            try:
+                widget.configure(**{option.lower(): color for option, color in colors[widget.winfo_class()].items()})
+            except tk.TclError:
+                pass  # Ein einzelnes Element ohne gültiges Bild darf den Designwechsel nicht abbrechen.
 
 
 def note(parent, theme, text, font, *, color="muted", side="left"):

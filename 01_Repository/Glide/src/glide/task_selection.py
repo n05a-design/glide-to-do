@@ -70,6 +70,14 @@ def mark_lines(app):
         app.sync_row_action_colors()
 
 
+def lines_height(app, row, bbox):
+    """Höhe eines Punkts samt seinen sichtbaren Folgezeilen; sie stehen immer direkt unter ihm."""
+    bottom, number = bbox[1] + bbox[3], 0
+    while app.tree.exists(line := f"{row}{app.CONTINUATION_IID_MARKER}{number}") and (box := app.tree.bbox(line)):
+        bottom, number = box[1] + box[3], number + 1
+    return min(bottom, app.tree.winfo_height()) - bbox[1]
+
+
 def clear_selection(app):
     app.tree.focus_set()
     app.clear_tree_selection()
