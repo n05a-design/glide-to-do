@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.33 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.34 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -136,6 +136,7 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
   - B: Der Zeitraum wird bei Platzmangel zum Symbol mit Hinweistext, nicht zur zweiten Zeile. Eine zweite Zeile nähme dem Inhalt Höhe und bräche die einzeilige Werkzeugleiste (D61). Suchfeld 233 px bei 1360 px und 230 px bei 860 px Fensterbreite.
   - D: Überschriften, Hinweise und Leerzeilen beginnen bei 310 px. Zwei Kartenabstände bleiben: 10 px in Ansichten mit Inhaltskarte (Vorgabe des Inhabers vom 02.11.2026, jetzt auch Notizen, Seiten und Zeichnungen) und 18 px in Kachelansichten nach der Startseite (D112).
   - E: Fußaktionen, Fristenhinweis, Spalten des Wochenrückblicks und die globale Suche bis 740 × 460 erreichbar. Kleiner wird das Fenster nicht (HQA-024).
+- **Korrektur (V1.141.34).** Der Mac-Gegentest fand drei Abweichungen bei Fußaktionen, Suchfeld und Textachse; Ursachen und Messwerte im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Ab 1336 px Fensterbreite steht der Zeitraum jetzt ausgeschrieben neben der Suche.
 - **Vermessen ohne Befund.** Einstellungen bei 1360 × 860, 740 × 460 und 860 × 700 mit großer Schrift.
 - **Offen.** Sicht unter Windows und am Mac (R13 bis R16), Rundung der Seitenleiste in der Shell.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.

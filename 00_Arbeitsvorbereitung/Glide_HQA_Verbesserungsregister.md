@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.33
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.34
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 

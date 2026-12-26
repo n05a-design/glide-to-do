@@ -18690,6 +18690,7 @@ class ListApp:
     CONTENT_LABEL_GAP = 12
     # Ab dieser Breite des rechten Bereichs bleibt die Filterbox stehen.
     FILTER_VISIBILITY_MIN_WIDTH = 920
+    TOOLBAR_ONE_ROW_WIDTH = 850     # ab hier stehen Eingabe und Suche nebeneinander
     MAX_LABELS = 80
     # Speichergrenze für einen Labelnamen. Sie bleibt bei 40 Zeichen: Ein
     # niedrigerer Wert würde bereits vergebene Namen beim Laden kürzen, und
@@ -30043,7 +30044,8 @@ class ListApp:
         )
         self.home_scrollbar.set_command(self.home_canvas.yview)
         self.home_canvas.configure(yscrollcommand=self._sync_home_scrollbar)
-        self.home_content = tk.Frame(self.home_canvas, bg=self.theme["bg"])
+        glide_overview.align_labels(self.root, "home_content", self.home_frame)
+        self.home_content = tk.Frame(self.home_canvas, bg=self.theme["bg"], name="home_content")
         self._home_window = self.home_canvas.create_window((0, 0), window=self.home_content, anchor="nw")
         self.home_content.bind("<Configure>", self._layout_home_canvas)
         self.home_canvas.bind("<Configure>", self._layout_home_canvas)
@@ -46337,6 +46339,10 @@ class ListApp:
 
         self.search_border, self.search_entry = self.build_content_search_field(self.search_frame, self.search_var)
         self.search_border.pack_configure(padx=(glide_design.SPACING[0], glide_design.SPACING[10]))
+        # Ohne eigene Wunschbreite fordert Tk für beide Felder 10 cm, je nach Bildschirm
+        # rund 280 bis 390 px; die Eingabe nahm dann der Suche den Platz (H8).
+        self.entry_border.configure(width=300)
+        self.search_border.configure(width=200)
         self.search_inner = self.search_border.inner
         self.search_entry.bind("<FocusIn>", self.clear_search_placeholder, add="+")
         self.search_entry.bind("<FocusOut>", self.set_search_placeholder, add="+")
@@ -49911,21 +49917,7 @@ class ListApp:
         return glide_i18n.t(zustand.key, zustand.fallback), befehle.get(zustand.action)
 
     def make_inline_action_label(self, master, text, command, wraplength=640, bg_key="card"):
-        """Ein Leertext, der selbst die Handlung ist: Akzentfarbe, Handzeiger, Klick, Enter und Leertaste."""
-        theme = self.theme
-        if command is None:
-            return tk.Label(master, text=text, bg=theme[bg_key], fg=theme["muted"], font=app_font(10),
-                            anchor="w", justify="left", wraplength=wraplength)
-        label = tk.Label(master, text=text, bg=theme[bg_key], fg=theme.get("ui_accent", theme["accent"]),
-                         font=app_font(10, "bold"), anchor="w", justify="left", wraplength=wraplength,
-                         cursor="hand2", takefocus=1, highlightthickness=1,
-                         highlightbackground=theme[bg_key], highlightcolor=theme.get("ui_accent", theme["accent"]))
-        label._accessible_name = text
-        ausfuehren = lambda _event=None: (command(), "break")[1]  # noqa: E731
-        for sequenz in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
-            label.bind(sequenz, ausfuehren)
-        label._inline_command = command
-        return label
+        return glide_overview.inline_action_label(self.theme, master, text, command, app_font, wraplength, bg_key)
 
     def task_list_empty_text(self):
         state = glide_empty.list_state(accepts_items=self.inline_task_target() is not None,
@@ -57351,7 +57343,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 children = host.pack_slaves()
                 if children.index(rows[0]) > children.index(rows[1]):
                     rows[0].pack_configure(before=rows[1])
-            stacked = len(rows) == 2 and host.winfo_width() < 850
+            stacked = len(rows) == 2 and host.winfo_width() < self.TOOLBAR_ONE_ROW_WIDTH
             overview_row = getattr(self, "overview_search_row", None)
             overview_height = (overview_row.winfo_reqheight()
                                if overview_row is not None and overview_row.winfo_manager() == "pack" else 0)
