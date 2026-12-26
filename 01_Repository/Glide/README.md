@@ -1,10 +1,10 @@
 # Glide – Desktop-Planer
 
-Stand 26.12.2026 · Quellstand 1.4.2 · Aufgabenformat 27 · Glide-System V1.141.30 · Glide Bento 0.12.0 · Glide Shell 0.24.0
+Stand 26.12.2026 · Quellstand 1.4.2 · Aufgabenformat 27 · Glide-System V1.141.31 · Glide Bento 0.12.0 · Glide Shell 0.24.0
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 
-> **Projektstatus:** Quellstand Glide 1.4.2 (nicht veröffentlicht; öffentlich ist die Vorabversion 1.4.1 vom 25.12.2026), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.141.30, Glide Bento 0.12.0, Glide Shell 0.24.0 (kompatibel seit 0.6.2) einschließlich der neutralen `HeaderCard` und der produktiven `WorkspaceHost`-Integration (Variante B) über `sidebar_host.py`. `07_Python-Versionen` enthält die Quellen von 1.4.2 als startbare Python-Fassung. Oberfläche vollständig Deutsch und Englisch; die Pakete stehen auf der [Release-Seite v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
+> **Projektstatus:** Quellstand Glide 1.4.2 (nicht veröffentlicht; öffentlich ist die Vorabversion 1.4.1 vom 25.12.2026), Aufgabenformat 27, Einstellungen 2, Austauschformat 2 und Vorlagen 2; Glide-System V1.141.31, Glide Bento 0.12.0, Glide Shell 0.24.0 (kompatibel seit 0.6.2) einschließlich der neutralen `HeaderCard` und der produktiven `WorkspaceHost`-Integration (Variante B) über `sidebar_host.py`. `07_Python-Versionen` enthält die Quellen von 1.4.2 als startbare Python-Fassung. Oberfläche vollständig Deutsch und Englisch; die Pakete stehen auf der [Release-Seite v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Die [Übergabe](../../00_Arbeitsvorbereitung/Glide_Uebergabe.md) bündelt den aktuellen Arbeitsstand und offene Abnahmen.
 
 **Verbindliche technische Gesamtliste:** [Glide-System](src/glide/README.md), eigenständig versioniert in [`GLIDE_SYSTEM_VERSION`](GLIDE_SYSTEM_VERSION) (Start **V1.0**) – Module, Features, Wiederverwendung, Bausteine, Tests und System-und-Modulpflege. Diese Katalogversion ist unabhängig von Glides Anwendungs- und Datenformatversion.
 

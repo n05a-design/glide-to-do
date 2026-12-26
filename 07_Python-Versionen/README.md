@@ -1,8 +1,8 @@
 # Aktuelle startbare Python-Fassung
 
-Stand 26.12.2026 · Glide 1.4.2 (nicht veröffentlicht) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.141.30
+Stand 26.12.2026 · Glide 1.4.2 (nicht veröffentlicht) · Aufgabenformat 27 · Einstellungen 2 · Vorlagenformat 2 · Glide-System V1.141.31
 
-Die startbare Fassung `Glide-Aufgaben-und-Listen_v1.4.2.pyw` entspricht den Quellen unter `01_Repository/Glide/src/glide` (System V1.141.30) mit Shell 0.24.0 und Bento 0.12.0. Glide 1.4.2 ist nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1, ihre Python-Fassung liegt unter `Archiv/`. Nachweise und Grenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+Die startbare Fassung `Glide-Aufgaben-und-Listen_v1.4.2.pyw` entspricht den Quellen unter `01_Repository/Glide/src/glide` (System V1.141.31) mit Shell 0.24.0 und Bento 0.12.0. Glide 1.4.2 ist nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1, ihre Python-Fassung liegt unter `Archiv/`. Nachweise und Grenzen stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md).
 
 ## Historischer Lieferstand 1.2.1
 

@@ -1,6 +1,6 @@
 # Sicherheit
 
-Stand 26.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Glide-System V1.141.30
+Stand 26.12.2026 · Glide 1.4.1 · Aufgabenformat 27 · Glide-System V1.141.31
 
 Glide verarbeitet lokale Nutzerdaten und lokale Anhänge. Die Anwendung überträgt diese Daten nicht selbstständig an externe Dienste und öffnet keine Netzwerkverbindungen. Links in Notizen (nur `http(s)://` und `mailto:`) gibt sie ausschließlich auf Klick an den Standardbrowser weiter.
 

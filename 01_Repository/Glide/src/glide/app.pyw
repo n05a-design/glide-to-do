@@ -3529,7 +3529,6 @@ class AppOptionMenu(tk.Label):
                 widget.bind("<ButtonRelease-1>", lambda e, i=index: self._choose_index(i))
             self.app.add_tooltip(parts[1], self.options[index])
         index = self.options.index(self.variable.get()) if self.variable.get() in self.options else 0
-        self._highlight(index)
         choices.bind("<ButtonRelease-1>", self._choose_mouse)
         for sequence, delta in (("<Up>", -1), ("<Down>", 1)):
             choices.bind(sequence, lambda e, delta=delta: self._move(delta))
@@ -3546,6 +3545,7 @@ class AppOptionMenu(tk.Label):
         popup.update_idletasks()
         width = max(self.master.winfo_width(), min(580, max(font.measure(v) for v in self.options) + 80))
         popup.show(width, popup.winfo_reqheight())
+        self._highlight(index)  # Erst jetzt hat die Fläche ihre Höhe; vorher rollte der Eintrag aus dem Bild.
         choices.focus_set()
         # Tk kann den Fokus in einer frisch geöffneten, modal gebundenen
         # Fläche auf macOS zunächst ablehnen. Die Auswahl muss trotzdem
