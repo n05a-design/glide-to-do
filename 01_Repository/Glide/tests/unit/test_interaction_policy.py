@@ -152,6 +152,14 @@ class ScrollPolicyTests(unittest.TestCase):
     def test_scroll_target_is_clamped(self):
         self.assertEqual(policy.scroll_target(990, 1000, 0, 200, 1000, 16), 800 / 1000)
 
+    def test_scroll_target_reaches_the_very_end_in_every_height(self):
+        # HQA-028: Tk rundet jede Position auf das nächste Raster; das Ende muss danach noch sichtbar sein.
+        for total in range(500, 533):
+            for view in (200, 207):
+                position = round(policy.scroll_target(total - 20, total, 0, view, total, 16) * total)
+                self.assertEqual(position % 16, 0, (total, view))
+                self.assertTrue(0 <= position + view - total < 16, (total, view, position))
+
     def test_whole_steps_keep_the_rest_for_the_next_event(self):
         rest, moved = 0, 0
         for pixels in (5, 5, 5, 5, -30, 10):  # feine Meldungen einer Geste, zusammen 0 px
@@ -182,3 +190,21 @@ class ScrollPolicyTests(unittest.TestCase):
         self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), None, -1, arten))
         self.assertFalse(policy.inner_scroll_consumes(feld, (body, dialog), liste, 1, arten))
 
+    def test_field_message_is_text_and_names_its_field(self):
+        message = policy.FieldMessage('Bitte ausfüllen.', 'name')
+        self.assertEqual((message, message.field), ('Bitte ausfüllen.', 'name'))
+        self.assertIsNone(policy.FieldMessage('Ohne Feld').field)
+
+    def test_problem_of_turns_rejections_into_text(self):
+        self.assertIsNone(policy.problem_of(int, '12'))
+        self.assertIn('zwölf', policy.problem_of(int, 'zwölf'))
+        def broken():
+            raise KeyError('Programmfehler')
+        with self.assertRaises(KeyError):
+            policy.problem_of(broken)
+
+    def test_link_problem(self):
+        for good in ('https://example.org/a?b=1', ' http://example.org ', 'mailto:a@example.org'):
+            self.assertIsNone(policy.link_problem(good), good)
+        for bad in ('', 'example.org', 'javascript:alert(1)', 'https://a b', 'https://' + 'a' * policy.LINK_MAX_CHARS):
+            self.assertTrue(policy.link_problem(bad), bad[:40])

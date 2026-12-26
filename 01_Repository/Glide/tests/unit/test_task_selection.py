@@ -171,7 +171,7 @@ class ScheduleSyncTest(unittest.TestCase):
     def test_events_are_coalesced_into_one_sync(self):
         pending = []
         host = SimpleNamespace(
-            _after_ids=set(), sync_selection_bar=mock.Mock(),
+            _after_ids=set(), sync_selection_bar=mock.Mock(), tree=LineTree({}), CONTINUATION_IID_MARKER="::line",
             root=SimpleNamespace(after_idle=lambda fn: pending.append(fn) or len(pending)),
             _register_after=lambda job: (host._after_ids.add(job), job)[1])
         for _ in range(600):
@@ -184,6 +184,42 @@ class ScheduleSyncTest(unittest.TestCase):
         self.assertEqual(host._after_ids, set())
         s.schedule_sync(host)
         self.assertEqual(len(pending), 2, "nach dem Lauf ist ein neuer Abgleich möglich")
+
+
+class LineTree:
+    """Treeview-Ersatz mit Tags für mehrzeilige Punkte."""
+
+    def __init__(self, rows, selected=()):
+        self.tags, self.selected = {row: set(tags) for row, tags in rows.items()}, selected
+
+    def selection(self):
+        return self.selected
+
+    def exists(self, row):
+        return row in self.tags
+
+    def tag_has(self, tag):
+        return tuple(row for row, tags in self.tags.items() if tag in tags)
+
+
+class MarkLines(unittest.TestCase):
+    def test_whole_item_is_marked_and_released(self):
+        tree = LineTree({"a": (), "a::line1": ("continuation",), "a::line2": ("continuation",),
+                         "b": (), "b::line1": ("continuation",)}, selected=("a",))
+        colors = mock.Mock()
+        app = SimpleNamespace(tree=tree, CONTINUATION_IID_MARKER="::line", sync_row_action_colors=colors,
+                              _tree_tag_add=lambda t, tag, row: t.tags[row].add(tag),
+                              _tree_tag_remove=lambda t, tag, row: t.tags[row].discard(tag))
+        s.mark_lines(app)
+        self.assertEqual(set(tree.tag_has("selected_line")), {"a::line1", "a::line2"})
+        s.mark_lines(app)
+        self.assertEqual(colors.call_count, 1, "ohne Änderung keine neue Färbung")
+        tree.selected = ("a::line2",)
+        s.mark_lines(app)
+        self.assertEqual(set(tree.tag_has("selected_line")), {"a", "a::line1"})
+        tree.selected = ()
+        s.mark_lines(app)
+        self.assertEqual(tree.tag_has("selected_line"), ())
 
 
 if __name__ == "__main__":

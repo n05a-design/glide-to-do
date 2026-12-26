@@ -24,7 +24,7 @@ CATALOG = {
     "1.4.2": (
         "Punktdetails, Vorlagen und Zeichendialoge halten ihre Schaltflächen auch bei wenig Platz und großer Schrift erreichbar.",
         "Das Hauptfenster passt sich beim Start an kleinere Bildschirme an und bleibt vollständig sichtbar.",
-        "Eingabefelder in Dialogen zeigen am Rahmen, welches Feld den Fokus hat.",
+        "Fehlermeldungen stehen direkt am betroffenen Feld; der Rahmen zeigt, welches Feld den Fokus hat.",
         "Die Einstellungen öffnen über dem Hauptfenster; deine gewählte Größe und Lage bleiben erhalten.",
         "Aufgaben, Listen und Einstellungen bleiben beim Versionswechsel unverändert.",
     ),

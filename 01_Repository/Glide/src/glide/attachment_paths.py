@@ -101,6 +101,17 @@ def keep_extension(name, original):
     return text
 
 
+def rename_problem(text, original):
+    """Warum `text` kein neuer Name für den Anhang `original` ist – sonst None."""
+    name = keep_extension(text, original)
+    problem = name_problem(name)
+    if problem and name != " ".join(str(text or "").split()) and too_long(name):
+        # Die Endung kam erst nach der Eingabe dazu (Prüfbefund H5).
+        _stem, extension = split_extension(name)
+        return glide_i18n.t("ui.ask_attachment_name.with_the_extension_the", 'Mit der Endung „{endung}“ hat der Name {len} Zeichen; erlaubt sind höchstens {grenze}. Bitte den Namen vor der Endung kürzen.', endung=extension, len=len(name), grenze=NAME_MAX_CHARS)
+    return problem
+
+
 def stored_name_too_long(storage):
     """Ob der Speichername eines vorhandenen Anhangs die Grenze überschreitet."""
     return len(str(storage or "").rsplit("/", 1)[-1]) > STORED_NAME_MAX_CHARS

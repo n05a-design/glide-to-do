@@ -267,6 +267,13 @@ def check_task_tile_actions(app, mod, idle, errors):
                       ('glass_light', '860x700', 'gross', False), ('light', '480x560', 'gross', True)]
     count, evidence = 0, []
     for design, geometry, font, compact in configurations:
+        # Ein Label mit freigegebenem Bild lehnt jedes configure ab und bräche den Designwechsel ab.
+        bilder, offen = set(root.image_names()), [root]
+        while offen:
+            widget = offen.pop()
+            offen.extend(widget.winfo_children())
+            if isinstance(widget, mod.tk.Label) and str(widget.cget('image')):
+                assert str(widget.cget('image')) in bilder, (design, str(widget), widget.cget('image'))
         app.settings['ui_font_size'] = font
         app.apply_ui_font()
         app.set_design(design)

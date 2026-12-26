@@ -34,8 +34,8 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         app.show_warning = lambda *a, **k: errors.append(repr(a))
         return root, app
 
-    def settle():
-        deadline = time.monotonic() + 0.25
+    def settle(seconds=0.25):
+        deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             root.update()
             time.sleep(0.01)
@@ -323,6 +323,120 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
         app._sidebar_row_font = app._system_row_font = None
         app.apply_ui_font()
         app.set_design(previous[1] or app.DESIGN_DEFAULT, apply_now=True)
+
+        # HQA-031: Ein Klick öffnet sein Ziel, gleich aus welchem Bereich man kommt (jedes Paar, beide Richtungen).
+        # Aus einer Zeichnung blieb ihre Zeile markiert, und der Klick auf eine Liste bewirkte nichts.
+        assert app.change_sidebar_preference("sidebar_open_targets", {})
+        for item_id in [entry["id"] for entry in app.lists if not app.is_inbox_list(entry)]:
+            app.lists = [entry for entry in app.lists if entry["id"] != item_id]
+        app.folders.clear()
+        ziele = {}
+        for name, art in (("Liste", "tasks"), ("Seite", "page"), ("Notiz", "note"), ("Zeichnung", "drawing"), ("Galerie", "gallery")):
+            eintrag = app.new_list_object("Wechsel " + name, [], list_kind=art)
+            app.lists.append(eintrag)
+            ziele[name] = ("list", eintrag["id"])
+        for name, art in (("Ordner", "standard"), ("Buch", "library"), ("Notizbuch", "journal")):
+            eintrag = app.new_folder_object("Wechsel " + name, folder_kind=art)
+            app.folders.append(eintrag)
+            ziele[name] = ("folder", eintrag["id"])
+        app.settings["sidebar_secondary_expanded"] = True
+        ziele["Labels"] = ("view", app.LABELS_VIEW)
+        ziele["Startseite"] = ("view", app.HOME_VIEW)
+        ziele["Heute"] = ("view", app.PLAN_DAY_VIEW)
+        assert app.save_items()
+        app.update_sidebar_list()
+        settle()
+        baeume = [app.system_listbox, *app.sidebar_trees()]
+
+        def geoeffnet():
+            if app.view_mode == "folder":
+                return "folder", app.active_folder_id
+            if app.view_mode in (app.HOME_VIEW, app.PLAN_DAY_VIEW, app.LABELS_VIEW):
+                return "view", app.view_mode
+            return "list", app.active_list_id
+
+        def anklicken(ziel):
+            iid = app.get_sidebar_iid_for_row(ziel)
+            baum = next(b for b in baeume if b.exists(iid))
+            baum.see(iid)
+            root.update()
+            x, y, _breite, hoehe = baum.bbox(iid)
+            for ereignis in ("<ButtonPress-1>", "<ButtonRelease-1>"):
+                baum.event_generate(ereignis, x=x + 60, y=y + hoehe // 2)
+            settle()
+            return baum, iid
+
+        ohne = [name for name, ziel in ziele.items() if not any(b.exists(app.get_sidebar_iid_for_row(ziel)) for b in baeume)]
+        assert not ohne, (ohne, app.system_listbox.get_children(""), [b.get_children("") for b in app.sidebar_trees()])
+        bereiche = {name: str(next(b for b in baeume if b.exists(app.get_sidebar_iid_for_row(ziel)))) for name, ziel in ziele.items()}
+        assert len(set(bereiche.values())) == 5, bereiche
+        fehler = []
+        for von, start in ziele.items():
+            for nach, ziel in ziele.items():
+                if von == nach:
+                    continue
+                anklicken(start)
+                baum, iid = anklicken(ziel)
+                markiert = [(str(b), b.selection()) for b in baeume if b.selection()]
+                if geoeffnet() != ziel or markiert != [(str(baum), (iid,))]:
+                    fehler.append((von, nach, geoeffnet(), markiert))
+        assert not fehler, (len(fehler), fehler[:4])
+        print(f"Wechsel zwischen {len(ziele)} Zielen in fünf Bereichen geprüft")
+
+        # HQA-032: Nach jedem Weg aus einer Liste mit offenen Details oder Nebenansicht und zurück füllt die Liste
+        # wieder die ganze Breite und steht allein im Inhaltsbereich.
+        liste = app.new_list_object("Volle Breite", [app.new_item("Erste Aufgabe"), app.new_item("Zweite Aufgabe")])
+        zweite = app.new_list_object("Daneben", [app.new_item("Dritte Aufgabe")])
+        app.lists.extend((liste, zweite))
+        assert app.save_items()
+
+        def zur_liste():
+            app.set_active_list(liste["id"])
+
+        def brett():
+            zur_liste()
+            app.workspace.set_mode("board")
+
+        def details():
+            assert app.open_task_inspector(liste["items"][0]["id"])
+
+        def details_folgen():
+            app.settings["detail_pane"], app._inspector_suppressed = True, None
+            app.tree.selection_set(liste["items"][0]["id"])
+            app.sync_detail_pane(force=True)
+
+        def schliessen():
+            app.settings["detail_pane"] = False
+            app.close_task_inspector(discard=True)
+            app.close_side_view()
+
+        flaeche = app.list_frame_outer
+        wege = {"Startseite": app.set_home_view, "Vorlagen": app.set_template_view, "Pinnwand": brett,
+                "Heute": app.set_plan_day_view, "Tabelle": app.set_table_view,
+                "Seite": lambda: app.set_active_list(page["id"]), "andere Liste": lambda: app.set_active_list(zweite["id"])}
+        for fenster in ("1280x840", "900x800"):
+            root.geometry(f"{fenster}+20+20")
+            zur_liste()
+            settle()
+            anfang = app.content_frame.pack_slaves()
+            assert flaeche in anfang and app.content_frame.winfo_width() == flaeche.winfo_width(), (fenster, anfang)
+            for name, oeffnen in (("Details", details), ("mitlaufende Details", details_folgen),
+                                  ("Nebenansicht", lambda: app.open_side_view(zweite["id"]))):
+                # Schmal zählen die Ziele mit eigener Fläche; die übrigen bleiben im selben Rahmen.
+                for ziel, weg in list(wege.items())[:7 if fenster == "1280x840" else 3]:
+                    oeffnen()
+                    settle(.12)
+                    assert app.detail_pane.winfo_ismapped() or app.side_pane.winfo_ismapped(), (fenster, name, ziel)
+                    weg()
+                    settle(.12)
+                    zur_liste()
+                    app.workspace.set_mode("list")
+                    schliessen()
+                    settle(.12)
+                    stand = (app.content_frame.winfo_width() - flaeche.winfo_width(), str(flaeche.pack_info()["padx"]),
+                             app.content_frame.pack_slaves())
+                    assert stand == (0, "0", anfang), (fenster, name, ziel, stand, anfang)
+        print("Volle Listenbreite nach jedem Rückweg geprüft")
 
         print(f"Sidebar and search geometry verified: {home}")
     finally:

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 import copy
 import unittest
-from task_editing import FIELDS, Conflict, merge, creation_target, toggle_labels, overview_change, sort_items
+from task_editing import FIELDS, Conflict, merge, creation_target, toggle_labels, overview_change, sort_items, label_name_problem
 
 
 def snapshot():
@@ -153,3 +153,10 @@ class SharedMutationTests(unittest.TestCase):
         self.assertEqual([v['id'] for v in first['children']],['c','b'])
         self.assertFalse(sort_items(values,'alpha',**options))
         self.assertFalse(sort_items(values,'unbekannt',**options))
+
+    def test_label_name_problem(self):
+        labels = [{"id": "a", "name": "Arbeit"}]
+        self.assertIsNone(label_name_problem(labels, "Privat", max_labels=5, max_length=10))
+        for name, limit in (("", 5), ("Arbeit", 5), ("x" * 11, 5), ("Privat", 1)):
+            with self.subTest(name=name):
+                self.assertTrue(label_name_problem(labels, name, max_labels=limit, max_length=10))

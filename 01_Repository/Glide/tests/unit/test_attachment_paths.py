@@ -90,3 +90,9 @@ class NameLimitTests(unittest.TestCase):
         a1["name"] = "Neu.jpg"
         self.assertEqual(ap.restore_names([a1], [("1", "Original eins.jpg", "x" * 40)]), 0)
         self.assertEqual(a1["name"], "Neu.jpg")
+
+    def test_grund_fuer_einen_abgelehnten_neuen_namen(self):
+        self.assertIsNone(paths.rename_problem("Angebot", "Scan.pdf"))
+        self.assertTrue(paths.rename_problem("Angebot/2026", "Scan.pdf"))
+        knapp = "x" * (paths.NAME_MAX_CHARS - 1)
+        self.assertIn(".pdf", paths.rename_problem(knapp, "Scan.pdf"))
