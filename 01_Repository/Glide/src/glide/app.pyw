@@ -46823,6 +46823,8 @@ class ListApp:
             controls.tkraise()
             self.update_header_title()
             self.sync_header_card_tools()
+            # Der Umzug ändert den Platzbedarf der Werkzeugzeile; ihre Aufteilung kann schon gerechnet sein.
+            self.schedule_fixed_layout_sync()
         except (tk.TclError, AttributeError):
             return
 

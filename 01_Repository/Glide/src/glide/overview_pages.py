@@ -179,12 +179,14 @@ def toolbar_stacked(app, font_object, compact=44, gap=8):
     """True, wenn Eingabe und Suche nicht mehr nebeneinander passen.
 
     Bei großer Schrift nimmt die Eingabezeile auch die Kopfknöpfe auf. Eine feste
-    Grenze übersah das, und vom Suchfeld blieben unter Windows 2 px.
+    Grenze übersah das, und vom Suchfeld blieben unter Windows 2 px. „Anzeige“ und
+    Zeitraum zählen als Symbol: Sie sind nur ausgeschrieben, wenn schon Platz ist,
+    und hielten sonst nach einem Sprung auf ein breites Fenster beide Zeilen fest.
     """
     if not all(row.winfo_manager() == "pack" for row in (app.input_frame, app.search_frame)):
         return False
     needed = requested_width(app, app.input_frame) + gap + requested_width(app, app.search_frame, {
-        app.search_border: search_field_width(app, font_object), app.journal_filter_button: compact})
+        app.search_border: search_field_width(app, font_object), app.journal_filter_button: compact, app.detail_button: compact})
     return app.content_toolbar.winfo_width() < max(app.TOOLBAR_ONE_ROW_WIDTH, needed)
 
 
