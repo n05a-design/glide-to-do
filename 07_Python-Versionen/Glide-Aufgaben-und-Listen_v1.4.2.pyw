@@ -18690,7 +18690,7 @@ class ListApp:
     CONTENT_LABEL_GAP = 12
     # Ab dieser Breite des rechten Bereichs bleibt die Filterbox stehen.
     FILTER_VISIBILITY_MIN_WIDTH = 920
-    TOOLBAR_ONE_ROW_WIDTH = 850     # ab hier stehen Eingabe und Suche nebeneinander
+    TOOLBAR_ONE_ROW_WIDTH = 850     # frühestens ab hier stehen Eingabe und Suche nebeneinander
     MAX_LABELS = 80
     # Speichergrenze für einen Labelnamen. Sie bleibt bei 40 Zeichen: Ein
     # niedrigerer Wert würde bereits vergebene Namen beim Laden kürzen, und
@@ -57343,7 +57343,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 children = host.pack_slaves()
                 if children.index(rows[0]) > children.index(rows[1]):
                     rows[0].pack_configure(before=rows[1])
-            stacked = len(rows) == 2 and host.winfo_width() < self.TOOLBAR_ONE_ROW_WIDTH
+            stacked = glide_overview.toolbar_stacked(self, ui_font_object)
             overview_row = getattr(self, "overview_search_row", None)
             overview_height = (overview_row.winfo_reqheight()
                                if overview_row is not None and overview_row.winfo_manager() == "pack" else 0)

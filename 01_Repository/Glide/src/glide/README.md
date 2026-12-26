@@ -1,7 +1,7 @@
-# Glide-System V1.141.34
+# Glide-System V1.141.35
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.34 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.34` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.35 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.35` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.34 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.35** | 26.12.2026 | M3.4.4, Korrektur aus dem Windows-Gegentest: Eingabe und Suche stehen nur nebeneinander, wenn auch die in die Eingabezeile gerückten Kopfknöpfe und der Platzhalter der Suche hineinpassen. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.34** | 26.12.2026 | M3.4.4, Korrekturen aus dem Mac-Gegentest: Fußaktionen folgen jeder Höhenänderung, Suche und Eingabe teilen sich die Werkzeugzeile mit festen Wunschbreiten, der Zeitraum hängt nur von der Fensterbreite ab, Beschriftungen beginnen auf jeder Plattform auf derselben Achse. Aus dem Windows-Gegentest: „Mehr“ öffnet im Wochenrückblick sein Menü, eine Suche oder ein Ansichtswechsel nach dem Rollen beginnt oben statt mit leerer Fläche. T420 und T421 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.33** | 26.12.2026 | M3.4.4, erstes Paket für Glide 1.4.3: Suchfeld in allen Übersichten (H6), eine Textachse und ein Kartenabstand (H1 bis H3), ganze Objektnamen (H4), Aufgabe vor Pfad (H5), Kalenderkopf in einer Karte (H7), Zeitraum des Notizbuchs als Symbol bei wenig Platz (H8). Reste aus HQA-024: Fußaktionen, Fristenhinweis, Wochenrückblick und Suche in kleinen Fenstern. Neues Modul `overview_pages.py`, T420 und T421. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.32** | 26.12.2026 | Nachtrag HQA-029: Der Griffknopf der ausgewählten Zeile behält nach dem Speichern der Einstellungen deren Farbe (`sync_row_action_colors`). T419 erweitert; T371 prüft die gelieferte Fassung gegen das jeweils nächste Datenformat statt nur gegen Format 27. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |

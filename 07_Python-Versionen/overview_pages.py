@@ -158,6 +158,36 @@ def finish_page(app, card):
     app.home_canvas.yview_moveto(position)
 
 
+def requested_width(app, row, replace=None):
+    """Wunschbreite einer Werkzeugzeile; `replace` setzt für einzelne Elemente eine andere Breite ein."""
+    total = 0
+    for widget in row.pack_slaves():
+        padding = app.root.tk.splitlist(str(widget.pack_info().get("padx", 0)).strip("()").replace(",", " "))
+        width = (replace or {}).get(widget)
+        total += (app.packed_width(widget) if width is None else width) + sum(
+            int(value) for value in (padding * 2 if len(padding) == 1 else padding))
+    return total
+
+
+def search_field_width(app, font_object):
+    """Breite, in der das Suchfeld seinen Platzhalter ganz zeigt."""
+    return (font_object(root=app.root, font=app.search_entry.cget("font")).measure(app.search_placeholder_text)
+            + 2 * app.search_border.inner_pad_x)
+
+
+def toolbar_stacked(app, font_object, compact=44, gap=8):
+    """True, wenn Eingabe und Suche nicht mehr nebeneinander passen.
+
+    Bei großer Schrift nimmt die Eingabezeile auch die Kopfknöpfe auf. Eine feste
+    Grenze übersah das, und vom Suchfeld blieben unter Windows 2 px.
+    """
+    if not all(row.winfo_manager() == "pack" for row in (app.input_frame, app.search_frame)):
+        return False
+    needed = requested_width(app, app.input_frame) + gap + requested_width(app, app.search_frame, {
+        app.search_border: search_field_width(app, font_object), app.journal_filter_button: compact})
+    return app.content_toolbar.winfo_width() < max(app.TOOLBAR_ONE_ROW_WIDTH, needed)
+
+
 def period_button_layout(row, others, full, compact, field):
     """True, wenn der Zeitraum neben dem Suchfeld nur noch als Symbol passt."""
     return 1 < row < others + full + field and full > compact
@@ -171,13 +201,12 @@ def sync_period_button(app, button, font_object, compact=44, gap=8):
     full = max(190, int(measure("font", "measure", button.font, text)) + button.TEXT_INSET)
     others = sum(app.packed_width(widget) + gap for widget in app.search_frame.pack_slaves()
                  if widget not in (button, app.search_border))
-    field = (font_object(root=app.root, font=app.search_entry.cget("font")).measure(app.search_placeholder_text)
-             + 2 * app.search_border.inner_pad_x + 3 * gap)
+    field = search_field_width(app, font_object) + 3 * gap
     # Gerechnet wird mit Wunschbreiten: Die gemessene Zeile hängt davon ab, was der
     # Knopf gerade zeigt, und dieselbe Fensterbreite ergäbe je nach Weg Text oder Symbol.
     row = app.content_toolbar.winfo_width()
-    if row >= app.TOOLBAR_ONE_ROW_WIDTH and app.input_frame.winfo_manager() == "pack":
-        row -= app.packed_width(app.input_frame) + gap
+    if app.input_frame.winfo_manager() == "pack" and not toolbar_stacked(app, font_object, compact, gap):
+        row -= requested_width(app, app.input_frame) + gap
     narrow = period_button_layout(row, others, full, compact, field)
     label, width = (app.ICONS["calendar"], compact) if narrow else (text, full)
     if button.text != label:
