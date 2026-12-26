@@ -89,6 +89,10 @@ Nur was seit 1.4.1 neu ist oder am Gerät offen blieb. Geprüft wird das fertige
 | R10 | Mac | Bei dunklem macOS und hellem Glide-Design einen schreibgeschützten Bestand öffnen und eine Aufgabe ansehen | Eingabe- und Auswahlfelder in den Farben des Designs, Text lesbar | HQA-030 | Mac bestätigt (Inhaber, 26.12.2026, `bb57b79e`) |
 | R11 | Windows und Mac | Eine Zeichnung öffnen und in der Seitenleiste auf eine Liste und einen Ordner klicken | Das Ziel öffnet sich, nur seine Zeile ist markiert | HQA-031 | Mac bestätigt (Inhaber, 26.12.2026, `bb57b79e`); Windows offen |
 | R12 | Windows und Mac | In einer Liste Details öffnen, zur Startseite, zurück zur Liste, Details schließen; danach dasselbe mit der Nebenansicht | Die Liste füllt danach die ganze Fläche | HQA-032 | Mac bestätigt (Inhaber, 26.12.2026, `bb57b79e`); Windows offen |
+| R13 | Windows und Mac | Notizen, Seiten, Zeichnungen sowie Listen und Ordner öffnen, je einen Teil eines Namens in das Suchfeld tippen, dann Enter | Die Ansicht filtert beim Tippen, Enter öffnet die globale Suche mit derselben Anfrage | M3.4.4 | Offen |
+| R14 | Windows und Mac | Nacheinander Startseite, Notizen, Kalender, Wochenrückblick und „Verspätet“ ansehen | Überschriften und Hinweise beginnen auf einer Linie; in „Verspätet“ steht die Aufgabe vor dem Ort | M3.4.4 | Offen |
+| R15 | Windows und Mac | Ein Notizbuch öffnen und das Fenster schmaler ziehen, dann einen Zeitraum wählen | Der Platzhalter der Suche bleibt lesbar, der Zeitraum wird zum Symbol und trägt bei aktivem Filter die Auswahlfarbe | M3.4.4 | Offen |
+| R16 | Windows bei 150 oder 200 % | Kalender, Vorlagen, Listen und Ordner und „Verspätet“ im kleinsten Fenster öffnen | Alle Aktionen sind sichtbar oder stehen unter „Mehr“ | HQA-024, M3.4.4 | Offen |
 
 ### A10 – Windows-Paket 1.3.1 auf Monitoren mit verschiedener Skalierung
 

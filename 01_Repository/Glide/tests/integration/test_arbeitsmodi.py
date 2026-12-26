@@ -4353,8 +4353,14 @@ def fall_titellaenge3504(lauf):
                     for button in buttons:
                         shown = "".join(button.itemcget(i, "text") for i in button.find_all()
                                         if button.type(i) == "text")
-                        assert shown.endswith("..."), ("Langer Titel ohne Auslassung", shown)
-                        assert len(shown) <= 24
+                        # Seit H4 (M3.4.4) nutzt ein Objektname die Zeile: ganz oder erst am Rand gekürzt.
+                        full = " ".join(button.text.split())
+                        if shown != full:
+                            assert shown.endswith("..."), ("Gekürzter Titel ohne Auslassung", shown)
+                            measure = lambda text: int(button.tk.call("font", "measure", button.font, text))
+                            longer = full[:len(shown) - 2] + "..."
+                            assert measure(longer) > button.winfo_width() - button.TEXT_INSET, (
+                                "Titel vor dem Zeilenrand gekürzt", shown, button.winfo_width())
                         for i in button.find_all():
                             if button.type(i) == "text":
                                 box = button.bbox(i)
