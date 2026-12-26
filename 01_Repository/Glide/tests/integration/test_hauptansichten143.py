@@ -107,6 +107,36 @@ class Hauptansichten(unittest.TestCase):
         self.idle()
         self.assertLessEqual(len(button.display_text), self.mod.glide_design.BUTTON_TEXT_MAX_CHARS)
 
+    def test_page_actions_show_their_whole_label(self):
+        largest = list(self.app.UI_FONT_SIZE_CHOICES)[-1]
+        self.app.open_calendar_view()
+        for width, height, font in ((860, 700, "mittel"), (860, 700, largest), (1360, 860, largest)):
+            with self.subTest(width=width, font=font):
+                self.size(width, height, font)
+                self.app.open_calendar_view()
+                self.idle()
+                buttons = [widget for widget in descendants(self.app.template_actions)
+                           if isinstance(widget, self.mod.RoundedButton)]
+                self.assertTrue(buttons)
+                self.assertEqual([button.display_text for button in buttons], [button.text for button in buttons])
+
+    def test_home_layout_keeps_the_width_of_a_nested_resize(self):
+        """Der Neuaufbau kann eine Größenänderung verarbeiten; die alte Breite darf danach nicht zurückkehren."""
+        app = self.app
+        app.set_home_view()
+        self.idle()
+        rebuild = app.refresh_home
+
+        def rebuild_while_resizing():
+            rebuild()
+            self.root.geometry("1100x860")
+            self.root.update()
+        with patch.object(app, "refresh_home", rebuild_while_resizing):
+            app._home_columns_rendered = None
+            app._layout_home_canvas()
+        self.assertEqual(int(app.home_canvas.itemcget(app._home_window, "width")), app.home_canvas.winfo_width())
+        self.idle()
+
     # H5
     def test_task_comes_before_its_path(self):
         app = self.app

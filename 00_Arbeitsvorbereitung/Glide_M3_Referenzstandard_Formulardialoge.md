@@ -1,6 +1,6 @@
 # Glide M3 – Referenzstandard für Formulardialoge (Schnellerfassung)
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.35 · Grundlage: produktive Schnellerfassung (`ListApp.show_quick_capture`, M3.3-Pilot) und Gestaltungsvertrag D115 (`glide_shell/design_contract.py`, 26 Rollen, siehe `Glide_M3_2_Rollenreferenz.md`). Dieser Standard beschreibt, **was die Schnellerfassung heute tatsächlich tut**; er führt weder eine zweite Token-Quelle noch neue Framework-Komponenten ein. Wo eine Zahl steht, stammt sie aus einer Rolle des Vertrags oder aus einem Widget der Schnellerfassung, gemessen mit `tests/tools/pilot_geometrie.py`.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.36 · Grundlage: produktive Schnellerfassung (`ListApp.show_quick_capture`, M3.3-Pilot) und Gestaltungsvertrag D115 (`glide_shell/design_contract.py`, 26 Rollen, siehe `Glide_M3_2_Rollenreferenz.md`). Dieser Standard beschreibt, **was die Schnellerfassung heute tatsächlich tut**; er führt weder eine zweite Token-Quelle noch neue Framework-Komponenten ein. Wo eine Zahl steht, stammt sie aus einer Rolle des Vertrags oder aus einem Widget der Schnellerfassung, gemessen mit `tests/tools/pilot_geometrie.py`.
 
 Der Standard gilt für **neue** Formulardialoge sofort und für bestehende erst, wenn ihr M3.4-Paket freigegeben und migriert ist. Bis zur persönlichen Pilotabnahme bleibt jede Migration gesperrt.
 
