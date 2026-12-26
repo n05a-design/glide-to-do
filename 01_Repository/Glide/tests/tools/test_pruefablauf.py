@@ -155,6 +155,15 @@ suite.main()
         self.assertTrue(self.guard.stopped)
         self.assertEqual(len(self.guard.rows), 1)
 
+    def test_green_run_still_reports_the_duration_of_slow_cases(self):
+        code = "print('ENDE kurz: 3.000 s'); print('ENDE lang: 118.250 s'); print('Timeout (120 s)! Stapelauszug')"
+        run = pruefen.Prueflauf(self.root / "ausgabe", 30)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertTrue(run.prozess("dauer", [sys.executable, "-B", "-c", code]))
+        self.assertIn("ENDE lang: 118.250 s", output.getvalue())
+        self.assertIn("Timeout (120 s)", output.getvalue())
+        self.assertNotIn("ENDE kurz", output.getvalue())
+
     def test_timeout_exports_byte_output_without_guard(self):
         logdir = self.root / "ausgabe"
         run = pruefen.Prueflauf(logdir, 1)

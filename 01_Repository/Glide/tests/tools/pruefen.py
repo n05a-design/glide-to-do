@@ -336,6 +336,16 @@ def bytecode_vorwaermen(ziel, quellen=None):
     return ziel
 
 
+def langsame_faelle(output, ab=60.0):
+    """Dauerzeilen langer Fälle und Hinweise des Stapelwächters aus einem grünen Protokoll."""
+    zeilen = []
+    for line in output.splitlines():
+        treffer = re.match(r"ENDE \S+: (\d+(?:\.\d+)?) s$", line)
+        if (treffer and float(treffer[1]) >= ab) or line.startswith("Timeout ("):
+            zeilen.append(line)
+    return zeilen
+
+
 class Prueflauf:
     def __init__(self, logdir, timeout, *, waechter=None):
         self.results = []
@@ -460,6 +470,9 @@ class Prueflauf:
             print(output[-8000:], flush=True)
         elif not self.logdir:
             print(output.rstrip(), flush=True)
+        else:
+            for line in langsame_faelle(output):
+                print(line, flush=True)
         self.meldung(name, "ausgeführt" if ok else "fehlgeschlagen",
                      f"Exitcode {result.returncode}" + ("; " + reported_error if reported_error else ""))
         self.results[-1]["exitcode"] = result.returncode
