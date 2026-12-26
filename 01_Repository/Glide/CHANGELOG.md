@@ -1,5 +1,18 @@
 ﻿# Änderungsverlauf
 
+## In Arbeit für 1.4.3
+
+Noch nicht festgeschrieben, die App-Version bleibt bis zum fertigen Paket 1.4.2 (M3.4.4).
+
+- Notizen, Seiten, Zeichnungen sowie „Listen und Ordner“ haben ein Suchfeld in der Kopfkachel. Es filtert beim Tippen, Enter sucht überall.
+- Übersichten zeigen Objektnamen ganz, solange die Zeile Platz bietet. Bisher endeten sie nach 24 Zeichen.
+- „Verspätet“ und der Eingang in „Heute“ nennen zuerst die Aufgabe, danach den Ort.
+- Kalendertitel und Schaltflächen stehen in einer Karte wie im Wochenrückblick, Tagestexte kleben nicht mehr am Rand.
+- Überschriften, Hinweise und Leerzeilen der Ansichten beginnen auf einer Linie.
+- Notizbuch: Das Suchfeld bleibt lesbar. Reicht der Platz nicht, zeigt der Zeitraum nur sein Symbol.
+- In niedrigen Fenstern bleiben die Aktionen von Kalender, Wochenrückblick, Vorlagen sowie „Listen und Ordner“ erreichbar; weitere stehen unter „Mehr“. „Heute einplanen“ und „Fristen neu setzen“ rücken bei wenig Breite unter den Hinweis (HQA-024).
+- Die globale Suche endet am Fensterrand und kürzt lange Pfade vorne statt hinten.
+
 ## 1.4.2 – 25.12.2026
 
 Noch nicht veröffentlicht. Öffentlich verfügbar ist die Vorabversion 1.4.1.
@@ -23,7 +36,8 @@ Noch nicht veröffentlicht. Öffentlich verfügbar ist die Vorabversion 1.4.1.
 - Eingabefehler stehen direkt unter dem betroffenen Feld, in den Punktdetails, der Schnellerfassung und allen Dialogen mit Feldprüfung. Meldungen ohne Feldbezug, etwa Speicherfehler, bleiben an ihrer bisherigen Stelle (HQA-028).
 - Verhindert eine ungültige Eingabe den Wechsel zu einem anderen Punkt, nennt die Meldung am Feld den Grund und kommt ins Bild (HQA-028).
 - Ein mehrzeiliger Punkt ist über alle Zeilen als ausgewählt zu erkennen; ein Klick auf eine Folgezeile wählt den Punkt. Alle Zeilen und die Griffspalte links haben dieselben Farben (HQA-029).
-- Gesperrte Eingabe- und Auswahlfelder bleiben auch bei dunklem macOS und hellem Design lesbar (HQA-030, Auswahlfelder am Mac noch zu prüfen).
+- Der Griffknopf einer ausgewählten Zeile bleibt auch nach dem Speichern der Einstellungen in der Auswahlfarbe (HQA-029).
+- Gesperrte Eingabe- und Auswahlfelder bleiben auch bei dunklem macOS und hellem Design lesbar (HQA-030).
 - Aus einer geöffneten Zeichnung wechselt ein Klick in der Seitenleiste wieder zu Listen, Galerien und Ordnern (HQA-031).
 - Listen und Zeichnungen nutzen nach dem Rückweg aus Startseite, Vorlagen oder Pinnwand wieder die ganze Fläche. Bisher blieb der Platz geschlossener Details rechts leer, nach einer Nebenansicht auch die untere Hälfte (HQA-032).
 - Eine Fehlermeldung am Ende einer Maske ist bei jeder Fenster- und Schriftgröße ganz zu sehen, ebenso die mit den Pfeiltasten gewählte Zeile eines langen Auswahlfelds (HQA-028).
@@ -36,7 +50,7 @@ Noch nicht veröffentlicht. Öffentlich verfügbar ist die Vorabversion 1.4.1.
 - **Ablage und CI (D124):** Alte Marketingbilder (`glide-1.0-*`, früheres `github-social-preview.png`) nach `assets/marketing/Archiv/1.0/`, überholte D62-Logos nach `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und zwei historische UX-01-Bilder nach `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/` verschoben. `ablagegroesse.py` und `projektseite_aufnahmen.py` erzwingen die Trennung dauerhaft.
 - „Neuerungen“ nennt die Änderungen von 1.4.2 auf Deutsch und Englisch.
 
-Technischer Stand: App 1.4.2, Glide-System V1.141.31, Glide Shell 0.24.0, Glide Bento 0.12.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.4.1.
+Technischer Stand: App 1.4.2, Glide-System V1.141.38, Glide Shell 0.24.0, Glide Bento 0.12.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.4.1.
 
 ## 1.4.1 – 25.12.2026
 

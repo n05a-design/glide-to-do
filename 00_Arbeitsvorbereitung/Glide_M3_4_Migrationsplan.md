@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.31 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.38 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -99,7 +99,7 @@ Ausgangsplanung vom 19.12.2026:
 - **Nachweis:** Vorher-/Nachher je Hauptansicht mit Zeilenzählung (kein Zeilenumbruch, keine Überlappung), D112/D113-Regressionssuiten.
 - **Rückkehr:** Revert je Ansicht.
 
-**Vorbereitet am 25.12.2026 für Glide 1.4.3. Umgesetzt ist nichts.** Zählung auf V1.141.24: 696 Abstandsargumente außerhalb von Dialogen in 148 Funktionen (Ausgangsmessung 678), davon 532 in `ListApp`. Die meisten stehen in `_render_home` (73), `create_ui` (35) und `render_detail_pane` (31).
+**Vorbereitet am 25.12.2026 für Glide 1.4.3.** Das Ergebnis steht unter den Arbeitspaketen. Zählung auf V1.141.24: 696 Abstandsargumente außerhalb von Dialogen in 148 Funktionen (Ausgangsmessung 678), davon 532 in `ListApp`. Die meisten stehen in `_render_home` (73), `create_ui` (35) und `render_detail_pane` (31).
 
 Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und Pinnwand, mit den Showcase-Daten (Linux/Tk 8.6, 1360 × 860, Textbeginn in Fensterpixeln). Als Arbeit gilt nur, was dieselbe Bedeutung hat und verschieden aussieht:
 
@@ -110,14 +110,14 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 | H3 | Karten beginnen verschieden weit unter der Kopfkachel | 11 px in Heute, Tabelle, Verspätet, Labels und Papierkorb; 19 px in Startseite, Vorlagen, Listen und Ordner, Notizen, Seiten und Zeichnungen | Ein Abstand `space.group` oder `space.control`; Startseite D112 bleibt maßgeblich | D |
 | H4 | Übersichtszeilen kürzen Namen auf 24 Zeichen, obwohl die Zeile rund 710 px breit ist | „Reisestempel · Lichtw...“, „Abendrunde · Offene F...“ | Die Grenze für Knopftexte (D61) gilt nicht für Objektnamen in Zeilen; nach Breite kürzen wie `text_fit.fit` | C |
 | H5 | „Verspätet“ stellt den Pfad vor die Aufgabe, der Aufgabentext fällt zuerst weg; „Labels“ macht es umgekehrt | „Stadtlicht · Fotorei... › Reiseplan — 5. Fotoauswahl für das“ | Aufgabe zuerst, Pfad danach | D |
-| H6 | Kopfkachel zeigt in Notizen, Seiten und Zeichnungen keine Suche, sonst schon | Kopfkachel 48 px niedriger | Klären, ob beabsichtigt; keine Änderung ohne Entscheidung | D |
+| H6 | Kopfkachel zeigt in Notizen, Seiten und Zeichnungen keine Suche, sonst schon | Kopfkachel 48 px niedriger | Suchfeld auch dort zeigen (Entscheidung des Inhabers vom 26.12.2026) | D |
 | H7 | Kalender: Titel und Schaltflächen stehen ohne Karte auf der Fensterfläche, Tagestexte kleben am Kartenrand | Textbeginn 292 px, 2 bis 3 px neben dem Rand; Wochenrückblick 310 px in einer Karte | Karte und Achse wie im Wochenrückblick; Kalenderkoordinaten bleiben unberührt | D |
 | H8 | Notizbuch: Das Suchfeld schrumpft auf einen Rest neben „Zeitraum: alle Tage“ | rund 45 px bei 1360 px Fensterbreite, Platzhalter zeigt „Suc“ | Mindestbreite für Suchfelder, Zeitraum bei Platzmangel in eine zweite Zeile | D |
 
 - **Reihenfolge.** H4, H5 und H8 zuerst, sie verlieren Inhalt oder Bedienbarkeit. Danach H7. Dann H1 bis H3 gemeinsam mit den Fensterresten aus HQA-024 (zwei Aktionsreihen, 720 px Breite bei 125 %).
 - **Ohne Befund.** Heute, Tabelle, Listenansicht, Galerie und Zeicheneditor zeigen auf ihren Zeilen keine abweichende Textachse. Kalender-, Zeichen- und Pinnwandkoordinaten bleiben ausgeschlossen.
 
-**Arbeitspakete für 1.4.3 (vorbereitet am 26.12.2026, nichts umgesetzt).** Jedes Paket beginnt mit einem Test, der den Messwert der Tabelle als Fehler zeigt.
+**Arbeitspakete für 1.4.3 (vorbereitet und umgesetzt am 26.12.2026, System V1.141.33).** Jedes Paket beginnt mit einem Test, der den Messwert der Tabelle als Fehler zeigt.
 
 | Paket | Befunde | Einstieg im Code | Abnahmekriterium |
 |---|---|---|---|
@@ -126,10 +126,23 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 | C Kalender | H7 | `render_calendar` (`panel` auf `bg`) | Titel und Schaltflächen in einer Karte, Textachse wie im Wochenrückblick; Tagesraster, Ziehen und Koordinaten unverändert |
 | D Achsen und Abstände | H1, H2, H3 | `render_pages_page` und die Geschwister für Notizen und Zeichnungen, Leerzeilen der Aufgabenlisten, `HOME_EDGE_GAP` | Bereichsüberschrift, Hinweis und Leerzeile auf einer Achse, ein Kartenabstand; Startseite nach D112 unverändert |
 | E Kleine Fenster | Reste aus HQA-024 | Aktionsreihen von Vorlagen sowie Listen und Ordnern (`template_actions`), Auswahlleiste | Alle Aktionen erreichbar bei 460 px Höhe und bei 720 px Breite |
+| F Suche in den Übersichten | H6 | `create_ui` (`search_frame`) und die Übersichten für Notizen, Seiten und Zeichnungen | Suchfeld an derselben Stelle und mit derselben Wirkung wie in den übrigen Ansichten, Kopfkachel gleich hoch; per Tastatur erreichbar, Inhalt auch bei kleinem Fenster erreichbar |
 
-- **Erst entscheiden.** H6 (fehlende Suche in Notizen, Seiten und Zeichnungen) ist eine Produktfrage des Inhabers. Ohne Entscheidung bleibt sie außerhalb von 1.4.3.
+- **H6 entschieden (26.12.2026).** Der Inhaber will das Suchfeld auch über Notizen, Seiten und Zeichnungen. Umsetzung als Paket F.
 - **Vor Paket D messen.** Globale Suche und Einstellungen, kleine Fenster und große Schrift, dazu Windows und macOS. Die Pakete A bis C hängen davon nicht ab.
 - **Aus den Gegentests zu 1.4.2.** Die Seitenleiste der Shell rundet beim Einblenden einer Zeile wie früher die Dialoge (Raster 12 px, HQA-028); eine Zeile am unteren Rand kann bis zu 6 px angeschnitten sein. Aus dem Code abgeleitet, noch nicht gemessen. Eine Korrektur ändert die Shell und braucht deren Versionsschritt.
+- **Ergebnis (V1.141.33, Linux/Tk 8.6, künstliche Daten).**
+  - A, C und F wie geplant. Die Messung für F zeigte zusätzlich, dass „Listen und Ordner“ kein Suchfeld hatte; es hat jetzt eines.
+  - B: Der Zeitraum wird bei Platzmangel zum Symbol mit Hinweistext, nicht zur zweiten Zeile. Eine zweite Zeile nähme dem Inhalt Höhe und bräche die einzeilige Werkzeugleiste (D61). Suchfeld 233 px bei 1360 px und 230 px bei 860 px Fensterbreite.
+  - D: Überschriften, Hinweise und Leerzeilen beginnen bei 310 px. Zwei Kartenabstände bleiben: 10 px in Ansichten mit Inhaltskarte (Vorgabe des Inhabers vom 02.11.2026, jetzt auch Notizen, Seiten und Zeichnungen) und 18 px in Kachelansichten nach der Startseite (D112).
+  - E: Fußaktionen, Fristenhinweis, Spalten des Wochenrückblicks und die globale Suche bis 740 × 460 erreichbar. Kleiner wird das Fenster nicht (HQA-024).
+- **Korrektur (V1.141.34).** Der Mac-Gegentest fand drei Abweichungen bei Fußaktionen, Suchfeld und Textachse; Ursachen und Messwerte im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Ab 1336 px Fensterbreite steht der Zeitraum jetzt ausgeschrieben neben der Suche.
+- **Korrektur (V1.141.35).** Der Windows-Gegentest fand das Suchfeld bei sehr großer Schrift um 1200 px fast verschwunden; Eingabe und Suche teilen sich die Zeile jetzt nur bei ausreichendem Platz ([QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md)).
+- **Korrektur (V1.141.36).** Zwei ältere Befunde aus demselben Gegentest: Startseite nach Größen- und Schriftwechsel zeitweise zu breit, „Einplanen“ mit Datum bei sehr großer Schrift gekürzt.
+- **Korrektur (V1.141.37).** Folge der Korrektur aus V1.141.35: Nach einem Sprung auf ein breites Fenster blieb die Werkzeugleiste zweizeilig.
+- **Gegentest abgeschlossen (V1.141.37), Reste behoben (V1.141.38).** Mac und Windows sind in allen Punkten grün. Zuletzt behoben: Kopfhöhe nach Schriftwechsel und wechselnde Höhe zweier Werkzeugzeilen.
+- **Vermessen ohne Befund.** Einstellungen bei 1360 × 860, 740 × 460 und 860 × 700 mit großer Schrift.
+- **Offen.** Sicht unter Windows und am Mac (R13 bis R16), Rundung der Seitenleiste in der Shell.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.
 
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung

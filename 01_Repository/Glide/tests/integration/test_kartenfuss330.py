@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory(prefix="glide-kartenfuss-") as ordner:
         def pruefen(von, nach):
             _oeffnen, erwartet = ansichten[nach]
             stand = zeilen()
-            search_expected = nach in ("Startseite", "Vorlagen")
+            search_expected = nach in ("Startseite", "Vorlagen", "Bibliothek", "Seitenübersicht")
             assert app.overview_search_row.winfo_ismapped() == search_expected, \
                 (von, nach, "Startseitensuche in Kopfkarte", app.overview_search_row.winfo_ismapped())
             if nach in ("Liste", "Tabelle"):

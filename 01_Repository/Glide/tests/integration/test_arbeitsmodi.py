@@ -10,7 +10,6 @@ das nicht.
 """
 import argparse
 import copy
-import faulthandler
 import hashlib
 import json
 from pathlib import Path
@@ -25,6 +24,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tests/tools"))
 from arbeitsmodi_gruppen import GRUPPEN, gruppen  # noqa: E402
+import stapelwaechter  # noqa: E402
 from showcase import BRIEFING_TITLE, MAIN_TITLE, NOTIZ_TITLE  # noqa: E402
 sys.path.insert(0, str(REPO / "tests/integration"))
 from test_uiux_paket import Lauf, knopf_befunde, knoepfe, sichtbarer_ausschnitt  # noqa: E402
@@ -4353,8 +4353,14 @@ def fall_titellaenge3504(lauf):
                     for button in buttons:
                         shown = "".join(button.itemcget(i, "text") for i in button.find_all()
                                         if button.type(i) == "text")
-                        assert shown.endswith("..."), ("Langer Titel ohne Auslassung", shown)
-                        assert len(shown) <= 24
+                        # Seit H4 (M3.4.4) nutzt ein Objektname die Zeile: ganz oder erst am Rand gekürzt.
+                        full = " ".join(button.text.split())
+                        if shown != full:
+                            assert shown.endswith("..."), ("Gekürzter Titel ohne Auslassung", shown)
+                            measure = lambda text: int(button.tk.call("font", "measure", button.font, text))
+                            longer = full[:len(shown) - 2] + "..."
+                            assert measure(longer) > button.winfo_width() - button.TEXT_INSET, (
+                                "Titel vor dem Zeilenrand gekürzt", shown, button.winfo_width())
                         for i in button.find_all():
                             if button.type(i) == "text":
                                 box = button.bbox(i)
@@ -6221,7 +6227,7 @@ def main():
         bericht_sichern()
         print(f"START {name}", flush=True)
         # Diagnose ohne geändertes Zeitlimit oder abgefangene Testfehler.
-        faulthandler.dump_traceback_later(120, repeat=True)
+        waechter_beenden = stapelwaechter.starten(120)
         with tempfile.TemporaryDirectory(prefix=f"glide-arbeitsmodi-{name}-") as daten:
             lauf = None
             try:
@@ -6251,7 +6257,7 @@ def main():
                     if hasattr(lauf, 'editor_host_trace'):
                         ergebnis['faelle'][name]['editor_host_trace'] = lauf.editor_host_trace
                     abbauen(lauf)
-        faulthandler.cancel_dump_traceback_later()
+        waechter_beenden()
         ergebnis["faelle"][name]["dauer_s"] = round(time.monotonic() - started, 3)
         ergebnis["faelle"][name]["gestartet_unix"] = wall_started
         print(f"ENDE {name}: {ergebnis['faelle'][name]['dauer_s']:.3f} s", flush=True)
