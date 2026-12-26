@@ -110,7 +110,7 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 | H3 | Karten beginnen verschieden weit unter der Kopfkachel | 11 px in Heute, Tabelle, Verspätet, Labels und Papierkorb; 19 px in Startseite, Vorlagen, Listen und Ordner, Notizen, Seiten und Zeichnungen | Ein Abstand `space.group` oder `space.control`; Startseite D112 bleibt maßgeblich | D |
 | H4 | Übersichtszeilen kürzen Namen auf 24 Zeichen, obwohl die Zeile rund 710 px breit ist | „Reisestempel · Lichtw...“, „Abendrunde · Offene F...“ | Die Grenze für Knopftexte (D61) gilt nicht für Objektnamen in Zeilen; nach Breite kürzen wie `text_fit.fit` | C |
 | H5 | „Verspätet“ stellt den Pfad vor die Aufgabe, der Aufgabentext fällt zuerst weg; „Labels“ macht es umgekehrt | „Stadtlicht · Fotorei... › Reiseplan — 5. Fotoauswahl für das“ | Aufgabe zuerst, Pfad danach | D |
-| H6 | Kopfkachel zeigt in Notizen, Seiten und Zeichnungen keine Suche, sonst schon | Kopfkachel 48 px niedriger | Klären, ob beabsichtigt; keine Änderung ohne Entscheidung | D |
+| H6 | Kopfkachel zeigt in Notizen, Seiten und Zeichnungen keine Suche, sonst schon | Kopfkachel 48 px niedriger | Suchfeld auch dort zeigen (Entscheidung des Inhabers vom 26.12.2026) | D |
 | H7 | Kalender: Titel und Schaltflächen stehen ohne Karte auf der Fensterfläche, Tagestexte kleben am Kartenrand | Textbeginn 292 px, 2 bis 3 px neben dem Rand; Wochenrückblick 310 px in einer Karte | Karte und Achse wie im Wochenrückblick; Kalenderkoordinaten bleiben unberührt | D |
 | H8 | Notizbuch: Das Suchfeld schrumpft auf einen Rest neben „Zeitraum: alle Tage“ | rund 45 px bei 1360 px Fensterbreite, Platzhalter zeigt „Suc“ | Mindestbreite für Suchfelder, Zeitraum bei Platzmangel in eine zweite Zeile | D |
 
@@ -126,8 +126,9 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 | C Kalender | H7 | `render_calendar` (`panel` auf `bg`) | Titel und Schaltflächen in einer Karte, Textachse wie im Wochenrückblick; Tagesraster, Ziehen und Koordinaten unverändert |
 | D Achsen und Abstände | H1, H2, H3 | `render_pages_page` und die Geschwister für Notizen und Zeichnungen, Leerzeilen der Aufgabenlisten, `HOME_EDGE_GAP` | Bereichsüberschrift, Hinweis und Leerzeile auf einer Achse, ein Kartenabstand; Startseite nach D112 unverändert |
 | E Kleine Fenster | Reste aus HQA-024 | Aktionsreihen von Vorlagen sowie Listen und Ordnern (`template_actions`), Auswahlleiste | Alle Aktionen erreichbar bei 460 px Höhe und bei 720 px Breite |
+| F Suche in den Übersichten | H6 | `create_ui` (`search_frame`) und die Übersichten für Notizen, Seiten und Zeichnungen | Suchfeld an derselben Stelle und mit derselben Wirkung wie in den übrigen Ansichten, Kopfkachel gleich hoch; per Tastatur erreichbar, Inhalt auch bei kleinem Fenster erreichbar |
 
-- **Erst entscheiden.** H6 (fehlende Suche in Notizen, Seiten und Zeichnungen) ist eine Produktfrage des Inhabers. Ohne Entscheidung bleibt sie außerhalb von 1.4.3.
+- **H6 entschieden (26.12.2026).** Der Inhaber will das Suchfeld auch über Notizen, Seiten und Zeichnungen. Umsetzung als Paket F.
 - **Vor Paket D messen.** Globale Suche und Einstellungen, kleine Fenster und große Schrift, dazu Windows und macOS. Die Pakete A bis C hängen davon nicht ab.
 - **Aus den Gegentests zu 1.4.2.** Die Seitenleiste der Shell rundet beim Einblenden einer Zeile wie früher die Dialoge (Raster 12 px, HQA-028); eine Zeile am unteren Rand kann bis zu 6 px angeschnitten sein. Aus dem Code abgeleitet, noch nicht gemessen. Eine Korrektur ändert die Shell und braucht deren Versionsschritt.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.
