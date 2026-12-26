@@ -142,6 +142,22 @@ def pack_page(app):
     frame.pack(fill="both", expand=True, pady=(app.CONTENT_TOOLBAR_GAP if card else app.HOME_EDGE_GAP, 0))
 
 
+def finish_page(app, card):
+    """Übersicht fertigstellen: Mausrad, Bildlaufbereich und Rollstand.
+
+    Der Inhalt meldet eine neue Höhe erst, wenn er sichtbar ist. Nach dem Rollen
+    lag eine kürzere Trefferliste sonst über dem Bild, zu sehen war eine leere
+    Fläche. Eine neue Ansicht oder Suche beginnt oben, ein Neuaufbau bleibt stehen.
+    """
+    app._bind_home_wheel(card)
+    page = (app.view_mode, app.overview_search_var.get())
+    position = app.home_canvas.yview()[0] if getattr(app, "_home_rendered_view", None) == page else 0
+    app._home_rendered_view = page
+    app.home_content.update_idletasks()
+    app._layout_home_canvas()
+    app.home_canvas.yview_moveto(position)
+
+
 def period_button_layout(row, others, full, compact, field):
     """True, wenn der Zeitraum neben dem Suchfeld nur noch als Symbol passt."""
     return 1 < row < others + full + field and full > compact
@@ -226,7 +242,11 @@ def compact_actions(app, specs):
         app._page_more_specs = rest
 
         def show_menu():
-            menu = app.build_menu(app.root, tuple((text.replace(" ▾", " …"), command) for text, command, *_ in rest))
+            # Wochenschritte sind namenlose Aufrufe; das Menü verlangt für sie eine Kennung.
+            menu = app.build_menu(app.root, tuple(
+                (text.replace(" ▾", " …"), command, "", f"overview.more.{index}")
+                if getattr(command, "__name__", "<lambda>") == "<lambda>" else (text.replace(" ▾", " …"), command)
+                for index, (text, command, *_) in enumerate(rest)))
             app._popup_at_widget(menu, app.template_actions)
         app._page_more_command = show_menu
     return shown + ((glide_i18n.t("editor.toolbar.more", "Mehr") + " ▾", app._page_more_command, "muted", 90),)
