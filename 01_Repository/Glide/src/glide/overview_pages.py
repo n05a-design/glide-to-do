@@ -256,6 +256,13 @@ def arrange_banner(banner, label, buttons, inset=14, gap=6, text_width=200):
     arrange()
 
 
+def fit_action(button):
+    """Fußaktion mindestens so breit wie ihre Beschriftung; bei großer Schrift fehlte sonst das Datumsende."""
+    button.fit_text = True
+    button._fit_width()
+    return button
+
+
 def compact_actions(app, specs):
     """Fußaktionen einer Kachelseite: Bei sehr niedrigem Fenster stehen die hinteren unter „Mehr“."""
     specs = tuple(specs)

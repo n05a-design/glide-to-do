@@ -30063,6 +30063,8 @@ class ListApp:
             if spalten != getattr(self, "_home_columns_rendered", None):
                 self._home_columns_rendered = spalten
                 self.refresh_home()
+                # Der Neuaufbau verarbeitet anstehende Größenänderungen; die Maße von oben gelten dann nicht mehr.
+                width, height = self.home_canvas.winfo_width(), self.home_canvas.winfo_height()
         # Der Änderungsverlauf füllt die Seite wie eine Liste: Seine Karte reicht
         # bis zur unteren Flucht, gescrollt wird in der Tabelle darin. Alle
         # übrigen Seiten behalten ihre natürliche Höhe (0) und scrollen als Ganzes.
@@ -33019,13 +33021,12 @@ class ListApp:
                 # Ohne Knöpfe keine Fläche: Bis 30.09.2026 stand bei nur zwei
                 # Aktionen rechts eine leere, gerahmte Leiste.
                 continue
-            required = sum(spec[3] for spec in pair) + 5
             group = self.make_rounded_container(
-                self.template_actions, radius=16, padding=7, width=required + 14,
-                auto_height=True, register=False,
-            )
-            buttons = [self._make_dialog_button(group.inner, text, command, color, width=width, height=38)
-                       for text, command, color, width in pair]
+                self.template_actions, radius=16, padding=7, width=1, auto_height=True, register=False)
+            buttons = [glide_overview.fit_action(self._make_dialog_button(
+                group.inner, text, command, color, width=width, height=38)) for text, command, color, width in pair]
+            required = sum(int(button.cget("width")) for button in buttons) + 5 * max(1, len(buttons) - 1)
+            group.configure(width=required + 14)
 
             def layout_pair(width, panel=group.inner, pair_buttons=buttons, needed=required):
                 # So viele Spalten, wie nebeneinander passen. Vorher stand bei
