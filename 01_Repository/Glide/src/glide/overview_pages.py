@@ -169,6 +169,29 @@ def requested_width(app, row, replace=None):
     return total
 
 
+def requested_height(app, row):
+    """Wunschhöhe einer Werkzeugzeile aus ihren Elementen; der Rahmen selbst meldet sie erst verzögert."""
+    heights = [0]
+    for widget in row.pack_slaves():
+        padding = app.root.tk.splitlist(str(widget.pack_info().get("pady", 0)).strip("()").replace(",", " "))
+        heights.append(widget.winfo_reqheight() + sum(
+            int(value) for value in (padding * 2 if len(padding) == 1 else padding)))
+    return max(heights)
+
+
+def settle_header(app):
+    """Kopfhöhe nach einem Schriftwechsel noch einmal messen.
+
+    Die erste Messung läuft mitten im Umbau. Einige Beschriftungen haben dann noch
+    die alte Höhe, und die feste Kopfhöhe behielte sie. Ein Zeitgeber statt
+    `after_idle`, weil der Umbau selbst Leerlaufaufgaben abarbeitet.
+    """
+    def measure():
+        app._header_fixed_height = app._subtitle_fixed_height = 0
+        app.schedule_fixed_layout_sync()
+    app.after_scope().after(1, measure)
+
+
 def search_field_width(app, font_object):
     """Breite, in der das Suchfeld seinen Platzhalter ganz zeigt."""
     return (font_object(root=app.root, font=app.search_entry.cget("font")).measure(app.search_placeholder_text)

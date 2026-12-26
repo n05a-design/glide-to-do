@@ -1,7 +1,7 @@
-# Glide-System V1.141.37
+# Glide-System V1.141.38
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.37 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.37` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.38 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.38` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.37 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.38** | 26.12.2026 | M3.4.4, Reste aus dem abgeschlossenen Gegentest: Die Kopfhöhe folgt jedem Schriftwechsel, zwei Werkzeugzeilen sind bei gleicher Breite immer gleich hoch. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.37** | 26.12.2026 | M3.4.4, Korrektur aus dem Windows-Nachtest: Eingabe und Suche stehen nach einem Breitensprung wie dem Maximieren wieder nebeneinander; die Aufteilung hängt nur von der Fensterbreite ab. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.36** | 26.12.2026 | M3.4.4, Restbefunde aus dem Windows-Gegentest: Der Startseiteninhalt übernimmt nach einem Neuaufbau die aktuelle statt der vorherigen Breite, Fußaktionen sind mindestens so breit wie ihre Beschriftung. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.35** | 26.12.2026 | M3.4.4, Korrektur aus dem Windows-Gegentest: Eingabe und Suche stehen nur nebeneinander, wenn auch die in die Eingabezeile gerückten Kopfknöpfe und der Platzhalter der Suche hineinpassen. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |

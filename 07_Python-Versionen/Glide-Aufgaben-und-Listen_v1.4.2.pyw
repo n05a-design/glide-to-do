@@ -57176,6 +57176,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self._header_fixed_height = 0
                 self._subtitle_fixed_height = 0
                 self._subtitle_reference_height = 0
+                glide_overview.settle_header(self)
             # Seit dem 02.11.2026 stehen die Labelchips in der Kartenecke; die
             # Unterzeile trägt nur noch Kennzahlen als Text. Die frühere
             # Chipreserve von 4 px schob den Inhalt bei 1280 × 800 über 15 %.
@@ -57350,7 +57351,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             overview_row = getattr(self, "overview_search_row", None)
             overview_height = (overview_row.winfo_reqheight()
                                if overview_row is not None and overview_row.winfo_manager() == "pack" else 0)
-            row_height = max([40, overview_height] + [widget.winfo_reqheight() for widget in rows])
+            row_height = max([40, overview_height] + [glide_overview.requested_height(self, widget) for widget in rows])
             if not rows:
                 row_height = max(row_height, self.tool_band_inner.winfo_reqheight())
                 # Die Werkzeugzeile hat keine Pack-Propagation. Ihre Höhe
