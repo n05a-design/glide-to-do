@@ -68,6 +68,10 @@ class Platz(unittest.TestCase):
         self.assertEqual([spec[0] for spec in pages.compact_actions(app, confirming)][:2], ["0", "Übernehmen"])
         self.assertEqual(pages.compact_actions(app, specs[:3]), specs[:3])
         self.assertEqual(pages.compact_actions(SimpleNamespace(height_density=lambda: "full"), specs), specs)
+        # Am Mac nennt Tk während der Größenänderung noch die alte Höhe; es zählt die gemeldete Stufe.
+        self.assertEqual(pages.compact_actions(SimpleNamespace(height_density=lambda: "minimal", _height_density="full"), specs), specs)
+        app = SimpleNamespace(height_density=lambda: "full", _height_density="minimal")
+        self.assertEqual(len(pages.compact_actions(app, specs)), 3)
 
 
 if __name__ == "__main__":

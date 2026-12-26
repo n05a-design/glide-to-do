@@ -227,6 +227,11 @@ class Hauptansichten(unittest.TestCase):
         self.assertEqual(len(self.footer_buttons()), 3)
         self.size(860, 860)
         self.assertEqual(len(self.footer_buttons()), 5)
+        # Gegenprobe Mac: Tk nennt beim Umbau noch die Höhe von vorher.
+        for height, stale, count in ((460, 860, 3), (860, 460, 5)):
+            with self.subTest(height=height), patch.object(self.root, "winfo_height", return_value=stale):
+                self.size(860, height)
+                self.assertEqual(len(self.footer_buttons()), count)
 
     def test_overdue_hint_keeps_its_actions(self):
         app = self.app
@@ -347,13 +352,41 @@ class Hauptansichten(unittest.TestCase):
     def test_notebook_search_fits_its_placeholder(self):
         app = self.app
         largest = list(app.UI_FONT_SIZE_CHOICES)[-1]
-        for width in (1360, 860):
-            for font in ("mittel", largest):
+        for width in (1360, 1280, 1240, 1200, 1160, 1040, 860):
+            for font in ("mittel", largest) if width in (1360, 1200, 860) else ("mittel",):
                 with self.subTest(width=width, font=font):
                     self.size(width, 860, font)
                     app.set_active_folder(self.book)
                     self.idle()
                     self.assertTrue(app.journal_filter_button.winfo_ismapped())
+                    field = self.mod.ui_font_object(root=self.root, font=app.search_entry.cget("font"))
+                    needed = field.measure(app.search_placeholder_text)
+                    self.assertGreaterEqual(app.search_entry.winfo_width(), needed)
+
+    def test_period_label_depends_on_the_width_only(self):
+        app = self.app
+        app.set_active_folder(self.book)
+        button, seen = app.journal_filter_button, {}
+        for width in (1600, 1440, 1360, 1280, 1200, 1040, 860, 1040, 1200, 1280, 1360, 1440, 1600):
+            self.size(width, 860)
+            for route in ("dragged", "opened"):
+                with self.subTest(width=width, route=route):
+                    if route == "opened":
+                        app.set_table_view()
+                        app.set_active_folder(self.book)
+                        self.idle()
+                    self.assertEqual(button.text, seen.setdefault(width, button.text))
+        self.assertEqual(seen[1600], button._accessible_name)
+        self.assertNotEqual(seen[1200], button._accessible_name)
+
+    def test_table_and_list_search_fit_their_placeholder(self):
+        app = self.app
+        for width in (1280, 1240, 1200, 1160):
+            for name, show in (("list", lambda: app.set_active_list(app.lists[-1]["id"])), ("table", app.set_table_view)):
+                with self.subTest(width=width, view=name):
+                    self.size(width, 860)
+                    show()
+                    self.idle()
                     field = self.mod.ui_font_object(root=self.root, font=app.search_entry.cget("font"))
                     self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
 

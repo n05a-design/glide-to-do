@@ -94,6 +94,38 @@ def render_sections(app, parent, sections, font):
     return table
 
 
+def inline_action_label(theme, master, text, command, font, wraplength=640, bg_key="card"):
+    """Ein Leertext, der selbst die Handlung ist: Akzentfarbe, Handzeiger, Klick, Enter und Leertaste."""
+    if command is None:
+        return tk.Label(master, text=text, bg=theme[bg_key], fg=theme["muted"], font=font(10),
+                        anchor="w", justify="left", wraplength=wraplength)
+    accent = theme.get("ui_accent", theme["accent"])
+    label = tk.Label(master, text=text, bg=theme[bg_key], fg=accent, font=font(10, "bold"), anchor="w",
+                     justify="left", wraplength=wraplength, cursor="hand2", takefocus=1, highlightthickness=1,
+                     highlightbackground=theme[bg_key], highlightcolor=accent)
+    # Der Fokusrahmen zählt zum Rand: Der Text beginnt trotzdem auf der Achse der Überschriften.
+    label.configure(padx=max(0, int(str(label.cget("padx"))) - 1))
+    label._accessible_name = text
+
+    def run(_event=None):
+        command()
+        return "break"
+    for sequence in ("<Button-1>", "<Return>", "<space>", "<KP_Enter>"):
+        label.bind(sequence, run)
+    label._inline_command = command
+    return label
+
+
+def align_labels(root, content, reference, inset=2):
+    """Gleicher Textbeginn auf jeder Plattform: Tk gibt Beschriftungen am Mac und unter Windows
+    einen breiteren Standardrand; die Zeilenhöhe bleibt unverändert."""
+    probe = tk.Label(reference)
+    top = int(str(probe.cget("pady"))) + int(str(probe.cget("bd")))
+    probe.destroy()
+    for option, value in (("borderWidth", 1), ("padX", inset - 1), ("padY", max(0, top - 1))):
+        root.option_add(f"*{content}*Label.{option}", value)
+
+
 def pack_page(app):
     """Inhalt und Fußaktionen einer Übersicht einpacken, die Aktionen vor dem Inhalt.
 
@@ -124,8 +156,13 @@ def sync_period_button(app, button, font_object, compact=44, gap=8):
     others = sum(app.packed_width(widget) + gap for widget in app.search_frame.pack_slaves()
                  if widget not in (button, app.search_border))
     field = (font_object(root=app.root, font=app.search_entry.cget("font")).measure(app.search_placeholder_text)
-             + app.search_border.winfo_reqwidth() - app.search_entry.winfo_reqwidth() + gap + 2 * gap)
-    narrow = period_button_layout(app.search_frame.winfo_width(), others, full, compact, field)
+             + 2 * app.search_border.inner_pad_x + 3 * gap)
+    # Gerechnet wird mit Wunschbreiten: Die gemessene Zeile hängt davon ab, was der
+    # Knopf gerade zeigt, und dieselbe Fensterbreite ergäbe je nach Weg Text oder Symbol.
+    row = app.content_toolbar.winfo_width()
+    if row >= app.TOOLBAR_ONE_ROW_WIDTH and app.input_frame.winfo_manager() == "pack":
+        row -= app.packed_width(app.input_frame) + gap
+    narrow = period_button_layout(row, others, full, compact, field)
     label, width = (app.ICONS["calendar"], compact) if narrow else (text, full)
     if button.text != label:
         button.min_width = compact
@@ -177,7 +214,9 @@ def arrange_banner(banner, label, buttons, inset=14, gap=6, text_width=200):
 def compact_actions(app, specs):
     """Fußaktionen einer Kachelseite: Bei sehr niedrigem Fenster stehen die hinteren unter „Mehr“."""
     specs = tuple(specs)
-    if app.height_density() != "minimal" or len(specs) <= 3:
+    # Die gemeldete Stufe, nicht die Fensterhöhe: Tk 9 nennt am Mac während der
+    # Größenänderung noch die alte Höhe, die Knöpfe blieben sonst eine Stufe zurück.
+    if (getattr(app, "_height_density", None) or app.height_density()) != "minimal" or len(specs) <= 3:
         return specs
     # Die bestätigende Aktion bleibt immer sichtbar, auch wenn sie hinten steht.
     first = sorted(range(len(specs)), key=lambda index: specs[index][2] != "confirm")[:2]
