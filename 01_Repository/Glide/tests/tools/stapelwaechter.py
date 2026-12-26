@@ -22,7 +22,7 @@ def starten(sekunden, datei=None):
 
     def wachen():
         while not ende.wait(sekunden):
-            print(f"Stapelauszug nach weiteren {sekunden} s, der Fall läuft weiter:", file=ziel, flush=True)
+            print(f"Timeout ({sekunden} s)! Stapelauszug, der Fall läuft weiter:", file=ziel, flush=True)
             faulthandler.dump_traceback(file=ziel, all_threads=True)
 
     faden = threading.Thread(target=wachen, name="stapelwaechter", daemon=True)

@@ -101,7 +101,7 @@ class PruefablaufTests(unittest.TestCase):
         logdir = self.root / "ausgabe"
         report = self.root / "arbeitsmodi.json"
         integration = Path(__file__).resolve().parents[1] / "integration"
-        code = f"""import sys,time,faulthandler
+        code = f"""import sys,time
 from types import SimpleNamespace
 sys.path.insert(0, {str(integration)!r})
 import test_arbeitsmodi as suite
@@ -115,8 +115,8 @@ def blockierender_fall(run):
     Path({str(report.with_suffix(".ready"))!r}).touch()
     time.sleep(30)
 suite.fall_werkzeugzeile=blockierender_fall
-dump=faulthandler.dump_traceback_later
-faulthandler.dump_traceback_later=lambda seconds,repeat=False: dump(.1,repeat=repeat)
+starten=suite.stapelwaechter.starten
+suite.stapelwaechter.starten=lambda sekunden: starten(.1)
 sys.argv=['test_arbeitsmodi.py','--fall','werkzeugzeile','--report',{str(report)!r}]
 suite.main()
 """

@@ -13,7 +13,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.38 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.141.38** | 26.12.2026 | M3.4.4, Reste aus dem abgeschlossenen Gegentest: Die Kopfhöhe folgt jedem Schriftwechsel, zwei Werkzeugzeilen sind bei gleicher Breite immer gleich hoch. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
+| **V1.141.38** | 26.12.2026 | M3.4.4, Reste aus dem abgeschlossenen Gegentest: Die Kopfhöhe folgt jedem Schriftwechsel, zwei Werkzeugzeilen sind bei gleicher Breite immer gleich hoch. T420 erweitert. Der Diagnosewächter der Prüfungen kann den Testprozess nicht mehr zum Absturz bringen (T422, T423). | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.37** | 26.12.2026 | M3.4.4, Korrektur aus dem Windows-Nachtest: Eingabe und Suche stehen nach einem Breitensprung wie dem Maximieren wieder nebeneinander; die Aufteilung hängt nur von der Fensterbreite ab. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.36** | 26.12.2026 | M3.4.4, Restbefunde aus dem Windows-Gegentest: Der Startseiteninhalt übernimmt nach einem Neuaufbau die aktuelle statt der vorherigen Breite, Fußaktionen sind mindestens so breit wie ihre Beschriftung. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.35** | 26.12.2026 | M3.4.4, Korrektur aus dem Windows-Gegentest: Eingabe und Suche stehen nur nebeneinander, wenn auch die in die Eingabezeile gerückten Kopfknöpfe und der Platzhalter der Suche hineinpassen. T420 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
@@ -242,7 +242,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.38 · Aufgabenformat 27 �
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 420 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 422 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1270,6 +1270,8 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T419 | [`test_feldfehler.py`](../../tests/integration/test_feldfehler.py) | HQA-028: Meldung direkt unter dem fehlerhaften Feld, Fokus im Feld, beides sichtbar und in Ruhe, in Inspektor, Schnellerfassung, Punktmaske und 14 Dialogen; Bildlauf bis zum Ende bei jeder Inhaltshöhe; HQA-029: Auswahl über alle Zeilen samt Griffspalte und gezeichneter Schriftfarbe; HQA-030: gesperrte Eingabe- und Auswahlfelder in beiden Designs. Drei Läufe bei 1280 × 720 und 960 × 540, größte Schrift, DE und EN (Teil von `pruefen.SUITEN`) |
 | T420 | [`test_hauptansichten143.py`](../../tests/integration/test_hauptansichten143.py) | M3.4.4: Suche in allen Übersichten, ganze Objektnamen, Aufgabe vor Pfad, gemeinsame Textachse, Kalenderkopf, Notizbuchsuche; Fußaktionen, Fristenhinweis, Wochenrückblick und globale Suche bis 740 × 460 (Teil von `pruefen.SUITEN`) |
 | T421 | [`test_overview_pages.py`](../../tests/unit/test_overview_pages.py) | M3.4.4 ohne Tk: Filterregeln der Übersichten, Zeitraumknopf, Reihen des Fristenhinweises, Fußaktionen unter „Mehr“, Spaltenabstand und Pfadkürzung |
+| T422 | [`stapelwaechter.py`](../../tests/tools/stapelwaechter.py) | Stapelauszug langsamer Prüffälle aus einem Python-Thread mit GIL; ändert kein Zeitlimit und beendet nichts |
+| T423 | [`test_stapelwaechter.py`](../../tests/tools/test_stapelwaechter.py) | Der Prozess übersteht dichte Auszüge bei laufendem Stapel; keine Suite nutzt den GIL-losen Dauerauszug |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
