@@ -24586,9 +24586,8 @@ class ListApp:
             hover_text = self.theme["selection_text" if selected else "text"]
             # PERF-01: nur bei geänderten Farben neu zeichnen (Auswahl, Hover, Design).
             farben = (background, foreground, hover_text)
-            if getattr(button, "_row_action_colors", None) == farben and band.cget("bg") == background:
+            if (button.bg_color, button.text_color, button.hover_text_color) == farben and band.cget("bg") == background:
                 continue
-            button._row_action_colors = farben
             band.configure(bg=background)
             button.set_theme(background, foreground, border_color=foreground,
                              hover_fill=background, hover_text_color=hover_text)

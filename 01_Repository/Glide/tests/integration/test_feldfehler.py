@@ -527,6 +527,15 @@ def auswahl(lauf):
         _x, oben, _breite, _hoehe = tree.bbox(zeilen[0])
         _x, unten, _breite, hoehe = tree.bbox(zeilen[-1])
         assert all(band.winfo_height() == unten + hoehe - oben for band in griff), "Griffspalte reicht über alle Zeilen"
+    # Einstellungen speichern setzt das Design neu; der Griffknopf der ausgewählten Zeile behält deren Farbe.
+    tree.selection_set(punkt)
+    lauf.ruhe()
+    app.apply_theme()
+    app.show_quick_plan_row()
+    lauf.ruhe()
+    knoepfe = [knopf for knopf in app._row_action_buttons if knopf._row_owner == punkt]
+    assert knoepfe and all(str(knopf.cget("bg")) == app.theme["selection"] for knopf in knoepfe), \
+        ("Griffknopf nach dem Speichern", [str(knopf.cget("bg")) for knopf in knoepfe])
     if sys.platform.startswith("linux"):
         gezeichnet(lauf, punkt, zeilen)
     farben = tree.tag_configure("selected_line")

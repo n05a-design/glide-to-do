@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.31
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -314,6 +314,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.31
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Auswahl“ in `test_feldfehler.py`, auf 1.4.2 vor der Korrektur rot; `test_task_selection.py` prüft die Färbung ohne Tk.
 - **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** Alle Zeilen waren eingefärbt, die erste behielt im hellen Design aber ihre dunkle Schrift (Kontrast 3,2 statt 4,9). Bei Tk gewinnt der zuerst angelegte Farbtag, die Auswahlfarbe stand zuletzt. Sie steht jetzt vor allen Textfarben. Unter Windows überdeckte aus demselben Grund die Hoverfarbe die weiteren Zeilen, solange die Maus auf dem Punkt stand. `test_feldfehler.py` liest die gezeichnete Farbe vom Bildschirm, vorher rot.
 - **Nachtrag V1.141.30 (macOS-Gegentest auf `407a69f6`).** Schrift und Flächen aller Zeilen sind am Mac bestätigt. Die schmale Griffspalte links blieb neben den Folgezeilen weiß, weil ihr Farbband nur so hoch wie die erste Zeile war. Es reicht jetzt über alle sichtbaren Zeilen (`task_selection.lines_height`). `test_feldfehler.py` misst die Höhe, vorher rot.
+- **Nachtrag V1.141.32 (Windows-Gegentest auf `bb57b79e`).** Nach dem Speichern der Einstellungen stand der Griffknopf weiß in der ausgewählten Zeile, auch schon in 1.4.1. Glide verglich mit einer gemerkten Farbe, die das Neusetzen des Designs am Knopf bereits überschrieben hatte. Verglichen wird jetzt die tatsächliche Farbe des Knopfs. `test_feldfehler.py` prüft den Ablauf, vorher rot.
 
 ## HQA-030 – Schwarze Felder im schreibgeschützten Bestand
 
@@ -342,7 +343,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.31
 - **Ursache.** Inspektor und Nebenansicht halten rechts neben dem Inhalt Platz frei. Wechselte man mit offenen Details zur Startseite, in eine Übersicht oder zur Pinnwand, merkte sich Glide die Liste samt diesem Platz und stellte sie so wieder her: 366 px blieben leer, beim nächsten Mal 732 px. Der Windows-Gegentest maß bei 1920 px Fensterbreite 1558, 1192 und 826 px. Beim Rückweg mit offener Nebenansicht kehrte zusätzlich die Startseite unter der Liste zurück und nahm ihr die halbe Höhe.
 - **Korrektur.** Glide gibt den Platz vor jedem Merken und vor jedem Zurückholen frei. Einordnung D.
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** `test_sidebar_teil04.py` geht mit Details, mitlaufenden Details und Nebenansicht zu sieben Zielen und zurück, im schmalen Fenster zu drei; vorher rot.
-- **Gegentest.** macOS auf `407a69f6`: 52 zufällige Runden bei 900 bis 1536 px Fensterbreite ohne Befund; dasselbe Skript findet im alten Stand elf Fehler in 15 Runden. Windows steht aus.
+- **Gegentest.** macOS auf `407a69f6`: 52 zufällige Runden bei 900 bis 1536 px Fensterbreite ohne Befund; dasselbe Skript findet im alten Stand elf Fehler in 15 Runden. Windows auf `407a69f6`: 540 Rückwege in vier Fenstergrößen, Breite unverändert, Höhe nur bei 900 × 800 einmalig um 6 px anders und ohne Wachstum.
 
 ## HQA-033 – Designwechsel bricht im Glasdesign ab
 
