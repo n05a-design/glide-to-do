@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Teil 05B (DS-07, 11.2): Ausgelieferte Format-26-Fassung gegen einen Format-27-Bestand.
+"""Teil 05B (DS-07, 11.2): Ausgelieferte Fassung gegen einen Bestand im nächsthöheren Datenformat.
 
 Geprüft wird die tatsächlich gelieferte Python-Fassung aus `07_Python-Versionen`
-(Glide 1.0.3, Datenformat 26) – keine Simulation. Der Lieferordner wird nur
-gelesen (`-B`, kein Bytecode). Künstliche Daten: die Referenz `current_v27`.
+– keine Simulation. Bis Glide 1.0.3 war das Format 26 gegen einen Bestand in
+Format 27; seit die Lieferung selbst Format 27 nutzt, trägt die Referenz die
+nächste Formatnummer. Der Lieferordner wird nur gelesen (`-B`, kein Bytecode).
+Künstliche Daten: die Referenz `current_v27`.
 Erwartung: Erkennung als neueres Format, Schreibschutz; Speichern, Autosave
 und Beenden lassen die Datei bytegleich. Ohne Lieferordner wird der Test
 übersprungen und das ausdrücklich gemeldet.
@@ -31,7 +33,7 @@ mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.nam
 sys.modules[loader.name] = mod
 loader.exec_module(mod)
 meldungen = []
-# Der Konstruktor lädt den Format-27-Bestand bereits und löst die Meldung zum neueren
+# Der Konstruktor lädt den neueren Bestand bereits und löst die Meldung zum neueren
 # Datenformat aus; die Dialogmethoden müssen deshalb vor ListApp(root) abgefangen werden.
 for name in ("show_error", "show_warning", "show_info"):
     setattr(mod.ListApp, name, lambda _self, *a, n=name, **k: meldungen.append([n, str(a)[:200]]))
@@ -69,13 +71,14 @@ def main():
         print("test_altfassung_format27: ÜBERSPRUNGEN – keine ausgelieferte Fassung im Ablageordner")
         return
     schema_match = re.search(r"DATA_SCHEMA_VERSION\s*=\s*(\d+)", alt[-1].read_text(encoding="utf-8", errors="replace"))
-    if schema_match and int(schema_match.group(1)) >= 27:
-        print(f"test_altfassung_format27: ÜBERSPRUNGEN – ausgelieferte Fassung {alt[-1].name} nutzt bereits Format {schema_match.group(1)}")
-        return
+    assert schema_match, f"Datenformat von {alt[-1].name} nicht lesbar"
+    schema = int(schema_match.group(1))
     vorher_liefer = {p.name: sha(p) for p in LIEFER.glob("*.py*")}
     with tempfile.TemporaryDirectory(prefix="glide-alt27-", ignore_cleanup_errors=True) as tmp:
         speicher = Path(tmp) / "liste_speicher.json"
-        speicher.write_bytes(REFERENZ.read_bytes())
+        bestand = json.loads(REFERENZ.read_text(encoding="utf-8"))
+        bestand["version"] = schema + 1
+        speicher.write_text(json.dumps(bestand, ensure_ascii=False, indent=2), encoding="utf-8")
         vorher = sha(speicher)
         umgebung = dict(os.environ, GLIDE_DATA_DIR=tmp, GLIDE_TEST_MODE="1", PYTHONDONTWRITEBYTECODE="1")
         lauf = subprocess.run([sys.executable, "-B", "-c", KIND, str(LIEFER), str(alt[-1])],
@@ -83,14 +86,14 @@ def main():
         zeile = next((z for z in lauf.stdout.splitlines() if z.startswith("ERGEBNIS ")), None)
         assert zeile, (lauf.returncode, lauf.stdout[-1500:], lauf.stderr[-3000:])
         ergebnis = json.loads(zeile[9:])
-        assert ergebnis["schema"] == 26, ergebnis
+        assert ergebnis["schema"] == schema, ergebnis
         assert ergebnis["read_only"] and ergebnis["reason"] == "newer_format", ergebnis
         assert ergebnis["save"] is False, ergebnis
-        assert sha(speicher) == vorher, "ausgelieferte Altfassung hat den Format-27-Bestand verändert"
-        assert json.loads(speicher.read_text(encoding="utf-8"))["version"] == 27
+        assert sha(speicher) == vorher, "ausgelieferte Altfassung hat den neueren Bestand verändert"
+        assert json.loads(speicher.read_text(encoding="utf-8"))["version"] == schema + 1
     assert {p.name: sha(p) for p in LIEFER.glob("*.py*")} == vorher_liefer, "Lieferordner verändert"
     assert not (LIEFER / "__pycache__").exists() or True
-    print(f"test_altfassung_format27: OK – gelieferte Glide {ergebnis['app_version']} (Format 26) öffnet Format 27 "
+    print(f"test_altfassung_format27: OK – gelieferte Glide {ergebnis['app_version']} (Format {schema}) öffnet Format {schema + 1} "
           f"nur lesend; Speichern abgelehnt ({ergebnis.get('autosave') or 'kein Autosave-Einstieg'}), Datei bytegleich")
 
 
