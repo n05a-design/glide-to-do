@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.38 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -41,7 +41,7 @@ Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordi
 - **Tests/Nachweis/Abnahme/Rückkehr:** wie M3.4.1; zusätzlich Import/Export-Abläufe der Suiten unverändert grün. Aufteilung in drei Teilpakete (Verwaltung, Austausch, Info) empfohlen, je ein PR.
 
 ### M3.4.2b – komplexe Masken
-**Umgesetzt in System V1.141.23 (25.12.2026), nativer Gegentest und persönliche Abnahme offen.** Ausgangsmessung 19.12.2026: 16 Funktionen, 150 Argumente. Geprüft sind 22 Zustände, jeder in natürlicher und in kleinster Größe, bei 100 % DE, 150 % DE und EN, 200 % DE, auf 1280 × 720 und 960 × 540, dort auch mit sehr großer Schrift (`tests/tools/dialog_messung.py --masken`, Linux/Tk 8.6, künstliche Daten).
+**Umgesetzt in System V1.141.23 (25.12.2026), native Restbefunde auf Mac und Windows nachgeprüft, persönliche Mac-Restabnahme 1.4.2 bestätigt, Windows offen.** Ausgangsmessung 19.12.2026: 16 Funktionen, 150 Argumente. Geprüft sind 22 Zustände, jeder in natürlicher und in kleinster Größe, bei 100 % DE, 150 % DE und EN, 200 % DE, auf 1280 × 720 und 960 × 540, dort auch mit sehr großer Schrift (`tests/tools/dialog_messung.py --masken`, Linux/Tk 8.6, künstliche Daten).
 
 **Soll für alle Masken:** Aktionsleiste immer sichtbar und rechtsbündig, Inhalt scrollt, Texte brechen um statt abzuschneiden, Felder einer Zeile beginnen auf einer Achse, der Bildlauf folgt dem Tastaturfokus. Funktionen, Feldreihenfolge, Fehlerprüfung, Abbruch und Übernahme bleiben gleich. Abstände wurden nur dort geändert, wo ein Mangel gemessen ist.
 
@@ -63,7 +63,7 @@ Nicht migriert wird alles aus `EXCLUDED` (Nullabstände, Zeichen-/Kalenderkoordi
 - **Offen.** Lauf auf Windows und macOS, persönliche Abnahme.
 
 ### M3.4.3 – Gemeinsame Komponenten und Hilfen
-**Umgesetzt in System V1.141.24 (25.12.2026) mit Shell 0.24.0 und Bento 0.12.0, nativer Gegentest und persönliche Abnahme offen.** Vor jeder Änderung wurden die Aufrufer der Hilfe gezählt und gemessen. Geändert ist nur, was dort uneinheitlich oder abgeschnitten war. Die Standardmaße der Hilfen und `DEFAULT_TOKENS` sind unverändert.
+**Umgesetzt in System V1.141.24 (25.12.2026) mit Shell 0.24.0 und Bento 0.12.0, native Restbefunde auf Mac und Windows nachgeprüft, persönliche Mac-Restabnahme 1.4.2 bestätigt, Windows offen.** Vor jeder Änderung wurden die Aufrufer der Hilfe gezählt und gemessen. Geändert ist nur, was dort uneinheitlich oder abgeschnitten war. Die Standardmaße der Hilfen und `DEFAULT_TOKENS` sind unverändert.
 
 | Baustein | Befund | Änderung | Einordnung |
 |---|---|---|---|
@@ -140,13 +140,23 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 - **Korrektur (V1.141.35).** Der Windows-Gegentest fand das Suchfeld bei sehr großer Schrift um 1200 px fast verschwunden; Eingabe und Suche teilen sich die Zeile jetzt nur bei ausreichendem Platz ([QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md)).
 - **Korrektur (V1.141.36).** Zwei ältere Befunde aus demselben Gegentest: Startseite nach Größen- und Schriftwechsel zeitweise zu breit, „Einplanen“ mit Datum bei sehr großer Schrift gekürzt.
 - **Korrektur (V1.141.37).** Folge der Korrektur aus V1.141.35: Nach einem Sprung auf ein breites Fenster blieb die Werkzeugleiste zweizeilig.
-- **Gegentest abgeschlossen (V1.141.37), Reste behoben (V1.141.38).** Mac und Windows sind in allen Punkten grün. Zuletzt behoben: Kopfhöhe nach Schriftwechsel und wechselnde Höhe zweier Werkzeugzeilen.
+- **Gegentest abgeschlossen (V1.141.37), Reste behoben (V1.141.38).** Die Gegenprobe auf beiden Plattformen gilt für V1.141.37. Für V1.141.38 prüft T420 die Kopfhöhe nach Schriftwechsel und den Höhenvergleich zweier Werkzeugzeilen. Windows und Linux bestanden in Lauf 51959462145, die native Mac-Gegenprobe steht aus. Der Mac-Paketstart deckt sie nicht ab.
 - **Vermessen ohne Befund.** Einstellungen bei 1360 × 860, 740 × 460 und 860 × 700 mit großer Schrift.
-- **Offen.** Sicht unter Windows und am Mac (R13 bis R16), Rundung der Seitenleiste in der Shell.
+- **Offen.** R13 bis R15 auf Mac und Windows, R16 nur auf Windows. Die vermutete Rundung der Shell-Standardnavigation wurde unter Windows bestätigt (bis 5 px) und in Shell 0.24.1 korrigiert. Gegenprobe auf Mac und Linux offen.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.
 
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung
 Entfernen toter Parameter, Dokumentation der Rollennutzung je Ansicht (Rollenreferenz ergänzt um „genutzt von“), Entscheidung über die Übernahme der Bento-Projektion durch den Host, **vollständige Plattformqualifizierung** (macOS, Windows, Linux-Hintergrundlauf) auf dem geschlossenen Integrationskandidaten, Versions- und Auslieferungsentscheidung (Glide 1.4 nur auf ausdrückliche Freigabe).
+
+#### Entscheidungsvorlage zur Projektion (26.12.2026, noch offen)
+
+Glide liefert über `ListApp.bento_host_providers` und `ui_design.bento_token_values` die Werte für Startseite und Galerie. `BentoContext.refresh_from_host` führt sie durch `BentoTokens.from_host`. Die 28 Einträge aus `design_projection.contract_values()` bilden die neutralen Shell-Rollen auf Bento ab. Sie entsprechen den Vorgaben von Bento. Der Host setzt zusätzlich eigene Grenzen für Titel, Knöpfe, Kartenbreiten und Abstände.
+
+- **Beibehalten** erhält die bisherigen Abhängigkeiten und lässt doppelte Standardwerte im Host. Das bleibt bis zur Entscheidung der geltende Weg.
+- **Übernehmen** würde gemeinsame Werte an einer Stelle pflegen. Dafür die Projektion im vorhandenen Provider zuerst einlesen, die geprüften Hostwerte zuletzt anwenden. Shell bleibt unabhängig von Bento. Die Host-Abhängigkeit von beiden kompatiblen Paketen und das Verhalten bei künftigen Rollenänderungen werden explizit. Eine zweite Skala im Host ist unnötig.
+- **Prüfung und Rückweg** vor Freigabe alle effektiven Token mit und ohne Hostüberschreibungen vergleichen, ungültige Werte, DE/EN, hell/dunkel, große Schrift, Fokus, Kartenumbrüche und Randbreiten in Startseite und Galerie nativ prüfen. Kalender- und Zeichenkoordinaten, D61, D112, D113 und D115 erhalten. Bei Abweichung den bisherigen Provider wieder anschließen. Kein Datenwechsel. Consumer erst per getrennt freigegebenem Checkpoint.
+
+Das Formulargerüst bleibt vorläufig im Host. Mehrere Glide-Dialoge belegen Wiederverwendung innerhalb der App. Für Etappe B erst je Host dieselbe Anforderung an Bildlauf, Fokus, Fußaktionen und Größenwechsel nachweisen. Die gemeldete enge Einstellungszeile allein begründet keine gemeinsame Formular-API.
 
 ## 4. Reihenfolge, Abhängigkeiten, Prüfökonomie
 
