@@ -116,7 +116,21 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 
 - **Reihenfolge.** H4, H5 und H8 zuerst, sie verlieren Inhalt oder Bedienbarkeit. Danach H7. Dann H1 bis H3 gemeinsam mit den Fensterresten aus HQA-024 (zwei Aktionsreihen, 720 px Breite bei 125 %).
 - **Ohne Befund.** Heute, Tabelle, Listenansicht, Galerie und Zeicheneditor zeigen auf ihren Zeilen keine abweichende Textachse. Kalender-, Zeichen- und Pinnwandkoordinaten bleiben ausgeschlossen.
-- **Noch zu messen.** Globale Suche und Einstellungen, kleine Fenster und große Schrift, dazu Windows und macOS.
+
+**Arbeitspakete für 1.4.3 (vorbereitet am 26.12.2026, nichts umgesetzt).** Jedes Paket beginnt mit einem Test, der den Messwert der Tabelle als Fehler zeigt.
+
+| Paket | Befunde | Einstieg im Code | Abnahmekriterium |
+|---|---|---|---|
+| A Inhalt nicht verlieren | H4, H5 | `render_overview_sections` und `RoundedButton` (`BUTTON_TEXT_MAX_CHARS`, `glide_design.display_title`); Zeilentext in `refresh_task_overview` (`source_title` vor dem Aufgabentext, außer in der Tagesansicht; gilt auch für den Eingangsabschnitt in „Heute“) | Ein Objektname in einer Übersichtszeile endet erst am Zeilenrand mit „…“, Knopftexte behalten ihre Grenze (D61). Bei Platzmangel bleibt in „Verspätet“ der Aufgabentext, der Pfad kürzt |
+| B Notizbuchsuche | H8 | `create_ui` (`search_frame`, `journal_filter_button` mit 190 px) | Suchfeld mindestens so breit wie sein Platzhalter bei 1360 und 860 px, normaler und größter Schrift |
+| C Kalender | H7 | `render_calendar` (`panel` auf `bg`) | Titel und Schaltflächen in einer Karte, Textachse wie im Wochenrückblick; Tagesraster, Ziehen und Koordinaten unverändert |
+| D Achsen und Abstände | H1, H2, H3 | `render_pages_page` und die Geschwister für Notizen und Zeichnungen, Leerzeilen der Aufgabenlisten, `HOME_EDGE_GAP` | Bereichsüberschrift, Hinweis und Leerzeile auf einer Achse, ein Kartenabstand; Startseite nach D112 unverändert |
+| E Kleine Fenster | Reste aus HQA-024 | Aktionsreihen von Vorlagen sowie Listen und Ordnern (`template_actions`), Auswahlleiste | Alle Aktionen erreichbar bei 460 px Höhe und bei 720 px Breite |
+
+- **Erst entscheiden.** H6 (fehlende Suche in Notizen, Seiten und Zeichnungen) ist eine Produktfrage des Inhabers. Ohne Entscheidung bleibt sie außerhalb von 1.4.3.
+- **Vor Paket D messen.** Globale Suche und Einstellungen, kleine Fenster und große Schrift, dazu Windows und macOS. Die Pakete A bis C hängen davon nicht ab.
+- **Aus den Gegentests zu 1.4.2.** Die Seitenleiste der Shell rundet beim Einblenden einer Zeile wie früher die Dialoge (Raster 12 px, HQA-028); eine Zeile am unteren Rand kann bis zu 6 px angeschnitten sein. Aus dem Code abgeleitet, noch nicht gemessen. Eine Korrektur ändert die Shell und braucht deren Versionsschritt.
+- **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.
 
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung
 Entfernen toter Parameter, Dokumentation der Rollennutzung je Ansicht (Rollenreferenz ergänzt um „genutzt von“), Entscheidung über die Übernahme der Bento-Projektion durch den Host, **vollständige Plattformqualifizierung** (macOS, Windows, Linux-Hintergrundlauf) auf dem geschlossenen Integrationskandidaten, Versions- und Auslieferungsentscheidung (Glide 1.4 nur auf ausdrückliche Freigabe).
