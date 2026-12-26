@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.36 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.37 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Abnahme ist offen, M3.4.4 folgt mit 1.4.3. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -139,6 +139,7 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 - **Korrektur (V1.141.34).** Der Mac-Gegentest fand drei Abweichungen bei Fußaktionen, Suchfeld und Textachse; Ursachen und Messwerte im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Ab 1336 px Fensterbreite steht der Zeitraum jetzt ausgeschrieben neben der Suche.
 - **Korrektur (V1.141.35).** Der Windows-Gegentest fand das Suchfeld bei sehr großer Schrift um 1200 px fast verschwunden; Eingabe und Suche teilen sich die Zeile jetzt nur bei ausreichendem Platz ([QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md)).
 - **Korrektur (V1.141.36).** Zwei ältere Befunde aus demselben Gegentest: Startseite nach Größen- und Schriftwechsel zeitweise zu breit, „Einplanen“ mit Datum bei sehr großer Schrift gekürzt.
+- **Korrektur (V1.141.37).** Folge der Korrektur aus V1.141.35: Nach einem Sprung auf ein breites Fenster blieb die Werkzeugleiste zweizeilig.
 - **Vermessen ohne Befund.** Einstellungen bei 1360 × 860, 740 × 460 und 860 × 700 mit großer Schrift.
 - **Offen.** Sicht unter Windows und am Mac (R13 bis R16), Rundung der Seitenleiste in der Shell.
 - **Feste Prüfungen.** `test_sidebar_teil04.py` (Listenfläche nach jedem Wechsel) und `test_feldfehler.py` (keine Plattformfarben) laufen bei jedem Paket mit.

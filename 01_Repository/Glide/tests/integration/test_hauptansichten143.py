@@ -483,6 +483,42 @@ class Hauptansichten(unittest.TestCase):
                         self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
         self.assertIn((True, True), docked)
 
+    def test_toolbar_rows_depend_only_on_the_width(self):
+        """Ein Sprung wie beim Maximieren führt zur selben Aufteilung wie das Öffnen in dieser Größe."""
+        app = self.app
+        views = {"list": lambda: app.set_active_list(app.lists[-1]["id"]), "table": app.set_table_view,
+                 "notebook": lambda: app.set_active_folder(self.book)}
+        for font in ("mittel", list(app.UI_FONT_SIZE_CHOICES)[-1]):
+            for name, show in views.items():
+                expected = {}
+                for width in (1000, 1280, 1360):
+                    self.size(width, 860, font)
+                    app.set_notes_view()
+                    self.idle()
+                    show()
+                    self.idle()
+                    expected[width] = app.content_toolbar.winfo_height()
+                for start, width in ((860, 1280), (1000, 1280), (1000, 1360), (1360, 1000), (1600, 1280)):
+                    with self.subTest(view=name, font=font, start=start, width=width):
+                        self.size(start, 860)
+                        self.size(width, 860)
+                        self.assertEqual(app.content_toolbar.winfo_height(), expected[width])
+
+    def test_moved_header_buttons_arrange_the_toolbar_again(self):
+        """Meldet Tk die Kopfbreite zuletzt, war die Leiste noch mit den Knöpfen darin aufgeteilt."""
+        app = self.app
+        app.set_active_list(app.lists[-1]["id"])
+        self.size(1280, 860)
+        height = app.content_toolbar.winfo_height()
+        with patch.object(self.mod, "ui_font_object", lambda *_args, **_options: SimpleNamespace(measure=lambda _text: 900)):
+            app.sync_tool_band()
+            self.idle()
+            self.assertTrue(app._header_actions_docked)
+        self.assertGreater(app.content_toolbar.winfo_height(), height)
+        app.sync_header_action_host()
+        self.idle()
+        self.assertEqual(app.content_toolbar.winfo_height(), height)
+
     def test_table_and_list_search_fit_their_placeholder(self):
         app = self.app
         for width in (1280, 1240, 1200, 1160):
