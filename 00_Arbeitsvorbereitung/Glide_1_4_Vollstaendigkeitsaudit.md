@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
-**Aktueller Status (26.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). 1.4.2 liegt als Entwicklungsstand in `main`, die persönliche Restabnahme ist offen ([Prüfliste](Glide_Manuelle_Pruefung.md#persönliche-restabnahme-142)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
+**Aktueller Status (26.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). 1.4.2 liegt als Entwicklungsstand in `main`, die persönliche Restabnahme am Mac ist seit dem 26.12.2026 abgeschlossen, Windows-Sichtabnahme und Screenreader sind offen ([Prüfliste](Glide_Manuelle_Pruefung.md#persönliche-restabnahme-142)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 
