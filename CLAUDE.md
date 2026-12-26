@@ -2,7 +2,7 @@
 
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
-Stand 26.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.34 · Glide Bento 0.12.0 · Glide Shell 0.24.0
+Stand 26.12.2026 · Glide 1.4.2 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.35 · Glide Bento 0.12.0 · Glide Shell 0.24.0
 
 Aktueller Quell-, Prüf- und Lieferstand: [Übergabe](00_Arbeitsvorbereitung/Glide_Uebergabe.md) und [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md). Aufgabenstatus und konkrete Gitautorisierung stehen im [Entwicklungsplan](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) sowie im [Meilenstein-Plan v1.0](00_Arbeitsvorbereitung/Glide_Meilenstein_v1_Plan.md).
 

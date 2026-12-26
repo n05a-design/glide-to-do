@@ -9,6 +9,7 @@ import unittest
 from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
@@ -425,6 +426,32 @@ class Hauptansichten(unittest.TestCase):
                     self.assertEqual(button.text, seen.setdefault(width, button.text))
         self.assertEqual(seen[1600], button._accessible_name)
         self.assertNotEqual(seen[1200], button._accessible_name)
+
+    def test_search_stays_readable_while_the_window_shrinks(self):
+        app = self.app
+        largest = list(app.UI_FONT_SIZE_CHOICES)[-1]
+        original = self.mod.ui_font_object
+
+        def wide_title(*args, **options):
+            """Titel wie unter Windows bei sehr großer Schrift: Die Kopfknöpfe rücken schon bei 1220 px herunter."""
+            font = original(*args, **options)
+            if str(options.get("font")) == str(app.title_label.cget("font")):
+                return SimpleNamespace(measure=lambda text: font.measure(text) + 290)
+            return font
+        docked = set()
+        with patch.object(self.mod, "ui_font_object", wide_title):
+            for name, show in (("list", lambda: app.set_active_list(app.lists[-1]["id"])), ("table", app.set_table_view),
+                               ("notebook", lambda: app.set_active_folder(self.book))):
+                self.size(1280, 860, largest)
+                show()
+                self.idle()
+                for width in [*range(1270, 1140, -10), *range(1150, 1290, 10)]:
+                    with self.subTest(view=name, width=width):
+                        self.size(width, 860)
+                        docked.add((app._header_actions_docked, app.content_toolbar.winfo_width() >= 850))
+                        field = original(root=self.root, font=app.search_entry.cget("font"))
+                        self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
+        self.assertIn((True, True), docked)
 
     def test_table_and_list_search_fit_their_placeholder(self):
         app = self.app
