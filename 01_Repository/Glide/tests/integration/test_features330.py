@@ -1503,7 +1503,8 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         # Tagesfilter und inklusiver Von-bis-Filter, zusammen mit der Volltextsuche.
         app.set_journal_filter(tagebuch["id"], "2026-09-22", "2026-09-22")
         assert sorted(tagebuch_titel()) == ["Packliste", "Skizzen"]
-        assert app.journal_filter_button.text.startswith("Tag: 22.09.2026")
+        # Bei wenig Platz zeigt der Knopf nur das Symbol, sein Name nennt den Zeitraum weiter (H8).
+        assert app.journal_filter_button._accessible_name.startswith("Tag: 22.09.2026")
         app.set_journal_filter(tagebuch["id"], "2026-09-22", "2026-09-20")
         assert sorted(tagebuch_titel()) == ["Notiz vom Strand", "Packliste", "Skizzen"]
         app.search_var.set("Pack")

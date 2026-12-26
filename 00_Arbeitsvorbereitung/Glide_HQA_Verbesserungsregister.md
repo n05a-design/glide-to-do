@@ -1,6 +1,6 @@
 # Glide 1.4.2 – HQA-Verbesserungsregister
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.33
 
 **Integrationsstand am 23.12.2026.** HQA-001 bis HQA-013 einschließlich der persönlichen macOS-Abnahme liegen in Main `22a38de1`. Die Einträge unten bewahren den Stand zum Zeitpunkt der jeweiligen Korrektur. Technische Nachweise siehe [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).
 
@@ -242,6 +242,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32
 - **Zweiter Windows-Gegentest (25.12.2026, Commit `8bd9a640`, simulierte Bildschirme).** Gemerkte Größe, Kompaktmodus und Rückkehr auf den großen Bildschirm behoben. Rest: Ein Fenster mit passender Größe in tiefer Lage (1000 × 621 bei y = 400) ragte auf 1280 × 720 um 381 px unter die Taskleiste.
 - **Korrektur (V1.141.24).** Ragt ein passendes Fenster unten hinaus, rückt es nach oben. Jede andere Lage bleibt.
 - **Rest für M3.4.4.** Die zwei Aktionsreihen der Übersichten bei weniger als 580 px Höhe (Full HD mit 200 %) und die Breite der Auswahlaktionen.
+- **Rest umgesetzt (V1.141.33).** Ursache der verschwundenen Fußaktionen: Der Inhalt war vor der Aktionsleiste angeordnet und nahm ihr bei wenig Höhe den Platz, bei 860 × 460 ganz. Die Leiste wird jetzt vor dem Inhalt angeordnet, bei niedrigem Fenster stehen die hinteren Aktionen unter „Mehr“, die bestätigende bleibt sichtbar. „Heute einplanen“ und „Fristen neu setzen“ rücken bei wenig Breite unter den Hinweis. `test_hauptansichten143.py` (T420), Linux/Tk 8.6. Windows und Mac offen.
 - **Rot–Grün.** `test_hauptfenster142.py` (T418) mit vier Fällen für V1.141.22 und drei für V1.141.23 und einem für V1.141.24, ohne die jeweilige Korrektur rot; dazu Unit-Tests in `test_compact_mode.py`.
 - **Einordnung.** D (Glide-Host): Die Grenzen beschreiben Glides Ansichten.
 - **Zweiter Mac-Lauf (25.12.2026, Commit `8bd9a640`).** Höhe ohne Befund. Ein bildschirmbreites Fenster behielt auf 1280 × 720 seine Lage bei x = 100 und ragte 100 px nach rechts hinaus. Seit V1.141.25 rückt ein ohnehin angepasstes Fenster auch waagerecht auf den Bildschirm; eine selbst gewählte Lage, die sonst passt, bleibt. Eigener Fall in `test_hauptfenster142.py`.
@@ -314,7 +315,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32
 - **Rot–Grün (Linux/Tk 8.6, künstliche Daten).** Fall „Auswahl“ in `test_feldfehler.py`, auf 1.4.2 vor der Korrektur rot; `test_task_selection.py` prüft die Färbung ohne Tk.
 - **Nachtrag V1.141.29 (macOS-Gegentest auf `1a3cf309`).** Alle Zeilen waren eingefärbt, die erste behielt im hellen Design aber ihre dunkle Schrift (Kontrast 3,2 statt 4,9). Bei Tk gewinnt der zuerst angelegte Farbtag, die Auswahlfarbe stand zuletzt. Sie steht jetzt vor allen Textfarben. Unter Windows überdeckte aus demselben Grund die Hoverfarbe die weiteren Zeilen, solange die Maus auf dem Punkt stand. `test_feldfehler.py` liest die gezeichnete Farbe vom Bildschirm, vorher rot.
 - **Nachtrag V1.141.30 (macOS-Gegentest auf `407a69f6`).** Schrift und Flächen aller Zeilen sind am Mac bestätigt. Die schmale Griffspalte links blieb neben den Folgezeilen weiß, weil ihr Farbband nur so hoch wie die erste Zeile war. Es reicht jetzt über alle sichtbaren Zeilen (`task_selection.lines_height`). `test_feldfehler.py` misst die Höhe, vorher rot.
-- **Nachtrag V1.141.32 (Windows-Gegentest auf `bb57b79e`).** Nach dem Speichern der Einstellungen stand der Griffknopf weiß in der ausgewählten Zeile, auch schon in 1.4.1. Glide verglich mit einer gemerkten Farbe, die das Neusetzen des Designs am Knopf bereits überschrieben hatte. Verglichen wird jetzt die tatsächliche Farbe des Knopfs. `test_feldfehler.py` prüft den Ablauf, vorher rot.
+- **Nachtrag V1.141.32 (Windows-Gegentest auf `bb57b79e`).** Nach dem Speichern mindestens einer geänderten Einstellung stand der Griffknopf weiß in der ausgewählten Zeile, auch schon in 1.4.1. Glide verglich mit einer gemerkten Farbe, die das Neusetzen des Designs am Knopf bereits überschrieben hatte. Verglichen wird jetzt die tatsächliche Farbe des Knopfs. `test_feldfehler.py` prüft den Ablauf, vorher rot. Unter Windows auf `6d42d3b9` über den echten Einstellungsdialog bestätigt, Gegenprobe auf `e3d3ed02` rot.
 
 ## HQA-030 – Schwarze Felder im schreibgeschützten Bestand
 

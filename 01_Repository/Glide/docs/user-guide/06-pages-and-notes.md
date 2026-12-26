@@ -69,6 +69,10 @@ Right-click a section heading to manage its entries. Use the section menu to exp
 - **Chapter references, search and back navigation:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`); anchors are preserved when saving, in usage locations, and when opening the side view. If a target anchor no longer exists, the page still opens with a visible notice. Global search (`Ctrl/Cmd+O`, and `Ctrl/Cmd+F` while on a page or note) also finds anchored chapters, existing document metadata (without PDF execution), and unsaved text edits in the active editor. Use `Cmd+[`/`Cmd+]` (macOS) or `Ctrl+Alt+Left/Right` (or **View › Navigate back / Navigate forward**) to step back and forward across tasks, pages, chapters and folders. Full `.glideapp` backups preserve anchors; Markdown export does not.
 - **Spell checking status:** Glide Shell provides a portable spell-checking contract (`glide_shell.spellcheck`), but **no live spell-checking engine is currently active inside Glide's page or note editor**.
 
+## Searching the overviews (from source, planned for 1.4.3)
+
+The overviews for pages, notes, drawings and lists and folders have a search field in the header. It filters as you type. Press Enter to search everywhere. Ctrl+F or ⌘F moves the focus to the field.
+
 ## AI workspace, prompts and document library (from source since 1.2.0)
 
 - **Offline-first companion data:** Prompts are standard Glide pages extended by `ai_workspace.json` (format `glide-ai-workspace` 1). Glide never transmits prompts, project profiles or documents over the network automatically; opening a provider link happens only on explicit click, and copying uses only the local clipboard.

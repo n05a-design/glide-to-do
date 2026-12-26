@@ -1,0 +1,362 @@
+# SPDX-License-Identifier: MPL-2.0
+"""T420, M3.4.4: Hauptansichten verlieren weder Inhalt noch Bedienbarkeit (H4 bis H8).
+
+Künstliche Daten in einem temporären Ordner.
+"""
+import sys
+import tkinter as tk
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tests/integration"))
+from test_schutzrunde import Lauf
+
+LONG = "Reisestempel und Lichtwechsel am Abend"
+TASK = "Fotoauswahl für das Titelbild treffen"
+
+
+def descendants(widget):
+    for child in widget.winfo_children():
+        yield child
+        yield from descendants(child)
+
+
+class Hauptansichten(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory(prefix="glide-hauptansichten-")
+        self.addCleanup(folder.cleanup)
+        self.run_ = Lauf(REPO / "src/glide/app.pyw", folder.name)
+        self.addCleanup(self.run_.ende)
+        self.app, self.root, self.mod = self.run_.app, self.run_.root, self.run_.mod
+        app = self.app
+        book = app.new_folder_object("Fotobuch", folder_kind="journal")
+        outer = app.new_folder_object("Stadtlicht Fotoreise")
+        inner = app.new_folder_object("Vorbereitung und Planung", parent_id=outer["id"])
+        app.folders.extend([book, outer, inner])
+        self.book = book["id"]
+        day = (date.today() - timedelta(days=3)).isoformat()
+        app.lists.extend([
+            app.new_list_object(LONG, list_kind=app.LIST_KIND_NOTE),
+            app.new_list_object("Packliste", list_kind=app.LIST_KIND_NOTE),
+            app.new_list_object(LONG, list_kind=app.LIST_KIND_PAGE),
+            app.new_list_object("Wegbeschreibung", list_kind=app.LIST_KIND_PAGE, folder_id=outer["id"]),
+            app.new_list_object(LONG, list_kind=app.LIST_KIND_DRAWING),
+            app.new_list_object("Lageplan", list_kind=app.LIST_KIND_DRAWING),
+            app.new_list_object("Reiseplan mit Zwischenhalten", folder_id=inner["id"],
+                                items=[app.new_item(TASK, due=day)]),
+        ])
+        self.views = {"notes": (app.set_notes_view, "Packliste"), "pages": (app.set_pages_view, "Wegbeschreibung"),
+                      "drawings": (app.set_drawings_view, "Lageplan")}
+        self.size(1360, 860)
+
+    def small_screen(self, width, height):
+        """Bildschirm, auf dem Glides Mindestgröße auf diese Fläche sinkt (HQA-024)."""
+        area = patch.object(self.mod.glide_form, "usable_area",
+                            lambda _parent, _rectangle=None: ((0, 0, width, height), 0))
+        area.start()
+        self.addCleanup(area.stop)
+        self.mod.glide_main_window.limit(self.root)
+        self.root.minsize(min(width, self.mod.glide_compact.NORMAL_FLOOR[0]), height)
+
+    def size(self, width, height, font="mittel"):
+        app = self.app
+        self.root.geometry(f"{width}x{height}+10+10")
+        if app.settings.get("ui_font_size", "mittel") != font:
+            app.settings["ui_font_size"] = font
+            app._header_cap_font = app._header_subtitle_font = None
+            app.apply_ui_font()
+        self.idle()
+
+    def idle(self):
+        self.run_.idle(6)
+        self.assertEqual(self.run_.errors, [])
+
+    def rows(self):
+        """Objektzeilen der Übersicht (linksbündige Knöpfe)."""
+        return [widget for widget in descendants(self.app.home_content)
+                if isinstance(widget, self.mod.RoundedButton) and widget.text_anchor == "w"]
+
+    def left(self, widget):
+        return widget.winfo_rootx() - self.root.winfo_rootx()
+
+    # H4
+    def test_object_names_use_the_row(self):
+        for name, (show, _other) in self.views.items():
+            with self.subTest(view=name):
+                show()
+                self.idle()
+                row = next(widget for widget in self.rows() if LONG in widget.text)
+                self.assertIn(LONG, row.display_text)
+        self.size(860, 700, "sehr_gross" if "sehr_gross" in self.app.UI_FONT_SIZE_CHOICES else "gross")
+        for name, (show, _other) in self.views.items():
+            with self.subTest(view=name, size="small"):
+                show()
+                self.idle()
+                for row in self.rows():
+                    box = row.bbox("all")
+                    self.assertLessEqual(row.text_width(), row.winfo_width() - 14, (row.display_text, box))
+
+    def test_action_buttons_keep_their_limit(self):
+        button = self.app._make_dialog_button(self.root, LONG, lambda: None, "muted", width=700)
+        button.pack()
+        self.idle()
+        self.assertLessEqual(len(button.display_text), self.mod.glide_design.BUTTON_TEXT_MAX_CHARS)
+
+    # H5
+    def test_task_comes_before_its_path(self):
+        app = self.app
+        app.set_overdue_view()
+        self.idle()
+        texts = [app.tree.item(row, "text") for row in app.tree.get_children("")]
+        text = next(text for text in texts if TASK in text)
+        self.assertLess(text.index(TASK), text.index("Reiseplan"))
+        inbox = next(entry for entry in app.lists if entry.get("system_role") == "inbox")
+        inbox["items"].append(app.new_item("Eingangsnotiz sortieren"))
+        app.set_plan_day_view()
+        self.idle()
+        rows = app.tree.get_children(app.PLAN_INBOX_HEADING_ROW_ID)
+        text = next(app.tree.item(row, "text") for row in rows if "Eingangsnotiz" in app.tree.item(row, "text"))
+        self.assertTrue(text.startswith("Eingangsnotiz sortieren"), text)
+
+    # H6
+    def test_overviews_carry_the_search(self):
+        app = self.app
+        app.set_home_view()
+        self.idle()
+        height, left = app.header_card.winfo_height(), self.left(app.overview_search_entry)
+        for name, (show, other) in self.views.items():
+            with self.subTest(view=name):
+                show()
+                self.idle()
+                self.assertTrue(app.overview_search_entry.winfo_ismapped())
+                self.assertEqual((app.header_card.winfo_height(), self.left(app.overview_search_entry)), (height, left))
+                self.assertIn(LONG, " ".join(row.text for row in self.rows()))
+                app.overview_search_var.set(other.lower())
+                self.idle()
+                rows = self.rows()
+                self.assertTrue(rows)
+                self.assertTrue(all(other in row.text for row in rows), [row.text for row in rows])
+                app.overview_search_var.set("gibt es nicht")
+                self.idle()
+                self.assertEqual(self.rows(), [])
+                self.assertIn("Keine Treffer", " ".join(str(widget.cget("text")) for widget in descendants(app.home_content)
+                                                        if isinstance(widget, tk.Label)))
+                with patch.object(app, "show_quick_open") as search:
+                    app.submit_overview_search()
+                search.assert_called_once_with(initial_query="gibt es nicht")
+        # Jede Ansicht merkt sich ihre eigene Suche, wie Startseite und Vorlagen.
+        app.set_home_view()
+        self.idle()
+        self.assertEqual(app.overview_search_var.get(), "")
+        app.set_pages_view()
+        self.idle()
+        self.assertEqual(app.overview_search_var.get(), "gibt es nicht")
+
+    def test_overviews_stay_reachable_in_small_windows(self):
+        app = self.app
+        for width, font in ((860, "mittel"), (740, "gross")):
+            self.small_screen(width, 480)
+            self.size(width, 480, font)
+            self.assertEqual((self.root.winfo_width(), self.root.winfo_height()), (width, 480))
+            for name, (show, _other) in self.views.items():
+                with self.subTest(view=name, width=width):
+                    show()
+                    self.idle()
+                    self.assertGreaterEqual(app.overview_search_entry.winfo_width(), 100)
+                    self.assertGreaterEqual(app.home_canvas.winfo_height(), 100)
+                    app.home_canvas.yview_moveto(1)
+                    self.idle()
+                    last = self.rows()[-1]
+                    bottom = app.home_canvas.winfo_rooty() + app.home_canvas.winfo_height()
+                    self.assertLessEqual(last.winfo_rooty() + last.winfo_height(), bottom)
+
+    # E: Aktionen bei wenig Höhe und wenig Breite
+    def assert_inside_window(self, widget):
+        self.assertTrue(widget.winfo_ismapped(), getattr(widget, "text", widget))
+        for start, length, limit in (
+                (widget.winfo_rootx() - self.root.winfo_rootx(), widget.winfo_width(), self.root.winfo_width()),
+                (widget.winfo_rooty() - self.root.winfo_rooty(), widget.winfo_height(), self.root.winfo_height())):
+            self.assertGreaterEqual(start, 0)
+            self.assertGreaterEqual(length, 24)
+            self.assertLessEqual(start + length, limit)
+
+    def footer_buttons(self):
+        return [widget for widget in descendants(self.app.template_actions) if isinstance(widget, self.mod.RoundedButton)]
+
+    def test_page_actions_stay_reachable_in_low_windows(self):
+        app = self.app
+        app.open_calendar_view()
+        self.idle()
+        everything = {spec[0] for spec in app.calendar_footer_actions()}
+        self.assertEqual(len(self.footer_buttons()), len(everything))
+        for width in (860, 740):
+            self.small_screen(width, 460)
+            # Die offene Ansicht folgt der Höhe, ohne neu geöffnet zu werden.
+            self.size(width, 460)
+            for name, show in (("calendar", app.open_calendar_view), ("library", app.set_library_view),
+                               ("templates", app.set_template_view), ("review", app.calendar_open_week_review)):
+                with self.subTest(view=name, width=width):
+                    show()
+                    self.idle()
+                    buttons = self.footer_buttons()
+                    self.assertTrue(buttons)
+                    for button in buttons:
+                        self.assert_inside_window(button)
+                    self.assertGreaterEqual(app.home_canvas.winfo_height(), 80)
+        app.open_calendar_view()
+        self.idle()
+        buttons = self.footer_buttons()
+        with patch.object(app, "_popup_at_widget") as popup:
+            buttons[-1].command()
+        menu = popup.call_args.args[0]
+        reachable = {button.text for button in buttons[:-1]} | {
+            menu.entrycget(index, "label") for index in range(menu.index("end") + 1)}
+        self.assertEqual(reachable, everything)
+        self.assertEqual(menu.index("end") + 1, len(everything) - len(buttons) + 1)
+
+    def test_page_actions_follow_the_height(self):
+        app = self.app
+        app.open_calendar_view()
+        self.idle()
+        self.small_screen(860, 460)
+        self.size(860, 460)
+        self.assertEqual(len(self.footer_buttons()), 3)
+        self.size(860, 860)
+        self.assertEqual(len(self.footer_buttons()), 5)
+
+    def test_overdue_hint_keeps_its_actions(self):
+        app = self.app
+        self.small_screen(740, 460)
+        for width in (1360, 860, 740):
+            with self.subTest(width=width):
+                self.size(width, 700)
+                app.set_overdue_view()
+                self.idle()
+                for button in (app.overdue_plan_button, app.overdue_shift_button):
+                    self.assert_inside_window(button)
+                    self.assertGreaterEqual(button.winfo_width(), int(button.cget("width")))
+                self.assertGreaterEqual(app.overdue_banner_text.winfo_width(), 200)
+
+    def test_quick_search_stays_inside_low_windows(self):
+        app = self.app
+        self.small_screen(860, 460)
+        self.size(860, 460)
+        app.show_quick_open(initial_query="reise")
+        self.idle()
+        state = app._quick_open
+        self.assert_inside_window(state["stage"])
+        self.assert_inside_window(state["tree"])
+        font = self.mod.ui_font_object(root=self.root, font=self.mod.app_font(11))
+        paths = [str(state["tree"].item(row, "values")[0]) for row in state["tree"].get_children()]
+        self.assertTrue(any("Vorbereitung" in path for path in paths), paths)
+        self.assertLessEqual(max(map(font.measure, paths)), int(state["tree"].column("path", "width")))
+        app.close_quick_open()
+
+    def test_week_review_keeps_every_column(self):
+        app = self.app
+        self.small_screen(740, 460)
+        for width in (740, 1360):
+            with self.subTest(width=width):
+                self.size(width, 700)
+                app.open_calendar_view()
+                self.idle()
+                app.calendar_open_week_review()
+                self.idle()
+                done = next(widget for widget in descendants(app.home_content) if isinstance(widget, tk.Label)
+                            and widget.cget("text") == "Erledigt")
+                self.assertGreaterEqual(done.winfo_width(), done.winfo_reqwidth())
+                self.assertLessEqual(done.winfo_x() + done.winfo_width(), done.master.winfo_width())
+                self.assert_inside_window(app.home_canvas)
+
+    # H1 bis H3
+    def test_headings_and_empty_states_share_one_axis(self):
+        app = self.app
+
+        def text_left(widget):
+            return self.left(widget) + sum(int(str(widget.cget(option))) for option in ("padx", "bd", "highlightthickness"))
+
+        def first_text(area):
+            return next(text_left(widget) for widget in descendants(area) if isinstance(widget, tk.Label)
+                        and widget.winfo_ismapped() and str(widget.cget("text")).strip()
+                        and str(widget.cget("anchor")) in ("w", "nw"))
+        app.set_home_view()
+        self.idle()
+        axis = first_text(app.home_content)
+        for name, show in (("notes", app.set_notes_view), ("pages", app.set_pages_view),
+                           ("drawings", app.set_drawings_view), ("calendar", app.open_calendar_view)):
+            with self.subTest(view=name):
+                show()
+                self.idle()
+                self.assertEqual(first_text(app.home_content), axis)
+        app.set_overdue_view()
+        self.idle()
+        self.assertEqual(text_left(app.overdue_banner_text), axis)
+
+    def test_library_search_filters_lists_and_folders(self):
+        app = self.app
+        app.set_library_view()
+        self.idle()
+        app.overview_search_var.set("zwischenhalten")
+        self.idle()
+        texts = " ".join(str(widget.cget("text")) for widget in descendants(app.home_content) if isinstance(widget, tk.Label))
+        self.assertIn("Reiseplan mit Zwischenhalten", texts)
+        self.assertNotIn("Fotobuch", texts)
+        app.overview_search_var.set("gibt es nicht")
+        self.idle()
+        texts = " ".join(str(widget.cget("text")) for widget in descendants(app.home_content) if isinstance(widget, tk.Label))
+        self.assertIn("Keine Treffer", texts)
+
+    def test_find_shortcut_reaches_the_field(self):
+        for name, (show, _other) in self.views.items():
+            with self.subTest(view=name), patch.object(self.app.overview_search_entry, "focus_set") as focus:
+                show()
+                self.idle()
+                self.assertEqual(self.app.focus_search(), "break")
+                focus.assert_called_once_with()
+
+    # H7
+    def test_calendar_heading_shares_the_review_axis(self):
+        app = self.app
+        app.open_calendar_view()
+        self.idle()
+
+        def text_left(widget):
+            return self.left(widget) + int(widget.cget("padx")) + int(widget.cget("bd"))
+
+        def heading():
+            return next(widget for widget in descendants(app.home_content) if isinstance(widget, tk.Label)
+                        and str(date.today().year) in str(widget.cget("text")))
+        title = heading()
+        calendar = text_left(title)
+        self.assertEqual(title.cget("bg"), app.theme["card"])
+        buttons = [widget for widget in descendants(app.home_content) if isinstance(widget, self.mod.RoundedButton)]
+        self.assertEqual(buttons[0].cget("bg"), app.theme["card"])
+        for cell in app._calendar_day_cells.values():
+            for label in cell.winfo_children():
+                if isinstance(label, tk.Label) and label.winfo_manager() == "pack":
+                    self.assertGreaterEqual(text_left(label) - self.left(cell), 8)
+        app.calendar_open_week_review()
+        self.idle()
+        self.assertEqual(calendar, text_left(heading()))
+
+    # H8
+    def test_notebook_search_fits_its_placeholder(self):
+        app = self.app
+        largest = list(app.UI_FONT_SIZE_CHOICES)[-1]
+        for width in (1360, 860):
+            for font in ("mittel", largest):
+                with self.subTest(width=width, font=font):
+                    self.size(width, 860, font)
+                    app.set_active_folder(self.book)
+                    self.idle()
+                    self.assertTrue(app.journal_filter_button.winfo_ismapped())
+                    field = self.mod.ui_font_object(root=self.root, font=app.search_entry.cget("font"))
+                    self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
-# Glide-System V1.141.32
+# Glide-System V1.141.33
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.32` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.33 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.33` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.33** | 26.12.2026 | M3.4.4, erstes Paket für Glide 1.4.3: Suchfeld in allen Übersichten (H6), eine Textachse und ein Kartenabstand (H1 bis H3), ganze Objektnamen (H4), Aufgabe vor Pfad (H5), Kalenderkopf in einer Karte (H7), Zeitraum des Notizbuchs als Symbol bei wenig Platz (H8). Reste aus HQA-024: Fußaktionen, Fristenhinweis, Wochenrückblick und Suche in kleinen Fenstern. Neues Modul `overview_pages.py`, T420 und T421. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.32** | 26.12.2026 | Nachtrag HQA-029: Der Griffknopf der ausgewählten Zeile behält nach dem Speichern der Einstellungen deren Farbe (`sync_row_action_colors`). T419 erweitert; T371 prüft die gelieferte Fassung gegen das jeweils nächste Datenformat statt nur gegen Format 27. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.31** | 26.12.2026 | Nachtrag HQA-028: Lange Auswahlfelder rollen erst nach dem Anzeigen der Fläche zum geltenden Eintrag (`AppOptionMenu._open_popup`). T419 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.30** | 26.12.2026 | HQA-033: Der Designwechsel bricht im Glasdesign nicht mehr ab; überzählige Bildstücke des Verlaufshintergrunds werden entfernt (`_frame_backdrop`), `selection_colors` übergeht ungültige Elemente. Nachtrag HQA-029: Griffspalte über alle Zeilen eines mehrzeiligen Punkts (`lines_height` in `task_selection.py`). `test_startseite3332.py` und T419 erweitert. | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
@@ -232,11 +233,11 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.32 · Aufgabenformat 27 �
 
 | Bestandteil | Einträge | Pflege |
 |---|---:|---|
-| Python-Quelldateien | 168 | 167 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
+| Python-Quelldateien | 169 | 168 Laufzeitdateien (davon 31 im Unterpaket `glide_shell` und 18 im Unterpaket `glide_bento`) und `drawing_prototype.pyw` als separater Prototyp |
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 418 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 420 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408) und Gestaltungsvertrag und Pilot (T409–T412); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -460,6 +461,7 @@ Die **einzige vollständige, aktuelle fachliche Modulliste**. `app.pyw` enthält
 | M167 | [`form_dialog.py`](form_dialog.py) | M3.4.1: Gerüst der Formulardialoge nach der Schnellerfassung (Bildlaufbereich, feste Aktionsleiste, Umbruch langer Titel) | `build(dialog, theme, pad_x, pad_y)`, `wrapped_label`; seit M3.4.2 `wrap_with`, `keep_below`, `on_settle` und `settle`; seit HQA-021 `place`, `usable_area`, `limit_minsize` und `prepare`; seit V1.141.22 `columns_that_fit`; seit HQA-023 `watch_placement`, `keep_placement` und `place_again` für wiederverwendete Dialoge; seit V1.141.23 `note`, `row_height` sowie `fluid` und `open_height` in `build`; seit V1.141.24 `outline_focus` und `selection_colors`, `usable_area` und `follow_width` kommen aus der Shell; seit V1.141.28 `FieldErrors`, `field_row`, `focus_error` und `show_range` (HQA-028) | Produktiv | Glide-spezifisch | T-Katalog: `test_eingabe3333` |
 | M168 | [`standard_symbols.py`](standard_symbols.py) | D116/SYM-01: Standardsymbol je Objektart (zehn Arten), Vorrang des eigenen Symbols, einheitlicher neutraler Rückfall; Bildsymbole 12 × 12 in 16 × 16 für Seitenleiste und Angeheftet | `kind_of`, `glyph`, `art_for`, `photo_data`, `photo` | Produktiv | Glide-spezifisch | T-Katalog: `test_symbol_policy`, `test_sidebar_teil04` | Tk nur in `photo`, keine Speicheränderung |
 | M169 | [`main_window.py`](main_window.py) | HQA-024: Mindestgröße und Startgröße des Hauptfensters auf kleinen Bildschirmen | `available`, `minimum`, `limit`, `open_with`, `fitted`, `restorable`, `follow`; Grenzen Tk-frei in `compact_mode.fitting_minimum` | Produktiv | Glide-spezifisch | T418 |
+| M170 | [`overview_pages.py`](overview_pages.py) | M3.4.4: Übersichten und ihre Hinweise; Abschnitte und Zeilen, Suche, Verhalten bei wenig Platz | Tk-frei `matching_sections`, `matching_entries`, `period_button_layout`, `banner_rows`, `table_gap`, `fit_path`; Aufbau `render_sections`, `sync_period_button`, `arrange_banner`, `compact_actions`, `fit_table_gaps` | Produktiv | Glide-spezifisch | T420, T421 |
 
 <!-- GLIDE-SYSTEM:MODULES-END -->
 
@@ -1261,6 +1263,8 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T418 | [`test_hauptfenster142.py`](../../tests/integration/test_hauptfenster142.py) | HQA-024: Mindestgröße folgt dem Bildschirm und kehrt zurück, erster Start, gemerkte Größe, Kompaktmodus; M3.4.2b: Bildlauf der Punktmaske folgt dem Tastaturfokus (Teil von `pruefen.SUITEN`) |
 
 | T419 | [`test_feldfehler.py`](../../tests/integration/test_feldfehler.py) | HQA-028: Meldung direkt unter dem fehlerhaften Feld, Fokus im Feld, beides sichtbar und in Ruhe, in Inspektor, Schnellerfassung, Punktmaske und 14 Dialogen; Bildlauf bis zum Ende bei jeder Inhaltshöhe; HQA-029: Auswahl über alle Zeilen samt Griffspalte und gezeichneter Schriftfarbe; HQA-030: gesperrte Eingabe- und Auswahlfelder in beiden Designs. Drei Läufe bei 1280 × 720 und 960 × 540, größte Schrift, DE und EN (Teil von `pruefen.SUITEN`) |
+| T420 | [`test_hauptansichten143.py`](../../tests/integration/test_hauptansichten143.py) | M3.4.4: Suche in allen Übersichten, ganze Objektnamen, Aufgabe vor Pfad, gemeinsame Textachse, Kalenderkopf, Notizbuchsuche; Fußaktionen, Fristenhinweis, Wochenrückblick und globale Suche bis 740 × 460 (Teil von `pruefen.SUITEN`) |
+| T421 | [`test_overview_pages.py`](../../tests/unit/test_overview_pages.py) | M3.4.4 ohne Tk: Filterregeln der Übersichten, Zeitraumknopf, Reihen des Fristenhinweises, Fußaktionen unter „Mehr“, Spaltenabstand und Pfadkürzung |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien
