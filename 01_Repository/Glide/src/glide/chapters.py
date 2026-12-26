@@ -56,7 +56,7 @@ def _lines(text):
         start += len(zeile) + 1
 
 
-def _heading_level(spans, start, end):
+def _heading_level(spans, start):
     beste = None
     for span in spans:
         stufe = HEADING_LEVELS.get(span.get("tag"))
@@ -81,7 +81,7 @@ def outline(document):
     for nummer, start, ende in _lines(text):
         if start == ende:
             continue
-        stufe = _heading_level(spans, start, ende)
+        stufe = _heading_level(spans, start)
         titel = clean_title(text[start:ende])
         if stufe and titel:
             anker = next((anchor_id(s.get("tag")) for s in spans
@@ -260,7 +260,7 @@ def ensure_anchors(document, new_id=lambda: uuid.uuid4().hex):
     anker = [s for s in spans if anchor_id(s.get("tag"))]
     neu, vergeben = [], set()
     for _nummer, start, ende in _lines(text):
-        if start == ende or not _heading_level(andere, start, ende) or not clean_title(text[start:ende]):
+        if start == ende or not _heading_level(andere, start) or not clean_title(text[start:ende]):
             continue
         vorhanden = next((anchor_id(s["tag"]) for s in anker
                           if _on_line(s, start, ende) and anchor_id(s["tag"]) not in vergeben), None)

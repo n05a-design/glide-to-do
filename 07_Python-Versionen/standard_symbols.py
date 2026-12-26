@@ -134,11 +134,8 @@ def art_for(kind):
     return ART.get(kind, NEUTRAL_ART)
 
 
-def photo_data(kind, rgb, scale=1, right_padding=0):
-    """PNG (Base64) des Bildsymbols der Art in der Farbe `rgb`, `scale`-fach ganzzahlig vergrößert.
-
-    `right_padding` hängt durchsichtige Spalten rechts an (Abstand zum Titel in der Seitenleiste).
-    """
+def photo_data(kind, rgb):
+    """PNG (Base64) in Originalgröße. Erst `photo` skaliert und ergänzt den rechten Abstand."""
     art = art_for(kind)
     ink, clear = (int(rgb[0]), int(rgb[1]), int(rgb[2]), 255), (0, 0, 0, 0)
     pixels = []

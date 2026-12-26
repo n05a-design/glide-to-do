@@ -216,6 +216,11 @@ Native Bedienung auf macOS und Windows (Maus, Trackpad, Tastatur, Fokus, DPI), S
 
 ## 12. Restmatrix G6.6
 
+**Vorbereitung 1.4.5 am 26.12.2026** Beide Host-Branches verwenden weiterhin c4f322ae. Unter Windows bestanden die Host-Prüfer. Separate lokale Importe aus Glide #319 mit Shell 0.24.1 und Bento 0.12.0 dienten der Kompatibilitätsprobe. Für Etappe B fehlen qualifizierter Format-2-Checkpoint, Wiederherstellung, Paket- und Rückkehrproben sowie Freigaben.
+
+- [STEPS 4a9d6c03](https://github.com/n05a-design/steps/commit/4a9d6c030e0aa4eab37492c7db467875c5258915) · 15 Workspace-Tests auf dem Pin. Bei 480 px erhielt Schließen in DE zunächst 40 von 93 px. Mit den neueren Bibliotheken 93 von 93, DE und EN bei 480 → 960 → 480 ohne Überlappung. Über PR #339 in `main` (`46379777`) integriert; Pin `c4f322ae` unverändert.
+- [Chess & Chains 1aa9d6bc](https://github.com/n05a-design/chess-and-chains/commit/1aa9d6bc5b85a1995d9bc31ef93c1b46c783f84d) · sechs gezielte Tests auf dem Pin und vier Fokus- und Größenproben mit den neueren Bibliotheken bestanden. Über PR #107 in `main` (`3198af7d`) integriert; Pin `c4f322ae` unverändert.
+
 Stand 25.12.2026. Diese Fassung ersetzt die Restmatrix vom 18.12.2026; deren Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Glide_G6_Integrationsmatrix_und_Plan.md). Vorabproben und Messwerte stammen von Linux mit Tk 8.6, Xvfb und künstlichen Daten. Sie ersetzen keine native Prüfung und keine persönliche Abnahme.
 
 **Ergebnis.** Der Glide-Anteil von G6.6 ist bis auf die nativen Abnahmen ausgeführt. Etappe A von E07-A und E07-B ist seit dem 25.12.2026 in `main` beider Hosts, native Abnahme und Etappe B sind offen. G6.6 ist deshalb insgesamt **nicht abgeschlossen**. G6.5 bleibt durch Inhaberentscheidung zurückgestellt und blockiert G6.6 nicht.

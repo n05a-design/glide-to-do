@@ -83,8 +83,7 @@ def bento_token_values(**layout):
 def quick_capture_layout():
     """Rollenbasierte Abstaende der Schnellerfassung (M3.3-Pilot, D115).
 
-    Einzige Pilotansicht, die Rollen des Shell-Gestaltungsvertrags nutzt;
-    alle anderen Ansichten behalten ihre bisherigen Werte (M3.4 gesperrt).
+    Für Kopfkachel und Seitenleistenende liefert `header_layout` die Rollen.
     """
     value = _contract.value
     dialog_x, dialog_y = value("inset.dialog")

@@ -1,6 +1,6 @@
 # Glide M3.2 – Rollenreferenz des Gestaltungsvertrags (D115)
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.1), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.40 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.1), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
 
 Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskalierung des Hosts; `font` = Grundwert, Schriftstufe über `scaled_font_size`; `fixed` = skaliert nicht (Haarlinie, Fokusring).
 
@@ -45,6 +45,21 @@ Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskali
 | `one_off_domain` | one-off domain metrics (image preview, pixel workshop) |
 | `sidebar_geometry` | the sidebar follows D113 in glide_shell.workspaces |
 | `home_grid_limits` | column thresholds of the start page stay in Bento |
+
+## Genutzt von · Hauptansichten und Komponenten
+
+Die gemeinsame Kopfkachel setzt `space.control` über `sync_header_card_tools` nur bei aktiver Werkzeugzeile. Windows, Python 3.14.7, Tk 9.1.0, 1360 × 860, Schrift mittel, künstlicher T420-Bestand. Der Abstand stammt aus der Pack-Konfiguration der Werkzeugzeile. Er ist kein Kartenaußenabstand.
+
+| Bereich | Geprüfte Nutzung |
+|---|---|
+| Startseite, Notizen, Seiten, Zeichnungen | Kopfkachel mit 8 px |
+| Listen und Ordner, Vorlagen, Kalender, Wochenrückblick | Kopfkachel mit 8 px. Kalender- und Drag-Koordinaten sind fachlich. |
+| Verspätet, Heute, Tagesplanung, In Bearbeitung | Kopfkachel mit 8 px. Die Zeilenberechnung bleibt im Host. |
+| Labels, Papierkorb, Liste, Tabelle, Notizbuch | Kopfkachel mit 8 px. Tabellenbreiten und Zeichenraster bleiben unabhängig. |
+| Verlauf | Keine aktive Werkzeugzeile im geprüften Zustand. Kein zusätzlicher Abstand. |
+| Navigation, Einstellungsfuß | `mount_listapp_workspace_host` setzt `sidebar_end_gap` aus `space.group`. |
+| Schnellerfassung | `show_quick_capture` liest Innenrand, Feldrahmen und die vier Abstandsrollen über `quick_capture_layout`. |
+| Formulare, Einstellungen, Galerie, Startseitenkarten | `form_dialog.build` bleibt Host-Gerüst. Bento nutzt die Host-Werte über den Provider oder seine Vorgaben. Die Projektion ist nicht produktiv aktiviert. |
 
 ## Regeln
 

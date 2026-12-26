@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.39 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 und #319 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 26.12.2026 · Glide 1.4.2, System V1.141.40 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.2 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 und #319 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
@@ -148,9 +148,13 @@ Gemessen wurden 26 Ansichten, darunter Kalender, Wochenrückblick, Bücher und P
 ### M3.4.5 – Abschlussqualifizierung und Konsolidierung
 Entfernen toter Parameter, Dokumentation der Rollennutzung je Ansicht (Rollenreferenz ergänzt um „genutzt von“), Entscheidung über die Übernahme der Bento-Projektion durch den Host, **vollständige Plattformqualifizierung** (macOS, Windows, Linux-Hintergrundlauf) auf dem geschlossenen Integrationskandidaten, Versions- und Auslieferungsentscheidung (Glide 1.4 nur auf ausdrückliche Freigabe).
 
+Vorbereitung V1.141.40, 26.12.2026. Die [Rollenreferenz](Glide_M3_2_Rollenreferenz.md) ordnet die gemeinsame Werkzeugzeile 18 geprüften Ansichten zu. 14 Parameter entfielen nach Aufruferprüfung. `review` bleibt Teil des vierstelligen Aufrufs von `build_quick_plan_menu`. Die fünf zusätzlichen Python-Module bleiben wegen ungeklärter externer Nutzung separat erhalten. Die drei getesteten Übersichten zeigten bei Überlänge drei Punkte. Für andere Zeilentypen einzeln messen. Der Pixelsymbolstatus bleibt als Ausnahme offen, weil ein dauerhafter Umbruch die Zeichenfläche verschieben kann.
+
 #### Entscheidungsvorlage zur Projektion (26.12.2026, noch offen)
 
 Glide liefert über `ListApp.bento_host_providers` und `ui_design.bento_token_values` die Werte für Startseite und Galerie. `BentoContext.refresh_from_host` führt sie durch `BentoTokens.from_host`. Die 28 Einträge aus `design_projection.contract_values()` bilden die neutralen Shell-Rollen auf Bento ab. Sie entsprechen den Vorgaben von Bento. Der Host setzt zusätzlich eigene Grenzen für Titel, Knöpfe, Kartenbreiten und Abstände.
+
+Windows-Vorprobe mit den aktiven fünf Layoutwerten und allen 28 Projektionswerten. `BentoTokens.from_host` ergab bei unveränderten Vorgaben, Projektion mit Layout und Projektion mit allen Hostwerten jeweils dieselben effektiven Werte. Die 23 direkten Aufrufe von `glide_form.build` in der App belegen Bedarf in Glide. Kein gemeinsamer Bedarf beider Consumer nachgewiesen.
 
 - **Beibehalten** erhält die bisherigen Abhängigkeiten und lässt doppelte Standardwerte im Host. Das bleibt bis zur Entscheidung der geltende Weg.
 - **Übernehmen** würde gemeinsame Werte an einer Stelle pflegen. Dafür die Projektion im vorhandenen Provider zuerst einlesen, die geprüften Hostwerte zuletzt anwenden. Shell bleibt unabhängig von Bento. Die Host-Abhängigkeit von beiden kompatiblen Paketen und das Verhalten bei künftigen Rollenänderungen werden explizit. Eine zweite Skala im Host ist unnötig.

@@ -76,12 +76,25 @@ class MacWorkflowTests(unittest.TestCase):
         for script in scripts:
             ast.parse(script, filename=str(WORKFLOW))
 
+    def test_main_views_rerun_is_manual_and_requires_executed_cases(self):
+        step = self.source.split("- name: Hauptansichten,", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch' && !inputs.vollpruefung", step)
+        self.assertIn("inputs.nachtest == 'hauptansichten143'", step)
+        self.assertIn("set -eu", step)
+        self.assertIn("grep -x 'OK'", step)
+        self.assertIn("probe T393 tests/unit/test_shell_seitenleiste.py", step)
+        self.assertIn("probe T420 tests/integration/test_hauptansichten143.py", step)
+        self.assertIn("probe minimum tests/integration/test_mindestgroesse330.py", step)
+        self.assertIn("header_height_follows_the_font_size", step)
+        self.assertIn("two_toolbar_rows_have_one_height", step)
+        self.assertIn("${{ runner.temp }}/glide-macos-143-*", self.source)
+
     def test_all_shell_steps_have_valid_syntax_without_running_commands(self):
         executable = shell()
         if executable is None:
             self.skipTest("Keine lokale Bash für Shell-Syntaxprüfung verfügbar")
         blocks = list(run_blocks(self.source))
-        self.assertEqual(len(blocks), 14)
+        self.assertEqual(len(blocks), 15)
         with tempfile.TemporaryDirectory() as directory:
             for index, block in enumerate(blocks):
                 path = Path(directory) / f"step-{index}.sh"
