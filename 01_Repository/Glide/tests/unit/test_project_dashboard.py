@@ -164,6 +164,24 @@ class Uebersicht(unittest.TestCase):
         self.assertEqual([(r["rate_text"], r["status_text"], r["next_action_text"]) for r in rows],
                          [("50 %", "Aktiv", "Go"), ("–", "Leer", "–")])
 
+    def test_real_glide_integer_importance_counts_and_ranks_next_action(self):
+        lists = [{
+            "id": "l-int",
+            "list_kind": "tasks",
+            "folder_id": "a",
+            "items": [
+                {"id": "p-low", "text": "Aa niedrige Wichtigkeit", "done": False, "due": "2026-12-01", "importance": 1},
+                {"id": "p-high", "text": "Zz hohe Wichtigkeit", "done": False, "due": "2026-12-01", "importance": 3},
+                {"id": "p-med", "text": "Mittlere Wichtigkeit", "done": False, "due": "2026-12-02", "importance": 2},
+                {"id": "p-zero", "text": "Ohne Wichtigkeit", "done": False, "due": None, "importance": 0},
+                {"id": "p-bool", "text": "Bool Guard", "done": False, "due": None, "importance": True},
+            ],
+        }]
+        s = pd.summary(lists, [{"id": "a", "title": "Alpha"}], HEUTE)
+        self.assertEqual(s["importance"], {"high": 1, "medium": 1, "low": 1, "none": 2})
+        proj = next(p for p in s["projects"] if p["id"] == "a")
+        self.assertEqual(proj["next_action"]["id"], "p-high")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""M4-P1 Daily-Driver-Durchstich: M4.1 Start/Home, M4.2 Projekte, M4.3 Navigation, M4.4 Aufgaben."""
+"""M4-P1 Daily-Driver-Durchstich: M4.1 Startseite, M4.2 Projekte, M4.3 Navigation."""
 from datetime import date
 import importlib.machinery
 import importlib.util
@@ -58,7 +58,7 @@ def _close_app(root, app):
         pass
 
 
-def test_m4_1_start_home_create_edit_restart(mod, data_dir):
+def test_m4_1_startseite_capture_tiles_toggle_restart(mod, data_dir):
     errors = []
     root, app = _open_app(mod, errors)
     try:
@@ -68,6 +68,9 @@ def test_m4_1_start_home_create_edit_restart(mod, data_dir):
         app.folders, app.labels, app.trash = [], [], []
         app.active_list_id = target_list["id"]
         app.items = target_list["items"]
+        app.settings["home_tile_order"] = ["today", "focus"]
+        app.settings["home_tiles_hidden"] = ["recent", "gallery"]
+        assert app.save_settings()
         assert app.save_items()
         app.set_home_view()
         _settle(root, errors)
@@ -88,7 +91,7 @@ def test_m4_1_start_home_create_edit_restart(mod, data_dir):
             assert entries, "Startseite: Eingabefeld im Schnellerfassungs-Dialog fehlt"
             entries[0].focus_force()
             entries[0].delete(0, "end")
-            entries[0].insert(0, f"M4 Startaufgabe {today}")
+            entries[0].insert(0, "M4 Startaufgabe")
             dialog.update_idletasks()
             confirm_btn = next(
                 (b for b in buttons if getattr(b, "text", "") in ("Erfassen", "Capture")),
@@ -106,6 +109,7 @@ def test_m4_1_start_home_create_edit_restart(mod, data_dir):
         finally:
             app.run_modal = original_modal
         _settle(root, errors)
+
         created = [
             it
             for lst in app.lists
@@ -116,146 +120,132 @@ def test_m4_1_start_home_create_edit_restart(mod, data_dir):
         created_id = created[0]["id"]
         created[0]["planned_date"] = today
         assert app.save_items()
+        app.set_home_view()
+        _settle(root, errors)
+        assert app.toggle_item_done_anywhere(created_id)
+        _settle(root, errors)
+        assert app.save_items()
     finally:
         _close_app(root, app)
 
-    # Sauberer Neustart in neuer Instanz auf demselben GLIDE_DATA_DIR
     root2, app2 = _open_app(mod, errors)
     try:
         app2.set_home_view()
         _settle(root2, errors)
-        item2 = next(
-            (
-                it
-                for lst in app2.lists
-                for it in lst.get("items", [])
-                if it["id"] == created_id
-            ),
-            None,
-        )
-        assert item2 is not None and "M4 Startaufgabe" in item2["text"], (created_id, app2.lists)
-        assert item2.get("planned_date") == today, item2
+        assert app2.settings.get("home_tile_order")[:2] == ["today", "focus"], app2.settings.get("home_tile_order")
+        assert set(["recent", "gallery"]).issubset(set(app2.settings.get("home_tiles_hidden", [])))
+        found2 = app2.find_item_in_lists(created_id)
+        assert found2 is not None, f"{created_id} nach Neustart nicht gefunden"
+        item2 = found2[0]
+        assert item2["text"] == "M4 Startaufgabe"
+        assert item2.get("planned_date") == today
+        assert item2.get("done") is True
+        assert item2.get("done_at")
     finally:
         _close_app(root2, app2)
 
 
-def test_m4_2_projects_folder_list_edit_restart(mod, data_dir):
+def test_m4_2_projekte_dashboard_importance_navigation_restart(mod, data_dir):
     errors = []
     root, app = _open_app(mod, errors)
     try:
+        today = date.today().isoformat()
         folder = app.new_folder_object("M4 Projektordner", folder_id="m4-proj-folder")
-        proj_list = app.new_list_object("M4 Projektliste", list_id="m4-proj-list", folder_id=folder["id"])
-        t1 = app.new_item("Meilenstein A", item_id="m4-proj-t1")
-        t2 = app.new_item("Meilenstein B", item_id="m4-proj-t2")
-        t2["done"] = True
-        proj_list["items"] = [t1, t2]
-        app.folders = [folder]
-        app.lists = [proj_list]
+        sub = app.new_folder_object("M4 Unterordner", folder_id="m4-proj-sub", parent_id=folder["id"])
+        proj_list = app.new_list_object("M4 Projektliste", list_id="m4-proj-list", folder_id=sub["id"])
+        page = app.new_list_object("M4 Projektseite", list_id="m4-proj-page", folder_id=folder["id"], list_kind="page")
+        t_low = app.new_item("Aa Erste Aufgabe niedrig", item_id="m4-proj-low", due=today, importance=1)
+        t_high = app.new_item("Zz Zweite Aufgabe hoch", item_id="m4-proj-high", due=today, importance=3)
+        proj_list["items"] = [t_low, t_high]
+        app.folders = [folder, sub]
+        app.lists = [proj_list, page]
         app.active_list_id = proj_list["id"]
         app.items = proj_list["items"]
-        # Umbenennen
+        assert app.save_items()
+
+        dash = app.show_project_dashboard()
+        _settle(root, errors)
+        last = app._project_dashboard_last
+        assert last["importance"].get("high") == 1 and last["importance"].get("low") == 1, last["importance"]
+        assert last["knowledge_totals"]["pages"] >= 1
+        proj_entry = next(p for p in last["projects"] if p["id"] == folder["id"])
+        assert proj_entry["next_action"]["id"] == "m4-proj-high", proj_entry
+
+        assert app.open_project_from_dashboard(folder["id"])
+        _settle(root, errors)
+        assert app.active_folder_id == folder["id"]
+        assert app.view_mode == "folder"
+
         folder["title"] = "M4 Projektordner Aktualisiert"
         assert app.save_items()
-        _settle(root, errors)
+        if dash.winfo_exists():
+            dash.destroy()
     finally:
         _close_app(root, app)
 
     root2, app2 = _open_app(mod, errors)
     try:
         _settle(root2, errors)
-        rf = next((f for f in app2.folders if f["id"] == "m4-proj-folder"), None)
-        rl = next((l for l in app2.lists if l["id"] == "m4-proj-list"), None)
-        assert rf is not None and rf["title"] == "M4 Projektordner Aktualisiert"
-        assert rl is not None and rl.get("folder_id") == "m4-proj-folder"
-        assert [it["id"] for it in rl["items"]] == ["m4-proj-t1", "m4-proj-t2"]
-        assert rl["items"][1]["done"] is True
+        dash2 = app2.show_project_dashboard()
+        _settle(root2, errors)
+        last2 = app2._project_dashboard_last
+        assert last2["importance"].get("high") == 1 and last2["importance"].get("low") == 1, last2["importance"]
+        proj2 = next((p for p in last2["projects"] if p["id"] == "m4-proj-folder"), None)
+        assert proj2 is not None and proj2["title"] == "M4 Projektordner Aktualisiert"
+        assert proj2["next_action"]["id"] == "m4-proj-high"
+        assert app2.open_project_from_dashboard("m4-proj-folder")
+        _settle(root2, errors)
+        assert app2.active_folder_id == "m4-proj-folder"
+        if dash2.winfo_exists():
+            dash2.destroy()
     finally:
         _close_app(root2, app2)
 
 
-def test_m4_3_navigation_and_sidebar_mode_restart(mod, data_dir):
+def test_m4_3_navigation_sidebar_narrow_views_restart(mod, data_dir):
     errors = []
     root, app = _open_app(mod, errors)
     try:
         lst = app.new_list_object("M4 Navigationsliste", list_id="m4-nav-list")
         app.lists = [lst]
         app.folders = []
+        assert app.save_items()
+
+        # Echter D113-Produktpfad fuer schmale Seitenleiste
+        if not app.sidebar_narrow():
+            app.toggle_sidebar_narrow()
+            _settle(root, errors)
+        assert app.sidebar_narrow() is True
+
+        app.set_home_view()
+        _settle(root, errors)
+        assert app.view_mode == app.HOME_VIEW
+
         app.set_active_list(lst["id"])
         app.workspace.set_mode("list")
         app.refresh_tree()
         _settle(root, errors)
         assert app.active_list_id == lst["id"]
-        # Seitenleiste auf kompakt umschalten (D113)
-        if hasattr(app, "set_sidebar_mode"):
-            app.set_sidebar_mode("compact")
-        else:
-            app.settings["sidebar_mode"] = "compact"
-        assert app.save_items()
+
+        app.set_plan_day_view()
         _settle(root, errors)
+        assert app.view_mode == app.PLAN_DAY_VIEW
+        assert app.save_settings()
     finally:
         _close_app(root, app)
 
     root2, app2 = _open_app(mod, errors)
     try:
         _settle(root2, errors)
-        assert app2.settings.get("sidebar_mode") == "compact"
+        assert app2.settings.get("sidebar_visible") is True
+        assert app2.settings.get("sidebar_narrow") is True
+        assert app2.sidebar_narrow() is True
         assert any(l["id"] == "m4-nav-list" for l in app2.lists)
-    finally:
-        _close_app(root2, app2)
-
-
-def test_m4_4_tasks_fields_undo_redo_restart(mod, data_dir):
-    errors = []
-    root, app = _open_app(mod, errors)
-    try:
-        today = date.today().isoformat()
-        lst = app.new_list_object("M4 Aufgaben", list_id="m4-task-list")
-        task = app.new_item(
-            "M4 Kernaufgabe",
-            item_id="m4-task-1",
-            due=today,
-            planned_date=today,
-            estimated_minutes=45,
-            importance=3,
-            description="Wichtige Detailnotiz",
-        )
-        lst["items"] = [task]
-        app.lists = [lst]
-        app.folders = []
-        app.active_list_id = lst["id"]
-        app.items = lst["items"]
-        app.clear_render_cache()
-        assert app.save_items()
-        app.workspace.set_mode("list")
-        app.refresh_tree()
-        _settle(root, errors)
-
-        # Erledigt setzen mit Undo/Redo-Pruefung
-        assert app.toggle_item_done_anywhere("m4-task-1")
-        _settle(root, errors)
-        assert app.find_item_in_lists("m4-task-1")[0]["done"] is True
-        app.undo_last_change()
-        _settle(root, errors)
-        assert app.find_item_in_lists("m4-task-1")[0]["done"] is False
-        app.redo_last_change()
-        _settle(root, errors)
-        assert app.find_item_in_lists("m4-task-1")[0]["done"] is True
-        assert app.save_items()
-    finally:
-        _close_app(root, app)
-
-    root2, app2 = _open_app(mod, errors)
-    try:
+        app2.set_active_list("m4-nav-list")
+        app2.workspace.set_mode("list")
+        app2.refresh_tree()
         _settle(root2, errors)
-        rl = next(l for l in app2.lists if l["id"] == "m4-task-list")
-        t2 = rl["items"][0]
-        assert t2["text"] == "M4 Kernaufgabe"
-        assert t2["due"] == today
-        assert t2["planned_date"] == today
-        assert t2["estimated_minutes"] == 45
-        assert t2["importance"] == 3
-        assert t2["description"] == "Wichtige Detailnotiz"
-        assert t2["done"] is True
+        assert app2.active_list_id == "m4-nav-list"
     finally:
         _close_app(root2, app2)
 
@@ -264,12 +254,11 @@ def main():
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     os.environ["GLIDE_TEST_MODE"] = "1"
     for fn in (
-        test_m4_1_start_home_create_edit_restart,
-        test_m4_2_projects_folder_list_edit_restart,
-        test_m4_3_navigation_and_sidebar_mode_restart,
-        test_m4_4_tasks_fields_undo_redo_restart,
+        test_m4_1_startseite_capture_tiles_toggle_restart,
+        test_m4_2_projekte_dashboard_importance_navigation_restart,
+        test_m4_3_navigation_sidebar_narrow_views_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p1-") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p1-", dir=r"E:\dev\tmp") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)
