@@ -1,5 +1,13 @@
 ﻿# Änderungsverlauf
 
+## 1.4.5 – 27.12.2026
+
+Noch nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1. Schließt den Ecosystem-Foundation-Meilenstein ab (`V1.141.44`, Shell `0.24.1`, Bento `0.12.0`, Skill `1.6`, Formate `27/2/2/2`). Persönliche Sichtabnahmen R13–R16 bleiben offen; G6.5 bleibt zurückgestellt.
+
+- **Ecosystem-Konvergenz auf Format-2-Checkpoint `93c5cccf56c69cf0`:** PR #322 (`e0ab6d03`, atomarer Rollback in `shell_uebernehmen.py`) und PR #324 (`e69b1eff`, Dokumentations- und Checkpoint-Archivierung, Blob `0a1c71215be248d27024b180f40720ab6165bcbf`) sind in `main` integriert. STEPS (`85263c8d`, PR #346) und Chess & Chains (`5f278e33`, PR #110) nutzen auf `main` exakt denselben Checkpoint.
+- **Null-Diff gegen die Checkpoint-Quelle (`e0ab6d03`, App `1.4.4`):** Die Framework-Laufzeitdateien und Ressourcen (`src/glide/glide_shell`, `src/glide/glide_bento`) sowie die Übernahmewerkzeuge (`scripts/pflege/shell_uebernehmen.py`, `scripts/pflege/framework_checkpoint.py`) bleiben gegenüber `e0ab6d03` unverändert; eine erneute Consumer-Migration wird durch den App-Versionswechsel auf `1.4.5` nicht ausgelöst.
+- **Offene Host-Nachläufe (technische Integration ≠ abschließende Qualifizierung):** STEPS-`main`-Lauf `52160650516` hat zwei abgebrochene macOS-Jobs (`Curation skill`, `Python wheel artifact`); Chess-&-Chains-`main`-Lauf `52161970697` hat drei abgebrochene macOS-Jobs sowie einen realen Fehler in `test_settings_keeps_action_focus_across_rebuild` unter macOS/Python 3.11 (`target=save_button, language=False`, Koordination mit PR #109).
+
 ## 1.4.4 – 27.12.2026
 
 Noch nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1. Bündelt M3.4.4 (1.4.3) und M3.4.5 (1.4.4) als geschlossenen Unified-Foundation-Kandidaten (System V1.141.42, Shell 0.24.1, Bento 0.12.0, Formate 27/2/2/2). Persönliche Sichtabnahmen R13–R16 bleiben offen.

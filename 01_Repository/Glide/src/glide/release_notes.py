@@ -21,6 +21,12 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.4.5": (
+        "Glide, STEPS und Chess & Chains nutzen jetzt dieselbe geprüfte gemeinsame Framework-Grundlage.",
+        "Die Framework-Übernahme sichert Änderungen atomar und stellt bei Schreibfehlern den Ausgangsstand vollständig wieder her.",
+        "Die einheitliche Startseiten-, Einstellungs- und Gestaltungsbasis ist über das gesamte Ökosystem konsolidiert.",
+        "Aufgaben, Listen, Seiten und Einstellungen bleiben beim Versionswechsel unverändert.",
+    ),
     "1.4.4": (
         "Notizen, Seiten, Zeichnungen sowie „Listen und Ordner“ bieten ein Suchfeld direkt in der Kopfkachel.",
         "Übersichten zeigen volle Objektnamen, gemeinsame Textachsen und im Kalender eine geschlossene Kopfkarte.",

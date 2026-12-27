@@ -1,5 +1,5 @@
 <!--
-Stand 27.12.2026 · Glide 1.4.4 · Fremdreferenz zu den Design Richtlinien (B20), kein aktiver Skill.
+Stand 27.12.2026 · Glide 1.4.5 · Fremdreferenz zu den Design Richtlinien (B20), kein aktiver Skill.
 
 Herkunft: Skill „apple-design“ aus https://github.com/emilkowalski/skills (MIT,
 Copyright (c) 2026 Emil Kowalski, Lizenztext in ../LICENSE). Fassung des

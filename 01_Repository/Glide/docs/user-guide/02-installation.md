@@ -1,6 +1,6 @@
 # Installation – Glide user guide
 
-Status as of 27.12.2026 · Glide 1.4.4 · Task format 27
+Status as of 27.12.2026 · Glide 1.4.5 · Task format 27
 
 **Deutsch:** [Funktionen – Eigenständiger Start](../20_FUNKTIONEN.md#eigenständiger-start-3450), [§13 Bekannte Grenzen](../20_FUNKTIONEN.md#13-bekannte-grenzen), [technischer Schnellstart](../../README.md#schnellstart-aus-dem-quellstand) · [Guide contents](README.md) · Previous: [Getting started](01-getting-started.md) · Next: [Tasks and lists](03-tasks-and-lists.md)
 
