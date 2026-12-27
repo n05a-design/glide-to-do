@@ -1210,29 +1210,58 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
 
     def test_case_a_oserror_waehrend_bento_mit_sicherung_stellt_ausgangszustand_wieder_her(self):
         vorher = self._bestand()
+        original_bento_lesen = werkzeug.bento_quelle_lesen
         original_bento_schreiben = werkzeug.bento_uebernehmen
         original_schreiben = werkzeug.schreiben_atomar
         schreibvorgaenge = [0]
+        erster_name = [None]
+        erster_schreibvorgang_ok = [False]
+        zweiter_schreibvorgang_erreicht = [False]
+        oserror_ausgeloest = [False]
+        teilmutation_vor_rollback = [False]
 
-        def fehler_bei_zweiter_bento_datei(shell_ordner, quelle, ersetzen=False):
+        def geaenderte_bento_quelle(commit=None):
+            q = original_bento_lesen(commit)
+            erster_name[0] = next(iter(q["dateien"]))
+            q["dateien"][erster_name[0]] = q["dateien"][erster_name[0]] + b"\n# R3-Teilmutation\n"
+            q["hashes"][erster_name[0]] = werkzeug.sha_bytes(q["dateien"][erster_name[0]])
+            return q
+
+        def fehler_bei_zweiter_bento_datei(shell_ordner, quelle, ersetzen=False, geschrieben=None):
             def injiziert(ziel, inhalt):
                 schreibvorgaenge[0] += 1
                 if schreibvorgaenge[0] == 2:
+                    zweiter_schreibvorgang_erreicht[0] = True
+                    ziel_erster = self.bento / pathlib.PurePosixPath(erster_name[0])
+                    if ziel_erster.is_file() and werkzeug.sha(ziel_erster) != vorher["glide_bento"][erster_name[0]]:
+                        teilmutation_vor_rollback[0] = True
+                    oserror_ausgeloest[0] = True
                     raise OSError("Simulierter Case-A-Fehler bei zweiter Bento-Datei")
-                return original_schreiben(ziel, inhalt)
+                res = original_schreiben(ziel, inhalt)
+                if schreibvorgaenge[0] == 1:
+                    erster_schreibvorgang_ok[0] = True
+                return res
 
             werkzeug.schreiben_atomar = injiziert
             try:
-                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen)
+                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen, geschrieben=geschrieben)
             finally:
                 werkzeug.schreiben_atomar = original_schreiben
 
+        werkzeug.bento_quelle_lesen = geaenderte_bento_quelle
         werkzeug.bento_uebernehmen = fehler_bei_zweiter_bento_datei
         try:
             code, text = lauf("--mit-bento", "--ersetzen", "--sicherung", self.sicherung_basis, self.projekt)
         finally:
+            werkzeug.bento_quelle_lesen = original_bento_lesen
             werkzeug.bento_uebernehmen = original_bento_schreiben
 
+        self.assertNotIn("TypeError", text)
+        self.assertNotIn("unexpected keyword argument", text)
+        self.assertTrue(erster_schreibvorgang_ok[0], "Erster Bento-Schreibvorgang muss erfolgreich ausgeführt werden")
+        self.assertTrue(zweiter_schreibvorgang_erreicht[0], "Zweiter Bento-Schreibvorgang muss erreicht werden")
+        self.assertTrue(oserror_ausgeloest[0], "Vorgesehener OSError muss ausgelöst werden")
+        self.assertTrue(teilmutation_vor_rollback[0], "Vor dem Rollback muss eine reale Teilmutation vorgelegen haben")
         self.assertNotEqual(code, 0, text)
         self.assertIn("Rollback:", text)
         self.assertEqual(self._bestand(), vorher)
@@ -1267,29 +1296,58 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
 
     def test_case_c_oserror_ohne_sicherung_fuehrt_automatischen_rollback_vor_cleanup_aus(self):
         vorher = self._bestand()
+        original_bento_lesen = werkzeug.bento_quelle_lesen
         original_bento_schreiben = werkzeug.bento_uebernehmen
         original_schreiben = werkzeug.schreiben_atomar
         schreibvorgaenge = [0]
+        erster_name = [None]
+        erster_schreibvorgang_ok = [False]
+        zweiter_schreibvorgang_erreicht = [False]
+        oserror_ausgeloest = [False]
+        teilmutation_vor_rollback = [False]
 
-        def fehler_ohne_sicherung(shell_ordner, quelle, ersetzen=False):
+        def geaenderte_bento_quelle(commit=None):
+            q = original_bento_lesen(commit)
+            erster_name[0] = next(iter(q["dateien"]))
+            q["dateien"][erster_name[0]] = q["dateien"][erster_name[0]] + b"\n# R3-Case-C-Teilmutation\n"
+            q["hashes"][erster_name[0]] = werkzeug.sha_bytes(q["dateien"][erster_name[0]])
+            return q
+
+        def fehler_ohne_sicherung(shell_ordner, quelle, ersetzen=False, geschrieben=None):
             def injiziert(ziel, inhalt):
                 schreibvorgaenge[0] += 1
                 if schreibvorgaenge[0] == 2:
+                    zweiter_schreibvorgang_erreicht[0] = True
+                    ziel_erster = self.bento / pathlib.PurePosixPath(erster_name[0])
+                    if ziel_erster.is_file() and werkzeug.sha(ziel_erster) != vorher["glide_bento"][erster_name[0]]:
+                        teilmutation_vor_rollback[0] = True
+                    oserror_ausgeloest[0] = True
                     raise OSError("Simulierter Case-C-Fehler ohne --sicherung")
-                return original_schreiben(ziel, inhalt)
+                res = original_schreiben(ziel, inhalt)
+                if schreibvorgaenge[0] == 1:
+                    erster_schreibvorgang_ok[0] = True
+                return res
 
             werkzeug.schreiben_atomar = injiziert
             try:
-                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen)
+                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen, geschrieben=geschrieben)
             finally:
                 werkzeug.schreiben_atomar = original_schreiben
 
+        werkzeug.bento_quelle_lesen = geaenderte_bento_quelle
         werkzeug.bento_uebernehmen = fehler_ohne_sicherung
         try:
             code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
         finally:
+            werkzeug.bento_quelle_lesen = original_bento_lesen
             werkzeug.bento_uebernehmen = original_bento_schreiben
 
+        self.assertNotIn("TypeError", text)
+        self.assertNotIn("unexpected keyword argument", text)
+        self.assertTrue(erster_schreibvorgang_ok[0], "Erster Bento-Schreibvorgang muss erfolgreich ausgeführt werden")
+        self.assertTrue(zweiter_schreibvorgang_erreicht[0], "Zweiter Bento-Schreibvorgang muss erreicht werden")
+        self.assertTrue(oserror_ausgeloest[0], "Vorgesehener OSError muss ausgelöst werden")
+        self.assertTrue(teilmutation_vor_rollback[0], "Vor dem Rollback muss eine reale Teilmutation vorgelegen haben")
         self.assertNotEqual(code, 0, text)
         self.assertIn("Rollback:", text)
         self.assertEqual(self._bestand(), vorher)
@@ -1298,8 +1356,10 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         original_bento_schreiben = werkzeug.bento_uebernehmen
         original_zurueck = werkzeug.sicherung_zurueckspielen
         gesicherter_pfad = []
+        bento_erreicht = [False]
 
-        def fehler_bento(shell_ordner, quelle, ersetzen=False):
+        def fehler_bento(shell_ordner, quelle, ersetzen=False, geschrieben=None):
+            bento_erreicht[0] = True
             raise OSError("Simulierter Bento-Abbruch")
 
         def fehler_rollback(sicherung, ordner, **_kwargs):
@@ -1314,11 +1374,16 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
             werkzeug.bento_uebernehmen = original_bento_schreiben
             werkzeug.sicherung_zurueckspielen = original_zurueck
 
+        self.assertTrue(bento_erreicht[0])
+        self.assertNotIn("TypeError", text)
         self.assertNotEqual(code, 0, text)
         self.assertEqual(len(gesicherter_pfad), 1)
         try:
             self.assertTrue(gesicherter_pfad[0].is_dir(), "Rückfall-Sicherung muss bei Rollback-Fehler erhalten bleiben")
-            self.assertIn(str(gesicherter_pfad[0]), text)
+            treffer = re.search(r"Sicherung bleibt erhalten unter:\s*(.+)", text)
+            self.assertIsNotNone(treffer, text)
+            gemeldet = pathlib.Path(treffer.group(1).strip())
+            self.assertEqual(gemeldet.resolve(), gesicherter_pfad[0].resolve())
         finally:
             shutil.rmtree(gesicherter_pfad[0].parent, ignore_errors=True)
 
@@ -1430,7 +1495,13 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         self.assertEqual(len(gesicherte_temp_ordner), 1)
         try:
             self.assertTrue(gesicherte_temp_ordner[0].is_dir(), "Automatisches Backup muss bei Cleanup-Fehler erhalten bleiben")
-            self.assertIn(str(gesicherte_temp_ordner[0]), text)
+            treffer = re.search(r"Sicherung bleibt erhalten unter:\s*(.+)", text)
+            self.assertIsNotNone(treffer, f"Gemeldeter Sicherungspfad fehlt in Ausgabe:\n{text}")
+            gemeldeter_pfad = pathlib.Path(treffer.group(1).strip())
+            self.assertTrue(gemeldeter_pfad.is_dir(), f"Gemeldeter Sicherungspfad existiert nicht: {gemeldeter_pfad}")
+            self.assertEqual(gemeldeter_pfad.resolve().parent, gesicherte_temp_ordner[0].resolve())
+            _, s_pakete = werkzeug._sicherung_laden_und_pruefen(gemeldeter_pfad)
+            self.assertEqual(s_pakete[werkzeug.PAKET]["dateien"]["motion.py"], vorher_motion)
         finally:
             shutil.rmtree(gesicherte_temp_ordner[0], ignore_errors=True)
 
@@ -1628,6 +1699,133 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         self.assertEqual(self._bestand(), vorher_bestand, "Shell und Bento müssen vollständig zurückgerollt sein")
         self.assertEqual(agents_md.read_text(encoding="utf-8"), "# Vorheriger Host AGENTS\n")
         self.assertFalse((self.projekt / ".agents" / "skills" / "glide-shell" / "SKILL.md").exists())
+
+    def test_r4_verschachteltes_leeres_host_verzeichnis_in_shell_bleibt_erhalten(self):
+        vorher = self._bestand()
+        nested_empty = self.shell / "host_state" / "pending"
+        nested_empty.mkdir(parents=True, exist_ok=True)
+        original_bento = werkzeug.bento_uebernehmen
+
+        def bento_bricht_vor_schreiben_ab(shell_ordner, quelle, ersetzen=False, geschrieben=None):
+            raise OSError("Simulierter Bento-Fehler vor Schreiben")
+
+        werkzeug.bento_uebernehmen = bento_bricht_vor_schreiben_ab
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        finally:
+            werkzeug.bento_uebernehmen = original_bento
+
+        self.assertNotEqual(code, 0, text)
+        self.assertTrue(nested_empty.is_dir(), "Vorbestehendes verschachteltes leeres Host-Verzeichnis muss erhalten bleiben")
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_r2_bento_root_als_symlink_wird_abgelehnt_und_externes_ziel_bleibt_intakt(self):
+        extern_bento = pathlib.Path(self._temp.name) / "extern_bento_ziel"
+        shutil.move(str(self.bento), str(extern_bento))
+        try:
+            self.bento.symlink_to(extern_bento, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"Dir-Symlink-Erstellung in dieser Umgebung nicht zulässig: {exc}")
+
+        extern_vorher = {
+            p.relative_to(extern_bento).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_bento.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_bento).parts
+        }
+        self.assertGreaterEqual(len(extern_vorher), 20)
+
+        with self.assertRaises(ValueError):
+            werkzeug.sicherung_anlegen(self.shell, self.sicherung_basis)
+        self.assertFalse(any(self.sicherung_basis.iterdir()) if self.sicherung_basis.exists() else False)
+
+        code_upd, text_upd = lauf("--mit-bento", "--ersetzen", self.projekt)
+        self.assertEqual(code_upd, werkzeug.VERWEIGERT, text_upd)
+        self.assertTrue(self.bento.is_symlink())
+        self.assertEqual(os.path.normcase(os.readlink(self.bento).removeprefix("\\\\?\\")), os.path.normcase(str(extern_bento)))
+        extern_nachher = {
+            p.relative_to(extern_bento).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_bento.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_bento).parts
+        }
+        self.assertEqual(extern_nachher, extern_vorher, "Alle externen Bento-Dateien und Hashes müssen unverändert bleiben")
+
+        # Auch manuelles --zurueck gegen ein gültiges separates Backup darf den verknüpften Root nicht anfassen
+        gueltiges_projekt = pathlib.Path(self._temp.name) / "gueltig_fuer_backup"
+        code_ok, text_ok = lauf("--mit-bento", gueltiges_projekt)
+        self.assertEqual(code_ok, 0, text_ok)
+        sicherung = werkzeug.sicherung_anlegen(gueltiges_projekt / "glide_shell", self.sicherung_basis)
+        code_zurueck, text_zurueck = lauf("--zurueck", sicherung, self.projekt)
+        self.assertEqual(code_zurueck, werkzeug.VERWEIGERT, text_zurueck)
+        extern_nach_zurueck = {
+            p.relative_to(extern_bento).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_bento.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_bento).parts
+        }
+        self.assertEqual(extern_nach_zurueck, extern_vorher)
+
+    def test_r2_shell_root_als_symlink_wird_abgelehnt_vor_mutation(self):
+        extern_shell = pathlib.Path(self._temp.name) / "extern_shell_ziel"
+        shutil.move(str(self.shell), str(extern_shell))
+        try:
+            self.shell.symlink_to(extern_shell, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"Dir-Symlink-Erstellung in dieser Umgebung nicht zulässig: {exc}")
+
+        extern_vorher = {
+            p.relative_to(extern_shell).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_shell.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_shell).parts
+        }
+        code1, text1 = lauf("--ersetzen", self.projekt)
+        self.assertEqual(code1, werkzeug.VERWEIGERT, text1)
+        code2, text2 = lauf("--ersetzen", self.shell)
+        self.assertEqual(code2, werkzeug.VERWEIGERT, text2)
+        self.assertTrue(self.shell.is_symlink())
+        extern_nachher = {
+            p.relative_to(extern_shell).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_shell.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_shell).parts
+        }
+        self.assertEqual(extern_nachher, extern_vorher)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows-Junction-Root-Test nur auf win32")
+    def test_r2_bento_root_als_windows_junction_wird_abgelehnt(self):
+        extern_bento = pathlib.Path(self._temp.name) / "extern_bento_junction"
+        shutil.move(str(self.bento), str(extern_bento))
+        res = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(self.bento), str(extern_bento)],
+            capture_output=True, text=True, check=False,
+        )
+        if res.returncode != 0:
+            self.skipTest(f"Junction-Erstellung fehlgeschlagen: {res.stderr or res.stdout}")
+
+        extern_vorher = {
+            p.relative_to(extern_bento).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_bento.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_bento).parts
+        }
+        code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        self.assertEqual(code, werkzeug.VERWEIGERT, text)
+        self.assertTrue(werkzeug._ist_link_oder_reparse(self.bento))
+        extern_nachher = {
+            p.relative_to(extern_bento).as_posix(): werkzeug.sha(p)
+            for p in sorted(extern_bento.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.relative_to(extern_bento).parts
+        }
+        self.assertEqual(extern_nachher, extern_vorher)
+
+    def test_r2_toter_paket_root_symlink_wird_abgelehnt(self):
+        shutil.rmtree(self.bento)
+        totes_ziel = pathlib.Path(self._temp.name) / "fehlendes_bento_ziel"
+        try:
+            self.bento.symlink_to(totes_ziel, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"Symlink-Erstellung in dieser Umgebung nicht zulässig: {exc}")
+
+        code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        self.assertEqual(code, werkzeug.VERWEIGERT, text)
+        self.assertTrue(self.bento.is_symlink())
+        self.assertFalse(totes_ziel.exists())
 
 
 if __name__ == "__main__":

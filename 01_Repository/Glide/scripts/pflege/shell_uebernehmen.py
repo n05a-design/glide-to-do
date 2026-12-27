@@ -807,6 +807,10 @@ def bootstrap_agenten(projekt_ordner, shell_ordner=None, ersetzen=False):
 
 
 def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, projekt_root=None, geschrieben=None):
+    try:
+        _paket_wurzel_pruefen(ordner, PAKET)
+    except ValueError as fehler_wurzel:
+        return VERWEIGERT, [str(fehler_wurzel)]
     quelle = quelle if quelle is not None else quelle_lesen(unsauber_erlauben=True)
     ordner_existierte = ordner.exists()
     ordner.mkdir(parents=True, exist_ok=True)
@@ -964,10 +968,11 @@ def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, pr
 
 
 def zielordner(text):
-    ziel = pathlib.Path(text).expanduser().resolve()
-    ordner = ziel if ziel.name == PAKET else ziel / PAKET
+    roh = pathlib.Path(text).expanduser()
+    ordner = (roh.parent.resolve() / roh.name) if roh.name == PAKET else (roh.resolve() / PAKET)
     quelle = QUELLE.resolve()
-    if ordner == quelle or quelle in ordner.parents or (REPO / "src").resolve() in ordner.parents:
+    pruef_ordner = ordner.resolve()
+    if pruef_ordner == quelle or quelle in pruef_ordner.parents or (REPO / "src").resolve() in pruef_ordner.parents:
         return None
     return ordner
 
@@ -1094,6 +1099,11 @@ def bento_pruefen(shell_ordner):
 
 def bento_uebernehmen(shell_ordner, quelle, ersetzen=False, geschrieben=None):
     ziel = shell_ordner.parent / BENTO_PAKET
+    try:
+        _paket_wurzel_pruefen(shell_ordner, PAKET)
+        _paket_wurzel_pruefen(ziel, BENTO_PAKET)
+    except ValueError as fehler_wurzel:
+        return VERWEIGERT, [str(fehler_wurzel)]
     ok, text = bento_kompatibel(shell_ordner, quelle["shell_min"])
     if not ok:
         return QUELLFEHLER, [f"Bento {quelle['version']} nicht übernommen: {text}"]
@@ -1204,12 +1214,28 @@ def _ist_link_oder_reparse(pfad):
     return False
 
 
+def _paket_wurzel_pruefen(pfad, paket_name):
+    """Lehnt Symlinks, Junctions, Reparse Points und Nicht-Verzeichnisse als Paket-Root frühzeitig ab."""
+    if _ist_link_oder_reparse(pfad):
+        raise ValueError(
+            f"{pfad}: verknüpftes Paket-Hauptverzeichnis ({paket_name}) ist unzulässig "
+            "(Symlink/Junction/Reparse-Point wird zum Schutz externer Ziele abgelehnt)"
+        )
+    if pfad.exists() and not pfad.is_dir():
+        raise ValueError(f"{pfad}: Paket-Hauptverzeichnis ({paket_name}) ist kein Verzeichnis")
+
+
 def _paket_bestand_inventar(ordner):
     """Ermittelt reguläre Dateien (mit SHA-256), Symlinks/Links (mit Ziel) und Verzeichnisse ohne Link-Abstieg."""
     dateien = {}
     symlinks = {}
     ordner_menge = set()
-    if not ordner.is_dir() or _ist_link_oder_reparse(ordner):
+    if _ist_link_oder_reparse(ordner):
+        raise ValueError(
+            f"{ordner}: verknüpftes Paket-Hauptverzeichnis ist unzulässig "
+            "(Symlink/Junction/Reparse-Point wird zum Schutz externer Ziele abgelehnt)"
+        )
+    if not ordner.is_dir():
         return dateien, symlinks, ordner_menge
 
     def _walk(aktuell):
@@ -1257,6 +1283,8 @@ def _eintraege_menge(ordner):
 def sicherung_anlegen(ordner, basis):
     """Vorhandene Shell- und Bento-Kopie nach `basis/<Zeitstempel>` sichern; liefert den Sicherungsordner."""
     import datetime as _dt
+    _paket_wurzel_pruefen(ordner, PAKET)
+    _paket_wurzel_pruefen(ordner.parent / BENTO_PAKET, BENTO_PAKET)
     basis = pathlib.Path(basis).expanduser().resolve()
     if ordner.resolve() in basis.parents or basis == ordner.resolve() or ordner.parent.resolve() == basis:
         raise ValueError("Sicherungsordner darf nicht im Zielordner liegen")
@@ -1340,9 +1368,11 @@ def _sicherung_laden_und_pruefen(sicherung):
 
 def sicherung_zurueckspielen(sicherung, ordner, transaktions_dateien=None, vorher_ordner=None):
     """Stand aus `sicherung` nach geprüften Prüfsummen wiederherstellen; liefert Meldungen."""
-    sicherung, pakete = _sicherung_laden_und_pruefen(sicherung)
+    _paket_wurzel_pruefen(ordner, PAKET)
     bento = ordner.parent / BENTO_PAKET
-    if BENTO_PAKET in pakete or not (bento.exists() or bento.is_symlink()):
+    _paket_wurzel_pruefen(bento, BENTO_PAKET)
+    sicherung, pakete = _sicherung_laden_und_pruefen(sicherung)
+    if BENTO_PAKET in pakete or not (bento.exists() or _ist_link_oder_reparse(bento)):
         return _pakete_wiederherstellen(
             sicherung, ordner, pakete, transaktions_dateien=transaktions_dateien, vorher_ordner=vorher_ordner
         )
@@ -1367,6 +1397,7 @@ def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=Non
     meldungen = []
     for paket, eintrag in pakete.items():
         ziel = ordner.parent / paket
+        _paket_wurzel_pruefen(ziel, paket)
         ziel.mkdir(parents=True, exist_ok=True)
         gesicherte_symlinks = eintrag.get("symlinks") or {}
         manifest_name = MANIFEST if paket == PAKET else BENTO_MANIFEST
@@ -1455,6 +1486,15 @@ def main(argv=None):
     ordner = zielordner(args.ziel)
     if ordner is None:
         print("Ziel liegt im Glide-Quellbaum; Folgeprojekte übernehmen die Shell in ihren eigenen Ordner")
+        return VERWEIGERT
+
+    try:
+        _paket_wurzel_pruefen(ordner, PAKET)
+        bento_pfad_vorab = ordner.parent / BENTO_PAKET
+        if args.mit_bento or args.zurueck or _ist_link_oder_reparse(bento_pfad_vorab):
+            _paket_wurzel_pruefen(bento_pfad_vorab, BENTO_PAKET)
+    except ValueError as fehler:
+        print(f"Paket-Hauptverzeichnis abgewiesen: {fehler}")
         return VERWEIGERT
 
     if args.zurueck:
