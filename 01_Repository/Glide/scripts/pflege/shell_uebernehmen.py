@@ -56,6 +56,7 @@ import pathlib
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -805,7 +806,7 @@ def bootstrap_agenten(projekt_ordner, shell_ordner=None, ersetzen=False):
         ) from exc
 
 
-def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, projekt_root=None):
+def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, projekt_root=None, geschrieben=None):
     quelle = quelle if quelle is not None else quelle_lesen(unsauber_erlauben=True)
     ordner_existierte = ordner.exists()
     ordner.mkdir(parents=True, exist_ok=True)
@@ -863,6 +864,8 @@ def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, pr
 
         # Schritt 1: Quell-Dateien schreiben
         for name, inhalt in quelle["dateien"].items():
+            if geschrieben is not None:
+                geschrieben.add(name)
             schreiben_atomar(ordner / pathlib.PurePosixPath(name), inhalt)
 
         # Schritt 2: Veraltete Shell-Dateien entfernen
@@ -884,6 +887,8 @@ def uebernehmen(ordner, ersetzen=False, quelle=None, agenten_bootstrap=False, pr
                  "lizenz": "MPL-2.0", "dateien": quelle["hashes"]}
         if quelle.get("snapshot"):
             daten["framework_snapshot"] = quelle["snapshot"]
+        if geschrieben is not None:
+            geschrieben.add(MANIFEST)
         schreiben_atomar(ordner / MANIFEST, (json.dumps(daten, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
         # Schritt 5: Verifizierung des Ergebnisses
@@ -1087,7 +1092,7 @@ def bento_pruefen(shell_ordner):
     return manifest, zeilen
 
 
-def bento_uebernehmen(shell_ordner, quelle, ersetzen=False):
+def bento_uebernehmen(shell_ordner, quelle, ersetzen=False, geschrieben=None):
     ziel = shell_ordner.parent / BENTO_PAKET
     ok, text = bento_kompatibel(shell_ordner, quelle["shell_min"])
     if not ok:
@@ -1110,9 +1115,13 @@ def bento_uebernehmen(shell_ordner, quelle, ersetzen=False):
         if name not in quelle["dateien"] and (ziel / name).is_file():
             (ziel / name).unlink()
     for name, inhalt in quelle["dateien"].items():
+        if geschrieben is not None:
+            geschrieben.add(name)
         schreiben_atomar(ziel / name, inhalt)
     daten = {"paket": BENTO_PAKET, "bento_version": quelle["version"], "shell_min_version": quelle["shell_min"],
              "quell_commit": quelle["commit"], "lizenz": "MPL-2.0", "dateien": quelle["hashes"]}
+    if geschrieben is not None:
+        geschrieben.add(BENTO_MANIFEST)
     schreiben_atomar(ziel / BENTO_MANIFEST, (json.dumps(daten, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     return OK, [f"Bento {quelle['version']} nach {ziel} übernommen ({text})"]
 
@@ -1180,12 +1189,69 @@ def host_vertrag(ordner, shell_dir=QUELLE, auslassen=()):
     return befunde
 
 
+def _ist_link_oder_reparse(pfad):
+    if pfad.is_symlink():
+        return True
+    if hasattr(os.path, "isjunction") and os.path.isjunction(pfad):
+        return True
+    if sys.platform == "win32":
+        try:
+            st = pfad.lstat()
+            if getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def _paket_bestand_inventar(ordner):
+    """Ermittelt reguläre Dateien (mit SHA-256), Symlinks/Links (mit Ziel) und Verzeichnisse ohne Link-Abstieg."""
+    dateien = {}
+    symlinks = {}
+    ordner_menge = set()
+    if not ordner.is_dir() or _ist_link_oder_reparse(ordner):
+        return dateien, symlinks, ordner_menge
+
+    def _walk(aktuell):
+        for kind in sorted(aktuell.iterdir(), key=lambda p: p.name):
+            rel = kind.relative_to(ordner).as_posix()
+            if "__pycache__" in kind.relative_to(ordner).parts:
+                continue
+            if _ist_link_oder_reparse(kind):
+                try:
+                    ziel = os.readlink(kind)
+                except OSError:
+                    ziel = ""
+                ist_dir_link = False
+                if hasattr(os.path, "isjunction") and os.path.isjunction(kind):
+                    ist_dir_link = True
+                else:
+                    try:
+                        ist_dir_link = kind.is_dir()
+                    except OSError:
+                        ist_dir_link = False
+                symlinks[rel] = {"ziel": ziel, "ist_dir": ist_dir_link}
+            elif kind.is_dir():
+                ordner_menge.add(rel)
+                _walk(kind)
+            elif kind.is_file():
+                dateien[rel] = sha(kind)
+
+    _walk(ordner)
+    return dateien, symlinks, ordner_menge
+
+
 def _dateien_mit_hash(ordner):
-    return {
-        p.relative_to(ordner).as_posix(): sha(p)
-        for p in sorted(ordner.rglob("*"))
-        if p.is_file() and not p.is_symlink() and "__pycache__" not in p.relative_to(ordner).parts
-    }
+    return _paket_bestand_inventar(ordner)[0]
+
+
+def _ordner_menge(ordner):
+    return _paket_bestand_inventar(ordner)[2]
+
+
+def _eintraege_menge(ordner):
+    dateien, symlinks, _ = _paket_bestand_inventar(ordner)
+    return set(dateien) | set(symlinks)
 
 
 def sicherung_anlegen(ordner, basis):
@@ -1206,13 +1272,22 @@ def sicherung_anlegen(ordner, basis):
         quelle_dir = ordner.parent / paket
         if not quelle_dir.is_dir():
             continue
-        shutil.copytree(quelle_dir, ziel / paket, ignore=shutil.ignore_patterns("__pycache__"), symlinks=True)
+        dateien, symlinks, _ = _paket_bestand_inventar(quelle_dir)
+        (ziel / paket).mkdir(parents=True, exist_ok=True)
+        for rel in dateien:
+            kopie = ziel / paket / pathlib.PurePosixPath(rel)
+            kopie.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(quelle_dir / pathlib.PurePosixPath(rel), kopie)
         version = None
         try:
             version = json.loads((quelle_dir / manifest_name).read_text(encoding="utf-8")).get(version_schluessel)
         except (OSError, ValueError):
             pass
-        daten["pakete"][paket] = {"version": version, "dateien": _dateien_mit_hash(ziel / paket)}
+        daten["pakete"][paket] = {
+            "version": version,
+            "dateien": _dateien_mit_hash(ziel / paket),
+            "symlinks": symlinks,
+        }
     if not daten["pakete"]:
         raise ValueError(f"{ordner}: keine Framework-Kopie zum Sichern")
     for paket, eintrag in daten["pakete"].items():
@@ -1254,17 +1329,23 @@ def _sicherung_laden_und_pruefen(sicherung):
             or not pakete or pakete.keys() - {PAKET, BENTO_PAKET}):
         raise ValueError(f"{sicherung}: keine Framework-Sicherung")
     for paket, eintrag in pakete.items():
+        if not isinstance(eintrag, dict) or not isinstance(eintrag.get("dateien"), dict):
+            raise ValueError(f"{sicherung}: Eintrag für {paket} ungültig")
+        if "symlinks" in eintrag and not isinstance(eintrag["symlinks"], dict):
+            raise ValueError(f"{sicherung}: Symlink-Eintrag für {paket} ungültig")
         if _dateien_mit_hash(sicherung / paket) != eintrag["dateien"]:
             raise ValueError(f"{sicherung / paket}: Sicherung beschädigt oder verändert – nichts wiederhergestellt")
     return sicherung, pakete
 
 
-def sicherung_zurueckspielen(sicherung, ordner, transaktions_dateien=None):
+def sicherung_zurueckspielen(sicherung, ordner, transaktions_dateien=None, vorher_ordner=None):
     """Stand aus `sicherung` nach geprüften Prüfsummen wiederherstellen; liefert Meldungen."""
     sicherung, pakete = _sicherung_laden_und_pruefen(sicherung)
     bento = ordner.parent / BENTO_PAKET
     if BENTO_PAKET in pakete or not (bento.exists() or bento.is_symlink()):
-        return _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=transaktions_dateien)
+        return _pakete_wiederherstellen(
+            sicherung, ordner, pakete, transaktions_dateien=transaktions_dateien, vorher_ordner=vorher_ordner
+        )
 
     _bento_fuer_rueckkehr_pruefen(bento)
     # Auf demselben Dateisystem verschieben. Falls die Shell-Rückkehr
@@ -1273,18 +1354,21 @@ def sicherung_zurueckspielen(sicherung, ordner, transaktions_dateien=None):
         beiseite = pathlib.Path(tmp) / BENTO_PAKET
         bento.rename(beiseite)
         try:
-            meldungen = _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=transaktions_dateien)
+            meldungen = _pakete_wiederherstellen(
+                sicherung, ordner, pakete, transaktions_dateien=transaktions_dateien, vorher_ordner=vorher_ordner
+            )
         except BaseException:
             beiseite.rename(bento)
             raise
     return [*meldungen, "Erstmals übernommenes glide_bento entfernt"]
 
 
-def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=None):
+def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=None, vorher_ordner=None):
     meldungen = []
     for paket, eintrag in pakete.items():
         ziel = ordner.parent / paket
         ziel.mkdir(parents=True, exist_ok=True)
+        gesicherte_symlinks = eintrag.get("symlinks") or {}
         manifest_name = MANIFEST if paket == PAKET else BENTO_MANIFEST
         aktuell = {}
         try:
@@ -1295,15 +1379,15 @@ def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=Non
         if transaktions_dateien and paket in transaktions_dateien:
             zu_entfernen |= set(transaktions_dateien[paket])
         for name in sorted(zu_entfernen):
-            if name not in eintrag["dateien"]:
+            if name not in eintrag["dateien"] and name not in gesicherte_symlinks:
                 kandidat = ziel / pathlib.PurePosixPath(name)
                 if kandidat.is_file() or kandidat.is_symlink():
                     kandidat.unlink()
         if transaktions_dateien and paket in transaktions_dateien:
-            for unterordner in sorted((p for p in ziel.rglob("*") if p.is_dir() and not p.is_symlink()), reverse=True):
-                if "__pycache__" in unterordner.relative_to(ziel).parts:
-                    continue
-                if not any(unterordner.iterdir()):
+            erlaubte_ordner = (vorher_ordner or {}).get(paket, set())
+            for rel_u in sorted(_ordner_menge(ziel), key=lambda r: r.count("/"), reverse=True):
+                unterordner = ziel / pathlib.PurePosixPath(rel_u)
+                if rel_u not in erlaubte_ordner and not any(unterordner.iterdir()):
                     unterordner.rmdir()
         else:
             asset_dir = ziel / ASSET_ORDNER
@@ -1311,6 +1395,26 @@ def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=Non
                 asset_dir.rmdir()
         for name in eintrag["dateien"]:
             schreiben_atomar(ziel / pathlib.PurePosixPath(name), (sicherung / paket / pathlib.PurePosixPath(name)).read_bytes())
+        for rel, info in sorted(gesicherte_symlinks.items()):
+            dest = ziel / pathlib.PurePosixPath(rel)
+            link_ziel = info.get("ziel", "") if isinstance(info, dict) else str(info)
+            ist_dir = bool(info.get("ist_dir", False)) if isinstance(info, dict) else False
+            aktuell_ziel = None
+            if _ist_link_oder_reparse(dest):
+                try:
+                    aktuell_ziel = os.readlink(dest)
+                except OSError:
+                    aktuell_ziel = None
+            aktuell_norm = aktuell_ziel.removeprefix("\\\\?\\") if isinstance(aktuell_ziel, str) else None
+            erwartet_norm = link_ziel.removeprefix("\\\\?\\")
+            if not _ist_link_oder_reparse(dest) or aktuell_norm != erwartet_norm:
+                if dest.exists() or _ist_link_oder_reparse(dest):
+                    if dest.is_dir() and not _ist_link_oder_reparse(dest):
+                        shutil.rmtree(dest)
+                    else:
+                        dest.unlink()
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.symlink_to(link_ziel, target_is_directory=ist_dir)
         if any(
             not (ziel / pathlib.PurePosixPath(n)).is_file() or sha(ziel / pathlib.PurePosixPath(n)) != h
             for n, h in eintrag["dateien"].items()
@@ -1318,8 +1422,8 @@ def _pakete_wiederherstellen(sicherung, ordner, pakete, transaktions_dateien=Non
             raise RuntimeError(f"{ziel}: Wiederherstellung unvollständig")
         if transaktions_dateien and paket in transaktions_dateien:
             verblieben = [
-                n for n in (set(transaktions_dateien[paket]) - set(eintrag["dateien"]))
-                if (ziel / pathlib.PurePosixPath(n)).exists() or (ziel / pathlib.PurePosixPath(n)).is_symlink()
+                n for n in (set(transaktions_dateien[paket]) - set(eintrag["dateien"]) - set(gesicherte_symlinks))
+                if (ziel / pathlib.PurePosixPath(n)).exists() or _ist_link_oder_reparse(ziel / pathlib.PurePosixPath(n))
             ]
             if verblieben:
                 raise RuntimeError(f"{ziel}: Transaktionsreste verblieben ({', '.join(sorted(verblieben))})")
@@ -1427,15 +1531,28 @@ def main(argv=None):
             shutil.rmtree(auto_tempdir, ignore_errors=True)
             print(f"Interne Rückfall-Sicherung fehlgeschlagen, nichts übernommen: {fehler}")
             return ABWEICHUNG
-    transaktions_dateien = {PAKET: set(quelle["dateien"]) | {MANIFEST}}
-    if bento_quelle is not None:
-        transaktions_dateien[BENTO_PAKET] = set(bento_quelle["dateien"]) | {BENTO_MANIFEST}
+    vorher_eintraege = {PAKET: _eintraege_menge(ordner)}
+    vorher_ordner = {PAKET: _ordner_menge(ordner)}
+    if args.mit_bento:
+        vorher_eintraege[BENTO_PAKET] = _eintraege_menge(ordner.parent / BENTO_PAKET)
+        vorher_ordner[BENTO_PAKET] = _ordner_menge(ordner.parent / BENTO_PAKET)
+    geschrieben_protokoll = {PAKET: set(), BENTO_PAKET: set()}
     try:
+        kombinierter_bootstrap_tx = None
+        if args.agenten_bootstrap and args.mit_bento:
+            try:
+                root_dir = ermittle_projekt_root(ordner, projekt_root_dir)
+                kombinierter_bootstrap_tx = BootstrapTransaction(root_dir, ordner, ersetzen=args.ersetzen)
+                kombinierter_bootstrap_tx.prepare()
+            except ValueError as fehler_bootstrap:
+                print(f"Agenten-Bootstrap abgewiesen: {fehler_bootstrap}")
+                return VERWEIGERT
         rollback_noetig = False
         try:
             code, meldungen = uebernehmen(ordner, ersetzen=args.ersetzen, quelle=quelle,
-                                          agenten_bootstrap=args.agenten_bootstrap,
-                                          projekt_root=projekt_root_dir)
+                                          agenten_bootstrap=(args.agenten_bootstrap and not args.mit_bento),
+                                          projekt_root=projekt_root_dir,
+                                          geschrieben=geschrieben_protokoll[PAKET])
             for zeile in meldungen:
                 print(zeile)
             if code != OK and sicherungs_ordner is not None:
@@ -1453,7 +1570,8 @@ def main(argv=None):
 
         if code == OK and args.mit_bento:
             try:
-                code, meldungen = bento_uebernehmen(ordner, bento_quelle, ersetzen=args.ersetzen)
+                code, meldungen = bento_uebernehmen(ordner, bento_quelle, ersetzen=args.ersetzen,
+                                                    geschrieben=geschrieben_protokoll[BENTO_PAKET])
                 for zeile in meldungen:
                     print(zeile)
                 if code != OK:
@@ -1463,6 +1581,22 @@ def main(argv=None):
                 code = ABWEICHUNG
                 rollback_noetig = True
 
+        if code == OK and kombinierter_bootstrap_tx is not None:
+            try:
+                for zeile in kombinierter_bootstrap_tx.execute():
+                    print(zeile)
+            except Exception as fehler:
+                print(f"Agenten-Bootstrap abgebrochen ({fehler})")
+                b_errors = kombinierter_bootstrap_tx.rollback()
+                if b_errors:
+                    print(f"Bootstrap-Rollback unvollständig: {'; '.join(b_errors)}")
+                code = ABWEICHUNG
+                rollback_noetig = True
+
+        transaktions_dateien = {
+            paket: (geschrieben_protokoll[paket] - vorher_eintraege.get(paket, set()))
+            for paket in (PAKET, BENTO_PAKET)
+        }
         if rollback_noetig:
             if sicherungs_ordner is not None:
                 bento_cleanup_fehler = None
@@ -1483,11 +1617,18 @@ def main(argv=None):
                     if bento_cleanup_fehler is not None:
                         s_pfad, s_pakete = _sicherung_laden_und_pruefen(sicherungs_ordner)
                         rb_zeilen = _pakete_wiederherstellen(
-                            s_pfad, ordner, s_pakete, transaktions_dateien=transaktions_dateien
+                            s_pfad,
+                            ordner,
+                            s_pakete,
+                            transaktions_dateien=transaktions_dateien,
+                            vorher_ordner=vorher_ordner,
                         )
                     else:
                         rb_zeilen = sicherung_zurueckspielen(
-                            sicherungs_ordner, ordner, transaktions_dateien=transaktions_dateien
+                            sicherungs_ordner,
+                            ordner,
+                            transaktions_dateien=transaktions_dateien,
+                            vorher_ordner=vorher_ordner,
                         )
                     for zeile in rb_zeilen:
                         print(f"Rollback: {zeile}")
