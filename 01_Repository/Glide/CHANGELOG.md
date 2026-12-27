@@ -1,13 +1,15 @@
 ﻿# Änderungsverlauf
 
-## Technische Vorbereitung für 1.4.4
+## 1.4.4 – 27.12.2026
+
+Noch nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1. Bündelt M3.4.4 (1.4.3) und M3.4.5 (1.4.4) als geschlossenen Unified-Foundation-Kandidaten (System V1.141.42, Shell 0.24.1, Bento 0.12.0, Formate 27/2/2/2). Persönliche Sichtabnahmen R13–R16 bleiben offen.
 
 - Interne Hilfsfunktionen übernehmen nur die benötigten Werte. Die Lieferprüfung verlangt die Python-Fassung zur aktuellen Version und prüft auf unveränderte Python-Dateien einschließlich Bytecode.
-- Bento-Projektion (M3.4.5, System V1.141.41): `ui_design.bento_token_values` liest zuerst `glide_bento.design_projection.contract_values()` ein und wendet Host-Grenzen sowie `layout`-Überschreibungen zuletzt an (kein redundanter Laufzeitschalter; Shell bleibt unabhängig von Bento).
+- Bento-Projektion (M3.4.5, System V1.141.42): `ui_design.bento_token_values` liest zuerst `glide_bento.design_projection.contract_values()` ein und wendet Host-Grenzen sowie `layout`-Überschreibungen zuletzt an (kein redundanter Laufzeitschalter; Shell bleibt unabhängig von Bento).
 
-## In Arbeit für 1.4.3
+## 1.4.3 – 27.12.2026 (in 1.4.4 gebündelt)
 
-Noch nicht festgeschrieben, die App-Version bleibt bis zum fertigen Paket 1.4.2 (M3.4.4).
+In 1.4.4 gebündelt (M3.4.4). Persönliche Sichtabnahmen R13–R16 bleiben offen.
 
 - Shell 0.24.1 zeigt die fokussierte Zeile der Standardnavigation vollständig. Glide verwendet eine eigene Navigation.
 - Notizen, Seiten, Zeichnungen sowie „Listen und Ordner“ haben ein Suchfeld in der Kopfkachel. Es filtert beim Tippen, Enter sucht überall.
@@ -56,7 +58,7 @@ Noch nicht veröffentlicht. Öffentlich verfügbar ist die Vorabversion 1.4.1.
 - **Ablage und CI (D124):** Alte Marketingbilder (`glide-1.0-*`, früheres `github-social-preview.png`) nach `assets/marketing/Archiv/1.0/`, überholte D62-Logos nach `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und zwei historische UX-01-Bilder nach `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/` verschoben. `ablagegroesse.py` und `projektseite_aufnahmen.py` erzwingen die Trennung dauerhaft.
 - „Neuerungen“ nennt die Änderungen von 1.4.2 auf Deutsch und Englisch.
 
-Technischer Stand: App 1.4.2, Glide-System V1.141.41, Glide Shell 0.24.1, Glide Bento 0.12.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.4.1.
+Technischer Stand: App 1.4.2, Glide-System V1.141.42, Glide Shell 0.24.1, Glide Bento 0.12.0, Formate 27/2/2/2 ohne Änderung gegenüber 1.4.1.
 
 ## 1.4.1 – 25.12.2026
 

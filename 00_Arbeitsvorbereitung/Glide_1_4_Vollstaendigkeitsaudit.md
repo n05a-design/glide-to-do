@@ -1,8 +1,8 @@
 # Glide 1.4.x – Vollständigkeitsaudit der Unified Foundation
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.41 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 27.12.2026 · Glide 1.4.4 · Glide-System V1.141.42 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
-**Aktueller Status (26.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). 1.4.2 liegt als Entwicklungsstand in `main`, die persönliche Restabnahme am Mac ist seit dem 26.12.2026 abgeschlossen, Windows-Sichtabnahme und Screenreader sind offen ([Prüfliste](Glide_Manuelle_Pruefung.md#persönliche-restabnahme-142)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
+**Aktueller Status (26.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). 1.4.4 liegt als Entwicklungsstand in `main`, die persönliche Restabnahme am Mac ist seit dem 26.12.2026 abgeschlossen, Windows-Sichtabnahme und Screenreader sind offen ([Prüfliste](Glide_Manuelle_Pruefung.md#persönliche-restabnahme-142)). Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
 Die macOS-Abnahme auf Main `adc7b316` bestätigte im deutschen Showcase das Vorlagenformular bei schmalem Fenster, die gefüllte Vorschau und den Abbruch (Teilnachweis zu A-30). Rückmeldung zur Auffindbarkeit und Korrekturschnitt siehe [HQA-002](Glide_HQA_Verbesserungsregister.md#hqa-002--vorlagenauswahl-im-dateimenü).
 
@@ -98,7 +98,7 @@ Jede Anforderung führt sechs getrennte Statusfelder. **Der Gesamtzustand (Spalt
 | A-33 | M3.4.2b komplexe Masken | ✔ (V1.141.23, Restbefunde V1.141.24) | M #306 und #313 | ✔ | ✔ Mac und Windows, Restbefunde nachgeprüft | ◐ Mac 1.4.2 auf `bb57b79e`, Windows offen | – | IMPLEMENTED_UNQUALIFIED |
 | A-34 | M3.4.3 gemeinsame Komponenten | ✔ (V1.141.24) | M #306 und #313 | ✔ | ✔ Mac und Windows, Restbefunde nachgeprüft | ◐ Mac 1.4.2 auf `bb57b79e`, Windows offen | – | IMPLEMENTED_UNQUALIFIED |
 | A-35 | M3.4.4 Hauptansichten | ✔ V1.141.33 bis V1.141.39 | M #313 und #319 | ✔ T420 Linux und Windows | ✔ Mac-GUI (T393, T420 26/26, Mindestgröße 75/68) auf `e870a2a9` (Lauf 52026990551), Windows bis V1.141.39 | ○ R13–R16 | – | IMPLEMENTED_UNQUALIFIED |
-| A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ✔ V1.141.41 (Bento-Projektion produktiv) | – | ◐ | ◐ Windows | ○ | – | PARTIAL |
+| A-36 | M3.4.5 Abschlussqualifizierung und Distribution | ✔ V1.141.41/V1.141.42 (Bento-Projektion produktiv, App 1.4.4) | – | ◐ | ◐ Windows | ○ | – | IMPLEMENTED_UNQUALIFIED |
 | A-37 | Vorbedingung VIS/UX deckt kein M3.4-Paket ab | – | – | – | – | – | – | NOT_APPLICABLE |
 | A-40 | D116 Standardsymbol je Objekttyp | ✔ zehn Arten, Kontrast je Zustand | M | ✔ macOS | ○ (Windows-DPI, nativer Vollauf offen) | ○ (Abnahmekandidat bereitgestellt, nicht abgenommen) | – | IMPLEMENTED_UNQUALIFIED (verbindlicher Bestandteil von 1.4, nicht optional) |
 | A-41 | E03 Symbolbibliothek | ✔ | M | ✔ | – | – | – | COMPLETE |
@@ -151,7 +151,7 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`) | Umgesetzt in V1.141.23: 22 Zustände gemessen, belegte Mängel behoben | M3P, Abschnitt M3.4.2b | – | Windows-Sichtabnahme und Screenreader | P3 | Zeichen- und Pixelwerkstatt bleiben ausgenommen | IMPLEMENTED_UNQUALIFIED |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Umgesetzt in V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: Aufrufer gemessen, belegte Abweichungen behoben | M3P, Abschnitt M3.4.3 | – | Windows-Sichtabnahme und Screenreader | P3 | – | IMPLEMENTED_UNQUALIFIED |
 | A-35 | M3.4.4 | Hauptansichten A–F, H1–H8 | In Main über #313 und #319, App noch 1.4.2 | [QA](../01_Repository/Glide/docs/07_QA_BERICHT.md), Läufe 51959462145, 51980997670 und Mac-Nachtest 52026990551 | – | R13–R16 | P3 | Danach Versionsentscheidung 1.4.3 | IMPLEMENTED_UNQUALIFIED |
-| A-36 | M3.4.5 | Abschlussqualifizierung, Parameter, Rollennutzung und produktive Bento-Projektion | V1.141.40/V1.141.41 umgesetzt (Bento-Projektion produktiv, `abgleich_07` synchron) | M3P, Rollenreferenz, QA | D104-Versionsrunde 1.4.4 | Geschlossene Plattformqualifizierung und Distribution | P3 | nach A-30 bis A-35 | PARTIAL |
+| A-36 | M3.4.5 | Abschlussqualifizierung, Parameter, Rollennutzung und produktive Bento-Projektion | V1.141.40–V1.141.42 umgesetzt (Bento-Projektion produktiv, App 1.4.4, `abgleich_07`/`showcase_abgleich` synchron) | M3P, Rollenreferenz, QA | CI-Vollmatrix und Distribution 1.4.4 | Geschlossene Plattformqualifizierung und Distribution | P3 | nach A-30 bis A-35 | IMPLEMENTED_UNQUALIFIED |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
 
 ### 4.2a Windows-Fokusbefund und Korrektur (20.12.2026)

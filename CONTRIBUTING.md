@@ -1,6 +1,6 @@
 # Contributing to Glide
 
-Status as of 25.12.2026 · Glide 1.4.2
+Status as of 27.12.2026 · Glide 1.4.4
 
 [Read this guide in German](CONTRIBUTING.de.md).
 

@@ -21,6 +21,13 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.4.4": (
+        "Notizen, Seiten, Zeichnungen sowie „Listen und Ordner“ bieten ein Suchfeld direkt in der Kopfkachel.",
+        "Übersichten zeigen volle Objektnamen, gemeinsame Textachsen und im Kalender eine geschlossene Kopfkarte.",
+        "Startseite und Galerie übernehmen die gemeinsamen Gestaltungsrollen direkt aus dem einheitlichen Designsystem.",
+        "In kleinen Fenstern bleiben Aktionen und globale Suche vollständig erreichbar.",
+        "Aufgaben, Listen und Einstellungen bleiben beim Versionswechsel unverändert.",
+    ),
     "1.4.2": (
         "Punktdetails, Vorlagen und Zeichendialoge halten ihre Schaltflächen auch bei wenig Platz und großer Schrift erreichbar.",
         "Das Hauptfenster passt sich beim Start an kleinere Bildschirme an und bleibt vollständig sichtbar.",
