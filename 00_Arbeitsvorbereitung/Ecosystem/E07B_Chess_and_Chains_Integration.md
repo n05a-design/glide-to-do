@@ -177,6 +177,8 @@ Die übrigen Dateien mit Git zurücknehmen oder den Pull Request revertieren. In
 
 ## 9. Etappe B: spätere gemeinsame Komponenten
 
+**Host-Branch `1aa9d6bc`** Fokus nach dem Neuaufbau der Einstellungen unter Windows geprüft. Sechs Tests auf dem Pin. Mit neueren Bibliotheken vier Fokus- und Größenfälle bestanden. Die Breitenbegrenzung des Hosts bleibt erhalten. Details in [G6.6](../Glide_G6_Integrationsmatrix_und_Plan.md). Keine Integration oder Pin-Freigabe.
+
 **Vorbereitung nach Glide #319 (26.12.2026)** Etappe A und der Pin `c4f322ae` bleiben bestehen. Die Shell-Standardnavigation enthält ab 0.24.1 eine Fokuskorrektur. Für Chess & Chains nach M3.4.5 aus einem ausdrücklich freigegebenen Format-2-Checkpoint übernehmen. Vor dem Pin-Wechsel Kompatibilität, Host-Konformität, lokalen Rückweg mit Hashvergleich, Paketstart, Brettfokus nach Größenänderung, Replay, Dialogposition und Einstellungen bei knapper Breite prüfen. Native und persönliche Nachweise je Plattform getrennt führen. Gemeinsame Formulare bleiben eine Bedarfsentscheidung.
 
 Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:

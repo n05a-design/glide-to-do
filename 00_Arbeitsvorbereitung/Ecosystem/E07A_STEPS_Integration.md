@@ -178,6 +178,8 @@ Danach beide Pakete aus `<stage>` zurückkopieren, dabei die neuen Dateien `glid
 
 ## 9. Etappe B: spätere gemeinsame Komponenten
 
+**Host-Branch `4a9d6c03`** Fokus nach dem Neuaufbau der Einstellungen unter Windows geprüft. 15 Workspace-Tests. Der neuere ButtonRow hielt alle Aktionen in DE und EN bei 480 → 960 → 480 px sichtbar. Auf dem Pin bleibt Befund F offen. Details in [G6.6](../Glide_G6_Integrationsmatrix_und_Plan.md). Keine Integration oder Pin-Freigabe.
+
 **Vorbereitung nach Glide #319 (26.12.2026)** Etappe A und der Pin `c4f322ae` bleiben bestehen. Die Shell-Standardnavigation enthält ab 0.24.1 eine Fokuskorrektur. Für STEPS nach M3.4.5 aus einem ausdrücklich freigegebenen Format-2-Checkpoint übernehmen. Vor dem Pin-Wechsel Kompatibilität, Host-Konformität, lokalen Rückweg mit Hashvergleich, Paketstart, Tastaturdock, Einstellungen bei 480 px in DE und EN sowie Fokus nach Größenänderung prüfen. Native und persönliche Nachweise je Plattform getrennt führen. Gemeinsame Formulare bleiben eine Bedarfsentscheidung.
 
 Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:

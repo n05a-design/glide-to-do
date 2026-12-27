@@ -1666,7 +1666,7 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert len(trash_rows) == 1 and trash_rows[0] == f"trash:{trashed_entry['id']}"
     app.tree.selection_set(trash_rows[0])
     assert app.get_selected_trash_ids() == [trashed_entry["id"]]
-    trash_menu_labels = menu_labels(app.build_trash_context_menu(trash_rows[0]))
+    trash_menu_labels = menu_labels(app.build_trash_context_menu())
     for expected in ("Wiederherstellen", "In Ordner wiederherstellen", "Endgültig entfernen", "Papierkorb leeren"):
         assert expected in trash_menu_labels, (expected, trash_menu_labels)
     # Im Papierkorb entstehen keine neuen Punkte.
