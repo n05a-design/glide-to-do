@@ -1302,7 +1302,7 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         def fehler_bento(shell_ordner, quelle, ersetzen=False):
             raise OSError("Simulierter Bento-Abbruch")
 
-        def fehler_rollback(sicherung, ordner):
+        def fehler_rollback(sicherung, ordner, **_kwargs):
             gesicherter_pfad.append(pathlib.Path(sicherung))
             raise OSError("Simulierter Rollback-Fehler")
 
@@ -1321,6 +1321,145 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
             self.assertIn(str(gesicherter_pfad[0]), text)
         finally:
             shutil.rmtree(gesicherter_pfad[0].parent, ignore_errors=True)
+
+    def test_p1a_explizites_zurueck_erhaelt_nach_backup_angelegte_host_datei(self):
+        vorher = self._bestand()
+        sicherung = werkzeug.sicherung_anlegen(self.shell, self.sicherung_basis)
+        host_notes = self.shell / "host_notes.txt"
+        host_notes.write_text("Eigene Host-Notiz nach Backup\n", encoding="utf-8")
+        motion = self.shell / "motion.py"
+        motion.write_text("# verändert\n", encoding="utf-8")
+
+        code, text = lauf("--zurueck", sicherung, self.projekt)
+        self.assertEqual(code, 0, text)
+        self.assertTrue(host_notes.is_file(), "Unverwaltete Host-Datei darf bei --zurueck nicht gelöscht werden")
+        self.assertEqual(host_notes.read_text(encoding="utf-8"), "Eigene Host-Notiz nach Backup\n")
+        self.assertEqual(motion.read_bytes(), (QUELLE / "motion.py").read_bytes())
+        self.assertEqual(vorher["glide_shell"]["motion.py"], werkzeug.sha(motion))
+
+    def test_p1a_automatischer_rollback_erhaelt_vorbestehende_host_datei_und_entfernt_vor_manifest_datei(self):
+        host_cfg = self.shell / "host_config.json"
+        host_cfg.write_text('{"keep": true}\n', encoding="utf-8")
+        vorher = self._bestand()
+
+        original_bento_lesen = werkzeug.bento_quelle_lesen
+        original_schreiben = werkzeug.schreiben_atomar
+
+        def quelle_mit_neuer_datei(commit=None):
+            q = original_bento_lesen(commit)
+            q["dateien"]["neu_vor_manifest.py"] = b"# SPDX-License-Identifier: MPL-2.0\nNEW = 1\n"
+            q["hashes"]["neu_vor_manifest.py"] = werkzeug.sha_bytes(q["dateien"]["neu_vor_manifest.py"])
+            return q
+
+        def fehler_vor_manifest(ziel, inhalt):
+            if ziel.name == werkzeug.BENTO_MANIFEST:
+                raise OSError("Simulierter Fehler vor Manifest-Update")
+            return original_schreiben(ziel, inhalt)
+
+        werkzeug.bento_quelle_lesen = quelle_mit_neuer_datei
+        werkzeug.schreiben_atomar = fehler_vor_manifest
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        finally:
+            werkzeug.bento_quelle_lesen = original_bento_lesen
+            werkzeug.schreiben_atomar = original_schreiben
+
+        self.assertNotEqual(code, 0, text)
+        self.assertFalse((self.bento / "neu_vor_manifest.py").exists())
+        self.assertTrue(host_cfg.is_file())
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_p1b_erstmalige_bento_uebernahme_permissionerror_rollt_shell_zurueck_und_erhaelt_backup(self):
+        shell_only = pathlib.Path(self._temp.name) / "shell_only"
+        code, text = lauf(shell_only)
+        self.assertEqual(code, 0, text)
+        shell_dir = shell_only / "glide_shell"
+        bento_dir = shell_only / "glide_bento"
+        vorher_motion = werkzeug.sha(shell_dir / "motion.py")
+
+        original_uebernehmen = werkzeug.uebernehmen
+        original_bento = werkzeug.bento_uebernehmen
+        original_rmtree = shutil.rmtree
+        gesicherte_temp_ordner = []
+        original_mkdtemp = tempfile.mkdtemp
+
+        def tracked_mkdtemp(*args, **kwargs):
+            pfad = original_mkdtemp(*args, **kwargs)
+            if kwargs.get("prefix") == "glide-framework-rollback-":
+                gesicherte_temp_ordner.append(pathlib.Path(pfad))
+            return pfad
+
+        def shell_mutiert(ordner, **kwargs):
+            res = original_uebernehmen(ordner, **kwargs)
+            (ordner / "motion.py").write_text("# neuere shell\n", encoding="utf-8")
+            return res
+
+        def bento_legt_teil_an_und_bricht_ab(shell_ordner, quelle, ersetzen=False):
+            bento_dir.mkdir(parents=True, exist_ok=True)
+            (bento_dir / "locked.py").write_text("x = 1\n", encoding="utf-8")
+            raise OSError("Simulierter Bento-Schreibfehler")
+
+        def locked_rmtree(path, *args, **kwargs):
+            if pathlib.Path(path) == bento_dir:
+                raise PermissionError("Simulierte Dateisperre in glide_bento")
+            return original_rmtree(path, *args, **kwargs)
+
+        tempfile.mkdtemp = tracked_mkdtemp
+        werkzeug.uebernehmen = shell_mutiert
+        werkzeug.bento_uebernehmen = bento_legt_teil_an_und_bricht_ab
+        shutil.rmtree = locked_rmtree
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", shell_only)
+        finally:
+            tempfile.mkdtemp = original_mkdtemp
+            werkzeug.uebernehmen = original_uebernehmen
+            werkzeug.bento_uebernehmen = original_bento
+            shutil.rmtree = original_rmtree
+
+        self.assertNotEqual(code, 0, text)
+        self.assertEqual(werkzeug.sha(shell_dir / "motion.py"), vorher_motion, "Shell muss trotz Bento-Cleanup-Fehler zurückgerollt werden")
+        self.assertEqual(len(gesicherte_temp_ordner), 1)
+        try:
+            self.assertTrue(gesicherte_temp_ordner[0].is_dir(), "Automatisches Backup muss bei Cleanup-Fehler erhalten bleiben")
+            self.assertIn(str(gesicherte_temp_ordner[0]), text)
+        finally:
+            shutil.rmtree(gesicherte_temp_ordner[0], ignore_errors=True)
+
+    def test_54_uebernehmen_abweichung_ohne_exception_loest_aeusseren_rollback_aus(self):
+        vorher = self._bestand()
+        original_uebernehmen = werkzeug.uebernehmen
+
+        def inkonsistente_abweichung(ordner, **kwargs):
+            (ordner / "motion.py").write_text("# inkonsistenter Rest nach fehlgeschlagenem inneren Rollback\n", encoding="utf-8")
+            return werkzeug.ABWEICHUNG, ["Übernahme fehlgeschlagen und Rollback unvollständig"]
+
+        werkzeug.uebernehmen = inkonsistente_abweichung
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        finally:
+            werkzeug.uebernehmen = original_uebernehmen
+
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Rollback:", text)
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_neuinstallation_shell_und_bento_fehler_entfernt_beide_ordner(self):
+        frisch = pathlib.Path(self._temp.name) / "frisch_projekt"
+        original_bento = werkzeug.bento_uebernehmen
+
+        def fehler_bento(shell_ordner, quelle, ersetzen=False):
+            (frisch / "glide_bento").mkdir(parents=True, exist_ok=True)
+            raise OSError("Simulierter Fehler bei Erstinstallation")
+
+        werkzeug.bento_uebernehmen = fehler_bento
+        try:
+            code, text = lauf("--mit-bento", frisch)
+        finally:
+            werkzeug.bento_uebernehmen = original_bento
+
+        self.assertNotEqual(code, 0, text)
+        self.assertFalse((frisch / "glide_shell").exists())
+        self.assertFalse((frisch / "glide_bento").exists())
 
 
 if __name__ == "__main__":
