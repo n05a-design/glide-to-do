@@ -1,9 +1,9 @@
 {
-  "app_version": "1.4.2",
+  "app_version": "1.4.4",
   "format_version": 27,
   "sprache": "en",
   "thema": "City Light · Photo journey",
-  "bearbeitungstag": "2026-12-24",
+  "bearbeitungstag": "2026-12-27",
   "listen": 25,
   "dokumente": [
     {
@@ -109,20 +109,20 @@
   "vorlagen": 2,
   "dateien": {
     "Glide-Showcase.glidebackup": {
-      "bytes": 10323481,
-      "sha256": "c5bfcf74853bdbc4b493dc00236bcad1e3def038dffea046eb69117da43bddfc"
+      "bytes": 10324002,
+      "sha256": "15edef0a77742eb7bca322e2791e5dd4d4bd108ae1c722825cb7c8e3c6eb1bb9"
     },
     "Glide-Showcase_App.glideapp": {
-      "bytes": 10373979,
-      "sha256": "c105b9b59a4320cbaef5dfbd292e6d9e4007e36dc9b7c0705f5160722b768112"
+      "bytes": 10371489,
+      "sha256": "9c52b736d84de63128f98a274910ed156c84baede382ae11b8fa763a846ff790"
     },
     "Glide-Showcase.glidetemplates": {
       "bytes": 16774,
-      "sha256": "dbdd5aacc17a0cbe8ffbbb84c32cec6b59a1b6862f39f9f0a0a642b544717ae7"
+      "sha256": "a7663945c92527fb95aa3cb0dd0b7049f6ecb6333cc1e4c0cd7d115cce2f8506"
     },
     "City-Light.canvas": {
       "bytes": 4699,
-      "sha256": "6bc6d10da90cb63ba79103d3ea7ccb066a298c8b4f4182eb96477ed2c2cd9771"
+      "sha256": "da34899668ebbdcd8dfd76511969b4236798dc7b0fa6c5e7e5d09904bfa0ac4a"
     }
   }
 }

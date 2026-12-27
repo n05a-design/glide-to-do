@@ -79,9 +79,20 @@ class DesignVertragD115(unittest.TestCase):
 
     def test_host_brueckenwerte_bleiben_deckungsgleich(self):
         projiziert = dp.contract_values()
-        for name, wert in ui_design.bento_token_values().items():
-            if name in projiziert:
-                self.assertEqual(wert, projiziert[name], name)
+        host_werte = ui_design.bento_token_values()
+        for name, wert in projiziert.items():
+            self.assertEqual(host_werte[name], wert, name)
+        self.assertEqual(host_werte["title_max_chars"], ui_design.TITLE_MAX_CHARS)
+        self.assertEqual(host_werte["button_text_max_chars"], ui_design.BUTTON_TEXT_MAX_CHARS)
+        self.assertEqual(BentoTokens.from_host(host_werte), DEFAULT_TOKENS)
+
+    def test_host_layout_ueberschreibt_projektion_zuletzt(self):
+        host_werte = ui_design.bento_token_values(card_padding_x=24, gap_default=16)
+        self.assertEqual(host_werte["card_padding_x"], 24)
+        self.assertEqual(host_werte["gap_default"], 16)
+        tokens = BentoTokens.from_host(host_werte)
+        self.assertEqual(tokens.card_padding_x, 24)
+        self.assertEqual(tokens.gap_default, 16)
 
     def test_ausschlussliste_ist_begruendet(self):
         self.assertGreaterEqual(len(dc.EXCLUDED), 8)

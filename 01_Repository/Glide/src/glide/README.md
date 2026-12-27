@@ -1,7 +1,7 @@
-# Glide-System V1.141.40
+# Glide-System V1.141.42
 
-Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.40 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.40` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 27.12.2026 · Glide 1.4.4 · Glide-System V1.141.42 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.42` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,8 @@ Stand 26.12.2026 · Glide 1.4.2 · Glide-System V1.141.40 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.42** | 27.12.2026 | Glide 1.4.4 (bündelt M3.4.4/1.4.3 und M3.4.5/1.4.4 nach D51/D104): Versionswechsel, Neuerungen DE/EN, Lieferstand `07_Python-Versionen`, Beispielbestände und Agenten-Skill abgeglichen. Nicht veröffentlicht. | App 1.4.4 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 |
+| **V1.141.41** | 27.12.2026 | M3.4.5: Produktive Bento-Projektion über `ui_design.bento_token_values` (`glide_bento.design_projection.contract_values()` zuerst, Host-Grenzen und `layout`-Überschreibungen zuletzt; ohne redundanten Laufzeit-Doppelschalter). | App 1.4.2 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.40** | 26.12.2026 | M3.4.5 in Vorbereitung. Interne Aufrufe in App, Kapiteln und Symbolerzeugung um 14 ungenutzte Parameter bereinigt. T371 verlangt die gelieferte aktuelle Version. | App 1.4.2 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.39** | 26.12.2026 | Shell-Standardnavigation rundet den Bildlauf vom fokussierten Rand weg. T393 prüft obere und untere Kante einschließlich letzter Zeile. | App 1.4.2 · Shell 0.24.1 · Bento 0.12.0 · Formate 27/2/2/2 |
 | **V1.141.38** | 26.12.2026 | M3.4.4, Reste aus dem abgeschlossenen Gegentest: Die Kopfhöhe folgt jedem Schriftwechsel, zwei Werkzeugzeilen sind bei gleicher Breite immer gleich hoch. T420 erweitert. Der Diagnosewächter der Prüfungen kann den Testprozess nicht mehr zum Absturz bringen (T422, T423). | App 1.4.2 · Shell 0.24.0 · Bento 0.12.0 · Formate 27/2/2/2 |
