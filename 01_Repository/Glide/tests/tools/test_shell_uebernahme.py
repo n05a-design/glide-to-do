@@ -1318,7 +1318,7 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         self.assertEqual(len(gesicherter_pfad), 1)
         try:
             self.assertTrue(gesicherter_pfad[0].is_dir(), "Rückfall-Sicherung muss bei Rollback-Fehler erhalten bleiben")
-            self.assertIn(str(gesicherter_pfad[0]), text)
+            self.assertIn(str(gesicherter_pfad[0].resolve()), text)
         finally:
             shutil.rmtree(gesicherter_pfad[0].parent, ignore_errors=True)
 
@@ -1386,7 +1386,7 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         def tracked_mkdtemp(*args, **kwargs):
             pfad = original_mkdtemp(*args, **kwargs)
             if kwargs.get("prefix") == "glide-framework-rollback-":
-                gesicherte_temp_ordner.append(pathlib.Path(pfad))
+                gesicherte_temp_ordner.append(pathlib.Path(pfad).resolve())
             return pfad
 
         def shell_mutiert(ordner, **kwargs):
