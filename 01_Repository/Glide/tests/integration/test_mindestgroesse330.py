@@ -219,12 +219,27 @@ with tempfile.TemporaryDirectory(prefix="glide-mindestgroesse-") as ordner:
             zeilen(app.tree), zeilen(app.sidebar_listbox))
         # Ausgeblendete Aktionen bleiben erreichbar: Überlaufmenü der Kopfzeile.
         assert app.header_overflow_button.winfo_ismapped()
-        app.apply_reminder_badge(2)
+        # Ein Statusabruf während ruhe() liest die Hinweise erneut aus dem
+        # Bestand. Bereits zugestellte Testhinweise lösen keine Zustellung aus.
+        hinweise = [app.new_item(f"Testhinweis {i}") for i in (1, 2)]
+        for item in hinweise:
+            item["reminder"] = {"mode": "fixed", "at": "2020-01-01T10:00:00+00:00"}
+            item["reminder"]["delivered_key"] = app.reminder_event(item)["key"]
+        normal["items"].extend(hinweise)
+        try:
+            app.refresh_reminder_status()
+            root.after_idle(app.refresh_reminder_status)
+            ruhe()
+            assert app._pending_reminder_count == 2, app._pending_reminder_count
+            assert app.notifications_button.winfo_ismapped()
+            assert not app.header_overflow_button.winfo_ismapped()
+        finally:
+            for item in hinweise:
+                normal["items"].remove(item)
+        app.refresh_reminder_status()
         ruhe()
-        assert app.notifications_button.winfo_ismapped()
-        assert not app.header_overflow_button.winfo_ismapped()
-        app.apply_reminder_badge(0)
-        ruhe()
+        assert app._pending_reminder_count == 0, app._pending_reminder_count
+        assert not app.notifications_button.winfo_ismapped()
         assert app.header_overflow_button.winfo_ismapped()
         # Die Kennzahlen unter dem Titel zeigen nur ganze Chips.
         zeile = app.page_chip_row

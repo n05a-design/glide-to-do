@@ -5200,7 +5200,7 @@ class ItemWorkspace:
                 "description": glide_pages.card_summary(entry)[0], "labels": list(entry.get("labels") or []), "done": False,
                 "kind": "task", "page": True}
 
-    def valid_pages(self, scope=None):
+    def valid_pages(self):
         """Zeichnungsseiten, die als Karte auf jeder Pinnwand liegen dürfen (ZF-100)."""
         return {self.PAGE_CARD_PREFIX + entry["id"]: (entry, self.page_card_pseudo(entry))
                 for entry in self.app.lists
@@ -5208,7 +5208,7 @@ class ItemWorkspace:
                     or entry.get("list_kind") in ("page", "note")) and not self.app.is_archived_entry(entry)}
 
     def valid_cards(self, scope=None):
-        return {**self.valid_items(scope), **self.valid_pages(scope)}
+        return {**self.valid_items(scope), **self.valid_pages()}
 
     def prune(self):
         app = self.app
@@ -7364,7 +7364,7 @@ class ItemWorkspace:
             canvas.create_rectangle(x + w - self.AREA_GRIP, y + h - self.AREA_GRIP, x + w - 3, y + h - 3,
                                     fill=farbe, outline="", tags=tags)
 
-    def area_at(self, x, y, part="any"):
+    def area_at(self, x, y):
         """Bereich unter dem Zeiger (Canvaskoordinaten): (Bereich, Teil) mit Teil header, grip oder body."""
         if not self.areas_visible():
             return None, None
@@ -12367,7 +12367,7 @@ class PageEditor(RichNoteEditor):
         self.flush()
         return 'break'
 
-    def newline_in_toggle(self, zeile, bloecke):
+    def newline_in_toggle(self, zeile):
         """Enter auf einer Aufklappzeile: neue eingerückte Kindzeile."""
         inhalt = zeile[2:].strip() if zeile[:2] in (self.TOGGLE_OPEN, self.TOGGLE_CLOSED) else zeile.strip()
         if not inhalt:
@@ -13189,7 +13189,7 @@ class PageEditor(RichNoteEditor):
         if 'codeblock' in bloecke:
             return None
         if 'toggle' in bloecke:
-            return self.newline_in_toggle(zeile, bloecke)
+            return self.newline_in_toggle(zeile)
         inhalt = re.sub(r'^(' + re.escape(self.app.ICONS['bullet']) + r' |\d+\. )', '', zeile).strip()
         fortsetzen = [tag for tag in bloecke if tag in self.CONTINUING]
         einzug = [t for t in bloecke if t in PAGE_INDENT_TAGS]
@@ -34706,7 +34706,7 @@ class ListApp:
                 if normalized not in known:
                     known.add(normalized)
                     offen.append(path)
-            for path, name in self.confirm_attachment_names(offen, parent=dialog):
+            for path, name in self.confirm_attachment_names(offen):
                 attachments.append({"name": name, "pending_path": path})
             render_attachments(len(attachments) - 1)
 
@@ -36231,7 +36231,7 @@ class ListApp:
         relation_index = self.item_index()
         own_id = source.get("id") if editing else None
 
-        def small_entry(cell, value, width=None):
+        def small_entry(cell, value):
             border, field = self._make_field(cell)
             border.pack(fill="x")
             field.pack(fill="x", padx=self.FIELD_BORDER_WIDTH, pady=self.FIELD_BORDER_WIDTH)
@@ -40229,7 +40229,7 @@ class ListApp:
             return self.ICONS["inbox"] if entry is not None and self.is_inbox_list(entry) else ""
         return ""
 
-    def sidebar_display_title(self, row, title):
+    def sidebar_display_title(self, title):
         """Titel einer Seitenleistenzeile; ein Symbol steht nur in der Anzeige, nie im gespeicherten Titel (Standardsymbole: `standard_symbols`)."""
         return str(title or "").strip()
 
@@ -40304,7 +40304,7 @@ class ListApp:
                 tree.item(
                     iid,
                     text=self.sidebar_row_text(
-                        self.sidebar_display_title(row, title), count, tree=tree, depth=depth,
+                        self.sidebar_display_title(title), count, tree=tree, depth=depth,
                         image_width=image_width
                     ),
                     values=(self.sidebar_row_icon(row), f"({count})" if count is not None else ""),
@@ -40378,7 +40378,7 @@ class ListApp:
             # Labels, Vorlagen, Papierkorb. „Verspätet“ bleibt erhalten und
             # steht direkt hinter der Ansicht, deren Teilmenge es ist.
             self.system_listbox.insert("", "end", iid=self.HOME_ROW_ID,
-                text=self.sidebar_display_title(("view", self.HOME_VIEW), glide_i18n.t("sidebar.home", "Startseite")),
+                text=self.sidebar_display_title(glide_i18n.t("sidebar.home", "Startseite")),
                 values=(self.sidebar_row_icon(("view", self.HOME_VIEW)), ""), tags=("system",))
             self.sidebar_rows.append(("view", self.HOME_VIEW))
             self.sidebar_iid_to_row[self.HOME_ROW_ID] = ("view", self.HOME_VIEW)
@@ -40391,7 +40391,7 @@ class ListApp:
                 iid=self.PLAN_DAY_ROW_ID,
                 values=(self.sidebar_row_icon(("view", self.PLAN_DAY_VIEW)), f"({self.count_today_view()})"),
                 text=self.sidebar_row_text(
-                    self.sidebar_display_title(("view", self.PLAN_DAY_VIEW), glide_i18n.t("sidebar.today", "Heute")),
+                    self.sidebar_display_title(glide_i18n.t("sidebar.today", "Heute")),
                     self.count_today_view(),
                     tree=self.system_listbox,
                 ),
@@ -40442,7 +40442,7 @@ class ListApp:
                 "end",
                 iid=self.LABELS_ROW_ID,
                 values=(self.sidebar_row_icon(("view", self.LABELS_VIEW)), f"({self.count_labelled_items()})"),                text=self.sidebar_row_text(
-                    self.sidebar_display_title(("view", self.LABELS_VIEW), glide_i18n.t("sidebar.labels", "Labels")),
+                    self.sidebar_display_title(glide_i18n.t("sidebar.labels", "Labels")),
                     self.count_labelled_items(),
                     tree=self.system_listbox,
                 ),
@@ -40455,7 +40455,7 @@ class ListApp:
                 "", "end", iid=self.TEMPLATE_ROW_ID,
                 values=(self.sidebar_row_icon(("view", self.TEMPLATE_VIEW)), f"({len(getattr(self, 'templates', []))})"),
                 text=self.sidebar_row_text(
-                    self.sidebar_display_title(("view", self.TEMPLATE_VIEW), glide_i18n.t("sidebar.templates", "Vorlagen")),
+                    self.sidebar_display_title(glide_i18n.t("sidebar.templates", "Vorlagen")),
                     len(getattr(self, "templates", [])), tree=self.system_listbox,
                 ), tags=("system",),
             )
@@ -40469,7 +40469,7 @@ class ListApp:
                 "end",
                 iid=self.TRASH_ROW_ID,
                 values=(self.sidebar_row_icon(("view", "trash")), f"({len(self.trash)})"),                text=self.sidebar_row_text(
-                    self.sidebar_display_title(("view", "trash"), glide_i18n.t("sidebar.trash", "Papierkorb")),
+                    self.sidebar_display_title(glide_i18n.t("sidebar.trash", "Papierkorb")),
                     len(self.trash),
                     tree=self.system_listbox,
                 ),
@@ -41768,7 +41768,7 @@ class ListApp:
         is_inbox = self.is_inbox_list(entry)
         if depth is None:
             depth = 1 if parent else 0
-        row_title = self.sidebar_display_title(("list", item_id), title)
+        row_title = self.sidebar_display_title(title)
         image = self.page_icon_image(entry, right_padding=self.SIDEBAR_ICON_GAP) or (None if is_inbox else glide_standard_symbols.tree_image(self.root, entry, self.theme, self.page_icon_scale(), self.SIDEBAR_ICON_GAP))
         preview = self.sidebar_row_text(row_title, item_count, tree=target_tree, depth=depth,
                                         image_width=image.width() if image else 0)
@@ -49336,7 +49336,7 @@ class ListApp:
         except (OSError, TypeError):
             return False
 
-    def ask_attachment_name(self, original, parent=None):
+    def ask_attachment_name(self, original):
         """Fragt einen zulässigen Namen ab; None bei Abbruch. Die Endung bleibt erhalten."""
         grenze = glide_attachment_names.NAME_MAX_CHARS
         antwort = self.themed_input_dialog(
@@ -49346,13 +49346,13 @@ class ListApp:
                 title_limit=True, check=lambda text: glide_attachment_names.rename_problem(text, original))
         return None if antwort is None else glide_attachment_names.keep_extension(antwort, original)
 
-    def confirm_attachment_names(self, paths, parent=None):
+    def confirm_attachment_names(self, paths):
         """[(Pfad, Name)] für Bedienwege: zu lange Namen müssen vorher umbenannt werden."""
         bestaetigt = []
         for pfad in paths or ():
             name = " ".join(os.path.basename(str(pfad)).split())
             if glide_attachment_names.too_long(name):
-                name = self.ask_attachment_name(name, parent=parent)
+                name = self.ask_attachment_name(name)
                 if name is None:
                     continue
             bestaetigt.append((pfad, name))
@@ -52467,7 +52467,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if kinder:
                 yield from self.walk_items(kinder)
 
-    def find_item(self, item_id, items=None, parent_list=None, parent_item=None):
+    def find_item(self, item_id, items=None, parent_item=None):
         if items is None:
             items = self.items
             parent_item = None
@@ -52475,7 +52475,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         for index, item in enumerate(items):
             if item.get("id") == item_id:
                 return item, items, index, parent_item
-            found = self.find_item(item_id, item.get("children", []), item.get("children", []), item)
+            found = self.find_item(item_id, item.get("children", []), parent_item=item)
             if found:
                 return found
         return None
@@ -52489,7 +52489,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if not item_id:
             return None
         for entry in self.lists:
-            found = self.find_item(item_id, entry.get("items", []), entry.get("items", []), None)
+            found = self.find_item(item_id, entry.get("items", []))
             if found:
                 return found[0], found[1], found[2], entry
         return None
@@ -57677,7 +57677,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             self.finish_tree_refresh()
             return
 
-        def punktzeile(due_value, source_list, item, parent="", prefix=""):
+        def punktzeile(source_list, item, parent="", prefix=""):
             """Eine Zeile der Übersicht – gleich, in welchem Abschnitt sie steht.
 
             Vorher stand dieser Aufbau einmal als Schleife da.
@@ -57787,8 +57787,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return kennung
 
         def zeilen(eintraege, parent=""):
-            for due_value, _list_index, _item_index, source_list, item in eintraege:
-                punktzeile(due_value, source_list, item, parent=parent)
+            for _due_value, _list_index, _item_index, source_list, item in eintraege:
+                punktzeile(source_list, item, parent=parent)
 
         def tagesplan(eintraege, ueberschrift):
             """Die für den Tag eingeplanten Aufgaben, mit Zeitplan, wenn Uhrzeiten da sind."""
@@ -57803,7 +57803,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 for block in bloecke:
                     zeit = f"{block['start']}–{block['end']}" if block["end"] else block["start"]
                     hinweis = glide_i18n.t("ui.tagesplan.overlaps", " · überschneidet sich") if block["overlap"] else ""
-                    punktzeile(self.normalize_due(block["item"].get("due")) or "", block["entry"], block["item"],
+                    punktzeile(block["entry"], block["item"],
                                parent=self.TIMEPLAN_SECTION_ROW_ID, prefix=f"{zeit}{hinweis}   ")
                 if ohne:
                     abschnitt(self.UNTIMED_SECTION_ROW_ID, glide_i18n.t("ui.tagesplan.no_time", 'Ohne Uhrzeit · {len}', len=len(ohne)))
@@ -57874,7 +57874,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     offen = set(zeile["open"])
                     for item in self.walk_items(quelle.get("items", [])):
                         if item.get("id") in offen and not self.tree.exists(f"in-progress:{zeile['list_id']}:{item['id']}"):
-                            punktzeile(self.normalize_due(item.get("due")) or "", quelle, item, parent=kopf)
+                            punktzeile(quelle, item, parent=kopf)
             if teile.demnaechst:
                 anzahl = len(teile.demnaechst)
                 self.tree.insert("", "end", iid=self.UPCOMING_LINK_ROW_ID, values=("", "", ""), tags=("empty",),
@@ -58267,7 +58267,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return ""
         return parsed.strftime("%d.%m.%Y %H:%M" if with_time else "%d.%m.%Y")
 
-    def build_trash_context_menu(self, row_id=None):
+    def build_trash_context_menu(self):
         """Kontextmenü des Papierkorbs – für eine Zeile oder den leeren Bereich."""
         trash_ids = self.get_selected_trash_ids()
         menu = self._new_themed_popup_menu()
@@ -62523,7 +62523,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.tree.selection_set(row_id)
                 self.tree.focus(row_id)
             self._destroy_item_context_menu()
-            return self._popup_item_menu(self.build_trash_context_menu(row_id), event)
+            return self._popup_item_menu(self.build_trash_context_menu(), event)
         if self.view_mode in self.DERIVED_ITEM_VIEWS:
             row_id = self.tree.identify_row(event.y)
             if row_id not in self.in_progress_item_sources:
@@ -71437,15 +71437,15 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.bind_mousewheel(baum)
         sichtbar = []
 
-        def schluessel(var, choices, namen):
+        def schluessel(var, choices):
             return next(key for key, text in choices if text == var.get())
 
         def aktualisiere(*_args):
             sichtbar.clear()
             sichtbar.extend(self.filtered_history(
                 suche.get(),
-                schluessel(zeit_var, tr_table(self.HISTORY_RANGE_CHOICES), zeit_namen),
-                schluessel(art_var, tr_table(self.HISTORY_FILTER_CHOICES), art_namen),
+                schluessel(zeit_var, tr_table(self.HISTORY_RANGE_CHOICES)),
+                schluessel(art_var, tr_table(self.HISTORY_FILTER_CHOICES)),
             ))
             baum.delete(*baum.get_children())
             for index, entry in enumerate(sichtbar[:self.MAX_HISTORY_ENTRIES]):

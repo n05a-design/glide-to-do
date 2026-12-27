@@ -20,7 +20,7 @@ on:
         description: 'Gezielte native Nachprüfung vor Paketbau; keine Vollabnahme'
         type: choice
         default: keiner
-        options: [keiner, kompakt_fokus, seitenkarten_arbeitsmodi]
+        options: [keiner, kompakt_fokus, seitenkarten_arbeitsmodi, hauptansichten143]
   workflow_call:
     # Gleiche Vorgaben wie beim manuellen Start: Aufrufe aus python-app.yml
     # (auch bei dessen workflow_dispatch) und release.yml bauen nur das Paket.
@@ -178,6 +178,31 @@ jobs:
           "$QA_PYTHON" -B tests/integration/test_startwege.py
           "$QA_PYTHON" -B tests/tools/pruefe_native_accessibility_skript.py --bericht "$RUNNER_TEMP/glide-qa-runtime/evidence/native-accessibility.json"
 
+      - name: Hauptansichten, Seitenleistenfokus und Mindestgröße nativ prüfen
+        if: github.event_name == 'workflow_dispatch' && !inputs.vollpruefung && inputs.nachtest == 'hauptansichten143'
+        run: |
+          set -eu
+          GLIDE_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/glide-143.XXXXXXXX")"
+          export GLIDE_DATA_DIR
+          probe() {
+            name="$1"
+            shift
+            "$QA_PYTHON" -B tests/tools/macos_desktop.py --breite 1920 --hoehe 1080 \
+              --protokoll "$RUNNER_TEMP/glide-macos-143-$name-desktop.json" -- \
+              "$QA_PYTHON" -B "$@" > "$RUNNER_TEMP/glide-macos-143-$name.log" 2>&1
+          }
+          probe T393 tests/unit/test_shell_seitenleiste.py -v SeitenleisteMitTk.test_fokus_zeigt_die_ganze_zeile_auch_am_ende
+          probe T420 tests/integration/test_hauptansichten143.py -v
+          for name in T393 T420; do
+            grep -x 'OK' "$RUNNER_TEMP/glide-macos-143-$name.log"
+          done
+          grep -E '^test_fokus_zeigt_die_ganze_zeile_auch_am_ende .* ok$' "$RUNNER_TEMP/glide-macos-143-T393.log"
+          for test in header_height_follows_the_font_size two_toolbar_rows_have_one_height toolbar_rows_depend_only_on_the_width find_shortcut_reaches_the_field search_and_view_change_after_scrolling_show_content; do
+            grep -E "^test_${test} " "$RUNNER_TEMP/glide-macos-143-T420.log"
+          done
+          probe minimum tests/integration/test_mindestgroesse330.py
+          grep '^test_mindestgroesse330: OK' "$RUNNER_TEMP/glide-macos-143-minimum.log"
+
       - name: Externen Kompaktfokus gezielt nachprüfen
         id: kompakt_pruefung
         if: github.event_name == 'workflow_dispatch' && (inputs.vollpruefung || inputs.nachtest != 'keiner')
@@ -300,6 +325,7 @@ jobs:
           name: paket-macos-arm64-belege
           path: |
             ${{ runner.temp }}/glide-macos-voll
+            ${{ runner.temp }}/glide-macos-143-*
             ${{ runner.temp }}/glide-macos-desktop.json
             ${{ runner.temp }}/glide-macos-bedienung-desktop.json
             ${{ runner.temp }}/glide-macos-bedienung.log
