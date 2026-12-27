@@ -150,8 +150,8 @@ Plan: [Glide_M3_4_Migrationsplan.md](Glide_M3_4_Migrationsplan.md). Keine mechan
 | A-32 | M3.4.2 | 26 Verwaltungs-, Austausch-, Informationsdialoge, aufgeteilt in drei Teilpakete | Umgesetzt in System V1.141.21 (App 1.4.1), Restbefunde in V1.141.22 | [HQA-Register](Glide_HQA_Verbesserungsregister.md#m342--verwaltungs--austausch--und-informationsdialoge) | – | Windows-Sichtabnahme und Screenreader | P2 | Mac-Restabnahme 1.4.2 bestätigt, Windows nach Prüfliste | IMPLEMENTED_UNQUALIFIED |
 | A-33 | M3.4.2b | Komplexe Masken (z. B. `item_form_dialog`) | Umgesetzt in V1.141.23: 22 Zustände gemessen, belegte Mängel behoben | M3P, Abschnitt M3.4.2b | – | Windows-Sichtabnahme und Screenreader | P3 | Zeichen- und Pixelwerkstatt bleiben ausgenommen | IMPLEMENTED_UNQUALIFIED |
 | A-34 | M3.4.3 | Gemeinsame Komponenten (`_make_dialog_button`, 246 Aufrufer u. a.) | Umgesetzt in V1.141.24 mit Shell 0.24.0 und Bento 0.12.0: Aufrufer gemessen, belegte Abweichungen behoben | M3P, Abschnitt M3.4.3 | – | Windows-Sichtabnahme und Screenreader | P3 | – | IMPLEMENTED_UNQUALIFIED |
-| A-35 | M3.4.4 | Hauptansichten A–F, H1–H8 | In Main über #313 und #319, App noch 1.4.2 | [QA](../01_Repository/Glide/docs/07_QA_BERICHT.md), Läufe 51959462145, 51980997670 und Mac-Nachtest 52026990551 | – | R13–R16 | P3 | Danach Versionsentscheidung 1.4.3 | IMPLEMENTED_UNQUALIFIED |
-| A-36 | M3.4.5 | Abschlussqualifizierung, Parameter, Rollennutzung und produktive Bento-Projektion | V1.141.40–V1.141.42 umgesetzt (Bento-Projektion produktiv, App 1.4.4, `abgleich_07`/`showcase_abgleich` synchron) | M3P, Rollenreferenz, QA | CI-Vollmatrix und Distribution 1.4.4 | Geschlossene Plattformqualifizierung und Distribution | P3 | nach A-30 bis A-35 | IMPLEMENTED_UNQUALIFIED |
+| A-35 | M3.4.4 | Hauptansichten A–F, H1–H8 | In Main über #313, #319 und gebündelten 1.4.4-Stand (#323 `be3512f5`) | [QA](../01_Repository/Glide/docs/07_QA_BERICHT.md), Läufe 51959462145, 51980997670 und Mac-Nachtest 52026990551 | – | R13–R16 | P3 | Persönliche Abnahme R13–R16 (Versionsstand bereits in 1.4.4 gebündelt) | IMPLEMENTED_UNQUALIFIED |
+| A-36 | M3.4.5 | Abschlussqualifizierung, Parameter, Rollennutzung und produktive Bento-Projektion | V1.141.40–V1.141.43 umgesetzt (Bento-Projektion produktiv, App 1.4.4 in #323 `be3512f5`, atomarer Rollback #322 `e0ab6d03`, finaler Checkpoint `93c5cccf56c69cf0`) | M3P, Rollenreferenz, QA, Lauf `52124558942` | CI-Vollmatrix #323/#322 grün | Persönliche Abnahme R13–R16 und Consumer-Übernahmen | P3 | Etappe B (Chess #110, STEPS #346) nach Freigabe | IMPLEMENTED_UNQUALIFIED |
 | A-37 | Vorbedingung | VIS-/UX-Arbeiten, die M3.4-Anforderungen bereits erfüllen | Erfüllt: Schnellerfassung als Referenz (A-15), Kopfkachel (A-12, D32 128). Kein weiteres M3.4-Paket ist dadurch erledigt | Abschnitt 4.2 | – | – | – | – | NOT_APPLICABLE (kein weiteres Paket abgedeckt) |
 
 ### 4.2a Windows-Fokusbefund und Korrektur (20.12.2026)
@@ -187,14 +187,14 @@ Korrektur (PR #270, 5530fb4d, PR #271 aae57106): Nur das tatsächlich fokussiert
 | Zustand | Anzahl | IDs |
 |---|---|---|
 | COMPLETE | 25 | A-01 bis A-07, A-12 bis A-16, A-21 bis A-23, A-41 bis A-43, A-50 bis A-53, A-55, A-57, A-60 (mit den genannten Hinweisen) |
-| IMPLEMENTED_UNQUALIFIED | 8 | A-30 bis A-35, A-40, A-56 |
-| PARTIAL | 8 | A-09 bis A-11, A-17, A-36, A-58, A-59, A-61 |
+| IMPLEMENTED_UNQUALIFIED | 9 | A-30 bis A-36, A-40, A-56 |
+| PARTIAL | 7 | A-09 bis A-11, A-17, A-58, A-59, A-61 |
 | MISSING | 0 | – |
 | DEFERRED_APPROVED | 2 | A-08, A-54 |
 | BLOCKED | 1 | A-20 |
 | NOT_APPLICABLE | 1 | A-37 |
 
-Für A-36 gilt der [Entwicklungsplan](Glide_Entwicklungsplan.md) mit M3.4.5 in 1.4.4. Die frühere Bündelung mit 1.4.3 bleibt als historischer Vorschlag erhalten.
+Für A-36 gilt der [Entwicklungsplan](Glide_Entwicklungsplan.md) mit M3.4.5 in 1.4.4 (PR #323 `be3512f5`, PR #322 `e0ab6d03`); A-36 steht damit auf `IMPLEMENTED_UNQUALIFIED` (R13–R16 bleiben offen). Die frühere Bündelung mit 1.4.3 bleibt als historischer Vorschlag erhalten.
 
 Die frühere Fassung dieses Berichts führte A-09 und A-17 als PARTIAL und zählte A-31 als MISSING; A-31 ist jetzt bearbeitet. A-09 bleibt PARTIAL, bis die Glide-seitigen Teile geschlossen sind (A-61), ohne die Host-Aufträge E07A und E07B als erledigt auszugeben.
 
@@ -272,7 +272,7 @@ Der Checkpoint `3508f1c50dd6014b…` bleibt der historische Wiederherstellungspu
 - **Erneute Erzeugung** aus dem Commit `5fcdf129…` (`framework_checkpoint.py --commit`): dieselbe Kennung `3508f1c50dd6014b`, alle 75 Dateien byte-gleich zum gespeicherten Checkpoint (`diff -r`). Einziger Unterschied ist der Zeitstempel `created`, der nicht in die Kennung eingeht. `--pruefen`: „unverändert“.
 - **Wiederherstellung als Framework-Quelle:** Die Quelldateien des Checkpoints wurden in ein isoliertes Folgeprojekt kopiert. `glide_shell` und `glide_bento` ließen sich importieren (Shell 0.22.1, Bento 0.11.0). 70 Quelldateien stimmen byte-gleich mit den Git-Blobs des Commits überein; drei erzeugte Dateien (Lizenztext und zwei Manifeste) stehen nicht als Blob im Commit und sind durch die Manifestprüfung abgedeckt.
 - **Abgrenzung der Artefaktarten:** *Framework-Checkpoint* (nur `glide_shell`, `glide_bento`, Verträge, Werkzeuge, Lizenz; keine Nutzerdaten) · *vollständiger Anwendungsquellstand* (Git-Commit des Repositorys) · *installierbare Pakete* (macOS-App, DMG, Windows-Paket; Abschnitt 8, A-59) · *Nutzerdatensicherung* (Aufgabensicherung und App-Sicherung des Anwenders, Format 27). Ein Framework-Checkpoint ersetzt keines der drei anderen.
-- Ein **neuer Checkpoint** entsteht erst auf dem Quellstand, mit dem die Unified Foundation abgeschlossen wird (A-58). Kein Consumer-Pin wird geändert.
+- Ein **neuer finaler Foundation-Checkpoint** (`93c5cccf56c69cf0a5bd62692c0d57c1dd23e16766f86de4f9da68c1bfa50503`) liegt aus dem konsolidierten Main-Stand `e0ab6d03654093aa9934b214d33f8500b9125f95` (App `1.4.4`, System `V1.141.43`, Shell `0.24.1`, Bento `0.12.0`, inkl. PR #322 Rollback-Fix) vor ([Checkpoints/Glide_Framework_Checkpoint_1.4.4_foundation_e0ab6d03.json](Checkpoints/Glide_Framework_Checkpoint_1.4.4_foundation_e0ab6d03.json)); Etappe-B-PRs für Chess & Chains (#110) und STEPS (#346) stehen zur Host-Freigabe offen.
 
 ## 7. Native Qualifizierung
 
@@ -310,7 +310,7 @@ Zuordnung nach tatsächlichem Umfang. Die App-Version wird nicht nach jedem Schn
 | 1.4.0 (Main) | M0 bis M3.3, VIS-01 bis VIS-05, Checkpoint | Entwicklungskandidat, unveröffentlicht |
 | 1.4.1 | M3.4.1 (fünf migrierte Formulardialoge, `form_dialog.py`), M3.4.2 (Verwaltungs-, Austausch-, Informationsdialoge) | Sichtbarer Nutzen: erreichbare Aktionen und umbrechende Titel in kleinen Fenstern. Bündelt zwei Pakete derselben Art. |
 | 1.4.2 | M3.4.2b (komplexe Masken), M3.4.3 (gemeinsame Komponenten) | Höchste Reichweite, daher getrennt und erst nach abgenommenem 1.4.1 |
-| 1.4.3 | M3.4.4 (Hauptansichten), M3.4.5 (Abschlussqualifizierung, vollständige Plattformqualifizierung auf geschlossenem Kandidaten) | Abschlussschnitt von M3 |
+| 1.4.3 / 1.4.4 (Main, #323 `be3512f5`, #322 `e0ab6d03`) | M3.4.4 (Hauptansichten) und M3.4.5 (Abschlussqualifizierung, Bento-Projektion, atomarer Rollback) gebündelt in 1.4.4 | Geschlossener Foundation-Stand; R13–R16 bleiben offen |
 | 1.4.x (optional) | SYM-01/D116 (Standardsymbole) | Nutzersichtbare Funktion ohne Formatänderung; nach Matrixfreigabe und Gestaltungsvertrag M3.4.3 |
 | 1.5.0 | M4 (Arbeitsabläufe je Arbeitsbereich), M5 (Performance), M6 (Datenintegrität), M7 (Freeze, Freigabe) | Eigene Meilensteine des Inhaberauftrags. Voraussetzung: M3.4.5 abgeschlossen. Grenze: Kein M4 bis M7 in 1.4.x. |
 

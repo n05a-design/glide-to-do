@@ -1,3 +1,11 @@
+## Konsolidierter Foundation-Checkpoint 93c5cccf (27.12.2026)
+
+Aus dem konsolidierten `main`-Stand `e0ab6d03654093aa9934b214d33f8500b9125f95` (Tree `66f13005ef1131018dcf4b9611d58cfcf1cb8c01`, PR #323 `be3512f5` + PR #322 `e0ab6d03`, Vollmatrix `52043742038` und `52124558942` grün; App `1.4.4`, System `V1.141.43`, Shell `0.24.1`, Bento `0.12.0`, Formate `27/2/2/2`):
+
+- **Finaler Format-2-Checkpoint:** `93c5cccf56c69cf0a5bd62692c0d57c1dd23e16766f86de4f9da68c1bfa50503` (75 Dateien, `posix-path-codepoint`, `git-blobs`, reproduzierbar, `--pruefen` unverändert, `glide_shell.selftest` 16/16, `glide_bento.selftest` 16/16, `--zurueck`-Rückkehr nach `c4f322ae` 73/73 bytegleich; archiviert unter `Checkpoints/Glide_Framework_Checkpoint_1.4.4_foundation_e0ab6d03.json`).
+- **Consumer-PRs (Etappe B, ohne autonomen Merge):** Chess & Chains [PR #110](https://github.com/n05a-design/chess-and-chains/pull/110) (`main` `8b4a0a12`, 165 UI-/Integrations- und 122 Kern-/Speicher-/Pakettests lokal grün, Rückkehr nach `c4f322ae` 73/73 bytegleich) und STEPS [PR #346](https://github.com/n05a-design/steps/pull/346) (`main` `0dd763d9`, 104 Suiten lokal grün, Rückkehr nach `9ee8482e` 73/73 bytegleich).
+- **Offen:** Persönliche Abnahmen R13–R16, Freigabe/Merge der Consumer-PRs (G6.6), anschließend D104-Versionsrunde `1.4.5` (ohne Framework-/Tool-Änderung) und Übergang zu M4–M7 (`1.5.0`). G6.5 bleibt zurückgestellt.
+
 ## Lokale Freigabeprüfung für Glide 1.4.0 (23.12.2026)
 
 Geprüfter Kandidat `893d7036934ff294ffc13b6306fab65dc09489c8`, Tree `0499dfd4732cb85e3d664f8576ec7185db6b1fa7`. Der Stand verbindet die persönlich abgenommene HQA-013-Fassung mit Main `bf8e8c99` und der Anpassung zweier Scroll-Gegenproben. App 1.4.0, System V1.141.18, Shell 0.23.1, Bento 0.11.0 und Formate 27/2/2/2.
