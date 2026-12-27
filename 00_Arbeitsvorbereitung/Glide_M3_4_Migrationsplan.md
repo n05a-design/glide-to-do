@@ -1,6 +1,6 @@
 # Glide M3.4 – Kontrollierte Ausrollplanung der Gestaltungsrollen
 
-Stand: 27.12.2026 · Glide 1.4.4, System V1.141.42 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.4 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 und #319 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
+Stand: 27.12.2026 · Glide 1.4.4, System V1.141.43 · **In Umsetzung.** M3.4.1 und M3.4.2 sind in 1.4.1 veröffentlicht. M3.4.2b und M3.4.3 sind in 1.4.4 umgesetzt, die persönliche Mac-Restabnahme auf `bb57b79e` ist bestätigt. M3.4.4 ist über #313 und #319 integriert. R13 bis R16 und der Versionswechsel auf 1.4.3 stehen aus. Grundlagen: M3.1-Inventar (`Glide_M3_1_Designinventar.md`), Rollenreferenz (26 Rollen), Referenzstandard Formulardialoge, Pilotbericht.
 
 ## 1. Ausgangslage (gezählt, nicht geschätzt)
 
