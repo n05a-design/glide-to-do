@@ -1,6 +1,6 @@
 # Glide M3.2 – Rollenreferenz des Gestaltungsvertrags (D115)
 
-Stand: 26.12.2026 · Glide 1.4.2, System V1.141.40 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.1), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
+Stand: 27.12.2026 · Glide 1.4.4, System V1.141.42 · Quelle: `glide_shell/design_contract.py` (Shell 0.24.1), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **nur die tatsächlich vorhandenen 26 Rollen** (nicht geplante). Bento projiziert sie auf 28 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
 
 Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskalierung des Hosts; `font` = Grundwert, Schriftstufe über `scaled_font_size`; `fixed` = skaliert nicht (Haarlinie, Fokusring).
 
@@ -59,7 +59,7 @@ Die gemeinsame Kopfkachel setzt `space.control` über `sync_header_card_tools` n
 | Verlauf | Keine aktive Werkzeugzeile im geprüften Zustand. Kein zusätzlicher Abstand. |
 | Navigation, Einstellungsfuß | `mount_listapp_workspace_host` setzt `sidebar_end_gap` aus `space.group`. |
 | Schnellerfassung | `show_quick_capture` liest Innenrand, Feldrahmen und die vier Abstandsrollen über `quick_capture_layout`. |
-| Formulare, Einstellungen, Galerie, Startseitenkarten | `form_dialog.build` bleibt Host-Gerüst. Bento nutzt die Host-Werte über den Provider oder seine Vorgaben. Die Projektion ist nicht produktiv aktiviert. |
+| Formulare, Einstellungen, Galerie, Startseitenkarten | `form_dialog.build` bleibt Host-Gerüst. Bento nutzt seit V1.141.41 die Projektion über `ui_design.bento_token_values` (Projektion zuerst, Host-Grenzen und `layout` zuletzt). |
 
 ## Regeln
 

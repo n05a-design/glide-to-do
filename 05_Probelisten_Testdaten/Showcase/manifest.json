@@ -1,9 +1,9 @@
 {
-  "app_version": "1.4.1",
+  "app_version": "1.4.4",
   "format_version": 27,
   "sprache": "de",
   "thema": "Stadtlicht · Fotoreise",
-  "bearbeitungstag": "2026-12-24",
+  "bearbeitungstag": "2026-12-27",
   "listen": 25,
   "dokumente": [
     {
@@ -109,20 +109,20 @@
   "vorlagen": 2,
   "dateien": {
     "Glide-Showcase.glidebackup": {
-      "bytes": 10323706,
-      "sha256": "7923f6beb7b503d5d32f114080b2cc18aa7760a6102d7532b44b94feb84ae637"
+      "bytes": 10324300,
+      "sha256": "ecfcd4f10fedb166cf492440c5153d5d48f7c18d231640b4ba5e93629685f137"
     },
     "Glide-Showcase_App.glideapp": {
-      "bytes": 10376233,
-      "sha256": "32565daae662fa1c8fb176ef60e6b0f3f783f2f4110e1ffd802a7382f22d6932"
+      "bytes": 10373919,
+      "sha256": "78612d762461e4759647f0ef5e4ce9812b56e703a665b315d8d59a1958099830"
     },
     "Glide-Showcase.glidetemplates": {
       "bytes": 16813,
-      "sha256": "b3e27950f24c53fb1a962dbba57271c578b84d7282cfc414061e2a0306479f7a"
+      "sha256": "86d159d2a0be1249ab2d56a48901d0891b5e182bc65f65f2a236407dbfd84224"
     },
     "Stadtlicht.canvas": {
       "bytes": 4722,
-      "sha256": "dc53a18e33443d48b434e7cdf2a9ea08ee817e0a666cc52e690745bb436a6ed6"
+      "sha256": "b08462aca88ad34c1d7e26359129e6954e4f8e402c7b0373c529925452ff2428"
     }
   }
 }

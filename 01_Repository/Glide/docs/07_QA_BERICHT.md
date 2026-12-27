@@ -56,6 +56,13 @@ Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Su
 
 Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
 
+### M3.4.5 · Produktive Bento-Projektion V1.141.41 (27.12.2026)
+
+Auf Basis von V1.141.40 (`227e45d8`), Windows x64, Python 3.14.7/3.15.1, Tk 9.1.0, ausschließlich künstliche Daten (`GLIDE_DATA_DIR`). App `1.4.2`, Shell `0.24.1`, Bento `0.12.0`, Skill `1.6`, Formate `27/2/2/2`.
+
+- `ui_design.bento_token_values(**layout)` übernimmt produktiv `glide_bento.design_projection.contract_values()` zuerst und wendet Host-Grenzen sowie `layout`-Überschreibungen zuletzt an (`07_Python-Versionen/ui_design.py` über `abgleich_07.py` bytegleich). Der vorbereitete Laufzeitschalter `use_projection=False` wurde nach Bewertung verworfen, um keinen dauerhaften redundanten Architekturpfad zu pflegen (Rückweg per Git-Revert).
+- Gezielte Regressionen bestanden: `test_ui_design.py`, `test_design_vertrag_d115.py` (inklusive neuer Host-Brücken- und Layout-Override-Tests), `test_bento_importregel.py`, `glide_bento.selftest` (16/16), `test_bento_integration.py`, `test_bento_referenzhost.py`, `test_settings_glide.py`, `test_startseite3332.py` und `test_glide_110.py`. Strenge Grundstufe `ci_grundstufe.py --lieferstand-streng` mit Exitcode 0 bestanden.
+
 ### M3.4.5 · vorbereitende Bereinigung V1.141.40 (26.12.2026)
 
 Basis `72bd35ac`, Windows x64, Python 3.14.7 und Tk 9.1.0, ausschließlich künstliche Daten. App 1.4.2, Shell 0.24.1, Bento 0.12.0, Skill 1.6 und Formate 27/2/2/2 unverändert. Persönliche Sichtprüfung weiterhin auf den gesonderten Paketen von #319.
@@ -2058,7 +2065,7 @@ Quellstand nach Glide 1.3.0 (Ziel 1.1.0), Branch `feature/glide-1-1-product-expe
 | Referenzhost & Consumer-Projekte | `tests/integration/test_shell_referenzhost.py` (T337, 5 Tests) | Testprojekt A (isolierter Host mit AppHost, Dialogen, Timern und Wächter gegen Glide-Abhängigkeiten); Testprojekt B (historischer Upgrade 0.5.0 Commit `3c91e0c8` auf 0.6.2 unter Erhalt aller Host-Dateien und Rollback bei Fehler); Testprojekt C (Diagnose beschädigter Installationen und `python -O` Selbsttest) |
 | Agenten-Einstiege | `tests/tools/test_agent_einstieg.py` (T338, 4 Tests) | Wurzel-AGENTS.md, vollständige Skill-Spiegelung (.agents ↔ .claude), Copilot/Gemini-Adapter und Trennung von Produkt-Skill verifiziert |
 
-# QA-Bericht – Glide 1.4.2
+# QA-Bericht – älterer Integrationsabschnitt <!-- historisch -->
 
 ## Nachprüfung der Shell für Folgeprojekte und Startprompt (V1.85, Shell 0.6.1, 22.11.2026)
 
@@ -3159,7 +3166,7 @@ Native Mac-Vollprüfung auf `a4c34b8`, Lauf 42474998495: neue frühe Geometrievo
 
 **Live-Abgleich 04.11.2026, 19:02 MEZ:** Aktueller Commit `40c20fd6`: [#252](https://github.com/n05a-design/glide-to-do/actions/runs/41870620356) UI-Nachlauf nativ auf Linux und Windows erfolgreich (Vollprüfung/Kalibrierung/Pakettor dort übersprungen); [Mac-Paket #32](https://github.com/n05a-design/glide-to-do/actions/runs/41870600043) Bau/isolierter Start erfolgreich. Im regulären [#251](https://github.com/n05a-design/glide-to-do/actions/runs/41870600372) sind Grundstufe und Linux-Vollprüfung samt Kalibrierung grün, Windows noch laufend. Jobstatus ist kein lokaler Lieferhash oder Menschenabnahme. Neue lokale Standanalyse: 1.128 Fachtests grün, 92 Code-Dateien/171 Ressourcen zur Python-Fassung bytegleich; [Metadaten und genaue Prüfgrenzen](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/standanalyse_2026-11-04/ergebnis.json), [Einordnung](../../../00_Arbeitsvorbereitung/Glide_Analyse.md#1327-stand--und-entwicklungschancenanalyse-vom-04112026). Frühere Rotläufe unten bleiben datiert.
 
-Stand 26.12.2026 · Glide 1.4.2 · Aufgabenformat 27
+Stand 27.12.2026 · Glide 1.4.4 · Aufgabenformat 27
 
 **Dokumentpflege 04.11.2026:** Übergabe/Index/Ablageeinstieg strukturiert, überholte Statuswiederholungen entfernt. 1.558 alte QA-Dateien und ein abgeschlossenes Sitzungsmemo gelöscht; Einzelpfade und Hashes im [Pflegenachweis](https://github.com/n05a-design/glide-to-do/blob/61a2f3ac2f0e1880e7fd8c0f3cfd9da0d0c9f16d/01_Repository/Glide/tests/qa-3.50.2/dokumentpflege_2026-11-04/README.md). Strukturelle Dokument-, Link-, Aufbewahrungs- und Lieferkontrollen separat dokumentiert; keine neue Funktions-/Vollprüfung oder Paketlieferung. Bestehende Stand-/Marktanalyse erhalten, darin einen persönlichen lokalen Pfad neutralisiert. Produktrest im Plan §21.61/§21.62 bleibt offen.
 
