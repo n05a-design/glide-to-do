@@ -56,6 +56,13 @@ Windows-PC (25.12.2026, Suiten einzeln, künstliche Daten): Auf `7ed2ae4f` 54 Su
 
 Versionswechsel auf 1.4.2 (V1.141.27): Nummern, Beispielbestände, Neuerungen, Agenten-Skill und `07_Python-Versionen` abgeglichen. Kein Funktionswechsel gegenüber V1.141.26. Nicht veröffentlicht, kein Tag, kein Paket. In den Showcase-Beständen Stadtlicht und City Light ist gegenüber 1.4.1 nur die App-Version geändert; Kennungen, Termine, Texte und Bilder sind dieselben.
 
+### M3.4.5 · Produktive Bento-Projektion V1.141.41 (27.12.2026)
+
+Auf Basis von V1.141.40 (`227e45d8`), Windows x64, Python 3.14.7/3.15.1, Tk 9.1.0, ausschließlich künstliche Daten (`GLIDE_DATA_DIR`). App `1.4.2`, Shell `0.24.1`, Bento `0.12.0`, Skill `1.6`, Formate `27/2/2/2`.
+
+- `ui_design.bento_token_values(**layout)` übernimmt produktiv `glide_bento.design_projection.contract_values()` zuerst und wendet Host-Grenzen sowie `layout`-Überschreibungen zuletzt an (`07_Python-Versionen/ui_design.py` über `abgleich_07.py` bytegleich). Der vorbereitete Laufzeitschalter `use_projection=False` wurde nach Bewertung verworfen, um keinen dauerhaften redundanten Architekturpfad zu pflegen (Rückweg per Git-Revert).
+- Gezielte Regressionen bestanden: `test_ui_design.py`, `test_design_vertrag_d115.py` (inklusive neuer Host-Brücken- und Layout-Override-Tests), `test_bento_importregel.py`, `glide_bento.selftest` (16/16), `test_bento_integration.py`, `test_bento_referenzhost.py`, `test_settings_glide.py`, `test_startseite3332.py` und `test_glide_110.py`. Strenge Grundstufe `ci_grundstufe.py --lieferstand-streng` mit Exitcode 0 bestanden.
+
 ### M3.4.5 · vorbereitende Bereinigung V1.141.40 (26.12.2026)
 
 Basis `72bd35ac`, Windows x64, Python 3.14.7 und Tk 9.1.0, ausschließlich künstliche Daten. App 1.4.2, Shell 0.24.1, Bento 0.12.0, Skill 1.6 und Formate 27/2/2/2 unverändert. Persönliche Sichtprüfung weiterhin auf den gesonderten Paketen von #319.
