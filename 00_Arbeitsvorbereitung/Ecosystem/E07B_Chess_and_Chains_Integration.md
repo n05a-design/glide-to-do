@@ -181,6 +181,13 @@ Die übrigen Dateien mit Git zurücknehmen oder den Pull Request revertieren. In
 
 **Vorbereitung nach Glide #319 (26.12.2026)** Etappe A und der Pin `c4f322ae` bleiben bestehen. Die Shell-Standardnavigation enthält ab 0.24.1 eine Fokuskorrektur. Für Chess & Chains nach M3.4.5 aus einem ausdrücklich freigegebenen Format-2-Checkpoint übernehmen. Vor dem Pin-Wechsel Kompatibilität, Host-Konformität, lokalen Rückweg mit Hashvergleich, Paketstart, Brettfokus nach Größenänderung, Replay, Dialogposition und Einstellungen bei knapper Breite prüfen. Native und persönliche Nachweise je Plattform getrennt führen. Gemeinsame Formulare bleiben eine Bedarfsentscheidung.
 
+**Etappe-B-Übernahme des finalen Foundation-Checkpoints `93c5cccf` (27.12.2026, [chess-and-chains #110](https://github.com/n05a-design/chess-and-chains/pull/110)):**
+- **Quelle:** Finaler Format-2-Checkpoint `93c5cccf56c69cf0a5bd62692c0d57c1dd23e16766f86de4f9da68c1bfa50503` aus konsolidiertem Glide `main` `e0ab6d03654093aa9934b214d33f8500b9125f95` (Tree `66f13005`, PR #322 R1/R2/R3 atomarer Rollback; Vollmatrix `52124558942` und `main`-Lauf `52135508073` grün), Shell `0.24.1`, Bento `0.12.0`, Glide-System `V1.141.43`, Glide `1.4.4`.
+- **Umsetzung & Qualifizierung:** Auf Basis von `main` `8b4a0a12` (nach PR #108 V0.5.0) über `CHECKPOINT_MODUS` in `feat/e07b-etappe-b-foundation` (`200c0512`) übernommen; keine Änderungen an Spiel-, Speicher-, Engine-, Puzzle- oder Brettlogik. Lokal grün: `scripts/verify_glide_integration.py` (113 Hostmodule), `glide_shell.selftest` (16/16), `glide_bento.selftest` (16/16), 165 UI-/Integrations- und 122 Kern-/Speicher-/Pakettests sowie bytegleiche `--zurueck`-Rückkehr nach `c4f322ae` (73/73).
+- **Koordination mit PR #109 (`fix/packaging-runtime-license-discovery`):** 0 Dateiüberschneidungen (`packaging/*`, `scripts/probe_native_shutdown.py`, `tests/test_native_packaging.py`, Doku bleiben ausschließlich in PR #109 beim Chess-&-Chains-Agenten).
+- **Trennung Checkpoint ↔ App `1.4.5`:** Die anschließende D104-App-Runde `1.4.5` ändert keine Framework- oder Werkzeugbytes; `93c5cccf56c69cf0` bleibt ohne erneute Consumer-Migration verbindlich.
+- **Status:** PR #110 wartet auf grünes `Checks gate` (nach `--failed`-Neulauf der 3 in der macOS-Warteschlange abgebrochenen Runner-Jobs von `52136877582`) sowie auf Host-Freigabe und Merge.
+
 Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:
 
 | Thema | Auslöser |

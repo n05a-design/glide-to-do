@@ -182,6 +182,13 @@ Danach beide Pakete aus `<stage>` zurückkopieren, dabei die neuen Dateien `glid
 
 **Vorbereitung nach Glide #319 (26.12.2026)** Etappe A und der Pin `c4f322ae` bleiben bestehen. Die Shell-Standardnavigation enthält ab 0.24.1 eine Fokuskorrektur. Für STEPS nach M3.4.5 aus einem ausdrücklich freigegebenen Format-2-Checkpoint übernehmen. Vor dem Pin-Wechsel Kompatibilität, Host-Konformität, lokalen Rückweg mit Hashvergleich, Paketstart, Tastaturdock, Einstellungen bei 480 px in DE und EN sowie Fokus nach Größenänderung prüfen. Native und persönliche Nachweise je Plattform getrennt führen. Gemeinsame Formulare bleiben eine Bedarfsentscheidung.
 
+**Etappe-B-Abgleich auf den finalen Foundation-Checkpoint `93c5cccf` (27.12.2026, [steps #346](https://github.com/n05a-design/steps/pull/346)):**
+- **Quelle:** Finaler Format-2-Checkpoint `93c5cccf56c69cf0a5bd62692c0d57c1dd23e16766f86de4f9da68c1bfa50503` aus konsolidiertem Glide `main` `e0ab6d03654093aa9934b214d33f8500b9125f95` (Tree `66f13005`, PR #322 R1/R2/R3 atomarer Rollback; Vollmatrix `52124558942` und `main`-Lauf `52135508073` grün), Shell `0.24.1`, Bento `0.12.0`, Glide-System `V1.141.43`, Glide `1.4.4`.
+- **Komponentenvergleich gegen STEPS `main` (`0438b8ad`, nach PR #342 & PR #345 R5/R6, Zwischen-Pin `9ee8482e`):** **0** geänderte Python-Laufzeitdateien, **0** geänderte Marken-/Ressourcendateien; geändert sind ausschließlich **13** Framework-`.md`-Standzeilen, **2** Paketmanifeste (`glide_shell/SHELL_MANIFEST.json`, `glide_bento/BENTO_MANIFEST.json`), die im Checkpoint gebündelten Werkzeuge (`shell_uebernehmen.py` mit PR #322) sowie `manifests/glide/CHECKPOINT.json`, `GLIDE_INTEGRATION_MANIFEST.json`, `scripts/check_glide_integration.py` und `tests/test_glide_shell_integration.py`.
+- **Erhalt & Qualifizierung:** OWNER-02 / ADR-006, OA-0043 Feature-Freeze, permanentes `KeyboardDock`, `_SettingsUnlistedRegistry`, `labeled_choice`, Musik-/MIDI-/JSON-Invarianz und die `35/35`-Auditmatrix aus PR #345 bleiben unberührt. Lokal grün: `scripts/check_glide_integration.py`, `glide_shell.selftest` (16/16), `glide_bento.selftest` (16/16), 104 zielgerichtete Suiten sowie bytegleiche `--zurueck`-Rückkehr nach `9ee8482e` (73/73).
+- **Trennung Checkpoint ↔ App `1.4.5`:** Die anschließende D104-App-Runde `1.4.5` ändert keine Framework- oder Werkzeugbytes; `93c5cccf56c69cf0` bleibt ohne erneute Consumer-Migration verbindlich.
+- **Status:** PR #346 (`352834c`, `feat/e07a-final-foundation-checkpoint`) wartet auf Host-Freigabe und Merge.
+
 Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folgen, jeweils aus einem neuen Checkpoint und mit eigenem Auftrag:
 
 | Thema | Auslöser |
