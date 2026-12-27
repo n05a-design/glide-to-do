@@ -9,6 +9,7 @@ behält Grenzen, Skalen und Glide-Layouts.
 """
 from types import MappingProxyType
 
+from glide_bento import design_projection as _bento_projection
 from glide_shell import design_contract as _contract
 from glide_shell import text_fit as _text_fit
 from glide_shell.text_fit import HAIR_SPACE, aligned_markers, pad_to_width, settled_wrap_width  # noqa: F401
@@ -49,33 +50,21 @@ def d32_bedienkante_grenze(skalierung: float, fensterhoehe: int) -> int:
 
 
 def bento_token_values(**layout):
-    """Glides aktive Skalen für den Bento-Token-Vertrag (Variante C, Bento 0.2.0).
+    """Glides aktive Skalen für den Bento-Token-Vertrag (Variante C, D115).
 
-    Einzige Quelle bleiben die Skalen dieses Moduls; Bento erhält sie als
-    schlichtes Mapping und übernimmt nur bekannte Namen. ``layout`` ergänzt
-    Startseitenmaße des Hosts (Mindestbreite, Abstände, Innenränder).
+    Liest zuerst die neutrale Shell-Projektion
+    (``glide_bento.design_projection.contract_values()``) ein und ergänzt
+    anschließend Glides Host-Grenzen (``TITLE_MAX_CHARS``,
+    ``BUTTON_TEXT_MAX_CHARS``) sowie explizite ``layout``-Überschreibungen
+    des Hosts (zuletzt angewendet). Kein dauerhafter Laufzeit-Doppelpfad;
+    Rückweg bei Bedarf über Git-Revert bzw. Wiederherstellung des
+    bisherigen Host-Mappings im Provider.
     """
-    values = {
-        "gap_compact": SPACING[8],
-        "gap_default": SPACING[12],
-        "gap_relaxed": SPACING[16],
-        "grid_margin": SPACING[16],
-        "card_padding_x": SPACING[18],
-        "card_padding_y": SPACING[15],
-        "card_compact_padding_x": SPACING[12],
-        "card_compact_padding_y": SPACING[10],
-        "card_radius": RADII["card"],
-        "field_radius": RADII["field"],
-        "font_size_caption": FONT_SIZES["caption"],
-        "font_size_small": FONT_SIZES["small"],
-        "font_size_body": FONT_SIZES["body"],
-        "font_size_subtitle": FONT_SIZES["subtitle"],
-        "font_size_title": FONT_SIZES["section"],
-        "font_size_headline": FONT_SIZES["title"],
-        "row_height_task": ROW_HEIGHTS["task"],
+    values = dict(_bento_projection.contract_values())
+    values.update({
         "title_max_chars": TITLE_MAX_CHARS,
         "button_text_max_chars": BUTTON_TEXT_MAX_CHARS,
-    }
+    })
     values.update(layout)
     return values
 
