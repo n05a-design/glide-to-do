@@ -1181,5 +1181,147 @@ class BentoNebenDerShell(unittest.TestCase):
         self.assertFalse(self.bento.exists())
 
 
+class BentoRollbackFehlerfaelle(unittest.TestCase):
+    """Fehlerfall-Rollback für --mit-bento (Case A/B/C und Erhalt der Rückfall-Sicherung)."""
+
+    def setUp(self):
+        self._temp = tempfile.TemporaryDirectory(prefix="glide-bento-rb-")
+        self.projekt = pathlib.Path(self._temp.name) / "folgeprojekt"
+        self.sicherung_basis = pathlib.Path(self._temp.name) / "sicherungen"
+        self.shell = self.projekt / "glide_shell"
+        self.bento = self.projekt / "glide_bento"
+        code, text = lauf("--mit-bento", self.projekt)
+        self.assertEqual(code, 0, text)
+
+    def tearDown(self):
+        self._temp.cleanup()
+
+    def _bestand(self):
+        daten = {}
+        for paket in ("glide_shell", "glide_bento"):
+            wurzel = self.projekt / paket
+            if wurzel.is_dir():
+                daten[paket] = {
+                    p.relative_to(wurzel).as_posix(): werkzeug.sha(p)
+                    for p in sorted(wurzel.rglob("*"))
+                    if p.is_file() and "__pycache__" not in p.relative_to(wurzel).parts
+                }
+        return daten
+
+    def test_case_a_oserror_waehrend_bento_mit_sicherung_stellt_ausgangszustand_wieder_her(self):
+        vorher = self._bestand()
+        original_bento_schreiben = werkzeug.bento_uebernehmen
+        original_schreiben = werkzeug.schreiben_atomar
+        schreibvorgaenge = [0]
+
+        def fehler_bei_zweiter_bento_datei(shell_ordner, quelle, ersetzen=False):
+            def injiziert(ziel, inhalt):
+                schreibvorgaenge[0] += 1
+                if schreibvorgaenge[0] == 2:
+                    raise OSError("Simulierter Case-A-Fehler bei zweiter Bento-Datei")
+                return original_schreiben(ziel, inhalt)
+
+            werkzeug.schreiben_atomar = injiziert
+            try:
+                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen)
+            finally:
+                werkzeug.schreiben_atomar = original_schreiben
+
+        werkzeug.bento_uebernehmen = fehler_bei_zweiter_bento_datei
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", "--sicherung", self.sicherung_basis, self.projekt)
+        finally:
+            werkzeug.bento_uebernehmen = original_bento_schreiben
+
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Rollback:", text)
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_case_b_neu_angelegte_bento_datei_vor_manifest_update_wird_entfernt(self):
+        vorher = self._bestand()
+        original_bento_lesen = werkzeug.bento_quelle_lesen
+        original_schreiben = werkzeug.schreiben_atomar
+
+        def quelle_mit_neuer_datei(commit=None):
+            q = original_bento_lesen(commit)
+            q["dateien"]["neu_vor_manifest.py"] = b"# SPDX-License-Identifier: MPL-2.0\nNEW = 1\n"
+            q["hashes"]["neu_vor_manifest.py"] = werkzeug.sha_bytes(q["dateien"]["neu_vor_manifest.py"])
+            return q
+
+        def fehler_vor_manifest(ziel, inhalt):
+            if ziel.name == werkzeug.BENTO_MANIFEST:
+                raise OSError("Simulierter Case-B-Fehler vor Manifest-Update")
+            return original_schreiben(ziel, inhalt)
+
+        werkzeug.bento_quelle_lesen = quelle_mit_neuer_datei
+        werkzeug.schreiben_atomar = fehler_vor_manifest
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", "--sicherung", self.sicherung_basis, self.projekt)
+        finally:
+            werkzeug.bento_quelle_lesen = original_bento_lesen
+            werkzeug.schreiben_atomar = original_schreiben
+
+        self.assertNotEqual(code, 0, text)
+        self.assertFalse((self.bento / "neu_vor_manifest.py").exists())
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_case_c_oserror_ohne_sicherung_fuehrt_automatischen_rollback_vor_cleanup_aus(self):
+        vorher = self._bestand()
+        original_bento_schreiben = werkzeug.bento_uebernehmen
+        original_schreiben = werkzeug.schreiben_atomar
+        schreibvorgaenge = [0]
+
+        def fehler_ohne_sicherung(shell_ordner, quelle, ersetzen=False):
+            def injiziert(ziel, inhalt):
+                schreibvorgaenge[0] += 1
+                if schreibvorgaenge[0] == 2:
+                    raise OSError("Simulierter Case-C-Fehler ohne --sicherung")
+                return original_schreiben(ziel, inhalt)
+
+            werkzeug.schreiben_atomar = injiziert
+            try:
+                return original_bento_schreiben(shell_ordner, quelle, ersetzen=ersetzen)
+            finally:
+                werkzeug.schreiben_atomar = original_schreiben
+
+        werkzeug.bento_uebernehmen = fehler_ohne_sicherung
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        finally:
+            werkzeug.bento_uebernehmen = original_bento_schreiben
+
+        self.assertNotEqual(code, 0, text)
+        self.assertIn("Rollback:", text)
+        self.assertEqual(self._bestand(), vorher)
+
+    def test_rollback_fehler_ohne_sicherung_erhaelt_temporaere_sicherung(self):
+        original_bento_schreiben = werkzeug.bento_uebernehmen
+        original_zurueck = werkzeug.sicherung_zurueckspielen
+        gesicherter_pfad = []
+
+        def fehler_bento(shell_ordner, quelle, ersetzen=False):
+            raise OSError("Simulierter Bento-Abbruch")
+
+        def fehler_rollback(sicherung, ordner):
+            gesicherter_pfad.append(pathlib.Path(sicherung))
+            raise OSError("Simulierter Rollback-Fehler")
+
+        werkzeug.bento_uebernehmen = fehler_bento
+        werkzeug.sicherung_zurueckspielen = fehler_rollback
+        try:
+            code, text = lauf("--mit-bento", "--ersetzen", self.projekt)
+        finally:
+            werkzeug.bento_uebernehmen = original_bento_schreiben
+            werkzeug.sicherung_zurueckspielen = original_zurueck
+
+        self.assertNotEqual(code, 0, text)
+        self.assertEqual(len(gesicherter_pfad), 1)
+        try:
+            self.assertTrue(gesicherter_pfad[0].is_dir(), "Rückfall-Sicherung muss bei Rollback-Fehler erhalten bleiben")
+            self.assertIn(str(gesicherter_pfad[0]), text)
+        finally:
+            shutil.rmtree(gesicherter_pfad[0].parent, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()
