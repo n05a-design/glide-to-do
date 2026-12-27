@@ -1,6 +1,6 @@
 # Archiv – Python-Versionen
 
-Stand 27.12.2026 · Glide 1.4.4 · aktuelle Python-Lieferung 1.4.4
+Stand 27.12.2026 · Glide 1.4.5 · aktuelle Python-Lieferung 1.4.5
 
 Glide 1.3.0 liegt hier als abgelöster unveröffentlichter Entwicklungskandidat. Die aktuelle Hauptdatei 1.3.1 liegt eine Ebene höher.
 

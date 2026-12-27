@@ -1,6 +1,6 @@
 # Sicherheitsrichtlinie
 
-Stand 27.12.2026 · Glide 1.4.4 · Aufgabenformat 27
+Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27
 
 [English version](SECURITY.md).
 

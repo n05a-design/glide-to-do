@@ -1,6 +1,6 @@
 # Arbeitsvorbereitung
 
-Stand 27.12.2026 · Glide 1.4.4 · Aufgabenformat 27
+Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27
 
 Am 04.11.2026 zusammengeführt und gekürzt: historische Sitzungs- und Lieferzusammenfassungen entfernt. Stand, Prüfgrenzen und nächste Schritte stehen in der Übergabe; datierte Ergebnisse im QA-Bericht.
 
