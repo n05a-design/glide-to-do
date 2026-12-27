@@ -1451,7 +1451,7 @@ class BentoRollbackFehlerfaelle(unittest.TestCase):
         def tracked_mkdtemp(*args, **kwargs):
             pfad = original_mkdtemp(*args, **kwargs)
             if kwargs.get("prefix") == "glide-framework-rollback-":
-                gesicherte_temp_ordner.append(pathlib.Path(pfad))
+                gesicherte_temp_ordner.append(pathlib.Path(pfad).resolve())
             return pfad
 
         def shell_mutiert(ordner, **kwargs):
