@@ -160,7 +160,7 @@ def main():
         test_m4_10_visual_workspaces_pinboard_restart,
         test_m4_11_pixel_workshop_draw_and_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p4-", dir=r"E:\dev\tmp") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p4-") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)

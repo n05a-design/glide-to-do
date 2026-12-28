@@ -229,7 +229,7 @@ def main():
         test_m4_5_heute_plan_reschedule_undo_restart,
         test_m4_6_kalender_view_week_review_reschedule_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p2-", dir=r"E:\dev\tmp") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p2-") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)

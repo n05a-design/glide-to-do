@@ -220,7 +220,7 @@ def main():
         test_m4_8_editor_unsaved_switch_and_restart,
         test_m4_9_suche_umlauts_chapters_jump_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p3-", dir=r"E:\dev\tmp") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p3-") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)

@@ -1,5 +1,7 @@
 # Prüfplan – Glide
 
+**M4 · T424–T428.** Der reguläre Integrationslauf startet die fünf Pakete nacheinander. Jeder der 13 Arbeitsabläufe verwendet ein eigenes temporäres `GLIDE_DATA_DIR` und behält dieses für seinen Neustart. Die Grundstufe prüft die Einbindung, Reihenfolge und Isolation ohne GUI. Funktionsnachweise liefern ausschließlich die fünf ausgeführten Integrationssuiten auf der jeweiligen Plattform.
+
 **D104 (Kopfkarte und Pinnwand).** T163 prüft die Farbgleichheit dynamischer Unterzeilentexte mit ihrer Kartenfläche; T220 verlangt vor synthetischen Tastaturereignissen ein aktives Hauptfenster und den durch `focus_card` gesetzten Canvas-Fokus. Raster-, Ereignis- und Datenprüfungen bleiben unverändert.
 
 **D114/G6.3.** T394/T395 prüfen den gemeinsamen Entwurf und die Bento-Sicht. T400 prüft das Inventar. T401 prüft den Tk-freien Hostadapter mit Format-2-Rundlauf, Validierungsabbruch, Speicherfehler und Konfliktabgleich. T402 prüft produktive Glide-Kategorien, Bedienwege, Fehlerfokus und Fenstergeometrie mit künstlichen Daten sowie die Tcl-Destroy-Rückrufe zweier Scrollbereiche mit fremden Bindungen und ausstehendem Idle-Zeitgeber. Native Bedien-, DPI- und Screenreader-Abnahmen bleiben eigenständige Nachweise.

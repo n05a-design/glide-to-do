@@ -179,12 +179,19 @@ def test_m4_13_settings_and_cross_workspace_restart(mod, data_dir):
                 if dialog.winfo_exists():
                     dialog.destroy()
 
+        # Der verzögerte Sprachhinweis würde ohne Bediener in wait_window warten.
+        notices = []
+        app.show_info = lambda title, message, **kwargs: notices.append((title, message))
         app.run_modal = apply_settings
         try:
             app.show_settings_dialog()
         finally:
             app.run_modal = original_modal
         _settle(root, errors)
+        assert notices == [(
+            mod.glide_i18n.t("ui.settings.language_changed", ""),
+            mod.glide_i18n.t("ui.settings.language_restart_hint", ""),
+        )], notices
         assert app.settings["profile_name"] == "M4 Daily Driver"
         assert app.settings["language"] == "en"
         assert app.settings["ui_font_size"] == "gross"
@@ -228,7 +235,7 @@ def main():
         test_m4_12_view_continuation_page_and_anchor_restart,
         test_m4_13_settings_and_cross_workspace_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p5-", dir=r"E:\dev\tmp") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p5-") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)
