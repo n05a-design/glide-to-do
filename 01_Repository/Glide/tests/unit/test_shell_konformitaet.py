@@ -318,6 +318,20 @@ class Konformitaet(unittest.TestCase):
         (self.temp / "glide_shell" / "controls.py").unlink()
         self.assertIn("host-api", self.regeln())
 
+    def test_farben_ohne_private_shell_api(self):
+        from glide_bento.charts import _mix
+        self.assertEqual(_mix("#000000", " #ffffff ", 0.5), "#808080")
+        self.assertEqual(_mix("#123456", "#abcdef", 0), "#123456")
+        self.assertEqual(_mix("#123456", "invalid", 1), "#123456")
+
+    def test_paketgrenzen_und_alias(self):
+        (self.temp / "glide_shell" / "probe.py").write_text("import glide_shell_extension\n")
+        (self.temp / "glide_bento" / "probe.py").write_text("from glide_shell.controls import _hidden\n")
+        (self.temp / "probe.py").write_text("import glide_shell.controls as ctl\nctl._hidden()\n")
+        findings = conformance.check_project(self.temp)
+        self.assertIn("shell-imports", {f.rule for f in findings})
+        self.assertEqual(len([f for f in findings if f.rule == "host-api" and "_hidden" in f.message]), 2)
+
     def test_zyklus(self):
         with open(self.temp / "glide_bento" / "tokens.py", "a", encoding="utf-8") as datei:
             datei.write("\nfrom . import grid\n")
