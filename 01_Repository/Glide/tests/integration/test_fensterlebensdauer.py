@@ -172,6 +172,18 @@ def fall_uebernehmen(shell, root):
     gleich(lang in shell.pending_jobs(root), True, "pending_jobs über alle Bereiche")
     bereich.cancel_all()
     gleich(lang in auftraege(root), False, "übernommener Auftrag abgebrochen")
+    frame = tk.Frame(root)
+    child = shell.AfterScope(frame)
+    foreign = root.after(10000, lambda: None)
+    gleich(child.adopt(foreign), None, "fremdes Widget bleibt verantwortlich")
+    child.close()
+    gleich(foreign in auftraege(root), True, "fremder Auftrag bleibt erhalten")
+    root.after_cancel(foreign)
+    own = frame.after(10000, lambda: None)
+    gleich(child.adopt(own), None, "geschlossener Bereich lehnt ab")
+    gleich(bool(child.pending()), False, "keine neue Übernahme")
+    frame.after_cancel(own)
+    frame.destroy()
 
 
 def fall_wurzel(shell, root):
