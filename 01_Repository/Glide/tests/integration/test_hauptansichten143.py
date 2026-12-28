@@ -402,7 +402,15 @@ class Hauptansichten(unittest.TestCase):
                 focus.assert_called_once_with()
 
     # H7
-    def test_calendar_heading_shares_the_review_axis(self):
+    def _calendar_heading_label(self, expected_text):
+        matches = [
+            widget for widget in descendants(self.app.home_content)
+            if isinstance(widget, tk.Label) and str(widget.cget("text")) == expected_text
+        ]
+        self.assertEqual(len(matches), 1, f"Erwartete eindeutige Überschrift {expected_text!r}, gefunden: {len(matches)}")
+        return matches[0]
+
+    def _assert_calendar_and_review_axis(self):
         app = self.app
         app.open_calendar_view()
         self.idle()
@@ -410,10 +418,10 @@ class Hauptansichten(unittest.TestCase):
         def text_left(widget):
             return self.left(widget) + int(widget.cget("padx")) + int(widget.cget("bd"))
 
-        def heading():
-            return next(widget for widget in descendants(app.home_content) if isinstance(widget, tk.Label)
-                        and str(date.today().year) in str(widget.cget("text")))
-        title = heading()
+        anchor = getattr(app, "_calendar_anchor", date.today())
+        week = app.week_days(reference=anchor)
+        expected_calendar_title = f"{week[0]:%d.%m.}–{week[-1]:%d.%m.%Y}"
+        title = self._calendar_heading_label(expected_calendar_title)
         calendar = text_left(title)
         self.assertEqual(title.cget("bg"), app.theme["card"])
         buttons = [widget for widget in descendants(app.home_content) if isinstance(widget, self.mod.RoundedButton)]
@@ -424,7 +432,32 @@ class Hauptansichten(unittest.TestCase):
                     self.assertGreaterEqual(text_left(label) - self.left(cell), 8)
         app.calendar_open_week_review()
         self.idle()
-        self.assertEqual(calendar, text_left(heading()))
+        days = app.week_review_data(getattr(app, "_week_offset", 0))["days"]
+        first, last = date.fromisoformat(days[0]), date.fromisoformat(days[-1])
+        expected_review_title = self.mod.glide_i18n.t(
+            "ui.render_week_review.week_from_to",
+            "Woche vom {first} bis {last}",
+            first=f"{first:%d.%m.}",
+            last=f"{last:%d.%m.%Y}",
+        )
+        self.assertEqual(calendar, text_left(self._calendar_heading_label(expected_review_title)))
+
+    def test_calendar_heading_shares_the_review_axis(self):
+        self._assert_calendar_and_review_axis()
+
+    def test_calendar_heading_year_boundary_shares_the_review_axis(self):
+        app = self.app
+        previous_anchor = getattr(app, "_calendar_anchor", date.today())
+        previous_mode = getattr(app, "_calendar_mode", "week")
+        try:
+            app._calendar_anchor = date(2026, 12, 28)
+            app._calendar_mode = "week"
+            week = app.week_days(reference=date(2026, 12, 28))
+            self.assertNotEqual(week[0].year, week[-1].year)
+            self._assert_calendar_and_review_axis()
+        finally:
+            app._calendar_anchor = previous_anchor
+            app._calendar_mode = previous_mode
 
     # H8
     def test_notebook_search_fits_its_placeholder(self):

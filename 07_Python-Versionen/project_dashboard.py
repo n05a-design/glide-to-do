@@ -26,6 +26,23 @@ from heapq import nsmallest
 TASK_KINDS = (None, "", "tasks")
 KNOWLEDGE_KINDS = {"page": "pages", "note": "notes", "drawing": "drawings", "gallery": "galleries"}
 NO_PROJECT = "__none__"
+_IMPORTANCE_MAP = {
+    3: "high", "3": "high", "high": "high", "hoch": "high",
+    2: "medium", "2": "medium", "medium": "medium", "mittel": "medium",
+    1: "low", "1": "low", "low": "low", "niedrig": "low",
+    0: "none", "0": "none", "none": "none", "keine": "none", "": "none",
+}
+
+
+def _importance_key(value):
+    """Normalisiert Glides Ganzzahl- und Text-Wichtigkeit auf high/medium/low/none."""
+    if value is None or isinstance(value, bool):
+        return "none"
+    if isinstance(value, int):
+        return _IMPORTANCE_MAP.get(value, "none")
+    if isinstance(value, str):
+        return _IMPORTANCE_MAP.get(value.strip().casefold(), "none")
+    return "none"
 
 
 def _date(value):
@@ -102,7 +119,7 @@ def summary(lists, folders, today, days=56, horizon=30, no_project_title="Ohne P
                         woche["previous_7"] += 1
                 continue
             projekt["open"] += 1
-            stufe = punkt.get("importance") or "none"
+            stufe = _importance_key(punkt.get("importance"))
             wichtigkeit[stufe] = wichtigkeit.get(stufe, 0) + 1
             faellig = _date(punkt.get("due"))
             geplant = _date(punkt.get("planned_date"))
