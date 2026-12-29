@@ -1,5 +1,7 @@
 # Prüfplan – Glide
 
+**T429 · Liefervertrag.** Vor der Angleichung mit `python -B scripts/pflege/abgleich_07.py --pruefen` prüfen. Nur die autorisierte Lieferung mit `--angleichen` aktualisieren. Die Grundstufe mit `--lieferstand-streng` muss auch bei einer geänderten verschachtelten Datei fehlschlagen. Neue Laufzeitmodule ausdrücklich in die Zuordnung aufnehmen. Historische Hauptdateien und die fünf alten Einzelmodule nicht löschen.
+
 **M4 · T424–T428.** Der reguläre Integrationslauf startet die fünf Pakete nacheinander. Jeder der 13 Arbeitsabläufe verwendet ein eigenes temporäres `GLIDE_DATA_DIR` und behält dieses für seinen Neustart. Die Grundstufe prüft die Einbindung, Reihenfolge und Isolation ohne GUI. Funktionsnachweise liefern ausschließlich die fünf ausgeführten Integrationssuiten auf der jeweiligen Plattform.
 
 **D104 (Kopfkarte und Pinnwand).** T163 prüft die Farbgleichheit dynamischer Unterzeilentexte mit ihrer Kartenfläche; T220 verlangt vor synthetischen Tastaturereignissen ein aktives Hauptfenster und den durch `focus_card` gesetzten Canvas-Fokus. Raster-, Ereignis- und Datenprüfungen bleiben unverändert.

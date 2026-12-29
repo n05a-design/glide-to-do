@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
 """Gleicht 07_Python-Versionen mit src/glide ab – ohne zu löschen – und prüft SHA-256.
 
-Aufruf: python3 scripts/pflege/abgleich_07.py
+Prüfen: python3 -B scripts/pflege/abgleich_07.py --pruefen
+Schreiben: --angleichen (wie der bisherige Aufruf ohne Parameter)
 
 - Hauptdatei als `Glide-Aufgaben-und-Listen_v<VERSION>.pyw`, Module, `Schnellstart.pyw`,
   `resources` und `vendor` (ohne Archive).
@@ -22,7 +23,7 @@ import hashlib
 import pathlib
 import shutil
 import sys
-from showcase_abgleich import copy_atomic
+import argparse
 
 # Ablage-Wurzel: scripts/pflege → Glide → 01_Repository → Ablage
 ABLAGE = pathlib.Path(__file__).resolve().parents[4]
@@ -38,61 +39,86 @@ for modul in ("drawing.py", "drawing_image.py", "backdrop.py", "page_markdown.py
 NICHT_GELIEFERT = {"drawing_prototype.pyw"}
 
 
-def ungelistete_laufzeitdateien():
-    """Python- und JSON-Dateien in src/glide (ohne resources/vendor), die weder geliefert noch ausgenommen sind."""
-    fehlend = []
+HISTORISCH = {"custom_controls.py", "desktop_adapter.py", "modal_session.py",
+              "motion.py", "window_lifetime.py"}
+
+
+def inventar():
+    """Eine Zuordnung für CI und Lieferung. Keine Schreibzugriffe."""
+    paare = {name: SRC / quelle for quelle, name in DATEIEN.items()}
+    paare.update({"LICENSE": ABLAGE / "LICENSE", "LICENSE.md": SRC.parents[1] / "LICENSE.md"})
+    fehler = []
     for pfad in sorted(SRC.rglob("*")):
-        if pfad.is_dir() or pfad.suffix not in (".py", ".pyw", ".json"):
+        relativ = pfad.relative_to(SRC)
+        if not pfad.is_file() or "__pycache__" in relativ.parts:
             continue
-        teile = pfad.relative_to(SRC).parts
-        if teile[0] in ("resources", "vendor") or "__pycache__" in teile:
+        name = relativ.as_posix()
+        if relativ.parts[0] in ("resources", "vendor"):
+            if "archiv" not in relativ.parts:
+                paare[name] = pfad
+        elif (pfad.suffix.lower() in (".py", ".pyw", ".json") or
+              relativ.parts[:2] == ("glide_shell", "brand_assets")):
+            if name not in DATEIEN and name not in NICHT_GELIEFERT:
+                fehler.append(f"{name} fehlt in DATEIEN (Lieferung unvollständig)")
+    for name, quelle in paare.items():
+        if not quelle.is_file():
+            fehler.append(f"Quelle fehlt: {name}")
+    return paare, fehler
+
+
+def abweichungen():
+    paare, fehler = inventar()
+    for name, quelle in paare.items():
+        ziel = ZIEL / name
+        if not ziel.is_file() or (quelle.is_file() and sha(quelle) != sha(ziel)):
+            fehler.append(name)
+    for pfad in sorted(ZIEL.rglob("*")):
+        rel = pfad.relative_to(ZIEL)
+        if not pfad.is_file() or rel.parts[0] == "Archiv" or "__pycache__" in rel.parts:
             continue
-        relativ = "/".join(teile)
-        if relativ not in DATEIEN and relativ not in NICHT_GELIEFERT:
-            fehlend.append(relativ)
-    return fehlend
+        name = rel.as_posix()
+        if name not in paare and name not in HISTORISCH and name != "README.md":
+            fehler.append(f"Nicht zugeordnet: {name}")
+    readme = ZIEL / "README.md"
+    if not readme.is_file() or DATEIEN["app.pyw"] not in readme.read_text(encoding="utf-8"):
+        fehler.append("README.md nennt die aktuelle Hauptdatei nicht")
+    return fehler
 
 
 def sha(pfad):
     return hashlib.sha256(pfad.read_bytes()).hexdigest()
 
 
-# Ältere startbare Fassungen aus dem Ordner nehmen, damit Schnellstart eindeutig ist.
-for alt in ZIEL.glob("Glide-Aufgaben-und-Listen_v*.pyw"):
-    if alt.name != DATEIEN["app.pyw"]:
-        ziel = ZIEL / "Archiv" / alt.name
-        if ziel.exists():
-            sys.exit(f"{ziel} existiert schon")
-        shutil.move(str(alt), str(ziel))
-        print("ins Archiv:", ziel.name)
+def angleichen():
+    from showcase_abgleich import copy_atomic
 
-fehler = [f"{name} fehlt in DATEIEN (Lieferung unvollständig)" for name in ungelistete_laufzeitdateien()]
-for name, quelle in (("LICENSE", ABLAGE / "LICENSE"), ("LICENSE.md", ABLAGE / "01_Repository/Glide/LICENSE.md")):
-    copy_atomic(quelle, ZIEL / name)
-    if sha(quelle) != sha(ZIEL / name):
-        fehler.append(name)
-for quelle, name in DATEIEN.items():
-    (ZIEL / name).parent.mkdir(parents=True, exist_ok=True)  # glide_shell/ (D95)
-    copy_atomic(SRC / quelle, ZIEL / name)
-    if sha(SRC / quelle) != sha(ZIEL / name):
-        fehler.append(name)
-anzahl = 0
-for ordner in ("resources", "vendor"):
-    for datei in sorted((SRC / ordner).rglob("*")):
-        if datei.is_dir() or "__pycache__" in datei.parts or "archiv" in datei.parts:
-            continue
-        ziel = ZIEL / datei.relative_to(SRC)
-        ziel.parent.mkdir(parents=True, exist_ok=True)
-        if not ziel.exists() or sha(ziel) != sha(datei):
-            copy_atomic(datei, ziel)
-        if sha(ziel) != sha(datei):
-            fehler.append(str(ziel))
-        anzahl += 1
-# Der Lieferabsatz der README beschreibt die Hauptdatei von Hand; der
-# Versionswechsel führt nur die Standzeile nach (W12, Befund A15 vom 09.10.2026).
-readme = ZIEL / "README.md"
-if readme.exists() and DATEIEN["app.pyw"] not in readme.read_text(encoding="utf-8"):
-    fehler.append(f"README.md nennt nicht {DATEIEN['app.pyw']} – Lieferabsatz nachführen")
-print(f"{len(DATEIEN)} Code-Dateien und {anzahl} Ressourcen abgeglichen; Abweichungen: {fehler or 'keine'}")
-if fehler:
-    sys.exit(1)
+    paare, fehler = inventar()
+    if fehler:
+        return fehler
+    for alt in ZIEL.glob("Glide-Aufgaben-und-Listen_v*.pyw"):
+        if alt.name != DATEIEN["app.pyw"]:
+            ziel = ZIEL / "Archiv" / alt.name
+            if ziel.exists():
+                return [f"{ziel} existiert schon"]
+            shutil.move(str(alt), str(ziel))
+    for name, quelle in paare.items():
+        ziel = ZIEL / name
+        if not ziel.is_file() or sha(ziel) != sha(quelle):
+            ziel.parent.mkdir(parents=True, exist_ok=True)
+            copy_atomic(quelle, ziel)
+    return abweichungen()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    modus = parser.add_mutually_exclusive_group()
+    modus.add_argument("--pruefen", action="store_true", help="nur lesen")
+    modus.add_argument("--angleichen", action="store_true", help="Lieferung aktualisieren")
+    args = parser.parse_args(argv)
+    fehler = abweichungen() if args.pruefen else angleichen()
+    print("Abweichungen:", fehler or "keine")
+    return int(bool(fehler))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

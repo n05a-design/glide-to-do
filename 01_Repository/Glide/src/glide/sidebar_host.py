@@ -16,6 +16,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 import core_accessibility as glide_core_accessibility
+import i18n as glide_i18n
 import ui_design as glide_design
 from glide_shell.controls import ShellButton
 from glide_shell.workspaces import (
@@ -682,3 +683,163 @@ def mount_listapp_workspace_host(app, *, translate=None):
     adapter.compact_container.bind("<Configure>", controller.sync_nav_height, add="+")
     controller._on_adapter_state(host.sidebar_state)
     return controller
+
+
+def compute_sidebar_topology_signature(app):
+    return (
+        tuple(
+            (
+                entry.get("id"),
+                entry.get("title"),
+                app.sidebar_parent(entry),
+                bool(entry.get("archived")),
+                bool(entry.get("pinned")),
+                entry.get("color"),
+                entry.get("icon"),
+                str(app.sidebar_tree_for_entry(entry)),
+                bool(entry.get("items")) if app.is_inbox_list(entry) else None,
+                (len((entry.get("rich_note") or {}).get("text") or ""),
+                 len((entry.get("rich_note") or {}).get("spans") or "")) if entry.get("rich_note") else None,
+            )
+            for entry in app.lists if isinstance(entry, dict)
+        ),
+        tuple(
+            (
+                folder.get("id"),
+                folder.get("title"),
+                folder.get("parent_id"),
+                bool(folder.get("archived")),
+                folder.get("color"),
+                folder.get("icon"),
+                str(app.sidebar_tree_for_folder(folder)),
+            )
+            for folder in app.folders if isinstance(folder, dict)
+        ),
+        (
+            app.view_mode,
+            app.active_list_id,
+            app.active_folder_id,
+            bool(app.settings.get("sidebar_secondary_expanded", False)),
+            bool(app.sidebar_narrow()),
+            tuple(app.settings.get("pinned_pages") or ()),
+        ),
+    )
+
+
+def refresh_sidebar_after_save(app, changed_list_ids=None):
+    """Aktualisiert bei reinen Punktänderungen nur die betroffenen Seitenleistenzeilen."""
+    if (
+        getattr(app, "_updating_sidebar", False)
+        or "update_sidebar_list" in app.__dict__
+        or "_update_sidebar_list" in app.__dict__
+        or not hasattr(app, "sidebar_listbox")
+        or not hasattr(app, "system_listbox")
+        or not getattr(app, "sidebar_iid_to_row", None)
+    ):
+        return app.update_sidebar_list()
+    if getattr(app, "_sidebar_topology_signature", None) != compute_sidebar_topology_signature(app):
+        return app.update_sidebar_list()
+    with app.render_pass():
+        only_iids = None
+        if changed_list_ids is not None:
+            changed_set = {lid for lid in changed_list_ids if lid}
+            affected_folders = set()
+            folder_parent = {
+                folder.get("id"): folder.get("parent_id")
+                for folder in app.folders if isinstance(folder, dict) and folder.get("id")
+            }
+            for entry in app.lists:
+                if isinstance(entry, dict) and entry.get("id") in changed_set:
+                    fid = app.sidebar_parent(entry)
+                    while fid and fid not in affected_folders:
+                        affected_folders.add(fid)
+                        fid = folder_parent.get(fid)
+            dynamic_views = {
+                app.PLAN_DAY_VIEW, app.LABELS_VIEW, "in_progress", "overdue",
+                app.HISTORY_VIEW, app.PAGES_VIEW, app.TEMPLATE_VIEW, "trash",
+            }
+            only_iids = {
+                iid for iid, (rtype, rid) in app.sidebar_iid_to_row.items()
+                if (rtype == "list" and rid in changed_set)
+                or (rtype == "folder" and rid in affected_folders)
+                or (rtype == "view" and rid in dynamic_views)
+            }
+        refresh_sidebar_row_texts(app, only_iids=only_iids)
+        if app.sidebar_narrow():
+            app.refresh_sidebar_rail()
+        app.sync_side_view()
+
+
+def _sidebar_row_title_count(app, row, tree, system_tree, list_by_id):
+    row_type, row_id = row
+    depth = app.system_row_depth(row) if tree is system_tree else 0
+    if row_type == "list":
+        entry = list_by_id.get(row_id)
+        if entry is None:
+            return None
+        title = str(entry.get("title") or glide_i18n.t("ui.refresh_sidebar_row_texts.my_list", "Meine Liste")).strip() or glide_i18n.t("ui.refresh_sidebar_row_texts.my_list", "Meine Liste")
+        count = (len(entry.get("attachments") or []) if app.is_gallery_list(entry)
+                 else app.list_item_count(entry))
+        if tree is not system_tree and entry.get("folder_id"):
+            depth = app.folder_depth(entry.get("folder_id")) + 1
+        return title, count, depth
+    if row_type == "folder":
+        folder = app.get_folder(row_id)
+        if folder is None:
+            return None
+        title = str(folder.get("title") or glide_i18n.t("ui.kachel_boards.folder", "Ordner")).strip() or glide_i18n.t("ui.kachel_boards.folder", "Ordner")
+        return title, app.folder_task_count(row_id), app.folder_depth(row_id)
+    static_views = {
+        "in_progress": (glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), app.count_due_tasks),
+        app.PLAN_DAY_VIEW: (glide_i18n.t("menu.view.today", "Heute"), app.count_today_view),
+        "overdue": (glide_i18n.t("ui.refresh_sidebar_row_texts.late", "Verspätet"), lambda: len(app.get_overdue_items(apply_filters=False))),
+        app.HOME_VIEW: (glide_i18n.t("menu.view.home", "Startseite"), lambda: None),
+        app.HISTORY_VIEW: (glide_i18n.t("menu.view.history", "Verlauf"), lambda: len(app.normalize_history_entries(app.history))),
+        app.PAGES_VIEW: (glide_i18n.t("sidebar.pages", "Seiten"), lambda: len(app.page_entries())),
+        app.TEMPLATE_VIEW: (glide_i18n.t("menu.view.templates", "Vorlagen"), lambda: len(getattr(app, "templates", []))),
+        app.LABELS_VIEW: (glide_i18n.t("menu.view.labels", "Labels"), app.count_labelled_items),
+        "trash": (glide_i18n.t("menu.view.trash", "Papierkorb"), lambda: len(app.trash)),
+    }
+    if row_type == "view" and row_id in static_views:
+        title, fn = static_views[row_id]
+        return title, fn(), depth
+    return None
+
+
+def refresh_sidebar_row_texts(app, event=None, *, only_iids=None):
+    """Passt nur die Zeilentexte an eine geänderte Seitenleistenbreite an."""
+    if getattr(app, "_updating_sidebar", False):
+        return
+    system_tree = getattr(app, "system_listbox", None)
+    sidebar_tree = getattr(app, "sidebar_listbox", None)
+    if system_tree is None or sidebar_tree is None:
+        return
+    app.sync_sidebar_count_columns()
+    list_by_id = None
+    for iid, row in list(app.sidebar_iid_to_row.items()):
+        if only_iids is not None and iid not in only_iids:
+            continue
+        tree = app.get_sidebar_tree_for_iid(iid)
+        if tree is None:
+            continue
+        if row[0] == "list" and list_by_id is None:
+            list_by_id = {value.get("id"): value for value in app.lists if isinstance(value, dict)}
+        resolved = _sidebar_row_title_count(app, row, tree, system_tree, list_by_id)
+        if resolved is None:
+            continue
+        title, count, depth = resolved
+        try:
+            images = tree.tk.splitlist(tree.item(iid, "image"))
+            image_width = int(tree.tk.call("image", "width", images[0])) if images else 0
+            tree.item(
+                iid,
+                text=app.sidebar_row_text(
+                    app.sidebar_display_title(title), count, tree=tree, depth=depth,
+                    image_width=image_width
+                ),
+                values=(app.sidebar_row_icon(row), f"({count})" if count is not None else ""),
+            )
+            if tree is system_tree:
+                tree.set(iid, "title", tree.item(iid, "text"))
+        except tk.TclError:
+            continue

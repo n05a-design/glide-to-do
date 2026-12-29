@@ -346,3 +346,14 @@ def fit_path(path, measure, width, separator=" › "):
             return short
         path = short
     return text_fit.fit(path, measure, width)
+
+
+def clear_home_content(app, *, keep=(), destroy_library=False):
+    """Leert `home_content` unter Erhalt explizit übergebener Widgets."""
+    kept = {keep} if hasattr(keep, "winfo_exists") else {w for w in keep if w is not None}
+    for widget in app.home_content.winfo_children():
+        if widget in kept:
+            continue
+        widget.destroy()
+    if destroy_library:
+        app._library_card_cache = None
