@@ -258,7 +258,7 @@ def main():
         test_m4_2_projekte_dashboard_importance_navigation_restart,
         test_m4_3_navigation_sidebar_narrow_views_restart,
     ):
-        with tempfile.TemporaryDirectory(prefix="glide-m4-p1-", dir=r"E:\dev\tmp") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="glide-m4-p1-") as tmpdir:
             os.environ["GLIDE_DATA_DIR"] = tmpdir
             mod = _load_app_module()
             fn(mod, tmpdir)

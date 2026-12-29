@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -15,6 +16,40 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pruefablauf as flow
 import pruefen
+
+
+class DailyDriverPlanTests(unittest.TestCase):
+    def test_all_thirteen_workflows_use_separate_temporary_directories(self):
+        names = [f"test_m4_daily_driver_p{i}.py" for i in range(1, 6)]
+        self.assertEqual([s for s in pruefen.SUITEN if s.startswith("test_m4_daily_driver_")], names)
+        cases = []
+        folders = []
+        with tempfile.TemporaryDirectory() as base, patch.object(tempfile, "tempdir", base):
+            for name in names:
+                path = pruefen.REPO / "tests/integration" / name
+                with patch.object(sys, "path", sys.path.copy()), patch.dict(os.environ):
+                    # Exercise the entry point without opening Tk during the tool tests.
+                    main = runpy.run_path(str(path))["main"]
+                    namespace = main.__globals__
+                    namespace["_load_app_module"] = lambda: None
+
+                    def record(_module, directory, *, number):
+                        self.assertEqual(os.environ["GLIDE_DATA_DIR"], directory)
+                        self.assertEqual(os.environ["GLIDE_TEST_MODE"], "1")
+                        self.assertEqual(Path(directory).parent, Path(base))
+                        self.assertTrue(Path(directory).is_dir())
+                        folders.append(Path(directory))
+                        cases.append(number)
+
+                    for key in list(namespace):
+                        if key.startswith("test_m4_"):
+                            number = int(key.split("_")[2])
+                            namespace[key] = lambda mod, tmp, n=number: record(mod, tmp, number=n)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        main()
+                self.assertFalse(any(folder.exists() for folder in folders))
+        self.assertEqual(cases, list(range(1, 14)))
+        self.assertEqual(len(set(folders)), 13)
 
 
 class PruefablaufTests(unittest.TestCase):
