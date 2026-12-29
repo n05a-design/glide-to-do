@@ -104,32 +104,11 @@ print(f"Glide {mod.APP_VERSION} mit Tk {tk_stand} gestartet; {len(ansichten) + 1
 '''
 
 
-def sha256(pfad):
-    return hashlib.sha256(pfad.read_bytes()).hexdigest()
-
-
 def lieferstand_abweichungen():
-    """Dateien in 07_Python-Versionen, die nicht bytegleich zu src/glide sind.
-
-    Dieselbe Zuordnung wie `scripts/pflege/abgleich_07.py`, aber nur lesend:
-    Hauptdatei mit Versionsnummer, Schnellstart, alle Module und die Ordner
-    `resources` und `vendor` ohne Archive.
-    """
-    quelle = REPO / "src/glide"
-    ziel = ABLAGE / "07_Python-Versionen"
-    version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
-    zuordnung = {"app.pyw": f"Glide-Aufgaben-und-Listen_v{version}.pyw", "glide_start.py": "Schnellstart.pyw"}
-    zuordnung.update({modul.name: modul.name for modul in sorted(quelle.glob("*.py")) if modul.name != "glide_start.py"})
-    abweichungen = [name for herkunft, name in zuordnung.items()
-                    if not (ziel / name).is_file() or sha256(quelle / herkunft) != sha256(ziel / name)]
-    for ordner in ("resources", "vendor"):
-        for datei in sorted((quelle / ordner).rglob("*")):
-            if datei.is_dir() or "__pycache__" in datei.parts or "archiv" in datei.parts:
-                continue
-            gegenstueck = ziel / datei.relative_to(quelle)
-            if not gegenstueck.is_file() or sha256(gegenstueck) != sha256(datei):
-                abweichungen.append(str(datei.relative_to(quelle)))
-    return abweichungen
+    """Die produktive Lieferzuordnung einschließlich Shell und Bento nur lesen."""
+    import runpy
+    werkzeug = REPO / "scripts/pflege/abgleich_07.py"
+    return runpy.run_path(str(werkzeug))["abweichungen"]()
 
 
 # Benutzerpfade verraten Konten- und Personennamen. Platzhalter und die

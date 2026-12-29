@@ -1,3 +1,23 @@
+## Konsolidierung vom 29.12.2026
+
+Der Lauf 52381170970 auf 933ce806 enthält je 13 bestandene M4-Abläufe unter Linux/Xvfb und Windows. Der dritte Versuch lieferte das Windows-Paket nach HTTP 503 und Checkout-Abbruch. Eine Mac-Paketprobe belegt keine M4-Ausführung. R13–R16 bleiben offen.
+
+Der frühere Liefervergleich übersah drei Abweichungen in charts.py, conformance.py und window_lifetime.py. Der neue Vergleich liest dieselben Dateien wie der Angleichungsmodus einschließlich Unterordnern, Ressourcen und Lizenzen. Die fünf historischen Einzelmodule bleiben erhalten. Bei neuen Laufzeitdateien ohne Deklaration schlägt der strenge Vergleich fehl. Für eine reine Prüfung dient python -B scripts/pflege/abgleich_07.py --pruefen. Nur --angleichen oder der historische Aufruf ohne Parameter schreibt.
+
+Die kompatiblen Korrekturen aus PR 327 erhalten nachträglich Shell 0.24.2 (Importprüfung und Fensterlebensdauer) und Bento 0.12.1 (Farbmischung ohne private Shell-API). Die Kompatibilitätsbasis bleibt 0.6.2, Bento benötigt weiterhin mindestens 0.24.0. Der historische Checkpoint und die produktiven Host-Pins bleiben unverändert.
+
+## M5 Performance & Stabilität (System V1.141.46, 28.12.2026)
+
+- **PR #326 (`6eea13b3`, M4 + Jahreswechsel-Fix):** Vollmatrix [52204212165](https://github.com/n05a-design/glide-to-do/actions/runs/52204212165) vollständig grün inkl. Linux/Xvfb (`42m33s`), Windows x64 (`1h14m3s`), Paket macOS arm64 (`7m55s`), Windows-Paket (`6m3s`), CodeQL, Dokumentation und Merge-Tor.
+- **M5-P1..M5-P4 (Windows 11, Python 3.14.7, Tk 9.0.4, gepaarte unprofilierte Messung `gq26` `6eea13b3` vs. `m5-perf` `8c4bab86`):**
+  - 5.000 Aufgaben Vollvergleich (`json_eingerueckt` stabil `14,35 → 14,69 ms`): `save_items` `144,51 → 107,55 ms` (`-25,6 %`), `history_snapshot` `32,60 → 17,25 ms` (`-47,1 %`), `abhaken_item_change` `197,93 → 145,20 ms` (`-26,6 %`).
+  - 5.000 Aufgaben `--lokale-punktmutation`: `save_items` `137,93 → 112,25 ms` (`-18,6 %`), `history_snapshot` `32,55 → 18,46 ms` (`-43,3 %`), `abhaken_item_change` `88,14 → 83,58 ms` (`p95 99,40 → 93,21 ms`).
+  - 50-Zyklen-Langzeitstabilität (`stability_50.json`): Working Set `101,02 → 113,21 MB`, Widgets konstant `325 → 325`, `after`-Timer konstant `6–7` (auch nach Settle und GC), Latenz `2.274,14 → 2.231,77 ms`, Neustart-Toggle-Parität `true`.
+  - Verworfene Hypothesen: Parken von `_library_card_cache["grid"]` (verletzt `T3323`) und Größenwächter in `RoundedContainer._on_configure` (verletzt `test_startseite3332.py:559`).
+  - Zusatzbefunde der Vollprüfung (alle behoben, jeweils ohne Abschwächung von Assertions): `test_features330` (Seitenleiste nach Ordner-Archivierung: Topologiesignatur um `archived`, Farbe, Symbol, Auswahl ergänzt), `test_fundament3360` (Heute-Zahl läuft weiter über `glide_today.anzahl`), `test_schutzrunde`/`test_tempo33319` (Instanz-Patch von `update_sidebar_list` führt zum Vollaufbau), WA-50/T322 (Hilfsfunktionen nach `today_view.py`, `sidebar_host.py`, `overview_pages.py` ausgelagert) und `test_seitenkarten` `druck_tempo` (Schriftcache je Zeichenlauf in `PinboardView._board_font`: `aufgaben_ms` ca. 250 → 114 ms, `gemischt_ms` ca. 280 → 102 ms, Verhältnis 0,893; Basisstand 0,941, Fehlstand 1,126 gegen Grenze 1,10).
+  - **Lokale Windows-Qualifizierung `V1.141.46` (28.12.2026):** `abgleich_07.py` 176/169 ohne Abweichung; strenge CI-Grundstufe 19/19 (`GRUNDSTUFE=0`, WA-42 `lauf-1tbd_4qk`); `pruefen.py --modus voll --timeout 900` Exitcode 0 (WA-42 `lauf-3m2b1to8`): 164 Schritte, 163 ausgeführt, 1 übersprungen (menschliche Sichtprüfung), 0 fehlgeschlagen; `test_m4_daily_driver_p1..p5.py` 5/5 (13 Workflows). Das Standard-Timeout von 300 s genügt für `test_arbeitsmodi.py --gruppe abschluss` unter Windows nicht (Dauer 429 s); der Lauf verwendet `--timeout 900`.
+  - Consumer-`main` (nur Abfrage): Chess & Chains `b8ba5cb1`, Lauf `52192204403` abgeschlossen und erfolgreich; STEPS `85263c8d` ohne fehlgeschlagenen `main`-Lauf. Offen: verbindliche M5-Referenzmessung auf dem vorgesehenen Mac, R13–R16, G6.5 zurückgestellt.
+
 ## M4 Daily-Driver-Workflows (System V1.141.45, 28.12.2026)
 
 - **Foundation-Präzisierung (`1.4.5`, PR #325 `e97196a1`):** PR #325 (`52173716198`) ist mit allen Pflicht- und Vollmatrix-Jobs in `main` integriert (`e97196a149351e66453f61527101a78006c55e23`). Zwischen Checkpoint-Quelle `e0ab6d03` und `ebc64887` (`1.4.5`) wurden **13 inventarisierte Markdown-Standzeilen** in `glide_shell`/`glide_bento` für `standpruefung.py` fortgeschrieben, während **Framework-Laufzeitcode, Ressourcen und Übernahmewerkzeuge unverändert (0 Byte Diff)** blieben; Checkpoint `93c5cccf56c69cf0` bleibt ohne erneute Consumer-Migration verbindlich.

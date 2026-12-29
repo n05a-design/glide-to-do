@@ -58,8 +58,10 @@ def einordnung(item, tag, heute):
     return None
 
 
-def anzahl(geplant, bestand, heute):
+def anzahl(geplant, bestand, heute, *, direkt=None):
     """Zählt die Heute-Abschnitte ohne Eingang und ohne Sortierung."""
+    if direkt is not None:
+        return anzahl_direkt(*direkt, heute)
     gesehen = set()
     gesamt = 0
     for eintrag in geplant:
@@ -127,3 +129,30 @@ def abschnitte(geplant, bestand, eingang, tag, heute, rang=None, hoechste_stufe=
 def leer(teile):
     """True, wenn kein Abschnitt etwas zeigt; der Verweis auf „Demnächst“ zählt nicht."""
     return teile.naechste is None and not any(getattr(teile, name) for name in ABSCHNITTE[1:])
+
+
+def anzahl_direkt(planning_lists, normalize_due, is_schedulable, walk_items, heute):
+    """Einläufige Zählung der Heute-Aufgaben ohne Eingang und ohne 5-Tupel-Aufbau."""
+    seen = set()
+    total = 0
+    for entry in planning_lists:
+        for item in walk_items(entry.get("items", [])):
+            due_raw = item.get("due")
+            planned_raw = item.get("planned_date")
+            if not due_raw and not planned_raw or not is_schedulable(item):
+                continue
+            item_key = id(item)
+            if item_key in seen:
+                continue
+            planned = normalize_due(planned_raw) if planned_raw else None
+            if planned == heute:
+                seen.add(item_key)
+                total += 1
+                continue
+            if item.get("done"):
+                continue
+            due = normalize_due(due_raw) if due_raw else None
+            if (due and due <= heute) or (planned and planned < heute):
+                seen.add(item_key)
+                total += 1
+    return total
