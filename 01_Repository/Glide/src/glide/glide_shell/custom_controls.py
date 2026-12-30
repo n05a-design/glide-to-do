@@ -1365,6 +1365,21 @@ class GlideScale(tk.Canvas):
         )
 
 
+def margin_scrollbar_geometry(margin, *, preferred_width=14, min_width=8, min_clearance=1):
+    """Computes (bar_width, right_offset, extra_inset) for a trailing margin-lane scrollbar."""
+    margin = max(0, int(margin))
+    preferred_width = max(1, int(preferred_width))
+    min_width = max(1, int(min_width))
+    min_clearance = max(0, int(min_clearance))
+    if margin >= min_width:
+        if margin >= min_width + 2 * min_clearance:
+            bar_width = min(preferred_width, margin - 2 * min_clearance)
+            right_offset = max(min_clearance, (margin - bar_width) // 2)
+            return bar_width, right_offset, 0
+        return margin, 0, 0
+    return min_width, 0, min_width - margin
+
+
 class ThemedAutoScrollbar(tk.Canvas):
     """Themebare Canvas-Scrollbar ohne native weiße Windows-/Tk-Hintergründe."""
 
@@ -1445,7 +1460,7 @@ class ThemedAutoScrollbar(tk.Canvas):
         else:
             quer = max(self.winfo_height(), self.bar_width)
             laengs = max(self.winfo_width(), 30)
-        track_pad_x = max(3, int(quer * 0.28))
+        track_pad_x = max(2, int(quer * 0.25)) if quer < 12 else max(3, int(quer * 0.28))
         track_pad_y = 4
         track_x1 = track_pad_x
         track_x2 = quer - track_pad_x
@@ -1472,6 +1487,22 @@ class ThemedAutoScrollbar(tk.Canvas):
 
     def is_scrollable(self):
         return (self.last - self.first) < self.FULLY_VISIBLE_RATIO
+
+    def place_in_margin(self, margin, *, visible=None, preferred_width=None, min_clearance=1, rely=0.0, relheight=1.0):
+        """Places the scrollbar inside its parent's trailing margin lane without shrinking content."""
+        show = self.is_scrollable() if visible is None else bool(visible)
+        if not show:
+            if self.winfo_manager():
+                self.place_forget()
+            return 0, 0, 0
+        bar_width, right_offset, extra_inset = margin_scrollbar_geometry(
+            margin,
+            preferred_width=self.bar_width if preferred_width is None else preferred_width,
+            min_clearance=min_clearance,
+        )
+        self.place(relx=1.0, x=-right_offset, rely=rely, anchor="ne", relheight=relheight, width=bar_width)
+        self.tk.call("raise", str(self))
+        return bar_width, right_offset, extra_inset
 
     def _draw(self):
         self.delete("all")

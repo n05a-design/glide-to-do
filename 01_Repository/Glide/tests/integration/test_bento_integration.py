@@ -192,6 +192,23 @@ class TestBentoIntegration(unittest.TestCase):
         grid.destroy()
         self.host_window.update()
 
+    def test_empty_header_frame_claims_zero_height_and_populated_maps(self):
+        grid = BentoGrid(self.host_window, context=self.context)
+        grid.pack(fill="both", expand=True)
+        card = BentoCard(grid, context=self.context, title="K1", spec=BentoCardSpec("k1"))
+        grid.add_card(card)
+        self.host_window.update()
+        grid.reflow()
+        self.host_window.update()
+        self.assertFalse(grid._header_frame.winfo_ismapped())
+        self.assertEqual(card.winfo_rooty(), grid.winfo_rooty())
+        tk.Label(grid._header_frame, text="Kopf").pack(fill="x")
+        grid.reflow()
+        self.host_window.update()
+        self.assertTrue(grid._header_frame.winfo_ismapped())
+        self.assertGreater(grid._header_frame.winfo_height(), 0)
+        grid.destroy()
+
 
 if __name__ == "__main__":
     unittest.main()

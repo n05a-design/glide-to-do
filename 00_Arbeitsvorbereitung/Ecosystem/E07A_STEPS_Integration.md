@@ -200,6 +200,14 @@ Kein offenes Glide-Paket ist Voraussetzung für Etappe A. Erst in Etappe B folge
 
 Auflage aus HQA-027: Ein `BentoGrid` braucht eine vorgegebene Breite, etwa durch ein Canvas-Fenster mit fester Breite; ein Fenster, das seine Breite aus dem Raster bezieht, kann unter macOS endlos umschalten. Bildlaufleisten dürfen beim Ein- und Ausblenden keine Inhaltsbreite ändern. Die vorhandenen Raster des Hosts sind nach Codedurchsicht vom 25.12.2026 nicht betroffen, ein Lauf am Mac dazu steht aus.
 
+## 10a. Anschlussauftrag Globaler Außenfluchten- und Viewport-Vertrag (30.12.2026, Shell 0.25.0 / Bento 0.13.0)
+
+Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0.13.0`, Glide-System `V1.141.47`) in STEPS gezielt umsetzen (ohne automatische Pin-Änderung vorab):
+1. Framework-Übernahme per `shell_uebernehmen.py --mit-bento` aus dem freigegebenen Checkpoint.
+2. `app/ui/ecosystem.py::BentoViewport`: separat rechts gepackte `ThemedAutoScrollbar` (`scrollbar.pack(side=tk.RIGHT)`) und horizontalen Breitenabzug durch `highlightthickness=2` durch `ThemedAutoScrollbar.place_in_margin(...)` und `highlightthickness=0` ersetzen (Fokusindikator ohne Außenflucht-Versatz erhalten).
+3. Zentrale `SettingsView`- und `BentoGrid._header_frame`-Korrekturen ohne doppelte hostseitige Randkompensation übernehmen.
+4. Sichtbare Kartenaußenkanten (`0` logische Einheiten Sollversatz gegen `HeaderCard`), Navigationszustände und Negativregressionen in den STEPS-Prüfungen verankern.
+
 ## 10. Herkunft früherer Fassungen
 
 Dieser Abschnitt ist reine Geschichte. Der vollständige frühere Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md).

@@ -39,6 +39,7 @@ SUITEN = ("test_glide.py", "test_datenintegritaet.py", "test_drawing.py", "test_
           "test_ki_arbeitsablauf.py", "test_framework_checkpoint.py",
           "test_ecosystem_bausteine.py", "test_background_shutdown.py", "test_ecosystem_glide.py",
           "test_knowledge_experience.py", "test_app_host_sigterm.py", "test_settings_glide.py",
+          "test_workspace_aussenfluchten.py",
           "test_g62_workspace_integration.py",
           "test_m4_daily_driver_p1.py", "test_m4_daily_driver_p2.py", "test_m4_daily_driver_p3.py",
           "test_m4_daily_driver_p4.py", "test_m4_daily_driver_p5.py")

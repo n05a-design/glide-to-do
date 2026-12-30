@@ -74,10 +74,12 @@ SHELL_MODULE = {
         "GlideListbox.see": ["index"],
         "GlideScale.get": [],
         "GlideScale.set": ["value", "invoke_command"],
+        "margin_scrollbar_geometry": ["margin", "preferred_width", "min_width", "min_clearance"],
         "ThemedAutoScrollbar.set_command": ["command"],
         "ThemedAutoScrollbar.set_theme": ["bg_color", "track_color", "thumb_color", "active_thumb_color"],
         "ThemedAutoScrollbar.set": ["first", "last"],
         "ThemedAutoScrollbar.is_scrollable": [],
+        "ThemedAutoScrollbar.place_in_margin": ["margin", "visible", "preferred_width", "min_clearance", "rely", "relheight"],
     },
     "motion": {
         "progress": ["elapsed", "duration_ms"],

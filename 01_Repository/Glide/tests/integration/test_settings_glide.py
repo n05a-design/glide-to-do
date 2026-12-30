@@ -98,6 +98,15 @@ class ProductSettingsTests(unittest.TestCase):
                 dialog.geometry(geometry)
                 view.select("general")
                 dialog.update()
+                self.assertEqual(view.nav.winfo_rootx(), view.header_card.winfo_rootx())
+                self.assertEqual(
+                    view.category_card.winfo_rootx() + view.category_card.winfo_width(),
+                    view.header_card.winfo_rootx() + view.header_card.winfo_width(),
+                )
+                self.assertEqual(
+                    view.actions_card.winfo_rootx() + view.actions_card.winfo_width(),
+                    view.header_card.winfo_rootx() + view.header_card.winfo_width(),
+                )
                 expected = view.search_entry.field_frame.winfo_height()
                 found_entries = found_choices = 0
                 for widget in app.iter_descendants(view.content):

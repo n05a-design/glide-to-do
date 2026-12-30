@@ -2,7 +2,10 @@
 
 ## 1.4.5 – 27.12.2026
 
-Noch nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1. Schließt den Ecosystem-Foundation-Meilenstein ab (`V1.141.44`, Shell `0.24.1`, Bento `0.12.0`, Skill `1.6`, Formate `27/2/2/2`). Persönliche Sichtabnahmen R13–R16 bleiben offen; G6.5 bleibt zurückgestellt.
+Unveröffentlicht. Öffentliche Referenz bleibt 1.4.1. Der Stand vom 30.12.2026 enthält M4, M5 und die Designkorrektur (V1.141.47, Shell 0.25.0, Bento 0.13.0, Skill 1.6, Formate 27/2/2/2).
+
+- Einstellungen behalten ihre Kartenbreite beim Kategorienwechsel. Die Scrollleiste nutzt den Rand. Leere Aktions- und Kopfzeilen belegen keine Resthöhe.
+- Speichern und Abhaken großer Aufgabenlisten wurden beschleunigt. Die persönliche Mac-Referenzmessung steht aus.
 
 - **Ecosystem-Konvergenz auf Format-2-Checkpoint `93c5cccf56c69cf0`:** PR #322 (`e0ab6d03`, atomarer Rollback in `shell_uebernehmen.py`) und PR #324 (`e69b1eff`, Dokumentations- und Checkpoint-Archivierung, Blob `0a1c71215be248d27024b180f40720ab6165bcbf`) sind in `main` integriert. STEPS (`85263c8d`, PR #346) und Chess & Chains (`5f278e33`, PR #110) nutzen auf `main` exakt denselben Checkpoint.
 - **Präzisierung Foundation-Nachweis (`e0ab6d03` ↔ `ebc64887`):** Zwischen Checkpoint-Quelle `e0ab6d03` und `ebc64887` (`1.4.5`) wurden **13 inventarisierte Markdown-Standzeilen** in `glide_shell`/`glide_bento` für `standpruefung.py` fortgeschrieben; **Framework-Laufzeitcode, Ressourcen und Übernahmewerkzeuge (`shell_uebernehmen.py`, `framework_checkpoint.py`) blieben unverändert (0 Byte Diff)**. Eine erneute Consumer-Migration wird durch den App-Versionswechsel auf `1.4.5` nicht ausgelöst.

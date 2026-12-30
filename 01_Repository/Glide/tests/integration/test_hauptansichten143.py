@@ -599,6 +599,25 @@ class Hauptansichten(unittest.TestCase):
                     field = self.mod.ui_font_object(root=self.root, font=app.search_entry.cget("font"))
                     self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
 
+    def test_header_and_content_outer_alignment_and_scrollbar_bounds(self):
+        app = self.app
+        self.size(1280, 840)
+        for show in (app.set_home_view, app.set_today_view, lambda: app.set_active_list(app.lists[-1]["id"])):
+            show()
+            self.idle()
+            hx1 = app.header_card.winfo_rootx()
+            hx2 = hx1 + app.header_card.winfo_width()
+            if app.view_mode == app.HOME_VIEW:
+                children = [w for w in app.home_content.winfo_children() if w.winfo_ismapped()]
+                self.assertEqual(min(w.winfo_rootx() for w in children), hx1)
+                self.assertEqual(max(w.winfo_rootx() + w.winfo_width() for w in children), hx2)
+                if app.home_scrollbar.winfo_ismapped():
+                    self.assertLessEqual(app.home_scrollbar.winfo_rootx() + app.home_scrollbar.winfo_width(),
+                                         self.root.winfo_rootx() + self.root.winfo_width())
+            else:
+                self.assertEqual(app.list_frame_outer.winfo_rootx(), hx1)
+                self.assertEqual(app.list_frame_outer.winfo_rootx() + app.list_frame_outer.winfo_width(), hx2)
+
 
 if __name__ == "__main__":
     unittest.main()
