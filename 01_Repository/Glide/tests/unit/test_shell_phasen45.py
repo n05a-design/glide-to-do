@@ -211,6 +211,53 @@ class AppHost(unittest.TestCase):
                          "ein eingebettetes Fenster übernimmt nicht das Beenden der Anwendung")
         self.assertEqual(unter.log, [("WM_DELETE_WINDOW", schliessen)])
 
+    def test_install_close_aqua_quit_cleanup_und_ersetzung(self):
+        """Aqua-Quit-Registrierung wird bei Zerstörung bereinigt; spätere Ersetzung bleibt erhalten."""
+        import gc
+        import tkinter as tk
+        import weakref
+
+        try:
+            probe = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk nicht verfügbar: {exc}")
+        ws = probe.tk.call("tk", "windowingsystem")
+        probe.destroy()
+        if ws != "aqua":
+            self.skipTest(f"Nur unter Aqua relevant (windowingsystem={ws})")
+
+        def cycle_release():
+            root = tk.Tk()
+            root.withdraw()
+            self.assertTrue(app_host.install_close(root, lambda: None, app_host.MACOS))
+            self.assertTrue(root.tk.call("info", "commands", "::tk::mac::Quit"))
+            ref = weakref.ref(root)
+            root.destroy()
+            del root
+            return ref
+
+        refs = [cycle_release() for _ in range(3)]
+        gc.collect()
+        self.assertEqual(sum(ref() is not None for ref in refs), 0)
+
+        root = tk.Tk()
+        root.withdraw()
+        self.assertTrue(app_host.install_close(root, lambda: None, app_host.MACOS))
+        root.tk.createcommand("::tk::mac::Quit", lambda: "consumer-replacement")
+        self.assertEqual(root.tk.call("::tk::mac::Quit"), "consumer-replacement")
+        root.destroy()
+
+        root2 = tk.Tk()
+        root2.withdraw()
+        self.assertTrue(app_host.install_close(root2, lambda: None, app_host.MACOS))
+        lost = []
+        consumer_trace = root2.register(lambda *_a: lost.append(True))
+        root2.tk.call("trace", "add", "command", "::tk::mac::Quit", "delete", consumer_trace)
+        root2.tk.deletecommand("::tk::mac::Quit")
+        self.assertEqual(lost, [True])
+        root2.deletecommand(consumer_trace)
+        root2.destroy()
+
 
 class MultiHostProviderIsolation(unittest.TestCase):
     def tearDown(self):

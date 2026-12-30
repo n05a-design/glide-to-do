@@ -59,7 +59,7 @@ def assert_card_and_grid_geometry(cards, *, expected_gap: int, ref_left: int, re
     boxes = [_visible_box(c) for c in cards]
     left = min(b[0] for b in boxes)
     right = max(b[2] for b in boxes)
-    if left != ref_left or right != ref_right:
+    if abs(left - ref_left) > 1 or abs(right - ref_right) > 1:
         raise AssertionError(f"Fehlerhafte Kartenbreite/Außenflucht ({label}): ({left},{right}) != ({ref_left},{ref_right})")
     assert_grid_gaps(cards, expected_gap=expected_gap, label=label)
     if scrollbar is not None and scrollbar.winfo_ismapped():

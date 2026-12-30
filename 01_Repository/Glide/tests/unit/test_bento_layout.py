@@ -67,6 +67,20 @@ class TestBentoLayout(unittest.TestCase):
         self.assertEqual(self.planner.compute_column_count(0), 1)
         self.assertEqual(self.planner.compute_column_count(1), 1)
 
+    def test_max_columns_begrenzung(self):
+        """CC48b: max_columns begrenzt automatische Spalten ohne Änderung des Standardrasters."""
+        spec_default = BentoGridSpec(card_min_width=320)
+        spec_1 = BentoGridSpec(card_min_width=320, max_columns=1)
+        spec_2 = BentoGridSpec(card_min_width=320, max_columns=2)
+        for width in (400, 700, 1100, 1500):
+            self.assertEqual(self.planner.compute_column_count(width, spec_1), 1)
+        self.assertEqual(self.planner.compute_column_count(400, spec_2), 1)
+        self.assertEqual(self.planner.compute_column_count(700, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1100, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1500, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1100, spec_default), 3)
+        self.assertEqual(self.planner.compute_column_count(1500, spec_default), 3)
+
     def test_leere_kartenmenge(self):
         """Ein Plan ohne Karten muss gültige Spalten ohne Einträge liefern."""
         plan = self.planner.plan(available_width=1000, cards=[])
@@ -339,8 +353,20 @@ class TestBreitenverteilung(unittest.TestCase):
             sys.path.insert(0, str(qa_dir))
         import glide_layout_qa as qa
 
-        self.assertEqual(qa.QA_CONTRACT_VERSION, "1.1.0")
-        self.assertEqual(len(qa.SUPPORTED_ERROR_CLASSES), 16)
+        self.assertEqual(qa.QA_CONTRACT_VERSION, "1.2.0")
+        self.assertEqual(len(qa.SUPPORTED_ERROR_CLASSES), 18)
+        self.assertEqual(len(qa.__all__), 21)
+        qa.assert_surface_matches_widget(
+            None,
+            {"has_painted_surface": True, "widget_box": (0, 0, 100, 40), "polygon_box": (1.0, 1.0, 99.0, 39.0), "outline_width": 1.0, "tk_scaling": 1.0},
+            "ok",
+        )
+        with self.assertRaises(AssertionError):
+            qa.assert_surface_matches_widget(
+                None,
+                {"has_painted_surface": True, "widget_box": (0, 0, 100, 40), "polygon_box": (1.0, 1.0, 90.0, 39.0), "outline_width": 1.0, "tk_scaling": 1.0},
+                "shrunk",
+            )
         qa.assert_role_row_height(28, role_min=28, role_max=30, min_target=28)
         with self.assertRaises(AssertionError):
             qa.assert_role_row_height(24, role_min=28, role_max=30, min_target=28)

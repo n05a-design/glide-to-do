@@ -206,7 +206,7 @@ Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0
 2. In `src/chess_and_chains/ui/glide_views.py::ScrollPane` den hostseitigen schmalen Workaround (`width=BentoTokens().gap_compact` / `8 px` und manuelles `scrollbar.place(...)`) durch `ThemedAutoScrollbar.place_in_margin(WORKSPACE_MARGIN)` ersetzen, sodass die volle Klick-/Ziehbreite wiederhergestellt ist und nach Übernahme von `SettingsView` und `BentoGrid._header_frame` keine doppelte hostseitige Randkompensation entsteht.
 3. `tests/test_spacing_design_compliance.py` grün halten und um die `SettingsView`-Außenflucht sowie negative Regressionen ergänzen.
 
-## 10b. Übertragbarkeit des dimensionalen Designsystems (D125, Shell 0.27.0 / Bento 0.15.0)
+## 10b. Übertragbarkeit des dimensionalen Designsystems (D125, Shell 0.27.1 / Bento 0.16.0)
 
 - **Zentrale Rollen (`design_contract` v2 / `design_projection`):** Abstände, Typografie, Zeilen-/Bedienhöhen (`row_height()`), Breiten und Breakpoints werden zentral aus Shell/Bento bezogen.
 - **Produktentscheidungen in Chess & Chains:** Schachbrett-, Zuglisten- und Analyse-Domänengeometrie bleibt fachlich eigenständig (`EXCLUDED`); allgemeine Dialoge, Einstellungen und Startseitenkarten nutzen die zentralen Rollen und bewahren bestehende `93c5cccf`-Pins bis zur gesonderten Freigabe.

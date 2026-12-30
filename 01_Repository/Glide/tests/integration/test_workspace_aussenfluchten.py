@@ -33,9 +33,11 @@ from glide_layout_qa import (  # noqa: E402
     assert_no_layout_jump,
     assert_outer_alignment,
     assert_scrollability_stability,
+    assert_surface_matches_widget,
     assert_vertical_alignment,
     assert_viewport_vertical_alignment,
     assert_workspace_geometry,
+    measure_surface,
     pump_tk as _pump,
     widget_bounds as _bounds,
     widget_focus_inset,
@@ -669,6 +671,66 @@ class ConsumerQualificationTests(_TkBase):
         assert_no_layout_jump(300, 300)
         with self.assertRaisesRegex(AssertionError, "^Layoutsprung erkannt"):
             assert_no_layout_jump(300, 286)
+
+    def test_p1_painted_surface_and_cc48b_settings_grid_probes(self):
+        # P1: Positive Kontrolle + negative Gegenproben (schmaleres Polygon & fehlende/verborgene Fläche)
+        win = self.new_win("700x400+20+20")
+        roles = color_roles.neutral_theme("light")
+        header = HeaderCard(win, roles, radius=12, padding_x=18, padding_y=15)
+        tk.Label(header.identity, text="P1 Header", bg=roles["card"]).pack(anchor="w")
+        header.pack(fill="x", padx=16, pady=(16, 8))
+        card = BentoCard(win, BentoContext(theme=color_roles.complete(roles)), title="P1 Card")
+        card.pack(fill="x", padx=16)
+        _pump(win)
+        info = measure_surface(card, require_painted_surface=True)
+        self.assertTrue(info["has_painted_surface"])
+        assert_surface_matches_widget(card, info, "p1-ok")
+        assert_outer_alignment(header, header, [card], require_painted_surface=True, label="p1-header-card")
+
+        # Negative Probe P1-A: schmaler gemaltes Polygon bei unveränderter Widget-Geometrie
+        surface_items = [i for i in card.find_withtag("surface") if card.type(i) == "polygon"]
+        self.assertTrue(surface_items)
+        main_item = surface_items[0]
+        orig_coords = card.coords(main_item)
+        shrunk_coords = []
+        cx = sum(orig_coords[0::2]) / max(1, len(orig_coords[0::2]))
+        for idx, val in enumerate(orig_coords):
+            if idx % 2 == 0:
+                shrunk_coords.append(val + (10 if val < cx else -10))
+            else:
+                shrunk_coords.append(val)
+        card.coords(main_item, *shrunk_coords)
+        _pump(win)
+        with self.assertRaisesRegex(AssertionError, "Sichtbare Kartenfläche schmaler als Widget"):
+            assert_outer_alignment(header, header, [card], require_painted_surface=True, label="p1-shrunk")
+
+        # Negative Probe P1-B: verborgene gemalte Fläche
+        card.itemconfigure(main_item, state="hidden")
+        _pump(win)
+        with self.assertRaisesRegex(AssertionError, "Erwartete gemalte Kartenfläche .* fehlt oder ist verborgen"):
+            measure_surface(card, require_painted_surface=True)
+
+        # CC48b: SettingsView 1-card -> 1 col, 2-card -> 2 cols bei 1000px
+        reg = sr.SettingsRegistry(
+            [
+                sr.Setting("a.one", "bool", False, "c1", "One", category="general"),
+                sr.Setting("b.one", "bool", False, "c1", "One", category="app"),
+                sr.Setting("b.two", "bool", False, "c2", "Two", category="app"),
+            ],
+            categories=sr.standard_categories(),
+        )
+        reg.register_card(sr.SettingsCard("general", "c1", "Single", order=1))
+        reg.register_card(sr.SettingsCard("app", "c1", "First", order=1))
+        reg.register_card(sr.SettingsCard("app", "c2", "Second", order=2))
+        win2 = self.new_win("1000x700+20+20")
+        sv = SettingsView(win2, BentoContext(), reg, sr.SettingsDraft(reg, {}), language="de")
+        sv.pack(fill="both", expand=True)
+        sv.select("general")
+        _pump(win2, 5)
+        self.assertEqual(sv.grid.current_columns, 1)
+        sv.select("app")
+        _pump(win2, 5)
+        self.assertEqual(sv.grid.current_columns, 2)
 
 
 if __name__ == "__main__":

@@ -106,8 +106,8 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert {"color_roles", "controls", "workspaces", "settings_registry"} <= set(aenderung["added_modules"])
     assert daten["compatibility"]["shell_compat_since"] == "0.6.2" and (ziel / "src/glide_shell/AKTUALISIERUNG.md").is_file()
     qa_info = daten.get("qa_interface") or {}
-    assert qa_info.get("module") == "tools/glide_layout_qa.py" and qa_info.get("version") == "1.1.0", qa_info
-    assert len(qa_info.get("supported_error_classes") or []) == 16, qa_info
+    assert qa_info.get("module") == "tools/glide_layout_qa.py" and qa_info.get("version") == "1.2.0", qa_info
+    assert len(qa_info.get("supported_error_classes") or []) == 18, qa_info
     qa_path = str(ziel / "tools/glide_layout_qa.py")
     qa_host = tmp / "qa_host"
     qa_host.mkdir()
@@ -115,14 +115,15 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
         src,
         f"import importlib.util; s = importlib.util.spec_from_file_location('glide_layout_qa', {qa_path!r}); "
         "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
-        "assert m.QA_CONTRACT_VERSION == '1.1.0'; "
-        "assert len(m.SUPPORTED_ERROR_CLASSES) == 16; "
+        "assert m.QA_CONTRACT_VERSION == '1.2.0'; "
+        "assert len(m.SUPPORTED_ERROR_CLASSES) == 18; "
         "assert callable(m.assert_outer_alignment) and callable(m.assert_empty_rows) "
         "and callable(m._visible_surface_bounds) and callable(m.assert_no_content_clipping) "
         "and callable(m.assert_vertical_alignment) and callable(m.assert_viewport_vertical_alignment) "
         "and callable(m.assert_scrollability_stability) and callable(m.assert_workspace_geometry) "
         "and callable(m.assert_row_geometry) and callable(m.assert_role_row_height) "
-        "and callable(m.assert_grid_gaps) and callable(m.assert_no_double_scaling); "
+        "and callable(m.assert_grid_gaps) and callable(m.assert_no_double_scaling) "
+        "and callable(m.measure_surface) and callable(m.assert_surface_matches_widget); "
         "print('glide_layout_qa OK')",
         qa_host,
     )

@@ -2738,14 +2738,14 @@ class RoundedContainer(DeferredDrawCanvas):
             # der Fläche Tiefe, ohne einen plattformabhängigen Bildfilter zu
             # benötigen. Der Effekt bleibt auch im soliden Fallback lesbar.
             self._rounded_rect(
-                pad, pad + 1, w - pad, h - pad + 1, self.radius,
+                pad, pad + 1, w - 1 - pad, h - 1 - pad + 1, self.radius,
                 fill="", outline=self.glass_shadow, width=2,
             )
         self._rounded_rect(
             pad,
             pad,
-            w - pad,
-            h - pad,
+            w - 1 - pad,
+            h - 1 - pad,
             self.radius,
             fill=self.fill_color,
             outline=self.outline_color,
@@ -2754,7 +2754,7 @@ class RoundedContainer(DeferredDrawCanvas):
         if self.glass_mode:
             self._draw_gradient(pad, h)
             self._rounded_rect(
-                pad + 1, pad + 1, w - pad - 1, h - pad - 1,
+                pad + 1, pad + 1, w - 2 - pad, h - 2 - pad,
                 max(1, self.radius - 1), fill="", outline=self.glass_highlight, width=1,
             )
         self.tag_lower("surface")
@@ -2796,7 +2796,7 @@ class RoundedContainer(DeferredDrawCanvas):
             unten = pad + 1 + int((schritt + 1) * hoehe / stufen)
             einzug = max(0, int(self.radius * (1.0 - (schritt / max(1, stufen - 1))) * 0.45))
             self.create_rectangle(
-                pad + 1 + einzug, oben, breite - pad - 1 - einzug, max(oben + 1, unten),
+                pad + 1 + einzug, oben, breite - 1 - pad - 1 - einzug, max(oben + 1, unten),
                 fill=mix_hex_colors(self.fill_color, farbe, anteil * 0.9),
                 outline="", tags=("surface",),
             )

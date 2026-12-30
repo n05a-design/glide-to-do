@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Official versioned Glide layout & geometry QA oracle for consumers (1.1.0).
+"""Official versioned Glide layout & geometry QA oracle for consumers (1.2.0).
 
 Shared verification module for Glide, STEPS, and Chess & Chains. Contains zero
 Glide domain imports, zero runtime package requirements, and zero user paths.
@@ -23,12 +23,14 @@ Covered error classes (`SUPPORTED_ERROR_CLASSES`):
 14. `canvas_item_clipping` — canvas text or icon item extends outside widget bounds.
 15. `wrong_grid_gap` — horizontal spacing between adjacent grid cards deviates from role gap.
 16. `double_scaling` — scaling function applied twice to an already scaled size.
+17. `missing_painted_surface` — expected painted card/sidebar surface polygon is missing or hidden.
+18. `painted_surface_mismatch` — painted surface polygon is narrower than its host widget.
 """
 from __future__ import annotations
 
 import tkinter as tk
 
-QA_CONTRACT_VERSION = "1.1.0"
+QA_CONTRACT_VERSION = "1.2.0"
 
 SUPPORTED_ERROR_CLASSES = (
     "incomplete_content_width",
@@ -47,6 +49,8 @@ SUPPORTED_ERROR_CLASSES = (
     "canvas_item_clipping",
     "wrong_grid_gap",
     "double_scaling",
+    "missing_painted_surface",
+    "painted_surface_mismatch",
 )
 
 __all__ = [
@@ -54,6 +58,8 @@ __all__ = [
     "SUPPORTED_ERROR_CLASSES",
     "pump_tk",
     "widget_bounds",
+    "measure_surface",
+    "assert_surface_matches_widget",
     "visible_surface_bounds",
     "_visible_surface_bounds",
     "widget_focus_inset",
@@ -90,8 +96,114 @@ def widget_bounds(widget: tk.Misc) -> tuple[int, int, int, int]:
     return (x1, y1, x1 + widget.winfo_width(), y1 + widget.winfo_height())
 
 
-def visible_surface_bounds(widget: tk.Misc) -> tuple[int, int, int, int]:
-    """Return visible outer bounds (Canvas `card_surface`/`sidebar_surface` bbox when present)."""
+def _surface_canvas_and_tags(widget: tk.Misc):
+    """Map known card/sidebar containers to their Canvas and surface tag."""
+    if hasattr(widget, "_surface_canvas") or type(widget).__name__ == "SidebarSurface":
+        return getattr(widget, "_surface_canvas", None), ("sidebar_surface",), True
+    if hasattr(widget, "_surface") or type(widget).__name__ in ("HeaderCard", "BentoCard", "RoundedContainer", "NaturalRoundedContainer"):
+        return widget if isinstance(widget, tk.Canvas) else None, ("surface", "card_surface"), True
+    if isinstance(widget, tk.Canvas):
+        for item in widget.find_all():
+            itags = widget.gettags(item)
+            if "sidebar_surface" in itags:
+                return widget, ("sidebar_surface",), True
+            if "card_surface" in itags:
+                return widget, ("card_surface",), True
+            if "surface" in itags:
+                return widget, ("surface",), True
+    return None, (), False
+
+
+def _pick_main_surface_item(canvas: tk.Canvas, tags):
+    """Return the visible main filled polygon item (ignoring shadows/highlights)."""
+    excluded = {"surface_shadow", "surface_glass_edge", "surface_glass_light"}
+    for tag in tags:
+        for item in canvas.find_withtag(tag):
+            itags = set(canvas.gettags(item))
+            if itags & excluded:
+                continue
+            if canvas.type(item) != "polygon":
+                continue
+            state = (canvas.itemcget(item, "state") or "normal").strip()
+            if state == "hidden":
+                continue
+            fill = (canvas.itemcget(item, "fill") or "").strip()
+            if not fill:
+                continue
+            return item
+    return None
+
+
+def measure_surface(widget: tk.Misc, *, require_painted_surface: bool = False) -> dict:
+    """Measure widget bounds and painted polygon contour separately (P1)."""
+    widget_box = widget_bounds(widget)
+    tk_scaling = float(widget.tk.call("tk", "scaling"))
+    canvas, tags, expects = _surface_canvas_and_tags(widget)
+    if require_painted_surface:
+        expects = True
+        if not tags:
+            tags = ("surface", "card_surface", "sidebar_surface")
+    if not expects:
+        return {
+            "widget_box": widget_box,
+            "surface_box": widget_box,
+            "polygon_box": widget_box,
+            "outline_width": 0.0,
+            "tk_scaling": tk_scaling,
+            "has_painted_surface": False,
+            "canvas_origin": None,
+        }
+    if canvas is None or not canvas.winfo_exists():
+        raise AssertionError(f"Erwartete Zeichenfläche fehlt für {widget!r}")
+    item = _pick_main_surface_item(canvas, tags)
+    if item is None:
+        raise AssertionError(f"Erwartete gemalte Kartenfläche {tags} fehlt oder ist verborgen in {widget!r}")
+    coords = canvas.coords(item)
+    bbox = canvas.bbox(item)
+    if not coords or len(coords) < 6 or not bbox:
+        raise AssertionError(f"Gemalte Kartenfläche {tags} ist leer in {widget!r}")
+    outline = (canvas.itemcget(item, "outline") or "").strip()
+    outline_width = float(canvas.itemcget(item, "width")) if outline else 0.0
+    ox = canvas.winfo_rootx() - canvas.canvasx(0)
+    oy = canvas.winfo_rooty() - canvas.canvasy(0)
+    xs = coords[0::2]
+    ys = coords[1::2]
+    half = outline_width / 2.0
+    polygon_box = (ox + min(xs) - half, oy + min(ys) - half, ox + max(xs) + half, oy + max(ys) + half)
+    surface_box = (ox + bbox[0], oy + bbox[1], ox + bbox[2], oy + bbox[3])
+    return {
+        "widget_box": widget_box,
+        "surface_box": surface_box,
+        "polygon_box": polygon_box,
+        "outline_width": outline_width,
+        "tk_scaling": tk_scaling,
+        "has_painted_surface": True,
+        "canvas_origin": (ox, oy),
+    }
+
+
+def assert_surface_matches_widget(widget: tk.Misc, info: dict, label: str = "") -> None:
+    """Detect painted polygons that shrank inward relative to their host widget."""
+    if not info.get("has_painted_surface"):
+        return
+    wx1, _wy1, wx2, _wy2 = info["widget_box"]
+    px1, _py1, px2, _py2 = info["polygon_box"]
+    max_inset = max(2.0, info["outline_width"] + 2.0)
+    left_inset = px1 - wx1
+    right_inset = wx2 - px2
+    if left_inset > max_inset or right_inset > max_inset:
+        raise AssertionError(
+            f"Sichtbare Kartenfläche schmaler als Widget ({label}): "
+            f"widget=({wx1},{wx2}) polygon=({px1:.1f},{px2:.1f}) "
+            f"inset=({left_inset:.1f},{right_inset:.1f}) max={max_inset:.1f} scaling={info['tk_scaling']:.3f}"
+        )
+
+
+def visible_surface_bounds(widget: tk.Misc, *, require_painted_surface: bool = False) -> tuple[float, float, float, float]:
+    """Return visible outer bounds (exact painted polygon when `require_painted_surface=True`,
+    or Canvas `card_surface`/`sidebar_surface` bbox / widget bounds for legacy callers)."""
+    if require_painted_surface:
+        return measure_surface(widget, require_painted_surface=True)["polygon_box"]
     x1, y1, x2, y2 = widget_bounds(widget)
     if isinstance(widget, tk.Canvas):
         for tag in ("card_surface", "sidebar_surface"):
@@ -158,20 +270,35 @@ def assert_outer_alignment(
     actionbar=None,
     bento_grid=None,
     check_card_padding: bool = False,
+    require_painted_surface: bool = False,
     max_delta: int = 0,
     label: str = "",
 ) -> None:
-    """Validate visible outer edges, container fill, scrollbar gutter, focus borders, and empty rows."""
+    """Validate visible outer edges, painted surfaces, container fill, scrollbar gutter, focus borders, and empty rows."""
     pfx = _prefix(label)
-    ref_x1, _ry1, ref_x2, _ry2 = visible_surface_bounds(left_ref)
+    left_info = measure_surface(left_ref, require_painted_surface=require_painted_surface)
+    assert_surface_matches_widget(left_ref, left_info, f"{pfx}left_ref")
+    right_info = left_info if right_ref is left_ref else measure_surface(right_ref, require_painted_surface=require_painted_surface)
     if right_ref is not left_ref:
-        _, _, ref_x2, _ = visible_surface_bounds(right_ref)
+        assert_surface_matches_widget(right_ref, right_info, f"{pfx}right_ref")
+    ref_poly_x1 = left_info["polygon_box"][0]
+    ref_poly_x2 = right_info["polygon_box"][2]
+    ref_widget_x1 = left_info["widget_box"][0]
+    ref_widget_x2 = right_info["widget_box"][2]
+    ref_x1 = ref_poly_x1 if left_info["has_painted_surface"] else ref_widget_x1
+    ref_x2 = ref_poly_x2 if right_info["has_painted_surface"] else ref_widget_x2
 
     if nav_widget is not None and nav_widget.winfo_ismapped():
-        nav_x1, _, nav_x2, _ = visible_surface_bounds(nav_widget)
-        if abs(nav_x1 - ref_x1) > max_delta:
+        nav_info = measure_surface(nav_widget, require_painted_surface=require_painted_surface)
+        assert_surface_matches_widget(nav_widget, nav_info, f"{pfx}nav_widget")
+        if nav_info["has_painted_surface"] and left_info["has_painted_surface"]:
+            nav_x1, target_x1 = nav_info["polygon_box"][0], ref_poly_x1
+        else:
+            nav_x1, target_x1 = nav_info["widget_box"][0], ref_widget_x1
+        nav_x2 = nav_info["polygon_box"][2] if nav_info["has_painted_surface"] else nav_info["widget_box"][2]
+        if abs(nav_x1 - target_x1) > max_delta:
             raise AssertionError(
-                f"Linke Navigationsflucht verletzt: {pfx}nav_x1={nav_x1} != ref_x1={ref_x1}"
+                f"Linke Navigationsflucht verletzt: {pfx}nav_x1={nav_x1} != ref_x1={target_x1}"
             )
     else:
         nav_x2 = None
@@ -179,21 +306,37 @@ def assert_outer_alignment(
     if not content_cards:
         raise AssertionError(f"{pfx}Keine sichtbaren Inhaltskarten übergeben")
 
-    card_boxes = [visible_surface_bounds(c) for c in content_cards]
-    cards_left = min(b[0] for b in card_boxes)
-    cards_right = max(b[2] for b in card_boxes)
+    card_infos = [measure_surface(c, require_painted_surface=require_painted_surface) for c in content_cards]
+    for card, info in zip(content_cards, card_infos):
+        assert_surface_matches_widget(card, info, f"{pfx}{card!r}")
+    card_boxes = [info["polygon_box"] if info["has_painted_surface"] else info["widget_box"] for info in card_infos]
+    painted_lefts = [info["polygon_box"][0] for info in card_infos if info["has_painted_surface"]]
+    plain_lefts = [info["widget_box"][0] for info in card_infos if not info["has_painted_surface"]]
+    painted_rights = [info["polygon_box"][2] for info in card_infos if info["has_painted_surface"]]
+    plain_rights = [info["widget_box"][2] for info in card_infos if not info["has_painted_surface"]]
+    cards_left = min(painted_lefts or plain_lefts)
+    cards_right = max(painted_rights or plain_rights)
 
-    if nav_x2 is None and abs(cards_left - ref_x1) > max_delta:
-        raise AssertionError(
-            f"Linke Inhaltsflucht (ohne Navigation) verletzt: {pfx}cards_left={cards_left} != ref_x1={ref_x1}"
-        )
+    if nav_x2 is None:
+        if painted_lefts and left_info["has_painted_surface"] and abs(min(painted_lefts) - ref_poly_x1) > max_delta:
+            raise AssertionError(
+                f"Linke Inhaltsflucht (ohne Navigation) verletzt: {pfx}cards_left={min(painted_lefts)} != ref_x1={ref_poly_x1}"
+            )
+        if plain_lefts and abs(min(plain_lefts) - ref_widget_x1) > max_delta:
+            raise AssertionError(
+                f"Linke Inhaltsflucht (ohne Navigation) verletzt: {pfx}cards_left={min(plain_lefts)} != ref_x1={ref_widget_x1}"
+            )
     if nav_x2 is not None and nav_gap is not None and abs((cards_left - nav_x2) - nav_gap) > max_delta:
         raise AssertionError(
             f"Linke Inhaltsflucht (mit Navigation) verletzt: {pfx}gap={cards_left - nav_x2} != expected={nav_gap}"
         )
-    if abs(cards_right - ref_x2) > max_delta:
+    if painted_rights and right_info["has_painted_surface"] and abs(max(painted_rights) - ref_poly_x2) > max_delta:
         raise AssertionError(
-            f"Rechte Inhaltsflucht verletzt: {pfx}cards_right={cards_right} != ref_x2={ref_x2}"
+            f"Rechte Inhaltsflucht verletzt: {pfx}cards_right={max(painted_rights)} != ref_x2={ref_poly_x2}"
+        )
+    if plain_rights and abs(max(plain_rights) - ref_widget_x2) > max_delta:
+        raise AssertionError(
+            f"Rechte Inhaltsflucht verletzt: {pfx}cards_right={max(plain_rights)} != ref_x2={ref_widget_x2}"
         )
 
     for card, box in zip(content_cards, card_boxes):
@@ -466,8 +609,8 @@ def assert_row_geometry(
 
 
 def assert_grid_gaps(cards, *, expected_gap: int, max_delta: int = 0, label: str = "") -> None:
-    """Verify horizontal gaps between same-row cards in a grid equal `expected_gap`."""
-    boxes = [visible_surface_bounds(c) for c in cards]
+    """Verify horizontal gaps between same-row grid card slots equal `expected_gap`."""
+    boxes = [widget_bounds(c) for c in cards]
     if len(boxes) < 2:
         return
     sorted_boxes = sorted(boxes, key=lambda b: (b[1], b[0]))

@@ -1,6 +1,6 @@
-# Recovery Status — Glide 1.4.5 / Shell 0.27.0 / Bento 0.15.0
+# Recovery Status — Glide 1.4.5 / Shell 0.27.1 / Bento 0.16.0
 
-Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide-System V1.141.49 · Glide Shell 0.27.0 · Glide Bento 0.15.0 · Aufgabenformat 27
+Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide-System V1.141.50 · Glide Shell 0.27.1 · Glide Bento 0.16.0 · Aufgabenformat 27
 
 ## 1. Revisions- und Herkunftskarte
 
@@ -11,7 +11,7 @@ Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vora
 | Glide `entwicklung` | `c188fd30a1f13e284f2ec01469ad3bb91e52bd8c` | Einfrorene RC-1.4.5-Basis (`debb56f2`, PR #334) |
 | D125-Ausgangsstand | `05af1e82e6ad32e49e02202ed291037e7ef1a60d` (Tree `07eeb3ce…`, Checkpoint `e47d0fe91edceb26…`) | Erster D125-Schnitt (`Shell 0.26.0`, `Bento 0.14.0`, `V1.141.48`) |
 | Zurückgestellter Consumer-Stand | `d5694c40` / `4ca397f7` (`codex/freeze-145`, PR #332) | Historische Quelle der Consumer-Erweiterungen; PR #332 bleibt zurückgestellt |
-| Konsolidierter Branch | `feat/d125-consumer-consolidation` | Zusammenführung D125 + Consumer-QA (`Shell 0.27.0`, `Bento 0.15.0`, `V1.141.49`, `QA 1.1.0`) |
+| Konsolidierter Branch | `feat/d125-consumer-consolidation` | Zusammenführung D125 + Consumer-QA (`Shell 0.27.1`, `Bento 0.16.0`, `V1.141.50`, `QA 1.1.0`) |
 | Produktiver Consumer-Pin (unverändert) | `93c5cccf56c69cf0a5bd62692c0d57c1dd23e16766f86de4f9da68c1bfa50503` (aus `e0ab6d03`) | Weiterhin gültig auf STEPS `main` und Chess & Chains `main` |
 
 ## 2. Wiederherstellungs- und Schutzinvarianten

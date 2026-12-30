@@ -415,7 +415,7 @@ class CheckpointReihenfolge(unittest.TestCase):
             self.assertIn("src/glide_shell/motion.py", out)
             self.assertIn("Snapshot-Kennung stimmt nicht", out)
 
-    def test_qa_modul_ist_ab_shell_0_27_0_pflicht(self):
+    def test_qa_modul_ist_ab_shell_0_27_0_pflicht_und_historische_staende_reproduzierbar(self):
         modul = checkpoint_modul()
         commit_ohne_qa = "05af1e82e6ad32e49e02202ed291037e7ef1a60d"
         if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", commit_ohne_qa + "^{commit}"],
@@ -424,6 +424,27 @@ class CheckpointReihenfolge(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 modul._qa_werkzeug_fuer_stand(commit_ohne_qa, False, "0.27.0")
             self.assertIn("scripts/qa/glide_layout_qa.py", str(ctx.exception))
+
+        # Historischer Stand MIT QA-Modul (d5694c40, Shell 0.25.0) reproduziert exakt 64fd8fe2...
+        c_mit_qa = "d5694c4088221363c9cce4797fe24eb50e9b84c9"
+        c_doku_only = "4ca397f7fe01bfda5a9c89f3aabb90c136af3797"
+        if (subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", c_mit_qa + "^{commit}"], capture_output=True).returncode == 0
+                and subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", c_doku_only + "^{commit}"], capture_output=True).returncode == 0):
+            with tempfile.TemporaryDirectory(prefix="glide-ck-hist-qa-") as boden:
+                z1 = Path(boden) / "c1"
+                z2 = Path(boden) / "c2"
+                rc1, out1 = checkpoint_lauf("--commit", c_mit_qa, str(z1))
+                self.assertEqual(rc1, 0, out1)
+                rc2, out2 = checkpoint_lauf("--commit", c_doku_only, str(z2))
+                self.assertEqual(rc2, 0, out2)
+                d1 = json.loads((z1 / "CHECKPOINT.json").read_text(encoding="utf-8"))
+                d2 = json.loads((z2 / "CHECKPOINT.json").read_text(encoding="utf-8"))
+                self.assertEqual(d1["snapshot_id"], "64fd8fe2c2d73ee5230e69a4f2e9a1de76acdff4ff6a4b8aeff5b7a63ee41681")
+                self.assertEqual((d1["qa_interface"] or {}).get("version"), "1.0.0")
+                runtime_d1 = [e for e in d1["files"] if not e["path"].endswith("MANIFEST.json")]
+                runtime_d2 = [e for e in d2["files"] if not e["path"].endswith("MANIFEST.json")]
+                self.assertEqual(runtime_d1, runtime_d2)
+                self.assertNotEqual(d1["snapshot_id"], d2["snapshot_id"])
 
 
 TK = True

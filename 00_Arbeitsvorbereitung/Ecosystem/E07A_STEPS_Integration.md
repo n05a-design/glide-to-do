@@ -208,7 +208,7 @@ Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0
 3. Zentrale `SettingsView`- und `BentoGrid._header_frame`-Korrekturen ohne doppelte hostseitige Randkompensation übernehmen.
 4. Sichtbare Kartenaußenkanten (`0` logische Einheiten Sollversatz gegen `HeaderCard`), Navigationszustände und Negativregressionen in den STEPS-Prüfungen verankern.
 
-## 10b. Übertragbarkeit des dimensionalen Designsystems (D125, Shell 0.27.0 / Bento 0.15.0)
+## 10b. Übertragbarkeit des dimensionalen Designsystems (D125, Shell 0.27.1 / Bento 0.16.0)
 
 - **Zentrale Rollen (`design_contract` v2 / `design_projection`):** Abstände (`space.*`, `inset.*`), Typografie (`type.*`), Zeilenhöhen (`row.compact`..`row.expanded`, berechnet über `design_contract.row_height()`), Bedienhöhen (`control.*`, `chrome.*`), Breiten (`width.*`) und Breakpoints (`breakpoint.*`).
 - **Produktentscheidungen in STEPS:** Fachspezifische Domänenansichten (z. B. Sequenzer/KeyboardDock/Notenraster) bleiben fachlich eigenständig (`EXCLUDED`); allgemeine Listen-, Navigations-, Dialog- und Einstellungsflächen nutzen die zentralen Rollen ohne parallele lokale Pixelkonstanten.

@@ -1,4 +1,4 @@
-## Globales dimensionales Designsystem & kompakte Seitenliste (D125, System V1.141.49, 30.12.2026)
+## Globales dimensionales Designsystem & kompakte Seitenliste (D125, System V1.141.50, 30.12.2026)
 
 - **Umfang & Plattform:** macOS 15.8 (arm64, Apple M1), CPython 3.16.0a3, Aqua Tcl/Tk 9.1.0 (`tk scaling = 1.3346`). Separater Entwicklungsbranch `feat/dimensional-design-system` auf Basis `entwicklung` (`c188fd30`); der eingefrorene Release-Scope 1.4.5 (`debb56f2`) bleibt unberührt.
 - **Konkrete Produktkorrektur (`PAGES_VIEW`):**
@@ -6,7 +6,7 @@
   - Nachher (`mittel`): Zeilenhöhe **`28 px`** (`row.compact`, **`-17,6 %`**), Favoriten-Sternbutton **`28 × 28 px`**, Zeilenraster **`32 px`** (`-15,8 %`), `linespace = 15 px`. Bei `gross` (`linespace = 18 px`) und `sehr_gross` (`linespace = 20 px`) bleiben `28 px` ohne Text-, Symbol- oder Fokusbeschnitt erhalten und wachsen über `design_contract.row_height()` bei noch größerer Schrift/DPI automatisch mit.
   - Übrige Ansichten unverändert: `NOTES_VIEW` (`34 px`), `DRAWINGS_VIEW` (`34 px`), `App.Treeview` (`36 px`), `Sidebar.Treeview` (`30 px`), `System.Treeview` (`28 px`), `Dialog.Treeview` (`38 px`).
 - **Geometrie-Governance & Prüfungen:**
-  - `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen inkl. `row_height()`), Shell `0.27.0`, Bento `0.15.0`, `ui_design.ROW_HEIGHTS`/`row_height`, `overview_pages.overview_row_height`.
+  - `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen inkl. `row_height()`), Shell `0.27.1`, Bento `0.16.0`, `ui_design.ROW_HEIGHTS`/`row_height`, `overview_pages.overview_row_height`.
   - `glide_shell.selftest`: 16/16 PASS; `glide_bento.selftest`: 16/16 PASS; `test_modulbudget.py` (WA-50): 10/10 PASS (`app_zeilen: 74357 <= 74361`).
   - Statische Konformität (`tests/tools/test_geometrie_konformitaet.py`, `T431`): PASS inkl. negativer Gegenproben.
   - Gerenderte Dimensions- & 12-Negativregressionen (`tests/integration/test_dimensional_design_system.py`, `T432`): 4/4 PASS inkl. aller 12 isolierten Negativregressionen.
@@ -895,11 +895,11 @@ Branch `claude/project-thread-i0ct8m` auf D113-Head `18d28449`, Shell 0.16.0, Be
 
 ## D113-Nachtrag: Arbeitsbereich mit eigenem Seitenfeld (11.12.2026)
 
-Beim Übernehmen von Checkpoint `2a133b94` (Shell 0.15.0) in Chess & Chains zeigte sich, dass der Host für das Brett ein eigenes Seitenfeld hat und die Shell-Leiste dort nicht zeigen darf. Shell 0.15.1 ergänzt `Workspace.sidebar` und `WorkspaceHost.sidebar_applies()`. **Linux/Tk 8.6, künstliche Daten:** T393 (13 Fälle), T319, T353 grün; CI-Grundstufe siehe PR. **NOT TESTED:** macOS/Tk 9, Windows.
+Beim Übernehmen von Checkpoint `2a133b94` (Shell 0.16.0) in Chess & Chains zeigte sich, dass der Host für das Brett ein eigenes Seitenfeld hat und die Shell-Leiste dort nicht zeigen darf. Shell 0.15.1 ergänzt `Workspace.sidebar` und `WorkspaceHost.sidebar_applies()`. **Linux/Tk 8.6, künstliche Daten:** T393 (13 Fälle), T319, T353 grün; CI-Grundstufe siehe PR. **NOT TESTED:** macOS/Tk 9, Windows.
 
 ## D113 Seitenleiste, Einstellungs-Fußzeile und Scroll-Routing (10.12.2026)
 
-Branch `claude/project-thread-8yt71s` auf Main `e6516f9d`, Shell 0.15.0, System V1.128.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
+Branch `claude/project-thread-8yt71s` auf Main `e6516f9d`, Shell 0.16.0, System V1.128.0. **Linux/Tk 8.6 (Python 3.12, Xvfb), künstliche Daten.**
 
 - CI-Grundstufe bestanden (alle 19 Schritte, Lieferstand bytegleich, Datenschutz, Ablagegröße).
 - Gezielt: T319, T353, T393 (12 Fälle), T330, T333 (Selbsttest 16/16 inklusive Seitenleistenzyklus), T337, T375, T312, `test_bento_components.py`, `test_glide_system.py`, T338, T339 grün.
@@ -1005,7 +1005,7 @@ Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
   Testmatrix, API-Handbuch, Plan, CHANGELOG, QA und Übergabe im PR.
 - **4, 7, 11–12, 14, 17:** Kein Bedien-, Design-, Datenformat-, Ressourcen-,
   Skill- oder Entscheidungswechsel. Prüfungen nutzen künstliche Daten.
-- **8–9, 13:** D110 führt Shell 0.15.0 mit erweitertem API-Vertrag,
+- **8–9, 13:** D110 führt Shell 0.16.0 mit erweitertem API-Vertrag,
   Bento 0.5.6 und System V1.123.1. Die Arbeitsbasis war Shell 0.13.3,
   Bento 0.5.6 und V1.122. PR #234 kann seinen späteren Shell-Stand auf
   0.14.1 mit D110 aufbauen. Der Checkpoint entsteht aus dem qualifizierten

@@ -719,7 +719,12 @@ class SettingsView(tk.Frame):
                      font=self._f(tokens.font_size_body)).pack(fill="x", pady=(tokens.gap_compact, 0))
             return
         if cards:
-            self.grid = BentoGrid(self.content, self.context, BentoGridSpec(card_min_width=320))
+            max_columns = max(1, min(3, len(cards)))
+            self.grid = BentoGrid(
+                self.content,
+                self.context,
+                BentoGridSpec(card_min_width=320, max_columns=max_columns),
+            )
             self.grid.pack(fill="x", padx=(0, tokens.grid_margin))
             for index, (card, settings) in enumerate(cards):
                 self.grid.add_card(self._build_card(card, settings, index), None)

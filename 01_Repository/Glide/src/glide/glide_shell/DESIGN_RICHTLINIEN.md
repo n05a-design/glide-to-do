@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.27.0 · Lizenz MPL-2.0
+Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.27.1 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -191,7 +191,7 @@ Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mi
 - **Scrollbar-Gutter-Schnittstelle:** `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` platzieren Scrollbars in der vorhandenen äußeren Abstandsspur, sodass `0 px` Layoutsprung bei wechselndem Scrollbedarf, ausreichende Klick-/Ziehflächen, keine Kartenüberlagerung, kein horizontales Clipping sowie Tastatur-, Mausrad- und Trackpad-Bedienbarkeit gewahrt bleiben.
 - **Leere Container:** Leere `WorkspaceHost.actionbar`-Leisten und leere Kompatibilitätsrahmen beanspruchen `0 px` Höhe.
 
-### Globales dimensionales Designsystem (D125, Shell 0.27.0)
+### Globales dimensionales Designsystem (D125, Shell 0.27.1)
 
 - **Kanonischer Vertrag:** `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`) definiert die verbindlichen Rollen für Abstände (`space.*`, `inset.*`), Typografie (`type.*`), Zeilenhöhen (`row.compact` `28`, `row.navigation` `30`, `row.standard` `34`, `row.task` `36`, `row.table` `38`, `row.expanded` `48`), Bedienflächen (`control.*`, `chrome.*`, `surface.*`), Breiten (`width.*`) und Breakpoints (`breakpoint.*`).
 - **Verbindliche Zeilenhöhenberechnung:** `design_contract.row_height(role_name, *, linespace=0, icon_height=0, padding_y=None, focus_width=None)` berechnet `max(Rollen-Mindesthöhe, max(linespace, icon_height) + 2*padding_y + 2*focus_width)`. Zeilen dürfen Text, Symbole und Fokusrahmen niemals abschneiden und wachsen bei größerer Schrift/DPI automatisch.
@@ -222,7 +222,7 @@ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisiert
 - **Einstieg:** Fußzeile der Seitenleiste (D113), Cmd/Strg+, und App-Menü rufen denselben Host-Befehl `open_settings(category=None)`; Info-Menüeinträge öffnen `about` bzw. `ecosystem` direkt.
 - **Über diese App / Weitere Projekte (Bento 0.7.0, G2):** Seiten aus `glide_bento.settings_view.product_pages` mit dem gemeinsamen Katalog. „Über diese App“ zeigt Produktinformation, technische Angaben und optional Open-Source-Komponenten nur aus Host-Angaben, aber keine Produktfamilie; die steht allein unter „Weitere Projekte“ (alle Katalogprodukte, aktuelle App markiert). Keine zweite Info-Oberfläche, kein Netzwerkzugriff beim Aufbau, keine Telemetrie, Links erst nach Klick. „Standard wiederherstellen“ ist auf diesen Seiten deaktiviert. Eine bestehende kompakte Ökosystemkarte des Hosts (z. B. Chess & Chains) bleibt nach Inhaberentscheidung erhalten und verweist auf dieselbe Kategorie.
 
-### Seitenleiste, Einstellungs-Fußzeile und Scrollen (Shell 0.15.0, D113)
+### Seitenleiste, Einstellungs-Fußzeile und Scrollen (Shell 0.16.0, D113)
 
 `glide_shell.workspaces.WorkspaceHost` führt die gemeinsame Seitenleiste aller Shell-Anwendungen. Verbindlich:
 
