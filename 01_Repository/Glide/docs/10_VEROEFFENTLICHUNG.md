@@ -1,6 +1,6 @@
 # Veröffentlichung – Glide
 
-Stand 30.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.48 · Glide Shell 0.26.0 · Glide Bento 0.14.0
+Stand 30.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.49 · Glide Shell 0.27.0 · Glide Bento 0.15.0
 
 Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.0 erschien nicht einzeln und ist darin enthalten. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
@@ -12,7 +12,7 @@ Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierun
 
 | Stufe | Stand und notwendiger Nachweis |
 |---|---|
-| Produkt und Lieferung | App 1.4.5, System V1.141.48, Shell 0.26.0 ab Kompatibilitätsbasis 0.6.2, Bento 0.14.0 benötigt Shell ≥ 0.25.0, Skill 1.6, Formate 27/2/2/2. Strengen Liefervergleich am Kandidaten prüfen. |
+| Produkt und Lieferung | App 1.4.5, System V1.141.49, Shell 0.27.0 ab Kompatibilitätsbasis 0.6.2, Bento 0.15.0 benötigt Shell ≥ 0.25.0, Skill 1.6, Formate 27/2/2/2. Strengen Liefervergleich am Kandidaten prüfen. |
 | Integration | [QA-Bericht](07_QA_BERICHT.md) und PR-Prüfungen zusammenführen. Windows, Linux und macOS einschließlich nativer Tk-Geometrie getrennt belegen. Offene kritische Produkt-, Daten- oder Stabilitätsfehler sperren die Freigabe. |
 | Persönliche Abnahme | [Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md) je Paket mit SHA-256, Commit, System, Skalierung und Ergebnis führen. Die persönliche Mac-Leistungsreferenz bleibt separat offen. |
 | Main | Gesonderte Merge-Freigabe, danach frische Vollmatrix auf dem exakten Main-Commit. Installation, isolierter Start, Update von 1.4.1, Neustart und Wiederherstellung mit synthetischen Daten nachweisen. |

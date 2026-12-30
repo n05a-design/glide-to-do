@@ -18,7 +18,7 @@ Dieser Skill ist nur der Einstieg. Inhalt und Regeln stehen an ihren Quellen:
 Arbeitsregeln und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md`, `AGENTS.md` (Wurzel) und `CLAUDE.md`. Dieser Skill liegt wortgleich unter `.claude/skills/glide-shell/` (Claude Code, Copilot) und `.agents/skills/glide-shell/` (Antigravity, Codex, Gemini); T338 prüft die Gleichheit. Nicht verwechseln mit dem Produkt-Skill `01_Repository/Glide/skills/glide-to-do` (Glide-Importdateien).
 
 Seit Shell 0.13.4 liefern `color_roles.card_action_colors()` und `controls.card_action_surface()` kontrastkonforme Ruhe-/Hover-/Drück-/Fokusfarben für `ShellButton` auf farbigen Karten (oder über `roles["action_surface"]`); neutrale Karten beenden die Vererbung.
-Seit Shell 0.14.0 (D110) meldet `TaskQueue.close()` den tatsächlichen Worker-Abschluss. Der gemeinsame Timeout und `shutdown_event` stehen im Shell-Handbuch.
+Seit Shell 0.15.0 (D110) meldet `TaskQueue.close()` den tatsächlichen Worker-Abschluss. Der gemeinsame Timeout und `shutdown_event` stehen im Shell-Handbuch.
 
 Seit Shell 0.13.3 folgt `HeaderCard` wachsendem und schrumpfendem Inhalt ihrer Slots. Der Hostscan der 0.13.1-Korrektur bleibt erhalten.
 
@@ -40,13 +40,14 @@ Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vert
 
 ## Aktueller Hoststand
 
-Glide nutzt Shell 0.26.0 mit Bento 0.14.0. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
+Glide nutzt Shell 0.27.0 mit Bento 0.15.0. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
 
-## Verbindlicher Außenfluchten- und Viewport-Vertrag (Shell 0.26.0)
+## Verbindlicher Außenfluchten- und Viewport-Vertrag (Shell 0.27.0)
 
-- `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` nutzen die vorhandene äußere Abstandsspur als Scrollbar-Gutter, ohne die Inhaltsbreite doppelt zu verkürzen.
+- `widget_focus_inset`, `ThemedAutoScrollbar.place_in_margin(..., inset=widget_focus_inset(canvas))` und `margin_scrollbar_geometry(..., right_inset=0)` nutzen die äußere Abstandsspur unter Erhalt bestehender Fokusrahmen (`highlightthickness=2`) und klarem `extra_inset`-Vertrag.
 - `WorkspaceHost` blendet eine leere `actionbar` aus (`0 px` Höhe).
-- Jede Prüfung misst tatsächlich sichtbare Kartenaußenkanten gegen die `HeaderCard` (linke/rechte Außenflucht, `0` logische Einheiten Sollversatz), deckt Navigation (`expanded`/`compact`/`hidden`), Scrollbar-Gutter, Canvas-Insets (`borderwidth`, `highlightthickness`), native Skalierung, produktive Ansichten und negative Regressionen ab und erteilt keine Freigabe allein anhand von Tokenwerten oder Komponentenexistenz.
+- Checkpoints ab Shell `0.27.0` bündeln `tools/glide_layout_qa.py` (`QA_CONTRACT_VERSION = "1.1.0"`, 16 Fehlerklassen) revisionsgebunden über `framework_checkpoint.py`; historische Checkpoints bleiben ohne `glide_layout_qa.py` reproduzierbar.
+- Jede Prüfung misst tatsächlich sichtbare Kartenaußenkanten gegen die `HeaderCard` (linke/rechte Außenflucht, `0` logische Einheiten Sollversatz), deckt Navigation (`expanded`/`compact`/`hidden`), Scrollbar-Gutter, Fokusrahmen, `extra_inset`, Canvas-Insets, native Skalierung, produktive Ansichten und negative Regressionen ab und erteilt keine Freigabe allein anhand von Tokenwerten oder Komponentenexistenz.
 
 ## Historisch: G6.2 WorkspaceHost-Erweiterung (18.12.2026)
 

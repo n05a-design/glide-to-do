@@ -15,20 +15,22 @@ from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "src" / "glide"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+QA_DIR = REPO / "scripts" / "qa"
+for p in (str(SRC), str(QA_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 from glide_bento import BentoCard, BentoCardSpec, BentoContext, BentoGrid, BentoGridSpec, BentoTokens  # noqa: E402
 from glide_bento.settings_view import SettingsView  # noqa: E402
 from glide_shell import color_roles, design_contract as dc, settings_registry as sr  # noqa: E402
 from glide_shell.controls import HeaderCard  # noqa: E402
 from glide_shell.workspaces import Workspace, WorkspaceHost, WorkspaceRegistry  # noqa: E402
-
-
-def _pump(widget: tk.Misc, rounds: int = 4) -> None:
-    for _ in range(rounds):
-        widget.update_idletasks()
-        widget.update()
+from glide_layout_qa import (  # noqa: E402
+    assert_grid_gaps,
+    assert_row_geometry as _qa_assert_row_geometry,
+    pump_tk as _pump,
+    visible_surface_bounds as _visible_box,
+)
 
 
 def _descendants(widget: tk.Misc):
@@ -39,42 +41,15 @@ def _descendants(widget: tk.Misc):
     return out
 
 
-def _visible_box(widget: tk.Misc) -> tuple[int, int, int, int]:
-    x1 = widget.winfo_rootx()
-    y1 = widget.winfo_rooty()
-    w = widget.winfo_width()
-    h = widget.winfo_height()
-    if isinstance(widget, tk.Canvas):
-        for tag in ("card_surface", "sidebar_surface"):
-            items = widget.find_withtag(tag)
-            if items:
-                cb = widget.bbox(items[0])
-                if cb:
-                    return (x1 + cb[0], y1 + cb[1], x1 + cb[2], y1 + cb[3])
-    return (x1, y1, x1 + w, y1 + h)
-
-
 def assert_row_geometry(button, *, expected_min: int, expected_max: int, star=None, label: str = ""):
-    h = button.winfo_height()
-    if h < dc.value("control.min_target"):
-        raise AssertionError(f"Unzureichende Klickfläche ({label}): {h} < {dc.value('control.min_target')}")
-    if h < expected_min:
-        raise AssertionError(f"Zu geringe Zeilenhöhe ({label}): {h} < {expected_min}")
-    if h > expected_max:
-        raise AssertionError(f"Zu große Zeilenhöhe ({label}): {h} > {expected_max}")
-    if star is not None and star.winfo_height() != h:
-        raise AssertionError(f"Sternhöhe {star.winfo_height()} != Zeilenhöhe {h} ({label})")
-    # Prüfe, dass Text im Canvas nicht oben/unten oder rechts abgeschnitten wird
-    if isinstance(button, tk.Canvas):
-        for item in button.find_all():
-            if button.type(item) == "text":
-                bb = button.bbox(item)
-                if bb and (bb[1] < 0 or bb[3] > h or bb[2] > button.winfo_width()):
-                    raise AssertionError(f"Abgeschnittener Text ({label}): bbox={bb}, size=({button.winfo_width()},{h})")
-            elif button.type(item) == "image":
-                bb = button.bbox(item)
-                if bb and (bb[1] < 0 or bb[3] > h):
-                    raise AssertionError(f"Abgeschnittenes Symbol ({label}): bbox={bb}, h={h}")
+    _qa_assert_row_geometry(
+        button,
+        expected_min=expected_min,
+        expected_max=expected_max,
+        min_target=dc.value("control.min_target"),
+        companion=star,
+        label=label,
+    )
 
 
 def assert_card_and_grid_geometry(cards, *, expected_gap: int, ref_left: int, ref_right: int,
@@ -86,13 +61,7 @@ def assert_card_and_grid_geometry(cards, *, expected_gap: int, ref_left: int, re
     right = max(b[2] for b in boxes)
     if left != ref_left or right != ref_right:
         raise AssertionError(f"Fehlerhafte Kartenbreite/Außenflucht ({label}): ({left},{right}) != ({ref_left},{ref_right})")
-    if len(boxes) >= 2:
-        sorted_boxes = sorted(boxes, key=lambda b: (b[1], b[0]))
-        for a, b in zip(sorted_boxes, sorted_boxes[1:]):
-            if a[1] == b[1]:
-                gap = b[0] - a[2]
-                if gap != expected_gap:
-                    raise AssertionError(f"Falscher Rasterabstand ({label}): {gap} != {expected_gap}")
+    assert_grid_gaps(cards, expected_gap=expected_gap, label=label)
     if scrollbar is not None and scrollbar.winfo_ismapped():
         sb_x1 = scrollbar.winfo_rootx()
         if sb_x1 < right:

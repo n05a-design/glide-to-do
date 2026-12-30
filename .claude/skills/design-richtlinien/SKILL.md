@@ -43,6 +43,6 @@ Bei jeder UI-Arbeit oder Designprüfung zwingend einhalten:
 - Tatsächlich sichtbare Kartenaußenkanten vermessen – niemals allein anhand von Tokenwerten oder theoretischen Containerbreiten freigeben.
 - Gesamtfläche von `HeaderCard` und Content vergleichen (`0` logische Einheiten Sollversatz; native Tk-Rundung getrennt dokumentieren).
 - Linke und rechte Außenflucht über alle Navigationszustände (`expanded`, `compact`, `hidden`) prüfen.
-- Scrollbar-Gutter (`ThemedAutoScrollbar.place_in_margin`), Canvas-Insets (`borderwidth`, `highlightthickness`) und native Skalierung einbeziehen; doppelte Außenränder und Mehrfachreservierungen verhindern.
+- Scrollbar-Gutter (`ThemedAutoScrollbar.place_in_margin(..., inset=widget_focus_inset(canvas))`), `extra_inset`-Vertrag bei schmalen/fehlenden Rändern, Canvas-Insets (`borderwidth`, `highlightthickness`) und native Skalierung einbeziehen; bestehende Fokusrahmen (`highlightthickness=2`) erhalten, doppelte Außenränder und Mehrfachreservierungen verhindern.
 - Leere Actionbars (`WorkspaceHost.actionbar`) und leere Kompatibilitätsflächen (`BentoGrid._header_frame`) erkennen und auf `0 px` halten.
-- Tatsächliche produktive Ansichten prüfen und negative Regressionen ausführen; ohne gemessene Außenkanten und Negativproben keine Designfreigabe erteilen.
+- Das gemeinsame versionierte Prüforakel `tools/glide_layout_qa.py` (`scripts/qa/glide_layout_qa.py`, `QA_CONTRACT_VERSION = "1.1.0"`, 16 Fehlerklassen) für Außenflucht, Fokus-Inset, Clipping, vertikale Ausrichtung, Zeilenhöhen, Rasterabstände und Skalierung verwenden; tatsächliche produktive Ansichten prüfen und negative Regressionen ausführen; ohne gemessene Außenkanten und Negativproben keine Designfreigabe erteilen.

@@ -344,6 +344,8 @@ class CheckpointReihenfolge(unittest.TestCase):
                     daten = json.loads((ziel / "CHECKPOINT.json").read_text(encoding="utf-8"))
                     self.assertEqual((daten["version"], daten["manifest_order"]), (2, "posix-path-codepoint"))
                     self.assertEqual([e["path"] for e in daten["files"]], sorted(e["path"] for e in daten["files"]))
+                    self.assertIsNone(daten.get("qa_interface"))
+                    self.assertEqual(daten.get("tools"), ["tools/shell_uebernehmen.py", "tools/framework_checkpoint.py"])
                     # Auf jedem System dieselbe neue Kennung für dieselben Bytes.
                     self.assertEqual(daten["snapshot_id"], neue_kennung)
                     rc, out = checkpoint_lauf("--pruefen", str(ziel))
@@ -412,6 +414,16 @@ class CheckpointReihenfolge(unittest.TestCase):
             self.assertEqual(rc, 1, out)
             self.assertIn("src/glide_shell/motion.py", out)
             self.assertIn("Snapshot-Kennung stimmt nicht", out)
+
+    def test_qa_modul_ist_ab_shell_0_27_0_pflicht(self):
+        modul = checkpoint_modul()
+        commit_ohne_qa = "05af1e82e6ad32e49e02202ed291037e7ef1a60d"
+        if subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", commit_ohne_qa + "^{commit}"],
+                          capture_output=True).returncode == 0:
+            self.assertIsNone(modul._qa_werkzeug_fuer_stand(commit_ohne_qa, False, "0.26.0"))
+            with self.assertRaises(SystemExit) as ctx:
+                modul._qa_werkzeug_fuer_stand(commit_ohne_qa, False, "0.27.0")
+            self.assertIn("scripts/qa/glide_layout_qa.py", str(ctx.exception))
 
 
 TK = True

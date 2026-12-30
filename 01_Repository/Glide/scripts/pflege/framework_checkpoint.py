@@ -74,7 +74,10 @@ EINSCHRAENKUNGEN = [
     "Projektübersicht mit Bento-Diagrammen; nur Galerie und Referenzhosts: Toolbar, ThemeProvider, TaskQueue.",
     "Leistung: gemessen nur in Glide und neutralen Hosts; kein Nachweis für STEPS oder Chess & Chains.",
 ]
-WERKZEUGE = ("scripts/pflege/shell_uebernehmen.py", "scripts/pflege/framework_checkpoint.py")
+PFLICHT_WERKZEUGE = ("scripts/pflege/shell_uebernehmen.py", "scripts/pflege/framework_checkpoint.py")
+QA_WERKZEUG = "scripts/qa/glide_layout_qa.py"
+QA_PFLICHT_AB_SHELL = (0, 27, 0)
+WERKZEUGE = (*PFLICHT_WERKZEUGE, QA_WERKZEUG)
 BASIS = "7dcd8dc0"  # Shell 0.6.2 der Folgeprojekte (laut SHELL_MANIFEST.json von STEPS und Chess & Chains, E03 neu geprüft)
 
 
@@ -92,6 +95,39 @@ def konstante(datei, name):
             if isinstance(knoten.value, ast.Constant):
                 return knoten.value.value
     return None
+
+
+def _tuple_konstante(datei, name):
+    for knoten in ast.parse(datei.read_text(encoding="utf-8")).body:
+        if isinstance(knoten, ast.Assign) and any(isinstance(z, ast.Name) and z.id == name for z in knoten.targets):
+            if isinstance(knoten.value, (ast.Tuple, ast.List)):
+                return [e.value for e in knoten.value.elts if isinstance(e, ast.Constant)]
+    return []
+
+
+def _semver(version_text):
+    if not version_text:
+        return (0, 0, 0)
+    teile = []
+    for teil in str(version_text).split(".")[:3]:
+        ziffern = "".join(ch for ch in teil if ch.isdigit())
+        teile.append(int(ziffern) if ziffern else 0)
+    while len(teile) < 3:
+        teile.append(0)
+    return tuple(teile)
+
+
+def _qa_werkzeug_fuer_stand(commit, lokal, shell_version):
+    """Bestimmt revisionsgebunden, ob das portierbare QA-Modul im Quellstand liegt."""
+    if lokal:
+        vorhanden = (REPO / QA_WERKZEUG).is_file()
+    else:
+        vorhanden = bool(git("ls-tree", "--name-only", commit, QA_WERKZEUG).strip())
+    if not vorhanden and _semver(shell_version) >= QA_PFLICHT_AB_SHELL:
+        raise SystemExit(
+            f"Pflichtdatei {QA_WERKZEUG} fehlt im Quellstand {commit[:12]} (Shell {shell_version})"
+        )
+    return QA_WERKZEUG if vorhanden else None
 
 
 def abweichung():
@@ -227,15 +263,27 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
     if lauf.returncode != 0:
         shutil.rmtree(ziel, ignore_errors=True)
         raise SystemExit("Übernahme fehlgeschlagen:\n" + lauf.stdout[-2000:] + lauf.stderr[-2000:])
-    werkzeuge = ziel / "tools"
-    werkzeuge.mkdir()
-    for rel in WERKZEUGE:
-        (werkzeuge / pathlib.Path(rel).name).write_bytes(quellbytes(rel))
     shell_quelle, bento_quelle = (quelle / paket for paket in FRAMEWORKS)
     shell_kopf = shell_quelle / "__init__.py"
     bento_kopf = bento_quelle / "__init__.py"
-    eintraege = manifest(ziel)
     shell_version = konstante(shell_kopf, "SHELL_VERSION")
+    qa_rel = _qa_werkzeug_fuer_stand(commit, lokal, shell_version)
+    aktive_werkzeuge = (*PFLICHT_WERKZEUGE, qa_rel) if qa_rel else PFLICHT_WERKZEUGE
+    werkzeuge = ziel / "tools"
+    werkzeuge.mkdir()
+    for rel in aktive_werkzeuge:
+        (werkzeuge / pathlib.Path(rel).name).write_bytes(quellbytes(rel))
+    eintraege = manifest(ziel)
+    qa_info = (
+        {
+            "module": f"tools/{pathlib.Path(qa_rel).name}",
+            "version": konstante(werkzeuge / pathlib.Path(qa_rel).name, "QA_CONTRACT_VERSION"),
+            "supported_error_classes": _tuple_konstante(werkzeuge / pathlib.Path(qa_rel).name, "SUPPORTED_ERROR_CLASSES"),
+            "exports": _tuple_konstante(werkzeuge / pathlib.Path(qa_rel).name, "__all__"),
+        }
+        if qa_rel
+        else None
+    )
     daten = {
         "format": "glide-framework-checkpoint", "version": FORMAT_VERSION,
         "manifest_order": REIHENFOLGE,
@@ -256,7 +304,8 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
         "contracts": ["src/glide_shell/DESIGN_RICHTLINIEN.md", "src/glide_shell/KI_MIGRATION_BESTEHENDE_ANWENDUNG.md",
                       "src/glide_shell/AI_MIGRATION_EXISTING_APPS.md", "src/glide_shell/AKTUALISIERUNG.md",
                       "src/glide_shell/UPDATING.md", "src/glide_bento/BENTO_DESIGN_CONTRACT.md"],
-        "tools": [f"tools/{pathlib.Path(rel).name}" for rel in WERKZEUGE],
+        "tools": [f"tools/{pathlib.Path(rel).name}" for rel in aktive_werkzeuge],
+        "qa_interface": qa_info,
         "compatibility": {"shell_compat_since": konstante(shell_kopf, "SHELL_COMPAT_SINCE"),
                           "bento_requires_shell": konstante(bento_kopf, "SHELL_MIN_VERSION"),
                           "data_formats_changed": False},

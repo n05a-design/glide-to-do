@@ -1,4 +1,4 @@
-## Globales dimensionales Designsystem & kompakte Seitenliste (D125, System V1.141.48, 30.12.2026)
+## Globales dimensionales Designsystem & kompakte Seitenliste (D125, System V1.141.49, 30.12.2026)
 
 - **Umfang & Plattform:** macOS 15.8 (arm64, Apple M1), CPython 3.16.0a3, Aqua Tcl/Tk 9.1.0 (`tk scaling = 1.3346`). Separater Entwicklungsbranch `feat/dimensional-design-system` auf Basis `entwicklung` (`c188fd30`); der eingefrorene Release-Scope 1.4.5 (`debb56f2`) bleibt unberührt.
 - **Konkrete Produktkorrektur (`PAGES_VIEW`):**
@@ -6,7 +6,7 @@
   - Nachher (`mittel`): Zeilenhöhe **`28 px`** (`row.compact`, **`-17,6 %`**), Favoriten-Sternbutton **`28 × 28 px`**, Zeilenraster **`32 px`** (`-15,8 %`), `linespace = 15 px`. Bei `gross` (`linespace = 18 px`) und `sehr_gross` (`linespace = 20 px`) bleiben `28 px` ohne Text-, Symbol- oder Fokusbeschnitt erhalten und wachsen über `design_contract.row_height()` bei noch größerer Schrift/DPI automatisch mit.
   - Übrige Ansichten unverändert: `NOTES_VIEW` (`34 px`), `DRAWINGS_VIEW` (`34 px`), `App.Treeview` (`36 px`), `Sidebar.Treeview` (`30 px`), `System.Treeview` (`28 px`), `Dialog.Treeview` (`38 px`).
 - **Geometrie-Governance & Prüfungen:**
-  - `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen inkl. `row_height()`), Shell `0.26.0`, Bento `0.14.0`, `ui_design.ROW_HEIGHTS`/`row_height`, `overview_pages.overview_row_height`.
+  - `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen inkl. `row_height()`), Shell `0.27.0`, Bento `0.15.0`, `ui_design.ROW_HEIGHTS`/`row_height`, `overview_pages.overview_row_height`.
   - `glide_shell.selftest`: 16/16 PASS; `glide_bento.selftest`: 16/16 PASS; `test_modulbudget.py` (WA-50): 10/10 PASS (`app_zeilen: 74357 <= 74361`).
   - Statische Konformität (`tests/tools/test_geometrie_konformitaet.py`, `T431`): PASS inkl. negativer Gegenproben.
   - Gerenderte Dimensions- & 12-Negativregressionen (`tests/integration/test_dimensional_design_system.py`, `T432`): 4/4 PASS inkl. aller 12 isolierten Negativregressionen.
@@ -1005,7 +1005,7 @@ Checkpoint-Freigabe. Die Produktprobe benötigt ein verifiziertes
   Testmatrix, API-Handbuch, Plan, CHANGELOG, QA und Übergabe im PR.
 - **4, 7, 11–12, 14, 17:** Kein Bedien-, Design-, Datenformat-, Ressourcen-,
   Skill- oder Entscheidungswechsel. Prüfungen nutzen künstliche Daten.
-- **8–9, 13:** D110 führt Shell 0.14.0 mit erweitertem API-Vertrag,
+- **8–9, 13:** D110 führt Shell 0.15.0 mit erweitertem API-Vertrag,
   Bento 0.5.6 und System V1.123.1. Die Arbeitsbasis war Shell 0.13.3,
   Bento 0.5.6 und V1.122. PR #234 kann seinen späteren Shell-Stand auf
   0.14.1 mit D110 aufbauen. Der Checkpoint entsteht aus dem qualifizierten
