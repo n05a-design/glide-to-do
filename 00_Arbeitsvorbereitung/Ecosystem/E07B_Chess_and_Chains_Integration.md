@@ -201,10 +201,10 @@ Auflage aus HQA-027: Ein `BentoGrid` braucht eine vorgegebene Breite, etwa durch
 
 ## 10a. Anschlussauftrag Globaler Außenfluchten- und Viewport-Vertrag (30.12.2026, Shell 0.25.0 / Bento 0.13.0)
 
-Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0.13.0`, Glide-System `V1.141.47`) in Chess & Chains gezielt umsetzen (ohne automatische Pin-Änderung vorab):
-1. Framework-Übernahme per `shell_uebernehmen.py --mit-bento` aus dem freigegebenen Checkpoint.
-2. In `src/chess_and_chains/ui/glide_views.py::ScrollPane` den hostseitigen schmalen Workaround (`width=BentoTokens().gap_compact` / `8 px` und manuelles `scrollbar.place(...)`) durch `ThemedAutoScrollbar.place_in_margin(WORKSPACE_MARGIN)` ersetzen, sodass die volle Klick-/Ziehbreite wiederhergestellt ist und nach Übernahme von `SettingsView` und `BentoGrid._header_frame` keine doppelte hostseitige Randkompensation entsteht.
-3. `tests/test_spacing_design_compliance.py` grün halten und um die `SettingsView`-Außenflucht sowie negative Regressionen ergänzen.
+Nach Qualifizierung, plattformübergreifender CI und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0.13.0`, Glide-System `V1.141.47`) in Chess & Chains gezielt umsetzen (keine produktive Pin-Änderung vorab):
+1. Framework-Übernahme per `<ck>/tools/shell_uebernehmen.py --mit-bento --sicherung <sicherung> src` aus dem freigegebenen Git-Blob-Checkpoint (Übergabeunterlagen: `CONSUMER_UEBERGABE_SHELL_0_25_0_BENTO_0_13_0.md` und `RECOVERY_STATUS.md`).
+2. In `src/chess_and_chains/ui/glide_views.py::ScrollPane` den hostseitigen schmalen Workaround (`width=BentoTokens().gap_compact` / `8 px` und manuelles `scrollbar.place(...)`) durch `ThemedAutoScrollbar.place_in_margin(WORKSPACE_MARGIN, inset=widget_focus_inset(canvas))` ersetzen; bei schmalen/fehlenden Rändern `extra_inset` auswerten, sodass Klick-/Ziehbreite erhalten bleibt und nach Übernahme von G1–G5 (`SettingsView`, `BentoGrid._header_frame`, Trace-Freigabe, Radio-Umbruch) keine doppelte hostseitige Randkompensation entsteht.
+3. Das gemeinsame versionierte Prüforakel `tools/glide_layout_qa.py` (`QA_CONTRACT_VERSION = "1.0.0"`) über einen Chess-&-Chains-Adapter in `tests/test_spacing_design_compliance.py` einbinden (inkl. `check_card_padding=True`, `SettingsView`-Außenflucht und aller zehn Fehlerklassen), statt eigene Prüforakel zu duplizieren.
 
 ## 10. Herkunft früherer Fassungen
 

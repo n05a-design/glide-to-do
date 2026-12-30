@@ -5,6 +5,7 @@
 Unveröffentlicht. Öffentliche Referenz bleibt 1.4.1. Der Stand vom 30.12.2026 enthält M4, M5 und die Designkorrektur (V1.141.47, Shell 0.25.0, Bento 0.13.0, Skill 1.6, Formate 27/2/2/2).
 
 - Einstellungen behalten ihre Kartenbreite beim Kategorienwechsel. Die Scrollleiste nutzt den Rand. Leere Aktions- und Kopfzeilen belegen keine Resthöhe.
+- Consumer-Qualifikation (30.12.2026, im Release-Freeze 1.4.5 / Shell 0.25.0 / Bento 0.13.0): `widget_focus_inset`, Fokusrahmen-Parameter (`right_inset`, `inset`, `top_inset`, `bottom_inset`, `min_width`) und verbindlicher `extra_inset`-Vertrag an `margin_scrollbar_geometry` / `ThemedAutoScrollbar.place_in_margin`; `SettingsView` setzt `extra_inset` zentral um (G1), gibt `search_var`- und Menubutton-Traces beim Abbau frei (G4) und bricht kompakte Radio-Gruppen (`<= 4` Optionen) ohne Abschneiden um (G5). Offizielles versioniertes Consumer-Prüforakel `scripts/qa/glide_layout_qa.py` (`tools/glide_layout_qa.py` im Checkpoint, Version `1.0.0`) deckt alle zehn Fehlerklassen ab.
 - Speichern und Abhaken großer Aufgabenlisten wurden beschleunigt. Die persönliche Mac-Referenzmessung steht aus.
 
 - **Ecosystem-Konvergenz auf Format-2-Checkpoint `93c5cccf56c69cf0`:** PR #322 (`e0ab6d03`, atomarer Rollback in `shell_uebernehmen.py`) und PR #324 (`e69b1eff`, Dokumentations- und Checkpoint-Archivierung, Blob `0a1c71215be248d27024b180f40720ab6165bcbf`) sind in `main` integriert. STEPS (`85263c8d`, PR #346) und Chess & Chains (`5f278e33`, PR #110) nutzen auf `main` exakt denselben Checkpoint.

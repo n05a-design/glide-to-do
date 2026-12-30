@@ -202,11 +202,11 @@ Auflage aus HQA-027: Ein `BentoGrid` braucht eine vorgegebene Breite, etwa durch
 
 ## 10a. Anschlussauftrag Globaler Außenfluchten- und Viewport-Vertrag (30.12.2026, Shell 0.25.0 / Bento 0.13.0)
 
-Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0.13.0`, Glide-System `V1.141.47`) in STEPS gezielt umsetzen (ohne automatische Pin-Änderung vorab):
-1. Framework-Übernahme per `shell_uebernehmen.py --mit-bento` aus dem freigegebenen Checkpoint.
-2. `app/ui/ecosystem.py::BentoViewport`: separat rechts gepackte `ThemedAutoScrollbar` (`scrollbar.pack(side=tk.RIGHT)`) und horizontalen Breitenabzug durch `highlightthickness=2` durch `ThemedAutoScrollbar.place_in_margin(...)` und `highlightthickness=0` ersetzen (Fokusindikator ohne Außenflucht-Versatz erhalten).
-3. Zentrale `SettingsView`- und `BentoGrid._header_frame`-Korrekturen ohne doppelte hostseitige Randkompensation übernehmen.
-4. Sichtbare Kartenaußenkanten (`0` logische Einheiten Sollversatz gegen `HeaderCard`), Navigationszustände und Negativregressionen in den STEPS-Prüfungen verankern.
+Nach Qualifizierung, plattformübergreifender CI und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0.13.0`, Glide-System `V1.141.47`) in STEPS gezielt umsetzen (keine produktive Pin-Änderung vorab):
+1. Framework-Übernahme per `<ck>/tools/shell_uebernehmen.py --mit-bento --sicherung <sicherung> <stage>` aus dem freigegebenen Git-Blob-Checkpoint (Übergabeunterlagen: `CONSUMER_UEBERGABE_SHELL_0_25_0_BENTO_0_13_0.md` und `RECOVERY_STATUS.md`). Hinweis: STEPS' `scripts/rehearse_glide_adoption.py` ist nur für die Erstübernahme gedacht und darf für das Upgrade `0.24.1`/`0.12.0` → `0.25.0`/`0.13.0` nicht unverändert genutzt werden.
+2. `app/ui/ecosystem.py::BentoViewport`: den bestehenden Fokusrahmen (`highlightthickness=2`, abgesichert durch `tests/test_universal_instrument.py`) **ausdrücklich erhalten**. `ThemedAutoScrollbar.place_in_margin(margin, visible=..., inset=widget_focus_inset(self.canvas))` verwenden und ein ggf. zurückgegebenes `extra_inset > 0` bei schmalen/fehlenden Rändern hostseitig anwenden; keine pauschale Umstellung auf `highlightthickness=0`.
+3. Zentrale Korrekturen G1 (`SettingsView`-Scrollbar-Gutter inkl. `extra_inset`), G2 (`BentoGrid._header_frame` ungemappt bei leerem Header — `not winfo_ismapped()` prüfen, nicht `winfo_height() == 0`), G3 (Thumb-Geometrie), G4 (`search_var`- und Menubutton-Trace-Freigabe) und G5 (umbrechende Radio-Gruppen ohne Clipping) ohne doppelte hostseitige Randkompensation übernehmen.
+4. Das gemeinsame versionierte Prüforakel `tools/glide_layout_qa.py` (`QA_CONTRACT_VERSION = "1.0.0"`) über einen STEPS-Adapter einbinden, statt `test_workspace_aussenfluchten.py` zu importieren oder Prüforakel zu duplizieren; alle zehn Fehlerklassen sowie die STEPS-spezifischen Proben (`KeyboardDock`, `highlightthickness >= 2`, vertikale Proben) absichern.
 
 ## 10. Herkunft früherer Fassungen
 

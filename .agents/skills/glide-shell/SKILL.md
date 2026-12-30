@@ -44,9 +44,9 @@ Glide nutzt Shell 0.25.0 mit Bento 0.13.0. Der Einstellungsfuß nutzt die option
 
 ## Verbindlicher Außenfluchten- und Viewport-Vertrag (Shell 0.25.0)
 
-- `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` nutzen die vorhandene äußere Abstandsspur als Scrollbar-Gutter, ohne die Inhaltsbreite doppelt zu verkürzen.
+- `widget_focus_inset`, `ThemedAutoScrollbar.place_in_margin(..., inset=0, top_inset=None, bottom_inset=None, right_inset=None, min_width=8)` und `margin_scrollbar_geometry(..., right_inset=0)` nutzen die vorhandene äußere Abstandsspur als Scrollbar-Gutter unter Erhalt bestehender Canvas-Fokusrahmen (`highlightthickness=2`), ohne die Inhaltsbreite doppelt zu verkürzen. Bei `margin - right_inset < min_width` gibt die Schnittstelle `extra_inset` für den Host/Viewport zurück.
 - `WorkspaceHost` blendet eine leere `actionbar` aus (`0 px` Höhe).
-- Jede Prüfung misst tatsächlich sichtbare Kartenaußenkanten gegen die `HeaderCard` (linke/rechte Außenflucht, `0` logische Einheiten Sollversatz), deckt Navigation (`expanded`/`compact`/`hidden`), Scrollbar-Gutter, Canvas-Insets (`borderwidth`, `highlightthickness`), native Skalierung, produktive Ansichten und negative Regressionen ab und erteilt keine Freigabe allein anhand von Tokenwerten oder Komponentenexistenz.
+- Jede Prüfung nutzt das offizielle Consumer-Prüforakel `tools/glide_layout_qa.py` (`scripts/qa/glide_layout_qa.py`, Version `1.0.0`), misst tatsächlich sichtbare Kartenaußenkanten gegen die `HeaderCard` (linke/rechte Außenflucht, `0` logische Einheiten Sollversatz), deckt Navigation (`expanded`/`compact`/`hidden`), Scrollbar-Gutter, Fokusrahmen, `extra_inset`, Clipping, vertikale Verschiebung, native Skalierung, produktive Ansichten und negative Regressionen ab und erteilt keine Freigabe allein anhand von Tokenwerten oder Komponentenexistenz.
 
 ## Historisch: G6.2 WorkspaceHost-Erweiterung (18.12.2026)
 

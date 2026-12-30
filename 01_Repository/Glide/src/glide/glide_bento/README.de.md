@@ -35,6 +35,8 @@ Stand 30.12.2026 · Glide 1.4.5 · Bento 0.13.0 · Glide Shell ≥ 0.25.0 · Gli
 ---
 
 
+**Seit 0.13.0 (Consumer-Qualifikation 30.12.2026):** `BentoGrid._header_frame` belegt im Leerzustand `0 px` (G2); `SettingsView` platziert die Scrollbar im äußeren Rand unter Berücksichtigung von Fokusrahmen und `extra_inset` (G1), gibt `search_var`- und Menubutton-Traces beim Abbau/Neuaufbau frei (G4) und bricht kompakte Radio-Gruppen (`<= 4` Optionen) ohne Abschneiden in schmalen Fenstern, mehrspaltigen Rastern, großer Schrift sowie DE/EN um (G5). Verlangt Shell ≥ `0.25.0`. Gemeinsames Consumer-Prüforakel: `tools/glide_layout_qa.py` (`1.0.0`).
+
 D115 gilt für Texte und semantische Abstände in Karten, Aktionen und SettingsView. [Bento-Designvertrag](BENTO_DESIGN_CONTRACT.md#d115--alignment-and-semantic-spacing).
 
 ## 1. Übersicht (15 Module)

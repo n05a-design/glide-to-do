@@ -11,7 +11,7 @@ The Glide Shell is the reusable Tk foundation from [Glide](../../../README.md): 
 This guide is a **controlled translation** of [`README.de.md`](README.de.md). The German text applies if the two ever differ. Limits and decisions are set in the [shell concept §7](../../../docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md#7-paket-glide_shell-und-übernahme-in-folgeprojekte-d95-20112026) (German).
 
 
-D115 requires left-aligned text and shared semantic spacing for downstream hosts. [Portable design contract](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Since Shell 0.25.0, `ThemedAutoScrollbar.place_in_margin` and `margin_scrollbar_geometry` place scrollbars inside the existing outer margin lane (0 px content offset), and `WorkspaceHost` collapses empty `actionbar` containers.
+D115 requires left-aligned text and shared semantic spacing for downstream hosts. [Portable design contract](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Since Shell 0.25.0, `widget_focus_inset`, `ThemedAutoScrollbar.place_in_margin(..., inset=...)`, and `margin_scrollbar_geometry(..., right_inset=...)` place scrollbars inside the outer margin lane while preserving canvas focus borders and defining the `extra_inset` contract (`0 px` content offset on canonical margins), and `WorkspaceHost` collapses empty `actionbar` containers. Checkpoints bundle `tools/glide_layout_qa.py` (`1.0.0`) as the shared consumer QA oracle.
 
 ## Requirements
 

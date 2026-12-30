@@ -74,7 +74,12 @@ EINSCHRAENKUNGEN = [
     "Projektübersicht mit Bento-Diagrammen; nur Galerie und Referenzhosts: Toolbar, ThemeProvider, TaskQueue.",
     "Leistung: gemessen nur in Glide und neutralen Hosts; kein Nachweis für STEPS oder Chess & Chains.",
 ]
-WERKZEUGE = ("scripts/pflege/shell_uebernehmen.py", "scripts/pflege/framework_checkpoint.py")
+WERKZEUGE = (
+    "scripts/pflege/shell_uebernehmen.py",
+    "scripts/pflege/framework_checkpoint.py",
+    "scripts/qa/glide_layout_qa.py",
+)
+QA_WERKZEUG = "scripts/qa/glide_layout_qa.py"
 BASIS = "7dcd8dc0"  # Shell 0.6.2 der Folgeprojekte (laut SHELL_MANIFEST.json von STEPS und Chess & Chains, E03 neu geprüft)
 
 
@@ -92,6 +97,14 @@ def konstante(datei, name):
             if isinstance(knoten.value, ast.Constant):
                 return knoten.value.value
     return None
+
+
+def _tuple_konstante(datei, name):
+    for knoten in ast.parse(datei.read_text(encoding="utf-8")).body:
+        if isinstance(knoten, ast.Assign) and any(isinstance(z, ast.Name) and z.id == name for z in knoten.targets):
+            if isinstance(knoten.value, (ast.Tuple, ast.List)):
+                return [e.value for e in knoten.value.elts if isinstance(e, ast.Constant)]
+    return []
 
 
 def abweichung():
@@ -257,6 +270,12 @@ def erstellen(ziel, basis=BASIS, ergebnisse=None, revision=None):
                       "src/glide_shell/AI_MIGRATION_EXISTING_APPS.md", "src/glide_shell/AKTUALISIERUNG.md",
                       "src/glide_shell/UPDATING.md", "src/glide_bento/BENTO_DESIGN_CONTRACT.md"],
         "tools": [f"tools/{pathlib.Path(rel).name}" for rel in WERKZEUGE],
+        "qa_interface": {
+            "module": f"tools/{pathlib.Path(QA_WERKZEUG).name}",
+            "version": konstante(werkzeuge / pathlib.Path(QA_WERKZEUG).name, "QA_CONTRACT_VERSION"),
+            "supported_error_classes": _tuple_konstante(werkzeuge / pathlib.Path(QA_WERKZEUG).name, "SUPPORTED_ERROR_CLASSES"),
+            "exports": _tuple_konstante(werkzeuge / pathlib.Path(QA_WERKZEUG).name, "__all__"),
+        },
         "compatibility": {"shell_compat_since": konstante(shell_kopf, "SHELL_COMPAT_SINCE"),
                           "bento_requires_shell": konstante(bento_kopf, "SHELL_MIN_VERSION"),
                           "data_formats_changed": False},

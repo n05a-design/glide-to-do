@@ -11,7 +11,7 @@ Die Glide Shell ist das wiederverwendbare Tk-Fundament aus [Glide](../../../READ
 Diese Anleitung beschreibt die Nutzung. Maßgeblich für Grenzen und Entscheidungen ist das [Shell-Konzept §7](../../../docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md#7-paket-glide_shell-und-übernahme-in-folgeprojekte-d95-20112026).
 
 
-D115 führt Linksbündigkeit und gemeinsame Abstandsrollen für Folgeprojekte. [Portabler Designvertrag](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Seit Shell 0.25.0 platzieren `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` Scrollbars in der vorhandenen äußeren Abstandsspur (0 px Inhaltsversatz), und `WorkspaceHost` blendet leere `actionbar`-Leisten aus.
+D115 führt Linksbündigkeit und gemeinsame Abstandsrollen für Folgeprojekte. [Portabler Designvertrag](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Seit Shell 0.25.0 platzieren `widget_focus_inset`, `ThemedAutoScrollbar.place_in_margin(..., inset=...)` und `margin_scrollbar_geometry(..., right_inset=...)` Scrollbars in der äußeren Abstandsspur unter Erhalt bestehender Canvas-Fokusrahmen und klarem `extra_inset`-Vertrag (`0 px` Inhaltsversatz bei regulären Rändern), und `WorkspaceHost` blendet leere `actionbar`-Leisten aus. Checkpoints bündeln `tools/glide_layout_qa.py` (`1.0.0`) als gemeinsames Consumer-Prüforakel.
 
 ## Voraussetzungen
 

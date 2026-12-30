@@ -35,6 +35,8 @@ Status as of 30.12.2026 · Glide 1.4.5 · Bento 0.13.0 · Glide Shell ≥ 0.25.0
 ---
 
 
+**Since 0.13.0 (consumer qualification 30.12.2026):** `BentoGrid._header_frame` collapses to `0 px` when empty (G2); `SettingsView` places its scrollbar in the trailing margin lane with focus-inset and `extra_inset` handling (G1), releases `search_var` and menubutton traces cleanly on destroy/rebuild (G4), and wraps compact radio groups (`<= 4` options) without clipping across narrow panes, multi-column grids, large fonts, and DE/EN labels (G5). Requires shell ≥ `0.25.0`. Shared consumer QA oracle: `tools/glide_layout_qa.py` (`1.0.0`).
+
 D115 applies to text alignment and semantic spacing in cards, actions and SettingsView. [Bento design contract](BENTO_DESIGN_CONTRACT.md#d115--alignment-and-semantic-spacing).
 
 ## 1. Overview (15 modules)

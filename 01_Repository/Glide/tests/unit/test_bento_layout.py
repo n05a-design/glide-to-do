@@ -321,7 +321,46 @@ class TestBreitenverteilung(unittest.TestCase):
         self.assertEqual(margin_scrollbar_geometry(16), (14, 1, 0))
         self.assertEqual(margin_scrollbar_geometry(12), (10, 1, 0))
         self.assertEqual(margin_scrollbar_geometry(10), (8, 1, 0))
+        self.assertEqual(margin_scrollbar_geometry(9), (9, 0, 0))
         self.assertEqual(margin_scrollbar_geometry(4), (8, 0, 4))
+        self.assertEqual(margin_scrollbar_geometry(0), (8, 0, 8))
+        # Focus-frame inset contract (e.g. STEPS highlightthickness=2)
+        self.assertEqual(margin_scrollbar_geometry(16, right_inset=2), (12, 3, 0))
+        self.assertEqual(margin_scrollbar_geometry(12, right_inset=2), (8, 3, 0))
+        self.assertEqual(margin_scrollbar_geometry(10, right_inset=2), (8, 2, 0))
+        self.assertEqual(margin_scrollbar_geometry(6, right_inset=2), (8, 2, 4))
+        self.assertEqual(margin_scrollbar_geometry(0, right_inset=2), (8, 2, 10))
+
+    def test_glide_layout_qa_pure_coordinate_oracles(self):
+        from pathlib import Path
+        import sys
+        qa_dir = Path(__file__).resolve().parents[2] / "scripts" / "qa"
+        if str(qa_dir) not in sys.path:
+            sys.path.insert(0, str(qa_dir))
+        import glide_layout_qa as qa
+
+        self.assertEqual(qa.QA_CONTRACT_VERSION, "1.0.0")
+        self.assertEqual(len(qa.SUPPORTED_ERROR_CLASSES), 10)
+        base = dict(
+            container_x=100, container_y=50, container_w=1000, container_h=600,
+            canvas_w=1000, canvas_inset=2, card_left=116, card_right=1084,
+            expected_margin=16, scrollbar_box=(1085, 52, 12, 596),
+            actionbar_box=(0, 0, False),
+        )
+        qa.assert_workspace_geometry(**base)
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "canvas_w": 986, "card_right": 1070})
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "scrollbar_box": (1080, 52, 12, 596)})
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "actionbar_box": (36, 0, True)})
+
+        vbase = dict(area_y=100, canvas_y=100, origin_y=102, canvas_inset=2, card_top=116, expected_top=16, yview_top=0.0)
+        qa.assert_vertical_alignment(**vbase)
+        with self.assertRaises(AssertionError):
+            qa.assert_vertical_alignment(**{**vbase, "card_top": 124})
+        with self.assertRaises(AssertionError):
+            qa.assert_vertical_alignment(**{**vbase, "origin_y": 110, "card_top": 124})
 
 
 if __name__ == "__main__":
