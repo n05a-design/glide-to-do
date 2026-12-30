@@ -1,10 +1,36 @@
 # Veröffentlichung – Glide
 
-Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.46 · Glide Shell 0.24.2 · Glide Bento 0.12.1
+Stand 30.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0
 
 Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.0 erschien nicht einzeln und ist darin enthalten. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
+
+## Release-Gate v1.4.5
+
+**Gesperrt für die Veröffentlichung.** Umfang eingefroren auf M4, M5 und die Außenfluchtenkorrektur. Nur belegte Fehler, Prüfungen und Auslieferung bleiben im Umfang. Die Produktbasis ist c5533a706d42268f8eb6140c48c7b6adff36cd93 (Tree c8dee817cad671a30a7724b945a96587b3ab8da1). Ein späterer Integrationscommit braucht eigene Zuordnung der Prüfeingaben.
+
+| Stufe | Stand und notwendiger Nachweis |
+|---|---|
+| Produkt und Lieferung | App 1.4.5, System V1.141.47, Shell 0.25.0 ab Kompatibilitätsbasis 0.6.2, Bento 0.13.0 benötigt Shell ≥ 0.25.0, Skill 1.6, Formate 27/2/2/2. Strengen Liefervergleich am Kandidaten prüfen. |
+| Integration | [QA-Bericht](07_QA_BERICHT.md) und PR-Prüfungen zusammenführen. Windows, Linux und macOS einschließlich nativer Tk-Geometrie getrennt belegen. Offene kritische Produkt-, Daten- oder Stabilitätsfehler sperren die Freigabe. |
+| Persönliche Abnahme | [Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md) je Paket mit SHA-256, Commit, System, Skalierung und Ergebnis führen. Die persönliche Mac-Leistungsreferenz bleibt separat offen. |
+| Main | Gesonderte Merge-Freigabe, danach frische Vollmatrix auf dem exakten Main-Commit. Installation, isolierter Start, Update von 1.4.1, Neustart und Wiederherstellung mit synthetischen Daten nachweisen. |
+| Distribution | Nach ausdrücklicher Tag-Freigabe über `.github/workflows/release.yml` einen Vorabentwurf erzeugen. Setup, Portable-ZIP, DMG, TAR.GZ und Skill-ZIP zurücklesen und alle fünf SHA-256-Dateien prüfen. Vor öffentlicher Freigabe Entwurf und Installationshinweise persönlich bestätigen lassen. |
+
+Consumer-Pins bleiben unverändert. Eine vollständige Migration der anderen Hosts gehört ebenso wie M6 und M7 zur Folgearbeit.
+
+### Veröffentlichungstext DE
+
+Glide 1.4.5 verbessert die Suche in Arbeitsbereichen und die Lesbarkeit schmaler Ansichten. Die Karten in den Einstellungen bleiben beim Wechsel zwischen kurzen und langen Kategorien gleich breit. Große Aufgabenbestände profitieren vom überarbeiteten Speichern und Abhaken.
+
+Unsignierte Vorabversion. Vor dem Update Daten sichern. Unter Windows das Setup starten oder das portable ZIP vollständig entpacken. Auf dem Mac die App aus dem DMG in Programme ziehen. Das TAR.GZ enthält dieselbe App. Prüfsumme vor dem Öffnen vergleichen. Windows oder macOS können vor dem unbekannten Herausgeber warnen. Python wird nicht benötigt.
+
+### Release notes EN
+
+Glide 1.4.5 improves workspace search and readability in narrow windows. Settings cards keep their width when switching between short and scrollable categories. Saving and checking off tasks is faster in large task collections.
+
+Unsigned prerelease. Back up your data before updating. On Windows, run Setup or extract the entire portable ZIP. On macOS, drag the app from the DMG to Applications. The TAR.GZ contains the same app. Verify the SHA-256 checksum before opening. Windows or macOS may warn about the unidentified publisher. No separate Python installation is required.
 
 ## Aktueller Veröffentlichungsstand
 

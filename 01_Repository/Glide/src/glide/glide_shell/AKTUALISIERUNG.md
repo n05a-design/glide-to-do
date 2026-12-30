@@ -4,7 +4,7 @@ Shell 0.21.2 / Bento 0.10.2: lokale G6.2-Erweiterung und Review-Härtung (R01–
 
 Shell 0.19.1 / Bento 0.10.2: lokaler FW09/Ecosystem-Korrekturkandidat; Bento benötigt Shell 0.19.1. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
 
-Stand 27.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide Shell 0.24.2 (Weg von 0.6.2) · Glide Bento 0.12.1 · Lizenz MPL-2.0 · [English version](UPDATING.md)
+Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide Shell 0.25.0 (Weg von 0.6.2) · Glide Bento 0.13.0 · Lizenz MPL-2.0 · [English version](UPDATING.md)
 
 Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie mit `SHELL_MANIFEST.json` führen (STEPS und Chess & Chains führen laut ihrem `SHELL_MANIFEST.json` Shell 0.6.2 aus Glide-Commit `7dcd8dc0`, geprüft am 28.11.2026). Er beschreibt, was sich ändert, wie aktualisiert wird und wie der vorherige Stand zurückkommt.
 
@@ -19,6 +19,7 @@ Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie m
 
 | Fassung | Neu | Für Folgeprojekte |
 |---|---|---|
+| 0.25.0 | `margin_scrollbar_geometry` und `ThemedAutoScrollbar.place_in_margin` nutzen die äußere Abstandsspur als Scrollbar-Gutter ohne Inhaltsbreitenverlust; `WorkspaceHost._sync_actionbar` blendet leere `actionbar`-Leisten auf `0 px` aus. | Hosts können eigene `ScrollPane`/`BentoViewport`-Randkompensationen auf `place_in_margin` umstellen und vermeiden doppelte Ränder. |
 | 0.24.2 | Konformitätsprüfung berücksichtigt relative Importe. Die Fensterverwaltung übernimmt nur aktive Timer des eigenen Widgets. | Keine Änderung der Host-Schnittstelle. |
 | 0.24.1 | Die Standardnavigation zeigt die fokussierte Zeile vollständig, auch am Ende des Bildlaufs. | Keine Anpassung nötig. Externe Navigation bleibt unverändert. |
 | 0.24.0 | `window_geometry.usable_area(parent)` liefert die nutzbare Bildschirmfläche ohne Taskleiste oder Dock samt Höhe der Titelleiste, `window_rectangle(window)` die Lage eines Fensters. `text_fit.follow_width(label)` bricht eine Beschriftung an ihrer eigenen Breite um. `Workspace(listed=False)` öffnet einen Bereich ohne Navigationseintrag. Gruppenüberschriften der Navigation beginnen auf der Textachse der Einträge (D115). `shell_uebernehmen.py --host-auslassen PFAD` überspringt Ordner ohne Anwendungscode; für Python unlesbare Dateien werden ein Befund statt eines Abbruchs. | Optional; eigene Rechnungen für Bildschirmfläche und Umbruch können entfallen. Navigation einmal ansehen: Gruppenüberschriften rücken um wenige Pixel. |

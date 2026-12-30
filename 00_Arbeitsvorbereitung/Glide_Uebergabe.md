@@ -1,11 +1,11 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand: Glide 1.4.5 · System V1.141.46 (29.12.2026)
+## Aktueller Stand: Glide 1.4.5 · System V1.141.47 (30.12.2026)
 
-Stand 29.12.2026 · Glide 1.4.5 · Glide-System V1.141.46 · Glide Shell 0.24.2 · Glide Bento 0.12.1 · Formate 27/2/2/2
+Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Formate 27/2/2/2
 
 - **M4 integriert.** PR #326 enthält den Jahreswechsel-Testfix. PR #329 integriert die Serienprüfung aller 13 Abläufe auf Main 9b368ae0. Der identische Tree aff63fb6 wurde nativ unter macOS geprüft (52459934494). Main-Lauf 52565788691 bestanden.
-- **M5 getrennt auf codex/m5-integration.** Commit 71944602, Tree 2d28dea7, Vollprüfung Windows lokal sowie auf Windows, Linux und macOS in CI. Die persönlichen Abnahmen, die Mac-Referenzmessung und die Übernahme nach Main stehen aus. Die alten M4-Pakete nicht für M5 verwenden. [QA-Nachweise](../01_Repository/Glide/docs/07_QA_BERICHT.md).
+- **M5 integriert** über #330 und #331, Main ef49ed26. [Release-Gate 1.4.5](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v145) für den Folgestand ab c5533a70 beachten. Mac-Leistungsreferenz und persönliche Sichtprüfungen bleiben offen. Frühere Pakete behalten ihre ursprüngliche Zuordnung.
 - **Historischer M5-Arbeitsstand (`V1.141.46`, `E:\dev\m5-perf`, `feat/m5-performance`):** M5-P1 (Speicherweg `-25,6 %`, `history_snapshot` `-47,1 %`, `abhaken_item_change` `-26,6 %` bzw. `83,58 ms` lokal bei 5.000 Aufgaben), M5-P2 (Rendering unter Erhalt von `T3323`/`test_startseite3332`), M5-P3 (Startprofil) und M5-P4 (50-Zyklen-Stabilität ohne Widget-/Timer-Lecks) lokal unter Windows qualifiziert: strenge Grundstufe 19/19, `pruefen.py --modus voll --timeout 900` 164 Schritte ohne Fehler (WA-42 `lauf-3m2b1to8`), `M4-P1..P5` 5/5. Branch `feat/m5-performance` ist nicht gepusht; PR #326, #327 und #328 sind integriert. Der M4-Schnitt 933ce806 ist auf entwicklung (52381170970, Versuch 3). Die Messwerte oben gehören zum früheren Arbeitsstand. Für die Kombination mit M5 gelten eigene Nachweise. M6 (`M6-P1` bis `M6-P4`) ist im [Entwicklungsplan](Glide_Entwicklungsplan.md#vorbereitung-m6-m61m612--bestandsabdeckung-und-d51-arbeitspakete) vorbereitet; verbindliche Mac-M5-Referenzmessung und `R13–R16` bleiben offen.
 
 - **Quelle:** Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion [v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) veröffentlicht. Der Tag und der Ausgangspunkt von `entwicklung` zeigen auf `effa859a` (Tree `599f3022`). 1.4.0 erschien nicht einzeln, einen Tag `v1.4.0` gibt es nicht. Veröffentlicht: Glide Shell 0.23.2, Glide Bento 0.11.0. Folgestand: Glide Shell 0.24.1, Glide Bento 0.12.0. Formate 27/2/2/2. Prüfungen und Grenzen führt das [Freigaberegister](Glide_1_4_Release_Readiness.md).

@@ -1,3 +1,31 @@
+## Globaler Außenfluchten- und Viewport-Vertrag (System V1.141.47, 30.12.2026)
+
+- **Umfang & Plattform:** Windows 11, Python 3.14.7, Tk 9.0.4 (`tk scaling = 1.3340`). Keine allgemeine Rendering-, Redraw- oder Lifecycle-Revision.
+- **Reproduzierte Vorher-Abweichungen (P1):**
+  - `SettingsView` (`glide_bento/settings_view.py`) und `ListApp`-Einstellungsdialog: `-14 px` rechter Versatz (`category_card`, `results_card`, `grid`) durch separat rechts gepackte Scrollbar (`pack(side="right")`) zusätzlich zu `padx=(0, grid_margin)`.
+  - `BentoDemoApp` (`glide_bento/demo.py`): `-33 px` rechter Versatz gegenüber `toolbar` durch doppelten Abzug (`tk.Scrollbar` + `-32`).
+  - `BentoGrid` (`glide_bento/grid.py`): leerer `_header_frame` beanspruchte `1 px` Höhe (`mapped=1`).
+  - `WorkspaceHost` (`glide_shell/workspaces.py`): leere `actionbar` beanspruchte `1 px` Höhe (`mapped=1`).
+  - `ListApp` (`app.pyw`): Hauptansichten (`home`, `today`, `table`, `pages`, `notes`, `drawings`, `library`, `list`) wiesen bereits `0 px` Links-/Rechtsversatz auf; `_sync_home_scrollbar` nutzte jedoch feste `+6/+14` px ohne Berücksichtigung des schmaleren `COMPACT_WINDOW_PAD_X = 10`.
+- **Nachher-Messung (P2/P3):**
+  - `SettingsView` (`640x510` und `1000x740`, `ListApp`-Einstellungsdialog): `0 px` Links-/Rechtsversatz (`d_nav_l=0`, `d_cat_r=0`, `d_res_r=0`), `0 px` Breitensprung zwischen nicht-scrollbarer und scrollbarer Kategorie, Scrollbar per `place_in_margin` in `grid_margin` (`14 px` breit, `1 px` Abstand, `0 px` Überdeckung).
+  - `WorkspaceHost`: leere `actionbar` ungemappt (`0 px`), befüllt `36 px`, nach Wechsel zurück wieder `0 px`.
+  - `BentoGrid`: leerer `_header_frame` ungemappt (`0 px`, `card_top_offset=0`), befüllt gemappt (`21 px`) und nach Leeren wieder `0 px`.
+- **Positive & 8 Negative Regressionen:** `test_workspace_aussenfluchten.py` (`11/11 OK`, alle 8 isolierten Negativregressionen Rot auf Fehlständen → Grün auf Korrektur).
+- **Offen:** Native macOS-/Aqua-Tk- und Retina-Prüfung, verbindliche M5-Mac-Referenzmessung sowie persönliche Inhaberabnahme.
+
+### Nachprüfung für das Release-Gate 1.4.5
+
+M5 ist über #330 und #331 integriert. Die nachfolgenden historischen Einträge zu 71944602 beschreiben den damaligen Stand.
+
+- **P1–P3** siehe Messungen oben. Die Demo hatte einen separaten doppelten Breitenabzug. Die Hauptansichten behalten den gemeinsamen Rand. Der vertikale Rest im Bento-Kopf ist unabhängig von der Scrollleiste.
+- **P4** In task-389 bestanden Außenfluchten, Bento-Integration und Bento-Referenzhost mit Exit 0. Shell-Referenzhost meldete Exit 1 mit zwei Fehlern. Task-403 bestand dessen Nachtest, Demohost, beide Einstellungsprüfungen, Bento-Layout, D115, Shell-Konformität (zwei übersprungen) und Designkonsistenz. Shell-Übernahme meldete Exit 1 mit einem Fehler und einer Auslassung. Task-407 bestand die Übernahme mit einer Auslassung sowie G6.2. Startseite meldete Exit 5 ohne Tests. Task-412 bestand den Skriptaufruf und die Hauptansichten. Für die früheren Fehler fehlen belastbare Einzelursachen.
+- **P5** Die erste Vollprüfung endete nach Schritt 98 ohne Gesamtcode. Der eingefrorene Nachlauf auf c5533a70 stoppte mit Exit 1 bei test_ui39 (Fokus None, erste Dropdown-Öffnung). 21 Schritte ausgeführt, einer fehlgeschlagen, 145 übersprungen. Fachlogik 1.836 Tests einschließlich fünf Auslassungen. Ein Einzelaufruf mit nicht unterstütztem -v endete mit 2. Der reguläre Einzelaufruf bestand beide Themes mit Exit 0. Kein Eingriff in die Fokuslogik.
+  - Nachlauf auf `b56cde80`: Strenge CI-Grundstufe (`final/lauf-f8xhyszl`, `streng.log`) bestand 19/19 mit Exit 0. Die eingefrorene Vollprüfung (`final/pruefkopie-6_amz9lg`, `final/lauf-6oy7w9ne`) endete bei Schritt 22 (`test_ui39`, `test_ui39.py:119`, `_tkinter.TclError: bad window path name ".!toplevel.!dropdownpopup17.!frame.!optionrows"` nach `popup=15/15` und `<Down>`/`<Return>`): 21 Schritte ausgeführt, 1 fehlgeschlagen, 145 übersprungen (`release_ready: false`).
+  - Isolierte Nachtests (`recovery/ui39_check_1.log` und `ui39_check_2.log`): 2/2 Einzelläufe von `test_ui39.py` ohne `PYTHONPATH` bestanden mit Exit 0 (`UI 3.9: OK`). Keine Produktregression durch `c5533a70`/`b56cde80` (`DropdownPopup`/`AppOptionMenu`/Fokuslogik unverändert) und keine Abschwächung von Assertions.
+- **Regressionen** Die ursprünglichen 11 grünen Tests waren für die Höhe unzureichend. Eine positive Kontrolle scheiterte bei Fall 5 an 200 px Navigation und bei Fall 6 an 400 px Spaltenbreite (Exit 1). Die Höhenprüfung ist jetzt separat. Windows 11, Python 3.14.7, Tk 9, 11/11 in 48,576 s, Exit 0. Geprüft werden der rechte Breitenverlust, doppelte Innenabstände, Canvas-Rand, schmale sichtbare Karte, leere Aktionsleiste, leerer Bento-Kopf, Breitenverlust beim Kategorienwechsel und überdeckende Scrollleiste. Die Suite bleibt in tests/tools/pruefen.py registriert.
+- **P6** Task-379 bestand strenge Grundstufe und M5-Kurzprobe (9,1 s). Kein neuer allgemeiner Leistungsnachweis. Der damalige lokale Export 39796b1ab830b836… basierte auf 6c4b2c3a mit Änderungen. Der reproduzierte Format-2-Export 4202ee62510605b7f8bff603e7bdd2e9269ccceab76e9569514100e978c6e328 aus c5533a706d42268f8eb6140c48c7b6adff36cd93 hat 75 identische Inventareinträge in zwei Exporten. Shell 0.25.0 ist Mindeststand für Bento 0.13.0. Übernahme nur nach nativer Host-Prüfung und eigener Freigabe mit shell_uebernehmen.py und gesicherter Rückkehr zum vorherigen Host-Stand. Der historische Checkpoint 93c5cccf bleibt unverändert.
+
 ## M5-Kandidat 71944602 · 29.12.2026
 
 Prüfbasis 719446029eb96b83492d10b89969593342936f78, Tree 2d28dea733bace5ba4ed4e192b0033c02ee07cae. In Main liegt M4 über PR #329. M5 ist ein separater Arbeitszweig. Keine persönliche oder öffentliche Freigabe.

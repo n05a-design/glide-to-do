@@ -15,3 +15,5 @@ Dieser Skill ist nur der Einstieg für die Entwicklung. Inhalt und Regeln stehen
 Arbeitsregeln, Entscheidungen und Produktgrenzen bleiben in `01_Repository/Glide/AGENTS.md` und `docs/ARBEITSRICHTUNG.md`; der Produkt-Skill wird nicht um Entwicklungsregeln ergänzt.
 
 Systemglyphen und individuelle Objektbilder haben getrennte Pfade. Für Objekttypen, `icon`, Symbolbibliothek und native Prüfgrenzen gilt der verlinkte Funktionsvertrag (E03).
+
+Bei UI-Darstellungsprüfungen in Glide zusätzlich den globalen Außenfluchten- und Viewport-Vertrag prüfen: tatsächliche sichtbare Kartenaußenkanten gegenüber der `HeaderCard` über alle Navigationszustände (`expanded`, `compact`, `hidden`), Scrollbar-Gutter und Canvas-Insets, keine doppelten Außenränder, keine leeren Actionbars oder Kompatibilitätsflächen, native Skalierung, produktive Ansichten und negative Regressionen – keine Designfreigabe allein aus Tokenwerten oder Komponentenexistenz.

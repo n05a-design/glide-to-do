@@ -40,7 +40,13 @@ Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vert
 
 ## Aktueller Hoststand
 
-Glide nutzt Shell 0.24.2 mit Bento 0.12.1. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
+Glide nutzt Shell 0.25.0 mit Bento 0.13.0. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
+
+## Verbindlicher Außenfluchten- und Viewport-Vertrag (Shell 0.25.0)
+
+- `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` nutzen die vorhandene äußere Abstandsspur als Scrollbar-Gutter, ohne die Inhaltsbreite doppelt zu verkürzen.
+- `WorkspaceHost` blendet eine leere `actionbar` aus (`0 px` Höhe).
+- Jede Prüfung misst tatsächlich sichtbare Kartenaußenkanten gegen die `HeaderCard` (linke/rechte Außenflucht, `0` logische Einheiten Sollversatz), deckt Navigation (`expanded`/`compact`/`hidden`), Scrollbar-Gutter, Canvas-Insets (`borderwidth`, `highlightthickness`), native Skalierung, produktive Ansichten und negative Regressionen ab und erteilt keine Freigabe allein anhand von Tokenwerten oder Komponentenexistenz.
 
 ## Historisch: G6.2 WorkspaceHost-Erweiterung (18.12.2026)
 
