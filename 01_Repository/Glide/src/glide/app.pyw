@@ -2695,6 +2695,7 @@ class RoundedContainer(DeferredDrawCanvas):
             self.glass_gradient = glass_gradient
         self.configure(bg=bg_color)
         self.inner.configure(bg=fill_color)
+        self._drawn_signature = None
         self._draw()
 
     def _rounded_rect(self, x1, y1, x2, y2, radius, fill, outline, width=1):
@@ -2723,9 +2724,14 @@ class RoundedContainer(DeferredDrawCanvas):
         self._schedule_draw()
 
     def _draw(self):
-        self.delete("surface")
         w = max(self.winfo_width(), 4)
         h = max(self.winfo_height(), 4)
+        signature = (w, h, self.fill_color, self.outline_color, self.glass_mode,
+                     self.glass_highlight, self.glass_shadow, self.glass_gradient, self.radius)
+        if signature == getattr(self, "_drawn_signature", None):
+            return
+        self._drawn_signature = signature
+        self.delete("surface")
         pad = 1
         if self.glass_mode:
             # Eine zweite, dunkle Außenkante und eine helle Innenkante geben
@@ -8608,11 +8614,22 @@ class ItemWorkspace:
         cache[schluessel] = bild
         return bild
 
+    def _board_font(self, size, *styles):
+        spec = app_font(size, *styles)
+        cache = getattr(self, "_draw_font_cache", None)
+        if cache is not None and spec in cache:
+            return cache[spec]
+        font = ui_font_object(font=spec)
+        pair = (font, font.metrics("linespace"))
+        if cache is not None:
+            cache[spec] = pair
+        return pair
+
     def page_card_blocks(self, entry, width, faktor=1.0):
         app = self.app
         inner = max(60, width - 2 * self.CARD_PAD)
-        titel_font = ui_font_object(font=app_font(max(9, min(16, int(round(11 * faktor)))), "bold"))
-        klein = ui_font_object(font=app_font(8))
+        titel_font, titel_lh = self._board_font(max(9, min(16, int(round(11 * faktor)))), "bold")
+        klein, klein_lh = self._board_font(8)
         blocks = []
         if not app.is_drawing_list(entry):
             excerpt, open_count = app.render_cached(
@@ -8620,7 +8637,7 @@ class ItemWorkspace:
             icon = app.ICONS["pages" if entry.get("list_kind") == "page" else "description"]
             title = self.truncate_lines(f"{icon}  {entry.get('title') or glide_i18n.t("ui.page_card_blocks.untitled", 'Ohne Titel')}", titel_font, inner, 2)
             blocks.append({"art": "text", "text": title, "font": titel_font, "farbe": app.theme["text"],
-                           "hoehe": titel_font.metrics("linespace")*(title.count("\n")+1), "abstand": 6})
+                           "hoehe": titel_lh*(title.count("\n")+1), "abstand": 6})
             cover = entry.get("cover") or {}
             image = None
             if cover.get("kind") == "image":
@@ -8633,20 +8650,20 @@ class ItemWorkspace:
             if excerpt:
                 text = self.truncate_lines(excerpt, klein, inner, 4)
                 blocks.append({"art": "text", "text": text, "font": klein, "farbe": app.theme["text"],
-                               "hoehe": klein.metrics("linespace")*(text.count("\n")+1), "abstand": 6})
+                               "hoehe": klein_lh*(text.count("\n")+1), "abstand": 6})
             blocks.append({"art": "text", "text": glide_i18n.t("ui.page_card_blocks.open_tasks", '{open_count} offene Aufgaben', open_count=open_count), "font": klein,
-                           "farbe": app.theme["muted"], "hoehe": klein.metrics("linespace"), "abstand": 0})
+                           "farbe": app.theme["muted"], "hoehe": klein_lh, "abstand": 0})
             return blocks, max(self.CARD_MIN_HEIGHT, 2*self.CARD_PAD+6+sum(b["hoehe"]+b["abstand"] for b in blocks))
         titel = self.truncate_lines(f"{app.ICONS['drawing']}  {entry.get('title') or glide_i18n.t("ui.page_card_blocks.drawing", 'Zeichnung')}",
                                     titel_font, inner, 2)
         blocks.append({"art": "text", "text": titel, "font": titel_font, "farbe": app.theme["text"],
-                       "hoehe": titel_font.metrics("linespace") * (titel.count("\n") + 1), "abstand": 6})
+                       "hoehe": titel_lh * (titel.count("\n") + 1), "abstand": 6})
         bild = self.page_preview(entry, inner)
         if bild is not None:
             blocks.append({"art": "bild", "bild": bild, "hoehe": bild.height(), "abstand": 6, "rahmen": True})
         groesse = (entry.get("drawing") or {}).get("width") or 128
         blocks.append({"art": "text", "text": glide_i18n.t("ui.page_card_blocks.drawing_2", 'Zeichnung · {groesse} × {groesse2}', groesse=groesse, groesse2=groesse), "font": klein,
-                       "farbe": app.theme["muted"], "hoehe": klein.metrics("linespace"), "abstand": 0})
+                       "farbe": app.theme["muted"], "hoehe": klein_lh, "abstand": 0})
         hoehe = 2 * self.CARD_PAD + 6 + sum(block["hoehe"] + block["abstand"] for block in blocks)
         return blocks, max(self.CARD_MIN_HEIGHT, int(hoehe))
 
@@ -8734,22 +8751,22 @@ class ItemWorkspace:
         # Fußzeile bleiben lesbar gleich groß, sonst würde eine große Karte
         # bloß grob statt wichtig.
         titelgroesse = max(9, min(16, int(round(11 * faktor))))
-        title_font = ui_font_object(font=app_font(titelgroesse, "bold"))
-        small_font = ui_font_object(font=app_font(9))
-        chip_font = ui_font_object(font=app_font(8, "bold"))
+        title_font, title_lh = self._board_font(titelgroesse, "bold")
+        small_font, small_lh = self._board_font(9)
+        chip_font, _chip_lh = self._board_font(8, "bold")
         blocks = []
 
-        def zeile(text, font, farbe, lines=1, abstand=4, field=None):
+        def zeile(text, font, farbe, lines=1, abstand=4, field=None, lh=None):
             gekuerzt = self.truncate_lines(text, font, inner, lines)
             if not gekuerzt:
                 return
-            hoehe = font.metrics("linespace") * (gekuerzt.count("\n") + 1)
+            hoehe = (font.metrics("linespace") if lh is None else lh) * (gekuerzt.count("\n") + 1)
             blocks.append({"art": "text", "text": gekuerzt, "font": font, "farbe": farbe,
                            "hoehe": hoehe, "abstand": abstand, "field": field})
 
-        zeile(app.item_display_text(item), title_font, app.theme["text"], lines=4, abstand=6)
+        zeile(app.item_display_text(item), title_font, app.theme["text"], lines=4, abstand=6, lh=title_lh)
         status = glide_i18n.t("inspector.kind.group", "Gruppe") if app.is_group_item(item) else glide_i18n.t("inspector.done", "Erledigt") if item.get("done") else glide_i18n.t("ui.card_blocks.open", "Offen")
-        zeile(status, small_font, app.theme["muted"])
+        zeile(status, small_font, app.theme["muted"], lh=small_lh)
         importance = app.clamp_importance(item.get("importance", 0))
         if importance:
             zeile(("", glide_i18n.t("ui.card_blocks.low_priority", "Niedrige Priorität"), glide_i18n.t("ui.card_blocks.medium_priority", "Mittlere Priorität"), glide_i18n.t("ui.card_blocks.high_priority", "Hohe Priorität"))[importance],
@@ -9007,27 +9024,31 @@ class ItemWorkspace:
         # Karte die Höhe aller anderen.
         spalten_hoehen = [gap] * columns
         anker = self.selected_ids[0] if self.selected_ids else None
-        for index, card in enumerate(cards):
-            identity = card["item_id"]
-            source, item = valid[identity]
-            faktor = self.card_scale_factor(card)
-            # In der geordneten Ansicht bestimmt die Spaltenbreite die Breite
-            # aller Karten; der Maßstab wirkt dort allein über die Titelgröße,
-            # sonst bräche das Raster auseinander.
-            kartenbreite = width if board["layout"] == "grid" else max(160, int(round(width * faktor)))
-            blocks, height = self.card_blocks(item, source, kartenbreite,
-                                              preview_allowed=index < self.PREVIEW_LIMIT,
-                                              faktor=faktor, card=card)
-            if board["layout"] == "grid":
-                spalte = spalten_hoehen.index(min(spalten_hoehen))
-                x = gap + spalte * (width + gap)
-                y = spalten_hoehen[spalte]
-                spalten_hoehen[spalte] = y + height + gap
-            else:
-                x, y = card["x"], card["y"]
-            self.draw_card(x, y, kartenbreite, height, blocks, item,
-                           identity in self.selected_ids, anker=identity == anker, faktor=faktor)
-            self.card_boxes[identity] = (x, y, kartenbreite, height)
+        self._draw_font_cache = {}
+        try:
+            for index, card in enumerate(cards):
+                identity = card["item_id"]
+                source, item = valid[identity]
+                faktor = self.card_scale_factor(card)
+                # In der geordneten Ansicht bestimmt die Spaltenbreite die Breite
+                # aller Karten; der Maßstab wirkt dort allein über die Titelgröße,
+                # sonst bräche das Raster auseinander.
+                kartenbreite = width if board["layout"] == "grid" else max(160, int(round(width * faktor)))
+                blocks, height = self.card_blocks(item, source, kartenbreite,
+                                                  preview_allowed=index < self.PREVIEW_LIMIT,
+                                                  faktor=faktor, card=card)
+                if board["layout"] == "grid":
+                    spalte = spalten_hoehen.index(min(spalten_hoehen))
+                    x = gap + spalte * (width + gap)
+                    y = spalten_hoehen[spalte]
+                    spalten_hoehen[spalte] = y + height + gap
+                else:
+                    x, y = card["x"], card["y"]
+                self.draw_card(x, y, kartenbreite, height, blocks, item,
+                               identity in self.selected_ids, anker=identity == anker, faktor=faktor)
+                self.card_boxes[identity] = (x, y, kartenbreite, height)
+        finally:
+            self._draw_font_cache = None
         self.draw_connections()
         for element in canvas.find_all():
             tags = canvas.gettags(element)
@@ -29957,7 +29978,13 @@ class ListApp:
                 if previous is not None:
                     values[previous] = self.overview_search_var.get()
                 self._overview_search_mode = self.view_mode
-                self.overview_search_var.set(values.get(self.view_mode, ""))
+                target_query = values.get(self.view_mode, "")
+                if self.overview_search_var.get() != target_query:
+                    self._suppress_overview_search_refresh = True
+                    try:
+                        self.overview_search_var.set(target_query)
+                    finally:
+                        self._suppress_overview_search_refresh = False
             if not row.winfo_manager():
                 # Die Kopfkarte stellt den Außenabstand unter dem Suchfeld bereit.
                 row.pack(fill="x")
@@ -29978,6 +30005,8 @@ class ListApp:
 
     def overview_search_changed(self, *_args):
         self.sync_overview_search_hint()
+        if getattr(self, "_suppress_overview_search_refresh", False):
+            return
         if self.view_mode in self.OVERVIEW_FILTER_VIEWS and not getattr(self, "_template_search_pending", False):
             self._template_search_pending = True
             def refresh():
@@ -31239,8 +31268,7 @@ class ListApp:
                 or not self.home_content.winfo_children()
                 or not any(key[1] == id(self.home_content) and record[1].winfo_exists()
                            for key, record in retained[1].records.items())):
-            for widget in self.home_content.winfo_children():
-                widget.destroy()
+            glide_overview.clear_home_content(self,)
             retained = self._home_retained = (retained_context, glide_retention.RetainedWidgets(
                 configurable=(tk.Frame, tk.Label, tk.Canvas)))
         _ui = retained[1]
@@ -31269,8 +31297,7 @@ class ListApp:
         # derselbe eingebettete Bereich, kein eigenes Fenster.
         mode = self.home_mode()
         if mode in ("day_review", "day_close", "day_proposal", "week_review", "calendar"):
-            for widget in self.home_content.winfo_children():
-                widget.destroy()
+            glide_overview.clear_home_content(self,)
             self._home_retained = None
             (self.render_calendar if mode == "calendar" else self.render_week_review if mode == "week_review" else
              self.render_day_proposal if mode == "day_proposal" else self.render_day_review)()
@@ -31591,14 +31618,21 @@ class ListApp:
                 self.create_new_list, self.set_pages_view, self.set_notes_view, self.show_document_library,
                 self.show_prompt_library, self.show_context_library), project_progress)
 
+        dashboard_cache = []
+
+        def _home_dashboard_data():
+            if not dashboard_cache:
+                dashboard_cache.append(self.project_dashboard_data())
+            return dashboard_cache[0]
+
         def kachel_projects(parent):
-            info_tiles.render_projects(parent, self.project_dashboard_data())
+            info_tiles.render_projects(parent, _home_dashboard_data())
 
         def kachel_capture(parent):
             info_tiles.render_capture(parent, getattr(self, "_data_read_only", False))
 
         def kachel_knowledge(parent):
-            info_tiles.render_knowledge(parent, self.project_dashboard_data()["knowledge_totals"])
+            info_tiles.render_knowledge(parent, _home_dashboard_data()["knowledge_totals"])
 
         def kachel_ai(parent):
             info_tiles.render_ai(parent)
@@ -32217,8 +32251,7 @@ class ListApp:
         sichtbar = [key for key in self.home_tile_order() if self.home_tile_visible(key)]
         spalten_zahl = self.home_column_count()
         if getattr(self, "_home_editing", False):
-            for widget in self.home_content.winfo_children():
-                widget.destroy()
+            glide_overview.clear_home_content(self,)
             self._home_retained = None
             self.render_home_editor()
             for widget in (self.home_canvas, self.home_content):
@@ -32346,8 +32379,7 @@ class ListApp:
         templates = glide_search.matching_templates(self.templates, self.overview_search_var.get())
         self._set_stats_text(glide_metrics.templates_subtitle(
             self.templates, len(templates) if self.overview_search_var.get().strip() else None))
-        for widget in self.home_content.winfo_children():
-            widget.destroy()
+        glide_overview.clear_home_content(self,)
         theme = self.theme
         for widget in (self.home_frame, self.home_canvas, self.home_content):
             widget.configure(bg=theme["bg"])
@@ -32395,21 +32427,33 @@ class ListApp:
                         lambda value=template["id"]: self.create_list_from_template(value), "confirm", width=118, height=38)
             use.pack(side="left")
 
-            def layout(event, panel=card, heading=title, description=note, buttons=actions):
-                width = panel.winfo_width()
+            layout_state = {"width": None, "compact": None, "heading_wrap": None, "desc_wrap": None}
+
+            def layout(event, panel=card, heading=title, description=note, buttons=actions, state=layout_state):
+                width = event.width if event is not None and getattr(event, "width", 0) > 1 else panel.winfo_width()
+                if width <= 1 or width == state["width"]:
+                    return
+                state["width"] = width
                 compact = width < 730
-                if compact:
-                    panel.columnconfigure(2, weight=0)
-                    panel.columnconfigure(1, weight=1, minsize=0)
-                    description.grid_configure(row=1, column=1, columnspan=3, padx=(6, 0), pady=(4, 4))
-                else:
-                    panel.columnconfigure(1, weight=0, minsize=title_width + 12)
-                    panel.columnconfigure(2, weight=1)
-                    description.grid_configure(row=0, column=2, columnspan=1, padx=(6, 12), pady=8)
+                if compact != state["compact"]:
+                    state["compact"] = compact
+                    if compact:
+                        panel.columnconfigure(2, weight=0)
+                        panel.columnconfigure(1, weight=1, minsize=0)
+                        description.grid_configure(row=1, column=1, columnspan=3, padx=(6, 0), pady=(4, 4))
+                    else:
+                        panel.columnconfigure(1, weight=0, minsize=title_width + 12)
+                        panel.columnconfigure(2, weight=1)
+                        description.grid_configure(row=0, column=2, columnspan=1, padx=(6, 12), pady=8)
                 text_space = max(75, width - buttons.winfo_reqwidth() - 50)
-                heading.configure(wraplength=text_space if compact else title_width)
-                description.configure(wraplength=max(100, width - 50 if compact else
-                                                       text_space - title_width - 30))
+                heading_wrap = text_space if compact else title_width
+                if heading_wrap != state["heading_wrap"]:
+                    state["heading_wrap"] = heading_wrap
+                    heading.configure(wraplength=heading_wrap)
+                desc_wrap = max(100, width - 50 if compact else text_space - title_width - 30)
+                if desc_wrap != state["desc_wrap"]:
+                    state["desc_wrap"] = desc_wrap
+                    description.configure(wraplength=desc_wrap)
             card.bind("<Configure>", layout, add="+")
             self.template_rows.append((card, title, note, actions))
             for widget in (surface, card, title, note, kind):
@@ -32717,8 +32761,7 @@ class ListApp:
             cache = None
         created_grid = cache is None
         if created_grid:
-            for widget in self.home_content.winfo_children():
-                widget.destroy()
+            glide_overview.clear_home_content(self,destroy_library=True)
             grid = tk.Frame(self.home_content, bg=theme["bg"])
             grid.pack(fill="x")
             column_frames = [tk.Frame(grid, bg=theme["bg"]) for _ in range(4)]
@@ -32734,6 +32777,7 @@ class ListApp:
             grid.bind("<Destroy>", release_cache, add="+")
         else:
             grid, column_frames = cache["grid"], cache["columns"]
+            glide_overview.clear_home_content(self,keep=(grid, cache.get("empty_hint")))
         _ui = cache["retained"]
         _ui.begin()
         old_order = list(getattr(self, "library_cards", []))
@@ -32762,10 +32806,16 @@ class ListApp:
         keys = {(kind, entry["id"]) for kind, entry in entries}
         for key in cache["cards"].keys() - keys:
             cache["cards"].pop(key)[1].destroy()
+        folder_paths = {}
         for kind, entry in entries:
             color = entry.get("color") or ("import" if kind == "folder" else "ui_accent")
             parent_id = entry.get("parent_id" if kind == "folder" else "folder_id")
-            path = tuple(self.folder_path_titles(parent_id)) if parent_id else ()
+            if parent_id:
+                path = folder_paths.get(parent_id)
+                if path is None:
+                    path = folder_paths[parent_id] = tuple(self.folder_path_titles(parent_id))
+            else:
+                path = ()
             previews, remaining, summary, stats = self.library_card_preview(kind, entry, preview_rows)
             is_drawing = kind == "list" and self.is_drawing_list(entry)
             rich_text = " ".join(str((entry.get("rich_note") or {}).get("text") or "").split()) if entry.get("list_kind") in (
@@ -32930,7 +32980,8 @@ class ListApp:
         layout(force=old_order != self.library_cards)
         if entries:
             if cache["empty_hint"] is not None:
-                cache["empty_hint"].destroy()
+                if cache["empty_hint"].winfo_exists():
+                    cache["empty_hint"].destroy()
                 cache["empty_hint"] = None
             if not grid.winfo_manager():
                 _ui.pack(grid, fill="x")
@@ -32945,7 +32996,7 @@ class ListApp:
                 # UX-05: „Noch keine Listen …“ wird zur Aufforderung, die den Anlegedialog öffnet.
                 empty_text = leer_aktion[0]
             empty_hint = cache["empty_hint"]
-            if empty_hint is None:
+            if empty_hint is None or not empty_hint.winfo_exists():
                 empty_hint = cache["empty_hint"] = tk.Label(self.home_content, text=empty_text,
                          bg=theme["bg"], fg=theme["muted"], anchor="w", justify="left", wraplength=380)
                 _ui.pack(empty_hint, fill="x", pady=glide_design.SPACING[16])
@@ -39604,11 +39655,13 @@ class ListApp:
     def count_today_view(self):
         """Zahl hinter „Heute“: alle Aufgaben, die „Heute“ ohne Filter zeigt – ohne den Eingang."""
         heute = date.today().isoformat()
-        def count():
-            return glide_today.anzahl(
-                self._iter_plan_day_entries(False, heute), self._iter_today_view_pool(False), heute,
-            )
-        return self.render_cached(("today_count", heute), count)
+        return self.render_cached(
+            ("today_count", heute),
+            lambda: glide_today.anzahl(
+                (), (), heute,
+                direkt=(self.planning_lists(), self.normalize_due, self.is_schedulable_item, self.walk_items),
+            ),
+        )
 
     def show_plan_day_mode_menu(self, event=None):
         """„Tag …“ in „Heute“: Tagesbeginn und Tagesabschluss sind Modi dieser Ansicht (D14)."""
@@ -40243,76 +40296,9 @@ class ListApp:
         with self.render_pass():
             return self._refresh_sidebar_row_texts(event=event)
 
-    def _refresh_sidebar_row_texts(self, event=None):
-        """Passt nur die Zeilentexte an eine geänderte Seitenleistenbreite an.
-
-        Ein vollständiger Neuaufbau wäre beim Ziehen des Fensterrands sichtbar
-        und würde die Auswahl anfassen; hier ändert sich ausschließlich Text.
-        """
-        if getattr(self, "_updating_sidebar", False):
-            return
-        system_tree = getattr(self, "system_listbox", None)
-        sidebar_tree = getattr(self, "sidebar_listbox", None)
-        if system_tree is None or sidebar_tree is None:
-            return
-        self.sync_sidebar_count_columns()
-        for iid, row in list(self.sidebar_iid_to_row.items()):
-            tree = self.get_sidebar_tree_for_iid(iid)
-            if tree is None:
-                continue
-            row_type, row_id = row
-            depth = self.system_row_depth(row) if tree is system_tree else 0
-            if row_type == "list":
-                entry = next((value for value in self.lists if value.get("id") == row_id), None)
-                if entry is None:
-                    continue
-                title = str(entry.get("title") or glide_i18n.t("ui.refresh_sidebar_row_texts.my_list", "Meine Liste")).strip() or glide_i18n.t("ui.refresh_sidebar_row_texts.my_list", "Meine Liste")
-                count = (len(entry.get("attachments") or []) if self.is_gallery_list(entry)
-                         else self.list_item_count(entry))
-                if tree is not system_tree and entry.get("folder_id"):
-                    depth = self.folder_depth(entry.get("folder_id")) + 1
-            elif row_type == "folder":
-                folder = self.get_folder(row_id)
-                if folder is None:
-                    continue
-                title = str(folder.get("title") or glide_i18n.t("ui.kachel_boards.folder", "Ordner")).strip() or glide_i18n.t("ui.kachel_boards.folder", "Ordner")
-                count = self.folder_task_count(row_id)
-                depth = self.folder_depth(row_id)
-            elif row == ("view", "in_progress"):
-                title, count = glide_i18n.t("ui.refresh_sidebar_row_texts.upcoming", "Demnächst"), self.count_due_tasks()
-            elif row == ("view", self.PLAN_DAY_VIEW):
-                title, count = glide_i18n.t("menu.view.today", "Heute"), self.count_today_view()
-            elif row == ("view", "overdue"):
-                title, count = glide_i18n.t("ui.refresh_sidebar_row_texts.late", "Verspätet"), len(self.get_overdue_items(apply_filters=False))
-            elif row == ("view", self.HOME_VIEW):
-                title, count = glide_i18n.t("menu.view.home", "Startseite"), None
-            elif row == ("view", self.HISTORY_VIEW):
-                title, count = glide_i18n.t("menu.view.history", "Verlauf"), len(self.normalize_history_entries(self.history))
-            elif row == ("view", self.PAGES_VIEW):
-                title, count = glide_i18n.t("sidebar.pages", "Seiten"), len(self.page_entries())
-            elif row == ("view", self.TEMPLATE_VIEW):
-                title, count = glide_i18n.t("menu.view.templates", "Vorlagen"), len(getattr(self, "templates", []))
-            elif row == ("view", self.LABELS_VIEW):
-                title, count = glide_i18n.t("menu.view.labels", "Labels"), self.count_labelled_items()
-            elif row == ("view", "trash"):
-                title, count = glide_i18n.t("menu.view.trash", "Papierkorb"), len(self.trash)
-            else:
-                continue
-            try:
-                images = tree.tk.splitlist(tree.item(iid, "image"))
-                image_width = int(tree.tk.call("image", "width", images[0])) if images else 0
-                tree.item(
-                    iid,
-                    text=self.sidebar_row_text(
-                        self.sidebar_display_title(title), count, tree=tree, depth=depth,
-                        image_width=image_width
-                    ),
-                    values=(self.sidebar_row_icon(row), f"({count})" if count is not None else ""),
-                )
-                if tree is system_tree:
-                    tree.set(iid, "title", tree.item(iid, "text"))
-            except tk.TclError:
-                continue
+    def _refresh_sidebar_row_texts(self, event=None, *, only_iids=None):
+        """Passt nur die Zeilentexte an eine geänderte Seitenleistenbreite an."""
+        return glide_sidebar_host.refresh_sidebar_row_texts(self, event=event, only_iids=only_iids)
 
     def update_sidebar_list(self, capture=True):
         with self.render_pass():
@@ -40577,6 +40563,7 @@ class ListApp:
         self.refresh_sidebar_row_texts()
         self.render_pinned_sidebar()
         self.apply_sidebar_sections()
+        self._sidebar_topology_signature = glide_sidebar_host.compute_sidebar_topology_signature(self)
 
     # Der Seitenbereich zeigt höchstens so viele Zeilen, danach scrollt er;
     # der Listenbaum darunter behält den übrigen Platz.
@@ -41015,8 +41002,7 @@ class ListApp:
         return "break"
 
     def render_drawings_page(self):
-        for widget in self.home_content.winfo_children():
-            widget.destroy()
+        glide_overview.clear_home_content(self,)
         card = self.make_rounded_container(self.home_content, fill_key="card", outline_key="line",
                                           radius=self.HOME_CARD_RADIUS, inner_pad_x=self.HOME_CARD_PAD_X,
                                           inner_pad_y=self.HOME_CARD_PAD_Y, register=False, auto_height=True)
@@ -41478,8 +41464,7 @@ class ListApp:
 
     def render_notes_page(self):
         """Notizübersicht: zuletzt bearbeitet, Notizbücher und alle Notizen (29.09.2026)."""
-        for widget in self.home_content.winfo_children():
-            widget.destroy()
+        glide_overview.clear_home_content(self,)
         theme = self.theme
         karte = self.make_rounded_container(self.home_content, fill_key="card", outline_key="line",
                                             radius=self.HOME_CARD_RADIUS, inner_pad_x=self.HOME_CARD_PAD_X,
@@ -50836,7 +50821,8 @@ class ListApp:
         if os.path.isfile(path):
             glide_storage.check_size(os.path.getsize(path), ListApp.MAX_BACKUP_DATA_BYTES)
         inhalt = ListApp.settings_json_text(payload)
-        glide_storage.check_size(glide_storage.json_size(inhalt), ListApp.MAX_BACKUP_DATA_BYTES)
+        raw_bytes = (inhalt.replace("\n", os.linesep) if os.linesep != "\n" else inhalt).encode("utf-8")
+        glide_storage.check_size(len(raw_bytes), ListApp.MAX_BACKUP_DATA_BYTES)
         directory = os.path.dirname(os.path.abspath(path))
         os.makedirs(directory, exist_ok=True)
         fd, temp_file = tempfile.mkstemp(prefix=".glide-json-", suffix=".tmp", dir=directory)
@@ -50844,8 +50830,8 @@ class ListApp:
             # `dumps` in einem Stück statt `dump` in Häppchen: dieselben Bytes,
             # ab Python 3.14 der C-Kodierer statt der Python-Schleife – bei 2.000 Punkten
             # rund 110 statt 25 ms je Datei (Messung 27.09.2026).
-            with os.fdopen(fd, "w", encoding="utf-8") as file:
-                file.write(inhalt)
+            with os.fdopen(fd, "wb") as file:
+                file.write(raw_bytes)
                 file.flush()
                 os.fsync(file.fileno())
             ListApp.replace_with_retry(temp_file, path)
@@ -50951,7 +50937,7 @@ class ListApp:
             if not getattr(self, '_autosave_unchanged', False):
                 operations.append((glide_i18n.t("ui.followups.repeat", 'Wiederholen'), lambda: self.redo_steps().note_write()))
             return operations + [(glide_i18n.t("ui.followups.activity", 'Aktivität'), activity), (glide_i18n.t("ui.followups.reminders", 'Erinnerungen'), self.refresh_reminder_status),
-                                 (glide_i18n.t("ui.followups.sidebar", 'Seitenleiste'), self.update_sidebar_list)]
+                                 (glide_i18n.t("ui.followups.sidebar", 'Seitenleiste'), lambda: glide_sidebar_host.refresh_sidebar_after_save(self, changed_list_ids=changed_list_ids))]
 
         result = PersistenceCoordinator.save(PersistencePlan(
             prepare=prepare, backup=lambda: self.write_backup_copy(force=force_backup),
@@ -54189,8 +54175,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
     def render_pages_page(self):
         """Seitenübersicht: Favoriten, Zuletzt und alle Seiten – nur Seiten."""
-        for widget in self.home_content.winfo_children():
-            widget.destroy()
+        glide_overview.clear_home_content(self,)
         theme = self.theme
         karte = self.make_rounded_container(self.home_content, fill_key="card", outline_key="line",
                                             radius=self.HOME_CARD_RADIUS, inner_pad_x=self.HOME_CARD_PAD_X,
@@ -57401,8 +57386,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         if self.view_mode == self.HISTORY_VIEW:
             self.update_stats_label()
             self.tree.selection_remove(self.tree.selection())
-            for widget in self.home_content.winfo_children():
-                widget.destroy()
+            glide_overview.clear_home_content(self,)
             self.show_history_dialog(embedded=True)
             self._home_rendered_view = self.HISTORY_VIEW
             self._layout_home_canvas()
@@ -59812,7 +59796,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             newly_done = [identity for identity in self.done_item_ids(item_ids) if identity not in done_before]
             if newly_done:
                 operations.append((glide_i18n.t("ui.item_change.completion_animation", 'Abschlussanimation'), lambda: self.animate_task_rows("done", newly_done)))
-        self.finish_change_ui(change, operations)
+        with self.render_pass():
+            self.finish_change_ui(change, operations)
 
     @contextlib.contextmanager
     def sidebar_change(self, refresh_tree=False, feedback=True):
@@ -59855,7 +59840,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             operations.append((glide_i18n.t("ui.followups.sidebar", 'Seitenleiste'), self.update_sidebar_list))
         if refresh_tree:
             operations.append((glide_i18n.t("ui.sidebar_change.content_view", 'Inhaltsansicht'), self.refresh_tree))
-        self.finish_change_ui(change, operations)
+        with self.render_pass():
+            self.finish_change_ui(change, operations)
 
     def finish_change_ui(self, change, operations):
         """Anzeige nach Commit darf eine gespeicherte Mutation nicht zurückrollen."""
@@ -65188,7 +65174,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         change = ChangeRecord(())
         change.saved = True
         change.save_result = getattr(self,'_last_save_result',None)
-        self.finish_change_ui(change, operations)
+        with self.render_pass():
+            self.finish_change_ui(change, operations)
 
     def import_csv_table(self, table, mapping, nest=True, append_to_current=False):
         """Punkte aus der Tabelle übernehmen – ein Schritt, voll zurücknehmbar."""

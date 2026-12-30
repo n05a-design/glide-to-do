@@ -112,7 +112,8 @@ def tree_signature(value, child_key, children):
     """
     raw_children = value.get(child_key)
     if isinstance(raw_children, (list, tuple)):
-        own = {key: item for key, item in value.items() if key != child_key}
+        own = value.copy()
+        own.pop(child_key, None)
         digest = hashlib.sha256(json.dumps(own, sort_keys=True, ensure_ascii=False,
                                          separators=(",", ":")).encode("utf-8"))
         # Eigene JSON-Daten enden vor einem separaten, längenkodierten Teil.
@@ -144,6 +145,11 @@ def compare_lists(entries, *, item_fields, schedulable, drawing_hash, include_ed
     Dateischreiben; nach Undo/Import wird jeder ersetzte Baum neu gelesen.
     """
     result = ListComparison({}, {}, {}, {})
+    plain_fields = tuple(f for f in item_fields if f not in ("labels", "attachments", "description"))
+    has_labels = "labels" in item_fields
+    has_attachments = "attachments" in item_fields
+    has_description = "description" in item_fields
+    scalar_types = (str, int, float, bool)
 
     def walk(points, list_id, title, parent_id, visible=True):
         signatures = []
@@ -157,10 +163,35 @@ def compare_lists(entries, *, item_fields, schedulable, drawing_hash, include_ed
             item_id = item.get("id")
             valid = visible and isinstance(item_id, str) and bool(item_id)
             if valid:
+                item_get = item.get
+                werte = {}
+                for field in plain_fields:
+                    val = item_get(field)
+                    if val is None or type(val) in scalar_types:
+                        werte[field] = val
+                    elif isinstance(val, dict):
+                        werte[field] = json.dumps(val, sort_keys=True, ensure_ascii=False) if val else "{}"
+                    elif isinstance(val, list):
+                        werte[field] = json.dumps(val, sort_keys=True, ensure_ascii=False) if val else "[]"
+                    else:
+                        werte[field] = val
+                if has_labels:
+                    lbls = item_get("labels")
+                    werte["labels"] = tuple(sorted(e for e in lbls if isinstance(e, str))) if lbls else ()
+                if has_attachments:
+                    att = item_get("attachments")
+                    werte["attachments"] = len(att) if isinstance(att, list) else 0
+                if has_description:
+                    desc = item_get("description")
+                    if desc:
+                        text = str(desc)
+                        werte["description"] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16] if text else ""
+                    else:
+                        werte["description"] = ""
                 result.items[item_id] = {
                     "list": list_id, "list_title": title, "parent": parent_id,
-                    "text": str(item.get("text") or ""),
-                    "werte": {field: history_value(item, field) for field in item_fields},
+                    "text": str(item_get("text") or ""),
+                    "werte": werte,
                 }
             children = walk(item.get("children"), list_id, title, item_id, valid)
             if include_edits:

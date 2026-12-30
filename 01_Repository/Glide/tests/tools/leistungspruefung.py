@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import statistics
+import math
 import tempfile
 import time
 
@@ -33,8 +34,8 @@ with tempfile.TemporaryDirectory(prefix='glide-performance-') as temp:
               'platform':platform.platform(), 'tk':root.tk.call('info','patchlevel'),
               'scaling':float(root.tk.call('tk','scaling')), 'font':app.ui_font_family(),
               'startup_ms':round((time.perf_counter()-start)*1000,2), 'scenarios':[],
-              'limits':'Synthetische flache Aufgaben ohne Anhänge; drei Wiederholungen; lokale Messung ohne Referenzgerät. Kein Langzeit-, Speicher- oder Mehrmonitorbenchmark.'}
-    for count in (100,1000,5000):
+              'limits':'Synthetische flache Aufgaben ohne Anhänge; eine Aufwärmrunde, zehn Wiederholungen, p95 nach Nearest Rank; lokale Messung ohne Referenzgerät. Kein Langzeit-, Speicher- oder Mehrmonitorbenchmark.'}
+    for count in (100,1000,5000,10000):
         entry = app.new_list_object(f'Messung {count}', [app.new_item(f'Aufgabe {i:05}') for i in range(count)])
         app.lists.append(entry)
         app.set_active_list(entry['id'])
@@ -42,13 +43,19 @@ with tempfile.TemporaryDirectory(prefix='glide-performance-') as temp:
             app.settings['glass_mode'] = material
             app.apply_theme()
             root.update()
+            app.refresh_tree(); root.update_idletasks()
+            assert app.save_items()
             values=[]
-            for _ in range(3):
+            saves=[]
+            for _ in range(10):
                 start=time.perf_counter(); app.refresh_tree(); root.update_idletasks()
                 values.append(round((time.perf_counter()-start)*1000,2))
-            start=time.perf_counter(); assert app.save_items(); save_ms=(time.perf_counter()-start)*1000
+                start=time.perf_counter(); assert app.save_items()
+                saves.append(round((time.perf_counter()-start)*1000,2))
             report['scenarios'].append({'items':count,'glass_mode':material,'render_ms':values,
-                                        'render_median_ms':statistics.median(values),'save_ms':round(save_ms,2)})
+                                        'render_median_ms':statistics.median(values),'render_p95_ms':sorted(values)[math.ceil(.95*len(values))-1],
+                                        'save_ms':statistics.median(saves),'save_samples_ms':saves,
+                                        'save_p95_ms':sorted(saves)[math.ceil(.95*len(saves))-1]})
         app.lists.remove(entry)
     app.release_data_lock(); app.cancel_pending_callbacks(); root.destroy()
 args.ziel.parent.mkdir(parents=True,exist_ok=True)
