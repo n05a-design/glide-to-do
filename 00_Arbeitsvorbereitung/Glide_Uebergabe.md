@@ -1,8 +1,8 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand: Glide 1.4.5 · System V1.141.46 (29.12.2026)
+## Aktueller Stand: Glide 1.4.5 · System V1.141.47 (30.12.2026)
 
-Stand 29.12.2026 · Glide 1.4.5 · Glide-System V1.141.46 · Glide Shell 0.24.2 · Glide Bento 0.12.1 · Formate 27/2/2/2
+Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Formate 27/2/2/2
 
 - **M4 integriert.** PR #326 enthält den Jahreswechsel-Testfix. PR #329 integriert die Serienprüfung aller 13 Abläufe auf Main 9b368ae0. Der identische Tree aff63fb6 wurde nativ unter macOS geprüft (52459934494). Main-Lauf 52565788691 bestanden.
 - **M5 getrennt auf codex/m5-integration.** Commit 71944602, Tree 2d28dea7, Vollprüfung Windows lokal sowie auf Windows, Linux und macOS in CI. Die persönlichen Abnahmen, die Mac-Referenzmessung und die Übernahme nach Main stehen aus. Die alten M4-Pakete nicht für M5 verwenden. [QA-Nachweise](../01_Repository/Glide/docs/07_QA_BERICHT.md).

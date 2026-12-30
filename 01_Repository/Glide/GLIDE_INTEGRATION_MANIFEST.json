@@ -6,8 +6,8 @@
     "framework_checkpoint": "fca4b1ef8272e460",
     "framework_checkpoint_status": "local-candidate-unapproved",
     "framework_checkpoint_bento": "0.10.2",
-    "shell": "0.24.2",
-    "bento": "0.12.1"
+    "shell": "0.25.0",
+    "bento": "0.13.0"
   },
   "about": {
     "contract": 1,
@@ -75,7 +75,8 @@
       "tests/unit/test_einstellungsinventar.py",
       "tests/unit/test_settings_host.py",
       "tests/integration/test_settings_glide.py",
-      "tests/integration/test_settings_view.py"
+      "tests/integration/test_settings_view.py",
+      "tests/integration/test_workspace_aussenfluchten.py"
     ],
     "components": [
       "glide_shell.settings_registry.SettingsRegistry",
@@ -96,7 +97,8 @@
     "design": "docs/DESIGN_RICHTLINIEN.md#unified-header-card-d112",
     "checks": [
       "tests/integration/test_arbeitsmodi.py",
-      "tests/integration/test_shell_demohost.py"
+      "tests/integration/test_shell_demohost.py",
+      "tests/integration/test_workspace_aussenfluchten.py"
     ],
     "exceptions": []
   },
@@ -111,7 +113,8 @@
     "checks": [
       "tests/unit/test_sidebar_host.py",
       "tests/unit/test_shell_seitenleiste.py",
-      "tests/integration/test_g62_workspace_integration.py"
+      "tests/integration/test_g62_workspace_integration.py",
+      "tests/integration/test_workspace_aussenfluchten.py"
     ],
     "exceptions": []
   }

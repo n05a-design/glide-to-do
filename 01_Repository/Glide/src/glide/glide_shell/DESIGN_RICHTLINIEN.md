@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 27.12.2026 · Glide 1.4.5 · Glide Shell 0.24.2 · Lizenz MPL-2.0
+Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.25.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -183,6 +183,13 @@ Eine Abweichung vom gemeinsamen Standard braucht einen Eintrag im Projekt mit: b
 Die Shell besitzt weder Bento-Komponenten noch Produktlogik. Eine Bento-Karte ist keine Voraussetzung für die Kopfkarte und wird nicht in sie eingebettet. Hosts richten die Außenkanten bündig an ihrem Inhaltsbereich aus und halten den bestehenden Inhalt-Werkzeug-Abstand ein. Für Glide verwendet der Host denselben globalen Karten-Innenabstand wie für seine Bento-Inhaltskacheln (`HOME_CARD_PAD_X/Y`: 18 × 15 px), auch im Kompaktslot; allgemeine Hosts leiten beide Werte aus ihren gemeinsamen Karten-Tokens ab, statt eigene Kopf-Innenränder einzuführen. Alle Überschrift-Widgets im Kopf übernehmen die semantische Kartenfläche ihrer Träger, auch nach einem Laufzeit-Themenwechsel; die Host-Fensterfläche darf nicht hinter einem Text-Widget sichtbar werden. Responsive Organisation und Fokus-/Theme-Verhalten bleiben in der Shell; die Host-Anwendung entscheidet, welche vorhandenen Inhalte sichtbar sind. Im Kompaktmodus belegt der Host den Kompaktslot der bestehenden einzeiligen Struktur; `HeaderCard` erzeugt keine zusätzliche Zeile.
 
 Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mindestens breite und schmale Größen, Tastatur-/Fokuszugänglichkeit, Fluchten mit dem Inhaltsbereich, keine Restflächen sowie Erhalt der Host-Such- und Aktionssemantik. Das komponentenspezifische Glide-Verhalten und dessen Messwerte stehen im [D112-Entscheidungsnachweis](../../../docs/ARBEITSRICHTUNG.md#d112--unified-header-card-inhaberauftrag-04122026); portable Implementierungs- und Plattformstände stehen im [Systemregister und QA-Bericht](../../../src/glide/README.md#framework-komponenten-und-showcase-abdeckung).
+
+### Globaler Außenfluchtenvertrag und Scrollbar-Viewport-Vertrag (30.12.2026)
+
+- **Gemeinsame Außenfluchten (Sollwert `0` logische Einheiten Versatz):** Die sichtbaren Außenkanten der `HeaderCard` definieren die globale Bezugsfläche. Bei sichtbarer Navigation bilden Navigation und Content gemeinsam die vorgesehene Gesamtbreite (linke Navigationskante fluchtet links, rechte Content-Kartenkante fluchtet rechts mit der `HeaderCard`); bei ausgeblendeter Navigation nutzt der Hauptinhalt die vollständige vorgesehene Breite. Globale Footer-Flächen folgen denselben Außenfluchten. Native Rundungseffekte werden gesondert nachvollziehbar dokumentiert; pauschale Toleranzerhöhungen und willkürliche optische Kompensationen sind unzulässig.
+- **Zehn verbindliche Viewport-Größen:** Globale Host-Breite, Workspace-Margin, BentoGrid-Margin, Karteninnenabstand, Canvas-Border (`borderwidth`), `highlightthickness`, tatsächliche Viewport-Breite, eingebettete Content-Breite, Scrollbar-Gutter sowie physische vs. logische Koordinaten werden sauber getrennt. Eine bereits reservierte äußere Abstandsspur darf nicht mehrfach von der Inhaltsbreite abgezogen werden.
+- **Scrollbar-Gutter-Schnittstelle:** `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` platzieren Scrollbars in der vorhandenen äußeren Abstandsspur, sodass `0 px` Layoutsprung bei wechselndem Scrollbedarf, ausreichende Klick-/Ziehflächen, keine Kartenüberlagerung, kein horizontales Clipping sowie Tastatur-, Mausrad- und Trackpad-Bedienbarkeit gewahrt bleiben.
+- **Leere Container:** Leere `WorkspaceHost.actionbar`-Leisten und leere Kompatibilitätsrahmen beanspruchen `0 px` Höhe.
 
 ### Gemeinsame Karten- und Seitenleistenflächen (FW01–FW07, Entwicklungskandidat)
 

@@ -386,6 +386,16 @@ class SettingsViewTest(unittest.TestCase):
         self.draft.set("shell.reduced_motion", True)  # kein Rückruf in zerstörte Widgets
         self.assertEqual(self.draft._listeners, [])
 
+    def test_aussenfluchten_und_scrollbar_gutter(self):
+        self.view.select("general")
+        self.pump()
+        hx1 = self.view.header_card.winfo_rootx()
+        hx2 = hx1 + self.view.header_card.winfo_width()
+        self.assertEqual(self.view.nav.winfo_rootx(), hx1)
+        self.assertEqual(self.view.category_card.winfo_rootx() + self.view.category_card.winfo_width(), hx2)
+        self.assertEqual(self.view.actions_card.winfo_rootx() + self.view.actions_card.winfo_width(), hx2)
+        self.assertEqual(self.view.scrollbar.winfo_manager(), "")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -238,7 +238,7 @@ def _fit_scroll_region(canvas, window):
         canvas.yview_moveto(0.0)
 
 
-def _bind_scroll_region(canvas, content, window):
+def _bind_scroll_region(canvas, content, window, on_change=None):
     """Coalesce geometry updates, including offscreen child destruction."""
     pending = None
     top = canvas.winfo_toplevel()
@@ -248,6 +248,8 @@ def _bind_scroll_region(canvas, content, window):
         pending = None
         if canvas.winfo_exists():
             _fit_scroll_region(canvas, window)
+            if callable(on_change):
+                on_change(*canvas.yview())
 
     def schedule(_event=None):
         nonlocal pending
@@ -431,13 +433,21 @@ class SettingsView(tk.Frame):
         self.canvas = tk.Canvas(holder, bg=bg, highlightthickness=0, bd=0)
         self.scrollbar = ThemedAutoScrollbar(holder, bg, bg, self._c("line"), self._c("text_muted"))
         self.scrollbar.set_command(self.canvas.yview)
-        self.scrollbar.pack(side="right", fill="y")
-        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.canvas.configure(yscrollcommand=self._sync_scrollbar)
         self.canvas.pack(side="left", fill="both", expand=True)
+        for seq, delta in (("<Prior>", -1), ("<Next>", 1)):
+            self.canvas.bind(seq, lambda _e, d=delta: (self.canvas.yview_scroll(d, "pages"), "break")[1], add="+")
+        self.canvas.bind("<Home>", lambda _e: (self.canvas.yview_moveto(0.0), "break")[1], add="+")
+        self.canvas.bind("<End>", lambda _e: (self.canvas.yview_moveto(1.0), "break")[1], add="+")
         self.content = tk.Frame(self.canvas, bg=bg)
         self._content_window = self.canvas.create_window(0, 0, window=self.content, anchor="nw")
-        content_scroll = _bind_scroll_region(self.canvas, self.content, self._content_window)
+        content_scroll = _bind_scroll_region(self.canvas, self.content, self._content_window,
+                                             on_change=self._sync_scrollbar)
         ScrollRouter.for_widget(self.canvas).register(self.canvas, scroll=content_scroll)
+
+    def _sync_scrollbar(self, first, last):
+        self.scrollbar.set(first, last)
+        self.scrollbar.place_in_margin(self.context.tokens.grid_margin, visible=self.scrollbar.is_scrollable())
 
     @staticmethod
     def _wrap(label, reserve=8):

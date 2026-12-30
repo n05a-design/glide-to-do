@@ -26,6 +26,8 @@ def pump():
     for _ in range(3): root.update()
 aufbauen(); pump(); grid.reflow(); pump()
 assert grid.current_columns == 3, grid.current_columns
+assert not grid._header_frame.winfo_ismapped(), "leerer Kompatibilitätsrahmen beansprucht keinen Platz"
+assert grid._columns_frame.winfo_y() == 0, grid._columns_frame.winfo_y()
 a, bb = karten["a"], karten["b"]
 assert a.winfo_rootx() + a.winfo_width() <= bb.winfo_rootx() and a.winfo_width() > bb.winfo_width() * 1.5
 for breite, spalten in ((700, 2), (400, 1), (1000, 3)):

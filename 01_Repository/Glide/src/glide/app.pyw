@@ -2810,6 +2810,7 @@ from glide_shell.custom_controls import (
     GlideScale,
     ThemedAutoScrollbar,
     bind_resize,
+    margin_scrollbar_geometry,
     paint_canvas_backdrop,
     set_backdrop_painter as _set_control_backdrop_painter,
     set_font_provider as _set_control_font_provider,
@@ -30114,10 +30115,17 @@ class ListApp:
             return
         # Im äußeren Fensterrand: Ein-/Ausblenden ändert keine Kachelbreite
         # und damit auch keine Texthöhe oder Rastergeometrie mehr.
+        canvas_x = self.home_canvas.winfo_rootx() - self.root.winfo_rootx()
+        canvas_w = self.home_canvas.winfo_width()
+        trailing = max(0, self.root.winfo_width() - (canvas_x + canvas_w))
+        bar_width, right_offset, _ = margin_scrollbar_geometry(
+            trailing, preferred_width=14, min_width=8, min_clearance=1,
+        )
+        bar_x = self.root.winfo_width() - right_offset - bar_width
         self.home_scrollbar.place(
-            x=self.home_canvas.winfo_rootx()-self.root.winfo_rootx()+self.home_canvas.winfo_width()+6,
-            y=self.home_canvas.winfo_rooty()-self.root.winfo_rooty(),
-            width=14, height=self.home_canvas.winfo_height())
+            x=max(canvas_x + canvas_w + 1, bar_x),
+            y=self.home_canvas.winfo_rooty() - self.root.winfo_rooty(),
+            width=bar_width, height=self.home_canvas.winfo_height())
 
     def _bind_home_wheel(self, widget):
         if widget in (getattr(self, '_calendar_pool', None), getattr(self, '_calendar_pool_bar', None)):

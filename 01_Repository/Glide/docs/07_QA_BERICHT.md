@@ -1,3 +1,19 @@
+## Globaler Außenfluchten- und Viewport-Vertrag (System V1.141.47, 30.12.2026)
+
+- **Umfang & Plattform:** Windows 11, Python 3.14.7, Tk 9.0.4 (`tk scaling = 1.3340`). Keine allgemeine Rendering-, Redraw- oder Lifecycle-Revision.
+- **Reproduzierte Vorher-Abweichungen (P1):**
+  - `SettingsView` (`glide_bento/settings_view.py`) und `ListApp`-Einstellungsdialog: `-14 px` rechter Versatz (`category_card`, `results_card`, `grid`) durch separat rechts gepackte Scrollbar (`pack(side="right")`) zusätzlich zu `padx=(0, grid_margin)`.
+  - `BentoDemoApp` (`glide_bento/demo.py`): `-33 px` rechter Versatz gegenüber `toolbar` durch doppelten Abzug (`tk.Scrollbar` + `-32`).
+  - `BentoGrid` (`glide_bento/grid.py`): leerer `_header_frame` beanspruchte `1 px` Höhe (`mapped=1`).
+  - `WorkspaceHost` (`glide_shell/workspaces.py`): leere `actionbar` beanspruchte `1 px` Höhe (`mapped=1`).
+  - `ListApp` (`app.pyw`): Hauptansichten (`home`, `today`, `table`, `pages`, `notes`, `drawings`, `library`, `list`) wiesen bereits `0 px` Links-/Rechtsversatz auf; `_sync_home_scrollbar` nutzte jedoch feste `+6/+14` px ohne Berücksichtigung des schmaleren `COMPACT_WINDOW_PAD_X = 10`.
+- **Nachher-Messung (P2/P3):**
+  - `SettingsView` (`640x510` und `1000x740`, `ListApp`-Einstellungsdialog): `0 px` Links-/Rechtsversatz (`d_nav_l=0`, `d_cat_r=0`, `d_res_r=0`), `0 px` Breitensprung zwischen nicht-scrollbarer und scrollbarer Kategorie, Scrollbar per `place_in_margin` in `grid_margin` (`14 px` breit, `1 px` Abstand, `0 px` Überdeckung).
+  - `WorkspaceHost`: leere `actionbar` ungemappt (`0 px`), befüllt `36 px`, nach Wechsel zurück wieder `0 px`.
+  - `BentoGrid`: leerer `_header_frame` ungemappt (`0 px`, `card_top_offset=0`), befüllt gemappt (`21 px`) und nach Leeren wieder `0 px`.
+- **Positive & 8 Negative Regressionen:** `test_workspace_aussenfluchten.py` (`11/11 OK`, alle 8 isolierten Negativregressionen Rot auf Fehlständen → Grün auf Korrektur).
+- **Offen:** Native macOS-/Aqua-Tk- und Retina-Prüfung, verbindliche M5-Mac-Referenzmessung sowie persönliche Inhaberabnahme.
+
 ## M5-Kandidat 71944602 · 29.12.2026
 
 Prüfbasis 719446029eb96b83492d10b89969593342936f78, Tree 2d28dea733bace5ba4ed4e192b0033c02ee07cae. In Main liegt M4 über PR #329. M5 ist ein separater Arbeitszweig. Keine persönliche oder öffentliche Freigabe.

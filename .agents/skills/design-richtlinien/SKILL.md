@@ -16,3 +16,13 @@ Dieser Skill ist nur der Einstieg. Die Regeln selbst stehen an einer Stelle und 
 Neue direkte Anweisungen des Inhabers zur Gestaltung dort mit Datum und Quelle eintragen, nicht hier.
 
 D115 und der M3-Messplan stehen in den zentralen Verträgen. Neue oder angefasste UI übernimmt Linksbündigkeit und gemeinsame Textachsen sowie die festgelegten Abstandsrollen.
+
+## Verbindliche Außenfluchten- und Viewport-Prüfung (30.12.2026)
+
+Bei jeder UI-Arbeit oder Designprüfung zwingend einhalten:
+- Tatsächlich sichtbare Kartenaußenkanten vermessen – niemals allein anhand von Tokenwerten oder theoretischen Containerbreiten freigeben.
+- Gesamtfläche von `HeaderCard` und Content vergleichen (`0` logische Einheiten Sollversatz; native Tk-Rundung getrennt dokumentieren).
+- Linke und rechte Außenflucht über alle Navigationszustände (`expanded`, `compact`, `hidden`) prüfen.
+- Scrollbar-Gutter (`ThemedAutoScrollbar.place_in_margin`), Canvas-Insets (`borderwidth`, `highlightthickness`) und native Skalierung einbeziehen; doppelte Außenränder und Mehrfachreservierungen verhindern.
+- Leere Actionbars (`WorkspaceHost.actionbar`) und leere Kompatibilitätsflächen (`BentoGrid._header_frame`) erkennen und auf `0 px` halten.
+- Tatsächliche produktive Ansichten prüfen und negative Regressionen ausführen; ohne gemessene Außenkanten und Negativproben keine Designfreigabe erteilen.

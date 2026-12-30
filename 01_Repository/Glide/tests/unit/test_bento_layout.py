@@ -316,6 +316,13 @@ class TestBreitenverteilung(unittest.TestCase):
         self.assertEqual(bento_data.button_rows([500, 100], 300, 8), [[1], [0]])
         self.assertEqual(bento_data.button_rows([], 300, 8), [])
 
+    def test_margin_scrollbar_geometry_never_exceeds_margin_when_wide_enough(self):
+        from glide_shell.custom_controls import margin_scrollbar_geometry
+        self.assertEqual(margin_scrollbar_geometry(16), (14, 1, 0))
+        self.assertEqual(margin_scrollbar_geometry(12), (10, 1, 0))
+        self.assertEqual(margin_scrollbar_geometry(10), (8, 1, 0))
+        self.assertEqual(margin_scrollbar_geometry(4), (8, 0, 4))
+
 
 if __name__ == "__main__":
     unittest.main()

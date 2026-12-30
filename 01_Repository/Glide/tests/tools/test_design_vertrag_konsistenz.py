@@ -104,6 +104,8 @@ def pruefe_designvertrag_inhaltlich(shell_text, docs_text):
         "CommandHistory",
         "clamp",
         "format_geometry",
+        "place_in_margin",
+        "margin_scrollbar_geometry",
     ]
     for iface in schnittstellen:
         if iface not in shell_text:
@@ -120,9 +122,15 @@ def pruefe_designvertrag_inhaltlich(shell_text, docs_text):
     if "#9E4AC8" in abschnitt_1_2:
         fehler.append("Glide-Markenfarbe '#9E4AC8' unzulässig als universelle Shell-Regel deklariert")
 
-    # Abschnitt 4 muss die Domänenfreiheit des Hosts garantieren
+        # Abschnitt 4 muss die Domänenfreiheit des Hosts garantieren
     if "## 4." not in shell_text or "Markenidentität" not in shell_text:
         fehler.append("Abschnitt 4 (Gestaltungsfreiheit des Hosts) fehlt oder ist unvollständig")
+
+    for pflicht_abschnitt in ("Globaler Außenfluchtenvertrag", "Scrollbar", "highlightthickness"):
+        if pflicht_abschnitt not in shell_text:
+            fehler.append(f"Pflichtregel '{pflicht_abschnitt}' fehlt im Shell-Designvertrag")
+        if pflicht_abschnitt not in docs_text:
+            fehler.append(f"Pflichtregel '{pflicht_abschnitt}' fehlt in Haupt-Designrichtlinien")
 
     return fehler
 

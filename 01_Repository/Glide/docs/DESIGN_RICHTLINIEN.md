@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 27.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.46 · Glide Shell 0.24.2 · Glide Bento 0.12.1
+Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -124,6 +124,35 @@ Responsive Zustände verwenden die vorhandenen Schwellen und Umhängemechanismen
 **D32 Option A (06.12.2026):** Bei mittlerer Schrift und 1280 × 800 Tk-Einheiten beträgt die Grenze bis Tk-Skalierung 1,3873 weiterhin 120. Darüber gilt `floor(120 × max(1, s / 1,3873))`, höchstens ein Fünftel der tatsächlichen Fensterhöhe. Die Abrundung erfolgt in Tk-Koordinaten. 1280 × 840 wird zusätzlich gemessen. Bei 860 × 700 und großer Schrift gelten Erreichbarkeit und Lesbarkeit. Die Tk-Skalierung ist keine physische Retina-Pixelzahl. Die 20-Prozent-Kappe lässt nach der permanenten Kopfbedienung mindestens 80 Prozent Fensterhöhe. Inhaltsbeginn und Erreichbarkeit sind getrennt zu prüfen. Dieses Host-Budget ändert weder die HeaderCard-Komponente noch die Referenzmaße für Suche und Werkzeuge.
 
 Für D32 misst der Host die tatsächlich belegte Unterkante bei 1280 × 800. Titel- und Kennzahlenzeile übernehmen die vollständigen Tk-Schriftmaße ohne zusätzlichen pauschalen Höhenpixel. Die optionalen Slots behalten den eigenen Platzbedarf samt Werkzeugrahmen und Andockabstand. Bei jeder Übernahme dieselbe Geometrie mit nativer Tk-Laufzeit, abweichender DPI, Größenwechseln, Theme-Wechsel und DE/EN prüfen.
+
+<a id="globaler-aussenfluchtenvertrag"></a>
+#### Globaler Außenfluchtenvertrag (Präzisierung D112, 30.12.2026)
+
+- Die sichtbaren Außenkanten der `HeaderCard` definieren die globale Bezugsfläche.
+- Bei sichtbarer Navigation bilden Navigation und Content gemeinsam die vorgesehene Gesamtbreite: Die linke Außenkante der Navigation fluchtet mit der linken Headerkante (bzw. bei Host-Anordnung mit der HeaderCard-Bezugsfläche im jeweiligen Workspace-Layout), und die rechte äußere Content-Kartenkante fluchtet mit der rechten Headerkante.
+- Bei ausgeblendeter Navigation nutzt der Hauptinhalt die vollständige vorgesehene Breite.
+- Globale Footer-Flächen (z. B. `actions_card` in `SettingsView`) orientieren sich entsprechend ihrer Layoutrolle an denselben Außenfluchten.
+- Vorgesehene Abstände zwischen Navigation und Content (`gap_relaxed`) bleiben erhalten.
+- Inhaltskarten verwenden die vollständige ihrer Rasterrolle zugewiesene Breite; mehrspaltige Raster (`BentoGrid`) nutzen ihre vorgesehene Gesamtbreite vollständig. Fachlich begründete innere Proportionen bleiben zulässig.
+- **Normativer Sollwert:** `0` logische Einheiten Versatz für gemeinsame Außenfluchten. Native Tk-Rundungseffekte werden gesondert nachvollziehbar dokumentiert; pauschale Toleranzerhöhungen und willkürliche optische Kompensationen sind unzulässig.
+- **Leere Container (D32, D112, D115):** Leere Kopfcontainer, leere `WorkspaceHost.actionbar`-Leisten und leere Kompatibilitätsrahmen (`BentoGrid._header_frame`) bleiben im Leerzustand ausgeblendet (`0 px` Höhe) und beanspruchen keinen unbeabsichtigten vertikalen Raum.
+
+<a id="scrollbar-und-viewport-vertrag"></a>
+#### Scrollbar- und Viewport-Vertrag (30.12.2026)
+
+Verbindlich zu unterscheiden sind zehn getrennte Größen:
+1. Globale Host-Breite.
+2. Workspace-Margin (`WINDOW_PAD_X` / `grid_margin`).
+3. BentoGrid-Margin (`BentoGridSpec.margin`).
+4. Karteninnenabstand (`HOME_CARD_PAD_X/Y`, `card_padding_x/y`).
+5. Canvas-Border (`borderwidth`).
+6. `highlightthickness` (Fokusrahmenstärke eines Canvas/Widgets).
+7. Tatsächliche Viewport-Breite (`canvas.winfo_width()`).
+8. Eingebettete Content-Breite (`window`-Item-Breite im Canvas).
+9. Scrollbar-Gutter (Spur im vorhandenen äußeren Rand, `ThemedAutoScrollbar.place_in_margin` / `margin_scrollbar_geometry`).
+10. Physische und logische Koordinaten (`tk scaling`).
+
+Eine bereits reservierte äußere Abstandsspur darf nicht mehrfach von der Inhaltsbreite abgezogen werden (insbesondere keine separat rechts gepackte Scrollbar `pack(side="right")` zusätzlich zu `padx=(0, grid_margin)`). Die zentrale Lösung gewährleistet: vollständige vorgesehene Inhaltsbreite, bedienbare Scrollbars mit ausreichender Klick- und Ziehfläche, keine Überlagerung von Karten oder Aktionen, kein horizontales Clipping, keine Layoutsprünge bei wechselndem Scrollbedarf (`0 px` Breitenänderung), Erreichbarkeit sämtlicher Inhalte, Tastatur-/Mausrad-/Trackpad-Bedienbarkeit, sichtbaren Fokus und ausreichenden Kontrast sowie korrekte native Skalierung. Keine parallelen konkurrierenden Scrollsysteme entwickeln (`ScrollRouter`, `ThemedAutoScrollbar`).
 
 ### Über-Dialoge und kategorisierte komplexe Dialoge (D111, 03.12.2026)
 

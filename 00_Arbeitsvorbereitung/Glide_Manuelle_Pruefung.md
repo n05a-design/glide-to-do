@@ -30,6 +30,8 @@ Je Schritt Plattform, Quellcommit, Sprache, Theme, Fenstergröße, Skalierung/DP
 
 ## Unified Header Card – D112 (native Sicht- und Bedienabnahme offen)
 
+- [ ] **Außenfluchten- und Scrollbar-Gutter-Prüfung (30.12.2026):** In allen produktiven Ansichten und im Einstellungsdialog (`SettingsView`) sichtbare linke/rechte Kartenaußenkanten gegenüber der `HeaderCard` (`0` logische Einheiten Versatz) über `expanded`/`compact`/`hidden` Navigation, ohne und mit Scrollbedarf (kein Layoutsprung), sowie Bedienbarkeit und Randabstand der Scrollbar im Normal- und Kompaktmodus prüfen.
+
 <a id="windows-abnahme-141"></a>
 
 ### Windows-Abnahme 1.4.1 – Ergebnisse eintragen
