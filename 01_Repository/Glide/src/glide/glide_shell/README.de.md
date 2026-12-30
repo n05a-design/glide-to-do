@@ -1,6 +1,6 @@
 # Glide Shell – Anleitung für Folgeprojekte
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.25.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.12.25
+Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.26.0 (kompatibel seit 0.6.2) · Softwarekatalog 2026.12.25
 
 **Pflegeprozess Softwarekatalog & Markenressourcen (seit 0.12.0):** `ECOSYSTEM_CATALOG.json` und die zugehörigen Markenressourcen unter `glide_shell/brand_assets/<id>.{svg,png}` werden versioniert und vollständig offline im Framework gepflegt (keine Laufzeitabfrage von GitHub). Änderungen an Produktbeschreibungen, Logos oder neuen Ökosystem-Produkten erfolgen zentral in Glide: (1) offizielle GitHub-Beschreibung mit Abrufdatum prüfen und EN + DE aktualisieren, (2) freigegebenes Original-SVG per SHA-256 verifizieren, ggf. externe `<!DOCTYPE>`-Deklarationen entfernen (`symbols.inspect_svg` muss bestehen) und 256-px-PNG-Fallback erzeugen (`symbols.inspect_png` muss bestehen), (3) `catalog_version` anheben, (4) `test_ecosystem_bausteine.py`, `test_framework_checkpoint.py` und `test_framework_aktualisierung.py` prüfen und über einen neuen Framework-Checkpoint an Folgeprojekte ausrollen.
 
@@ -11,7 +11,7 @@ Die Glide Shell ist das wiederverwendbare Tk-Fundament aus [Glide](../../../READ
 Diese Anleitung beschreibt die Nutzung. Maßgeblich für Grenzen und Entscheidungen ist das [Shell-Konzept §7](../../../docs/GLIDE_SHELL_FRAMEWORK_KONZEPT.md#7-paket-glide_shell-und-übernahme-in-folgeprojekte-d95-20112026).
 
 
-D115 führt Linksbündigkeit und gemeinsame Abstandsrollen für Folgeprojekte. [Portabler Designvertrag](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Seit Shell 0.25.0 platzieren `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` Scrollbars in der vorhandenen äußeren Abstandsspur (0 px Inhaltsversatz), und `WorkspaceHost` blendet leere `actionbar`-Leisten aus.
+D115 führt Linksbündigkeit und gemeinsame Abstandsrollen für Folgeprojekte. [Portabler Designvertrag](DESIGN_RICHTLINIEN.md#d115--left-aligned-text-and-shared-spacing). Seit Shell 0.26.0 platzieren `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` Scrollbars in der vorhandenen äußeren Abstandsspur (0 px Inhaltsversatz), und `WorkspaceHost` blendet leere `actionbar`-Leisten aus.
 
 ## Voraussetzungen
 

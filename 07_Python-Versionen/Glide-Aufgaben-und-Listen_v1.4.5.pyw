@@ -28583,8 +28583,8 @@ class ListApp:
     SIDEBAR_LISTS_GAP = glide_design.SPACING[8]
     SIDEBAR_HEADER_BOTTOM_GAP = 0
     # Zeilenhöhe der Seitenleistenbäume (vorher 34 px für beide).
-    SIDEBAR_ROW_HEIGHT = 30
-    SYSTEM_ROW_HEIGHT = 28
+    SIDEBAR_ROW_HEIGHT = glide_design.ROW_HEIGHTS["navigation"]
+    SYSTEM_ROW_HEIGHT = glide_design.ROW_HEIGHTS["compact"]
 
     def sidebar_section_open(self, key):
         if key not in self.SIDEBAR_SECTIONS:
@@ -54178,8 +54178,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             editor.text.focus_set()
         return "break"
 
-    def render_overview_sections(self, innen, abschnitte):
-        return glide_overview.render_sections(self, innen, abschnitte, app_font)
+    def render_overview_sections(self, innen, abschnitte, *, row_role="row.standard"):
+        return glide_overview.render_sections(self, innen, abschnitte, app_font, row_role=row_role)
 
     def render_pages_page(self):
         """Seitenübersicht: Favoriten, Zuletzt und alle Seiten – nur Seiten."""
@@ -54203,6 +54203,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         favoriten = [nach_id[i] for i in (self.settings.get("page_favorites") or []) if i in nach_id]
         zuletzt = [nach_id[i] for i in (self.settings.get("page_recent") or []) if i in nach_id][:6]
 
+        row_h = glide_overview.overview_row_height(self, app_font, "row.compact")
+
         def zeilen(eintraege):
             ergebnis = []
             for entry in eintraege:
@@ -54210,7 +54212,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
                 def stern(master, lid=entry["id"], favorit=favorit):
                     knopf = self.make_square_symbol_button(master, self.ICONS["favorite_on" if favorit else "favorite_off"],
-                                                           lambda: self.toggle_page_favorite(lid), size=34,
+                                                           lambda: self.toggle_page_favorite(lid), size=row_h,
                                                            color_key="muted", surface="card", outline=True)
                     self.add_tooltip(knopf, glide_i18n.t("ui.build_page_menu.remove_from_favorites", "Aus Favoriten entfernen") if favorit else glide_i18n.t("ui.build_page_menu.add_to_favorites", "Zu Favoriten hinzufügen"))
                     return knopf
@@ -54237,7 +54239,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("ui.render_pages_page.favorites", "Favoriten"), zeilen(favoriten), glide_i18n.t("ui.render_pages_page.no_favorites_yet_in", "Noch keine Favoriten – in einer Seite unter „Mehr“ oder hier mit ☆.")),
             (glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet"), zeilen(zuletzt), glide_i18n.t("ui.render_pages_page.no_page_opened_yet", "Noch keine Seite geöffnet.")),
             (glide_i18n.t("ui.render_pages_page.all_pages", "Alle Seiten"), zeilen(alle), glide_i18n.t("ui.render_pages_page.no_pages_yet_new", "Noch keine Seiten. „Neue Seite“ oder einen KI-Bericht "
-                                          "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))))
+                                          "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))),
+            row_role="row.compact")
         glide_overview.finish_page(self, karte)
 
     def remember_recent_page(self, list_id):

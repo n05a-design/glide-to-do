@@ -1,6 +1,6 @@
 # Portabler Designvertrag für Folgeprojekte der Glide Shell
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.25.0 · Lizenz MPL-2.0
+Stand 30.12.2026 · Glide 1.4.5 · Glide Shell 0.26.0 · Lizenz MPL-2.0
 
 Dieses Dokument definiert den verbindlichen, transportablen Gestaltungs- und Interaktionsvertrag für alle Anwendungen, die die **Glide Shell** als UI-Fundament einsetzen. Es ist offline-fähig und unabhängig vom Glide-Hauptrepository nutzbar.
 
@@ -190,6 +190,12 @@ Abnahme umfasst Themewechsel, dynamisches Ein-/Ausblenden vorhandener Zeilen, mi
 - **Zehn verbindliche Viewport-Größen:** Globale Host-Breite, Workspace-Margin, BentoGrid-Margin, Karteninnenabstand, Canvas-Border (`borderwidth`), `highlightthickness`, tatsächliche Viewport-Breite, eingebettete Content-Breite, Scrollbar-Gutter sowie physische vs. logische Koordinaten werden sauber getrennt. Eine bereits reservierte äußere Abstandsspur darf nicht mehrfach von der Inhaltsbreite abgezogen werden.
 - **Scrollbar-Gutter-Schnittstelle:** `ThemedAutoScrollbar.place_in_margin` und `margin_scrollbar_geometry` platzieren Scrollbars in der vorhandenen äußeren Abstandsspur, sodass `0 px` Layoutsprung bei wechselndem Scrollbedarf, ausreichende Klick-/Ziehflächen, keine Kartenüberlagerung, kein horizontales Clipping sowie Tastatur-, Mausrad- und Trackpad-Bedienbarkeit gewahrt bleiben.
 - **Leere Container:** Leere `WorkspaceHost.actionbar`-Leisten und leere Kompatibilitätsrahmen beanspruchen `0 px` Höhe.
+
+### Globales dimensionales Designsystem (D125, Shell 0.26.0)
+
+- **Kanonischer Vertrag:** `glide_shell.design_contract` (`DESIGN_CONTRACT_VERSION = 2`) definiert die verbindlichen Rollen für Abstände (`space.*`, `inset.*`), Typografie (`type.*`), Zeilenhöhen (`row.compact` `28`, `row.navigation` `30`, `row.standard` `34`, `row.task` `36`, `row.table` `38`, `row.expanded` `48`), Bedienflächen (`control.*`, `chrome.*`, `surface.*`), Breiten (`width.*`) und Breakpoints (`breakpoint.*`).
+- **Verbindliche Zeilenhöhenberechnung:** `design_contract.row_height(role_name, *, linespace=0, icon_height=0, padding_y=None, focus_width=None)` berechnet `max(Rollen-Mindesthöhe, max(linespace, icon_height) + 2*padding_y + 2*focus_width)`. Zeilen dürfen Text, Symbole und Fokusrahmen niemals abschneiden und wachsen bei größerer Schrift/DPI automatisch.
+- **Skalierung & Übertragbarkeit:** Hosts und Consumer übernehmen Rollen direkt über `design_contract` bzw. `glide_bento.design_projection`, unterscheiden strikt zwischen `geometry`, `font` und `fixed` und prüfen gerenderte Geometrie sowie negative Regressionen.
 
 ### Gemeinsame Karten- und Seitenleistenflächen (FW01–FW07, Entwicklungskandidat)
 

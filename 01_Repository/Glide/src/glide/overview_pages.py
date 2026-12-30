@@ -9,10 +9,11 @@ Aufforderung (UX-05).
 """
 import sys
 import tkinter as tk
+from tkinter import font as tkfont
 
 import i18n as glide_i18n
 from content_search import search_key
-from glide_shell import text_fit
+from glide_shell import design_contract, text_fit
 
 
 def matching_sections(sections, query):
@@ -55,7 +56,17 @@ def no_match_action(app):
     return text, app.submit_overview_search
 
 
-def render_sections(app, parent, sections, font):
+def overview_row_height(app, font, row_role="row.standard", *, icon_height=None):
+    """Kanonische Zeilenhöhe einer Übersichtszeile aus Rolle, Schriftmetrik und Symbolgröße (D125)."""
+    try:
+        linespace = tkfont.Font(root=app.root, font=font(10)).metrics("linespace")
+    except (tk.TclError, AttributeError, TypeError):
+        linespace = 0
+    icon_h = design_contract.value("icon.default") if icon_height is None else icon_height
+    return design_contract.row_height(row_role, linespace=max(0, int(linespace)), icon_height=icon_h)
+
+
+def render_sections(app, parent, sections, font, *, row_role="row.standard"):
     """Alle Abschnitte einer Übersicht als eine Tabelle (29.09.2026).
 
     Knöpfe und Hinweise fluchten über alle Abschnitte: Vorher stand jede Zeile
@@ -66,6 +77,10 @@ def render_sections(app, parent, sections, font):
     table = tk.Frame(parent, bg=theme["card"])
     table.pack(fill="x")
     table.columnconfigure(1, weight=1)
+    row_h = overview_row_height(app, font, row_role)
+    gap_ctrl = design_contract.value("space.control")
+    gap_hair = design_contract.value("space.hair")
+    min_w = design_contract.value("width.content_min")
     number = 0
     if not sections:
         app.make_inline_action_label(table, *no_match_action(app)).grid(
@@ -81,15 +96,15 @@ def render_sections(app, parent, sections, font):
             number += 1
         for extra, label, command, hint in rows:
             if extra is not None:
-                extra(table).grid(row=number, column=0, padx=(0, 8), pady=2)
-            button = app._make_dialog_button(table, label, command, "muted", width=420, height=34)
+                extra(table).grid(row=number, column=0, padx=(0, gap_ctrl), pady=gap_hair)
+            button = app._make_dialog_button(table, label, command, "muted", width=min_w, height=row_h)
             button.text_anchor = "w"
             # Ein Objektname ist keine Knopfbeschriftung: Er nutzt die Zeile (H4, D61).
             button.text_limit = sys.maxsize
-            button.grid(row=number, column=1, sticky="ew", pady=2)
+            button.grid(row=number, column=1, sticky="ew", pady=gap_hair)
             if hint:
                 tk.Label(table, text=hint, bg=theme["card"], fg=theme["muted"], font=font(9),
-                         anchor="e").grid(row=number, column=2, sticky="e", padx=(8, 0), pady=2)
+                         anchor="e").grid(row=number, column=2, sticky="e", padx=(gap_ctrl, 0), pady=gap_hair)
             number += 1
     return table
 

@@ -4,6 +4,7 @@
 
 Unveröffentlicht. Öffentliche Referenz bleibt 1.4.1. Der Stand vom 30.12.2026 enthält M4, M5 und die Designkorrektur (V1.141.47, Shell 0.25.0, Bento 0.13.0, Skill 1.6, Formate 27/2/2/2).
 
+- **D125 Globales dimensionales Designsystem & kompakte Seitenliste (`V1.141.48`, separater Branch `feat/dimensional-design-system`):** `glide_shell.design_contract` auf `DESIGN_CONTRACT_VERSION = 2` (55 semantische Rollen + `row_height()`), Shell `0.26.0`, Bento `0.14.0`; `PAGES_VIEW` nutzt `row.compact` (`28 px` statt `34 px` bei Standardschrift, `-17,6 %`) mit synchronem Stern-Button (`28 × 28 px`) und automatischem Schrift-/DPI-Wachstum ohne Veränderung der übrigen Ansichten. Statische Konformität (`T431`) und 12 Negativregressionen (`T432`) ergänzt.
 - Einstellungen behalten ihre Kartenbreite beim Kategorienwechsel. Die Scrollleiste nutzt den Rand. Leere Aktions- und Kopfzeilen belegen keine Resthöhe.
 - Speichern und Abhaken großer Aufgabenlisten wurden beschleunigt. Die persönliche Mac-Referenzmessung steht aus.
 

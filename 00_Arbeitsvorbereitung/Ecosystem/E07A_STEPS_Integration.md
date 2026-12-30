@@ -208,6 +208,12 @@ Nach Qualifizierung und Freigabe des neuen Checkpoints (`Shell 0.25.0`, `Bento 0
 3. Zentrale `SettingsView`- und `BentoGrid._header_frame`-Korrekturen ohne doppelte hostseitige Randkompensation übernehmen.
 4. Sichtbare Kartenaußenkanten (`0` logische Einheiten Sollversatz gegen `HeaderCard`), Navigationszustände und Negativregressionen in den STEPS-Prüfungen verankern.
 
+## 10b. Übertragbarkeit des dimensionalen Designsystems (D125, Shell 0.26.0 / Bento 0.14.0)
+
+- **Zentrale Rollen (`design_contract` v2 / `design_projection`):** Abstände (`space.*`, `inset.*`), Typografie (`type.*`), Zeilenhöhen (`row.compact`..`row.expanded`, berechnet über `design_contract.row_height()`), Bedienhöhen (`control.*`, `chrome.*`), Breiten (`width.*`) und Breakpoints (`breakpoint.*`).
+- **Produktentscheidungen in STEPS:** Fachspezifische Domänenansichten (z. B. Sequenzer/KeyboardDock/Notenraster) bleiben fachlich eigenständig (`EXCLUDED`); allgemeine Listen-, Navigations-, Dialog- und Einstellungsflächen nutzen die zentralen Rollen ohne parallele lokale Pixelkonstanten.
+- **Pflichtprüfungen & Pin-Schutz:** Bei späterer Übernahme aus einem neu qualifizierten Checkpoint bleiben der produktive Pin (`93c5cccf56c69cf0`) bis zur ausdrücklichen Freigabe unverändert; neue Komponenten weisen Konformität über `design_contract.validate()`, `glide_shell.conformance` und gerenderte Geometrieprüfungen nach.
+
 ## 10. Herkunft früherer Fassungen
 
 Dieser Abschnitt ist reine Geschichte. Der vollständige frühere Wortlaut steht im [Stand v1.4.1](https://github.com/n05a-design/glide-to-do/blob/effa859ac649b7bea8a0a08b3ab7e3ef8f4ba643/00_Arbeitsvorbereitung/Ecosystem/E07A_STEPS_Integration.md).

@@ -228,6 +228,7 @@ SHELL_MODULE = {
         "value": ["name"],
         "names": ["prefix"],
         "scaled_font_size": ["nominal", "step"],
+        "row_height": ["role_name", "linespace", "icon_height", "padding_y", "focus_width"],
         "validate": [],
     },
     "color_roles": {
