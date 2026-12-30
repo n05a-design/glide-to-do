@@ -8,7 +8,7 @@ Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierun
 
 ## Release-Gate v1.4.5
 
-**Gesperrt für die Veröffentlichung.** Umfang eingefroren auf M4, M5 und die Außenfluchtenkorrektur. Nur belegte Fehler, Prüfungen und Auslieferung bleiben im Umfang. Die Produktbasis ist c5533a706d42268f8eb6140c48c7b6adff36cd93 (Tree c8dee817cad671a30a7724b945a96587b3ab8da1). Ein späterer Integrationscommit braucht eigene Zuordnung der Prüfeingaben.
+**Gesperrt für die Veröffentlichung.** Umfang eingefroren auf M4, M5 und die Außenfluchtenkorrektur. Nur belegte Fehler, Prüfungen und Auslieferung bleiben im Umfang. Die Produktbasis ist c5533a706d42268f8eb6140c48c7b6adff36cd93 (Tree c8dee817cad671a30a7724b945a96587b3ab8da1); die ergänzende Consumer-Qualifikation (Fokus-Inset, `extra_inset`, G4/G5, `tools/glide_layout_qa.py`) liegt auf `d5694c4088221363c9cce4797fe24eb50e9b84c9` (Checkpoint `64fd8fe2c2d73ee5`, lokal qualifiziert, nicht freigegeben). Ein späterer Integrationscommit braucht eigene Zuordnung der Prüfeingaben.
 
 | Stufe | Stand und notwendiger Nachweis |
 |---|---|

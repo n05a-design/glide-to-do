@@ -3,9 +3,9 @@
   "version": 1,
   "host": "glide",
   "provenance": {
-    "framework_checkpoint": "fca4b1ef8272e460",
+    "framework_checkpoint": "64fd8fe2c2d73ee5",
     "framework_checkpoint_status": "local-candidate-unapproved",
-    "framework_checkpoint_bento": "0.10.2",
+    "framework_checkpoint_bento": "0.13.0",
     "shell": "0.25.0",
     "bento": "0.13.0"
   },
