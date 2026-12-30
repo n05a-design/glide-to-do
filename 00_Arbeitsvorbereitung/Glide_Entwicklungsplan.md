@@ -1,5 +1,9 @@
 # Glide – Entwicklungsplan und Aufgabenstand
 
+## Vorrang ab 30.12.2026
+
+[Release-Gate 1.4.5](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v145) für die eigenständige Vorabversion. M5 ist über PR #330 und #331 integriert. Nach der Designkorrektur folgen ausschließlich Qualifizierung und Freigabe. Nach der Veröffentlichung folgen die persönliche M5-Mac-Referenz, M6-P1 bis P4 und M7 für 1.5.0. G6.5 bleibt zurückgestellt.
+
 ## HQA – lokale Produktabnahme 1.4.0
 
 Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA_Verbesserungsregister.md). Technische Nachweise mit Commit-Zuordnung stehen im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md#lokale-freigabeprüfung-für-glide-140-23122026).

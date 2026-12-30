@@ -14,6 +14,16 @@
 - **Positive & 8 Negative Regressionen:** `test_workspace_aussenfluchten.py` (`11/11 OK`, alle 8 isolierten Negativregressionen Rot auf Fehlständen → Grün auf Korrektur).
 - **Offen:** Native macOS-/Aqua-Tk- und Retina-Prüfung, verbindliche M5-Mac-Referenzmessung sowie persönliche Inhaberabnahme.
 
+### Nachprüfung für das Release-Gate 1.4.5
+
+M5 ist über #330 und #331 integriert. Die nachfolgenden historischen Einträge zu 71944602 beschreiben den damaligen Stand.
+
+- **P1–P3** siehe Messungen oben. Die Demo hatte einen separaten doppelten Breitenabzug. Die Hauptansichten behalten den gemeinsamen Rand. Der vertikale Rest im Bento-Kopf ist unabhängig von der Scrollleiste.
+- **P4** In task-389 bestanden Außenfluchten, Bento-Integration und Bento-Referenzhost mit Exit 0. Shell-Referenzhost meldete Exit 1 mit zwei Fehlern. Task-403 bestand dessen Nachtest, Demohost, beide Einstellungsprüfungen, Bento-Layout, D115, Shell-Konformität (zwei übersprungen) und Designkonsistenz. Shell-Übernahme meldete Exit 1 mit einem Fehler und einer Auslassung. Task-407 bestand die Übernahme mit einer Auslassung sowie G6.2. Startseite meldete Exit 5 ohne Tests. Task-412 bestand den Skriptaufruf und die Hauptansichten. Für die früheren Fehler fehlen belastbare Einzelursachen.
+- **P5** Die erste Vollprüfung endete nach Schritt 98 ohne Gesamtcode. Der eingefrorene Nachlauf auf c5533a70 stoppte mit Exit 1 bei test_ui39 (Fokus None, erste Dropdown-Öffnung). 21 Schritte ausgeführt, einer fehlgeschlagen, 145 übersprungen. Fachlogik 1.836 Tests einschließlich fünf Auslassungen. Ein Einzelaufruf mit nicht unterstütztem -v endete mit 2. Der reguläre Einzelaufruf bestand beide Themes mit Exit 0. Kein Eingriff in die Fokuslogik.
+- **Regressionen** Die ursprünglichen 11 grünen Tests waren für die Höhe unzureichend. Eine positive Kontrolle scheiterte bei Fall 5 an 200 px Navigation und bei Fall 6 an 400 px Spaltenbreite (Exit 1). Die Höhenprüfung ist jetzt separat. Windows 11, Python 3.14.7, Tk 9, 11/11 in 48,576 s, Exit 0. Geprüft werden der rechte Breitenverlust, doppelte Innenabstände, Canvas-Rand, schmale sichtbare Karte, leere Aktionsleiste, leerer Bento-Kopf, Breitenverlust beim Kategorienwechsel und überdeckende Scrollleiste. Die Suite bleibt in tests/tools/pruefen.py registriert.
+- **P6** Task-379 bestand strenge Grundstufe und M5-Kurzprobe (9,1 s). Kein neuer allgemeiner Leistungsnachweis. Der damalige lokale Export 39796b1ab830b836… basierte auf 6c4b2c3a mit Änderungen. Der reproduzierte Format-2-Export 4202ee62510605b7f8bff603e7bdd2e9269ccceab76e9569514100e978c6e328 aus c5533a706d42268f8eb6140c48c7b6adff36cd93 hat 75 identische Inventareinträge in zwei Exporten. Shell 0.25.0 ist Mindeststand für Bento 0.13.0. Übernahme nur nach nativer Host-Prüfung und eigener Freigabe mit shell_uebernehmen.py und gesicherter Rückkehr zum vorherigen Host-Stand. Der historische Checkpoint 93c5cccf bleibt unverändert.
+
 ## M5-Kandidat 71944602 · 29.12.2026
 
 Prüfbasis 719446029eb96b83492d10b89969593342936f78, Tree 2d28dea733bace5ba4ed4e192b0033c02ee07cae. In Main liegt M4 über PR #329. M5 ist ein separater Arbeitszweig. Keine persönliche oder öffentliche Freigabe.

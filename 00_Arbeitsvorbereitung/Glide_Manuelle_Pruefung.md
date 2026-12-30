@@ -1,5 +1,15 @@
 # Manuelle Prüfung – Glide
 
+## Persönliche Freigabe 1.4.5 · offen
+
+Je Ergebnis Paketname, SHA-256, Commit, Betriebssystem, Runtime, Skalierung, Datum, Befund und Bestätigung eintragen. Nur isolierte Testdaten verwenden.
+
+- Windows und Mac jeweils R13 Livefilter und Enter in allen fünf Bereichen, R14 Textachsen und Aufgabe vor Ort, R15 Notizbuchsuche und farbiges Zeitraumzeichen bei Platzmangel.
+- R16 nur Windows bei echten 150 oder 200 % im kleinsten Fenster. Kalender, Vorlagen, Listen und Ordner sowie Verspätet vollständig über sichtbare Aktionen oder Mehr bedienen.
+- Beide Systeme schmal und breit prüfen. Kopf und Karten fluchten links und rechts. In den Einstellungen kurze und lange Kategorien wechseln, suchen und scrollen. Kein Breitensprung, kein Überdecken, keine Leerhöhe nach dem Ausblenden der Werkzeuge.
+- Neuinstallation und isolierter Start, anschließend getrenntes Update von 1.4.1. Testaufgabe mit Anhang speichern, neu starten, Sicherung wiederherstellen und Inhalt samt Anhang vergleichen. Warnungen bei unsignierten Paketen festhalten.
+- Retina, Screenreader, Dock unten und zweiter Monitor bleiben ohne Einzelbeleg offen. Die M5-Leistungsmessung separat erfassen.
+
 Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Inhaltsstand damals (08.12.2026): Glide 1.3.1, Glide-System V1.124.1 · Shell 0.14.1 · Bento 0.5.7
 
 > **Inhaberbestätigung M1 (17.12.2026):** Die persönliche macOS-Abnahme (alle sechs vorgesehenen Bereiche) sowie die persönliche Windows-A10-Abnahme des qualifizierten `main`-Commits `e7705836` wurden am 17.12.2026 durch den Inhaber als bestanden bestätigt und als Freigabe für die produktive lokale G6.2-Integration auf `735bf214` (System `V1.138`) hinterlegt. Diese Bestätigung gilt ausschließlich für den `main`-Stand `e7705836`; für den neuen produktiv integrierten G6.2-Kandidaten (einschließlich Screenreader-/Sichtprüfung aller drei Seitenleistenzustände in `ListApp`) bleibt eine erneute Abnahme offen.

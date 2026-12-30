@@ -116,6 +116,11 @@ def assert_outer_alignment(
             if not (sb_x2 <= box[0] or sb_x1 >= box[2] or sb_y2 <= box[1] or sb_y1 >= box[3]):
                 raise AssertionError(f"Scrollbar überlagert Inhaltskarte: sb={(sb_x1, sb_y1, sb_x2, sb_y2)} card={box}")
 
+    assert_empty_rows(actionbar=actionbar, bento_grid=bento_grid)
+
+
+def assert_empty_rows(*, actionbar=None, bento_grid=None):
+    """Prüft die vertikale Resthöhe unabhängig von Navigation und Spaltenzahl."""
     if actionbar is not None:
         if not actionbar.winfo_children() and actionbar.winfo_ismapped() and actionbar.winfo_height() > 0:
             raise AssertionError(f"Leere Actionbar beansprucht Höhe {actionbar.winfo_height()} px")
@@ -177,7 +182,7 @@ class NegativeRegressionTests(_TkBase):
             sv.scrollbar.pack(side="right", fill="y")
             sv.canvas.pack(side="left", fill="both", expand=True)
             _pump(win, 6)
-            with self.assertRaises(AssertionError):
+            with self.assertRaisesRegex(AssertionError, "^Rechte Inhaltsflucht verletzt"):
                 assert_outer_alignment(sv.header_card, sv.header_card, [sv.category_card], nav_widget=sv.nav, scrollbar=sv.scrollbar, host_window=win)
 
     def test_negative_2_double_workspace_padding(self):
@@ -193,7 +198,7 @@ class NegativeRegressionTests(_TkBase):
         card = BentoCard(inner_wrap, BentoContext(theme=color_roles.complete(roles)), title="Card")
         card.pack(fill="x")
         _pump(win)
-        with self.assertRaises(AssertionError):
+        with self.assertRaisesRegex(AssertionError, "^Linke Inhaltsflucht"):
             assert_outer_alignment(header, header, [card], host_window=win)
 
     def test_negative_3_extra_canvas_highlight_border(self):
@@ -210,7 +215,7 @@ class NegativeRegressionTests(_TkBase):
         card = BentoCard(body, BentoContext(theme=color_roles.complete(roles)), title="Card")
         card.pack(fill="x")
         _pump(win)
-        with self.assertRaises(AssertionError):
+        with self.assertRaisesRegex(AssertionError, "^(Linke|Rechte) Inhaltsflucht"):
             assert_outer_alignment(header, header, [card], host_window=win)
 
     def test_negative_4_wide_container_narrow_visible_card(self):
@@ -224,7 +229,7 @@ class NegativeRegressionTests(_TkBase):
         narrow = BentoCard(container, BentoContext(theme=color_roles.complete(roles)), title="Narrow", spec=BentoCardSpec("n", span="full"))
         narrow.pack(anchor="w", padx=(0, 60))
         _pump(win)
-        with self.assertRaises(AssertionError):
+        with self.assertRaisesRegex(AssertionError, "^Rechte Inhaltsflucht verletzt"):
             assert_outer_alignment(header, header, [narrow], host_window=win)
 
     def test_negative_5_empty_actionbar_residual_height(self):
@@ -240,12 +245,13 @@ class NegativeRegressionTests(_TkBase):
         _pump(win)
         # Grün auf korrigiertem WorkspaceHost
         self.assertFalse(wh.actionbar.winfo_ismapped())
+        assert_empty_rows(actionbar=wh.actionbar)
         # Rot: erzwungene leere Actionbar mit Restfläche
         wh.actionbar.configure(height=24)
         wh.actionbar.pack(side="top", fill="x", before=wh.area)
         _pump(win)
-        with self.assertRaises(AssertionError):
-            assert_outer_alignment(wh, wh, [wh.area], actionbar=wh.actionbar)
+        with self.assertRaisesRegex(AssertionError, "^Leere Actionbar beansprucht Höhe"):
+            assert_empty_rows(actionbar=wh.actionbar)
 
     def test_negative_6_empty_bento_header_frame_height(self):
         win = self.new_win("800x500+20+20")
@@ -257,11 +263,12 @@ class NegativeRegressionTests(_TkBase):
         grid.reflow()
         _pump(win)
         self.assertFalse(grid._header_frame.winfo_ismapped())
+        assert_empty_rows(bento_grid=grid)
         # Rot: leerer Kompatibilitätsrahmen gepackt
         grid._header_frame.pack(side="top", fill="x", before=grid._columns_frame)
         _pump(win)
-        with self.assertRaises(AssertionError):
-            assert_outer_alignment(grid, grid, [card], bento_grid=grid)
+        with self.assertRaisesRegex(AssertionError, "^Leerer Bento-_header_frame ist gemappt"):
+            assert_empty_rows(bento_grid=grid)
 
     def test_negative_7_layout_jump_on_scrollability_toggle(self):
         win = self.new_win("900x600+20+20")
@@ -283,7 +290,7 @@ class NegativeRegressionTests(_TkBase):
             sv.canvas.pack(side="left", fill="both", expand=True)
             _pump(win, 6)
             w_broken = sv.category_card.winfo_width()
-            self.assertNotEqual(w_short, w_broken)
+            self.assertLess(w_broken, w_short, 'Separat gepackte Scrollbar muss Platz von der Karte abziehen')
 
     def test_negative_8_misplaced_scrollbar_overlaps_card(self):
         win = self.new_win("900x600+20+20")
@@ -296,7 +303,7 @@ class NegativeRegressionTests(_TkBase):
         # Rot: Scrollbar zu weit links platziert, überdeckt Karte
         sv.scrollbar.place(relx=1.0, x=-40, rely=0.0, anchor="ne", relheight=1.0, width=14)
         _pump(win)
-        with self.assertRaises(AssertionError):
+        with self.assertRaisesRegex(AssertionError, "^Scrollbar überlagert Inhaltskarte"):
             assert_outer_alignment(sv.header_card, sv.header_card, [sv.category_card], nav_widget=sv.nav, scrollbar=sv.scrollbar, host_window=win)
 
 
