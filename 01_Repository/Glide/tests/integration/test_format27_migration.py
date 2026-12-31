@@ -176,6 +176,36 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     root, app = open_app(alte_datei=True)
     settle(root, 1.0)
     assert stored()["version"] == 27 and len(list(backups.glob("liste_vor_format27_*.json"))) == 1
+    # M6-P1: Nach der Migration verdrängt erst die 21. Änderung Schritt 1.
+    # Der Navigationsort darf weder den Heimatordner noch die Anker verändern.
+    def check_navigation(step):
+        expected = FOLDER if step % 2 else None
+        current = app.page_entry(OTHER)
+        assert current.get("nav_parent_id") == expected, step
+        assert current.get("folder_id") == heimat, step
+        assert keys(app, PAGE) == migrated_keys, step
+
+    migrated_keys = keys(app, PAGE)
+    assert migrated_keys and not app.undo_stack
+    for step in range(1, 22):
+        app.set_list_navigation(OTHER, FOLDER if step % 2 else None)
+        check_navigation(step)
+        assert len(app.undo_stack) == min(step, 20)
+    for step in range(20, 0, -1):
+        app.undo_last_change()
+        check_navigation(step)
+    assert not app.undo_stack
+    for step in range(2, 22):
+        app.redo_last_change()
+        check_navigation(step)
+    assert len(app.undo_stack) == 20
+    settle(root)
+    assert entry(stored(), OTHER)["nav_parent_id"] == FOLDER
+    app.on_close()
+    root, app = open_app()
+    settle(root)
+    check_navigation(21)
+    assert not errors, errors
     app.on_close()
 
     # 7. Feste Format-27-Referenz: Laden und Speichern verliert nichts.
