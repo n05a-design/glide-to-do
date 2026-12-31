@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -140,6 +141,24 @@ def aufbau(directory):
     key = app.ai_save_as_template(prompt)
     assert key and len(app.templates) == count + 1 and app.template_by_id(key)
     assert key in app.ai_workspace().prompt_templates
+    # Während der Vorlagenbearbeitung: Die neue Vorlage liegt sofort auf der
+    # Platte, eine offene Änderung dagegen erst nach ausdrücklichem Speichern.
+    app.toggle_template_editing()
+    app.template_by_id(key)["title"] = "Nicht übernommen"
+    zweite = app.ai_save_as_template(prompt)
+    gespeichert = {t["id"]: t["title"] for t in json.loads(
+        Path(mod.TEMPLATES_FILE).read_text(encoding="utf-8"))["templates"]}
+    assert zweite in gespeichert and gespeichert[key] != "Nicht übernommen", gespeichert
+    assert app.template_by_id(key)["title"] == "Nicht übernommen" and app.template_by_id(zweite)
+    app.templates = app._templates_before_edit  # Verwerfen
+    app.toggle_template_editing()
+    assert app.template_by_id(zweite) and app.template_by_id(key)["title"] == gespeichert[key]
+    vorher = [t["id"] for t in app.templates]
+    app.toggle_template_editing()
+    with mock.patch.object(app, "save_templates", lambda: False), mock.patch.object(app, "show_error") as fehler_dialog:
+        assert app.ai_save_as_template(prompt) is None and fehler_dialog.called
+    assert [t["id"] for t in app.templates] == vorher
+    app.toggle_template_editing()
     archiv = directory.parent / "probe.glideapp"
     app.write_complete_backup(str(archiv), app.app_backup_payload())
     args.bericht.write_text(json.dumps(bericht(app, directory), ensure_ascii=False), encoding="utf-8")

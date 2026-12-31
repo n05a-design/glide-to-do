@@ -4,7 +4,9 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path
+import random
 import statistics
 import subprocess
 import sys
@@ -239,6 +241,20 @@ def check_paired_timing_contract():
             pass
         else:
             raise AssertionError('Echte +20-%-Verlangsamung wurde nicht erkannt')
+    # Unruhiger Runner mit 30 % Streuung je Paar: Gleiches Tempo besteht, eine
+    # echte Verlangsamung um 30 % bleibt mit der tatsächlichen Paarzahl rot.
+    zufall = random.Random(1)
+    streuung = [math.exp(zufall.gauss(0, 0.3)) for _ in range(DRUCK_TEMPO_PAARE)]
+    require_paired_timing([100] * len(streuung), [100 * wert for wert in streuung])
+    try:
+        require_paired_timing([100] * len(streuung), [130 * wert for wert in streuung])
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Echte Verlangsamung geht in der Streuung unter')
+
+
+DRUCK_TEMPO_PAARE=61
 
 
 def fall_druck_tempo(run):
@@ -271,9 +287,12 @@ def fall_druck_tempo(run):
     # Beide Darstellungen vorwärmen und abwechselnd messen. Die Reihenfolge
     # kehrt je Paar um, damit ein langsamerer Rechnerzustand nicht einseitig
     # nur die zweite Messreihe belastet. Grenze unverändert: maximal +10 %.
+    # Auf einem unruhigen Mac-Runner streuten Einzelpaare um rund 30 %; der
+    # Median aus fünf Paaren überschreitet +10 % dann in gut jedem vierten Lauf
+    # ohne Codeunterschied, aus 61 Paaren in etwa 2 % (31.12.2026).
     for _ in range(2):measure(baseline_board);measure(mixed_board)
     baseline=[];current=[]
-    for i in range(5):
+    for i in range(DRUCK_TEMPO_PAARE):
         if i%2:
             current.append(measure(mixed_board));baseline.append(measure(baseline_board))
         else:
