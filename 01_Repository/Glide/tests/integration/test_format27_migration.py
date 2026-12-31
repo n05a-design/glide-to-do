@@ -36,6 +36,14 @@ def legacy_with_headings():
     page["rich_note"] = {"text": "Planung\nZiele\nText\nFragen\nmehr\n",
                          "spans": [{"tag": "h1", "start": 0, "end": 8}, {"tag": "h2", "start": 8, "end": 14},
                                    {"tag": "h2", "start": 19, "end": 26}], "links": {}}
+    tasks = next(e for e in data["lists"] if e["id"] == "fixture-tasks")["items"]
+    nested = copy.deepcopy(tasks[1])
+    nested.update(id="m6-repeat", due="2032-03-01", repeat={"art": "taeglich"})
+    for level in range(12):
+        parent = copy.deepcopy(tasks[1])
+        parent.update(id=f"m6-level-{level}", text=f"Ebene {level}", due=None, children=[nested])
+        nested = parent
+    tasks.append(nested)
     return data
 
 
@@ -185,6 +193,20 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
         assert current.get("folder_id") == heimat, step
         assert keys(app, PAGE) == migrated_keys, step
 
+    def check_migrated_content():
+        data = stored()
+        nested = next(x for x in entry(data, "fixture-tasks")["items"] if x["id"] == "m6-level-11")
+        for level in reversed(range(12)):
+            assert nested["id"] == f"m6-level-{level}"
+            nested, = nested["children"]
+        assert nested["id"] == "m6-repeat" and nested["due"] == "2032-03-01"
+        assert nested["repeat"] == mod.ListApp.normalize_repeat({"art": "taeglich"}, "2032-03-01")
+        drawing = entry(data, "fixture-ref-animation")["drawing"]
+        reference = entry(V26, "fixture-ref-animation")["drawing"]
+        for field in ("width", "height", "rows", "palette"):
+            assert drawing[field] == reference[field], field
+
+    check_migrated_content()
     migrated_keys = keys(app, PAGE)
     assert migrated_keys and not app.undo_stack
     for step in range(1, 22):
@@ -205,6 +227,7 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     root, app = open_app()
     settle(root)
     check_navigation(21)
+    check_migrated_content()
     assert not errors, errors
     app.on_close()
 

@@ -1,8 +1,8 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand: Glide 1.4.5 · System V1.141.47 (30.12.2026)
+## Aktueller Stand: Glide 1.4.5 · System V1.141.52 (31.12.2026)
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Formate 27/2/2/2
+Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.52 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Formate 27/2/2/2
 
 - **M4 integriert.** PR #326 enthält den Jahreswechsel-Testfix. PR #329 integriert die Serienprüfung aller 13 Abläufe auf Main 9b368ae0. Der identische Tree aff63fb6 wurde nativ unter macOS geprüft (52459934494). Main-Lauf 52565788691 bestanden.
 - **M5 integriert** über #330 und #331, Main ef49ed26. [Release-Gate 1.4.5](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v145) für den Folgestand ab c5533a70 beachten. Mac-Leistungsreferenz und persönliche Sichtprüfungen bleiben offen. Frühere Pakete behalten ihre ursprüngliche Zuordnung.

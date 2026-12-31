@@ -2734,6 +2734,7 @@
   "ai.app.read_only": "Read-only – AI workspace not saved",
   "ai.app.restore": "Take over from backup",
   "ai.app.restore_done": "Documents: {d} (as copies: {c}) · prompt data: {p} · existing, not overwritten: {s}",
+  "ai.app.template_partial": "The template was saved. The additional prompt fields could not be saved.",
   "ai.app.template_saved": "Saved as template",
   "ai.button.apply": "Apply",
   "ai.button.cancel": "Cancel",
