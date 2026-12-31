@@ -2738,14 +2738,14 @@ class RoundedContainer(DeferredDrawCanvas):
             # der Fläche Tiefe, ohne einen plattformabhängigen Bildfilter zu
             # benötigen. Der Effekt bleibt auch im soliden Fallback lesbar.
             self._rounded_rect(
-                pad, pad + 1, w - pad, h - pad + 1, self.radius,
+                pad, pad + 1, w - 1 - pad, h - 1 - pad + 1, self.radius,
                 fill="", outline=self.glass_shadow, width=2,
             )
         self._rounded_rect(
             pad,
             pad,
-            w - pad,
-            h - pad,
+            w - 1 - pad,
+            h - 1 - pad,
             self.radius,
             fill=self.fill_color,
             outline=self.outline_color,
@@ -2754,7 +2754,7 @@ class RoundedContainer(DeferredDrawCanvas):
         if self.glass_mode:
             self._draw_gradient(pad, h)
             self._rounded_rect(
-                pad + 1, pad + 1, w - pad - 1, h - pad - 1,
+                pad + 1, pad + 1, w - 2 - pad, h - 2 - pad,
                 max(1, self.radius - 1), fill="", outline=self.glass_highlight, width=1,
             )
         self.tag_lower("surface")
@@ -2796,7 +2796,7 @@ class RoundedContainer(DeferredDrawCanvas):
             unten = pad + 1 + int((schritt + 1) * hoehe / stufen)
             einzug = max(0, int(self.radius * (1.0 - (schritt / max(1, stufen - 1))) * 0.45))
             self.create_rectangle(
-                pad + 1 + einzug, oben, breite - pad - 1 - einzug, max(oben + 1, unten),
+                pad + 1 + einzug, oben, breite - 1 - pad - 1 - einzug, max(oben + 1, unten),
                 fill=mix_hex_colors(self.fill_color, farbe, anteil * 0.9),
                 outline="", tags=("surface",),
             )
@@ -21639,7 +21639,7 @@ class ListApp:
     def ai_create_from_template(self, key=None):
         ws = self.ai_workspace()
         auswahl = [(f"builtin:{k}", glide_i18n.t(f"ai.template.{k}", name)) for k, (name, _d) in glide_ai.BUILTIN_TEMPLATES.items()]
-        auswahl += [(f"glide:{t['id']}", t.get("name", "")) for t in getattr(self, "templates", []) if t.get("id") in ws.prompt_templates]
+        auswahl += [(f"glide:{t['id']}", t.get("title") or t.get("name", "")) for t in getattr(self, "templates", []) if t.get("id") in ws.prompt_templates]
         key = key or self.themed_choice_dialog(glide_i18n.t("ai.app.from_template", "Prompt aus Vorlage"),
                                                glide_i18n.t("ai.app.pick_template", "Vorlage:"), auswahl)
         if not key:
@@ -21651,21 +21651,12 @@ class ListApp:
                                          mode=daten["mode"], template=key, open_editor=True)
         vorlage = next(t for t in self.templates if t.get("id") == kennung)
         daten = ws.prompt_templates[kennung]
-        return self.ai_create_prompt(title=vorlage.get("name"), fields=daten["fields"], custom=daten["custom"],
+        return self.ai_create_prompt(title=vorlage.get("title") or vorlage.get("name"), fields=daten["fields"], custom=daten["custom"],
                                      mode=daten["mode"], template=key, open_editor=True)
 
     def ai_save_as_template(self, list_id):
         """Prompt als Glide-Vorlage (vorhandene Vorlagenarchitektur) plus seine strukturierten Felder."""
-        vorlage = self.capture_template(list_id=list_id)
-        if not vorlage:
-            return None
-        self.templates.append(vorlage)
-        self.save_templates()
-        p = self.ai_workspace().prompt(list_id)
-        self.ai_workspace().prompt_templates[vorlage["id"]] = {"fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
-        self.save_ai_workspace()
-        self.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
-        return vorlage["id"]
+        return glide_ai_ui.save_prompt_template(self, list_id)
 
     def ai_duplicate_prompt(self, list_id):
         vorher = {e["id"] for e in self.lists}
@@ -21825,10 +21816,11 @@ class ListApp:
                         continue
                     ws.prompts[pid] = p
                     bericht["prompts"] += 1
-                for sammlung in ("projects", "agents", "blocks", "packs", "reports"):
+                for sammlung in ("projects", "agents", "blocks", "packs", "reports", "prompt_templates"):
                     for k, v in getattr(quelle, sammlung).items():
                         getattr(ws, sammlung).setdefault(k, v)
-        self.save_ai_workspace()
+        if not self.save_ai_workspace():
+            return None
         if show_result:  # untergeordneter Aufruf (show_success=False) meldet selbst und öffnet keinen modalen Dialog
             self.show_info(glide_i18n.t("ai.app.restore", "Aus Sicherung übernehmen"), glide_i18n.t("ai.app.restore_done",
                 "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}", d=bericht["documents"], c=bericht["copies"], p=bericht["prompts"], s=bericht["skipped"]))
@@ -28583,8 +28575,8 @@ class ListApp:
     SIDEBAR_LISTS_GAP = glide_design.SPACING[8]
     SIDEBAR_HEADER_BOTTOM_GAP = 0
     # Zeilenhöhe der Seitenleistenbäume (vorher 34 px für beide).
-    SIDEBAR_ROW_HEIGHT = 30
-    SYSTEM_ROW_HEIGHT = 28
+    SIDEBAR_ROW_HEIGHT = glide_design.ROW_HEIGHTS["navigation"]
+    SYSTEM_ROW_HEIGHT = glide_design.ROW_HEIGHTS["compact"]
 
     def sidebar_section_open(self, key):
         if key not in self.SIDEBAR_SECTIONS:
@@ -33290,9 +33282,14 @@ class ListApp:
                     "items": [], "payload": payload, "files": files,
                     # Seitenvorlagen stehen im „+“ neben „Seiten“ (27.09.2026).
                     "list_kind": holder.get("list_kind") if not folder_id else None}
-        self.templates.append(template)
-        if not getattr(self, "_templates_editing", False) and not self.save_templates():
-            self.templates.remove(template)
+        if getattr(self, "_templates_editing", False):
+            self.templates.append(template)
+            return template
+        previous = self.templates
+        self.templates = [*previous, template]
+        if not self.save_templates():
+            # save_templates normalisiert Einträge und kann Titel und Felder ändern.
+            self.templates = previous
             raise OSError(glide_i18n.t("ui.capture_template.the_template_could_not", "Die Vorlage konnte nicht gespeichert werden."))
         return template
 
@@ -54178,8 +54175,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             editor.text.focus_set()
         return "break"
 
-    def render_overview_sections(self, innen, abschnitte):
-        return glide_overview.render_sections(self, innen, abschnitte, app_font)
+    def render_overview_sections(self, innen, abschnitte, *, row_role="row.standard"):
+        return glide_overview.render_sections(self, innen, abschnitte, app_font, row_role=row_role)
 
     def render_pages_page(self):
         """Seitenübersicht: Favoriten, Zuletzt und alle Seiten – nur Seiten."""
@@ -54203,6 +54200,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         favoriten = [nach_id[i] for i in (self.settings.get("page_favorites") or []) if i in nach_id]
         zuletzt = [nach_id[i] for i in (self.settings.get("page_recent") or []) if i in nach_id][:6]
 
+        row_h = glide_overview.overview_row_height(self, app_font, "row.compact")
+
         def zeilen(eintraege):
             ergebnis = []
             for entry in eintraege:
@@ -54210,7 +54209,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
 
                 def stern(master, lid=entry["id"], favorit=favorit):
                     knopf = self.make_square_symbol_button(master, self.ICONS["favorite_on" if favorit else "favorite_off"],
-                                                           lambda: self.toggle_page_favorite(lid), size=34,
+                                                           lambda: self.toggle_page_favorite(lid), size=row_h,
                                                            color_key="muted", surface="card", outline=True)
                     self.add_tooltip(knopf, glide_i18n.t("ui.build_page_menu.remove_from_favorites", "Aus Favoriten entfernen") if favorit else glide_i18n.t("ui.build_page_menu.add_to_favorites", "Zu Favoriten hinzufügen"))
                     return knopf
@@ -54237,7 +54236,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             (glide_i18n.t("ui.render_pages_page.favorites", "Favoriten"), zeilen(favoriten), glide_i18n.t("ui.render_pages_page.no_favorites_yet_in", "Noch keine Favoriten – in einer Seite unter „Mehr“ oder hier mit ☆.")),
             (glide_i18n.t("ui.render_pages_page.recently_opened", "Zuletzt geöffnet"), zeilen(zuletzt), glide_i18n.t("ui.render_pages_page.no_page_opened_yet", "Noch keine Seite geöffnet.")),
             (glide_i18n.t("ui.render_pages_page.all_pages", "Alle Seiten"), zeilen(alle), glide_i18n.t("ui.render_pages_page.no_pages_yet_new", "Noch keine Seiten. „Neue Seite“ oder einen KI-Bericht "
-                                          "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))))
+                                          "aus der Zwischenablage übernehmen."), self.overview_empty_action("pages"))),
+            row_role="row.compact")
         glide_overview.finish_page(self, karte)
 
     def remember_recent_page(self, list_id):
@@ -70089,7 +70089,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if isinstance((section or {}).get("ai_workspace"), dict):
                 # Vollständiger Ersatz: KI-Arbeitsbereich und Dokumentdateien wie gesichert.
                 self._ai_workspace = glide_ai.Workspace({})
-                self.ai_restore_from_backup(path=path, show_result=bool(show_success))
+                if self.ai_restore_from_backup(path=path, show_result=bool(show_success)) is None:
+                    return False
             symbole = (section or {}).get("symbol_library")
             if isinstance(symbole, dict) and symbole.get("format") == glide_symbol_library.FORMAT:
                 self._symbol_library = glide_symbol_library.Library(symbole)

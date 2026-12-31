@@ -714,5 +714,76 @@ class ScrollRegionLifetimeTests(unittest.TestCase):
         self.assertEqual(_exercise_scroll_region_lifetime(root, _bind_scroll_region), [])
 
 
+class ProductiveSettingsLifecycleTests(unittest.TestCase):
+    def test_settings_dialog_60_cycles_releases_views_and_traces(self):
+        """G4: 60 full open/destroy cycles of SettingsDialog retain 0 Views/Dialogs/Traces."""
+        import gc
+        import importlib.machinery
+        import importlib.util
+        import tempfile
+        import tkinter as tk
+        import weakref
+        from glide_bento.settings_view import SettingsView
+
+        with tempfile.TemporaryDirectory(prefix="glide-g4-60-") as td:
+            old_dir = os.environ.get("GLIDE_DATA_DIR")
+            os.environ["GLIDE_DATA_DIR"] = td
+            try:
+                src = Path(__file__).resolve().parents[2] / "src" / "glide"
+                loader = importlib.machinery.SourceFileLoader("glide_app_g4_suite", str(src / "app.pyw"))
+                spec = importlib.util.spec_from_loader(loader.name, loader)
+                mod = importlib.util.module_from_spec(spec)
+                loader.exec_module(mod)
+                root = tk.Tk()
+                try:
+                    root.geometry("1100x760+20+20")
+                    app = mod.ListApp(root)
+                    for _ in range(3):
+                        root.update_idletasks()
+                        root.update()
+                    gc.collect()
+                    before_gc_views = sum(1 for o in gc.get_objects() if isinstance(o, SettingsView))
+                    before_cmds = set(root.tk.call("info", "commands"))
+                    refs_view, refs_dlg, refs_top = [], [], []
+                    for i in range(60):
+                        app.settings["ui_font_size"] = "mittel" if i % 2 == 0 else "gross"
+                        def _close_later():
+                            ctrl = getattr(app, "_settings_controller", None)
+                            if ctrl is not None:
+                                refs_view.append(weakref.ref(ctrl.view))
+                                refs_dlg.append(weakref.ref(ctrl))
+                                refs_top.append(weakref.ref(ctrl.dialog))
+                                ctrl.dialog.destroy()
+                        root.after(10, _close_later)
+                        app.show_settings_dialog()
+                        root.update_idletasks()
+                        root.update()
+                    ctrl = getattr(app, "_settings_controller", None)
+                    if ctrl is not None and ctrl.dialog.winfo_exists():
+                        ctrl.dialog.destroy()
+                    app._settings_controller = None
+                    app._settings_dialog = None
+                    root.update_idletasks()
+                    root.update()
+                    gc.collect()
+                    gc.collect()
+                    after_cmds = set(root.tk.call("info", "commands"))
+                    trace_lambdas = [c for c in sorted(after_cmds - before_cmds) if "<lambda>" in c]
+                    after_gc_views = sum(1 for o in gc.get_objects() if isinstance(o, SettingsView))
+                    self.assertEqual(sum(r() is not None for r in refs_view), 0)
+                    self.assertEqual(sum(r() is not None for r in refs_dlg), 0)
+                    self.assertEqual(sum(r() is not None for r in refs_top), 0)
+                    self.assertEqual(after_gc_views - before_gc_views, 0)
+                    self.assertEqual(trace_lambdas, [])
+                finally:
+                    if root.winfo_exists():
+                        root.destroy()
+            finally:
+                if old_dir is None:
+                    os.environ.pop("GLIDE_DATA_DIR", None)
+                else:
+                    os.environ["GLIDE_DATA_DIR"] = old_dir
+
+
 if __name__ == "__main__":
     unittest.main()

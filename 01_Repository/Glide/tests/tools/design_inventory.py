@@ -81,6 +81,72 @@ def inventory(path):
     return dict(source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), views=result)
 
 
+GEOMETRY_CHECK_KEYWORDS = {"rowheight", "height", "padx", "pady", "gap"}
+ALLOWED_TECHNICAL_NUMBERS = {0, 1, 2}
+
+
+def _contains_negative_literal(node: ast.AST) -> int | None:
+    if isinstance(node, ast.Subscript):
+        return None
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        if isinstance(node.operand, ast.Constant) and isinstance(node.operand.value, (int, float)):
+            return -int(node.operand.value)
+    for child in ast.iter_child_nodes(node):
+        val = _contains_negative_literal(child)
+        if val is not None:
+            return val
+    return None
+
+
+def _is_role_expression(node: ast.AST) -> bool:
+    src = ast.unparse(node)
+    return any(tok in src for tok in (
+        "design_contract", "_dc.", "dc.", "glide_design", "ui_design",
+        "tokens.", "SIZES[", "overview_row_height", "row_height(",
+        "single_line_height", "FIELD_TEXT_INSET", "FORM_FIELD_MIN_HEIGHT",
+    ))
+
+
+def check_geometry_conformance(paths):
+    """AST-Prüfung auf unzulässige lokale Geometrie-Konstanten in konformen Modulen (D125).
+
+    Unterscheidet:
+    1. Erlaubte technische Konstanten (0, 1, 2),
+    2. Zentrale Designrollen (`design_contract`, `glide_design`, `tokens.*`, `SIZES`, `row_height`),
+    3. Dokumentierte Ausnahmen (`# design-exception:` in derselben Zeile),
+    4. Unzulässige lokale Abweichungen (negative Margins; rohe `rowheight`/`height`-Literale > 2).
+    """
+    findings = []
+    for path in paths:
+        p = Path(path)
+        lines = p.read_text(encoding="utf-8-sig").splitlines()
+        tree = ast.parse("\n".join(lines), filename=str(p))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            for kw in node.keywords:
+                if kw.arg not in GEOMETRY_CHECK_KEYWORDS:
+                    continue
+                line_text = lines[kw.lineno - 1] if 0 < kw.lineno <= len(lines) else ""
+                if "# design-exception:" in line_text:
+                    continue
+                if kw.arg in ("padx", "pady"):
+                    neg = _contains_negative_literal(kw.value)
+                    if neg is not None:
+                        findings.append({
+                            "path": p.name, "line": kw.lineno, "key": kw.arg,
+                            "rule": "negative-margin", "expr": ast.unparse(kw.value),
+                        })
+                if kw.arg in ("rowheight", "height") and not _is_role_expression(kw.value):
+                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, (int, float)):
+                        if int(kw.value.value) not in ALLOWED_TECHNICAL_NUMBERS:
+                            findings.append({
+                                "path": p.name, "line": kw.lineno, "key": kw.arg,
+                                "rule": "hardcoded-height", "expr": ast.unparse(kw.value),
+                            })
+    return findings
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--app", type=Path, default=REPO / "src/glide/app.pyw")

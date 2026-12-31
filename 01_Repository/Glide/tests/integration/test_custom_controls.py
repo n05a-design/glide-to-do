@@ -671,6 +671,50 @@ class TestCustomControlsInteractions(unittest.TestCase):
         finally:
             root.destroy()
 
+    def test_place_in_margin_narrow_and_inset(self):
+        """P2 & STEPS-Kompatibilität: margin_scrollbar_geometry und place_in_margin(..., inset=...)."""
+        from glide_shell.custom_controls import ThemedAutoScrollbar, margin_scrollbar_geometry
+
+        for margin, expected_extra in ((0, 8), (4, 4), (6, 2), (8, 0), (12, 0), (16, 0)):
+            bw, ro, extra = margin_scrollbar_geometry(margin)
+            self.assertEqual(extra, expected_extra, f"margin={margin}")
+            self.assertGreaterEqual(bw, 8)
+            self.assertGreaterEqual(ro, 0)
+
+        root = tk.Tk()
+        try:
+            root.geometry("320x200+20+20")
+            canvas = tk.Canvas(root, bg="#FFFFFF", bd=0, highlightthickness=2)
+            canvas.pack(fill="both", expand=True)
+            sb = ThemedAutoScrollbar(canvas, "#FFFFFF", "#FFFFFF", "#999999", "#333333")
+            sb.set(0.0, 0.4)
+            root.update_idletasks()
+            root.update()
+            bw, ro, extra = sb.place_in_margin(16, visible=True, inset=2)
+            root.update_idletasks()
+            root.update()
+            self.assertEqual(extra, 0)
+            self.assertGreaterEqual(ro, 2)
+            info = sb.place_info()
+            self.assertEqual(int(info["x"]), -ro)
+            self.assertEqual(int(info["y"]), 2)
+            self.assertEqual(int(info["height"]), -4)
+            self.assertEqual(int(info["width"]), bw)
+            sb_x1 = sb.winfo_rootx()
+            sb_x2 = sb_x1 + sb.winfo_width()
+            sb_y1 = sb.winfo_rooty()
+            sb_y2 = sb_y1 + sb.winfo_height()
+            cx1 = canvas.winfo_rootx()
+            cy1 = canvas.winfo_rooty()
+            cx2 = cx1 + canvas.winfo_width()
+            cy2 = cy1 + canvas.winfo_height()
+            self.assertGreaterEqual(sb_y1, cy1 + 2)
+            self.assertLessEqual(sb_y2, cy2 - 2)
+            self.assertLessEqual(sb_x2, cx2 - 2)
+            self.assertGreaterEqual(sb_x1, cx2 - 16)
+        finally:
+            root.destroy()
+
 
 def main():
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])

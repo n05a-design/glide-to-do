@@ -126,7 +126,7 @@ def pruefe_designvertrag_inhaltlich(shell_text, docs_text):
     if "## 4." not in shell_text or "Markenidentität" not in shell_text:
         fehler.append("Abschnitt 4 (Gestaltungsfreiheit des Hosts) fehlt oder ist unvollständig")
 
-    for pflicht_abschnitt in ("Globaler Außenfluchtenvertrag", "Scrollbar", "highlightthickness"):
+    for pflicht_abschnitt in ("Globaler Außenfluchtenvertrag", "Scrollbar", "highlightthickness", "D125", "row_height"):
         if pflicht_abschnitt not in shell_text:
             fehler.append(f"Pflichtregel '{pflicht_abschnitt}' fehlt im Shell-Designvertrag")
         if pflicht_abschnitt not in docs_text:
@@ -194,6 +194,11 @@ class TestDesignVertragKonsistenz(unittest.TestCase):
         mutated_docs = re.sub(r"\bP3\b", "PX", self.docs_text)
         fehler = pruefe_designvertrag_inhaltlich(self.shell_text, mutated_docs)
         self.assertTrue(any("P3" in f for f in fehler), f"Fehlendes P3 in Docs wurde nicht erkannt: {fehler}")
+
+    def test_negative_fehlendes_d125_wird_erkannt(self):
+        mutated_shell = self.shell_text.replace("D125", "DX25")
+        fehler = pruefe_designvertrag_inhaltlich(mutated_shell, self.docs_text)
+        self.assertTrue(any("D125" in f for f in fehler), f"Fehlendes D125 wurde nicht erkannt: {fehler}")
 
 
 if __name__ == "__main__":

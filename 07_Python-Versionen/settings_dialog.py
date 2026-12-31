@@ -259,11 +259,25 @@ class SettingsDialog:
         widget.field_frame.pack(**({"fill": "x"} if layout is None else layout))
         return widget
 
+    @staticmethod
+    def _untrace(event, widget, variable, trace):
+        if event.widget is widget:
+            try:
+                variable.trace_remove("write", trace)
+            except tk.TclError:
+                pass
+
+    @staticmethod
+    def _trace(widget, variable, callback):
+        trace = variable.trace_add("write", callback)
+        widget.bind("<Destroy>", lambda event, w=widget, v=variable, t=trace: SettingsDialog._untrace(event, w, v, t), add="+")
+        return trace
+
     def picker(self, row, labels, selected, change, colors=None):
         variable = tk.StringVar(master=row, value=labels.get(selected, ""))
         widget, _button = self.app._make_option_menu(row, variable, tuple(labels.values()), option_colors=colors)
         keys = {label: key for key, label in labels.items()}
-        variable.trace_add("write", lambda *_: change(keys[variable.get()]) if variable.get() in keys else None)
+        self._trace(widget, variable, lambda *_: change(keys[variable.get()]) if variable.get() in keys else None)
         widget.variable = variable
         return widget
 
@@ -326,7 +340,7 @@ class SettingsDialog:
         name = {"daily_capacity_minutes": "daily_capacity", "calendar_buffer_minutes": "calendar_buffer"}.get(key)
         widget = self.entry(row, view, var, 10, **({"name": name} if name else {}))
         widget.variable = var
-        var.trace_add("write", lambda *_: self.host.set_number(key, var.get()))
+        self._trace(widget, var, lambda *_: self.host.set_number(key, var.get()))
         return widget
 
     def profile_logo(self, row, setting, draft, view):
@@ -351,7 +365,7 @@ class SettingsDialog:
             draft.set(setting.key, var.get(), raw=var.get())
             preview.set_text("".join(char for char in var.get() if char.isalnum())[:3] or "G")
 
-        var.trace_add("write", lambda *_: update())
+        self._trace(widget, var, lambda *_: update())
         return parent
 
     def font_family(self, row, setting, draft, view):
@@ -537,8 +551,8 @@ class SettingsDialog:
             fields.append(field)
             field.variable = var
             self.text(line, view, i18n.t(f"settings.weekday.full.{day}"))
-        for var in variables:
-            var.trace_add("write", lambda *_: self.host.set_weekdays([value.get() for value in variables]))
+        for field, var in zip(fields, variables):
+            self._trace(field, var, lambda *_: self.host.set_weekdays([value.get() for value in variables]))
         parent.settings_focus_target = lambda: fields[self.host.invalid_weekday or 0]
         self.text(parent, view, i18n.t("settings.goal_capacity_note"))
         return parent

@@ -20,6 +20,7 @@ import interaction_policy as glide_interaction
 from glide_shell import window_geometry, window_lifetime
 from glide_shell.custom_controls import ThemedAutoScrollbar
 from glide_shell.text_fit import follow_width
+from glide_shell import design_contract
 from glide_shell.window_geometry import usable_area, window_rectangle
 from glide_shell.workspaces import touchpad_vertical
 
@@ -282,8 +283,8 @@ def note(parent, theme, text, font, *, color="muted", side="left"):
 
 
 def row_height(linespace):
-    """Zeilenhöhe der Dialogtabellen: 38 px, bei größerer Schrift deren Zeilenabstand mit Rand."""
-    return max(38, linespace + 8)
+    """Zeilenhöhe der Dialogtabellen: `row.table` (38 px), bei größerer Schrift deren Zeilenabstand mit Rand."""
+    return design_contract.row_height("row.table", linespace=max(0, int(linespace)))
 
 
 def columns_that_fit(area, measure, count):
