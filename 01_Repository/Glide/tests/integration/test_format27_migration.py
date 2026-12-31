@@ -36,6 +36,14 @@ def legacy_with_headings():
     page["rich_note"] = {"text": "Planung\nZiele\nText\nFragen\nmehr\n",
                          "spans": [{"tag": "h1", "start": 0, "end": 8}, {"tag": "h2", "start": 8, "end": 14},
                                    {"tag": "h2", "start": 19, "end": 26}], "links": {}}
+    tasks = next(e for e in data["lists"] if e["id"] == "fixture-tasks")["items"]
+    nested = copy.deepcopy(tasks[1])
+    nested.update(id="m6-repeat", due="2032-03-01", repeat={"art": "taeglich"})
+    for level in range(12):
+        parent = copy.deepcopy(tasks[1])
+        parent.update(id=f"m6-level-{level}", text=f"Ebene {level}", due=None, children=[nested])
+        nested = parent
+    tasks.append(nested)
     return data
 
 
@@ -176,6 +184,51 @@ with tempfile.TemporaryDirectory(prefix="glide-t05f-", ignore_cleanup_errors=Tru
     root, app = open_app(alte_datei=True)
     settle(root, 1.0)
     assert stored()["version"] == 27 and len(list(backups.glob("liste_vor_format27_*.json"))) == 1
+    # M6-P1: Nach der Migration verdrängt erst die 21. Änderung Schritt 1.
+    # Der Navigationsort darf weder den Heimatordner noch die Anker verändern.
+    def check_navigation(step):
+        expected = FOLDER if step % 2 else None
+        current = app.page_entry(OTHER)
+        assert current.get("nav_parent_id") == expected, step
+        assert current.get("folder_id") == heimat, step
+        assert keys(app, PAGE) == migrated_keys, step
+
+    def check_migrated_content():
+        data = stored()
+        nested = next(x for x in entry(data, "fixture-tasks")["items"] if x["id"] == "m6-level-11")
+        for level in reversed(range(12)):
+            assert nested["id"] == f"m6-level-{level}"
+            nested, = nested["children"]
+        assert nested["id"] == "m6-repeat" and nested["due"] == "2032-03-01"
+        assert nested["repeat"] == mod.ListApp.normalize_repeat({"art": "taeglich"}, "2032-03-01")
+        drawing = entry(data, "fixture-ref-animation")["drawing"]
+        reference = entry(V26, "fixture-ref-animation")["drawing"]
+        for field in ("width", "height", "rows", "palette"):
+            assert drawing[field] == reference[field], field
+
+    check_migrated_content()
+    migrated_keys = keys(app, PAGE)
+    assert migrated_keys and not app.undo_stack
+    for step in range(1, 22):
+        app.set_list_navigation(OTHER, FOLDER if step % 2 else None)
+        check_navigation(step)
+        assert len(app.undo_stack) == min(step, 20)
+    for step in range(20, 0, -1):
+        app.undo_last_change()
+        check_navigation(step)
+    assert not app.undo_stack
+    for step in range(2, 22):
+        app.redo_last_change()
+        check_navigation(step)
+    assert len(app.undo_stack) == 20
+    settle(root)
+    assert entry(stored(), OTHER)["nav_parent_id"] == FOLDER
+    app.on_close()
+    root, app = open_app()
+    settle(root)
+    check_navigation(21)
+    check_migrated_content()
+    assert not errors, errors
     app.on_close()
 
     # 7. Feste Format-27-Referenz: Laden und Speichern verliert nichts.

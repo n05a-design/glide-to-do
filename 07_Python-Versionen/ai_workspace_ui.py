@@ -10,6 +10,7 @@ Fachlogik liegt Tk-frei in `ai_workspace`. Keine Netzwerkzugriffe: „Anbieter
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import queue
@@ -28,6 +29,46 @@ def SearchField(*args, **kwargs):  # noqa: N802 – erst beim Öffnen der Biblio
 import i18n as glide_i18n
 
 _H = {}
+
+
+def _persist_during_template_editing(app, vorlage):
+    """Sichert nur die neue Vorlage; offene Änderungen am Vorlagenbestand bleiben offen."""
+    working = [entry for entry in app.templates if entry is not vorlage]
+    app.templates = [*copy.deepcopy(getattr(app, "_templates_before_edit", working)), vorlage]
+    saved = app.save_templates()
+    stored = app.templates
+    app.templates = working
+    if not saved:
+        raise OSError(glide_i18n.t("ui.capture_template.the_template_could_not",
+                                   "Die Vorlage konnte nicht gespeichert werden."))
+    app._templates_before_edit = copy.deepcopy(stored)
+    app.templates = [*working, stored[-1]]
+
+
+def save_prompt_template(app, list_id):
+    """Speichert die Vorlage und meldet getrennt, falls die Prompt-Felder fehlen."""
+    try:
+        # capture_template speichert selbst, außer während der Vorlagenbearbeitung.
+        vorlage = app.capture_template(list_id=list_id)
+        if vorlage and getattr(app, "_templates_editing", False):
+            _persist_during_template_editing(app, vorlage)
+    except (OSError, ValueError) as exc:
+        app.show_error(glide_i18n.t("ui.save_list_as_template.template", "Vorlage"), str(exc))
+        return None
+    if not vorlage:
+        return None
+    workspace = app.ai_workspace()
+    p = workspace.prompt(list_id)
+    workspace.prompt_templates[vorlage["id"]] = {
+        "fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
+    if not app.save_ai_workspace():
+        app.show_warning(
+            glide_i18n.t("ui.save_list_as_template.template", "Vorlage"),
+            glide_i18n.t("ai.app.template_partial",
+                         "Die Vorlage wurde gespeichert. Die zusätzlichen Prompt-Felder konnten nicht gespeichert werden."))
+        return None
+    app.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
+    return vorlage["id"]
 
 
 def install(**host):

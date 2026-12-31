@@ -2734,6 +2734,7 @@
   "ai.app.read_only": "Schreibgeschützt – KI-Arbeitsbereich nicht gespeichert",
   "ai.app.restore": "Aus Sicherung übernehmen",
   "ai.app.restore_done": "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}",
+  "ai.app.template_partial": "Die Vorlage wurde gespeichert. Die zusätzlichen Prompt-Felder konnten nicht gespeichert werden.",
   "ai.app.template_saved": "Als Vorlage gespeichert",
   "ai.button.apply": "Übernehmen",
   "ai.button.cancel": "Abbrechen",

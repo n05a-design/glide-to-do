@@ -51,8 +51,14 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert pin["source_byte_contract"] == "git-blobs" and not pin["source_has_local_changes"], pin
     for datei in ("src/glide_bento/context.py", "src/glide_shell/ECOSYSTEM_CATALOG.json",
                   "src/glide_shell/brand_assets/glide.svg", "src/glide_shell/brand_assets/steps.svg",
-                  "src/glide_shell/brand_assets/chess-and-chains.svg", "tools/framework_checkpoint.py"):
-        quellpfad = "src/glide/" + datei.removeprefix("src/") if datei.startswith("src/") else "scripts/pflege/" + Path(datei).name
+                  "src/glide_shell/brand_assets/chess-and-chains.svg", "tools/framework_checkpoint.py",
+                  "tools/glide_layout_qa.py"):
+        if datei.startswith("src/"):
+            quellpfad = "src/glide/" + datei.removeprefix("src/")
+        elif datei == "tools/glide_layout_qa.py":
+            quellpfad = "scripts/qa/" + Path(datei).name
+        else:
+            quellpfad = "scripts/pflege/" + Path(datei).name
         blob = subprocess.check_output(["git", "-C", str(REPO), "show", f"HEAD:./{quellpfad}"]) if not daten["source_has_local_changes"] else None
         if blob is not None:
             assert (gepinnt / datei).read_bytes() == blob, datei
@@ -69,7 +75,13 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     # Keine Glide-Fachmodule, Berichte, fremde Bilder oder Benutzerpfade im Checkpoint.
     # Nur die explizit freigegebenen Produktlogos unter src/glide_shell/brand_assets/*.{svg,png} sind zulässig.
     namen = {e["path"] for e in daten["files"]}
-    erlaubt = ("src/glide_shell/", "src/glide_bento/", "tools/shell_uebernehmen.py", "tools/framework_checkpoint.py")
+    erlaubt = (
+        "src/glide_shell/",
+        "src/glide_bento/",
+        "tools/shell_uebernehmen.py",
+        "tools/framework_checkpoint.py",
+        "tools/glide_layout_qa.py",
+    )
     assert all(n.startswith(erlaubt) or n.endswith(("MANIFEST.json", "LICENSE")) for n in namen), namen
     brand_assets = {
         "src/glide_shell/brand_assets/glide.svg",
@@ -93,6 +105,29 @@ with tempfile.TemporaryDirectory(prefix="glide-ckpt-", ignore_cleanup_errors=Tru
     assert aenderung["base_shell_version"] == "0.6.2" and not aenderung["removed"] and not aenderung["changed"], aenderung
     assert {"color_roles", "controls", "workspaces", "settings_registry"} <= set(aenderung["added_modules"])
     assert daten["compatibility"]["shell_compat_since"] == "0.6.2" and (ziel / "src/glide_shell/AKTUALISIERUNG.md").is_file()
+    qa_info = daten.get("qa_interface") or {}
+    assert qa_info.get("module") == "tools/glide_layout_qa.py" and qa_info.get("version") == "1.2.0", qa_info
+    assert len(qa_info.get("supported_error_classes") or []) == 18, qa_info
+    qa_path = str(ziel / "tools/glide_layout_qa.py")
+    qa_host = tmp / "qa_host"
+    qa_host.mkdir()
+    rc, out = im_host(
+        src,
+        f"import importlib.util; s = importlib.util.spec_from_file_location('glide_layout_qa', {qa_path!r}); "
+        "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+        "assert m.QA_CONTRACT_VERSION == '1.2.0'; "
+        "assert len(m.SUPPORTED_ERROR_CLASSES) == 18; "
+        "assert callable(m.assert_outer_alignment) and callable(m.assert_empty_rows) "
+        "and callable(m._visible_surface_bounds) and callable(m.assert_no_content_clipping) "
+        "and callable(m.assert_vertical_alignment) and callable(m.assert_viewport_vertical_alignment) "
+        "and callable(m.assert_scrollability_stability) and callable(m.assert_workspace_geometry) "
+        "and callable(m.assert_row_geometry) and callable(m.assert_role_row_height) "
+        "and callable(m.assert_grid_gaps) and callable(m.assert_no_double_scaling) "
+        "and callable(m.measure_surface) and callable(m.assert_surface_matches_widget); "
+        "print('glide_layout_qa OK')",
+        qa_host,
+    )
+    assert rc == 0 and "glide_layout_qa OK" in out, out
     # Übernahme aus dem eingefrorenen Checkpoint selbst (tools/), nicht aus dem Glide-Arbeitsbaum.
     projekt = tmp / "projekt_aus_checkpoint" / "src"
     projekt.mkdir(parents=True)

@@ -33,7 +33,25 @@ def scaled_font_size(nominal, base):
     return max(8, nominal + base - UI_FONT_DEFAULT)
 
 
-ROW_HEIGHTS = MappingProxyType({"task": 36})
+ROW_HEIGHTS = MappingProxyType({
+    "compact": _contract.value("row.compact"),
+    "navigation": _contract.value("row.navigation"),
+    "standard": _contract.value("row.standard"),
+    "task": _contract.value("row.task"),
+    "table": _contract.value("row.table"),
+    "expanded": _contract.value("row.expanded"),
+})
+
+
+def row_height(role_name, *, linespace=0, icon_height=0, padding_y=None, focus_width=None):
+    """Kanonische Zeilenhöhe aus Rolle und tatsächlichen Schrift-/Symbolmetriken (D125)."""
+    return _contract.row_height(
+        role_name,
+        linespace=linespace,
+        icon_height=icon_height,
+        padding_y=padding_y,
+        focus_width=focus_width,
+    )
 TITLE_MAX_CHARS = 40
 BUTTON_TEXT_MAX_CHARS = 24
 D32_REFERENCE_SCALING = 1.3873

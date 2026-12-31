@@ -4,7 +4,8 @@
 Absolute Zeiten hängen am Rechner. Deshalb misst die Suite zuerst, wie lange
 reines Tk braucht, um eine Liste mit 85 Zeilen einen Schritt zu scrollen, und
 vergleicht Glide damit. Gemessen wird dauerhaftes Scrollen wie mit einem
-Trackpad: ein Ereignis, dann darf Tk zeichnen. Liste, Tabelle und Seite
+Trackpad: ein Ereignis, dann darf Tk zeichnen. Reines Tk und jede Ansicht
+werden gleich gemessen: Median aus drei Runden (31.12.2026). Liste, Tabelle und Seite
 bekommen Schritte von drei Zeilen, damit jedes Bild wirklich scrollt.
 
 Grenzen (großzügig, damit Last auf dem Prüfrechner nicht stört):
@@ -62,7 +63,13 @@ with tempfile.TemporaryDirectory(prefix="glide-tempo-") as ordner:
             root.update_idletasks()
             root.update()
 
-    def bildzeit(widget, sekunden=1.2, schritt=-6, packed=True, require_scroll=False):
+    def bildzeit(widget, **optionen):
+        """Median aus drei Messrunden; eine einzelne Laststörung entscheidet nicht."""
+        runden = [messrunde(widget, **optionen) for _ in range(3)]
+        print("Messrunden:", ", ".join(f"{wert:.1f}" for wert in runden), "ms je Bild")
+        return statistics.median(runden)
+
+    def messrunde(widget, sekunden=1.2, schritt=-6, packed=True, require_scroll=False):
         """Mittlere Zeit je Bild beim dauerhaften Scrollen in ms."""
         widget.update()
         x, y = widget.winfo_width() // 2, widget.winfo_height() // 2

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Teil 05B (DS-06): Vollständige Wiederherstellungsprobe mit künstlichen Daten.
 
-Drei getrennte Prozesse, weil der Datenordner beim Import feststeht:
+Getrennte Prozesse, weil der Datenordner beim Import feststeht:
 1. Aufbau in Ordner A: repräsentativer Bestand (Referenz Format 27 mit
    Kapitelankern, Kapitelverweis, Navigationsort, Beziehungen, Zeichnung mit
    Bildfolge, Notizbuch, Archiv) plus verschachtelte Ordner, ein Anhang, der
@@ -9,6 +9,7 @@ Drei getrennte Prozesse, weil der Datenordner beim Import feststeht:
    Einstellung. Vollständige App-Sicherung über den Produktweg.
 2. Wiederherstellung in einen leeren Ordner B über `restore_app_backup`.
 3. Neustart von B, erneutes Speichern.
+4. Abbruch nach Autosave und Wiederanlauf mit bestätigter Freigabe.
 Verglichen werden Objekte, Kennungen, Inhalte, Hierarchie, Verweise, Anker,
 Navigationsorte, Anhangsbytes, Vorlagen und Einstellungen.
 """
@@ -24,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -77,7 +79,7 @@ def bericht(app, directory):
         if pfad.is_file():
             anhaenge[pfad.relative_to(directory).as_posix()] = hashlib.sha256(pfad.read_bytes()).hexdigest()
     return {"daten": daten, "anhaenge": anhaenge,
-            "vorlagen": sorted(t.get("name", "") for t in app.templates),
+            "vorlagen": ohne_fluechtiges(copy.deepcopy(app.templates)),
             "einstellung": app.settings.get("daily_capacity_minutes"),
             "seite_kapitel": [k.key for k in app.chapter_outline(app.page_entry("fixture-notion-page"))],
             # E01: KI-Arbeitsbereich (Begleitdatei) gehört zur vollständigen Wiederherstellung.
@@ -108,9 +110,7 @@ def aufbau(directory):
     app.settings["daily_capacity_minutes"] = 333
     app.save_settings() if hasattr(app, "save_settings") else None
     vorlage = app.capture_template(list_id="fixture-tasks")
-    vorlage["name"] = "Probevorlage"
-    app.templates.append(vorlage)
-    app.save_templates()
+    assert app.template_by_id(vorlage["id"])
     assert app.save_items()
     assert app.trash, "Papierkorb leer"
     # KI-Arbeitsbereich: Projekt, Anweisung, Agent, Baustein, Paket, Prompt mit Version,
@@ -137,6 +137,28 @@ def aufbau(directory):
     ws.add_report(prompt, "Bericht", "Ergebnis")
     folge = app.ai_create_prompt(title="Folgeauftrag", source=(prompt, "follow_up"))
     assert app.save_ai_workspace() and folge
+    count = len(app.templates)
+    key = app.ai_save_as_template(prompt)
+    assert key and len(app.templates) == count + 1 and app.template_by_id(key)
+    assert key in app.ai_workspace().prompt_templates
+    # Während der Vorlagenbearbeitung: Die neue Vorlage liegt sofort auf der
+    # Platte, eine offene Änderung dagegen erst nach ausdrücklichem Speichern.
+    app.toggle_template_editing()
+    app.template_by_id(key)["title"] = "Nicht übernommen"
+    zweite = app.ai_save_as_template(prompt)
+    gespeichert = {t["id"]: t["title"] for t in json.loads(
+        Path(mod.TEMPLATES_FILE).read_text(encoding="utf-8"))["templates"]}
+    assert zweite in gespeichert and gespeichert[key] != "Nicht übernommen", gespeichert
+    assert app.template_by_id(key)["title"] == "Nicht übernommen" and app.template_by_id(zweite)
+    app.templates = app._templates_before_edit  # Verwerfen
+    app.toggle_template_editing()
+    assert app.template_by_id(zweite) and app.template_by_id(key)["title"] == gespeichert[key]
+    vorher = [t["id"] for t in app.templates]
+    app.toggle_template_editing()
+    with mock.patch.object(app, "save_templates", lambda: False), mock.patch.object(app, "show_error") as fehler_dialog:
+        assert app.ai_save_as_template(prompt) is None and fehler_dialog.called
+    assert [t["id"] for t in app.templates] == vorher
+    app.toggle_template_editing()
     archiv = directory.parent / "probe.glideapp"
     app.write_complete_backup(str(archiv), app.app_backup_payload())
     args.bericht.write_text(json.dumps(bericht(app, directory), ensure_ascii=False), encoding="utf-8")
@@ -169,10 +191,39 @@ def neustart(directory):
     assert not fehler, fehler
 
 
+def abbruch(directory):
+    mod = laden(directory)
+    fehler = []
+    root, app = oeffnen(mod, fehler)
+    assert not app._data_read_only
+    app.autosave_tick()
+    assert app._last_save_result.success and not fehler
+    assert json.loads(app._recovery_guard.marker_path.read_bytes())["state"] == "running"
+    os._exit(73)  # Nur der isolierte Testprozess endet ohne on_close.
+
+
+def wiederanlauf(directory):
+    mod = laden(directory)
+    fehler = []
+    vorher = Path(mod.SAVE_FILE).read_bytes()
+    root, app = oeffnen(mod, fehler)
+    assert app._data_read_only and app._read_only_reason == "recovery"
+    assert not app.save_items(show_error=False)
+    assert Path(mod.SAVE_FILE).read_bytes() == vorher
+    assert app.resume_recovery_session()
+    assert not app._data_read_only and app.save_items()
+    args.bericht.write_text(json.dumps(bericht(app, directory), ensure_ascii=False), encoding="utf-8")
+    app.on_close()
+    assert not fehler, fehler
+
+
 def lauf(phase, ordner, archiv, bericht_pfad):
     ergebnis = subprocess.run([sys.executable, "-B", __file__, "--app", str(args.app), "--phase", phase,
                                "--ordner", str(ordner), "--archiv", str(archiv), "--bericht", str(bericht_pfad)],
                               capture_output=True, text=True, timeout=600)
+    if phase == "abbruch":
+        assert ergebnis.returncode == 73, ergebnis.stderr[-3000:]
+        return
     assert ergebnis.returncode == 0, (phase, ergebnis.stdout[-1500:], ergebnis.stderr[-3000:])
     return json.loads(bericht_pfad.read_text(encoding="utf-8"))
 
@@ -209,7 +260,9 @@ def haupt():
         assert archiv.is_file()
         nachher = lauf("wiederherstellen", b, archiv, tmp / "bericht_b.json")
         neu = lauf("neustart", b, archiv, tmp / "bericht_c.json")
-        for name, stand in (("Wiederherstellung", nachher), ("Neustart", neu)):
+        lauf("abbruch", b, archiv, tmp / "abbruch.json")
+        fortgesetzt = lauf("wiederanlauf", b, archiv, tmp / "bericht_d.json")
+        for name, stand in (("Wiederherstellung", nachher), ("Neustart", neu), ("Wiederanlauf", fortgesetzt)):
             diff = unterschiede(vorher, stand)
             assert not diff, (name, diff[:25])
         daten = vorher["daten"]
@@ -230,6 +283,10 @@ if args.phase == "aufbau":
     aufbau(args.ordner)
 elif args.phase == "wiederherstellen":
     wiederherstellen(args.ordner)
+elif args.phase == "abbruch":
+    abbruch(args.ordner)
+elif args.phase == "wiederanlauf":
+    wiederanlauf(args.ordner)
 elif args.phase == "neustart":
     neustart(args.ordner)
 else:

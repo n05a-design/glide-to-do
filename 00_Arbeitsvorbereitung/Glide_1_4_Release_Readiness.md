@@ -1,6 +1,6 @@
 # Glide 1.4.x – Release-Readiness und Release-Gate-Register
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.47 · Shell 0.25.0 · Bento 0.13.0 · Formate 27/2/2/2
+Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.54 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2
 
 Dieses Register führt den **aktuellen** Status. Das [Vollständigkeitsaudit](Glide_1_4_Vollstaendigkeitsaudit.md) und die Prüfberichte bleiben als historische Nachweise unverändert. Die Inhaberfreigabe für 1.4.0 als unsignierte Vorabversion liegt seit 24.12.2026 vor.
 
