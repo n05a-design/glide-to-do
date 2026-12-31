@@ -5028,6 +5028,11 @@ def fall_schriftstile(lauf):
             assert auswahl.variable.get() == expected[index], (index, auswahl.variable.get(), expected[index])
             groesse = next(feld for feld in felder if tuple(feld.options) == size_options)
             groesse.menu.invoke(size_index)
+            # R11 liefert Menübefehle nach dem Schließen über after_idle.
+            # Vor dem Seitenwechsel muss die Wahl im Entwurf angekommen sein.
+            idle(lauf)
+            assert groesse.variable.get() == size_options[size_index]
+            assert view.draft.value("ui_font_size") == size_keys[size_index]
             for category in ("general", "appearance"):
                 view.select(category)
                 dialog.update()
