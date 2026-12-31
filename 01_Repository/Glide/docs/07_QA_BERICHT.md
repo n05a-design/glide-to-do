@@ -1,3 +1,9 @@
+## Tempoproben auf GitHub-Macs am 31.12.2026
+
+Drei native Vollläufe endeten in Zeitmessungen: [52965930714](https://github.com/n05a-design/glide-to-do/actions/runs/52965930714) und [53021741259](https://github.com/n05a-design/glide-to-do/actions/runs/53021741259) in `druck_tempo`, [52994632899](https://github.com/n05a-design/glide-to-do/actions/runs/52994632899) in `test_tempo330` (Liste 80,4 ms, Grenze 46,1 ms). Auf demselben Tree bestand `druck_tempo` in 52994632899. Der gemessene Code ist gegenüber dem grünen Volllauf [52964838683](https://github.com/n05a-design/glide-to-do/actions/runs/52964838683) unverändert. Das spricht für Laststörungen des Runners, bewiesen ist die Ursache nicht.
+
+`druck_tempo` wertet jetzt 61 statt 5 Paare aus, `test_tempo330` den Median aus drei Runden für reines Tk und jede Ansicht. Grenzwerte und Vergleichsgrößen bleiben unverändert. Eine Gegenprobe belegt, dass eine echte Verlangsamung um 30 % bei 30 % Streuung rot bleibt. Der native Volllauf auf diesem Stand steht aus.
+
 ## G5 – lange Optionsbeschriftungen am 31.12.2026
 
 Windows, 480 × 700 nach Größenwechsel, „Großer Eckenradius (18 px)“ im Export b46ce2e4. Die Option forderte 191 px bei 188 px Platz an. Bento 0.16.2 korrigiert die Umbruchbreite um den gemessenen Überstand. Die erweiterte Gegenprobe prüft DE/EN, Größenwechsel, Fokus und Leertaste. Die Provenienz im Hostmanifest benennt den letzten eingefrorenen Export, die Paketversion den Arbeitsstand.
