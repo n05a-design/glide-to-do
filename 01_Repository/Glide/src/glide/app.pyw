@@ -21656,26 +21656,7 @@ class ListApp:
 
     def ai_save_as_template(self, list_id):
         """Prompt als Glide-Vorlage (vorhandene Vorlagenarchitektur) plus seine strukturierten Felder."""
-        try:
-            # capture_template fügt die Vorlage bereits ein und speichert sie.
-            vorlage = self.capture_template(list_id=list_id)
-        except (OSError, ValueError) as exc:
-            self.show_error(glide_i18n.t("ui.save_list_as_template.template", "Vorlage"), str(exc))
-            return None
-        if not vorlage:
-            return None
-        workspace = self.ai_workspace()
-        p = workspace.prompt(list_id)
-        workspace.prompt_templates[vorlage["id"]] = {
-            "fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
-        if not self.save_ai_workspace():
-            self.show_warning(
-                glide_i18n.t("ui.save_list_as_template.template", "Vorlage"),
-                glide_i18n.t("ai.app.template_partial",
-                             "Die Vorlage wurde gespeichert. Die zusätzlichen Prompt-Felder konnten nicht gespeichert werden."))
-            return None
-        self.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
-        return vorlage["id"]
+        return glide_ai_ui.save_prompt_template(self, list_id)
 
     def ai_duplicate_prompt(self, list_id):
         vorher = {e["id"] for e in self.lists}

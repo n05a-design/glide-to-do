@@ -30,6 +30,30 @@ import i18n as glide_i18n
 _H = {}
 
 
+def save_prompt_template(app, list_id):
+    """Speichert die Vorlage und meldet getrennt, falls die Prompt-Felder fehlen."""
+    try:
+        # capture_template fügt die Vorlage bereits ein und speichert sie.
+        vorlage = app.capture_template(list_id=list_id)
+    except (OSError, ValueError) as exc:
+        app.show_error(glide_i18n.t("ui.save_list_as_template.template", "Vorlage"), str(exc))
+        return None
+    if not vorlage:
+        return None
+    workspace = app.ai_workspace()
+    p = workspace.prompt(list_id)
+    workspace.prompt_templates[vorlage["id"]] = {
+        "fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
+    if not app.save_ai_workspace():
+        app.show_warning(
+            glide_i18n.t("ui.save_list_as_template.template", "Vorlage"),
+            glide_i18n.t("ai.app.template_partial",
+                         "Die Vorlage wurde gespeichert. Die zusätzlichen Prompt-Felder konnten nicht gespeichert werden."))
+        return None
+    app.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
+    return vorlage["id"]
+
+
 def install(**host):
     """Vom Host gesetzte Bausteine: app_font, ButtonFlow, modal."""
     _H.update(host)
