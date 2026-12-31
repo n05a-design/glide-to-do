@@ -5,6 +5,8 @@ description: Arbeit am Glide Bento Box System (Unterpaket src/glide/glide_bento)
 
 # Glide Bento Box System
 
+Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwicklung gelten [Q1–Q5](../../../01_Repository/Glide/docs/05_QA_TESTPLAN.md#produktentwicklung-und-prüfstufen) nach Risiko. Vollprüfungen bündeln, Pflichtgates erhalten.
+
 Dieser Skill dient als verbindlicher Einstieg für KI-Agenten bei jeder Arbeit am **Glide Bento Box System** (Ebene B, D100).
 
 ## Verbindliche Quellen

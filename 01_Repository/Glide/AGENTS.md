@@ -1,5 +1,7 @@
 # Glide – Arbeitsregeln
 
+Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwicklung gelten [Q1–Q5](docs/05_QA_TESTPLAN.md#produktentwicklung-und-prüfstufen) nach Risiko. Vollprüfungen bündeln, Pflichtgates erhalten.
+
 Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide-System V1.141.47 · Glide Bento 0.13.0 · Glide Shell 0.25.0 · Aufgabenformat 27
 
 ## Produktgrenzen

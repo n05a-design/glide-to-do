@@ -1,3 +1,7 @@
+## Tagesplanung 1.4.5 – 31.12.2026
+
+Windows, Python 3.14.11, isolierter Stand e84a87a6 aus PR #336. Gegen main 23a0a396 änderte sich nur tests/integration/test_tag3390.py. Der direkte Lauf mit --report bestand einschließlich Zieljahr, Dialogabbau, Schreibfehlern und Prozessneustart ohne Callback-Fehler. PR #337 führt die Integration. Die Main-Matrix und persönliche Paketabnahme bleiben offen.
+
 ## Globaler Außenfluchten- und Viewport-Vertrag (System V1.141.47, 30.12.2026)
 
 - **Umfang & Plattform:** Windows 11, Python 3.14.7, Tk 9.0.4 (`tk scaling = 1.3340`). Keine allgemeine Rendering-, Redraw- oder Lifecycle-Revision.
