@@ -896,3 +896,14 @@ Das Profil bleibt nach dem Schließen unter dem von `mktemp` ausgegebenen Pfad e
 - [ ] Einstellungen › Darstellung und Bedienung › Sprache auf Deutsch, dann English stellen. Beschriftungen, Eingabehinweise und Fehlermeldungen wechseln; gespeicherte Aufgaben und Ziellisten bleiben unverändert.
 - [ ] In denselben Einstellungen das Design zwischen Hell und Dunkel wechseln. Bei 860 × 700 und 1280 × 900 Kontrast, abgeschnittene Texte, Eingabefeld, Slash-Vorschläge, Kartenrahmen, Auswahl-/Fokusmarkierung und Bedienbarkeit prüfen.
 - [ ] Fokus nach Erfolg, Escape und Sprach-/Ansichtswechsel kontrollieren; Tab darf nur bei einem passenden `/`-Vorschlag vervollständigen, andernfalls die normale Fokusnavigation fortsetzen. Menschliche Notizen, OS/Tk-Version, Sprache, Design, Fenstergröße und Ergebnis je Paket festhalten.
+
+## M7 – vorbereitete persönliche Erprobung nach M6
+
+Je nativ installiertem Kandidaten Paket, Prüfsumme, Commit, Plattform, Skalierung und Tagesbefund festhalten. Auf isolierten Daten über mehrere Tage prüfen.
+
+1. Format-26-Kopie öffnen, Formatsicherung prüfen, verschachtelte Wiederholung und Zeichnung kontrollieren. Nach 21 Änderungen 20 Schritte zurücknehmen und wiederholen. Anwendung neu starten und Anker sowie Navigationsort vergleichen.
+2. Prompt mit eigenem Titel und Zusatzfeldern einmal als Vorlage speichern, neu öffnen und daraus einen Prompt erzeugen. Genau eine Vorlage, richtiger Titel und unveränderte Felder müssen erhalten sein.
+3. Vollsicherung in einen leeren Testordner zurückspielen. Anhang, Zeichnung, Prompt-Felder und bestehende Dokumentversionen nach Neustart vergleichen. Rückkehr über Vorabsicherung prüfen.
+4. Eine zweite Instanz darf denselben Testbestand nicht überschreiben. Nach regulärem Schließen erneut öffnen, eine Änderung speichern und am Folgetag kontrollieren.
+
+Freigabe bleibt persönlich. Diese Vorbereitung gehört zur Folgeversion und ändert den Umfang von 1.4.5 nicht.
