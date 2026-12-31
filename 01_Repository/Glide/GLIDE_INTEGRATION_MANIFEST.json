@@ -3,11 +3,14 @@
   "version": 1,
   "host": "glide",
   "provenance": {
-    "framework_checkpoint": "fca4b1ef8272e460",
+    "framework_checkpoint": "769fb2d3acd004df",
     "framework_checkpoint_status": "local-candidate-unapproved",
-    "framework_checkpoint_bento": "0.10.2",
+    "framework_checkpoint_bento": "0.16.1",
     "shell": "0.27.1",
-    "bento": "0.16.1"
+    "bento": "0.16.2",
+    "framework_checkpoint_source": "b46ce2e49d690a1c0c2b6c97407d087b46660007",
+    "framework_checkpoint_tree": "78f161154614450f779d9eb1810e136cc424abc5",
+    "framework_snapshot_id": "769fb2d3acd004df7a16f28706c202892fb934ec7d69f5ef3bc9fbe9d2b30584"
   },
   "about": {
     "contract": 1,

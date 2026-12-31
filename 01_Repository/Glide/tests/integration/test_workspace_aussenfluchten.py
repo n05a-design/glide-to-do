@@ -685,8 +685,8 @@ class ConsumerQualificationTests(_TkBase):
     def test_g5_radio_options_wrap_without_clipping_and_negative_probe_11(self):
         choices = ("large", "standard", "subtle", "sharp")
         labels = {
-            "de": {"large": "Groß (18 px)", "standard": "Standard (12 px)", "subtle": "Dezent (6 px)", "sharp": "Scharf (0 px)"},
-            "en": {"large": "Large (18 px)", "standard": "Standard (12 px)", "subtle": "Subtle (6 px)", "sharp": "Sharp (0 px)"},
+            "de": {"large": "Großer Eckenradius (18 px)", "standard": "Standard (12 px)", "subtle": "Dezent (6 px)", "sharp": "Scharf (0 px)"},
+            "en": {"large": "Large corner radius (18 px)", "standard": "Standard (12 px)", "subtle": "Subtle (6 px)", "sharp": "Sharp (0 px)"},
         }
         reg = sr.SettingsRegistry(
             sr.shell_settings() + [
@@ -722,11 +722,18 @@ class ConsumerQualificationTests(_TkBase):
                 _pump(win, 5)
 
                 radio_frame = sv.controls["ui.radius"]
+                for size in ("980x730+20+20", "480x700+20+20", geom):
+                    win.geometry(size)
+                    _pump(win, 5)
+                    assert_no_content_clipping(radio_frame, label=size)
                 radios = [w for w in radio_frame.winfo_children() if isinstance(w, GlideRadiobutton)]
                 self.assertEqual(len(radios), 4)
                 assert_no_content_clipping(radio_frame, radios, label=f"g5-{geom}-{lang}-{font_size}")
                 for rb, expected_val in zip(radios, choices):
-                    rb.invoke()
+                    rb.focus_force()
+                    _pump(win, 2)
+                    self.assertIs(rb.focus_get(), rb)
+                    rb.event_generate("<space>")
                     _pump(win, 1)
                     self.assertEqual(draft.value("ui.radius"), expected_val)
 

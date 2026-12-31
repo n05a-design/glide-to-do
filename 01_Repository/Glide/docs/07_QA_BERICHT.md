@@ -1,3 +1,7 @@
+## G5 – lange Optionsbeschriftungen am 31.12.2026
+
+Windows, 480 × 700 nach Größenwechsel, „Großer Eckenradius (18 px)“ im Export b46ce2e4. Die Option forderte 191 px bei 188 px Platz an. Bento 0.16.2 korrigiert die Umbruchbreite um den gemessenen Überstand. Die erweiterte Gegenprobe prüft DE/EN, Größenwechsel, Fokus und Leertaste. Die Provenienz im Hostmanifest benennt den letzten eingefrorenen Export, die Paketversion den Arbeitsstand.
+
 ## D125 – Abschluss des Windows-Abgleichs am 31.12.2026
 
 Ein gemeinsamer Integrationsstand auf b30f07a1 (Mac, Originalhistorie 73abebf5/e8e15f64 separat gesichert). Windows 592fec3e, Übergabe 8586af4d und Checkpoint edef040a dienten dem Inhaltsvergleich. Keine nachträgliche Git-Abstammung behauptet. Der Mac-Checkpoint 157254bc wurde unter Windows reproduziert. AppHost, Layout und Grid-Spezifikation stimmen mit dem Windows-Fix überein. CC48a/b aus der Migrationsvorbereitung wurden mit der SettingsView-Matrix abgeglichen.

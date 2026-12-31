@@ -1,6 +1,6 @@
 # Consumer-Übergabe Glide 1.4.5: Shell 0.25.0 / Bento 0.13.0 / System V1.141.47
 
-Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.51 · Shell 0.27.1 · Bento 0.16.1 · Inhaltsstand damals (`d5694c40` / `4ca397f7`): Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Aufgabenformat 27
+Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.53 · Shell 0.27.1 · Bento 0.16.2 · Inhaltsstand damals (`d5694c40` / `4ca397f7`): Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0 · Aufgabenformat 27
 
 > **Release-Freeze & Adoption-Gate:** Dieser Übergabestand liegt innerhalb des bestehenden Release-Freeze für Glide `1.4.5` auf PR #332 (`codex/freeze-145`). **Keine produktive Framework-Adoption in STEPS oder Chess & Chains** vor Abschluss der frischen plattformübergreifenden CI auf dem aktualisierten PR-#332-Kopf, erfolgreicher persönlicher Prüfung und ausdrücklicher Owner-Freigabe.
 

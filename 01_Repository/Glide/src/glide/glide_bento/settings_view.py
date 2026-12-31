@@ -304,6 +304,11 @@ class _RadioFlowFrame(tk.Frame):
                 cur_wrap = 0
             if cur_wrap != target_wrap:
                 item.configure(wraplength=target_wrap)
+            # Tk measures the text ink and the control's edge separately.
+            # Fit the requested outer width, including native font overhang.
+            while target_wrap > 60 and item.winfo_reqwidth() > available:
+                target_wrap = max(60, target_wrap - (item.winfo_reqwidth() - available))
+                item.configure(wraplength=target_wrap)
             w = min(available, max(1, int(item.winfo_reqwidth())))
             h = max(1, int(item.winfo_reqheight()))
             measured.append((item, w, h))
