@@ -65,15 +65,16 @@ def run(app_path, cases, report):
         def fresh(index):
             return app.find_item_in_lists(identities[index])[0]
 
-        def wait_ready():
+        def wait_ready(target=day, *, expected='ready'):
             until = time.monotonic()+8
             while time.monotonic()<until:
                 pump()
-                view = app.busy_view(day)
-                if view.status in ("ready", "error"):
+                view = app.busy_view(target)
+                if view.status != "loading":
+                    assert view.status == expected, (target, expected, view.status, view.message)
                     return view
                 time.sleep(.01)
-            raise AssertionError("Kalenderdienst bleibt länger als acht Sekunden unbekannt")
+            raise AssertionError(f"Kalender {target} nach 8 s: {view.status} – {view.message}")
 
         def load_calendar(content):
             path = Path(folder)/"Belegzeiten Test.ics"
@@ -351,7 +352,7 @@ def run(app_path, cases, report):
                 path.unlink()
                 assert app.busy_view(day).status=="ready"
                 app.init_daily_planning()
-                assert wait_ready().status=="error"
+                assert wait_ready(expected="error").status=="error"
                 assert app.planning_available(day)["remaining"] is None and "unbekannt" in app.planning_available_text(day)
                 load_calendar(calendar_text())
                 checks.append("Geladener Stand braucht kein Datei-IO; ausdrücklich neu geladene fehlende Datei meldet unbekannte freie Zeit")
@@ -462,8 +463,22 @@ def run(app_path, cases, report):
                 load_calendar(calendar_text())
                 checks.append("Ganztägiges Ortsdatum: bekannte Nullkapazität und sichtbare Startbilanz auch ohne eingeplante Aufgabe")
             if "entlasten" in cases:
+                path, _ = load_calendar(calendar_text())
+                for start in (date(2023, 5, 15), date(2023, 4, 30), date(2023, 12, 31),
+                              date(2024, 2, 28), date(2024, 2, 29), date(2024, 12, 31)):
+                    end = start + timedelta(days=1)
+                    app._calendar_service.load(path, timezone.utc, start, app._daily_resolver)
+                    origin = wait_ready(start.isoformat())
+                    first = app.busy_view(end.isoformat())
+                    assert first.status == ("loading" if start.year != end.year else "ready"), (
+                        start, end, first.status, first.message)
+                    assert wait_ready(end.isoformat()).sha256 == origin.sha256
+                checks.append("Kalendergrenzen: Tages-, Monats-, Jahreswechsel und Schaltjahr")
                 load_calendar(calendar_text())
                 before=copy.deepcopy(app.lists)
+                # Der Zieltag kann in einem noch nicht geladenen Kalenderjahr liegen.
+                target_view = wait_ready(tomorrow)
+                assert target_view.status == "ready", target_view.message
                 before_tasks=[copy.deepcopy(fresh(i)) for i in range(3)]
                 plan=app.relief_plan(identities[:2],tomorrow)
                 assert len(plan.moves)==2 and plan.before[0]["occupied_minutes"]==120
@@ -573,6 +588,52 @@ def run(app_path, cases, report):
                 app.undo_last_change();pump()
                 assert [fresh(i) for i in range(3)]==before
                 checks.append("Echter Mehrfachdialog: automatische Bilanz mit Überlastungsgründen, Vorrat übernimmt ausgewählte Aufgaben, ein Undo stellt alles her")
+                # Das nächste Jahr ist noch nicht im Cache. Den echten Worker erst
+                # nach der Prüfung des Zwischenzustands weiterrechnen lassen.
+                load_calendar(calendar_text())
+                future = date(today.year + 2, 1, 1).isoformat()
+                service = app._calendar_service
+                expand = service.expander
+                release = Event()
+                def held_expand(*args):
+                    if not release.wait(8):
+                        raise AssertionError(f"Expansion für {future} nicht freigegeben")
+                    return expand(*args)
+                def pending_day(dialog):
+                    tree = next(w for w in descendants(dialog) if w.winfo_name()=="day_relief_tasks")
+                    target = next(w for w in descendants(dialog) if isinstance(w, mod.DueField))
+                    tree.selection_set(identities[:2]);pump()
+                    disk = Path(mod.SAVE_FILE).read_bytes()
+                    service.expander = held_expand
+                    target.set_due(future);pump()
+                    pending = app.busy_view(future)
+                    assert pending.status == "loading" and pending.message, pending
+                    assert any(pending.message in str(w.cget("text")) for w in descendants(dialog)
+                               if w.winfo_ismapped() and "text" in w.keys()), pending.message
+                    assert str(button(dialog,"Umplanen").cget("state")) == "disabled"
+                    assert [fresh(i) for i in range(3)] == before and len(app.undo_stack) == depth
+                    assert Path(mod.SAVE_FILE).read_bytes() == disk
+                    release.set()
+                    wait_ready(future)
+                    target.set_due(day);pump()
+                    target.set_due(future);pump()
+                    assert str(button(dialog,"Umplanen").cget("state")) == "normal"
+                    click(dialog,"Umplanen")
+                try:
+                    modal("Tag entlasten", app.show_day_relief, pending_day)
+                finally:
+                    release.set()
+                    service.expander = expand
+                assert len(app.undo_stack) == depth + 1
+                assert all(fresh(i)["planned_date"] == future for i in (0,1))
+                def persisted():
+                    data = json.loads(Path(mod.SAVE_FILE).read_text(encoding="utf-8"))
+                    return next(entry["items"] for entry in data["lists"] if entry["id"] == sid)
+                assert persisted() == [fresh(i) for i in range(3)]
+                app.undo_last_change();pump()
+                assert persisted() == before == [fresh(i) for i in range(3)]
+                checks.append("Zieljahr: sichtbarer Ladezustand, gesperrte Änderung, Persistenz und Undo")
+                wait_ready(tomorrow)
                 def apply_day(dialog):
                     tree=next(widget for widget in descendants(dialog) if widget.winfo_name()=="day_relief_tasks")
                     target=next(widget for widget in descendants(dialog) if isinstance(widget,mod.DueField))
