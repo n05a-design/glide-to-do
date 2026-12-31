@@ -14,9 +14,11 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 SRC = Path(__file__).resolve().parents[2] / "src/glide"
@@ -49,6 +51,129 @@ class AppTestCase(unittest.TestCase):
 
     def kinds(self):
         return [kind for kind, _title, _text in self.messages]
+
+
+class AutosaveSperrwechsel(AppTestCase):
+    def test_fremde_sperre_stoppt_alle_schreibwege(self):
+        # Ein zweiter Prozess simuliert das Einspielen einer fremden Sperrdatei
+        # durch den Ordnerabgleich zwischen zwei Autosave-Zeitpunkten.
+        lock = self.root / "glide.lock"
+        data = self.root / "liste.json"
+        data.write_bytes(b'{"version":27}')
+        before = data.read_bytes()
+        app = self.app
+        app._lock_token = self.mod.glide_lock.new_record("lokal", os.getpid(), "2026-12-31T12:00:00+01:00")
+        app._after_ids = set()
+        app._autosave_id = None
+        app.dirty = True
+        app.clear_render_cache = mock.Mock()
+        app.schedule_autosave = mock.Mock()
+        app.storage_failure = mock.Mock()
+        app.write_json_atomic = mock.Mock(wraps=app.write_json_atomic)
+        with mock.patch.multiple(self.mod, LOCK_FILE=str(lock), SAVE_FILE=str(data)):
+            self.assertTrue(self.mod.glide_lock.create_exclusive(str(lock), app._lock_token))
+            self.assertTrue(app.verify_data_lock())
+            self.addCleanup(app._lock_session.release)
+            subprocess.run([sys.executable, "-I", "-c",
+                            "import json, os, pathlib, sys; p = pathlib.Path(sys.argv[1]); "
+                            "v = json.loads(p.read_bytes()); v.update(token='f'*32, pid=os.getpid()); "
+                            "p.write_text(json.dumps(v), encoding='utf8')", str(lock)],
+                           check=True, timeout=15)
+            app.write_json_atomic.reset_mock()
+            foreign = lock.read_bytes()
+            for _ in range(3):
+                app.autosave_tick()
+                self.assertTrue(app._data_read_only and app.dirty)
+                self.assertEqual(app._read_only_reason, "lock")
+                self.assertFalse(app.save_templates())
+                self.assertFalse(app.save_settings())
+                self.assertEqual(data.read_bytes(), before)
+            app.release_data_lock()
+            self.assertEqual(lock.read_bytes(), foreign)
+            app.write_json_atomic.assert_not_called()
+            app.storage_failure.assert_not_called()
+            self.assertEqual(app.schedule_autosave.call_count, 3)
+
+
+class PromptVorlagen(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        app = self.app
+        app.templates = []
+        app.lists = [{"id": "p", "title": "Prompt", "list_kind": "page"}]
+        app.output_editor_ready = lambda: True
+        app.partial_backup_payload = lambda *args: {"lists": app.lists}
+        app.collect_attachment_sources = lambda *args, **kwargs: {}
+        app.verify_data_lock = lambda: True
+        app.storage_success = mock.Mock()
+        app.storage_failure = mock.Mock()
+        app.show_undo_toast = mock.Mock()
+        app.save_ai_workspace = mock.Mock(return_value=True)
+        self.workspace = self.mod.glide_ai.Workspace()
+        self.workspace.set_field("p", "basics", "goal", "Prüfen")
+        app.ai_workspace = lambda: self.workspace
+        self.path = self.root / "templates.json"
+        self.path.write_text('{"format_version": 2, "templates": []}', encoding="utf-8")
+        target = mock.patch.object(self.mod, "TEMPLATES_FILE", str(self.path))
+        target.start()
+        self.addCleanup(target.stop)
+        app.write_json_atomic = mock.Mock(wraps=app.write_json_atomic)
+
+    def test_ein_klick_eine_vorlage_ein_schreibvorgang(self):
+        del self.app.save_ai_workspace
+        self.app.refresh_data_lock = lambda: True
+        with mock.patch.object(self.mod, "BASE_DIR", str(self.root)):
+            key = self.app.ai_save_as_template("p")
+        restored, state = self.mod.glide_ai.load(str(self.root / self.mod.glide_ai.FILE_NAME))
+        self.assertTrue(state.writable)
+        stored = json.loads(self.path.read_bytes())["templates"]
+        self.assertEqual([v["id"] for v in stored], [key])
+        self.assertEqual(restored.prompt_templates[key]["fields"]["basics"]["goal"], "Prüfen")
+        self.app.ai_workspace = lambda: restored
+        self.app.themed_choice_dialog = mock.Mock(return_value=f"glide:{key}")
+        self.app.ai_create_prompt = mock.Mock(return_value="copy")
+        self.assertEqual(self.app.ai_create_from_template(), "copy")
+        self.assertIn((f"glide:{key}", "Prompt"), self.app.themed_choice_dialog.call_args.args[2])
+        self.assertEqual(self.app.ai_create_prompt.call_args.kwargs["title"], "Prompt")
+        self.app.write_json_atomic.assert_called_once()
+        self.app.show_undo_toast.assert_called_once()
+
+    def test_schreibfehler_hinterlaesst_keine_vorlage(self):
+        before = self.path.read_bytes()
+        self.app.lists[0]["title"] = "  Prompt  "
+        self.app.write_json_atomic.side_effect = OSError("Schreibprobe")
+        self.assertIsNone(self.app.ai_save_as_template("p"))
+        self.assertEqual(self.app.templates, [])
+        self.assertEqual(self.path.read_bytes(), before)
+        self.app.save_ai_workspace.assert_not_called()
+        self.app.show_undo_toast.assert_not_called()
+        self.assertEqual(self.messages[0][0], "error")
+
+    def test_selektive_wiederherstellung_erhaelt_lokale_felder(self):
+        archive = self.root / "probe.glideapp"
+        with zipfile.ZipFile(archive, "w"):
+            pass
+        existing = {"fields": {"basics": {"goal": "Lokal"}}}
+        archived = {"fields": {"basics": {"goal": "Aus Sicherung"}}}
+        self.workspace.prompt_templates["a"] = existing
+        section = {"ai_workspace": {"prompt_templates": {"a": archived, "b": archived}}}
+        self.app.read_app_backup_file = mock.Mock(return_value=({}, section))
+        restore = self.app.ai_restore_from_backup
+        self.assertIsNotNone(restore(archive, prompts=False, show_result=False))
+        self.assertNotIn("b", self.workspace.prompt_templates)
+        self.assertIsNotNone(restore(archive, show_result=False))
+        self.assertIs(self.workspace.prompt_templates["a"], existing)
+        self.assertEqual(self.workspace.prompt_templates["b"]["fields"], archived["fields"])
+        self.app.save_ai_workspace.return_value = False
+        self.assertIsNone(restore(archive))
+        self.assertEqual(self.messages, [])
+
+    def test_begleitdateifehler_meldet_teilerfolg(self):
+        self.app.save_ai_workspace.return_value = False
+        self.assertIsNone(self.app.ai_save_as_template("p"))
+        self.assertEqual(len(json.loads(self.path.read_bytes())["templates"]), 1)
+        self.app.show_undo_toast.assert_not_called()
+        self.assertEqual(self.messages[0][0], "warning")
 
 
 class RestorePageTaskTests(AppTestCase):

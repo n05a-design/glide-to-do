@@ -21639,7 +21639,7 @@ class ListApp:
     def ai_create_from_template(self, key=None):
         ws = self.ai_workspace()
         auswahl = [(f"builtin:{k}", glide_i18n.t(f"ai.template.{k}", name)) for k, (name, _d) in glide_ai.BUILTIN_TEMPLATES.items()]
-        auswahl += [(f"glide:{t['id']}", t.get("name", "")) for t in getattr(self, "templates", []) if t.get("id") in ws.prompt_templates]
+        auswahl += [(f"glide:{t['id']}", t.get("title") or t.get("name", "")) for t in getattr(self, "templates", []) if t.get("id") in ws.prompt_templates]
         key = key or self.themed_choice_dialog(glide_i18n.t("ai.app.from_template", "Prompt aus Vorlage"),
                                                glide_i18n.t("ai.app.pick_template", "Vorlage:"), auswahl)
         if not key:
@@ -21651,21 +21651,12 @@ class ListApp:
                                          mode=daten["mode"], template=key, open_editor=True)
         vorlage = next(t for t in self.templates if t.get("id") == kennung)
         daten = ws.prompt_templates[kennung]
-        return self.ai_create_prompt(title=vorlage.get("name"), fields=daten["fields"], custom=daten["custom"],
+        return self.ai_create_prompt(title=vorlage.get("title") or vorlage.get("name"), fields=daten["fields"], custom=daten["custom"],
                                      mode=daten["mode"], template=key, open_editor=True)
 
     def ai_save_as_template(self, list_id):
         """Prompt als Glide-Vorlage (vorhandene Vorlagenarchitektur) plus seine strukturierten Felder."""
-        vorlage = self.capture_template(list_id=list_id)
-        if not vorlage:
-            return None
-        self.templates.append(vorlage)
-        self.save_templates()
-        p = self.ai_workspace().prompt(list_id)
-        self.ai_workspace().prompt_templates[vorlage["id"]] = {"fields": dict(p["fields"]), "custom": list(p["custom"]), "mode": p["mode"]}
-        self.save_ai_workspace()
-        self.show_undo_toast(glide_i18n.t("ai.app.template_saved", "Als Vorlage gespeichert"))
-        return vorlage["id"]
+        return glide_ai_ui.save_prompt_template(self, list_id)
 
     def ai_duplicate_prompt(self, list_id):
         vorher = {e["id"] for e in self.lists}
@@ -21825,10 +21816,11 @@ class ListApp:
                         continue
                     ws.prompts[pid] = p
                     bericht["prompts"] += 1
-                for sammlung in ("projects", "agents", "blocks", "packs", "reports"):
+                for sammlung in ("projects", "agents", "blocks", "packs", "reports", "prompt_templates"):
                     for k, v in getattr(quelle, sammlung).items():
                         getattr(ws, sammlung).setdefault(k, v)
-        self.save_ai_workspace()
+        if not self.save_ai_workspace():
+            return None
         if show_result:  # untergeordneter Aufruf (show_success=False) meldet selbst und öffnet keinen modalen Dialog
             self.show_info(glide_i18n.t("ai.app.restore", "Aus Sicherung übernehmen"), glide_i18n.t("ai.app.restore_done",
                 "Dokumente: {d} (davon als Kopie: {c}) · Prompt-Daten: {p} · vorhandene, nicht überschrieben: {s}", d=bericht["documents"], c=bericht["copies"], p=bericht["prompts"], s=bericht["skipped"]))
@@ -33290,9 +33282,14 @@ class ListApp:
                     "items": [], "payload": payload, "files": files,
                     # Seitenvorlagen stehen im „+“ neben „Seiten“ (27.09.2026).
                     "list_kind": holder.get("list_kind") if not folder_id else None}
-        self.templates.append(template)
-        if not getattr(self, "_templates_editing", False) and not self.save_templates():
-            self.templates.remove(template)
+        if getattr(self, "_templates_editing", False):
+            self.templates.append(template)
+            return template
+        previous = self.templates
+        self.templates = [*previous, template]
+        if not self.save_templates():
+            # save_templates normalisiert Einträge und kann Titel und Felder ändern.
+            self.templates = previous
             raise OSError(glide_i18n.t("ui.capture_template.the_template_could_not", "Die Vorlage konnte nicht gespeichert werden."))
         return template
 
@@ -70092,7 +70089,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             if isinstance((section or {}).get("ai_workspace"), dict):
                 # Vollständiger Ersatz: KI-Arbeitsbereich und Dokumentdateien wie gesichert.
                 self._ai_workspace = glide_ai.Workspace({})
-                self.ai_restore_from_backup(path=path, show_result=bool(show_success))
+                if self.ai_restore_from_backup(path=path, show_result=bool(show_success)) is None:
+                    return False
             symbole = (section or {}).get("symbol_library")
             if isinstance(symbole, dict) and symbole.get("format") == glide_symbol_library.FORMAT:
                 self._symbol_library = glide_symbol_library.Library(symbole)

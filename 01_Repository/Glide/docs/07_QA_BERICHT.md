@@ -21,6 +21,13 @@ Die Windows-Gegenprobe gegen b30f07a1 meldete sieben Abweichungen rund um die Sc
   - Statische Konformität (`tests/tools/test_geometrie_konformitaet.py`, `T431`): PASS inkl. negativer Gegenproben.
   - Gerenderte Dimensions- & 12-Negativregressionen (`tests/integration/test_dimensional_design_system.py`, `T432`): 4/4 PASS inkl. aller 12 isolierten Negativregressionen.
 - **Offen:** Windows-x64-, Linux/Xvfb- und persönliche Sicht-/DPI-Abnahme für diesen separaten D125-Schnitt (`feat/dimensional-design-system`) stehen aus.
+## M6 – Produktlinie ab e84a87a6, 31.12.2026
+
+Windows 11 und Python 3.14.11, isolierte Daten. T386 reproduzierte doppelte Prompt-Vorlagen, eine fehlgeschlagene Rücknahme nach Titelnormalisierung und eine falsche Erfolgsmeldung. T368 erkannte verlorene Prompt-Felder nach der vollständigen Wiederherstellung. Die korrigierten Testläufe einschließlich App-Neustart und Prozessabbruch bestanden. Weitere Gegenproben in test_format27_migration, test_template_workflows, test_speicherstatus, test_sperre_mehrprozess, test_features316 und test_ki_arbeitsablauf. Diese Entwicklungsnachweise betreffen weder das Release 1.4.5 noch den separaten D125-Checkpoint. M6-P4 auf 561b6a53 mit fünf Abbau- und sieben Hintergrundfällen, 16 Schutzfällen, Wiederanlauf, Sicherungszentrale und 50 lokalen Tagesplan-/Listenwechseln mit Speichern geprüft. Neun plattformspezifische Signaltests ausgenommen. Installierte M7-Abnahme offen.
+
+## Tagesplanung 1.4.5 – 31.12.2026
+
+Windows, Python 3.14.11, isolierter Stand e84a87a6 aus PR #336. Gegen main 23a0a396 änderte sich nur tests/integration/test_tag3390.py. Der direkte Lauf mit --report bestand einschließlich Zieljahr, Dialogabbau, Schreibfehlern und Prozessneustart ohne Callback-Fehler. PR #337 führt die Integration. Die Main-Matrix und persönliche Paketabnahme bleiben offen.
 
 ## Globaler Außenfluchten- und Viewport-Vertrag (System V1.141.47, 30.12.2026)
 
