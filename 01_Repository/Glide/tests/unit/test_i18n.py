@@ -468,7 +468,7 @@ class I18nTests(unittest.TestCase):
     def test_undo_toasts_use_translated_or_prepared_text(self):
         # Seit WA-62 (10.12.2026) liegt der Einplanen-Toast in task_selection.py.
         calls = [
-            node for name in ("app.pyw", "task_selection.py")
+            node for name in ("app.pyw", "task_selection.py", "ai_workspace_ui.py")
             for node in ast.walk(source_tree(SRC / name))
             if isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
@@ -479,7 +479,8 @@ class I18nTests(unittest.TestCase):
         # 32 seit Teil 05B (Rückmeldung „Bereich geleert“ mit Rückgängig, NAV-02C);
         # 34 seit Teil 06 (Schreibschutzhinweis KI-Arbeitsbereich, Vorlage gespeichert);
         # 35 seit Ecosystem E03 (Schreibschutzhinweis Symbolbibliothek).
-        self.assertEqual(len(calls), 35)
+        # M6: The template toast moved to ai_workspace_ui alongside five more translated calls.
+        self.assertEqual(len(calls), 40)
         for call in calls:
             self.assertTrue(call.args, "show_undo_toast needs a text argument")
             self.assertNotIsInstance(call.args[0], ast.Constant,
