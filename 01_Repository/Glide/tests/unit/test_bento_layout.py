@@ -67,6 +67,20 @@ class TestBentoLayout(unittest.TestCase):
         self.assertEqual(self.planner.compute_column_count(0), 1)
         self.assertEqual(self.planner.compute_column_count(1), 1)
 
+    def test_max_columns_begrenzung(self):
+        """CC48b: max_columns begrenzt automatische Spalten ohne Änderung des Standardrasters."""
+        spec_default = BentoGridSpec(card_min_width=320)
+        spec_1 = BentoGridSpec(card_min_width=320, max_columns=1)
+        spec_2 = BentoGridSpec(card_min_width=320, max_columns=2)
+        for width in (400, 700, 1100, 1500):
+            self.assertEqual(self.planner.compute_column_count(width, spec_1), 1)
+        self.assertEqual(self.planner.compute_column_count(400, spec_2), 1)
+        self.assertEqual(self.planner.compute_column_count(700, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1100, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1500, spec_2), 2)
+        self.assertEqual(self.planner.compute_column_count(1100, spec_default), 3)
+        self.assertEqual(self.planner.compute_column_count(1500, spec_default), 3)
+
     def test_leere_kartenmenge(self):
         """Ein Plan ohne Karten muss gültige Spalten ohne Einträge liefern."""
         plan = self.planner.plan(available_width=1000, cards=[])
@@ -321,7 +335,64 @@ class TestBreitenverteilung(unittest.TestCase):
         self.assertEqual(margin_scrollbar_geometry(16), (14, 1, 0))
         self.assertEqual(margin_scrollbar_geometry(12), (10, 1, 0))
         self.assertEqual(margin_scrollbar_geometry(10), (8, 1, 0))
+        self.assertEqual(margin_scrollbar_geometry(9), (9, 0, 0))
         self.assertEqual(margin_scrollbar_geometry(4), (8, 0, 4))
+        self.assertEqual(margin_scrollbar_geometry(0), (8, 0, 8))
+        # Focus-frame inset contract (e.g. STEPS highlightthickness=2)
+        self.assertEqual(margin_scrollbar_geometry(16, right_inset=2), (12, 3, 0))
+        self.assertEqual(margin_scrollbar_geometry(12, right_inset=2), (8, 3, 0))
+        self.assertEqual(margin_scrollbar_geometry(10, right_inset=2), (8, 2, 0))
+        self.assertEqual(margin_scrollbar_geometry(6, right_inset=2), (8, 2, 4))
+        self.assertEqual(margin_scrollbar_geometry(0, right_inset=2), (8, 2, 10))
+
+    def test_glide_layout_qa_pure_coordinate_oracles(self):
+        from pathlib import Path
+        import sys
+        qa_dir = Path(__file__).resolve().parents[2] / "scripts" / "qa"
+        if str(qa_dir) not in sys.path:
+            sys.path.insert(0, str(qa_dir))
+        import glide_layout_qa as qa
+
+        self.assertEqual(qa.QA_CONTRACT_VERSION, "1.2.0")
+        self.assertEqual(len(qa.SUPPORTED_ERROR_CLASSES), 18)
+        self.assertEqual(len(qa.__all__), 21)
+        qa.assert_surface_matches_widget(
+            None,
+            {"has_painted_surface": True, "widget_box": (0, 0, 100, 40), "polygon_box": (1.0, 1.0, 99.0, 39.0), "outline_width": 1.0, "tk_scaling": 1.0},
+            "ok",
+        )
+        with self.assertRaises(AssertionError):
+            qa.assert_surface_matches_widget(
+                None,
+                {"has_painted_surface": True, "widget_box": (0, 0, 100, 40), "polygon_box": (1.0, 1.0, 90.0, 39.0), "outline_width": 1.0, "tk_scaling": 1.0},
+                "shrunk",
+            )
+        qa.assert_role_row_height(28, role_min=28, role_max=30, min_target=28)
+        with self.assertRaises(AssertionError):
+            qa.assert_role_row_height(24, role_min=28, role_max=30, min_target=28)
+        with self.assertRaises(AssertionError):
+            qa.assert_role_row_height(34, role_min=28, role_max=30, min_target=28)
+
+        base = dict(
+            container_x=100, container_y=50, container_w=1000, container_h=600,
+            canvas_w=1000, canvas_inset=2, card_left=116, card_right=1084,
+            expected_margin=16, scrollbar_box=(1085, 52, 12, 596),
+            actionbar_box=(0, 0, False),
+        )
+        qa.assert_workspace_geometry(**base)
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "canvas_w": 986, "card_right": 1070})
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "scrollbar_box": (1080, 52, 12, 596)})
+        with self.assertRaises(AssertionError):
+            qa.assert_workspace_geometry(**{**base, "actionbar_box": (36, 0, True)})
+
+        vbase = dict(area_y=100, canvas_y=100, origin_y=102, canvas_inset=2, card_top=116, expected_top=16, yview_top=0.0)
+        qa.assert_vertical_alignment(**vbase)
+        with self.assertRaises(AssertionError):
+            qa.assert_vertical_alignment(**{**vbase, "card_top": 124})
+        with self.assertRaises(AssertionError):
+            qa.assert_vertical_alignment(**{**vbase, "origin_y": 110, "card_top": 124})
 
 
 if __name__ == "__main__":

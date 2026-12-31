@@ -1,10 +1,10 @@
 # Bento Design Contract – Portabler Gestaltungsvertrag
 
-Bento 0.13.0 benötigt Glide Shell `0.25.0`.
+Bento 0.16.2 benötigt Glide Shell `0.27.1`.
 
-Stand 30.12.2026 · Glide 1.4.5 · Bento Version 0.13.0 · Glide Shell ≥ 0.25.0 · Glide-System V1.141.47 · Entscheidungen D100, D106, D110, D112
+Stand 31.12.2026 · Glide 1.4.5 · Bento Version 0.16.2 · Glide Shell ≥ 0.27.1 · Glide-System V1.141.53 · Entscheidungen D100, D106, D110, D112, D115, D125
 
-Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106): Bento nutzt nur öffentliche Shell-Module, deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
+Ergänzend gilt der [Shell-First-Vertrag](../glide_shell/DESIGN_RICHTLINIEN.md#5-shell-first-vertrag-d105-d106) sowie das globale dimensionale Designsystem (D125) in [`glide_shell/design_contract.py`](../glide_shell/design_contract.py): Bento projiziert die gemeinsamen Rollen über `design_projection.contract_values()` (inkl. `card_min_width`, `two_column_min_width`, `three_column_min_width`), deklariert `SHELL_MIN_VERSION` und beschreibt jede Komponente in `glide_bento.showcase`.
 
 Dieser Gestaltungsvertrag definiert die verbindlichen visuellen und interaktiven Standards für alle Bento-Komponenten (`glide_bento`). Er gilt gleichermaßen für Glide als Host sowie für jedes Folgeprojekt, das Bento übernimmt.
 

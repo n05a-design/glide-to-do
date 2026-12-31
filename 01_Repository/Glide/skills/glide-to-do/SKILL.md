@@ -11,6 +11,9 @@ metadata:
 
 # Glide-Dateien anlegen
 
+Nur bei Entwicklung im Glide-Repository gilt docs/05_QA_TESTPLAN.md (Q1–Q5). Für Importdateien gelten die folgenden Formatregeln.
+
+
 Glide ist ein lokaler Desktop-Planer für Aufgaben, Listen, Seiten, Notizen und Pixelzeichnungen. Er läuft ohne Konto und ohne Netz. Du schreibst **Importdateien**; der Nutzer öffnet sie in Glide, sieht eine Vorschau und übernimmt sie mit einem einzigen Rückgängig-Schritt. Glide legt dabei nur Neues an und überschreibt nichts.
 
 **Niemals** in den Glide-Datenordner schreiben, `liste_speicher.json`, `settings.json` oder `vorlagen.json` anfassen oder `.glidebackup`/`.glideapp` erzeugen. Diese Dateien tragen interne Kennungen und Schutzmechanismen; Fremdeingriffe können Daten zerstören.

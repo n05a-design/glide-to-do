@@ -102,6 +102,38 @@ class DesignVertragD115(unittest.TestCase):
         with self.assertRaises(KeyError):
             dc.role("space.nicht_vorhanden")
 
+    def test_d125_dimensionale_rollen_und_zeilenhoehe(self):
+        self.assertEqual(dc.DESIGN_CONTRACT_VERSION, 2)
+        for name in (
+            "space.hair", "inset.workspace", "inset.workspace_compact", "inset.card_relaxed", "inset.field",
+            "row.compact", "row.navigation", "row.standard", "row.task", "row.table", "row.expanded",
+            "control.min_target", "control.button", "control.toolbar_button", "control.field",
+            "chrome.toolbar", "chrome.header_max", "chrome.footer", "surface.card_min_height",
+            "width.control_min", "width.button_min", "width.field_standard",
+            "width.nav_compact", "width.nav_regular", "width.card_min", "width.dialog_min",
+            "width.content_min", "width.scrollbar_gutter", "width.scrollbar_min",
+            "breakpoint.two_column", "breakpoint.three_column",
+        ):
+            self.assertIn(name, dc.ROLES)
+        # row.compact: 28 px at standard font (linespace <= 20, icon=16 -> 16+4+4=24 <= 28)
+        self.assertEqual(dc.row_height("row.compact", linespace=15, icon_height=16), 28)
+        self.assertEqual(dc.row_height("row.compact", linespace=20, icon_height=16), 28)
+        # Grows automatically when font/DPI increases beyond floor
+        self.assertEqual(dc.row_height("row.compact", linespace=24, icon_height=16), 32)
+        self.assertEqual(dc.row_height("row.standard", linespace=15, icon_height=16), 34)
+        self.assertEqual(dc.row_height("row.table", linespace=15), 38)
+        self.assertEqual(dc.row_height("row.table", linespace=34), 42)
+        self.assertEqual(ui_design.ROW_HEIGHTS["compact"], 28)
+        self.assertEqual(ui_design.ROW_HEIGHTS["navigation"], 30)
+        self.assertEqual(ui_design.ROW_HEIGHTS["standard"], 34)
+        self.assertEqual(ui_design.row_height("row.compact", linespace=15, icon_height=16), 28)
+        with self.assertRaises(ValueError):
+            dc.row_height("space.control", linespace=15)
+        with self.assertRaises(ValueError):
+            dc.row_height("row.compact", linespace=-1)
+        with self.assertRaises(KeyError):
+            dc.row_height("row.unbekannt", linespace=15)
+
 
 if __name__ == "__main__":
     unittest.main()

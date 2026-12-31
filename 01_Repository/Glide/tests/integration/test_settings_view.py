@@ -373,7 +373,11 @@ class SettingsViewTest(unittest.TestCase):
         self.view.select("appearance")
         self.win.geometry("1400x820")
         self.pump()
-        self.assertGreaterEqual(self.view.grid.current_columns, 2)
+        # CC48b: Ein-Karten-Kategorie füllt die volle Breite ohne leere zweite Spalte.
+        self.assertEqual(self.view.grid.current_columns, 1)
+        self.view.select("app")
+        self.pump()
+        self.assertEqual(self.view.grid.current_columns, 2)
         self.win.geometry("560x420")
         self.pump()
         self.assertEqual(self.view.grid.current_columns, 1)

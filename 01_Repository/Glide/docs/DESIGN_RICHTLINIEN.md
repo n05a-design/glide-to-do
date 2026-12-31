@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 30.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.47 · Glide Shell 0.25.0 · Glide Bento 0.13.0
+Stand 31.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Glide-System V1.141.53 · Glide Shell 0.27.1 · Glide Bento 0.16.2
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -153,6 +153,19 @@ Verbindlich zu unterscheiden sind zehn getrennte Größen:
 10. Physische und logische Koordinaten (`tk scaling`).
 
 Eine bereits reservierte äußere Abstandsspur darf nicht mehrfach von der Inhaltsbreite abgezogen werden (insbesondere keine separat rechts gepackte Scrollbar `pack(side="right")` zusätzlich zu `padx=(0, grid_margin)`). Die zentrale Lösung gewährleistet: vollständige vorgesehene Inhaltsbreite, bedienbare Scrollbars mit ausreichender Klick- und Ziehfläche, keine Überlagerung von Karten oder Aktionen, kein horizontales Clipping, keine Layoutsprünge bei wechselndem Scrollbedarf (`0 px` Breitenänderung), Erreichbarkeit sämtlicher Inhalte, Tastatur-/Mausrad-/Trackpad-Bedienbarkeit, sichtbaren Fokus und ausreichenden Kontrast sowie korrekte native Skalierung. Keine parallelen konkurrierenden Scrollsysteme entwickeln (`ScrollRouter`, `ThemedAutoScrollbar`).
+
+<a id="d125-dimensionales-designsystem"></a>
+#### Globales dimensionales Designsystem und kompakte Seitenliste (D125, 30.12.2026)
+
+- **Kanonische Quelle:** [`glide_shell/design_contract.py`](../src/glide/glide_shell/design_contract.py) (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen; vollständige erzeugte Tabelle in [`Glide_M3_2_Rollenreferenz.md`](../../../00_Arbeitsvorbereitung/Glide_M3_2_Rollenreferenz.md)). Keine zweite konkurrierende Matrix pflegen.
+- **Berechnungsformel Zeilenhöhe (`row_height`):** `max(Rollen-Mindesthöhe, max(linespace, icon_height) + 2 * space.hair + 2 * border.focus)`. Bei Standardschrift liefert `row.compact` (`28 px`) für die Seitenliste (`PAGES_VIEW`) eine Verdichtung um `-17,6 %` gegenüber `row.standard` (`34 px`, Zeilenraster `32 px` vs. `38 px`, `-15,8 %`), während `NOTES_VIEW` und `DRAWINGS_VIEW` auf `row.standard` (`34 px`) und `App.Treeview` auf `row.task` (`36 px`) bleiben. Bei größerer Schrift oder höherer DPI wächst jede Zeile automatisch ohne Text-, Symbol- oder Fokusbeschnitt.
+- **Rollenmatrix (Sollwerte in logischen Einheiten):**
+  - *Abstände & Insets:* `space.hair` (`2`), `space.inline` (`4`), `space.tight` (`6`), `space.control` (`8`), `space.group` (`12`), `space.section` (`16`), `inset.workspace` (`22 × 10`), `inset.workspace_compact` (`10 × 10`), `inset.dialog` (`24 × 18`), `inset.card` (`18 × 15`), `inset.card_compact` (`12 × 10`), `inset.card_relaxed` (`24 × 18`), `inset.field` (`12 × 6`).
+  - *Zeilenhöhen:* `row.compact` (`28`), `row.navigation` (`30`), `row.standard` (`34`), `row.task` (`36`), `row.table` (`38`), `row.expanded` (`48`).
+  - *Bedien- & Chrome-Höhen:* `control.min_target` (`28`), `control.action` (`32`), `control.button` (`34`), `control.toolbar_button` (`38`), `control.dialog` (`40`), `control.field` (`42`), `chrome.toolbar` (`38`), `chrome.header_max` (`128`), `chrome.footer` (`32`), `surface.card_min_height` (`80`).
+  - *Breiten & Breakpoints:* `width.control_min` (`28`), `width.button_min` (`88`), `width.field_standard` (`240`), `width.nav_compact` (`56`), `width.nav_regular` (`200`), `width.card_min` (`300`), `width.dialog_min` (`360`), `width.content_min` (`420`), `width.scrollbar_gutter` (`14`), `width.scrollbar_min` (`8`), `breakpoint.two_column` (`616`), `breakpoint.three_column` (`932`).
+- **Skalierungsvertrag:** `geometry` (einmal über Host-`tk scaling`), `font` (einmal über `scaled_font_size`), `fixed` (`border.none` `0`, `border.hairline` `1`, `border.focus` `2`). Keine Mehrfachskalierung, keine starren Pixel ohne Inhaltswachstum, keine pauschale Toleranzerhöhung.
+- **Ausnahmen & Prüfungen:** Begründete Ausnahmen (z. B. Host-Seitenleistenbreite `250 px` in `ListApp` oder `# design-exception:` im Code) müssen dokumentiert sein. Statische Konformität (`T431`) und gerenderte Dimensions-/12-Negativregressionen (`T432`) sichern den Vertrag dauerhaft.
 
 ### Über-Dialoge und kategorisierte komplexe Dialoge (D111, 03.12.2026)
 
