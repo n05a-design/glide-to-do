@@ -1,3 +1,9 @@
+## D125 – Abschluss des Windows-Abgleichs am 31.12.2026
+
+Ein gemeinsamer Integrationsstand auf b30f07a1 (Mac, Originalhistorie 73abebf5/e8e15f64 separat gesichert). Windows 592fec3e, Übergabe 8586af4d und Checkpoint edef040a dienten dem Inhaltsvergleich. Keine nachträgliche Git-Abstammung behauptet. Der Mac-Checkpoint 157254bc wurde unter Windows reproduziert. AppHost, Layout und Grid-Spezifikation stimmen mit dem Windows-Fix überein. CC48a/b aus der Migrationsvorbereitung wurden mit der SettingsView-Matrix abgeglichen.
+
+Die Windows-Gegenprobe gegen b30f07a1 meldete sieben Abweichungen rund um die Scrollbar-Spur. Bei 0, 4 und 6 px Rand verloren die Karten beim Scrollen 8, 4 und 2 px Breite. Bento 0.16.1 übernimmt SettingsView aus 592fec3e samt symmetrischer Reservierung. Die Negativprobe entfernt die tatsächliche Kartenreserve. Windows 11, Python 3.14.11, test_workspace_aussenfluchten.py und test_settings_view.py bestanden. System V1.141.51, Shell 0.27.1, QA 1.2.0. Der frühere offene Windows-Vergleich in den Mac-Übergaben ist damit erledigt. Native Wiederprüfung auf Mac und Linux, persönliche Abnahme und Übernahmefreigabe bleiben offen. Keine Pinänderung und keine Aufnahme in den Releasezweig.
+
 ## Globales dimensionales Designsystem & kompakte Seitenliste (D125, System V1.141.50, 30.12.2026)
 
 - **Umfang & Plattform:** macOS 15.8 (arm64, Apple M1), CPython 3.16.0a3, Aqua Tcl/Tk 9.1.0 (`tk scaling = 1.3346`). Separater Entwicklungsbranch `feat/dimensional-design-system` auf Basis `entwicklung` (`c188fd30`); der eingefrorene Release-Scope 1.4.5 (`debb56f2`) bleibt unberührt.

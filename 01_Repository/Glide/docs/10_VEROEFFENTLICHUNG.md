@@ -1,6 +1,6 @@
 # Veröffentlichung – Glide
 
-Stand 30.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.50 · Glide Shell 0.27.1 · Glide Bento 0.16.0
+Stand 31.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.51 · Glide Shell 0.27.1 · Glide Bento 0.16.1
 
 Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.0 erschien nicht einzeln und ist darin enthalten. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 

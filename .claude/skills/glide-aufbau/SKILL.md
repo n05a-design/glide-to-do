@@ -5,6 +5,8 @@ description: Glides Aufbau und Datenmodell verstehen und den Agenten-Skill glide
 
 # Glide-Aufbau und Agenten-Skill
 
+Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwicklung gelten [Q1–Q5](../../../01_Repository/Glide/docs/05_QA_TESTPLAN.md#produktentwicklung-und-prüfstufen) nach Risiko. Vollprüfungen bündeln, Pflichtgates erhalten.
+
 Dieser Skill ist nur der Einstieg für die Entwicklung. Inhalt und Regeln stehen an ihren Quellen:
 
 1. **Glide verstehen:** `01_Repository/Glide/skills/glide-to-do/references/glide-aufbau.md` – Bereiche, Objekte, Felder, Speicherweg, Importwege. Der Produkt-Skill `glide-to-do` daneben (`SKILL.md`, `references/`) beschreibt, wie Agenten Glide-Dateien anlegen.

@@ -2,7 +2,7 @@
 
 ## Aktueller Stand: Glide 1.4.5 · System V1.141.50 (30.12.2026)
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.50 · Glide Shell 0.27.1 · Glide Bento 0.16.0 · Formate 27/2/2/2
+Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.51 · Glide Shell 0.27.1 · Glide Bento 0.16.1 · Formate 27/2/2/2
 
 - **D125 Dimensionales Designsystem (separater Branch `feat/dimensional-design-system`):** Auf Basis von `entwicklung` (`c188fd30`, Tree `67464d1b` = eingefrorener RC `debb56f2`) umgesetzt ohne Eingriff in den Release-Scope 1.4.5: `design_contract` v2 (55 Rollen, `row_height()`), Shell `0.27.1`, Bento `0.16.0`, kompakte `PAGES_VIEW` (`28 px` statt `34 px`, `-17,6 %`), statische Konformität (`T431`) und 12 Negativregressionen (`T432`). Windows/Linux-CI und persönliche Abnahme für diesen separaten Branch stehen aus; Consumer-Pins (`93c5cccf`) bleiben unverändert.
 - **M4 integriert.** PR #326 enthält den Jahreswechsel-Testfix. PR #329 integriert die Serienprüfung aller 13 Abläufe auf Main 9b368ae0. Der identische Tree aff63fb6 wurde nativ unter macOS geprüft (52459934494). Main-Lauf 52565788691 bestanden.

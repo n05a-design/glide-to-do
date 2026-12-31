@@ -7,7 +7,7 @@
     "framework_checkpoint_status": "local-candidate-unapproved",
     "framework_checkpoint_bento": "0.10.2",
     "shell": "0.27.1",
-    "bento": "0.16.0"
+    "bento": "0.16.1"
   },
   "about": {
     "contract": 1,

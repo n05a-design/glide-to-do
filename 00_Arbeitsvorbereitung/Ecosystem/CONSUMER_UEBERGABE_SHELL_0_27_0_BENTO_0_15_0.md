@@ -1,6 +1,6 @@
 # Consumer-Übergabe Glide 1.4.5: Shell 0.27.1 / Bento 0.16.0 / System V1.141.50
 
-Stand 30.12.2026 · Glide 1.4.5 · Glide-System V1.141.50 · Glide Shell 0.27.1 · Glide Bento 0.16.0 · Formate 27/2/2/2
+Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.51 · Glide Shell 0.27.1 · Glide Bento 0.16.1 · Formate 27/2/2/2
 
 > **Release-Freeze & Adoption-Gate:** Dieser konsolidierte Stand liegt auf dem isolierten Entwicklungsbranch `feat/d125-consumer-consolidation`. **Keine automatische Änderung produktiver Pins in STEPS oder Chess & Chains** vor vollständiger plattformübergreifender CI-Matrix (Windows, Linux, macOS), persönlicher Abnahme und ausdrücklicher Inhaberfreigabe.
 

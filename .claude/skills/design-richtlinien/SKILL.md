@@ -5,6 +5,8 @@ description: Design Richtlinien für Glide – verbindliche UI-/UX-Vorgaben des 
 
 # Design Richtlinien
 
+Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwicklung gelten [Q1–Q5](../../../01_Repository/Glide/docs/05_QA_TESTPLAN.md#produktentwicklung-und-prüfstufen) nach Risiko. Vollprüfungen bündeln, Pflichtgates erhalten.
+
 Dieser Skill ist nur der Einstieg. Die Regeln selbst stehen an einer Stelle und gelten ohne Claude-spezifische Erkennung genauso für jeden anderen Dienst oder Agenten:
 
 1. **Verbindlich:** `01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md` – belegte Vorgaben des Inhabers mit Datum und Quelle, Prioritätsmatrix je Ansicht, Symbol- und Flächenregeln, übernommene Grundsätze und ihre Übersetzung nach Tk; Aktionen auf farbigen Bento-Kacheln führen `01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#aktionen-auf-farbigen-kacheln` und `01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md`.

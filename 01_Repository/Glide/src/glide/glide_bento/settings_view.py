@@ -57,7 +57,12 @@ import tkinter as tk
 from tkinter import font as tkfont
 
 from glide_shell import color_roles, custom_controls
-from glide_shell.custom_controls import GlideCheckbutton, GlideRadiobutton, ThemedAutoScrollbar
+from glide_shell.custom_controls import (
+    GlideCheckbutton,
+    GlideRadiobutton,
+    ThemedAutoScrollbar,
+    margin_scrollbar_geometry,
+)
 from glide_shell.settings_registry import SettingsNavigation
 from glide_shell.controls import SidebarSurface, padded_entry
 from glide_shell.text_fit import follow_width
@@ -466,12 +471,20 @@ class SettingsView(tk.Frame):
     def active(self):
         return self.navigation.active
 
+    def _trailing_margin(self):
+        """Effective outer right margin ensuring the scrollbar lane never overlaps cards."""
+        margin = max(0, int(self.context.tokens.grid_margin))
+        preferred = getattr(getattr(self, "scrollbar", None), "bar_width", 14)
+        _bar_w, _offset, extra_inset = margin_scrollbar_geometry(margin, preferred_width=preferred)
+        return margin + extra_inset
+
     # -- build -----------------------------------------------------------
     def _build(self):
         tokens = self.context.tokens
+        right_margin = self._trailing_margin()
         bg = self._c("canvas_bg")
         self.header_card = BentoCard(self, self.context, key="settings.header", fill_key="card_bg")
-        self.header_card.pack(side="top", fill="x", padx=tokens.grid_margin,
+        self.header_card.pack(side="top", fill="x", padx=right_margin,
                               pady=(tokens.grid_margin, tokens.gap_compact))
         self.header = self.header_card.body
         fill = self.header_card.fill_color
@@ -498,7 +511,7 @@ class SettingsView(tk.Frame):
         self.search_entry.bind("<Down>", self._search_enter)
 
         self.actions_card = BentoCard(self, self.context, key="settings.actions", fill_key="card_bg")
-        self.actions_card.pack(side="bottom", fill="x", padx=tokens.grid_margin,
+        self.actions_card.pack(side="bottom", fill="x", padx=right_margin,
                                pady=(tokens.gap_compact, tokens.grid_margin))
         self.actions = self.actions_card.body
         action_fill = self.actions_card.fill_color
@@ -520,7 +533,7 @@ class SettingsView(tk.Frame):
         ButtonRow(buttons, row, getattr(self, "close_button", None), gap=tokens.gap_compact)
 
         body = tk.Frame(self, bg=bg)
-        body.pack(side="top", fill="both", expand=True, padx=(tokens.grid_margin, 0))
+        body.pack(side="top", fill="both", expand=True, padx=(right_margin, 0))
         self.nav = SidebarSurface(body, background=bg, fill=self._c("card_bg"),
                                   outline=self._c("card_border"), radius=tokens.card_radius, width=self.nav_width,
                                   border_width=tokens.border_width, minimum_pad_y=tokens.gap_compact,
@@ -566,10 +579,9 @@ class SettingsView(tk.Frame):
             visible=self.scrollbar.is_scrollable(),
             inset=inset,
         )
-        if extra_inset != self._applied_extra_inset:
-            self._applied_extra_inset = extra_inset
-            if self.canvas.winfo_exists() and self.canvas.winfo_manager() == "pack":
-                self.canvas.pack_configure(padx=(0, extra_inset))
+        # Reserve the lane symmetrically at build time, even while the bar is hidden.
+        # Applying extra_inset to the canvas again would change the viewport width.
+        self._applied_extra_inset = extra_inset
 
     @staticmethod
     def _wrap(label, reserve=8):
@@ -696,8 +708,9 @@ class SettingsView(tk.Frame):
         if not self.nav_items:
             return
         category = self.registry.category(cid)
+        right_margin = self._trailing_margin()
         self.category_card = BentoCard(self.content, self.context, key="settings.category", fill_key="card_bg")
-        self.category_card.pack(fill="x", padx=(0, tokens.grid_margin), pady=(0, tokens.gap_default))
+        self.category_card.pack(fill="x", padx=(0, right_margin), pady=(0, tokens.gap_default))
         head = self.category_card.body
         fill = self.category_card.fill_color
         tk.Label(head, text=self.registry.label(category, self.language), bg=fill, fg=self._c("text_primary"),
@@ -711,7 +724,7 @@ class SettingsView(tk.Frame):
         if cid in self.pages:
             page = self.pages[cid](self.content, self.context, self.language)
             if page is not None:
-                page.pack(fill="both", expand=True, padx=(0, tokens.grid_margin))
+                page.pack(fill="both", expand=True, padx=(0, right_margin))
         cards = self.registry.cards(cid, self.draft.values())
         self._set_enabled(self.defaults_button, bool(cards))
         if not cards and cid not in self.pages:
@@ -725,7 +738,7 @@ class SettingsView(tk.Frame):
                 self.context,
                 BentoGridSpec(card_min_width=320, max_columns=max_columns),
             )
-            self.grid.pack(fill="x", padx=(0, tokens.grid_margin))
+            self.grid.pack(fill="x", padx=(0, right_margin))
             for index, (card, settings) in enumerate(cards):
                 self.grid.add_card(self._build_card(card, settings, index), None)
 
@@ -987,7 +1000,7 @@ class SettingsView(tk.Frame):
         self._clear_content()
         tokens = self.context.tokens
         self.results_card = BentoCard(self.content, self.context, key="settings.results", fill_key="card_bg")
-        self.results_card.pack(fill="x", padx=(0, tokens.grid_margin), pady=(0, tokens.gap_default))
+        self.results_card.pack(fill="x", padx=(0, self._trailing_margin()), pady=(0, tokens.gap_default))
         results_body = self.results_card.body
         fill = self.results_card.fill_color
         tk.Label(results_body, text=self._t("results") if hits else self._t("no_results"), bg=fill,

@@ -228,6 +228,123 @@ class NegativeRegressionTests(_TkBase):
 class WorkspaceAlignmentMatrixTests(_TkBase):
     """Repräsentative Matrix über Navigation, Scrollbedarf, Fenstergrößen, Spalten, Themen, DE/EN, Schriften."""
 
+    def test_settings_view_wide_one_and_two_card_categories_fill_width(self):
+        """CC48b: Ein- und Zwei-Karten-Kategorien füllen die verfügbare Rasterbreite auch bei breiten Fenstern."""
+        one_settings = [
+            sr.Setting("one.a", "bool", False, "g1", "Alpha", category="general"),
+            sr.Setting("one.b", "bool", True, "g1", "Beta", category="general"),
+            sr.Setting("two.a", "bool", False, "t1", "Gamma", category="interaction"),
+            sr.Setting("two.b", "bool", True, "t2", "Delta", category="interaction"),
+        ]
+        reg = sr.SettingsRegistry(one_settings, categories=sr.standard_categories("general", "interaction"))
+        reg.register_card(sr.SettingsCard("g1", "general", "Single group"))
+        reg.register_card(sr.SettingsCard("t1", "interaction", "First group"))
+        reg.register_card(sr.SettingsCard("t2", "interaction", "Second group"))
+
+        for geom in ("1280x800+20+20", "1440x860+20+20"):
+            with self.subTest(geom=geom, category="general"):
+                win = self.new_win(geom)
+                sv = SettingsView(win, BentoContext(), reg, sr.SettingsDraft(reg, {}), language="en")
+                sv.pack(fill="both", expand=True)
+                sv.select("general")
+                _pump(win)
+                sv.grid.reflow()
+                _pump(win)
+                cards = [w for _, w in sv.grid._cards]
+                self.assertEqual(len(cards), 1)
+                self.assertEqual(sv.grid.current_columns, 1)
+                assert_outer_alignment(
+                    sv.header_card, sv.header_card, [sv.category_card, *cards],
+                    nav_widget=sv.nav, host_window=win, bento_grid=sv.grid,
+                    require_painted_surface=True,
+                )
+
+        # Zwei-Karten-Kategorie: breit -> 2 gleich breite Spalten (0 px Rechtsversatz), schmal -> 1 Spalte
+        win = self.new_win("1440x860+20+20")
+        sv = SettingsView(win, BentoContext(), reg, sr.SettingsDraft(reg, {}), language="en")
+        sv.pack(fill="both", expand=True)
+        sv.select("interaction")
+        _pump(win)
+        sv.grid.reflow()
+        _pump(win)
+        cards = [w for _, w in sv.grid._cards]
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(sv.grid.current_columns, 2)
+        assert_outer_alignment(
+            sv.header_card, sv.header_card, [sv.category_card, *cards],
+            nav_widget=sv.nav, host_window=win, bento_grid=sv.grid,
+            require_painted_surface=True,
+        )
+        win.geometry("640x540+20+20")
+        _pump(win)
+        sv.grid.reflow()
+        _pump(win)
+        self.assertEqual(sv.grid.current_columns, 1)
+        assert_outer_alignment(
+            sv.header_card, sv.header_card, [sv.category_card, *cards],
+            nav_widget=sv.nav, host_window=win, bento_grid=sv.grid,
+            require_painted_surface=True,
+        )
+
+
+    def test_settings_view_all_supported_margins_zero_overlap_and_width_stability(self):
+        """P2: Unterstützte grid_margin-Tokens 0, 4, 6, 8, 10, 12, 16, 20 ohne Überlagerung oder Breitensprung."""
+        extra = [sr.Setting(f"p2.k{i}", "bool", False, "notes", f"Option {i}", category="app") for i in range(20)]
+        reg = sr.SettingsRegistry(sr.shell_settings() + extra, categories=sr.standard_categories())
+        for card in sr.shell_cards():
+            reg.register_card(card)
+        reg.register_card(sr.SettingsCard("app", "notes", "Notes", order=1))
+
+        for margin in (0, 4, 6, 8, 10, 12, 16, 20):
+            with self.subTest(grid_margin=margin):
+                win = self.new_win("920x620+20+20")
+                tokens = BentoTokens.from_host({"grid_margin": margin})
+                self.assertEqual(tokens.grid_margin, margin)
+                ctx = BentoContext(tokens=tokens)
+                sv = SettingsView(win, ctx, reg, sr.SettingsDraft(reg, {}), language="de", on_close=lambda: None)
+                sv.pack(fill="both", expand=True)
+
+                sv.select("general")
+                _pump(win)
+                self.assertFalse(sv.scrollbar.is_scrollable())
+                w_short = sv.category_card.winfo_width()
+                assert_outer_alignment(
+                    sv.header_card, sv.header_card, [sv.category_card],
+                    nav_widget=sv.nav, scrollbar=sv.scrollbar, host_window=win,
+                    require_painted_surface=True,
+                )
+                assert_outer_alignment(
+                    sv.actions_card, sv.actions_card, [sv.category_card],
+                    nav_widget=sv.nav, require_painted_surface=True,
+                )
+
+                sv.select("app")
+                _pump(win)
+                self.assertTrue(sv.scrollbar.is_scrollable())
+                self.assertEqual(sv.category_card.winfo_width(), w_short)
+                grid_cards = [w for _, w in sv.grid._cards]
+                assert_outer_alignment(
+                    sv.header_card, sv.header_card, [sv.category_card, *grid_cards],
+                    nav_widget=sv.nav, scrollbar=sv.scrollbar, host_window=win,
+                    bento_grid=sv.grid, require_painted_surface=True,
+                )
+                tx1, _, tx2, _, _, _ = sv.scrollbar._metrics()
+                self.assertGreaterEqual(tx2 - tx1, 4, "Sichtbarer Scrollbar-Daumen muss mindestens 4 px breit sein")
+                before = sv.canvas.yview()
+                sv.canvas.yview_moveto(0.5)
+                _pump(win, 2)
+                self.assertGreater(sv.canvas.yview()[0], before[0])
+
+                sv.search("Option")
+                _pump(win)
+                assert_outer_alignment(
+                    sv.header_card, sv.header_card, [sv.results_card],
+                    nav_widget=sv.nav, scrollbar=sv.scrollbar, host_window=win,
+                    require_painted_surface=True,
+                )
+
+
+
     def test_settings_view_matrix_zero_offset_and_usability(self):
         themes = {
             "light": {},
@@ -500,6 +617,10 @@ class ConsumerQualificationTests(_TkBase):
                 self.assertEqual(sv._applied_extra_inset, 0)
                 assert_outer_alignment(sv.header_card, sv.header_card, [sv.category_card], nav_widget=sv.nav, host_window=win)
 
+                stable_box = _bounds(sv.category_card)
+                left, _, right, _ = _bounds(sv.header_card)
+                self.assertEqual(left - sv.winfo_rootx(), max(margin, 8))
+                self.assertEqual(sv.winfo_rootx() + sv.winfo_width() - right, max(margin, 8))
                 # Scrollable -> scrollbar >= 8px (thumb >= 4px), 0 px overlap with category_card
                 sv.select("app")
                 _pump(win)
@@ -509,6 +630,7 @@ class ConsumerQualificationTests(_TkBase):
                 tx1, _ty1, tx2, _ty2, _th1, _th2 = sv.scrollbar._metrics()
                 self.assertGreaterEqual(tx2 - tx1, 4)
                 sb_x1, _sy1, _sx2, _sy2 = _bounds(sv.scrollbar)
+                self.assertEqual(_bounds(sv.category_card)[::2], stable_box[::2])
                 card_box = _visible_surface_bounds(sv.category_card)
                 self.assertLessEqual(card_box[2], sb_x1, f"Karte überlappt Scrollbar bei margin={margin}")
                 if margin >= 8:
@@ -527,7 +649,7 @@ class ConsumerQualificationTests(_TkBase):
         sv.pack(fill="both", expand=True)
         sv.select("app")
         _pump(win)
-        sv.canvas.pack_configure(padx=(0, 0))
+        sv.category_card.pack_configure(padx=(0, 4))
         _pump(win)
         sb_x1 = _bounds(sv.scrollbar)[0]
         card_r = _visible_surface_bounds(sv.category_card)[2]

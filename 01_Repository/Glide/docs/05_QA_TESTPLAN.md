@@ -1,5 +1,27 @@
 # Prüfplan – Glide
 
+## Produktentwicklung und Prüfstufen
+
+Verbindlich ab 31.12.2026 für die Arbeitsplanung. Frühere pauschale Vollprüfungen pro Änderung oder Wartepflichten zwischen Produkten entfallen. Bestehende Pflichtprüfungen, Merge-, Sicherheits-, Fach- und Release-Gates sowie Inhaberfreigaben bleiben uneingeschränkt wirksam.
+
+Priorität haben nutzbare Funktionen, Fehlerbehebung, Bedienbarkeit und Design, Leistung und Stabilität sowie regelmäßige Releases. Jedes Produkt folgt eigener Roadmap, Version und Abnahme auf seinem festgelegten Shell-/Bento-Stand. Glide First regelt die Wiederverwendung. Keine allgemeine Foundation-Arbeit ohne Produktbedarf. Pro gemeinsamem Schnitt genau ein Integrationsstand, Plattformen liefern Befunde und Gegenproben. Upgrades nur gebündelt bei konkretem Bedarf, Fehler, Kompatibilitätsänderung oder Meilenstein über bestehende Checkpoints und Verträge. Keine automatische Migration.
+
+Risiko und Auswirkungen entscheiden. Sicherheit, Datenintegrität oder grundlegende Stabilität können auch bei einer Zeile eine höhere Stufe verlangen.
+
+| Stufe | Umfang |
+|---|---|
+| Q1 isolierte Korrektur | Fachtest, betroffene Geometrie, notwendige Statik und direkte Regression |
+| Q2 Produktfunktion | Betroffene Units und Integration, Positiv- und Negativfälle, Datenintegrität und benachbarte Abläufe |
+| Q3 Komponente | Selbsttests, öffentliche API, Kompatibilität, betroffenes Layout und Design, relevante Consumer und Lieferabgleich |
+| Q4 Meilenstein | Gebündelte vollständige Produktprüfung, relevante Plattformen, Performance, Integrität, Stabilität, Dokumentation und Lieferung |
+| Q5 Release | Vollständige Releasematrix, native Pakete, Installation, Update, Wiederherstellung, persönliche Abnahmen, Release Notes, Prüfsummen und Freigaben |
+
+Für gezielte lokale Unit-Tests aus dem Glide-Projektordner genügt z. B. `./scripts/test/run_core_tests.ps1 -Unit test_bento_layout.py`. Eine PowerShell-Liste wird in Reihenfolge einmal je Datei ausgeführt. Die Auswahl ersetzt keine Matrix.
+
+Vor Ausführung deckungsgleiche Prüfungen, Kopien und Builds zusammenfassen. Nachweise nur bei erlaubter Wiederverwendung, gleichen relevanten Eingaben und Verträgen, unveränderten Abhängigkeiten sowie vergleichbarer Laufzeit nutzen. Produkt, Tests, Dokumentation, Build-Metadaten und Commitbindung getrennt bewerten. Commitgebundene Belege bleiben beim geprüften Commit. Native GUI-Ressourcen exklusiv nutzen, unabhängige Arbeiten parallel planen.
+
+Eingefrorene Kandidaten unverändert lassen. Während CI auf getrennten Arbeitsständen weiterarbeiten. Keine Polling-Schleifen oder doppelten Läufe. Nur abhängige Schritte warten. Pro Regel eine führende Quelle und knappe Verweise, Spiegel synchron halten. Ergebnisse als Produktnutzen, Fehlerbehebung, Meilenstein, nächste Arbeit und konkrete Blocker berichten. Je Meilenstein Veröffentlichung, qualifizierte Vorabversion, gezielte Korrektur oder konkret begründete Bündelung entscheiden.
+
 **T429 · Liefervertrag.** Vor der Angleichung mit `python -B scripts/pflege/abgleich_07.py --pruefen` prüfen. Nur die autorisierte Lieferung mit `--angleichen` aktualisieren. Die Grundstufe mit `--lieferstand-streng` muss auch bei einer geänderten verschachtelten Datei fehlschlagen. Neue Laufzeitmodule ausdrücklich in die Zuordnung aufnehmen. Historische Hauptdateien und die fünf alten Einzelmodule nicht löschen.
 
 **M4 · T424–T428.** Der reguläre Integrationslauf startet die fünf Pakete nacheinander. Jeder der 13 Arbeitsabläufe verwendet ein eigenes temporäres `GLIDE_DATA_DIR` und behält dieses für seinen Neustart. Die Grundstufe prüft die Einbindung, Reihenfolge und Isolation ohne GUI. Funktionsnachweise liefern ausschließlich die fünf ausgeführten Integrationssuiten auf der jeweiligen Plattform.
