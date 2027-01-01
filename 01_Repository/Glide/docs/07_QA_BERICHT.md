@@ -4,7 +4,9 @@ Grundstufe im Container (Linux/Xvfb, Python 3.12.13, Tk 9.0.3, künstliche Daten
 
 **Schutz beim Start (M6.4, `e0e77afd`):** T433 mit künstlichen Daten, auf `1fe5f206` in allen drei Fällen rot, mit der Korrektur grün. Zugehörige Suiten zu Speicherstatus, Sperre, Wiederanlauf, Wiederherstellung und Vorlagen unter Linux/Tk 8.6 grün.
 
-**Fremde Änderungen und Schreibabbruch (M6.5, M6.6):** Vor jedem Speichern vergleicht Glide den Inhalt der Bestandsdatei mit dem zuletzt selbst gelesenen oder geschriebenen Stand und sichert eine Abweichung als Kopie. T433 deckt das mit fünf Fällen ab, T434 bricht an jeder einzelnen Schreibstelle ab. Linux/Tk 8.6, künstliche Daten. Grenze: nur die Bestandsdatei, keine Zusammenführung beider Stände.
+**Fremde Änderungen und Schreibabbruch (M6.5, M6.6):** Vor jedem Speichern vergleicht Glide den Inhalt von Bestand, Einstellungen und Vorlagen mit dem zuletzt selbst gelesenen oder geschriebenen Stand und sichert eine Abweichung als Kopie. T433 deckt das mit fünf Fällen ab, T434 bricht an jeder einzelnen Schreibstelle ab. Linux/Tk 8.6, künstliche Daten. Grenze: keine Zusammenführung beider Stände.
+
+**Nachlauf zu PR 343 (zwei Review-Befunde):** Eine schreibgeschützte Bestandsdatei (Rechte 0444) verhinderte unter Linux und macOS die automatische Sicherung, und eine fremde Datei über 32 MiB wurde vollständig eingelesen. Beides in `storage_health.py` behoben, zwei Fälle in `test_storage_health.py` vorher rot, geprüft ohne Root-Rechte.
 
 **Freigabe geschlossener Dialoge (Befund aus STEPS, 01.01.2027, behoben):** `SearchField` in `glide_shell/controls.py` entfernte seinen Variablen-Trace nicht und hielt ein geschlossenes Fenster fest, fünf von fünf unter Tk 8.6.14 und 9.0.3. Shell 0.27.3 löst den Trace, in den Galerie-Komponenten bleibt danach nichts zurück. Die echten Dialoge hielten ihr Fenster trotzdem, weil Glide eigene Traces nicht löste: Auf `e2d08d43` blieben bei Komponenten-Galerie, Prompt- und Dokumentenbibliothek je vier von vier Fenstern im Speicher. `form_dialog.trace_while_open` beendet sie mit dem Fenster (29 Stellen). T435 misst die Dialoge der App, vorher rot, danach unter Tk 8.6.14 und 9.0.3 grün. Die Symbolauswahl behält bewusst das zuletzt benutzte Fensterobjekt. Die Shell-Aktualisierungstabelle nennt die ScrollRouter-Korrektur unter 0.27.3, sie kam mit 0.27.2; der Text bleibt wegen des eingefrorenen Checkpoints stehen.
 
@@ -16,7 +18,7 @@ Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf
 
 ## M6 – Fremde Änderungen, Sicherungskopien und Sperrwechsel am 01.01.2027
 
-Linux/Xvfb, Python 3.12.3, Tk 8.6.14, künstliche Daten. Windows und macOS stehen auf diesem Schnitt aus.
+Linux/Xvfb, Python 3.12.3, Tk 8.6.14, künstliche Daten. Die Vollmatrix [53176497728](https://github.com/n05a-design/glide-to-do/actions/runs/53176497728) auf `550eb85d` (Linux, Windows, beide Pakete) ist grün.
 
 - **Fremde Änderung bei offenem Glide (M6.5).** Bisher ersetzte das nächste Speichern einen Stand, den ein Ordnerabgleich inzwischen geschrieben hatte, ohne Hinweis. T433 war dafür auf `1fe5f206` rot. Jetzt liegt der fremde Stand vorher als `*_fremdaenderung_*.json` bei den Sicherungen, mit einer Meldung für alle betroffenen Dateien. Verglichen wird der Inhalt, nicht der Zeitstempel.
 - **Nachgelieferter Bestand.** War die Bestandsdatei beim Start erst halb übertragen und kam der Rest während der Sitzung, ging dieser noch verloren. Eigener T433-Fall, vorher rot.

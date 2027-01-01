@@ -4,7 +4,8 @@
 
 Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.56, Shell 0.27.3, Bento 0.16.2, Skill 1.6, Formate 27/2/2/2. Enthält aus M6 die Prompt-Vorlagen, den Schutz nicht lesbarer Dateien und die Sicherung fremder Änderungen. M6 ist damit nicht abgeschlossen.
 
-- Ändert ein anderes Gerät oder Programm den Bestand, während Glide offen ist, sichert Glide diesen Stand vor dem Speichern und meldet den Ablageort. Gelingt die Sicherung nicht, wird nicht überschrieben (M6.5). Beide Stände werden nicht zusammengeführt. Einstellungen und Vorlagen sind nicht einbezogen.
+- Ändert ein anderes Gerät oder Programm den Bestand, Einstellungen oder Vorlagen, während Glide offen ist, sichert Glide diesen Stand vor dem Speichern und meldet den Ablageort. Gelingt die Sicherung nicht, wird nicht überschrieben (M6.5). Beide Stände werden nicht zusammengeführt.
+- Automatische Sicherungen erscheinen erst vollständig im Sicherungsordner. Ein Abbruch oder volles Laufwerk hinterlässt keine halbe Sicherung mehr (M6.8).
 - Komponenten-Galerie, Prompt- und Dokumentenbibliothek sowie weitere Dialoge geben ihren Speicher beim Schließen wieder frei (T435).
 - Sind Einstellungen, Vorlagen oder der Bestand beim Start kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt diese Sitzung sie nicht. Bisher lud Glide Vorgaben und ersetzte die Datei beim nächsten Speichern (M6.4).
 - Beschädigte Einstellungen und Vorlagen sichert Glide zuerst als unveränderte Kopie im Sicherungsordner und meldet das. Ohne Kopie wird nicht überschrieben.
