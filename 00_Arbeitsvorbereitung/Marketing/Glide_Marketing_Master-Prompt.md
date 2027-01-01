@@ -1,6 +1,6 @@
 # GLIDE – PROFESSIONAL PRODUCT VISUALS & MARKETING ASSET PRODUCTION
 
-Stand 27.12.2026 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.5
+Stand 01.01.2027 · Fassung 2 · gebunden an den Release-Kandidaten Glide 1.4.6
 
 **Fortschreibung 24.12.2026:** Nächstes Release ist 1.4.1. Für neue Aufnahmen gilt der fertige Kandidat 1.4.1 statt 1.4.0, auch in Dateinamen, Befehlen und Register. Bis dahin keine neuen Serien aufnehmen.
 

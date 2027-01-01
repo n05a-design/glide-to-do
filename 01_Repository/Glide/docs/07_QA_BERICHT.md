@@ -1,3 +1,17 @@
+## Glide 1.4.6 – Versionsschnitt am 01.01.2027
+
+Grundstufe im Container (Linux/Xvfb, Python 3.12.13, Tk 9.0.3, künstliche Daten) mit strengem Lieferabgleich bestanden. Skill- und Standprüfung grün. Checkpoint `eddaa0e1…` stammt aus `93811f0f`, der Framework-Code ist seitdem unverändert. Windows, macOS und beide Pakete belegt erst die Vollmatrix auf dem Main-Commit. Persönliche Abnahme, echte Windows-Skalierung, zweiter Monitor, Mac-Dock und Screenreader sind nicht geprüft.
+
+**Schutz beim Start (M6.4, `e0e77afd`):** T433 mit künstlichen Daten, auf `1fe5f206` in allen drei Fällen rot, mit der Korrektur grün. Zugehörige Suiten zu Speicherstatus, Sperre, Wiederanlauf, Wiederherstellung und Vorlagen unter Linux/Tk 8.6 grün. Offen bleibt: Ändert ein Ordnerabgleich die Bestandsdatei bei laufendem Glide, kann das nächste Speichern diesen Stand ersetzen.
+
+**Bekannter offener Befund (STEPS, 01.01.2027):** `SearchField` in `glide_shell/controls.py` entfernt seinen Variablen-Trace nicht und hält ein geschlossenes Fenster fest. Nachgemessen: fünf von fünf Fenstern unter Tk 8.6.14 und unter Tk 9.0.3. In Glide betrifft das Komponenten-Galerie, Symbolauswahl sowie die Suche in Prompt- und Dokumentenbibliothek, nicht die Einstellungen. Außerhalb des Auftrags zu 1.4.6, Korrektur nur mit eigenem Shell-Stand und neuem Checkpoint.
+
+## ScrollRouter – Freigabe geschlossener Fenster am 01.01.2027
+
+Befund aus Chess & Chains (Shell 0.27.1, nur Tk 8.6). tkinter registriert bei `bind_class` zuerst das Tcl-Kommando und bindet danach. Tk 8.6 lehnt `<TouchpadScroll>` ab, das Kommando blieb zurück und hielt über seinen Rückruf Router und Fenster. Auch `ScrollRouter.close()` löste das nicht, weil das Kommando nicht erfasst war. Die zweite Bindung über `toplevel.bind` räumt tkinter beim Zerstören selbst ab.
+
+Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf von fünf Fenstern gehalten, fünf Kommandos übrig, mit und ohne vorheriges `close()`. Unter Tk 9.0.3 und Python 3.14.6 kein Rest. Nach der Korrektur auf beiden null. T393 enthält die Gegenprobe (zwei neue Fälle), sie war auf 0.27.1 unter Tk 8.6 rot und ist mit 0.27.2 auf beiden Fassungen grün. `<TouchpadScroll>` bleibt unter Tk 9 gebunden. Keine Änderung an Bento, Consumer-QA oder öffentlicher Schnittstelle.
+
 ## Tempoproben auf GitHub-Macs am 31.12.2026
 
 Drei native Vollläufe endeten in Zeitmessungen: [52965930714](https://github.com/n05a-design/glide-to-do/actions/runs/52965930714) und [53021741259](https://github.com/n05a-design/glide-to-do/actions/runs/53021741259) in `druck_tempo`, [52994632899](https://github.com/n05a-design/glide-to-do/actions/runs/52994632899) in `test_tempo330` (Liste 80,4 ms, Grenze 46,1 ms). Auf demselben Tree bestand `druck_tempo` in 52994632899. Der gemessene Code ist gegenüber dem grünen Volllauf [52964838683](https://github.com/n05a-design/glide-to-do/actions/runs/52964838683) unverändert. Das spricht für Laststörungen des Runners, bewiesen ist die Ursache nicht.

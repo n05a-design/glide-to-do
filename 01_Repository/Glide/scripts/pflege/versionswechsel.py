@@ -34,7 +34,7 @@ ALT = (REPO / "VERSION").read_text().strip()
 
 HISTORISCH_MARKE = "<!-- historisch -->"
 STANDPRAEFIX = re.compile(r"(Stand:? |Status as of |Stand der Dokumentationspflege: |Stand der Ablagebeschreibung |"
-                          r"Entwicklungsstand )\d\d\.\d\d\.2026")
+                          r"Entwicklungsstand )\d\d\.\d\d\.20\d\d")
 INHALTSSTAND_DAMALS = re.compile(r"Inhaltsstand\s+damals")
 
 
@@ -52,7 +52,7 @@ def fortschreiben(zeile, alt, neu, datum):
     if alt not in kopf:
         return zeile  # keine alte Version im fortschreibbaren Teil: nie raten, von Hand prüfen
     kopf = kopf.replace(alt, neu)
-    kopf = STANDPRAEFIX.sub(lambda m: re.sub(r"\d\d\.\d\d\.2026$", datum, m.group(0)), kopf)
+    kopf = STANDPRAEFIX.sub(lambda m: re.sub(r"\d\d\.\d\d\.20\d\d$", datum, m.group(0)), kopf)
     return kopf + rest
 
 

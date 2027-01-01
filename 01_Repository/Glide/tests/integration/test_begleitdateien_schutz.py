@@ -122,9 +122,10 @@ def fall_gesperrt(s):
         app.on_close()
     vorher = s.daten.read_bytes()
     s.meldungen.clear()
-    s.belegen(s.daten, DAUERHAFT, 1)
+    s.belegen(s.daten, DAUERHAFT, 100)  # Windows wiederholt „Zugriff verweigert“
     app = s.start()
     assert app._data_read_only and any(m[0] == "show_error" for m in s.meldungen)
+    s.belegen(s.daten, DAUERHAFT, 0)
     assert not s.alles_speichern()[0]
     app.ask_yes_no_cancel = lambda *a, **k: False  # Rückfrage: nicht erneut speichern, …
     app.ask_yes_no = lambda *a, **k: True  # … ohne Speichern schließen

@@ -42,7 +42,7 @@ Für gemeinsame Textachsen und semantische Abstände gilt der portable D115-Vert
 
 ## Aktueller Hoststand
 
-Glide nutzt Shell 0.27.1 mit Bento 0.16.2. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
+Glide nutzt Shell 0.27.2 mit Bento 0.16.2. Der Einstellungsfuß nutzt die optionale `settings_button_factory` von `WorkspaceHost`. Der Host kann über `tooltip_text()` den Hinweis abhängig von der sichtbaren Beschriftung liefern. Versionsquelle und Integrationsgrenzen stehen im [Shell-Handbuch](../../../01_Repository/Glide/docs/GLIDE_SHELL_KI_HANDBUCH.md).
 
 ## Verbindlicher Außenfluchten- und Viewport-Vertrag (Shell 0.27.1)
 
