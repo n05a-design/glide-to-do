@@ -36,8 +36,10 @@ def read(path, format_name, version, max_bytes=MAX_BYTES, quarantine=True):
     """`quarantine=False` für Primärdaten: Datei bleibt unverändert, Schreiben gesperrt."""
     try:
         size = os.path.getsize(path)
-    except OSError:
+    except FileNotFoundError:
         return StoreState()
+    except OSError as exc:
+        return StoreState(None, f"unreadable: {exc}", protect=not quarantine)
     try:
         if size > max_bytes:
             raise ValueError("zu groß")

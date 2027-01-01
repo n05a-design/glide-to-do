@@ -256,7 +256,7 @@ Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.54 · Aufgabenformat 27 �
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 431 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408), Gestaltungsvertrag und Pilot (T409–T412) sowie M4 Daily-Driver-Workflows (T424–T428); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 432 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408), Gestaltungsvertrag und Pilot (T409–T412) sowie M4 Daily-Driver-Workflows (T424–T428); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1295,6 +1295,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T429 | [`test_liefervertrag.py`](../../tests/tools/test_liefervertrag.py) | Strenge Lieferprüfung für verschachtelte Module, Ressourcen und Lizenzen, unbekannte Dateien und schreibfreien Prüfmodus |
 | T431 | [`test_geometrie_konformitaet.py`](../../tests/tools/test_geometrie_konformitaet.py) | Statische AST-Geometriekonformität (D125): Trennung technischer Konstanten, zentraler Designrollen, dokumentierter Ausnahmen (`# design-exception:`) und unzulässiger lokaler Geometrieabweichungen samt negativen Gegenproben |
 | T432 | [`test_dimensional_design_system.py`](../../tests/integration/test_dimensional_design_system.py) | Dimensions-, Layoutrollen- und Negativregressionen (D125, Teil von `pruefen.SUITEN`): kompakte `PAGES_VIEW` (`row.compact`, `28 px`), unveränderte übrige Ansichten, Schrift-/Bento-Skalierung sowie alle 12 isolierten Negativregressionen |
+| T433 | [`test_begleitdateien_schutz.py`](../../tests/integration/test_begleitdateien_schutz.py) | Schutz beim Start (M6.4, Teil von `pruefen.SUITEN`): kurz belegte, gesperrte und defekte Einstellungen, Vorlagen und Bestandsdatei werden abgewartet, nicht überschrieben oder vorher bytegleich gesichert; rote Gegenprobe über `--app` |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien

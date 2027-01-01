@@ -18931,6 +18931,7 @@ class ListApp:
         # 3.21 wird einmalig in Bearbeitungstage überführt.
         self.migrate_today_plan_setting()
         self._workspace_ready = True
+        glide_load.show_load_notices(self)
         self.refresh_tree()
         if not os.path.isfile(TEMPLATES_FILE):
             self.save_templates()
@@ -20720,37 +20721,33 @@ class ListApp:
         return result
 
     def load_templates(self):
-        try:
-            if os.path.isfile(TEMPLATES_FILE):
-                records = self.normalize_template_records(
-                    glide_storage.read_json(TEMPLATES_FILE, self.MAX_BACKUP_DATA_BYTES))
-                if records == self.normalize_template_records(self.legacy_template_records()):
-                    return self.default_template_records()
-                legacy = {entry["id"]: entry for entry in self.legacy_template_records()}
-                current = {entry["id"]: entry for entry in self.default_template_records()}
-                # Nur unveränderte mitgelieferte Vorlagen aktualisieren. Eigene
-                # Bearbeitungen bleiben erhalten. Neue integrierte Tagebuchvorlagen
-                # werden einmalig ergänzt, damit bestehende Installationen sie
-                # ebenfalls erhalten.
-                # „Tagebuch“ heißt seit dem 27.09.2026 „Notizbuch“; unveränderte
-                # Namen der mitgelieferten Notizbuchvorlagen ziehen mit.
-                for entry in records:
-                    if str(entry.get("id") or "").startswith("journal-") and \
-                            str(entry.get("title") or "").startswith("Tagebuch – "):
-                        entry["title"] = "Notizbuch – " + entry["title"][len("Tagebuch – "):]
-                records = [copy.deepcopy(current[entry["id"]])
-                           if entry == legacy.get(entry["id"]) and entry["id"] in current else entry
-                           for entry in records]
-                ids = {entry.get("id") for entry in records}
-                for template_id in ("journal-note", "journal-gratitude", "journal-weekly", "journal-folder"):
-                    if template_id in current and template_id not in ids:
-                        records.append(copy.deepcopy(current[template_id]))
-                return self.localize_builtin_templates(records)
-        except glide_storage.SizeLimitError as exc:
-            self.storage_load_blocked("templates", exc)
-        except (OSError, ValueError, TypeError):
-            pass
-        return self.default_template_records()
+        def upgraded(source):
+            records = self.normalize_template_records(source)
+            if records == self.normalize_template_records(self.legacy_template_records()):
+                return self.default_template_records()
+            legacy = {entry["id"]: entry for entry in self.legacy_template_records()}
+            current = {entry["id"]: entry for entry in self.default_template_records()}
+            # Nur unveränderte mitgelieferte Vorlagen aktualisieren. Eigene
+            # Bearbeitungen bleiben erhalten. Neue integrierte Tagebuchvorlagen
+            # werden einmalig ergänzt, damit bestehende Installationen sie
+            # ebenfalls erhalten.
+            # „Tagebuch“ heißt seit dem 27.09.2026 „Notizbuch“; unveränderte
+            # Namen der mitgelieferten Notizbuchvorlagen ziehen mit.
+            for entry in records:
+                if str(entry.get("id") or "").startswith("journal-") and \
+                        str(entry.get("title") or "").startswith("Tagebuch – "):
+                    entry["title"] = "Notizbuch – " + entry["title"][len("Tagebuch – "):]
+            records = [copy.deepcopy(current[entry["id"]])
+                       if entry == legacy.get(entry["id"]) and entry["id"] in current else entry
+                       for entry in records]
+            ids = {entry.get("id") for entry in records}
+            for template_id in ("journal-note", "journal-gratitude", "journal-weekly", "journal-folder"):
+                if template_id in current and template_id not in ids:
+                    records.append(copy.deepcopy(current[template_id]))
+            return self.localize_builtin_templates(records)
+
+        return glide_load.load_companion(self, "templates", TEMPLATES_FILE, BACKUP_DIR,
+                                         upgraded, self.default_template_records)
 
     def save_templates(self):
         if "templates" in getattr(self, "_storage_blocked_files", ()):
@@ -20761,12 +20758,7 @@ class ListApp:
                    "templates": self.normalize_template_records(getattr(self, "templates", []))}
         self.templates = payload["templates"]
         try:
-            if os.path.isfile(TEMPLATES_FILE):
-                previous = glide_storage.read_json(TEMPLATES_FILE, self.MAX_BACKUP_DATA_BYTES)
-                if not isinstance(previous, dict) or previous.get("format_version", 1) == 1:
-                    os.makedirs(BACKUP_DIR, exist_ok=True)
-                    backup = os.path.join(BACKUP_DIR, "vorlagen_vor_format2_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ".json")
-                    shutil.copy2(TEMPLATES_FILE, backup)
+            glide_storage.keep_before_replacing_templates(TEMPLATES_FILE, BACKUP_DIR, self.MAX_BACKUP_DATA_BYTES)
             self.write_json_atomic(TEMPLATES_FILE, payload)
             self.storage_success("templates", TEMPLATES_FILE)
             return True
@@ -21125,6 +21117,7 @@ class ListApp:
         self.templates = self.load_templates()
         self._templates_editing = False
         self.load_items()
+        glide_load.show_load_notices(self)
         self.undo_stack.clear()
         self.redo_steps().clear()
         self.update_sidebar_list()
@@ -21174,16 +21167,9 @@ class ListApp:
     def load_settings(self):
         # Bestandsnutzer erkennen (N07): Gab es schon Einstellungen, ist dies kein Erststart.
         self._settings_existed = os.path.exists(SETTINGS_FILE)
-        try:
-            if os.path.exists(SETTINGS_FILE):
-                data = glide_storage.read_json(SETTINGS_FILE, self.MAX_BACKUP_DATA_BYTES)
-                if isinstance(data, dict):
-                    return self.normalize_personal_settings(data)
-        except glide_storage.SizeLimitError as exc:
-            self.storage_load_blocked("settings", exc)
-        except Exception:
-            pass
-        return self.normalize_personal_settings({})
+        return glide_load.load_companion(
+            self, "settings", SETTINGS_FILE, BACKUP_DIR,
+            lambda data: self.normalize_personal_settings({**data}), lambda: self.normalize_personal_settings({}))
 
     @staticmethod
     def settings_json_text(payload):
@@ -50485,7 +50471,7 @@ class ListApp:
         # Phase 1 (WA-28): lesen und normalisieren. Nur ein Fehler hier
         # bedeutet eine unlesbare, beschädigte oder neuere Datei.
         try:
-            data, active_id_from_file = self.read_save_file()
+            data, active_id_from_file = glide_storage.patient(self.read_save_file)
         except glide_storage.SizeLimitError as exc:
             self._clipped_attachment_names = None
             self._data_read_only = True
@@ -50496,7 +50482,7 @@ class ListApp:
         except glide_load.READ_ERRORS as e:
             self._clipped_attachment_names = None
             message, newer = glide_load.read_failure(e, NewerDataError)
-            self.handle_unreadable_save_file(message, newer=newer)
+            self.handle_unreadable_save_file(message, newer=newer, blocked=isinstance(e, OSError))
             return
         # Phase 2: übernehmen und darstellen. Ein Fehler hier ist ein
         # Darstellungsfehler; der gelesene Bestand bleibt erhalten und wird
@@ -50611,7 +50597,7 @@ class ListApp:
         version = data.get("version") if isinstance(data, dict) else None
         return version if type(version) is int else None
 
-    def handle_unreadable_save_file(self, message, newer=False):
+    def handle_unreadable_save_file(self, message, newer=False, blocked=False):
         """Leerer Bestand statt Absturz – ohne die unlesbare Datei je zu überschreiben.
 
         Bis 3.30 begann Glide hier leer und schrieb beim ersten Speichern über
@@ -50632,7 +50618,8 @@ class ListApp:
                 glide_i18n.t("ui.handle_unreadable_save_file.data_from_a_newer", "Bestand aus neuerer Glide-Version"),
                 glide_i18n.t("ui.handle_unreadable_save_file.this_start_shows_empty", '{grund}\n\nDieser Start zeigt einen leeren Bestand und speichert nichts. Die Datei bleibt unverändert – bitte die neuere Glide-Version verwenden.', grund=grund))
         else:
-            kopie = self.preserve_unreadable_save_file()
+            # Nur belegt oder ohne Leserecht: Der Inhalt kann heil sein, nichts ersetzen (M6.4).
+            kopie = None if blocked else self.preserve_unreadable_save_file()
             if kopie:
                 # Die Formatsicherungen lesen die Datei beim Speichern erneut und
                 # ließen daran jedes Speichern scheitern; die Kopie ersetzt sie.

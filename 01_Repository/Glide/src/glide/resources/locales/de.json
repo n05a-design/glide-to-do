@@ -4550,6 +4550,8 @@
   "mod.load_phases.display_failure.the_save_file_is": "Die Speicherdatei ist lesbar und vollständig geladen; der Bestand bleibt erhalten.\n\nBeim Aufbau der Ansicht trat ein Fehler auf:\n{exc}\n\nDer Fehlerbericht steht im Fehlerprotokoll (Hilfe › Fehlerprotokoll öffnen). Tritt der Fehler erneut auf, Glide neu starten.",
   "mod.load_phases.read_failure.the_save_file_is": "Die Speicherdatei ist beschädigt oder ungültig:\n{exc}",
   "mod.load_phases.read_failure.the_save_file_could": "Die Speicherdatei konnte nicht gelesen werden:\n{exc}",
+  "mod.load_phases.show_load_notices.companion_defective": "{label}: Die Datei ist beschädigt. Glide startet hier mit den Vorgaben. Das Original liegt unverändert unter:\n{kept}",
+  "mod.load_phases.show_load_notices.title": "Beschädigte Datei gesichert",
   "mod.markdown_tree.write_tree.have_no_executable_behavior": "haben im Markdown kein ausführbares Verhalten. Nicht dargestellte Felder sind einzeln zugeordnet.",
   "mod.markdown_tree.write_tree.repeats_reminders_drawings_animations": "Wiederholungen, Erinnerungen, Zeichnungen/Animationen, Darstellung und Bedienzustände",
   "mod.markdown_tree.write_tree.object_fields_trash_and": "Objektfelder, Papierkorb und Pinnwanddaten stehen vollständig in INVENTAR.json.",
