@@ -1,6 +1,6 @@
 # Installation – Glide user guide
 
-Status as of 27.12.2026 · Glide 1.4.5 · Task format 27
+Status as of 01.01.2027 · Glide 1.4.5 · Task format 27
 
 **Deutsch:** [Funktionen – Eigenständiger Start](../20_FUNKTIONEN.md#eigenständiger-start-3450), [§13 Bekannte Grenzen](../20_FUNKTIONEN.md#13-bekannte-grenzen), [technischer Schnellstart](../../README.md#schnellstart-aus-dem-quellstand) · [Guide contents](README.md) · Previous: [Getting started](01-getting-started.md) · Next: [Tasks and lists](03-tasks-and-lists.md)
 
@@ -8,7 +8,7 @@ Status as of 27.12.2026 · Glide 1.4.5 · Task format 27
 
 ## Public prerelease downloads
 
-Glide 1.4.1 is available as a **public, unsigned prerelease** on [GitHub Releases (v1.4.1)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1). Every package is attached to that page together with its SHA-256 checksum. Choose the file that matches your system:
+Glide 1.4.5 is available as a **public, unsigned prerelease** on [GitHub Releases (v1.4.5)](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5). Every package is attached to that page together with its SHA-256 checksum. Personal acceptance testing is still pending, so back up your data before you install or update. Choose the file that matches your system:
 
 | Platform | Package on the release page | What it does |
 |---|---|---|
@@ -64,7 +64,7 @@ shasum -a 256 -c "PACKAGE.sha256"
 sha256sum -c "PACKAGE.sha256"
 ```
 
-On Windows, compare the two values; upper and lower case do not matter. On macOS and Linux, the command reports `OK`. A matching value shows that your download is complete and identical to the file on the release page. It does not replace a code signature. If the values differ, do not open the file. Delete it and download it again from the [v1.4.1 release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1).
+On Windows, compare the two values; upper and lower case do not matter. On macOS and Linux, the command reports `OK`. A matching value shows that your download is complete and identical to the file on the release page. It does not replace a code signature. If the values differ, do not open the file. Delete it and download it again from the [v1.4.5 release page](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5).
 
 ## Detailed installation paths
 

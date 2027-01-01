@@ -1,12 +1,13 @@
 # Recovery Status — Glide 1.4.5 / Shell 0.27.1 / Bento 0.16.0
 
-Stand 01.01.2027 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Glide-System V1.141.55 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Aufgabenformat 27
+Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Glide-System V1.141.55 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Aufgabenformat 27
 
 ## 1. Revisions- und Herkunftskarte
 
 | Bezugspunkt | Commit / Kennung | Rolle |
 | --- | --- | --- |
-| Veröffentlichte Vorabversion | Tag `v1.4.1` (`effa859a`, Tree `599f3022`) | Öffentliche Referenz (Shell `0.23.2`, Bento `0.11.0`) |
+| Veröffentlichte Vorabversion | Tag `v1.4.5` (`a3cb1fee`) | Aktuelle öffentliche Fassung (Shell `0.25.0`, Bento `0.13.0`), persönliche Abnahme offen |
+| Vorherige Vorabversion | Tag `v1.4.1` (`effa859a`, Tree `599f3022`) | Öffentliche Referenz (Shell `0.23.2`, Bento `0.11.0`) |
 | Glide `main` | `ef49ed26164dc6041202848429cd7e66904a89e1` | Aktueller `main`-Stand |
 | Glide `entwicklung` | `c188fd30a1f13e284f2ec01469ad3bb91e52bd8c` | Einfrorene RC-1.4.5-Basis (`debb56f2`, PR #334) |
 | D125-Ausgangsstand | `05af1e82e6ad32e49e02202ed291037e7ef1a60d` (Tree `07eeb3ce…`, Checkpoint `e47d0fe91edceb26…`) | Erster D125-Schnitt (`Shell 0.26.0`, `Bento 0.14.0`, `V1.141.48`) |

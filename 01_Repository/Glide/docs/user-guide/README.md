@@ -1,10 +1,10 @@
 # Glide user guide (English)
 
-Status as of 27.12.2026 · Glide 1.4.5 (development state; published prerelease 1.4.1) · Task format 27
+Status as of 01.01.2027 · Glide 1.4.5 (development state after the published prerelease 1.4.5) · Task format 27
 
 <p align="right"><a href="../20_FUNKTIONEN.md">Deutsch</a></p>
 
-This guide explains how to use Glide in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide covers Glide 1.4.1. Additions that are not translated yet are described in the German function reference. The installation page identifies the public packages available for download. It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
+This guide explains how to use Glide in English. It is a **controlled translation** of the German function reference [`20_FUNKTIONEN.md`](../20_FUNKTIONEN.md). It is not a second source of truth. The German text sets the product behavior. If the two ever differ, the German text applies, and the English page is corrected to match. The guide covers Glide 1.4.5, an unsigned prerelease whose personal acceptance testing is still pending. Additions that are not translated yet are described in the German function reference. The installation page identifies the public packages available for download. It leaves out internal test, delivery and audit details, which stay in the German source and the [QA report](../07_QA_BERICHT.md).
 
 ## Contents
 
