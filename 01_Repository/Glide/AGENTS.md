@@ -2,7 +2,7 @@
 
 Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwicklung gelten [Q1–Q5](docs/05_QA_TESTPLAN.md#produktentwicklung-und-prüfstufen) nach Risiko. Vollprüfungen bündeln, Pflichtgates erhalten.
 
-Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Glide-System V1.141.56 · Glide Bento 0.16.2 · Glide Shell 0.27.3 · Aufgabenformat 27
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Glide-System V1.141.57 · Glide Bento 0.16.2 · Glide Shell 0.27.3 · Aufgabenformat 27
 
 ## Produktgrenzen
 

@@ -780,7 +780,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertIs(app.sidebar_shell, app.workspace_host.sidebar)
                     self.assertIs(app.sidebar_frame.master, app.workspace_host.navigation.expanded_container)
                     self.assertIs(app.sidebar_rail, app.workspace_host.navigation.compact_container)
-                    self.assertIs(app.header_card.master, app._workspace_pane)
+                    self.assertIs(app.header_card.master, app.root)
                     # VIS-01 bis VIS-05 (Gestaltungsabnahme): Rollen statt Einzelwerte.
                     _pump(app_root, 8)
                     card_role = app.theme["card"]
@@ -1118,7 +1118,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     _pump(r, 4)
 
                 def _tip_text():
-                    src = getattr(app.sidebar_toggle_button, "_glide_tooltip", {}).get("source")
+                    src = next(t.text for t in app.workspace_host._tooltips if t.widget is app.sidebar_toggle_button)
                     return src() if callable(src) else src
 
                 try:
@@ -1259,10 +1259,6 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     widget.event_generate("<ButtonRelease-1>", x=8, y=8)
                     _pump(root, 5)
 
-                def _tip_text(widget):
-                    src = getattr(widget, "_glide_tooltip", {}).get("source")
-                    return src() if callable(src) else src
-
                 def _footer_tip(host, widget):
                     for tip in host._tooltips:
                         if tip.widget is widget:
@@ -1318,7 +1314,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertFalse(hasattr(app, "settings_button"))
                     self.assertEqual(
                         app.header_controls.pack_slaves(),
-                        [app.capture_button, app.search_button, app.sidebar_toggle_button],
+                        [app.capture_button, app.search_button],
                     )
                     self.assertIn(str(app.capture_button.pack_info().get("padx")), ("0", "(0, 0)", "0 0"))
                     self.assertEqual(int(app.header_controls_slot.cget("width")), app.packed_width(app.header_controls))
@@ -1327,8 +1323,8 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertLessEqual(cap_right, hdr_right)
                     # Keine Überlappung von links nach rechts
                     self.assertLess(
-                        app.sidebar_toggle_button.winfo_rootx() + app.sidebar_toggle_button.winfo_width(),
-                        app.search_button.winfo_rootx(),
+                        app.capture_button.winfo_rootx() + app.capture_button.winfo_width(),
+                        app.sidebar_toggle_button.winfo_rootx(),
                     )
                     self.assertLess(
                         app.search_button.winfo_rootx() + app.search_button.winfo_width(),
@@ -1348,15 +1344,11 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     overflow_menu.tk_popup = lambda *a, **k: None
                     app._new_themed_popup_menu = lambda: overflow_menu
                     try:
-                        with mock.patch.object(app, "run_modal", _record_modal("overflow_menu")):
-                            app.show_header_overflow_menu()
-                            idx = next(
-                                i for i in range(overflow_menu.index("end") + 1)
-                                if overflow_menu.type(i) == "command"
-                                and overflow_menu.entrycget(i, "label") in ("Einstellungen", "Settings")
-                            )
-                            overflow_menu.invoke(idx)
-                            _pump(r, 4)
+                        app.show_header_overflow_menu()
+                        labels = [overflow_menu.entrycget(i, "label")
+                                  for i in range(overflow_menu.index("end") + 1)
+                                  if overflow_menu.type(i) == "command"]
+                        self.assertFalse({"Einstellungen", "Settings"}.intersection(labels))
                     finally:
                         app._new_themed_popup_menu = saved_menu_factory
                         overflow_menu.destroy()
@@ -1380,7 +1372,7 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     nav = app.system_listbox
                     icon_width = int(nav.column("icon", "width"))
                     self.assertEqual(btn_exp.winfo_rootx(), nav.winfo_rootx())
-                    self.assertEqual(btn_exp.winfo_height(), nav.bbox(nav.get_children()[0])[3])
+                    self.assertEqual(btn_exp.winfo_height(), app.sidebar_toggle_button.winfo_height())
                     self.assertEqual(btn_exp.font, app.sidebar_section_font())
                     icon = btn_exp.find_withtag("settings_symbol")
                     self.assertEqual(btn_exp.itemcget(icon, "text"), "⚙")
@@ -1501,11 +1493,11 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     _pump(r, 4)
                     self.assertEqual(app.workspace_host.settings_button.text, "Settings")
                     self.assertEqual(app.workspace_host.settings_button._accessible_name, "Settings")
-                    self.assertEqual(_tip_text(app.sidebar_toggle_button), "Narrow sidebar")
+                    self.assertEqual(_footer_tip(app.workspace_host, app.sidebar_toggle_button), "Narrow sidebar")
                     _click_widget(app.sidebar_toggle_button, r)  # -> compact
                     self.assertEqual(app.workspace_host.settings_button._accessible_name, "Settings")
                     self.assertEqual(_footer_tip(app.workspace_host, app.workspace_host.settings_button), "Settings")
-                    self.assertEqual(_tip_text(app.sidebar_toggle_button), "Hide sidebar")
+                    self.assertEqual(_footer_tip(app.workspace_host, app.sidebar_toggle_button), "Hide sidebar")
 
                     mod.glide_i18n.set_language("de")
                     app.refresh_sidebar_locale()
@@ -1514,7 +1506,6 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     self.assertEqual(_footer_tip(app.workspace_host, app.workspace_host.settings_button), "Einstellungen")
 
                     expected_paths = [
-                        "overflow_menu",
                         "expanded_click",
                         "expanded_key",
                         "compact_click",

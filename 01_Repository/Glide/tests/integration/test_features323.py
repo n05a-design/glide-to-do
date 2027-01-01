@@ -413,7 +413,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features323-") as folder:
         # Punkt 24: Drucken ist ohne Menü erreichbar und liegt neben dem
         # Seitenleistenschalter.
         geschwister = list(app.header_controls.pack_slaves())
-        assert app.print_button not in geschwister and app.sidebar_toggle_button in geschwister
+        assert app.print_button not in geschwister and app.sidebar_toggle_button.winfo_ismapped()
         assert any("print" in action["id"] for action in app.app_action_entries())
 
         # ================================================================

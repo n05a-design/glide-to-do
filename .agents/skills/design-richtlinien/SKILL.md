@@ -48,3 +48,7 @@ Bei jeder UI-Arbeit oder Designprüfung zwingend einhalten:
 - Scrollbar-Gutter (`ThemedAutoScrollbar.place_in_margin(..., inset=widget_focus_inset(canvas))`), `extra_inset`-Vertrag bei schmalen/fehlenden Rändern, Canvas-Insets (`borderwidth`, `highlightthickness`) und native Skalierung einbeziehen; bestehende Fokusrahmen (`highlightthickness=2`) erhalten, doppelte Außenränder und Mehrfachreservierungen verhindern.
 - Leere Actionbars (`WorkspaceHost.actionbar`) und leere Kompatibilitätsflächen (`BentoGrid._header_frame`) erkennen und auf `0 px` halten.
 - Das gemeinsame versionierte Prüforakel `tools/glide_layout_qa.py` (`scripts/qa/glide_layout_qa.py`, `QA_CONTRACT_VERSION = "1.1.0"`, 16 Fehlerklassen) für Außenflucht, Fokus-Inset, Clipping, vertikale Ausrichtung, Zeilenhöhen, Rasterabstände und Skalierung verwenden; tatsächliche produktive Ansichten prüfen und negative Regressionen ausführen; ohne gemessene Außenkanten und Negativproben keine Designfreigabe erteilen.
+
+## Globale Navigation
+
+Bei jeder Änderung am Fensteraufbau zuerst [Application Chrome und Navigation](../../../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#application-chrome-und-navigation) anwenden. Rechte Symbolgruppe, Kachelpflicht und festen Einstellungsfuß in allen drei Navigationszuständen am gerenderten Fenster prüfen.

@@ -1,8 +1,8 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand: Glide 1.4.6 · System V1.141.56 (01.01.2027)
+## Aktueller Stand: Glide 1.4.6 · System V1.141.57 (01.01.2027)
 
-Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Glide Shell 0.27.3 · Glide Bento 0.16.2 · Formate 27/2/2/2
+Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.57 · Glide Shell 0.27.3 · Glide Bento 0.16.2 · Formate 27/2/2/2
 
 - **Glide 1.4.6 (01.01.2027).** Version, Neuerungen und Lieferstand sind nachgeführt, System V1.141.56. Inhalt im [Änderungsverlauf](../01_Repository/Glide/CHANGELOG.md), Ablauf und offene Punkte im [Release-Gate 1.4.6](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v146). M6 ist nicht abgeschlossen. Tag und Veröffentlichung brauchen die Freigabe des Inhabers.
 - **Shell 0.27.3 (01.01.2027).** `ScrollRouter` (0.27.2, Befund aus Chess & Chains) und `SearchField` (0.27.3, Befund aus STEPS) geben geschlossene Fenster vollständig frei, ebenso die Dialoge der App (T435). Bento bleibt 0.16.2 mit Mindeststand Shell 0.27.1. Nachweis im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). Finaler Checkpoint `9d4ee02b` aus `7bd5e4d2`, auf `main` von STEPS (#366) und Chess & Chains (#119). Bis zur Veröffentlichung von 1.4.6 keine Änderung an den Framework-Dateien.

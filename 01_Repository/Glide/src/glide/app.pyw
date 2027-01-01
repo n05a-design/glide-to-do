@@ -18527,7 +18527,7 @@ class ListApp:
     # trägt ihn selbst; so enden beide Spalten in jeder Ansicht auf derselben
     # Linie – auch dort, wo Pinnwand, Zeichenfläche oder Verlauf die untere
     # Knopfleiste ausblenden (bis 26.09.2026 standen sie 14 Pixel tiefer).
-    PAGE_BOTTOM_GAP = glide_design.SPACING[14]
+    PAGE_BOTTOM_GAP = glide_design.SPACING[0]
     # Abstand zwischen zwei Kacheln und Rundung ihrer Ecken. Der Radius ist
     # derselbe wie bei Seitenleiste und Listenrahmen.
     HOME_CARD_GAP = glide_design.SPACING[12]
@@ -33888,7 +33888,7 @@ class ListApp:
         for attribute, key, size in (("search_button", "search", self.SEARCH_SYMBOL_SIZE),
                                      ("notifications_button", "notifications", 16), ("print_button", "print", 15),
                                      ("capture_button", "capture", 16), ("history_button", "history", 15),
-                                     ("actions_button", "actions", 16), ("sidebar_toggle_button", "sidebar", 16),
+                                     ("actions_button", "actions", 16),
                                      ("list_view_button", "list", 16), ("table_button", "table", 16),
                                      ("board_button", "board", 16), ("quick_plan_row_button", "calendar", 12),
                                      ("row_due_button", "overdue", 12), ("row_overflow_button", "block_handle", 12)):
@@ -45864,10 +45864,16 @@ class ListApp:
 
         # Kopfidentität und vorhandene Werkzeugzeile teilen dieselbe Kartenfläche.
         self.header_card = GlideHeaderCard(
-            pane, self.theme, radius=self.HOME_CARD_RADIUS,
+            self.root, self.theme, radius=self.HOME_CARD_RADIUS,
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
         self.header_card.set_glass(self.glass_enabled())
-        self.header_card.pack(fill="x")
+        self.header_card.pack(fill="x", before=self.shell, padx=self.HOME_CARD_GAP,
+                              pady=(self.HOME_CARD_GAP, 0))
+        self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.identity)
+        self.sidebar_toggle_button.command = self.sidebar_controller.toggle
+        self.sidebar_toggle_button.variant = "secondary"
+        self.sidebar_toggle_button.font = ("TkDefaultFont", 16)
+        self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[8], 0))
         top_frame = self.register_theme_widget(
             tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
         top_frame.pack(fill="x")
@@ -45948,7 +45954,7 @@ class ListApp:
         # Die Unterzeile behält die volle Breite.
         # Gemeinsamer Vorfahr erlaubt dieselben Knöpfe wahlweise in der
         # Titel- oder Eingabezeile, ohne eine zweite Instanz zu erzeugen.
-        self.header_controls = self.register_theme_widget(tk.Frame(pane, bg=self.theme["card"]), "card")
+        self.header_controls = self.register_theme_widget(tk.Frame(self.header_card.body, bg=self.theme["card"]), "card")
         self.header_controls_slot = self.register_theme_widget(
             tk.Frame(title_row, bg=self.theme["card"], height=self.HEADER_CONTROL_HEIGHT), "card")
         self.place_header_controls_in_title()
@@ -45989,11 +45995,6 @@ class ListApp:
         # Kopfknöpfe und wirkte fehl am Platz. Ergänzende Bedienhinweise
         # schaltet jetzt Einstellungen › Darstellung und Bedienung für alle
         # Ansichten gemeinsam.
-        self.sidebar_toggle_button = self.make_button(self.header_controls, self.ICONS["sidebar"],
-                                                      self.sidebar_controller.toggle, "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
-        self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[0], glide_design.SPACING[8]))
-        self.sidebar_controller._sync_toggle_button()
-
         # Die Druckausgabe gibt es seit 3.17, aber sie lag
         # ausschließlich im Menü „Datei" und hinter Strg+P. Wer beides nicht
         # durchsucht, erfährt nie, dass Glide drucken kann. Sie steht jetzt als
@@ -46852,7 +46853,6 @@ class ListApp:
             # Überlaufmenü (Kürzel bleiben), damit der Titel lesbar bleibt.
             ("capture_button", not (minimal and getattr(self, "_header_tight", False)), (0, 8)),
             ("search_button", True, (0, 8)),
-            ("sidebar_toggle_button", True, (0, 8)),
             ("timer_button", bool(getattr(self, "_timer_indicator_visible", False)), (0, 8)),
         )
         soll = [(getattr(self, name, None), rand) for name, sichtbar, rand in reihe
@@ -46905,8 +46905,6 @@ class ListApp:
     def show_header_overflow_menu(self, event=None):
         """Die bei schmalem Fenster ausgeblendeten Aktionen als Menü."""
         menu = self._new_themed_popup_menu()
-        menu.add_command(label=glide_i18n.t("menu.file.settings", "Einstellungen"), command=self.show_settings_dialog)
-        menu.add_separator()
         if not self.capture_button.winfo_manager():
             menu.add_command(label=glide_i18n.t("menu.file.quick_capture", "Schnellerfassung"), command=self.show_quick_capture)
         menu.add_command(label=glide_i18n.t("board.action.print_pdf", "Drucken und PDF"), command=self.show_print_dialog)
@@ -57207,7 +57205,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     OVERFLOW_BUTTON_HEIGHT = 28
     COMPACT_HEADER_CONTROL_HEIGHT = OVERFLOW_BUTTON_HEIGHT
     HEADER_MENU_HEIGHT = 30
-    HEADER_SYMBOL_OFFSET = 3
+    HEADER_SYMBOL_OFFSET = glide_design.SPACING[8]
 
     def header_logo_color(self):
         """Akzentfarbe der Oberfläche, auf dem Grund mindestens 3:1 (WCAG für Grafiken)."""
@@ -71190,7 +71188,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             kopf.pack_forget()
         self.header_card.compact.pack_forget()
         glide_compact.pack_above(self.header_card.identity, self.header_card.tools)
-        self.shell.pack_configure(padx=self.WINDOW_PAD_X)
+        self.shell.pack_configure(padx=self.HOME_CARD_GAP)
         self._apply_sidebar_visibility()
         minimum = glide_main_window.limit(self.root)
         try:

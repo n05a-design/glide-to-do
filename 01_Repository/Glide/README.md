@@ -1,6 +1,6 @@
 # Glide – Desktop-Planer
 
-Stand 01.01.2027 · Quellstand 1.4.6 · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Bento 0.16.2 · Glide Shell 0.27.3
+Stand 01.01.2027 · Quellstand 1.4.6 · Aufgabenformat 27 · Glide-System V1.141.57 · Glide Bento 0.16.2 · Glide Shell 0.27.3
 
 Glide ist ein Desktop-Planer für Projekte, Aufgaben, Tagesplanung, Pinnwände und Pixel-Zeichnungen. Seiten, Notizen, Galerien, ein lokaler KI-Arbeitsbereich, eine Symbolbibliothek und eine Bento-Projektübersicht ergänzen die Arbeit. Technische Grundlage ist Python 3.14 mit Tk 9 (Tk 8.6 eingeschränkt); Nutzerdaten liegen außerhalb des Programmordners.
 

@@ -2,7 +2,7 @@
 
 Dieses Dokument sammelt die belegten Gestaltungsvorgaben des Inhabers und ihre Konsequenzen für Glide. Es ist agentenunabhängig lesbar; der Claude-Code-Skill `design-richtlinien` (`.claude/skills/design-richtlinien/`) verweist nur hierher. Produktentscheidungen stehen weiterhin in [Arbeitsrichtung](ARBEITSRICHTUNG.md), Produktgrenzen in [Produktgrenzen](01_PRODUCT_CONSTRAINTS.md), technische Umsetzung in [Architektur](02_ARCHITECTURE.md), Funktionsverhalten in [Funktionen](20_FUNKTIONEN.md) und Aufgabenstatus im [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md). Diese Zuständigkeiten nicht durch Kopien ersetzen.
 
-Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Shell 0.27.3 · Glide Bento 0.16.2
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.57 · Glide Shell 0.27.3 · Glide Bento 0.16.2
 
 **Aufbau:** [Quellen und Geltung](#quellen-und-geltung) · [Gestaltungsgrundsätze P1–P6](#gestaltungsgrundsätze-p1p6) · [verbindliche Vorgaben](#verbindliche-gestaltungsvorgaben) mit den [Grundsätzen aus der Marktanalyse](#grundsätze-aus-der-marktanalyse-d83-verbindlich-ab-3610) und den [Fortschreibungen aus Abnahmen](#fortschreibungen-aus-abnahmen-und-aufträgen) · [Gestaltungsregister](#gestaltungsregister) mit Entscheidungen, Fachentscheidungen und Inhaberzitaten · [Skill-Grundsätze](#übernommene-grundsätze-aus-den-skillquellen-übersetzt-nach-tk-b20) · [Pflege](#pflege-und-prüfung) und [appweite Übertragung](#appweite-übertragung-und-zukünftige-entwicklung).
 
@@ -114,6 +114,17 @@ Unbeabsichtigte Hintergrundrechtecke um Aktionsgruppen und Editorfelder vermeide
 
 <a id="unified-header-card-d112"></a>
 ### Unified Header Card D112 (04.12.2026)
+
+#### Application Chrome und Navigation
+
+Inhabervorgabe vom 01.01.2027, Auftrag „Application Chrome & Navigation Consistency“ mit Klarstellungen zur rechten Symbolgruppe und Kachelpflicht. Diese Vorgabe hat Vorrang vor früheren Positionsangaben.
+
+- Der native Fensterrahmen und Systemmenüs bleiben erhalten. Im Anwendungsfenster liegen sämtliche Inhalte in Kacheln. Das gilt auch für lokale Überschriften, Werkzeuge, Meldungen, Inspektoren und Docks. Auf dem Fenstergrund liegen nur Zwischenräume. Leere Slots belegen keinen Platz.
+- Eine fensterbreite Shell-`HeaderCard` steht über `WorkspaceHost`. Links stehen Signet und Titel mit Kontext darunter. Die native Titelleiste benennt die Anwendung. Lokale Bereichsüberschriften bleiben Teil ihrer Inhaltskachel. Eine bereits vorhandene Fachwerkzeugzeile nutzt `HeaderCard.tools`.
+- Der Navigationsschalter aus `WorkspaceHost.make_sidebar_toggle()` steht ganz rechts in der Symbolgruppe derselben Identitätszeile. Sekundäre Kontur, `control.button`, Abstand `space.control`. Keine eigene Toggle-Zeile. Bei Platzmangel zuerst Zusatztext reduzieren und nachrangige Aktionen ins Überlaufmenü verschieben. Fokus, Leertaste, Eingabetaste und Tooltip für die nächste Aktion erhalten.
+- Außenabstand und Spaltengasse folgen `BentoTokens.gap_default`, Kopfpolster einmalig `card_padding_x/y`. Die Navigation verwendet `width.nav_regular` und `width.nav_compact`. Bei verschachtelten Listen mit Zählern darf eine zusätzliche kompakte Breite reserviert werden. Der Footer mit Trennlinie liegt außerhalb der Scrollfläche. Nur hier gibt es die globale Einstellungsschaltfläche. Native Menüs und Kürzel bleiben verfügbar.
+- Expanded → Compact → Hidden → Expanded. Automatische Reduktion und Fachkompaktmodi verändern die gespeicherte Wahl nicht. Im Brettkontext hat das Spielpanel eigene Bedienelemente. Der globale Schalter öffnet die Navigation über die Startseite, damit das Brett seine Fläche behält.
+- Bei jeder Änderung echte Fenster, gemalte Kanten mit `measure_surface`, Fußposition, Fokus, Scrollbar und Überlauf prüfen. Die gleiche Größen- und Sprachkombination vor und nach der Änderung messen. Tatsächliche Mindestgrößen ausweisen.
 
 Der globale Kopfbereich und die in der Ansicht bereits vorhandene Such- oder Werkzeugzeile liegen in einer gemeinsamen strukturellen Kartenfläche. Die obere Ebene enthält Identität, Titel, Kennzahlen, Menü und globale Aktionen; die optionale untere Ebene enthält ausschließlich die vorhandenen Sucheingaben und Werkzeuge. Fehlt eine Zeile, nimmt sie keinen Platz ein. Es werden weder Funktionen noch Suchfelder ergänzt.
 

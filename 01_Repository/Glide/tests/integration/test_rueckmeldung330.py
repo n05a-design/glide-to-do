@@ -103,7 +103,9 @@ with tempfile.TemporaryDirectory(prefix="glide-rueckmeldung-") as ordner:
         # --- Kopfzeile: feste Reihenfolge, Verlauf als Knopf ----------------
         app.apply_reminder_badge(0)
         assert not hasattr(app, "settings_button")
-        erwartet = ["capture_button", "search_button", "sidebar_toggle_button"]
+        erwartet = ["capture_button", "search_button"]
+        assert app.sidebar_toggle_button.master is app.header_card.identity
+        assert app.sidebar_toggle_button.pack_info()["side"] == "right"
         def reihenfolge():
             namen = {str(getattr(app, name)): name for name in erwartet + ["header_overflow_button", "notifications_button"]}
             return [namen.get(str(knopf), str(knopf)) for knopf in app.header_controls.pack_slaves()]
