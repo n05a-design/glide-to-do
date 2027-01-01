@@ -20,6 +20,7 @@ Die App bleibt Adapter (D17); dieses Modul ordnet Fehler ein, wählt die
 aktive Liste und formuliert die Meldungen.
 """
 import i18n as glide_i18n
+import storage_health as glide_storage
 
 # Fehlerarten der Lesephase. `json.JSONDecodeError`, `UnicodeDecodeError` und
 # Glides `NewerDataError` sind Unterarten von `ValueError`.
@@ -67,3 +68,29 @@ def choose_active_list(list_ids, inbox_ids, current=None, from_file=None):
         return from_file
     inbox = set(inbox_ids)
     return next((identity for identity in ids if identity not in inbox), ids[0] if ids else None)
+
+
+def load_companion(host, kind, path, backup_dir, accept, default):
+    """Einstellungen oder Vorlagen für die App laden; `host` ist ihr Adapter (M6.4)."""
+    name = {"settings": "einstellungen", "templates": "vorlagen"}[kind]
+    result = glide_storage.read_companion(path, backup_dir, name, accept, host.MAX_BACKUP_DATA_BYTES)
+    getattr(host, "_storage_blocked_files", set()).discard(kind)
+    if result.blocked is not None:
+        host.storage_load_blocked(kind, result.blocked)
+    elif result.kept:
+        host._load_notices = getattr(host, "_load_notices", []) + [(kind, result.kept)]
+    return default() if result.value is None else result.value
+
+
+def show_load_notices(host):
+    """Defekte Begleitdateien einmal melden, sobald die Oberfläche steht."""
+    notices, host._load_notices = getattr(host, "_load_notices", []), []
+    if not notices:
+        return
+    text = "\n\n".join(glide_i18n.t(
+        "mod.load_phases.show_load_notices.companion_defective",
+        '{label}: Die Datei ist beschädigt. Glide startet hier mit den Vorgaben. Das Original liegt unverändert unter:\n{kept}',
+        label=glide_storage.label(kind), kept=kept) for kind, kept in notices)
+    host.log_error(text)
+    title = glide_i18n.t("mod.load_phases.show_load_notices.title", "Beschädigte Datei gesichert")
+    host.after_scope().after(700, lambda: host.show_warning(title, text))

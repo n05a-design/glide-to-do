@@ -22,7 +22,7 @@ import i18n as glide_i18n
 # Eintrag zeigt keine Karte.
 CATALOG = {
     "1.4.6": (
-        "Kann Glide Einstellungen, Vorlagen oder Listen beim Start nicht lesen, überschreibt es diese Dateien nicht mehr.",
+        "Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert.",
         "Die Seitenliste ist kompakter und zeigt mehr Seiten auf einen Blick.",
         "Die Einstellungen geben ihren Speicher beim Schließen wieder frei; lange Auswahloptionen brechen in schmalen Fenstern um.",
         "„Als Vorlage speichern“ in der Prompt-Bibliothek sichert die Vorlage sofort.",

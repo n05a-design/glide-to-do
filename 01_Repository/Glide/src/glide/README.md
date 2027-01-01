@@ -13,7 +13,7 @@ Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
-| **V1.141.56** | 01.01.2027 | Glide 1.4.6: Versionswechsel, Neuerungen DE/EN, Lieferstand `07_Python-Versionen`, Beispielbestände und Agenten-Skill abgeglichen. Framework-Code unverändert gegenüber V1.141.55. | App 1.4.6 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
+| **V1.141.56** | 01.01.2027 | Glide 1.4.6: Gesperrte oder defekte Einstellungen, Vorlagen und Bestandsdateien werden beim Start nicht mehr ungesichert überschrieben (M6.4, `e0e77afd`, T433). Versionswechsel, Neuerungen DE/EN, Lieferstand `07_Python-Versionen`, Beispielbestände und Agenten-Skill abgeglichen. Framework-Code unverändert gegenüber V1.141.55. | App 1.4.6 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.55** | 01.01.2027 | `ScrollRouter` fragt Radsequenzen vor dem Binden über Tcl ab. Unter Tk 8.6 blieb je geschlossenem Fenster das Tcl-Kommando der abgelehnten `<TouchpadScroll>`-Klassenbindung zurück und hielt Fenster und Router im Speicher. T393 prüft Freigabe und Bindungen unter Tk 8.6 und Tk 9. | App 1.4.5 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.54** | 31.12.2026 | Zusammenführung der Framework-Linie (V1.141.48 bis V1.141.51 und V1.141.53, `9b7a7588`) mit der Produktlinie M6 (V1.141.52, `46ab4986`). Keine zusätzliche Codeänderung. In den Framework-Paketen ändern sich gegenüber V1.141.53 nur Standzeilen. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.53** | 31.12.2026 | G5 berücksichtigt die gemessene Außenbreite langer Radio-Optionen beim Umbruch. V1.141.52 gehört zur separaten M6-Arbeit. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
@@ -258,7 +258,7 @@ Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Aufgabenformat 27 �
 | Features | 167 | Produkt-, Oberflächen- und Systemfähigkeiten einschließlich Agenten-Skill F148. Modulzuordnung vor Übernahme prüfen |
 | Bausteinpakete | 25 | Kandidaten für Entkopplung und neue Projekte, **keine** freigegebenen Pakete |
 | QA-/Architekturrisiken | 25 | Datierter Audit-Snapshot; aktuelle Statusquelle ist QA |
-| Test-/Werkzeugdateien | 431 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408), Gestaltungsvertrag und Pilot (T409–T412) sowie M4 Daily-Driver-Workflows (T424–T428); Dateibestand, keine Anzahl bestandener Testfälle |
+| Test-/Werkzeugdateien | 432 | Einschließlich öffentlicher DE/EN-README-Prüfung (T299), Katalog-/Lizenz-/SBOM-Prüfung, Arbeitsmodigruppen, Agenten-Skill, zentraler KI-Ausgabeprüfung, Mac-CI-Desktopwerkzeug, reproduzierbarem PDF-Nativeprüfwerkzeug, `ProductAboutView`-Marketing-Tests (T388), D110-Shutdown (T389), Knowledge Experience (T390), D110/#233-`SIGTERM` (T391), Seitenleiste (T393, T406, T407), Einstellungsarchitektur (T394/T395) Produktidentität (T408), Gestaltungsvertrag und Pilot (T409–T412) sowie M4 Daily-Driver-Workflows (T424–T428); Dateibestand, keine Anzahl bestandener Testfälle |
 
 **Navigation:** [Module](#1-python-module) · [Features](#2-features) · [Bausteine](#3-wiederverwendbare-bausteine) · [QA](#4-risiken-und-prüfgrenzen) · [Testkatalog](#5-test--und-werkzeugkatalog) · [Leitlinien](#6-leitlinien) · [Pflegeregeln](#7-system-und-modulpflege) · [Steps-Übernahme](#9-grundlage-für-steps-und-weitere-projekte).
 
@@ -1297,6 +1297,7 @@ Vorhandene Grundlagen, keine neu implementierten App-Funktionen. Die Prüfquelle
 | T429 | [`test_liefervertrag.py`](../../tests/tools/test_liefervertrag.py) | Strenge Lieferprüfung für verschachtelte Module, Ressourcen und Lizenzen, unbekannte Dateien und schreibfreien Prüfmodus |
 | T431 | [`test_geometrie_konformitaet.py`](../../tests/tools/test_geometrie_konformitaet.py) | Statische AST-Geometriekonformität (D125): Trennung technischer Konstanten, zentraler Designrollen, dokumentierter Ausnahmen (`# design-exception:`) und unzulässiger lokaler Geometrieabweichungen samt negativen Gegenproben |
 | T432 | [`test_dimensional_design_system.py`](../../tests/integration/test_dimensional_design_system.py) | Dimensions-, Layoutrollen- und Negativregressionen (D125, Teil von `pruefen.SUITEN`): kompakte `PAGES_VIEW` (`row.compact`, `28 px`), unveränderte übrige Ansichten, Schrift-/Bento-Skalierung sowie alle 12 isolierten Negativregressionen |
+| T433 | [`test_begleitdateien_schutz.py`](../../tests/integration/test_begleitdateien_schutz.py) | Schutz beim Start (M6.4, Teil von `pruefen.SUITEN`): kurz belegte, gesperrte und defekte Einstellungen, Vorlagen und Bestandsdatei werden abgewartet, nicht überschrieben oder vorher bytegleich gesichert; rote Gegenprobe über `--app` |
 <!-- GLIDE-SYSTEM:TESTS-END -->
 
 ## 6. Leitlinien

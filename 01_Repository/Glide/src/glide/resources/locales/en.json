@@ -4550,6 +4550,8 @@
   "mod.load_phases.display_failure.the_save_file_is": "The save file is readable and fully loaded; the data is kept.\n\nAn error occurred while building the view:\n{exc}\n\nThe error report is in the error log (Help › Open error log). If the error occurs again, restart Glide.",
   "mod.load_phases.read_failure.the_save_file_is": "The save file is damaged or invalid:\n{exc}",
   "mod.load_phases.read_failure.the_save_file_could": "The save file could not be read:\n{exc}",
+  "mod.load_phases.show_load_notices.companion_defective": "{label}: The file is damaged. Glide starts here with the defaults. The original is kept unchanged at:\n{kept}",
+  "mod.load_phases.show_load_notices.title": "Damaged file backed up",
   "mod.markdown_tree.write_tree.have_no_executable_behavior": "have no executable behavior in Markdown. Fields that are not shown are assigned individually.",
   "mod.markdown_tree.write_tree.repeats_reminders_drawings_animations": "Repeats, reminders, drawings/animations, display and control states",
   "mod.markdown_tree.write_tree.object_fields_trash_and": "Object fields, trash and board data are complete in INVENTAR.json.",
