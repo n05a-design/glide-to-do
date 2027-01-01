@@ -2,7 +2,7 @@
 
 ## 1.4.5 – 27.12.2026
 
-Unveröffentlicht. Öffentliche Referenz bleibt 1.4.1. Der Stand vom 30.12.2026 enthält M4, M5 und die Designkorrektur (V1.141.47, Shell 0.25.0, Bento 0.13.0, Skill 1.6, Formate 27/2/2/2).
+Am 01.01.2027 als unsignierte Vorabversion [v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5) veröffentlicht (Commit `a3cb1fee`), persönliche Abnahme ausstehend. Der veröffentlichte Stand enthält M4, M5 und die Designkorrektur (V1.141.47, Shell 0.25.0, Bento 0.13.0, Skill 1.6, Formate 27/2/2/2). Einträge zu V1.141.48 und neuer sowie die sofortige Sicherung von „Als Vorlage speichern“ gehören zum Quellstand danach und sind nicht in den Paketen.
 
 - **Multi-Source-Abgleich Mac (`73abebf5`) & G4-Lifecycle (`V1.141.50`, Shell `0.27.1`, Bento `0.16.0`, QA `1.2.0`):** Übernimmt P1 (tatsächlich gemalte Kartenkonturen `measure_surface` / `assert_surface_matches_widget`, `RoundedContainer`-`w-1-pad`-Angleichung, 18 QA-Fehlerklassen / 21 Exporte), P2 (`SettingsView._trailing_margin`), CC48b (`BentoGridSpec.max_columns`), `app_host.install_close` Aqua-Quit-Cleanup und schließt den produktiven `SettingsDialog`-G4-Trace-Leak (4 fehlende Deregistrierungen in `settings_dialog.py`; 60/60 Zyklen mit `0` gehaltenen Views/Traces). Historische Checkpoints (`93bd1124`, `e9508757`, `05af1e82`, `d5694c40`) bleiben reproduzierbar.
 - **D125 Konsolidierter Framework- und Consumer-QA-Stand (`V1.141.49`, Branch `feat/d125-consumer-consolidation`):** Führt D125 (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen, `row.compact`-Seitenliste `28 px`, statische Konformität `T432`) mit den Consumer-Erweiterungen zusammen: Shell `0.27.0` (`widget_focus_inset`, `right_inset`/`extra_inset` in `margin_scrollbar_geometry` und `ThemedAutoScrollbar.place_in_margin`), Bento `0.15.0` (`SettingsView` G1/G4/G5 inkl. `_RadioFlowFrame` und Trace-Freigabe), gemeinsames portables Prüforakel `scripts/qa/glide_layout_qa.py` (`QA_CONTRACT_VERSION = "1.1.0"`, 16 Fehlerklassen) und revisionsgebundene Abwärtskompatibilität in `framework_checkpoint.py`.
@@ -19,7 +19,7 @@ Unveröffentlicht. Öffentliche Referenz bleibt 1.4.1. Der Stand vom 30.12.2026 
 
 ## 1.4.4 – 27.12.2026
 
-Noch nicht veröffentlicht; öffentlich verfügbar ist die Vorabversion 1.4.1. Bündelt M3.4.4 (1.4.3) und M3.4.5 (1.4.4) als geschlossenen Unified-Foundation-Kandidaten (System V1.141.42, Shell 0.24.1, Bento 0.12.0, Formate 27/2/2/2). Persönliche Sichtabnahmen R13–R16 bleiben offen.
+Nicht einzeln veröffentlicht, in der Vorabversion 1.4.5 enthalten. Bündelt M3.4.4 (1.4.3) und M3.4.5 (1.4.4) als geschlossenen Unified-Foundation-Kandidaten (System V1.141.42, Shell 0.24.1, Bento 0.12.0, Formate 27/2/2/2). Persönliche Sichtabnahmen R13–R16 bleiben offen.
 
 - Interne Hilfsfunktionen übernehmen nur die benötigten Werte. Die Lieferprüfung verlangt die Python-Fassung zur aktuellen Version und prüft auf unveränderte Python-Dateien einschließlich Bytecode.
 - Bento-Projektion (M3.4.5, System V1.141.42): `ui_design.bento_token_values` liest zuerst `glide_bento.design_projection.contract_values()` ein und wendet Host-Grenzen sowie `layout`-Überschreibungen zuletzt an (kein redundanter Laufzeitschalter; Shell bleibt unabhängig von Bento).
@@ -40,7 +40,7 @@ In 1.4.4 gebündelt (M3.4.4). Persönliche Sichtabnahmen R13–R16 bleiben offen
 
 ## 1.4.2 – 25.12.2026
 
-Noch nicht veröffentlicht. Öffentlich verfügbar ist die Vorabversion 1.4.1.
+Nicht einzeln veröffentlicht, in der Vorabversion 1.4.5 enthalten.
 
 - „Sicherungen vergleichen“ und „Daten und Sicherheit“ bleiben auf kleinen Bildschirmen mit großer Schrift vollständig lesbar (M3.4.2).
 - Das Hauptfenster passt auf kleine Bildschirme, etwa bei Full HD mit 150 % Skalierung. Vorher lag die Fußzeile unter der Taskleiste (HQA-024).

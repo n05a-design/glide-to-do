@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1"><img alt="Download Glide 1.4.1" src="https://img.shields.io/badge/Glide_1.4.1-download-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
+  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5"><img alt="Download Glide 1.4.5" src="https://img.shields.io/badge/Glide_1.4.5-download-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
 </p>
 
 <p align="center">
   Windows · macOS · Linux from source · English and German · Open source<br>
   <a href="#a-look-at-glide">Screenshots</a> ·
   <a href="#what-glide-does">Features</a> ·
-  <a href="#new-in-141">New in 1.4.1</a> ·
+  <a href="#new-in-145">New in 1.4.5</a> ·
   <a href="#download">Installation</a> ·
   <a href="05_Probelisten_Testdaten/Showcase/README.md">Showcase</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -131,17 +131,17 @@ Light or dark, with your choice of accent colour and typeface. Photos, lines and
 
 <img alt="The same “Summer cinema” pinboard in Glide, in the light theme on the left and the dark theme on the right." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-paar-en.webp" width="100%">
 
-### New in 1.4.1
+### New in 1.4.5
 
-- **A clearer interface:** The header card, cards, buttons and dialogs share one design system. Title, views, search and tools sit together.
-- **Easier to find your way:** Lists and folders show a symbol for their type. “Show more” reveals labels, templates and trash. Top-level sidebar entries share one text edge.
-- **A tidier inspector:** Consistent fields and clearer sections, in two columns when there is room.
-- **Shorter paths:** Restore archived lists and folders directly from their tile. Open the template picker from the **File** menu.
-- **Cleaner photos on Windows and Linux:** Scaled-down pictures no longer look blocky.
-- **Better dialogs and focus:** Quick capture and dialogs open with the cursor in the first field and keep their action buttons reachable in small windows and at high scaling.
-- **Compact mode and skill export:** The “More” button is visible again in compact mode, long titles end with “…”, the hourly grid heading is localized in English, and exporting the agent skill works from packaged builds too.
+- **Search:** Notes, pages, drawings and “Lists and folders” have their own search field. It filters as you type; Enter searches everywhere.
+- **Overviews:** Object names are shown in full while the row has room. Overdue items and the inbox in “Today” show the task first, then its location.
+- **Small screens:** The main window adapts at startup. Dialogs keep their buttons within reach, even with large text.
+- **Input errors** appear next to the affected field, and the border shows which field has focus.
+- **Settings:** Cards keep their width when you switch categories. The window keeps its size and position.
+- **Speed:** Saving and checking off tasks in large lists is measurably faster on Windows.
+- **Fixed:** From an open drawing, a click in the sidebar switches to lists and folders again. Disabled fields stay readable with dark macOS and a light theme.
 
-1.4.1 also includes the development versions 1.3.0, 1.3.1 and 1.4.0, which were never published. [Full changelog (German)](01_Repository/Glide/CHANGELOG.md)
+1.4.5 also includes the development versions 1.4.2, 1.4.3 and 1.4.4, which were never published. [Full changelog (German)](01_Repository/Glide/CHANGELOG.md)
 
 ## What Glide is not
 
@@ -151,7 +151,7 @@ Light or dark, with your choice of accent colour and typeface. Photos, lines and
 
 ## Download
 
-**[Download Glide 1.4.1 from GitHub](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1)**
+**[Download Glide 1.4.5 from GitHub](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5)**
 
 All packages are on the release page, each with a SHA-256 checksum. Python and every required library are included.
 
@@ -163,14 +163,16 @@ All packages are on the release page, each with a SHA-256 checksum. Python and e
 | **Linux** and Intel Macs | [Source code](#quickstart-and-system-requirements) | Run with Python; there is no ready-made package |
 
 > [!IMPORTANT]
-> **Glide 1.4.1 is an unsigned prerelease.** Windows and macOS will show a warning the first time you open it. Download Glide only from this project's release page, and [compare the checksum](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256) before you confirm the warning.
+> **Glide 1.4.5 is an unsigned prerelease, and personal acceptance testing is still pending.** Windows and macOS will show a warning the first time you open it. Download Glide only from this project's release page, and [compare the checksum](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256) before you confirm the warning.
 >
 > - **Windows:** “More info” › “Run anyway”
 > - **macOS:** “System Settings” › “Privacy & Security” › “Open Anyway”
 
 **Updating:** Make a backup first. Your content is stored separately from the program. Going back to an older version is not guaranteed to work.
 
-**Still open:** Full screen reader testing has not been done yet. The [QA report (German)](01_Repository/Glide/docs/07_QA_BERICHT.md) describes what has been tested and what has not. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
+**Known issue:** Each time you open Settings, Glide uses a little memory that is only released when you quit: about 8 MiB after opening and closing Settings 120 times on Windows. Restarting Glide frees it. A fix is planned for a later version.
+
+**Still open:** Personal acceptance testing and the performance measurement on the Mac are pending. Real Windows display scaling, a second monitor, the Mac Dock and screen readers have not been tested. The [QA report (German)](01_Repository/Glide/docs/07_QA_BERICHT.md) describes what has been tested and what has not. The [installation guide](01_Repository/Glide/docs/user-guide/02-installation.md) covers each package in detail.
 
 ## Quickstart and system requirements
 
@@ -181,7 +183,7 @@ cd 01_Repository/Glide
 python3 src/glide/app.pyw
 ```
 
-On Windows, use `python src\glide\app.pyw` for the second command. The main window needs at least **860 × 700 px**; compact mode needs **480 × 560 px**. See the [technical quickstart (German)](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand) for other ways to start Glide.
+On Windows, use `python src\glide\app.pyw` for the second command. The main window needs at least **860 × 700 px** and shrinks to fit smaller screens; compact mode needs **480 × 560 px**. See the [technical quickstart (German)](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand) for other ways to start Glide.
 
 The [English user guide](01_Repository/Glide/docs/user-guide/README.md) takes you from getting started to troubleshooting. It is a controlled translation of the [German function reference](01_Repository/Glide/docs/20_FUNKTIONEN.md), which covers every detail.
 
@@ -229,7 +231,7 @@ Please use synthetic example data only. Report security vulnerabilities confiden
 
 ## Development and quality
 
-Status as of 31.12.2026 · Glide 1.4.5 (development state; the published prerelease is 1.4.1 of 25.12.2026) · Task format 27 · Glide System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2
+Status as of 01.01.2027 · Glide 1.4.5 (development state after the published prerelease 1.4.5 of 01.01.2027) · Task format 27 · Glide System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automated checks on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Native macOS package build on main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

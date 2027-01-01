@@ -1,14 +1,16 @@
 # Veröffentlichung – Glide
 
-Stand 31.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2
+Stand 01.01.2027 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2
 
-Glide 1.4.1 ist seit dem 25.12.2026 als unsignierte Vorabversion veröffentlicht. 1.4.0 erschien nicht einzeln und ist darin enthalten. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
+Glide 1.4.5 ist seit dem 01.01.2027 als unsignierte Vorabversion [v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5) veröffentlicht. 1.4.2 bis 1.4.4 erschienen nicht einzeln und sind darin enthalten. Die persönliche Abnahme steht aus. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
 
 ## Release-Gate v1.4.5
 
-**Gesperrt für die Veröffentlichung.** Umfang eingefroren auf M4, M5 und die Außenfluchtenkorrektur. Nur belegte Fehler, Prüfungen und Auslieferung bleiben im Umfang. Die Produktbasis ist c5533a706d42268f8eb6140c48c7b6adff36cd93 (Tree c8dee817cad671a30a7724b945a96587b3ab8da1). Ein späterer Integrationscommit braucht eigene Zuordnung der Prüfeingaben.
+**Veröffentlicht am 01.01.2027 als unsignierte Vorabversion, auf Entscheidung des Inhabers ohne vorherige persönliche Abnahme.** Release-Commit `a3cb1feed2314dbfd21781ae7a8ecb715889de28` mit System V1.141.47, Shell 0.25.0, Bento 0.13.0. Vollmatrix [52922794094](https://github.com/n05a-design/glide-to-do/actions/runs/52922794094) und Release-Lauf [52992108512](https://github.com/n05a-design/glide-to-do/actions/runs/52992108512) grün. Offen bleiben die persönliche Abnahme (alle 33 Zeilen), Installation und Update von 1.4.1 mit den veröffentlichten Paketen, Windows-Skalierung, zweiter Monitor, Mac-Dock, Screenreader und die Mac-Leistungsreferenz. Bekannter Fehler G4: 120 Einstellungszyklen halten unter Windows rund 8 MiB zurück; im Quellstand ab V1.141.50 behoben, nicht in den Paketen.
+
+Die folgende Tabelle hält die Anforderungen vor der Veröffentlichung fest. Umfang eingefroren auf M4, M5 und die Außenfluchtenkorrektur. Nur belegte Fehler, Prüfungen und Auslieferung bleiben im Umfang. Die Produktbasis ist c5533a706d42268f8eb6140c48c7b6adff36cd93 (Tree c8dee817cad671a30a7724b945a96587b3ab8da1). Ein späterer Integrationscommit braucht eigene Zuordnung der Prüfeingaben.
 
 | Stufe | Stand und notwendiger Nachweis |
 |---|---|
@@ -34,10 +36,11 @@ Unsigned prerelease. Back up your data before updating. On Windows, run Setup or
 
 ## Aktueller Veröffentlichungsstand
 
-Die jüngste veröffentlichte Vorabversion ist `v1.4.1` (Aufgabenformat 27, Commit `effa859a`). Die Prüfungen zu 1.4.0 führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
+Die jüngste veröffentlichte Vorabversion ist `v1.4.5` (Aufgabenformat 27, Commit `a3cb1fee`). `main` und `entwicklung` sind weiter (System V1.141.54) und tragen weiterhin die App-Version 1.4.5; ein neues Paket braucht deshalb zuerst einen Versionswechsel. Die Prüfungen zu 1.4.0 führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
 
 | Version | Öffentliche Verfügbarkeit |
 |---|---|
+| [v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5) | Unsignierte Vorabversion vom 01.01.2027 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Enthält 1.4.2 bis 1.4.4. Alle zehn Dateien öffentlich geladen, die fünf SHA-256-Beilagen stimmen. Persönliche Abnahme offen. |
 | [v1.4.1](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1) | Unsignierte Vorabversion vom 25.12.2026 mit Windows-Setup/ZIP, macOS-DMG/TAR.GZ und Agent-Skill. Enthält 1.4.0. Die fünf SHA-256-Beilagen stimmen mit den von GitHub berechneten Prüfsummen überein. |
 | v1.2.1 | Prerelease vom 30.11.2026, nicht mehr auf GitHub (Tag am 25.12.2026 entfernt). |
 | v1.0.2 | Prerelease vom 23.11.2026, nicht mehr auf GitHub (Tag am 24.12.2026 entfernt). Die SHA-256-Belege stehen unten. |
@@ -193,9 +196,9 @@ Die Erstellung externer Pull Requests an `microsoft/winget-pkgs` und die Veröff
 
 ## GitHub-Auftritt
 
-**Projektseiten zu 1.4.1 – veröffentlicht am 25.12.2026:** `README.md` und `README.de.md` beschreiben 1.4.1. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.1`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
+**Projektseiten zu 1.4.5:** `README.md` und `README.de.md` beschreiben auf `entwicklung` 1.4.5 und erscheinen mit dem nächsten gebündelten Stand auf `main`; bis dahin zeigt `main` die Fassung zu 1.4.1 vom 25.12.2026. Sie nennen genau ein Downloadziel, die Release-Seite `v1.4.5`, und keine einzelnen Dateinamen, Größen oder Prüfsummen. Die Installationsanleitung verweist für Prüfsummen auf die `.sha256`-Beilagen. Bildfolge und Texte stehen im [Kreativkonzept](../../../00_Arbeitsvorbereitung/Marketing/Glide_Marketing_Konzept.md#bildfolge-und-begründung), Dateien und Freigaben in der [Marketing-Übersicht](../../../00_Arbeitsvorbereitung/Marketing/README.md#motive-dateien-und-freigaben).
 
-Reihenfolge am Veröffentlichungstag:
+Reihenfolge am Veröffentlichungstag von 1.4.1:
 
 1. [Offene Punkte zu 1.4.1](../../../00_Arbeitsvorbereitung/Marketing/README.md#mit-dem-fertigen-stand-141-nachführen) in Text und Bild sind nachgeführt.
 2. Release-Seite `v1.4.1` ist öffentlich und enthält alle Pakete mit `.sha256`-Beilagen.
