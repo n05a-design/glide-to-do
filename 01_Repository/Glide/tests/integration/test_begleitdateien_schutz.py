@@ -194,8 +194,27 @@ def fall_fremde_aenderung(s):
     return "Fremder Stand vor dem Überschreiben gesichert und gemeldet; ohne Kopie wird nicht gespeichert"
 
 
+def fall_spaet_eingetroffen(s):
+    """M6.5: Beim Start ist die Datei noch unvollständig; der Abgleich liefert den ganzen Bestand später nach."""
+    ganz = s.daten.read_bytes()
+    s.daten.write_bytes(ganz[:-200])
+    app = s.start()
+    assert any(m[0] == "show_error" for m in s.meldungen) and not app._data_read_only
+    s.daten.write_bytes(ganz)
+    s.meldungen.clear()
+    app.lists[0]["title"] = "Neuer Titel"
+    app.dirty = True
+    assert app.save_items()
+    for _ in range(5):
+        s.root.update()
+    assert [p.read_bytes() for p in s.sicherungen.glob("liste_fremdaenderung_*.json")] == [ganz], "Bestand verloren"
+    assert [m[0] for m in s.meldungen] == ["show_warning"], s.meldungen
+    app.on_close()
+    return "Nachgelieferter Bestand vor dem Überschreiben gesichert und gemeldet"
+
+
 FAELLE = {"kurz_belegt": fall_kurz_belegt, "gesperrt": fall_gesperrt, "defekt": fall_defekt,
-          "fremde_aenderung": fall_fremde_aenderung}
+          "fremde_aenderung": fall_fremde_aenderung, "spaet_eingetroffen": fall_spaet_eingetroffen}
 
 
 def main():
