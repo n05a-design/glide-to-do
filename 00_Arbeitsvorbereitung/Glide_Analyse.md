@@ -1,6 +1,6 @@
 # Glide – Analyse: Funktionen, Oberfläche, Entscheidungen, Nutzung
 
-Stand 27.12.2026 · Glide 1.4.5 · Die datierten Analysen behalten ihre jeweiligen Quellstände.
+Stand 01.01.2027 · Glide 1.4.6 · Die datierten Analysen behalten ihre jeweiligen Quellstände.
 
 **Glide-Agenten-Skill 16.11.2026 (WA-61):** [§13.39](#1339-glide-agenten-skill-abdeckung-befunde-und-aufwand-16112026) prüft 3.65.0/3.66.0 darauf, welche Glide-Ebenen ein Agenten-Skill über vorhandene Importwege anlegen kann, nennt sieben Befunde im Austauschweg und schätzt den Aufwand je Paket; Inhaberentscheidungen D91 (K1) und D92 (Ausbau 3.66.0 mit zentrierter Kopplung).
 

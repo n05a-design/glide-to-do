@@ -2,7 +2,7 @@
 
 <!-- D124: 1.4 -->
 
-Stand 27.12.2026 · Glide 1.4.5 · Entscheidung D124
+Stand 01.01.2027 · Glide 1.4.6 · Entscheidung D124
 
 Hier liegen ausschließlich die für GitHub-Projektseiten und Social-Preview optimierten Marketingbilder. **Aktive und archivierte Stände sind strikt getrennt**, damit keine veralteten Dateien versehentlich verwendet werden (D124).
 

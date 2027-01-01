@@ -1,6 +1,6 @@
 # Glide-Marketing: Übersicht
 
-Stand 01.01.2027 · Glide 1.4.5 · öffentlich verfügbar ist die Vorabversion 1.4.5
+Stand 01.01.2027 · Glide 1.4.6 · öffentlich verfügbar ist die Vorabversion 1.4.5
 
 Einstieg für Bilder, Texte, Webseite und Kampagnen. Diese Seite zeigt Zuständigkeiten und Entscheidungen. Inhalte stehen im jeweils führenden Dokument.
 

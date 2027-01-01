@@ -1,6 +1,6 @@
 # Assets
 
-Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+Stand 01.01.2027 · Glide 1.4.6 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
 
 Hier liegen Installer- und Paketierungs-Assets, die reproduzierbar aus den
 freigegebenen Mastern in `20_Grafik_Master` entstehen. Laufzeitgrafiken

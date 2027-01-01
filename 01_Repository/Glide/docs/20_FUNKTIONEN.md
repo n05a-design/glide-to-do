@@ -2,7 +2,7 @@
 
 **Einstellungen (D113/D114, G6.2/G6.3).** Die Einstellungen öffnen sich über die feste Seitenleisten-Fußzeile (erweitert mit Beschriftung, kompakt als zentriertes Zahnrad mit Hinweis), über das Anwendungsmenü (**Bearbeiten › Einstellungen** bzw. macOS-App-Menü), über **Cmd/Strg+,**, im schmalen Kopf über das Überlaufmenü oder im Hauptfenster-Kompaktmodus über das Kompaktmenü; ein redundantes Kopf-Zahnrad entfällt. Der Kopfschalter für die Seitenleiste schaltet dreistufig (Erweitert → Kompakt → Ausgeblendet → Erweitert) mit dem nächsten Schritt im Hinweis. Im Einstellungsfenster öffnen sich Allgemein, Erscheinungsbild, Bedienung, App-Funktionen und Daten und Speicher. Die Suche springt zum passenden Feld. Beim Wechsel der Kategorie bleiben Eingaben erhalten. „Standard wiederherstellen“ betrifft die aktive Kategorie und wirkt dauerhaft erst mit „Speichern“. „Abbrechen“ oder Esc schließen den Entwurf. Bestätigungen in Startseiten-Konfiguration, Tageshinweisen oder Belegkalender gelten unmittelbar. Die Sprache steht unter Allgemein. Bei einem Fehler springt Glide zur betroffenen Eingabe.
 
-Dieses Handbuch beschreibt Glide 1.4.5, eine unsignierte Vorabversion mit ausstehender persönlicher Abnahme. Pakete und Prüfsummen stehen auf der [Release-Seite v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5). Aufgabenformat 27 bleibt gegenüber 1.2.1 unverändert; eine Datenmigration ist nicht nötig.
+Dieses Handbuch beschreibt den Entwicklungsstand Glide 1.4.6. Veröffentlicht ist die unsignierte Vorabversion 1.4.5 mit ausstehender persönlicher Abnahme. Pakete und Prüfsummen stehen auf der [Release-Seite v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5). Aufgabenformat 27 bleibt gegenüber 1.2.1 unverändert; eine Datenmigration ist nicht nötig.
 
 **English:** [Glide user guide](user-guide/README.md) – kontrollierte Übersetzung dieser Quelle in zwölf Themenseiten; bei Abweichungen gilt der deutsche Text. Jede Änderung am Bedienverhalten hier wird im selben Schnitt gegen die passende englische Seite geprüft ([Pflegematrix](DOKUMENTENPFLEGE.md#zuständigkeiten-und-änderungsbezüge)).
 
@@ -23,13 +23,20 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Offener Pinnwand-Export (WA-07 / D78):** Export von Pinnwänden in das offene Format JSON Canvas 1.0 (`.canvas`) mit detailliertem Verlustbericht.
 - **Datensicherheit & Offline-Betrieb:** Automatische atomare Wechselsicherungen, Papierkorb mit bis zu 200 Einträgen, 20-stufiges In-Memory-Redo, ZIP-basierter Agentenaustausch (`.glideexchange`).
 
+### Neu in Glide 1.4.6 (noch nicht veröffentlicht)
+
+- **Seitenliste:** Zeilen sind bei normaler Schrift 28 statt 34 Pixel hoch und wachsen mit der Schriftgröße.
+- **Einstellungen:** Der Speicher wird beim Schließen wieder frei. Lange Auswahloptionen brechen in schmalen Fenstern um.
+- **Prompt-Bibliothek:** „Als Vorlage speichern“ sichert die Vorlage sofort, auch während der Vorlagenbestand bearbeitet wird.
+- **Schutz deiner Dateien beim Start:** Sind Einstellungen, Vorlagen oder der Bestand kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt Glide sie in dieser Sitzung nicht. Beschädigte Einstellungen und Vorlagen liegen danach als unveränderte Kopie im Sicherungsordner, Glide startet dort mit den Vorgaben und meldet das.
+
 ### Entwicklungsschritte des unveröffentlichten Kandidaten 1.3.0
 
 - **Glide Bento Box System 0.5.2 (D100/D110, Ebene B, verlangt Shell ≥ 0.12.0):** Die Startseite (`render_home`), die Projektübersicht (`Ansicht › Projektübersicht …`), die gemeinsame Softwareübersicht (`Hilfe › Weitere Programme …` / `Über Glide`, alle drei Ökosystem-Anwendungen mit Original-Logos, vollständigen GitHub-Beschreibungen DE/EN und Kennzeichnung „Diese Anwendung“) und die Komponenten-Galerie (`Hilfe › Komponenten-Galerie …`) nutzen `glide_bento` (15 Module, 17 Visualisierungsbausteine, 55 Kompositionen). Der deterministische `BentoLayoutPlanner` ordnet Inhaltskarten responsiv in 1 Spalte (`< 616 px`), 2 Spalten (`616–931 px`) oder 3 Spalten (`≥ 932 px`) mit Multi-Span-Karten an; Widget-Retention bleibt erhalten. `BentoCard.fill_key` färbt die abgerundete Außenfläche und den inneren Inhaltsbereich durchgehend; die Startseitenkachel „Hier starten“ nutzt dafür den Themenakzent.
 - **Unified Header Card (D112, Shell 0.13.0/System V1.116):** Die vorhandene Kopfidentität und die je Ansicht bereits existierende Such-/Werkzeugzeile teilen eine Shell-Kartenfläche. Kopf- und Inhaltskacheln fluchten und nutzen global 18 × 15 px Innenabstand genau einmal; Überschriftflächen folgen in Light/Dark der Karte. In der schmalen Heute-Ansicht wird die vorhandene Suchlöschaktion platzsparend als `×` gezeigt, während Tooltip und zugänglicher Name ausgeschrieben bleiben; der Ansichtsumschalter hebt nach Listen-, Tabellen- und Pinnwandwechsel die tatsächlich aktive Ansicht hervor. Der Kompaktmodus erhält keine neue Suchzeile; App-/Format- und Lieferstände bleiben getrennt.
 - **Master-Serie (Teile 01–06) & Ecosystem (E01–E06):** Vollständige Beschreibung aller neu hinzugekommenen Funktionen im Abschnitt [Neuerungen Master-Serie und Ecosystem](#neuerungen-master-serie-teile-0106-und-ecosystem-e01e06) am Ende dieses Dokuments.
 
-Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Aufgabenformat 27 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Aufgabenformat 27 · Inhaltsstand damals (12.12.2026): Glide 1.3.1, Glide-System V1.132.0 · Glide Bento 0.8.0 · Glide Shell 0.17.0
 
 ### Thematische Navigation
 

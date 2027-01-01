@@ -1,3 +1,9 @@
+## Glide 1.4.6 – Versionsschnitt am 01.01.2027
+
+Grundstufe im Container (Linux/Xvfb, Python 3.12.13, Tk 9.0.3, künstliche Daten) mit strengem Lieferabgleich bestanden@@GS@@. Skill- und Standprüfung grün. Checkpoint `eddaa0e1…` stammt aus `93811f0f`, der Framework-Code ist seitdem unverändert. Windows, macOS und beide Pakete belegt erst die Vollmatrix auf dem Main-Commit. Persönliche Abnahme, echte Windows-Skalierung, zweiter Monitor, Mac-Dock und Screenreader sind nicht geprüft.
+
+**Bekannter offener Befund (STEPS, 01.01.2027):** `SearchField` in `glide_shell/controls.py` entfernt seinen Variablen-Trace nicht und hält ein geschlossenes Fenster fest. Nachgemessen: fünf von fünf Fenstern unter Tk 8.6.14 und unter Tk 9.0.3. In Glide betrifft das Komponenten-Galerie, Symbolauswahl sowie die Suche in Prompt- und Dokumentenbibliothek, nicht die Einstellungen. Außerhalb des Auftrags zu 1.4.6, Korrektur nur mit eigenem Shell-Stand und neuem Checkpoint.
+
 ## ScrollRouter – Freigabe geschlossener Fenster am 01.01.2027
 
 Befund aus Chess & Chains (Shell 0.27.1, nur Tk 8.6). tkinter registriert bei `bind_class` zuerst das Tcl-Kommando und bindet danach. Tk 8.6 lehnt `<TouchpadScroll>` ab, das Kommando blieb zurück und hielt über seinen Rückruf Router und Fenster. Auch `ScrollRouter.close()` löste das nicht, weil das Kommando nicht erfasst war. Die zweite Bindung über `toplevel.bind` räumt tkinter beim Zerstören selbst ab.

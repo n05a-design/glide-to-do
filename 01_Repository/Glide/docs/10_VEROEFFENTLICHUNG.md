@@ -1,10 +1,31 @@
 # Veröffentlichung – Glide
 
-Stand 01.01.2027 · Glide 1.4.5 · Aufgabenformat 27 · Glide-System V1.141.55 · Glide Shell 0.27.2 · Glide Bento 0.16.2
+Stand 01.01.2027 · Glide 1.4.6 · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Shell 0.27.2 · Glide Bento 0.16.2
 
 Glide 1.4.5 ist seit dem 01.01.2027 als unsignierte Vorabversion [v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5) veröffentlicht. 1.4.2 bis 1.4.4 erschienen nicht einzeln und sind darin enthalten. Die persönliche Abnahme steht aus. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
 Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierung, Vertrieb und Marke, GitHub-Auftritt, MPL-2.0, Inhaberangaben und Store-Material. Zusammengeführt am 03.10.2026 aus der Releasecheckliste, drei Entscheidungsdokumenten vom 21.09.2026 und dem Ordner `40_Store_Material` (aufgelöst); die Vorfassungen trägt Git. Kennungen und technisch belegte Werte stehen weiter im [Produktregister](decisions/PRODUCT_IDENTITY.md).
+
+## Release-Gate v1.4.6
+
+**Vorbereitet, nicht veröffentlicht.** Umfang: kompakte Seitenliste und Designsystem D125, gemeinsame Geometrieverträge, G4 und G5, ScrollRouter-Freigabe unter Tk 8.6, Shell 0.27.2 und Bento 0.16.2, dazu aus M6 die Prompt-Vorlagen und der Schutz nicht lesbarer Dateien. M6 ist nicht abgeschlossen: M6.4, M6.5, M6.7, M6.11, M6.12 und die persönliche Abnahme bleiben offen.
+
+| Stufe | Stand und notwendiger Nachweis |
+|---|---|
+| Produkt und Lieferung | App 1.4.6, System V1.141.56, Shell 0.27.2 ab Kompatibilitätsbasis 0.6.2, Bento 0.16.2 benötigt Shell ≥ 0.27.1, Skill 1.6, Formate 27/2/2/2. |
+| Qualifizierung | Eine Vollmatrix auf dem exakten Main-Commit: Linux, Windows und beide Paketbauten. Nachweis im [QA-Bericht](07_QA_BERICHT.md). |
+| Persönliche Abnahme | Offen. Nicht geprüft sind echte Windows-Skalierung, zweiter Monitor, Mac-Dock und Screenreader sowie die Mac-Leistungsreferenz ([Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md)). |
+| Distribution | Tag `v1.4.6` und Veröffentlichung als unsignierte Vorabversion nur nach ausdrücklicher Freigabe des Inhabers. Entwurf über `.github/workflows/release.yml`, danach alle Dateien und SHA-256-Beilagen zurücklesen. |
+
+### Veröffentlichungstext 1.4.6 DE
+
+Glide 1.4.6 schützt deine Daten besser: Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert. Die Seitenliste ist kompakter. Die Einstellungen geben ihren Speicher beim Schließen wieder frei.
+
+### Release notes 1.4.6 EN
+
+Glide 1.4.6 protects your data better: if settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup. The page list is more compact. Settings free their memory when closed.
+
+Installations- und Signaturhinweise gelten unverändert wie unter 1.4.5.
 
 ## Release-Gate v1.4.5
 
@@ -36,7 +57,7 @@ Unsigned prerelease. Back up your data before updating. On Windows, run Setup or
 
 ## Aktueller Veröffentlichungsstand
 
-Die jüngste veröffentlichte Vorabversion ist `v1.4.5` (Aufgabenformat 27, Commit `a3cb1fee`). `main` und `entwicklung` sind weiter (System V1.141.54) und tragen weiterhin die App-Version 1.4.5; ein neues Paket braucht deshalb zuerst einen Versionswechsel. Die Prüfungen zu 1.4.0 führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
+Die jüngste veröffentlichte Vorabversion ist `v1.4.5` (Aufgabenformat 27, Commit `a3cb1fee`). Der Quellstand trägt seit dem 01.01.2027 die App-Version 1.4.6 (System V1.141.56), siehe [Release-Gate v1.4.6](#release-gate-v146). Die Prüfungen zu 1.4.0 führt das [Release-Gate-Register](../../../00_Arbeitsvorbereitung/Glide_1_4_Release_Readiness.md). GitHub-Actions-Pakete gehören zum jeweiligen Quellcommit. Öffentliche Downloads stehen auf der jeweiligen Release-Seite.
 
 | Version | Öffentliche Verfügbarkeit |
 |---|---|

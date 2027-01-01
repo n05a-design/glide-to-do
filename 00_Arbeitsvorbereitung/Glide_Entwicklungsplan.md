@@ -2,6 +2,8 @@
 
 ## Vorrang ab 30.12.2026
 
+**Nächster Schritt: Glide 1.4.6** als Vorabversion nach dem [Release-Gate 1.4.6](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v146). Umfang eingefroren auf D125, G4/G5, ScrollRouter und die fertigen Teile aus M6. 1.4.5 ist veröffentlicht. Danach M6 und M7 (Inhaberauftrag 01.01.2027).
+
 [Release-Gate 1.4.5](../01_Repository/Glide/docs/10_VEROEFFENTLICHUNG.md#release-gate-v145) für die eigenständige Vorabversion. M5 ist über PR #330 und #331 integriert. Nach der Designkorrektur folgen ausschließlich Qualifizierung und Freigabe. Nach der Veröffentlichung folgen die persönliche M5-Mac-Referenz, M6-P1 bis P4 und M7 für 1.5.0. G6.5 bleibt zurückgestellt.
 
 ## HQA – lokale Produktabnahme 1.4.0
@@ -23,7 +25,8 @@ Befunde und persönliche Abnahme stehen im [HQA-Verbesserungsregister](Glide_HQA
 | CI-Merge-Tor und Windows-Installer | Über PR #279 und #282 integriert. Installations-, Update- und Deinstallationsprobe bestanden. Vom CI-Konzept sind E1 und E3 umgesetzt, E4 mit Werkzeug und Regel vorhanden, E2 läuft auf `entwicklung`. | E2 bleibt beobachtend. Sechs erfolgreiche Vergleiche bis #319 ohne Treffer, Wiederverwendungsfall und Freigabe offen. PR #305 wirkte auch bei #313 mit noch laufendem Schattenjob (Main 51967721858). |
 | Checkpoint, G6.6 und Folgeprodukte | Zwischen-Checkpoint `c4f322ae` (Etappe A, 25.12.2026) und finaler Foundation-Checkpoint `93c5cccf56c69cf0` (`e0ab6d03`) belegt. | Native Abnahmen je Host sowie Freigabe/Merge von Chess #110 und STEPS #346 für G6.6 offen ([G6 Abschnitt 12](Glide_G6_Integrationsmatrix_und_Plan.md#12-restmatrix-g66)). G6.5 bleibt zurückgestellt. |
 | Globaler Außenfluchten- und Viewport-Vertrag (30.12.2026) | Gezielte projektübergreifende Designkorrektur in System `V1.141.47` (`Shell 0.25.0`, `Bento 0.13.0`), qualifiziert vor Daily-Driver-Freeze. M4 abgeschlossen, M5 weitergeführt, M6/M7 unverändert. | Native macOS-/Aqua-/Retina-Prüfung, persönliche Inhaberabnahmen sowie getrennte Consumer-Übernahmen in STEPS und Chess & Chains offen. |
-| M4 bis M7 | Geplant. | Bearbeitung nach dem im Plan definierten Abschluss von M3.4.5. |
+| Glide 1.4.6 | Umfang und Version stehen (System V1.141.56, Shell 0.27.2, Bento 0.16.2). | Vollmatrix auf Main, persönliche Abnahme, Freigabe für Tag und Veröffentlichung. |
+| M4 bis M7 | M4 und M5 integriert, M6 in Arbeit, M7 vorbereitet. | M6.4, M6.5, M6.7, M6.11, M6.12, danach M7. |
 | Marketing-/Grafik-Ablage (D124) | Umgesetzt am 25.12.2026 auf `entwicklung`. | Altstände unter `assets/marketing/Archiv/1.0/`, `20_Grafik_Master/01_Logo/Archiv/Logo_D62_2026-11-05/` und `00_Arbeitsvorbereitung/Archiv_Owner_Referenzmaterial/Nachweise_2026-11-27/`; CI-Regeln `Marketingablage` und `Grafikablage` in `ablagegroesse.py`. |
 
 D124-Nachlauf mit [Prüfnachweis](../01_Repository/Glide/docs/07_QA_BERICHT.md#d124-peer-review). Die freigegebene Bildlinie bleibt während des Versionswechsels aktiv. Der Lieferabgleich folgt dem Abschluss von M3.4.2b und M3.4.3 im gemeinsamen Stand.
@@ -354,7 +357,7 @@ flowchart TD
 
 ### 4.1 Vollständige Feature-Matrix (Post-Release Glide 1.0.2 & Roadmap)
 
-Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.5 sowie dem aktuellen Entwicklungsstand auf `main`:
+Die nachfolgende Matrix erfasst Glides tatsächlichen Funktionsbestand sowie geplante Ausbaustufen, strukturiert nach den sechs Produktsäulen und abgeglichen mit dem tatsächlichen Quellcode von Glide 1.4.6 sowie dem aktuellen Entwicklungsstand auf `main`:
 
 | Produktbereich | Feature-ID | Funktion & Umfang | Tatsächliches Quellmodul | Implementierungssymbol | Release v1.0.2 | Main | Geplanter Ausbau | Dokumentationsreferenz | Prüfbeleg |
 |---|---|---|---|---|---|---|---|---|---|

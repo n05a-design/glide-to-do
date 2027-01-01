@@ -1,6 +1,6 @@
 # Glide M3 – persönliche Abnahme: Start und Prüfliste
 
-Stand: 01.01.2027 · Glide 1.4.5 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 · Inhaltsstand damals (19.12.2026): Design Quality Review II, lokaler Kandidat, nur der Windows-Teststand V1.140.6 gepusht, Glide 1.3.1, System V1.140.14
+Stand: 01.01.2027 · Glide 1.4.6 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 · Inhaltsstand damals (19.12.2026): Design Quality Review II, lokaler Kandidat, nur der Windows-Teststand V1.140.6 gepusht, Glide 1.3.1, System V1.140.14
 
 | | Commit | Zweck |
 |---|---|---|

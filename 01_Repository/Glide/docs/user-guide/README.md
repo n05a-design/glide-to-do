@@ -1,6 +1,6 @@
 # Glide user guide (English)
 
-Status as of 01.01.2027 · Glide 1.4.5 (development state after the published prerelease 1.4.5) · Task format 27
+Status as of 01.01.2027 · Glide 1.4.6 (development state; the published prerelease is 1.4.5) · Task format 27
 
 <p align="right"><a href="../20_FUNKTIONEN.md">Deutsch</a></p>
 

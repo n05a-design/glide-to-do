@@ -4,7 +4,7 @@ Shell 0.21.2 / Bento 0.10.2: lokale G6.2-Erweiterung und Review-Härtung (R01–
 
 Shell 0.19.1 / Bento 0.10.2: lokaler FW09/Ecosystem-Korrekturkandidat; Bento benötigt Shell 0.19.1. Übernahme nur aus qualifiziertem, freigegebenem Git-Blob-Checkpoint. Historische Checkpoints unverändert.
 
-Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Glide Shell 0.27.2 (Weg von 0.6.2) · Glide Bento 0.16.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Glide Shell 0.27.2 (Weg von 0.6.2) · Glide Bento 0.16.2 · Lizenz MPL-2.0 · [English version](UPDATING.md)
 
 Dieser Vertrag gilt für Folgeprojekte, die `glide_shell` als verwaltete Kopie mit `SHELL_MANIFEST.json` führen (STEPS und Chess & Chains führen laut ihrem `SHELL_MANIFEST.json` Shell 0.6.2 aus Glide-Commit `7dcd8dc0`, geprüft am 28.11.2026). Er beschreibt, was sich ändert, wie aktualisiert wird und wie der vorherige Stand zurückkommt.
 

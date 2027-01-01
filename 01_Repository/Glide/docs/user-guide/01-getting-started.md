@@ -1,6 +1,6 @@
 # Getting started – Glide user guide
 
-Status as of 01.01.2027 · Glide 1.4.5 (development state after the published prerelease 1.4.5) · Task format 27
+Status as of 01.01.2027 · Glide 1.4.6 (development state; the published prerelease is 1.4.5) · Task format 27
 
 **Deutsch:** [Funktionen §1 Grundbegriffe](../20_FUNKTIONEN.md#1-grundbegriffe), [§2 Seitenleiste und Navigation](../20_FUNKTIONEN.md#2-seitenleiste-und-navigation), [§7 Startseite](../20_FUNKTIONEN.md#7-startseite) · [Guide contents](README.md) · Next: [Installation](02-installation.md)
 

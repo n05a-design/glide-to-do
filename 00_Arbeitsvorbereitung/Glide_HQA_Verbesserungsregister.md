@@ -1,6 +1,6 @@
-# Glide 1.4.5 – HQA-Verbesserungsregister
+# Glide 1.4.6 – HQA-Verbesserungsregister
 
-Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55
+Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56
 
 **Nachprüfung am 26.12.2026.** Auf Main `00980f87` sind die Korrekturen aus #319 integriert. T420 bestand auf Linux und Windows jeweils 26 Fälle. Für HQA-024 bleibt R16 bei echter Windows-Skalierung offen. Die Statuszeile im Pixelsymbol bleibt ein dokumentierter Lesbarkeitsbefund. Wechselnde Umbrüche beim Zeichnen würden die nutzbare Höhe der Zeichenfläche verändern. Eine spätere vollständige Anzeige bei Bedarf muss ohne Rasterverschiebung funktionieren. Die [persönliche Prüfliste](Glide_Manuelle_Pruefung.md) führt die Inhaberbestätigungen.
 

@@ -4,7 +4,7 @@ Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwickl
 
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
-Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.55 · Glide Bento 0.16.2 · Glide Shell 0.27.2
+Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Bento 0.16.2 · Glide Shell 0.27.2
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 

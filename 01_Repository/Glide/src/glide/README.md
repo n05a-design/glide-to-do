@@ -1,7 +1,7 @@
-# Glide-System V1.141.55
+# Glide-System V1.141.56
 
-Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.55` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.56` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.56** | 01.01.2027 | Glide 1.4.6: Versionswechsel, Neuerungen DE/EN, Lieferstand `07_Python-Versionen`, Beispielbestände und Agenten-Skill abgeglichen. Framework-Code unverändert gegenüber V1.141.55. | App 1.4.6 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.55** | 01.01.2027 | `ScrollRouter` fragt Radsequenzen vor dem Binden über Tcl ab. Unter Tk 8.6 blieb je geschlossenem Fenster das Tcl-Kommando der abgelehnten `<TouchpadScroll>`-Klassenbindung zurück und hielt Fenster und Router im Speicher. T393 prüft Freigabe und Bindungen unter Tk 8.6 und Tk 9. | App 1.4.5 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.54** | 31.12.2026 | Zusammenführung der Framework-Linie (V1.141.48 bis V1.141.51 und V1.141.53, `9b7a7588`) mit der Produktlinie M6 (V1.141.52, `46ab4986`). Keine zusätzliche Codeänderung. In den Framework-Paketen ändern sich gegenüber V1.141.53 nur Standzeilen. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.53** | 31.12.2026 | G5 berücksichtigt die gemessene Außenbreite langer Radio-Optionen beim Umbruch. V1.141.52 gehört zur separaten M6-Arbeit. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
@@ -1392,6 +1393,7 @@ Stand 25.12.2026, Branch `entwicklung`. Gilt für die Paketversionen in `glide_s
 
 | Glide | Stand | Shell | Bento | Bento setzt voraus | Geänderte öffentliche Schnittstellen | Folgen für Folgeprojekte |
 |---|---|---|---|---|---|---|
+| 1.4.6 | System V1.141.56, Checkpoint `eddaa0e1` aus `93811f0f`, nicht veröffentlicht | **0.27.2** | **0.16.2** | Shell ≥ 0.27.1 | Keine gegenüber 0.27.1. `ScrollRouter` gibt geschlossene Fenster unter Tk 8.6 frei | Nur das Delta zu `0c663925` übernehmen, keine Anpassung im Host. |
 | 1.4.5 (Geometrie-System) | D125 auf eigenem Entwicklungsbranch, System V1.141.50, nicht veröffentlicht | **0.27.1** | **0.16.0** | Shell ≥ 0.27.1 | `design_contract.DESIGN_CONTRACT_VERSION = 2` (53 Rollen, `row_height()`), `design_projection.contract_values()` um Rasterbreiten/Breakpoints erweitert | Kompatibel für bestehende Aufrufer; Übernahme in Folgeprojekte nur aus neuem qualifiziertem Checkpoint mit eigener Freigabe. |
 | 1.4.2 | System V1.141.40, nicht veröffentlicht | **0.24.1** | **0.12.0** | Shell ≥ 0.24.0 | Fokus in der Standardnavigation, Schnittstellen unverändert |
 | 1.4.1 (Folgestand) | M3.4.3 auf `entwicklung`, System V1.141.24, nicht veröffentlicht | **0.24.0** | **0.12.0** | Shell ≥ 0.24.0 | Kompatibel erweitert: `window_geometry.usable_area`, `window_rectangle`, `text_fit.follow_width`, `Workspace.listed`, `components.ButtonRow`, `data.fit_columns`, `data.button_rows` | Aufrufer bleiben kompatibel; Bento 0.12.0 nur zusammen mit Shell 0.24.0 übernehmen. Kein Pin, Übernahme mit dem Checkpoint der Etappe B. |

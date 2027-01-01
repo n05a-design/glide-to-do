@@ -1,6 +1,6 @@
-# Consumer-Übergabe Glide 1.4.5: Shell 0.27.1 / Bento 0.16.0 / System V1.141.50 (Interner Kandidat)
+# Consumer-Übergabe Glide 1.4.6: Shell 0.27.1 / Bento 0.16.0 / System V1.141.50 (Interner Kandidat)
 
-Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Formate 27/2/2/2
+Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Formate 27/2/2/2
 
 > **INTERNER KANDIDAT / ADOPTION GESPERRT (§ 15):** Dieser Stand ist ein interner Konsolidierungskandidat auf `feat/d125-consumer-consolidation`. Der direkte Abgleich mit der Windows-Konsolidierung (`592fec3e` / `8586af4d` / `edef040a` / `AB145`) ist auf diesem Mac als **`BLOCKED`** ausgewiesen, da das Windows-Übergabepaket dort noch nicht synchronisiert vorliegt. **Keine automatische Änderung produktiver Pins in STEPS (`OA-STEPS-0270`) oder Chess & Chains (`OA-CHESS-0270`)** vor Windows-Multi-Source-Abgleich, vollständiger plattformübergreifender CI-Matrix, persönlicher Abnahme und Inhaberfreigabe.
 
