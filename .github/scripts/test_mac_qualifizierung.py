@@ -42,6 +42,13 @@ class Plan(unittest.TestCase):
                     self.assertNotIn(verboten, text)
         self.assertIn("pruefen.py", "\n".join(s["run"] for s in self.plan("voll")[0]))
 
+    def test_langzeit_requires_explicit_dispatch(self):
+        [probe] = [s for s in self.schritte if "nachtest == 'langzeit'" in s["if"] and s["run"]]
+        for stufe in mq.STUFEN:
+            self.assertNotIn(probe["name"], [s["name"] for s in self.plan(stufe)[0]])
+        with self.assertRaises(mq.Bedienfehler):
+            mq.plane([dict(probe, **{"if": "inputs.unbekannt"})], "voll", False, "/py311")
+
     def test_commands_stay_valid_shell(self):
         for stufe in mq.STUFEN:
             for schritt in self.plan(stufe, False, "")[0]:
