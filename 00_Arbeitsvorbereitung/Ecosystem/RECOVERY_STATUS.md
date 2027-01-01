@@ -1,6 +1,6 @@
 # Recovery Status — Glide 1.4.6 / Shell 0.27.1 / Bento 0.16.0
 
-Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Glide-System V1.141.56 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Aufgabenformat 27
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Glide-System V1.141.56 · Glide Shell 0.27.3 · Glide Bento 0.16.2 · Aufgabenformat 27
 
 ## 1. Revisions- und Herkunftskarte
 

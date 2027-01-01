@@ -1,6 +1,6 @@
 # Veröffentlichung – Glide
 
-Stand 01.01.2027 · Glide 1.4.6 · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Shell 0.27.2 · Glide Bento 0.16.2
+Stand 01.01.2027 · Glide 1.4.6 · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Shell 0.27.3 · Glide Bento 0.16.2
 
 Glide 1.4.5 ist seit dem 01.01.2027 als unsignierte Vorabversion [v1.4.5](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5) veröffentlicht. 1.4.2 bis 1.4.4 erschienen nicht einzeln und sind darin enthalten. Die persönliche Abnahme steht aus. Python-Lieferstand, native Pakete und veröffentlichte Vorabversion haben getrennte Nachweise.
 
@@ -8,11 +8,11 @@ Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierun
 
 ## Release-Gate v1.4.6
 
-**Vorbereitet, nicht veröffentlicht.** Umfang: kompakte Seitenliste und Designsystem D125, gemeinsame Geometrieverträge, G4 und G5, ScrollRouter-Freigabe unter Tk 8.6, Shell 0.27.2 und Bento 0.16.2, dazu aus M6 die Prompt-Vorlagen und der Schutz nicht lesbarer Dateien. M6 ist nicht abgeschlossen: M6.4, M6.5, M6.7, M6.11, M6.12 und die persönliche Abnahme bleiben offen.
+**Vorbereitet, nicht veröffentlicht.** Umfang: kompakte Seitenliste und Designsystem D125, gemeinsame Geometrieverträge, G4 und G5, ScrollRouter-Freigabe unter Tk 8.6, Shell 0.27.3 und Bento 0.16.2, dazu aus M6 die Prompt-Vorlagen und der Schutz nicht lesbarer Dateien. M6 ist nicht abgeschlossen: M6.4, M6.5, M6.7, M6.11, M6.12 und die persönliche Abnahme bleiben offen.
 
 | Stufe | Stand und notwendiger Nachweis |
 |---|---|
-| Produkt und Lieferung | App 1.4.6, System V1.141.56, Shell 0.27.2 ab Kompatibilitätsbasis 0.6.2, Bento 0.16.2 benötigt Shell ≥ 0.27.1, Skill 1.6, Formate 27/2/2/2. |
+| Produkt und Lieferung | App 1.4.6, System V1.141.56, Shell 0.27.3 ab Kompatibilitätsbasis 0.6.2, Bento 0.16.2 benötigt Shell ≥ 0.27.1, Skill 1.6, Formate 27/2/2/2. |
 | Qualifizierung | Eine Vollmatrix auf dem exakten Main-Commit: Linux, Windows und beide Paketbauten. Nachweis im [QA-Bericht](07_QA_BERICHT.md). |
 | Persönliche Abnahme | Offen. Nicht geprüft sind echte Windows-Skalierung, zweiter Monitor, Mac-Dock und Screenreader sowie die Mac-Leistungsreferenz ([Prüfliste](../../../00_Arbeitsvorbereitung/Glide_Manuelle_Pruefung.md)). |
 | Distribution | Tag `v1.4.6` und Veröffentlichung als unsignierte Vorabversion nur nach ausdrücklicher Freigabe des Inhabers. Entwurf über `.github/workflows/release.yml`, danach alle Dateien und SHA-256-Beilagen zurücklesen. |

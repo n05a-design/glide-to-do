@@ -4,7 +4,7 @@ Produktarbeit auf dem festgelegten Framework-Stand fortsetzen. Für die Entwickl
 
 **Aktiver Meilenstein.** [Unified Foundation & Daily Driver](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#unified-foundation--daily-driver) führt die verbindliche Reihenfolge und den nächsten Arbeitsschritt.
 
-Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Bento 0.16.2 · Glide Shell 0.27.2
+Stand 01.01.2027 · Glide 1.4.5 (Quellstand nach der veröffentlichten Vorabversion 1.4.5) · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Bento 0.16.2 · Glide Shell 0.27.3
 
 Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemini und andere Werkzeuge, die `AGENTS.md` in der Repository-Wurzel lesen. Er enthält **keine eigenen Regeln**; verbindlich sind die verlinkten Quellen. Claude Code liest zusätzlich [`CLAUDE.md`](CLAUDE.md).
 
@@ -34,3 +34,7 @@ Dünner, agentenneutraler Adapter für Antigravity, Codex, GitHub Copilot, Gemin
 - Kein Force-Push, Merge, Tag oder Release ohne ausdrückliche Freigabe; fremde Worktrees nicht verändern.
 - Übergabe am Ende einer Sitzung in die bestehende Übergabestruktur (Übergabe, Entwicklungsplan, QA-Bericht), keine parallelen Statusdateien.
 - **Dauerhafte 22-Punkte-Abschlussregel (inkl. Cross-Agent Development Synchronisation):** Eine Änderung gilt erst als vollständig, wenn alle tatsächlich betroffenen Aspekte nach [`01_Repository/Glide/AGENTS.md`](01_Repository/Glide/AGENTS.md#abschluss-eines-entwicklungsauftrags-dauerhafte-22-punkte-regel) konsistent gepflegt wurden (Anforderungen, Implementierung, Architektur, Designsystem, Tests, Regressionen, Datenintegrität, Versionierung, Systemregister, Dokumentation, Benutzerhandbücher DE/EN, Agent-/Entwickler-Skills, Manifeste, Ressourcen, Projektablage, Entwicklungsplanung, Entscheidungsregister, CHANGELOG, Qualitätssicherung, Übergabedokumentation, Sicherung in OneDrive und regulärer Push auf den gemeinsamen Entwicklungsbranch auf GitHub, Git-/Lieferstatus); nicht anwendbare Punkte sind mit Begründung zu kennzeichnen.
+
+## Gebündelte Integration
+
+Zusammengehörige freigegebene Branches auf aktueller Main-Basis in einem Kandidaten bündeln. Gemeinsamen Merge-Tree nach Q1–Q5 risikogerecht prüfen. Nachweise nur bei identischen relevanten Eingaben und zulässiger Wiederverwendung übernehmen. Pflichtgates und direkte Main-Prüfungen erhalten. Einzelmerges für dringende unabhängige Fixes, getrennte Releases, Sicherheits- oder Datenintegritätsrisiken, fachlich notwendige Trennung oder verbindliche Repository-Vorgaben.

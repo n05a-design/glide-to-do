@@ -10,7 +10,7 @@ Grundstufe im Container (Linux/Xvfb, Python 3.12.13, Tk 9.0.3, künstliche Daten
 
 Befund aus Chess & Chains (Shell 0.27.1, nur Tk 8.6). tkinter registriert bei `bind_class` zuerst das Tcl-Kommando und bindet danach. Tk 8.6 lehnt `<TouchpadScroll>` ab, das Kommando blieb zurück und hielt über seinen Rückruf Router und Fenster. Auch `ScrollRouter.close()` löste das nicht, weil das Kommando nicht erfasst war. Die zweite Bindung über `toplevel.bind` räumt tkinter beim Zerstören selbst ab.
 
-Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf von fünf Fenstern gehalten, fünf Kommandos übrig, mit und ohne vorheriges `close()`. Unter Tk 9.0.3 und Python 3.14.6 kein Rest. Nach der Korrektur auf beiden null. T393 enthält die Gegenprobe (zwei neue Fälle), sie war auf 0.27.1 unter Tk 8.6 rot und ist mit 0.27.2 auf beiden Fassungen grün. `<TouchpadScroll>` bleibt unter Tk 9 gebunden. Keine Änderung an Bento, Consumer-QA oder öffentlicher Schnittstelle.
+Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf von fünf Fenstern gehalten, fünf Kommandos übrig, mit und ohne vorheriges `close()`. Unter Tk 9.0.3 und Python 3.14.6 kein Rest. Nach der Korrektur auf beiden null. T393 enthält die Gegenprobe (zwei neue Fälle), sie war auf 0.27.1 unter Tk 8.6 rot und ist mit 0.27.3 auf beiden Fassungen grün. `<TouchpadScroll>` bleibt unter Tk 9 gebunden. Keine Änderung an Bento, Consumer-QA oder öffentlicher Schnittstelle.
 
 ## Tempoproben auf GitHub-Macs am 31.12.2026
 
