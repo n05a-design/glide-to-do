@@ -94,7 +94,3 @@ In [assets/beispiele/](assets/beispiele/): `einkaufsliste.glideexchange`, `proje
 ## Für die Arbeit an Glide selbst
 
 Der Skill beschreibt Glides Datenmodell und ist daran gekoppelt: [Glide verstehen](references/glide-aufbau.md) erklärt Bereiche, Objekte, Felder und Speicherweg, `abdeckung.json` ordnet jedes Datenfeld ein. Wer im Glide-Repository das Datenformat, ein Feld, eine Listen-, Ordner- oder Punktart oder den Austauschweg ändert, zieht diesen Skill im selben Schnitt nach; `tests/tools/test_agenten_skill.py` schlägt sonst fehl.
-
-## Gebündelte Integration
-
-Zusammengehörige freigegebene Branches auf aktueller Main-Basis in einem Kandidaten bündeln. Gemeinsamen Merge-Tree nach Q1–Q5 risikogerecht prüfen. Nachweise nur bei identischen relevanten Eingaben und zulässiger Wiederverwendung übernehmen. Pflichtgates und direkte Main-Prüfungen erhalten. Einzelmerges für dringende unabhängige Fixes, getrennte Releases, Sicherheits- oder Datenintegritätsrisiken, fachlich notwendige Trennung oder verbindliche Repository-Vorgaben.
