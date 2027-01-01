@@ -1119,7 +1119,11 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
 
                 def _tip_text():
                     src = next(t.text for t in app.workspace_host._tooltips if t.widget is app.sidebar_toggle_button)
-                    return src() if callable(src) else src
+                    text = src() if callable(src) else src
+                    binding = app.sidebar_toggle_button._glide_accessibility
+                    self.assertFalse(binding.closed)
+                    self.assertEqual(binding.attributes().name, text)
+                    return text
 
                 try:
                     btn = app.sidebar_toggle_button

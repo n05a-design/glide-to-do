@@ -369,7 +369,6 @@ class ListAppWorkspaceController:
         self._build_counts = build_counts if build_counts is not None else {"expanded": 0, "compact": 0}
         self._closed = False
         self._in_sync_nav = False
-        self._cached_toggle_sig = None
 
     def _persist_state(self, target_state):
         return SidebarStateBridge.apply_user_state(
@@ -413,27 +412,13 @@ class ListAppWorkspaceController:
 
     def _sync_toggle_button(self):
         button = getattr(self.app, "sidebar_toggle_button", None)
-        if isinstance(button, ShellButton):
-            # In window compact mode the command restores the normal workspace first.
+        if self._closed or button is None or not button.winfo_exists():
+            return
+        # The compact command restores the desktop before opening the sidebar.
+        if self.app.compact_mode_active():
             button.set_enabled(True)
-            return
-        if button is None or not button.winfo_exists():
-            return
-        tip = self.toggle_tooltip()
-        active = (
-            (self.app.theme["active"], self.app.theme["active_text"])
-            if self.host.sidebar_user_state == "hidden"
-            else None
-        )
-        sig = (active, self.host.sidebar_state, tip)
-        if sig == self._cached_toggle_sig:
-            return
-        self._cached_toggle_sig = sig
-        if active is not None:
-            button.set_active(active[0], active[1])
-        else:
-            button.set_active(None)
-        self.app.add_tooltip(button, self.toggle_tooltip)
+        button._accessible_name = self.toggle_tooltip()
+        glide_core_accessibility.bind_button(button)
 
     def _sync_settings_button_accessibility(self):
         if self._closed:
@@ -530,7 +515,6 @@ class ListAppWorkspaceController:
     def set_theme(self, roles):
         if self._closed:
             return
-        self._cached_toggle_sig = None
         self.host.set_theme(roles)
         self._apply_outer_margins(self.host.sidebar_state)
         self._sync_insets()
@@ -543,7 +527,6 @@ class ListAppWorkspaceController:
     def set_language(self, translate=None):
         if self._closed:
             return
-        self._cached_toggle_sig = None
         self.host.set_labels(sidebar_labels(translate))
         if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
             self.app.refresh_sidebar_rail()

@@ -45874,6 +45874,7 @@ class ListApp:
         self.sidebar_toggle_button.variant = "secondary"
         self.sidebar_toggle_button.font = ("TkDefaultFont", 16)
         self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", padx=(glide_design.SPACING[8], 0))
+        self.sidebar_controller._sync_toggle_button()
         top_frame = self.register_theme_widget(
             tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
         top_frame.pack(fill="x")
