@@ -45869,11 +45869,11 @@ class ListApp:
         self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x", before=self.shell, padx=self.HOME_CARD_GAP,
                               pady=(self.HOME_CARD_GAP, 0))
-        self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.identity)
+        self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.body)
         self.sidebar_toggle_button.command = self.sidebar_controller.toggle
         self.sidebar_toggle_button.variant = "secondary"
         self.sidebar_toggle_button.font = ("TkDefaultFont", 16)
-        self.sidebar_toggle_button.pack(side="right", padx=(glide_design.SPACING[8], 0))
+        self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", padx=(glide_design.SPACING[8], 0))
         top_frame = self.register_theme_widget(
             tk.Frame(self.header_card.identity, bg=self.theme["card"]), "card")
         top_frame.pack(fill="x")
@@ -71158,6 +71158,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.header_card.identity.pack_forget()
         glide_compact.pack_above(self.header_card.compact, self.header_card.tools)
         kopf = self.build_compact_header()
+        self.sidebar_toggle_button.pack_forget()
+        self.sidebar_toggle_button.pack(in_=kopf, side="right", before=kopf.pack_slaves()[0],
+                                        padx=(glide_design.SPACING[8], 0))
         kopf.pack(fill="x")
         # Weniger Seitenrand im schmalen Fenster; den Platz bekommt der Inhalt.
         self.shell.pack_configure(padx=self.COMPACT_WINDOW_PAD_X)
@@ -71186,6 +71189,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kopf = getattr(self, "compact_header", None)
         if kopf is not None:
             kopf.pack_forget()
+        self.sidebar_toggle_button.pack_forget()
+        self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", before=self.header_frame,
+                                        padx=(glide_design.SPACING[8], 0))
         self.header_card.compact.pack_forget()
         glide_compact.pack_above(self.header_card.identity, self.header_card.tools)
         self.shell.pack_configure(padx=self.HOME_CARD_GAP)
@@ -71227,10 +71233,10 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         rechts.pack(side="right")
         beschriftung = glide_i18n.t("ui.build_compact_header.normal_view", "Normalansicht")
         self.compact_exit_button = self.make_button(
-            rechts, beschriftung, self.leave_compact_mode, "muted",
-            width=ui_font_object(font=app_font(9, "bold")).measure(beschriftung)
-            + 2 * glide_design.SPACING[8], height=hoehe,
-            font=app_font(9, "bold"))
+            rechts, "↗", self.leave_compact_mode, "muted",
+            width=hoehe, height=hoehe, font=app_font(16))
+        self.compact_exit_button._accessible_name = beschriftung
+        glide_core_accessibility.refresh(self.compact_exit_button)
         self.compact_menu_button = self.make_button(rechts, self.ICONS["overflow"], self.show_compact_menu, "muted",
                                                     width=42, height=hoehe, font=app_font(16))
         self.compact_capture_button = self.make_button(rechts, self.ICONS["capture"], self.show_quick_capture,

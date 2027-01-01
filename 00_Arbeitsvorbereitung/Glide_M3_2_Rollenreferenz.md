@@ -1,6 +1,6 @@
 # Glide M3.2 – Rollenreferenz des Gestaltungsvertrags (D115 / D125)
 
-Stand: 01.01.2027 · Glide 1.4.6, System V1.141.56 · Quelle: `glide_shell/design_contract.py` (Shell 0.27.3, `DESIGN_CONTRACT_VERSION = 2`), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **alle 55 definierten Rollen**. Bento projiziert sie auf 31 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
+Stand: 01.01.2027 · Glide 1.4.6, System V1.141.57 · Quelle: `glide_shell/design_contract.py` (Shell 0.27.3, `DESIGN_CONTRACT_VERSION = 2`), erzeugt aus dem Code; bei Abweichung gilt der Code. Diese Übersicht beschreibt **alle 55 definierten Rollen**. Bento projiziert sie auf 31 Tokennamen (`glide_bento/design_projection.py`), Werte identisch mit `DEFAULT_TOKENS`.
 
 Skalierungsarten: `geometry` = Pixelwert, skaliert mit der Fenster-/Anzeigeskalierung des Hosts; `font` = Grundwert, Schriftstufe über `scaled_font_size`; `fixed` = skaliert nicht (Haarlinie, Fokusring).
 

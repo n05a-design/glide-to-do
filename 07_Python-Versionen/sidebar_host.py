@@ -413,7 +413,11 @@ class ListAppWorkspaceController:
 
     def _sync_toggle_button(self):
         button = getattr(self.app, "sidebar_toggle_button", None)
-        if button is None or isinstance(button, ShellButton) or not button.winfo_exists():
+        if isinstance(button, ShellButton):
+            # In window compact mode the command restores the normal workspace first.
+            button.set_enabled(True)
+            return
+        if button is None or not button.winfo_exists():
             return
         tip = self.toggle_tooltip()
         active = (
@@ -498,6 +502,10 @@ class ListAppWorkspaceController:
                 pass
 
     def toggle(self):
+        if self.app.compact_mode_active():
+            self.app.leave_compact_mode()
+            if self.host.sidebar_state != "hidden":
+                return self.host.sidebar_state
         result = self.host.toggle_sidebar()
         self._focus_tree_when_hidden()
         self._sync_toggle_button()

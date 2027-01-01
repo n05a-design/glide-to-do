@@ -1,6 +1,6 @@
 # Glide 1.4.x – Vollständigkeitsaudit der Unified Foundation
 
-Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.56 · Shell 0.27.3 · Bento 0.16.2 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
+Stand 01.01.2027 · Glide 1.4.6 · Glide-System V1.141.57 · Shell 0.27.3 · Bento 0.16.2 · Formate 27/2/2/2 · Inhaltsstand damals (Main `5fcdf129`): Glide-System V1.141.0
 
 **Aktueller Status (27.12.2026):** Glide 1.4.1 ist veröffentlicht ([Release-Gate-Register](Glide_1_4_Release_Readiness.md)). Ecosystem Foundation 1.4.5 (`V1.141.44`) ist vorbereitet: PR #324 (`e69b1eff`) ist in `main` integriert, STEPS (`85263c8d`, PR #346) und Chess & Chains (`5f278e33`, PR #110) nutzen auf `main` denselben Format-2-Checkpoint `93c5cccf56c69cf0` (Quelle `e0ab6d03`, App `1.4.4`, Blob `0a1c71215be248d27024b180f40720ab6165bcbf`); Null-Diff der Framework-Laufzeitdateien und Werkzeuge gegen `e0ab6d03`. Persönliche Abnahmen R13–R16, Windows-DPI-/Screenreader-Abnahmen und Consumer-`main`-Nachläufe (`STEPS 52160650516`, `Chess 52161970697`) bleiben offen. Fortgeschrieben werden nur das Statusregister 4.0, die Zeilen A-30 bis A-36 in 4.2 und die Zusammenfassung 4.5. Alle übrigen Abschnitte sind datierte Nachweise und behalten ihre damaligen Angaben.
 
