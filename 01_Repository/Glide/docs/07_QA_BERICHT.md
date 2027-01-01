@@ -1,3 +1,9 @@
+## ScrollRouter – Freigabe geschlossener Fenster am 01.01.2027
+
+Befund aus Chess & Chains (Shell 0.27.1, nur Tk 8.6). tkinter registriert bei `bind_class` zuerst das Tcl-Kommando und bindet danach. Tk 8.6 lehnt `<TouchpadScroll>` ab, das Kommando blieb zurück und hielt über seinen Rückruf Router und Fenster. Auch `ScrollRouter.close()` löste das nicht, weil das Kommando nicht erfasst war. Die zweite Bindung über `toplevel.bind` räumt tkinter beim Zerstören selbst ab.
+
+Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf von fünf Fenstern gehalten, fünf Kommandos übrig, mit und ohne vorheriges `close()`. Unter Tk 9.0.3 und Python 3.14.6 kein Rest. Nach der Korrektur auf beiden null. T393 enthält die Gegenprobe (zwei neue Fälle), sie war auf 0.27.1 unter Tk 8.6 rot und ist mit 0.27.2 auf beiden Fassungen grün. `<TouchpadScroll>` bleibt unter Tk 9 gebunden. Keine Änderung an Bento, Consumer-QA oder öffentlicher Schnittstelle.
+
 ## Tempoproben auf GitHub-Macs am 31.12.2026
 
 Drei native Vollläufe endeten in Zeitmessungen: [52965930714](https://github.com/n05a-design/glide-to-do/actions/runs/52965930714) und [53021741259](https://github.com/n05a-design/glide-to-do/actions/runs/53021741259) in `druck_tempo`, [52994632899](https://github.com/n05a-design/glide-to-do/actions/runs/52994632899) in `test_tempo330` (Liste 80,4 ms, Grenze 46,1 ms). Auf demselben Tree bestand `druck_tempo` in 52994632899. Der gemessene Code ist gegenüber dem grünen Volllauf [52964838683](https://github.com/n05a-design/glide-to-do/actions/runs/52964838683) unverändert. Das spricht für Laststörungen des Runners, bewiesen ist die Ursache nicht.

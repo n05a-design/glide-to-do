@@ -1,7 +1,7 @@
-# Glide-System V1.141.54
+# Glide-System V1.141.55
 
-Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.54 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
-**Eigenständige Katalogversion:** `V1.141.54` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
+Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55 · Aufgabenformat 27 · Einstellungen 2 · Vorlagen 2
+**Eigenständige Katalogversion:** `V1.141.55` (maschinell maßgeblich: [`GLIDE_SYSTEM_VERSION`](../../GLIDE_SYSTEM_VERSION)). Sie versioniert ausschließlich den dokumentierten Systembestand – **nicht** die Glide-App, das Datenformat oder die Tests selbst. Die Version gilt für alle unten aufgeführten Module, Features, Bausteine, Prüfregister und Leitlinien als gemeinsame **Bestands-Baseline**. Neue/überarbeitete Einträge werden durch die nächste Katalogversion und das Änderungsregister nachvollziehbar; einzelne Modulversionen werden erst eingeführt, falls daraus tatsächlich getrennt veröffentlichte Bibliotheken entstehen.
 
 **Verbindliches, fortlaufend gepflegtes Systemregister für Glides Module, Features, wiederverwendbare Bausteine und Prüfungen.** Diese Gesamtdokumentation ersetzt die frühere Kurzliste „Anwendungskern“ sowie die zweite Modulbestandsliste im Architekturtext. Für Folgeprojekte (z. B. Steps) ist sie Ausgangspunkt, **kein** Freigabebeleg für unabhängige Libraries.
 
@@ -13,6 +13,7 @@ Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.54 · Aufgabenformat 27 �
 
 | Systemversion | Datum | Umfang / Änderung | Verhältnis zur App |
 |---|---|---|---|
+| **V1.141.55** | 01.01.2027 | `ScrollRouter` fragt Radsequenzen vor dem Binden über Tcl ab. Unter Tk 8.6 blieb je geschlossenem Fenster das Tcl-Kommando der abgelehnten `<TouchpadScroll>`-Klassenbindung zurück und hielt Fenster und Router im Speicher. T393 prüft Freigabe und Bindungen unter Tk 8.6 und Tk 9. | App 1.4.5 · Shell 0.27.2 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.54** | 31.12.2026 | Zusammenführung der Framework-Linie (V1.141.48 bis V1.141.51 und V1.141.53, `9b7a7588`) mit der Produktlinie M6 (V1.141.52, `46ab4986`). Keine zusätzliche Codeänderung. In den Framework-Paketen ändern sich gegenüber V1.141.53 nur Standzeilen. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.53** | 31.12.2026 | G5 berücksichtigt die gemessene Außenbreite langer Radio-Optionen beim Umbruch. V1.141.52 gehört zur separaten M6-Arbeit. | App 1.4.5 · Shell 0.27.1 · Bento 0.16.2 · Formate 27/2/2/2 |
 | **V1.141.52** | 31.12.2026 | M6 auf eigener Produktlinie ab V1.141.47. Prompt-Vorlage einmal erfassen, Fehler der Begleitdatei getrennt melden, Vorlagenfelder bei Wiederherstellung erhalten und fehlgeschlagene Speicherung zurücknehmen. T365, T368 und T386 erweitert. | App 1.4.5 Entwicklungsbasis, Shell 0.25.0, Bento 0.13.0 unverändert. Kein Framework-Upgrade. |

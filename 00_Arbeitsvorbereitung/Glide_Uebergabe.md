@@ -1,9 +1,10 @@
 # Glide – Übergabe an eine neue Sitzung
 
-## Aktueller Stand: Glide 1.4.5 · System V1.141.54 (31.12.2026)
+## Aktueller Stand: Glide 1.4.5 · System V1.141.55 (01.01.2027)
 
-Stand 31.12.2026 · Glide 1.4.5 · Glide-System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2 · Formate 27/2/2/2
+Stand 01.01.2027 · Glide 1.4.5 · Glide-System V1.141.55 · Glide Shell 0.27.2 · Glide Bento 0.16.2 · Formate 27/2/2/2
 
+- **Shell 0.27.2 (01.01.2027).** `ScrollRouter` gibt geschlossene Fenster auch unter Tk 8.6 vollständig frei (Befund aus Chess & Chains). Bento bleibt 0.16.2 mit Mindeststand Shell 0.27.1. Nachweis im [QA-Bericht](../01_Repository/Glide/docs/07_QA_BERICHT.md). STEPS und Chess & Chains übernehmen nur dieses Delta aus dem neuen Checkpoint.
 - **Zusammenführung (31.12.2026).** Framework-Linie `9b7a7588` (V1.141.53, D125, Shell 0.27.1, Bento 0.16.2) und Produktlinie M6 `46ab4986` (V1.141.52) sind mit vollständiger Historie zu V1.141.54 vereint. Führend ist wieder nur `entwicklung` beziehungsweise `main`. Der Checkpoint `0c663925` aus `9b7a7588` bleibt für die Hosts gültig, V1.141.54 ändert in den Framework-Paketen nur Standzeilen. Die Vorabversion 1.4.5 (Tag `v1.4.5`, `a3cb1fee`) enthält diese Änderungen nicht. Persönliche Sicht-, DPI- und Screenreader-Prüfungen bleiben offen.
 - **D125 Dimensionales Designsystem (Ausgangsbranch `feat/dimensional-design-system`):** Auf Basis von `entwicklung` (`c188fd30`, Tree `67464d1b` = eingefrorener RC `debb56f2`) umgesetzt ohne Eingriff in den Release-Scope 1.4.5: `design_contract` v2 (55 Rollen, `row_height()`), Shell `0.27.1`, Bento `0.16.0`, kompakte `PAGES_VIEW` (`28 px` statt `34 px`, `-17,6 %`), statische Konformität (`T431`) und 12 Negativregressionen (`T432`). Windows/Linux-CI und persönliche Abnahme für diesen separaten Branch stehen aus; Consumer-Pins (`93c5cccf`) bleiben unverändert.
 - **M4 integriert.** PR #326 enthält den Jahreswechsel-Testfix. PR #329 integriert die Serienprüfung aller 13 Abläufe auf Main 9b368ae0. Der identische Tree aff63fb6 wurde nativ unter macOS geprüft (52459934494). Main-Lauf 52565788691 bestanden.
