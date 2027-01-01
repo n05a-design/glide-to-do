@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Bytegenaue Formatsicherungen mit einem JSON-Parse je Dateistand, ohne Tk."""
+"""Bytegenaue Formatsicherungen und Schutz fremder Dateistände, ohne Tk."""
 from datetime import datetime
 import hashlib
 import os
 import shutil
-from storage_health import check_size, read_stream
+from storage_health import check_size, keep_copy, read_stream
 
 
 def file_signature(stat):
@@ -21,6 +21,7 @@ class SchemaBackups:
     def __init__(self):
         self._key = None
         self._version = None
+        self._adopted = None
 
     @staticmethod
     def _file_key(path, stat):
@@ -61,3 +62,31 @@ class SchemaBackups:
         destination = os.path.join(backup_dir, f'liste_vor_format{target}_{stamp}.json')
         shutil.copy2(path, destination)
         return destination
+
+    def adopt(self, path, digest=None):
+        """Diesen Inhalt (SHA-256) hat Glide selbst gelesen oder geschrieben (M6.5)."""
+        if digest is None:
+            with open(path, 'rb') as source:
+                digest = hashlib.file_digest(source, 'sha256').hexdigest()
+        self._adopted = os.path.abspath(path), digest
+
+    def keep_foreign(self, path, backup_dir):
+        """Kopie eines Standes, den ein anderes Programm seither geschrieben hat, sonst None.
+
+        Der Inhalt entscheidet, nicht der Zeitstempel: Ein Abgleich, der dieselben
+        Bytes erneut schreibt, ist keine Änderung. Ist der Sicherungsordner nicht
+        nutzbar, entsteht die Kopie neben der Datei. Gelingt keine, bricht OSError
+        das Überschreiben ab.
+        """
+        if self._adopted is None or self._adopted[0] != os.path.abspath(path):
+            return None
+        try:
+            with open(path, 'rb') as source:
+                if hashlib.file_digest(source, 'sha256').hexdigest() == self._adopted[1]:
+                    return None
+        except FileNotFoundError:
+            return None
+        try:
+            return keep_copy(path, backup_dir, 'liste_fremdaenderung')
+        except OSError:
+            return keep_copy(path, os.path.dirname(os.path.abspath(path)), 'liste_fremdaenderung')

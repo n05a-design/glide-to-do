@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""M6.4 (T433): Kurz belegte oder defekte Dateien beim Start gehen nie still verloren.
+"""M6.4/M6.5 (T433): Kurz belegte oder defekte Dateien beim Start gehen nie still verloren.
 
 Echte App mit Tk, künstliche Daten, ein eigener Prozess und Datenordner je Fall.
 Die Belegung wird beim ersten Lesen der App eingespeist. Bis V1.141.54 lud Glide
@@ -148,7 +148,53 @@ def fall_defekt(s):
     return "Defekte Einstellungen und Vorlagen gemeldet, bytegleich gesichert und wieder speicherbar"
 
 
-FAELLE = {"kurz_belegt": fall_kurz_belegt, "gesperrt": fall_gesperrt, "defekt": fall_defekt}
+def fall_fremde_aenderung(s):
+    """M6.5: Ein Ordnerabgleich ersetzt den Bestand, während Glide offen ist."""
+    def fremd(titel):
+        daten = json.loads(s.daten.read_text(encoding="utf-8"))
+        daten["lists"][1]["title"] = titel
+        s.daten.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+        return s.daten.read_bytes()
+
+    def kopien(ordner):
+        return [p.read_bytes() for p in ordner.glob("liste_fremdaenderung_*.json")]
+
+    def speichern(titel):
+        next(e for e in app.lists if e["id"] == "fixture-tasks")["title"] = titel
+        gelungen = app.save_items()
+        for _ in range(5):
+            s.root.update()
+        return gelungen
+
+    app = s.start()
+    assert speichern("Hier 1") and speichern("Hier 2")
+    s.daten.write_bytes(s.daten.read_bytes())  # gleicher Inhalt neu geschrieben ist keine Änderung
+    assert speichern("Hier 3") and not kopien(s.sicherungen) and not s.meldungen, s.meldungen
+    stand = fremd("Rechner B")
+    assert speichern("Hier 4") and kopien(s.sicherungen) == [stand], "fremder Stand nicht gesichert"
+    assert [m[0] for m in s.meldungen] == ["show_warning"] and "liste_fremdaenderung_" in s.meldungen[0][2]
+    assert speichern("Hier 5") and len(kopien(s.sicherungen)) == 1 and len(s.meldungen) == 1
+    # Sicherungsordner unbrauchbar: Kopie neben der Datei.
+    echt, s.mod.BACKUP_DIR = s.mod.BACKUP_DIR, str(s.vorlagen)
+    stand = fremd("Rechner C")
+    assert speichern("Hier 6") and kopien(s.daten.parent) == [stand]
+    # Gar keine Kopie möglich: nicht überschreiben, Änderung bleibt offen.
+    s.mod.glide_storage.open = lambda path, mode="r", *a, **k: (
+        (_ for _ in ()).throw(OSError(errno.ENOSPC, "kein Platz (simuliert)")) if mode == "xb"
+        else builtins.open(path, mode, *a, **k))
+    stand = fremd("Rechner D")
+    assert not speichern("Hier 7") and s.daten.read_bytes() == stand and app.dirty
+    del s.mod.glide_storage.open
+    s.mod.BACKUP_DIR = echt
+    assert speichern("Hier 8") and stand in kopien(s.sicherungen)
+    titel = {eintrag["id"]: eintrag["title"] for eintrag in json.loads(s.daten.read_text(encoding="utf-8"))["lists"]}
+    assert titel["fixture-tasks"] == "Hier 8", titel
+    app.on_close()
+    return "Fremder Stand vor dem Überschreiben gesichert und gemeldet; ohne Kopie wird nicht gespeichert"
+
+
+FAELLE = {"kurz_belegt": fall_kurz_belegt, "gesperrt": fall_gesperrt, "defekt": fall_defekt,
+          "fremde_aenderung": fall_fremde_aenderung}
 
 
 def main():

@@ -96,6 +96,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features329-") as folder:
         payload18["version"] = 18
         old_bytes = json.dumps(payload18, ensure_ascii=False, indent=4).encode("utf-8")
         Path(mod.SAVE_FILE).write_bytes(old_bytes)
+        app._schema_backup_guard.adopt(mod.SAVE_FILE)  # gilt als geladener Altbestand, nicht als fremde Änderung
         app._schema19_backup_checked = False
         assert app.save_items()
         migrations = list(Path(mod.BACKUP_DIR).glob("liste_vor_format19_*.json"))
@@ -497,6 +498,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features329-") as folder:
 
         # Scheitert die unveränderte Vorsicherung, bleibt die alte Datei stehen.
         Path(mod.SAVE_FILE).write_bytes(old_bytes)
+        app._schema_backup_guard.adopt(mod.SAVE_FILE)  # gilt als geladener Altbestand, nicht als fremde Änderung
         app._schema19_backup_checked = False
         original_copy = mod.shutil.copy2
         def refuse_copy(*args, **kwargs):

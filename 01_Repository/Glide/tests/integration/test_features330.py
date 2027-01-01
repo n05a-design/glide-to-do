@@ -434,6 +434,7 @@ with tempfile.TemporaryDirectory(prefix="glide-features330-") as folder:
         payload19["version"] = 19
         old_bytes = json.dumps(payload19, ensure_ascii=False, indent=4).encode("utf-8")
         Path(mod.SAVE_FILE).write_bytes(old_bytes)
+        app._schema_backup_guard.adopt(mod.SAVE_FILE)  # gilt als geladener Altbestand, nicht als fremde Änderung
         app._schema20_backup_checked = False
         assert app.save_items()
         backups20 = list(Path(mod.BACKUP_DIR).glob("liste_vor_format20_*.json"))

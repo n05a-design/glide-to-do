@@ -50499,6 +50499,8 @@ class ListApp:
         with open(SAVE_FILE, "rb") as file:
             data = glide_storage.read_stream(file, self.MAX_BACKUP_DATA_BYTES)
             self._schema_backup_guard.observe(SAVE_FILE, data, os.fstat(file.fileno()))
+            file.seek(0)
+            self._schema_backup_guard.adopt(SAVE_FILE, hashlib.file_digest(file, "sha256").hexdigest())
         self.lists, active_id_from_file = self.normalize_lists_data(data)
         return data, active_id_from_file
 
@@ -50807,7 +50809,7 @@ class ListApp:
 
     @staticmethod
     def write_json_atomic(path, payload):
-        """Schreibt JSON vollständig und ersetzt die Zieldatei erst am Ende."""
+        """Schreibt JSON vollständig, ersetzt die Zieldatei erst am Ende; SHA-256 des Inhalts."""
         # Eine zu große bestehende Datei niemals durch einen kleineren,
         # gegebenenfalls nur unvollständig geladenen Stand ersetzen.
         if os.path.isfile(path):
@@ -50828,6 +50830,7 @@ class ListApp:
                 os.fsync(file.fileno())
             ListApp.replace_with_retry(temp_file, path)
             temp_file = None
+            return hashlib.sha256(raw_bytes).hexdigest()
         finally:
             if temp_file:
                 try:
@@ -50933,7 +50936,7 @@ class ListApp:
 
         result = PersistenceCoordinator.save(PersistencePlan(
             prepare=prepare, backup=lambda: self.write_backup_copy(force=force_backup),
-            write=lambda: self.write_json_atomic(SAVE_FILE, self.data_payload()),
+            write=lambda: glide_save_result.write_dataset(self, SAVE_FILE, BACKUP_DIR, self.data_payload()),
             accept=accept, reject=reject, followups=followups,
             settings=lambda: (bool(getattr(self, '_settings_defer_depth', 0)),
                               None if getattr(self, '_settings_defer_depth', 0)
@@ -60203,6 +60206,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     rollback_saved = False
                 else:
                     glide_guard.restore_bytes(SAVE_FILE, guard.file_before, self.replace_with_retry)
+                    self._schema_backup_guard.adopt(SAVE_FILE, hashlib.sha256(guard.file_before).hexdigest())
                     rollback_saved = True
                     self._saved_comparison_parts = None
             if not file_written and rollback_saved is not None:
@@ -70397,7 +70401,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 elif hashlib.sha256(glide_backup_snapshot.regular_bytes(
                         SAVE_FILE, self.MAX_BACKUP_DATA_BYTES)).hexdigest() != replacement.sha256:
                     raise OSError(glide_i18n.t("ui.import_full_backup.the_original_file_was", 'Die Originaldatei wurde nach ihrer Vorsicherung verändert.'))
-            self.write_json_atomic(SAVE_FILE, imported_payload)
+            glide_save_result.write_dataset(self, SAVE_FILE, BACKUP_DIR, imported_payload)
             committed = True
 
             self.lists = new_lists
@@ -70421,6 +70425,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.redo_history = glide_undo.RedoHistory(self.MAX_UNDO_STEPS)
                 self._schema_backup_guard = SchemaBackups()
                 self._schema_backup_guard.observe(SAVE_FILE, imported_payload, os.stat(SAVE_FILE))
+                self._schema_backup_guard.adopt(SAVE_FILE)
                 self._saved_comparison_parts = None
                 self._storage_blocked_files.discard('data')
                 self._recovery_loaded = True
