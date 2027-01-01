@@ -5760,7 +5760,7 @@ class ItemWorkspace:
                                     values=({"page": glide_i18n.t("ui.render.page", "Seite"), "note": glide_i18n.t("ui.render.note", "Notiz")}.get(kind, glide_i18n.t("drawing.status.source.drawing", "Zeichnung")),))
                         continue
                     tree.insert("", "end", iid=identity, text=app.item_display_text(item), values=(source.get("title", ""),))
-        query.trace_add("write", render)
+        glide_form.trace_while_open(dialog, query, render)
         render()
         chosen = []
         def accept(*_):
@@ -6918,7 +6918,7 @@ class ItemWorkspace:
         rand.configure(width=ui_font_object(font=app_font(11)).measure(max(optionen, key=len)) + 54, height=34)
         rand.pack_propagate(False)
         zeile.add(rand)
-        gruppe.trace_add("write", lambda *_: self.set_board_group_field(
+        glide_form.trace_while_open(rand, gruppe, lambda *_: self.set_board_group_field(
             namen.get(gruppe.get().split(": ", 1)[-1], "due")))
         for text, key in ((glide_i18n.t("ui.render_column_options_row.hide_empty_columns", "Leere Spalten ausblenden"), "hide_empty"), (glide_i18n.t("ui.render_column_options_row.open_only", "Nur offene"), "only_open")):
             aktiv = bool(board.get(key))
@@ -9943,7 +9943,7 @@ class SavedViewWorkspace(ItemWorkspace):
         border.configure(width=max(180, ui_font_object(font=app_font(11)).measure(max(names, key=len))+54), height=40)
         border.pack_propagate(False)
         flow.add(border)
-        variable.trace_add('write', lambda *_: self.set_board_group_field(names[variable.get()]))
+        glide_form.trace_while_open(border, variable, lambda *_: self.set_board_group_field(names[variable.get()]))
         self.group_choice = variable
         for key, text in (('hide_empty', glide_i18n.t("ui.render_column_options.hide_empty_columns", 'Leere Spalten ausblenden')), ('only_open', glide_i18n.t("ui.render_column_options.open_only", 'Nur offene'))):
             button = app._make_dialog_button(flow, text,
@@ -23578,10 +23578,10 @@ class ListApp:
         confirm = self._make_dialog_button(flow, glide_i18n.t("ui.show_day_relief.reschedule", "Umplanen"), apply, "confirm", width=150, height=40)
         flow.add(confirm)
         flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=40))
-        scope.trace_add("write", refresh)
-        exclude_series.trace_add("write", refresh)
-        destination.trace_add("write", compare)
-        target_text.trace_add("write", compare)
+        glide_form.trace_while_open(dialog, scope, refresh)
+        glide_form.trace_while_open(dialog, exclude_series, refresh)
+        glide_form.trace_while_open(dialog, destination, compare)
+        glide_form.trace_while_open(dialog, target_text, compare)
         tree.bind("<<TreeviewSelect>>", capture)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.bind("<Control-s>", apply)
@@ -37264,7 +37264,7 @@ class ListApp:
             if self.link_unlinked_mention(target, loc.mention):
                 reload_locations()
 
-        query_var.trace_add("write", reload_locations)
+        glide_form.trace_while_open(dialog, query_var, reload_locations)
         listbox.bind("<<ListboxSelect>>", update_detail, add="+")
         listbox.bind("<Double-Button-1>", lambda _e: jump_to_selected(side=False), add="+")
         listbox.bind("<Return>", lambda _e: jump_to_selected(side=False), add="+")
@@ -44157,7 +44157,7 @@ class ListApp:
                     size_box.pack(fill="x", after=kind_hint)
                 else:
                     size_box.pack_forget()
-            list_kind_var.trace_add("write", show_size)
+            glide_form.trace_while_open(dialog, list_kind_var, show_size)
         else:
             label(glide_i18n.t("ui.themed_page_details_dialog.folder_type", "Ordnerart"))
             kind_frame, kind_button = self._make_option_menu(primary, folder_kind_var,
@@ -44211,7 +44211,7 @@ class ListApp:
                 moment_box.pack(fill="x", after=folder_frame)
             else:
                 moment_box.pack_forget()
-        folder_var.trace_add("write", show_moment)
+        glide_form.trace_while_open(dialog, folder_var, show_moment)
         show_moment()
         template_map = {"Ohne Vorlage": None}
         for index, template in enumerate(self.templates, 1):
@@ -56479,7 +56479,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 value_label.configure(text=f"{float(variable.get()):.0f}{unit}")
             except (tk.TclError, ValueError):
                 pass
-        variable.trace_add("write", show)
+        glide_form.trace_while_open(row, variable, show)
         show()
         return scale
 
@@ -62743,7 +62743,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 if shown >= 400:
                     break
 
-        query.trace_add("write", render)
+        glide_form.trace_while_open(dialog, query, render)
         render()
         chosen = []
 
@@ -67988,7 +67988,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 variablen[key] = var
                 feld, _knopf = self._make_option_menu(zelle_rahmen, var, texte)
                 feld.pack(fill="x")
-                var.trace_add("write", uebernimm_auswahl(key, var))
+                glide_form.trace_while_open(feld, var, uebernimm_auswahl(key, var))
 
         def beschrifte_kopf():
             trennzeichen = zustand["table"]["delimiter"]
@@ -68048,8 +68048,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         vorschau.pack(fill="both", expand=True)
         hinweis.pack(anchor="w", pady=(10, 0))
 
-        trenn_var.trace_add("write", lade_neu)
-        kod_var.trace_add("write", lade_neu)
+        glide_form.trace_while_open(dialog, trenn_var, lade_neu)
+        glide_form.trace_while_open(dialog, kod_var, lade_neu)
         beschrifte_kopf()
         baue_zuordnung()
         aktualisiere_vorschau()
@@ -69171,8 +69171,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         for var in variablen.values():
-            var.trace_add("write", vorschau)
-        auswahl.trace_add("write", vorschau)
+            glide_form.trace_while_open(dialog, var, vorschau)
+        glide_form.trace_while_open(dialog, auswahl, vorschau)
         vorschau()
         footer = ButtonFlow(form.footer, bg=self.theme["bg"], gap=10)
         footer.pack(fill="x")
@@ -69802,7 +69802,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         for var in list(variablen.values()) + [zeit_var]:
-            var.trace_add("write", aktualisiere)
+            glide_form.trace_while_open(dialog, var, aktualisiere)
         aktualisiere()
         flow = ButtonFlow(fuss, bg=self.theme["bg"], gap=10)
         flow.pack(fill="x")
@@ -71486,9 +71486,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             aktualisiere()
             return "break"
 
-        suche.trace_add("write", aktualisiere)
-        zeit_var.trace_add("write", aktualisiere)
-        art_var.trace_add("write", aktualisiere)
+        glide_form.trace_while_open(dialog, suche, aktualisiere)
+        glide_form.trace_while_open(dialog, zeit_var, aktualisiere)
+        glide_form.trace_while_open(dialog, art_var, aktualisiere)
         flow = ButtonFlow(fuss, bg=grund, gap=8)
         flow.pack(fill="x")
         flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.render_week_review.to_home", "Zur Startseite") if embedded else glide_i18n.t("button.close", "Schließen"), self.set_home_view if embedded else dialog.destroy, "muted"))
@@ -71743,7 +71743,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.close_quick_open(); self.open_quick_result(result, previous_focus)
             return "break"
 
-        query.trace_add("write", refresh)
+        glide_form.trace_while_open(panel, query, refresh)
         entry.bind("<Down>", lambda _event: move(1))
         entry.bind("<Up>", lambda _event: move(-1))
         entry.bind("<Return>", submit)
@@ -72127,7 +72127,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 return "break"
             return None
 
-        query.trace_add("write", zeige)
+        glide_form.trace_while_open(buehne, query, zeige)
         eingabe.bind("<Down>", lambda _event: bewege(1))
         eingabe.bind("<Up>", lambda _event: bewege(-1))
         eingabe.bind("<Next>", lambda _event: bewege(self.ACTION_CHOOSER_ROWS))
@@ -73224,7 +73224,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             wert = kategorie_anzeige.get()
             zustand["category"].set("" if wert == alle else wert)
             self.render_component_gallery()
-        kategorie_anzeige.trace_add("write", kategorie_gewaehlt)
+        glide_form.trace_while_open(dialog, kategorie_anzeige, kategorie_gewaehlt)
         feld, _knopf = self._make_option_menu(filter_zeile, kategorie_anzeige, kategorien, compact=True)
         feld.pack(side="left", fill="y", padx=(10, 0))
         zustand["count_label"] = tk.Label(filter_zeile, text="", bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9))
@@ -73511,7 +73511,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(14, 0))
             sync()
 
-        suche.trace_add("write", aufbauen)
+        glide_form.trace_while_open(dialog, suche, aufbauen)
         aufbauen()
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         self._center_dialog(dialog, min_width=780, min_height=600)
