@@ -7,6 +7,7 @@ import copy
 import csv
 import ctypes
 import functools
+import glob
 import hashlib
 import io
 import filecmp
@@ -20759,7 +20760,7 @@ class ListApp:
         self.templates = payload["templates"]
         try:
             glide_storage.keep_before_replacing_templates(TEMPLATES_FILE, BACKUP_DIR, self.MAX_BACKUP_DATA_BYTES)
-            self.write_json_atomic(TEMPLATES_FILE, payload)
+            glide_save_result.write_companion(self, "templates", TEMPLATES_FILE, BACKUP_DIR, payload)
             self.storage_success("templates", TEMPLATES_FILE)
             return True
         except (OSError, ValueError) as exc:
@@ -21273,7 +21274,7 @@ class ListApp:
                             os.remove(migration_temp)
             # Der Schreiber kodiert erneut: Prüfungen ersetzen ihn mit der
             # ursprünglichen Signatur (Pfad, Daten).
-            self.write_json_atomic(SETTINGS_FILE, stored_payload)
+            glide_save_result.write_companion(self, "settings", SETTINGS_FILE, BACKUP_DIR, stored_payload)
             self._settings_written = (inhalt, self.file_signature(SETTINGS_FILE))
             self.settings = payload
             self.storage_success("settings", SETTINGS_FILE)
@@ -50689,17 +50690,11 @@ class ListApp:
     STALE_TEMP_MINUTES = 10
 
     def remove_stale_temp_files(self):
-        """Räumt liegengebliebene `.glide-json-*.tmp` im Datenordner auf; Rückgabe: Anzahl."""
+        """Räumt liegengebliebene `.glide-json-*.tmp` in Daten- und Sicherungsordner auf; Rückgabe: Anzahl."""
         grenze = time.time() - self.STALE_TEMP_MINUTES * 60
         anzahl = 0
-        try:
-            namen = os.listdir(BASE_DIR)
-        except OSError:
-            return 0
-        for name in namen:
-            if not (name.startswith(".glide-json-") and name.endswith(".tmp")):
-                continue
-            pfad = os.path.join(BASE_DIR, name)
+        for pfad in (*glob.glob(os.path.join(glob.escape(BASE_DIR), ".glide-json-*.tmp")),
+                     *glob.glob(os.path.join(glob.escape(BACKUP_DIR), ".glide-json-*.tmp"))):
             try:
                 if os.path.isfile(pfad) and os.path.getmtime(pfad) < grenze:
                     os.remove(pfad)
@@ -51673,7 +51668,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
             backup_file = os.path.join(BACKUP_DIR, f"liste_backup_{timestamp}.json")
             os.makedirs(BACKUP_DIR, exist_ok=True)
-            shutil.copy2(SAVE_FILE, backup_file)
+            glide_storage.copy_whole(SAVE_FILE, backup_file)
             self._latest_backup = (backup_file, pruefsumme)
             self._last_backup_monotonic = now
             self.prune_backups()

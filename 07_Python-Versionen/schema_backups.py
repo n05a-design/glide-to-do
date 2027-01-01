@@ -64,13 +64,16 @@ class SchemaBackups:
         return destination
 
     def adopt(self, path, digest=None):
-        """Diesen Inhalt (SHA-256) hat Glide selbst gelesen oder geschrieben (M6.5)."""
+        """Diesen Inhalt (SHA-256) hat Glide selbst gelesen oder geschrieben (M6.5); "" heißt: Datei fehlt."""
         if digest is None:
-            with open(path, 'rb') as source:
-                digest = hashlib.file_digest(source, 'sha256').hexdigest()
+            try:
+                with open(path, 'rb') as source:
+                    digest = hashlib.file_digest(source, 'sha256').hexdigest()
+            except FileNotFoundError:
+                digest = ''
         self._adopted = os.path.abspath(path), digest
 
-    def keep_foreign(self, path, backup_dir):
+    def keep_foreign(self, path, backup_dir, name='liste'):
         """Kopie eines Standes, den ein anderes Programm seither geschrieben hat, sonst None.
 
         Der Inhalt entscheidet, nicht der Zeitstempel: Ein Abgleich, der dieselben
@@ -87,6 +90,6 @@ class SchemaBackups:
         except FileNotFoundError:
             return None
         try:
-            return keep_copy(path, backup_dir, 'liste_fremdaenderung')
+            return keep_copy(path, backup_dir, name + '_fremdaenderung')
         except OSError:
-            return keep_copy(path, os.path.dirname(os.path.abspath(path)), 'liste_fremdaenderung')
+            return keep_copy(path, os.path.dirname(os.path.abspath(path)), name + '_fremdaenderung')

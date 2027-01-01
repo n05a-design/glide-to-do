@@ -21,6 +21,7 @@ aktive Liste und formuliert die Meldungen.
 """
 import i18n as glide_i18n
 import storage_health as glide_storage
+from schema_backups import SchemaBackups
 
 # Fehlerarten der Lesephase. `json.JSONDecodeError`, `UnicodeDecodeError` und
 # Glides `NewerDataError` sind Unterarten von `ValueError`.
@@ -73,6 +74,11 @@ def choose_active_list(list_ids, inbox_ids, current=None, from_file=None):
 def load_companion(host, kind, path, backup_dir, accept, default):
     """Einstellungen oder Vorlagen für die App laden; `host` ist ihr Adapter (M6.4)."""
     name = {"settings": "einstellungen", "templates": "vorlagen"}[kind]
+    guard = host.__dict__.setdefault("_companion_guards", {})[kind] = SchemaBackups()
+    try:  # Vor dem Lesen: Ändert ein Abgleich die Datei dazwischen, gilt sie später als fremd (M6.5).
+        glide_storage.patient(lambda: guard.adopt(path))
+    except OSError:
+        pass  # read_companion meldet und sperrt die nicht lesbare Datei.
     result = glide_storage.read_companion(path, backup_dir, name, accept, host.MAX_BACKUP_DATA_BYTES)
     getattr(host, "_storage_blocked_files", set()).discard(kind)
     if result.blocked is not None:

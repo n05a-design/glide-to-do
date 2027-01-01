@@ -2,6 +2,7 @@
 """Expliziter Ausgang einer Speicherung, unabhängig von Tk und Dateisystem."""
 from dataclasses import dataclass, replace
 import i18n as glide_i18n
+import storage_health as glide_storage
 from schema_backups import SchemaBackups
 
 
@@ -53,21 +54,42 @@ def rollback(app, undo_depth, history_before, dirty_before):
     return True
 
 
+COMPANION_NAMES = {"settings": "einstellungen", "templates": "vorlagen"}
+
+
+def _write_guarded(app, kind, guard, path, backup_dir, payload, name):
+    kept = guard.keep_foreign(path, backup_dir, name)
+    guard.adopt(path, app.write_json_atomic(path, payload))
+    if not kept:
+        return
+    notices = app._foreign_notices = getattr(app, "_foreign_notices", [])
+    notices.append((kind, kept))
+    if len(notices) == 1:  # Ein Abgleich trifft oft mehrere Dateien: eine Meldung für alle.
+        app.after_scope().after(0, lambda: _show_foreign_notices(app))
+
+
+def _show_foreign_notices(app):
+    notices, app._foreign_notices = app._foreign_notices, []
+    text = glide_i18n.t("mod.save_result.write_dataset.foreign_change",
+                        "Ein anderes Programm oder Gerät hat Daten geändert, während Glide geöffnet war. "
+                        "Glide hat den hier geöffneten Stand gespeichert. Der andere Stand liegt unverändert unter:\n{kept}",
+                        kept="\n".join(f"{glide_storage.label(kind)}: {kept}" for kind, kept in notices))
+    app.log_error(text)
+    app.show_warning(glide_i18n.t("mod.save_result.write_dataset.title", "Anderer Stand gesichert"), text)
+
+
 def write_dataset(app, path, backup_dir, payload):
     """Bestand atomar schreiben; einen inzwischen fremd geänderten Stand vorher sichern (M6.5)."""
     guard = getattr(app, "_schema_backup_guard", None)
     if guard is None:  # Wiederanlauf mit beanstandetem Original: nichts geladen, Vorsicherung besteht
         guard = app._schema_backup_guard = SchemaBackups()
-    kept = guard.keep_foreign(path, backup_dir)
-    guard.adopt(path, app.write_json_atomic(path, payload))
-    if kept:
-        text = glide_i18n.t("mod.save_result.write_dataset.foreign_change",
-                            "Ein anderes Programm oder Gerät hat den Bestand geändert, während Glide geöffnet war. "
-                            "Glide hat den hier geöffneten Stand gespeichert. Der andere Stand liegt unverändert unter:\n{kept}",
-                            kept=kept)
-        app.log_error(text)
-        title = glide_i18n.t("mod.save_result.write_dataset.title", "Anderer Stand gesichert")
-        app.after_scope().after(0, lambda: app.show_warning(title, text))
+    _write_guarded(app, "data", guard, path, backup_dir, payload, "liste")
+
+
+def write_companion(app, kind, path, backup_dir, payload):
+    """Dasselbe für Einstellungen und Vorlagen; gemerkt hat den geladenen Stand `load_companion`."""
+    guard = app.__dict__.setdefault("_companion_guards", {}).setdefault(kind, SchemaBackups())
+    _write_guarded(app, kind, guard, path, backup_dir, payload, COMPANION_NAMES[kind])
 
 
 def _sentence(text):
