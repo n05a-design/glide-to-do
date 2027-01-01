@@ -8,7 +8,7 @@ Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierun
 
 ## Release-Gate v1.4.6
 
-**Vorbereitet, nicht veröffentlicht.** Umfang: kompakte Seitenliste und Designsystem D125, gemeinsame Geometrieverträge, G4 und G5, ScrollRouter-Freigabe unter Tk 8.6, Shell 0.27.3 und Bento 0.16.2, dazu aus M6 die Prompt-Vorlagen und der Schutz nicht lesbarer Dateien. M6 ist nicht abgeschlossen: M6.4, M6.5, M6.7, M6.11, M6.12 und die persönliche Abnahme bleiben offen.
+**Vorbereitet, nicht veröffentlicht.** Umfang: kompakte Seitenliste und Designsystem D125, gemeinsame Geometrieverträge, G4 und G5, Freigabe geschlossener Fenster in ScrollRouter, SearchField und den Glide-Dialogen, Shell 0.27.3 und Bento 0.16.2 (Checkpoint `9d4ee02b`), dazu aus M6 die Prompt-Vorlagen, der Schutz nicht lesbarer Dateien und die Sicherung fremder Änderungen. M6 ist nicht abgeschlossen: M6.4, M6.5, M6.7, M6.11, M6.12 und die persönliche Abnahme bleiben offen.
 
 | Stufe | Stand und notwendiger Nachweis |
 |---|---|
@@ -19,11 +19,11 @@ Alles für eine spätere Auslieferung an einem Ort: Releasecheckliste, Signierun
 
 ### Veröffentlichungstext 1.4.6 DE
 
-Glide 1.4.6 schützt deine Daten besser: Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert. Die Seitenliste ist kompakter. Die Einstellungen geben ihren Speicher beim Schließen wieder frei.
+Glide 1.4.6 schützt deine Daten besser: Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert. Ändert ein anderes Gerät deine Listen, während Glide offen ist, sichert Glide diesen Stand vor dem Speichern. Die Seitenliste ist kompakter. Einstellungen und Bibliotheken geben ihren Speicher beim Schließen wieder frei.
 
 ### Release notes 1.4.6 EN
 
-Glide 1.4.6 protects your data better: if settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup. The page list is more compact. Settings free their memory when closed.
+Glide 1.4.6 protects your data better: if settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup. If another device changes your lists while Glide is open, Glide backs up that version before saving. The page list is more compact. Settings and libraries free their memory when closed.
 
 Installations- und Signaturhinweise gelten unverändert wie unter 1.4.5.
 

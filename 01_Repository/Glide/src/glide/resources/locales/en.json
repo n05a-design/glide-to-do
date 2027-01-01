@@ -5682,7 +5682,7 @@
   "mod.release_notes.v1_4_1.2": "Symbols appear on the Mac from the very first start; the mouse wheel also scrolls inside dialogs.",
   "mod.release_notes.v1_4_1.3": "Dialogs open with the cursor in the first field and keep their buttons within reach when space is tight.",
   "mod.release_notes.v1_4_1.4": "Your tasks, lists and settings stay unchanged when you update.",
-  "mod.release_notes.v1_4_6.0": "If settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup.",
+  "mod.release_notes.v1_4_6.0": "If settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup; if another device changes your lists while the app is open, Glide backs up that version before saving.",
   "mod.release_notes.v1_4_6.1": "The page list is more compact and shows more pages at a glance.",
   "mod.release_notes.v1_4_6.2": "Settings free their memory when closed; long options wrap in narrow windows.",
   "mod.release_notes.v1_4_6.3": "“Save as template” in the prompt library now saves the template right away.",

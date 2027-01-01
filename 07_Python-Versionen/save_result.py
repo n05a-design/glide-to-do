@@ -2,6 +2,7 @@
 """Expliziter Ausgang einer Speicherung, unabhängig von Tk und Dateisystem."""
 from dataclasses import dataclass, replace
 import i18n as glide_i18n
+from schema_backups import SchemaBackups
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +51,23 @@ def rollback(app, undo_depth, history_before, dirty_before):
             pass
         return False
     return True
+
+
+def write_dataset(app, path, backup_dir, payload):
+    """Bestand atomar schreiben; einen inzwischen fremd geänderten Stand vorher sichern (M6.5)."""
+    guard = getattr(app, "_schema_backup_guard", None)
+    if guard is None:  # Wiederanlauf mit beanstandetem Original: nichts geladen, Vorsicherung besteht
+        guard = app._schema_backup_guard = SchemaBackups()
+    kept = guard.keep_foreign(path, backup_dir)
+    guard.adopt(path, app.write_json_atomic(path, payload))
+    if kept:
+        text = glide_i18n.t("mod.save_result.write_dataset.foreign_change",
+                            "Ein anderes Programm oder Gerät hat den Bestand geändert, während Glide geöffnet war. "
+                            "Glide hat den hier geöffneten Stand gespeichert. Der andere Stand liegt unverändert unter:\n{kept}",
+                            kept=kept)
+        app.log_error(text)
+        title = glide_i18n.t("mod.save_result.write_dataset.title", "Anderer Stand gesichert")
+        app.after_scope().after(0, lambda: app.show_warning(title, text))
 
 
 def _sentence(text):
