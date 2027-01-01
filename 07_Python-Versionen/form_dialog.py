@@ -51,6 +51,23 @@ def wrap_with(area, *labels, limit=700):
     area.bind("<Configure>", wrap, add="+")
 
 
+def trace_while_open(widget, variable, callback):
+    """Schreib-Trace auf `variable`, der mit `widget` endet.
+
+    `trace_add` legt einen Tcl-Befehl an, der den Rückruf und damit das ganze
+    Fenster hält, bis der Trace ausdrücklich entfernt wird. Dialoge melden ihre
+    Traces deshalb hier an.
+    """
+    name = variable.trace_add("write", callback)
+
+    def release(event):
+        nonlocal name
+        if event.widget is widget and name is not None:
+            variable.trace_remove("write", name)
+            name = None
+    widget.bind("<Destroy>", release, add="+")
+
+
 def outline_focus(border, app):
     """Zeigt an der Außenlinie eines Feldes, dass der Fokus darin liegt.
 

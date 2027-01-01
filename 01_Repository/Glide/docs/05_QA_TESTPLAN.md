@@ -129,7 +129,7 @@ Eigene Austauschaufträge zusätzlich an beiden Eingängen prüfen: Feldvalidier
 
 **UI-Nachlauf 02.11.2026:** `test_arbeitsmodi.py --fall ansichtssymbole` prüft Symbolvertrag/Klartextnamen/aktive Ansicht/Tastatur in vier Größen-/Schriftkombinationen und alle drei Zeilenaktionen. `beta350` prüft zusätzlich reale X-/Y-Kanten der Block-Einfügemarke; `test_aufgaben3380.py --fall klicks` begrenzt die tatsächlichen Textboxen aller Zeilenknöpfe, auch im Schrift-Rückfall. `test_wiederanlauf.py --fall freigabe` prüft Rückmeldung und unveränderte Original-/Einstellungsbytes bei gesperrtem Hintergrundwechsel. [Nachweise](https://github.com/n05a-design/glide-to-do/blob/13bcb66a7ba2007c3d8828ba1e0e082cb8918c91/01_Repository/Glide/tests/qa-3.50.0/oberflaeche_2026-11-02/README.md).
 
-Stand 27.12.2026 · Glide 1.4.5 · Aufgabenformat 27
+Stand 01.01.2027 · Glide 1.4.6 · Aufgabenformat 27
 
 **1.3.0-Nachlauf 05.12.2026 (T323/T325):** Die KI-Anzeigeablesung wertet Kopf- und Folgezeilen umgebrochener Langtexte aus, verlangt den vollständigen Text als ganze Wörter und wartet den Nachumbruch ab; `gegenprobe_zeilentext()` sichert fehlende und veränderte Inhalte rot ab. [Nachweis](07_QA_BERICHT.md#d112-nachlauf-windows-ki-darstellung-und-dpi-grenze-05122026).
 
@@ -442,3 +442,7 @@ Jede Probe verwendet eigene künstliche Daten. Native Fehler ausschließlich in 
 **Kartenflächen-Synchronisierung 3.50.5:** Der unveränderte Gesamtzeitrahmen von 30 Sekunden gilt bis zum aktuellen aktiven Verlauf. Nach einem Configure-Zwischenstand die Ereignisse weiter abarbeiten; ein bereits zurückgegebenes älteres Bild ist kein Aktivierungsnachweis. Alle Karten-/Baumfarben sowie Design-, Farbwechsel und Neustart bleiben unverändert zu prüfen.
 
 **Native Callback-Regression, 06.11.2026 / 3.50.5:** `test_aufraeumen330.py --callback-register` prüft ausgeführte und abgebrochene Aufträge gegen echte Tcl-Einträge sowie unverändert lebende eigene/fremde Aufträge; der Fall gehört auch zum regulären Aufräumlauf. Gegenprobe auf `a4bfe4ed…` rot, auf `f3afb8fe…` grün. Der Dauerlauf prüft weiterhin dieselbe Wachstumsgrenze des verwalteten Registers und protokolliert zusätzlich die tatsächliche Tk-Warteschlange (`tk_pending_callbacks`). Neuer vollständiger Nachlauf steht im Mac-Nachweis; alte Erfolge werden nicht übertragen.
+
+## Gebündelte Integration
+
+Zusammengehörige freigegebene Branches auf aktueller Main-Basis in einem Kandidaten bündeln. Gemeinsamen Merge-Tree nach Q1–Q5 risikogerecht prüfen. Nachweise nur bei identischen relevanten Eingaben und zulässiger Wiederverwendung übernehmen. Pflichtgates und direkte Main-Prüfungen erhalten. Einzelmerges für dringende unabhängige Fixes, getrennte Releases, Sicherheits- oder Datenintegritätsrisiken, fachlich notwendige Trennung oder verbindliche Repository-Vorgaben.

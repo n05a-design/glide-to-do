@@ -116,6 +116,39 @@ def haupt():
         (directory / "stop").unlink()
         (directory / "bereit").unlink()
 
+        # M6-P2: Ein fremder Prozess ersetzt die Kennung kurz vor dem
+        # nächsten Autosave. Der alte Besitzer darf weder Daten noch Lock ändern.
+        root, app = oeffnen(mod, fehler)
+        assert not app._data_read_only
+        assert app.save_items()
+        original = speicher.read_bytes()
+        lock = Path(mod.LOCK_FILE)
+        app.lists.append(app.new_list_object("Nur im Speicher", []))
+        app.dirty = True
+        script = """import json, os, sys
+from pathlib import Path
+lock = Path(sys.argv[1])
+record = json.loads(lock.read_bytes())
+record.update(token="f" * 32, pid=os.getpid())
+tmp = lock.with_suffix(".m6")
+tmp.write_text(json.dumps(record), encoding="utf-8")
+os.replace(tmp, lock)
+"""
+        subprocess.run([sys.executable, "-B", "-c", script, str(lock)], check=True, timeout=30)
+        fremd = lock.read_bytes()
+        for _ in range(2):
+            root.after_cancel(app._autosave_id)
+            app.autosave_tick()
+            assert app._data_read_only and app.dirty
+            assert speicher.read_bytes() == original and lock.read_bytes() == fremd
+        app.release_data_lock()
+        assert lock.read_bytes() == fremd
+        app.cancel_pending_callbacks()
+        root.destroy()
+        lock.unlink()  # ausschließlich der oben erzeugte synthetische Fremd-Lock
+        # Derselbe Prozess kann seinen offenen Sitzungsnachweis nicht freigeben; den Abbruch prüft Schritt 3.
+        app._recovery_guard.marker_path.unlink()
+
         # 3. Abgebrochener Besitzer.
         a = starte_halter(directory, "abbrechen")
         a.wait(120)

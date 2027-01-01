@@ -26,6 +26,7 @@ import glide_bento
 def SearchField(*args, **kwargs):  # noqa: N802 – erst beim Öffnen der Bibliothek laden (E05)
     from glide_shell.controls import SearchField as _SearchField
     return _SearchField(*args, **kwargs)
+import form_dialog as glide_form
 import i18n as glide_i18n
 
 _H = {}
@@ -202,7 +203,7 @@ class Auswahl:
         self.var = tk.StringVar(master=master, value=self.werte[index] if self.werte else "")
         self.rahmen, self.feld = app._make_option_menu(master, self.var, self.werte)
         if on_change:
-            self.var.trace_add("write", lambda *_a: on_change())
+            glide_form.trace_while_open(self.rahmen, self.var, lambda *_a: on_change())
 
     def current(self, index=None):
         if index is not None:
@@ -617,7 +618,7 @@ class ExportDialog:
                 continue
             v = tk.BooleanVar(value=False)
             kaestchen(app, innen, name, v, self.aktualisieren).pack(fill="x", anchor="w")
-            v.trace_add("write", lambda *_args, path=pfad, variable=v, initial=signature:
+            glide_form.trace_while_open(self.d, v, lambda *_args, path=pfad, variable=v, initial=signature:
                         self._anhang_gewaehlt(path, variable, initial))
             self.anhaenge.append((name, pfad, v, signature))
         if not self.anhaenge:
@@ -835,7 +836,7 @@ class PromptLibrary:
         feld = SearchField(leiste, app.theme, placeholder=T("library.search", "Prompts durchsuchen"), font=font(10))
         feld.pack(side="left", fill="x", expand=True)
         self.suche = feld.variable
-        self.suche.trace_add("write", lambda *_a: self.fuellen())
+        glide_form.trace_while_open(feld, self.suche, lambda *_a: self.fuellen())
         self.gruppe = Auswahl(app, leiste, [T("library.by_status", "nach Status"), T("library.by_project", "nach Projekt"),
                                             T("library.by_agent", "nach Agent"), T("library.recent", "zuletzt bearbeitet")], 0,
                               on_change=lambda: self.fuellen())
@@ -1125,7 +1126,7 @@ class DocumentLibrary:
         feld = SearchField(leiste, app.theme, placeholder=T("docs.search", "Dokumente durchsuchen"), font=font(10))
         feld.pack(side="left", fill="x", expand=True)
         self.suche = feld.variable
-        self.suche.trace_add("write", lambda *_a: self.fuellen())
+        glide_form.trace_while_open(feld, self.suche, lambda *_a: self.fuellen())
         fuss = flow(app, d)
         fuss.pack(side="bottom", fill="x", padx=16, pady=10)
         haupt = tk.PanedWindow(d, orient="horizontal", bg=app.theme["bg"], sashwidth=6)

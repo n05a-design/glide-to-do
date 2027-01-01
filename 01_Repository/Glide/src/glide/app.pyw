@@ -7,6 +7,7 @@ import copy
 import csv
 import ctypes
 import functools
+import glob
 import hashlib
 import io
 import filecmp
@@ -329,7 +330,7 @@ _ensure_streams()
 APP_NAME = "Glide"
 APP_TAGLINE = "Aufgaben und Listen"
 APP_PRODUCT_NAME = f"{APP_NAME} \u2013 {APP_TAGLINE}"
-APP_VERSION = "1.4.5"
+APP_VERSION = "1.4.6"
 APP_RELEASE_NAME = "Entwicklungsstand"
 # Feste Kennungen (entschieden am 26.09.2026, PRODUCT_IDENTITY). Sie ändern
 # sich nie mehr: Systembenachrichtigungen, Taskleistengruppe und
@@ -5760,7 +5761,7 @@ class ItemWorkspace:
                                     values=({"page": glide_i18n.t("ui.render.page", "Seite"), "note": glide_i18n.t("ui.render.note", "Notiz")}.get(kind, glide_i18n.t("drawing.status.source.drawing", "Zeichnung")),))
                         continue
                     tree.insert("", "end", iid=identity, text=app.item_display_text(item), values=(source.get("title", ""),))
-        query.trace_add("write", render)
+        glide_form.trace_while_open(dialog, query, render)
         render()
         chosen = []
         def accept(*_):
@@ -6918,7 +6919,7 @@ class ItemWorkspace:
         rand.configure(width=ui_font_object(font=app_font(11)).measure(max(optionen, key=len)) + 54, height=34)
         rand.pack_propagate(False)
         zeile.add(rand)
-        gruppe.trace_add("write", lambda *_: self.set_board_group_field(
+        glide_form.trace_while_open(rand, gruppe, lambda *_: self.set_board_group_field(
             namen.get(gruppe.get().split(": ", 1)[-1], "due")))
         for text, key in ((glide_i18n.t("ui.render_column_options_row.hide_empty_columns", "Leere Spalten ausblenden"), "hide_empty"), (glide_i18n.t("ui.render_column_options_row.open_only", "Nur offene"), "only_open")):
             aktiv = bool(board.get(key))
@@ -9943,7 +9944,7 @@ class SavedViewWorkspace(ItemWorkspace):
         border.configure(width=max(180, ui_font_object(font=app_font(11)).measure(max(names, key=len))+54), height=40)
         border.pack_propagate(False)
         flow.add(border)
-        variable.trace_add('write', lambda *_: self.set_board_group_field(names[variable.get()]))
+        glide_form.trace_while_open(border, variable, lambda *_: self.set_board_group_field(names[variable.get()]))
         self.group_choice = variable
         for key, text in (('hide_empty', glide_i18n.t("ui.render_column_options.hide_empty_columns", 'Leere Spalten ausblenden')), ('only_open', glide_i18n.t("ui.render_column_options.open_only", 'Nur offene'))):
             button = app._make_dialog_button(flow, text,
@@ -18931,6 +18932,7 @@ class ListApp:
         # 3.21 wird einmalig in Bearbeitungstage überführt.
         self.migrate_today_plan_setting()
         self._workspace_ready = True
+        glide_load.show_load_notices(self)
         self.refresh_tree()
         if not os.path.isfile(TEMPLATES_FILE):
             self.save_templates()
@@ -20720,37 +20722,33 @@ class ListApp:
         return result
 
     def load_templates(self):
-        try:
-            if os.path.isfile(TEMPLATES_FILE):
-                records = self.normalize_template_records(
-                    glide_storage.read_json(TEMPLATES_FILE, self.MAX_BACKUP_DATA_BYTES))
-                if records == self.normalize_template_records(self.legacy_template_records()):
-                    return self.default_template_records()
-                legacy = {entry["id"]: entry for entry in self.legacy_template_records()}
-                current = {entry["id"]: entry for entry in self.default_template_records()}
-                # Nur unveränderte mitgelieferte Vorlagen aktualisieren. Eigene
-                # Bearbeitungen bleiben erhalten. Neue integrierte Tagebuchvorlagen
-                # werden einmalig ergänzt, damit bestehende Installationen sie
-                # ebenfalls erhalten.
-                # „Tagebuch“ heißt seit dem 27.09.2026 „Notizbuch“; unveränderte
-                # Namen der mitgelieferten Notizbuchvorlagen ziehen mit.
-                for entry in records:
-                    if str(entry.get("id") or "").startswith("journal-") and \
-                            str(entry.get("title") or "").startswith("Tagebuch – "):
-                        entry["title"] = "Notizbuch – " + entry["title"][len("Tagebuch – "):]
-                records = [copy.deepcopy(current[entry["id"]])
-                           if entry == legacy.get(entry["id"]) and entry["id"] in current else entry
-                           for entry in records]
-                ids = {entry.get("id") for entry in records}
-                for template_id in ("journal-note", "journal-gratitude", "journal-weekly", "journal-folder"):
-                    if template_id in current and template_id not in ids:
-                        records.append(copy.deepcopy(current[template_id]))
-                return self.localize_builtin_templates(records)
-        except glide_storage.SizeLimitError as exc:
-            self.storage_load_blocked("templates", exc)
-        except (OSError, ValueError, TypeError):
-            pass
-        return self.default_template_records()
+        def upgraded(source):
+            records = self.normalize_template_records(source)
+            if records == self.normalize_template_records(self.legacy_template_records()):
+                return self.default_template_records()
+            legacy = {entry["id"]: entry for entry in self.legacy_template_records()}
+            current = {entry["id"]: entry for entry in self.default_template_records()}
+            # Nur unveränderte mitgelieferte Vorlagen aktualisieren. Eigene
+            # Bearbeitungen bleiben erhalten. Neue integrierte Tagebuchvorlagen
+            # werden einmalig ergänzt, damit bestehende Installationen sie
+            # ebenfalls erhalten.
+            # „Tagebuch“ heißt seit dem 27.09.2026 „Notizbuch“; unveränderte
+            # Namen der mitgelieferten Notizbuchvorlagen ziehen mit.
+            for entry in records:
+                if str(entry.get("id") or "").startswith("journal-") and \
+                        str(entry.get("title") or "").startswith("Tagebuch – "):
+                    entry["title"] = "Notizbuch – " + entry["title"][len("Tagebuch – "):]
+            records = [copy.deepcopy(current[entry["id"]])
+                       if entry == legacy.get(entry["id"]) and entry["id"] in current else entry
+                       for entry in records]
+            ids = {entry.get("id") for entry in records}
+            for template_id in ("journal-note", "journal-gratitude", "journal-weekly", "journal-folder"):
+                if template_id in current and template_id not in ids:
+                    records.append(copy.deepcopy(current[template_id]))
+            return self.localize_builtin_templates(records)
+
+        return glide_load.load_companion(self, "templates", TEMPLATES_FILE, BACKUP_DIR,
+                                         upgraded, self.default_template_records)
 
     def save_templates(self):
         if "templates" in getattr(self, "_storage_blocked_files", ()):
@@ -20761,13 +20759,8 @@ class ListApp:
                    "templates": self.normalize_template_records(getattr(self, "templates", []))}
         self.templates = payload["templates"]
         try:
-            if os.path.isfile(TEMPLATES_FILE):
-                previous = glide_storage.read_json(TEMPLATES_FILE, self.MAX_BACKUP_DATA_BYTES)
-                if not isinstance(previous, dict) or previous.get("format_version", 1) == 1:
-                    os.makedirs(BACKUP_DIR, exist_ok=True)
-                    backup = os.path.join(BACKUP_DIR, "vorlagen_vor_format2_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ".json")
-                    shutil.copy2(TEMPLATES_FILE, backup)
-            self.write_json_atomic(TEMPLATES_FILE, payload)
+            glide_storage.keep_before_replacing_templates(TEMPLATES_FILE, BACKUP_DIR, self.MAX_BACKUP_DATA_BYTES)
+            glide_save_result.write_companion(self, "templates", TEMPLATES_FILE, BACKUP_DIR, payload)
             self.storage_success("templates", TEMPLATES_FILE)
             return True
         except (OSError, ValueError) as exc:
@@ -21125,6 +21118,7 @@ class ListApp:
         self.templates = self.load_templates()
         self._templates_editing = False
         self.load_items()
+        glide_load.show_load_notices(self)
         self.undo_stack.clear()
         self.redo_steps().clear()
         self.update_sidebar_list()
@@ -21174,16 +21168,9 @@ class ListApp:
     def load_settings(self):
         # Bestandsnutzer erkennen (N07): Gab es schon Einstellungen, ist dies kein Erststart.
         self._settings_existed = os.path.exists(SETTINGS_FILE)
-        try:
-            if os.path.exists(SETTINGS_FILE):
-                data = glide_storage.read_json(SETTINGS_FILE, self.MAX_BACKUP_DATA_BYTES)
-                if isinstance(data, dict):
-                    return self.normalize_personal_settings(data)
-        except glide_storage.SizeLimitError as exc:
-            self.storage_load_blocked("settings", exc)
-        except Exception:
-            pass
-        return self.normalize_personal_settings({})
+        return glide_load.load_companion(
+            self, "settings", SETTINGS_FILE, BACKUP_DIR,
+            lambda data: self.normalize_personal_settings({**data}), lambda: self.normalize_personal_settings({}))
 
     @staticmethod
     def settings_json_text(payload):
@@ -21287,7 +21274,7 @@ class ListApp:
                             os.remove(migration_temp)
             # Der Schreiber kodiert erneut: Prüfungen ersetzen ihn mit der
             # ursprünglichen Signatur (Pfad, Daten).
-            self.write_json_atomic(SETTINGS_FILE, stored_payload)
+            glide_save_result.write_companion(self, "settings", SETTINGS_FILE, BACKUP_DIR, stored_payload)
             self._settings_written = (inhalt, self.file_signature(SETTINGS_FILE))
             self.settings = payload
             self.storage_success("settings", SETTINGS_FILE)
@@ -23592,10 +23579,10 @@ class ListApp:
         confirm = self._make_dialog_button(flow, glide_i18n.t("ui.show_day_relief.reschedule", "Umplanen"), apply, "confirm", width=150, height=40)
         flow.add(confirm)
         flow.add(self._make_dialog_button(flow, glide_i18n.t("button.cancel", "Abbrechen"), dialog.destroy, "muted", width=150, height=40))
-        scope.trace_add("write", refresh)
-        exclude_series.trace_add("write", refresh)
-        destination.trace_add("write", compare)
-        target_text.trace_add("write", compare)
+        glide_form.trace_while_open(dialog, scope, refresh)
+        glide_form.trace_while_open(dialog, exclude_series, refresh)
+        glide_form.trace_while_open(dialog, destination, compare)
+        glide_form.trace_while_open(dialog, target_text, compare)
         tree.bind("<<TreeviewSelect>>", capture)
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.bind("<Control-s>", apply)
@@ -37278,7 +37265,7 @@ class ListApp:
             if self.link_unlinked_mention(target, loc.mention):
                 reload_locations()
 
-        query_var.trace_add("write", reload_locations)
+        glide_form.trace_while_open(dialog, query_var, reload_locations)
         listbox.bind("<<ListboxSelect>>", update_detail, add="+")
         listbox.bind("<Double-Button-1>", lambda _e: jump_to_selected(side=False), add="+")
         listbox.bind("<Return>", lambda _e: jump_to_selected(side=False), add="+")
@@ -44171,7 +44158,7 @@ class ListApp:
                     size_box.pack(fill="x", after=kind_hint)
                 else:
                     size_box.pack_forget()
-            list_kind_var.trace_add("write", show_size)
+            glide_form.trace_while_open(dialog, list_kind_var, show_size)
         else:
             label(glide_i18n.t("ui.themed_page_details_dialog.folder_type", "Ordnerart"))
             kind_frame, kind_button = self._make_option_menu(primary, folder_kind_var,
@@ -44225,7 +44212,7 @@ class ListApp:
                 moment_box.pack(fill="x", after=folder_frame)
             else:
                 moment_box.pack_forget()
-        folder_var.trace_add("write", show_moment)
+        glide_form.trace_while_open(dialog, folder_var, show_moment)
         show_moment()
         template_map = {"Ohne Vorlage": None}
         for index, template in enumerate(self.templates, 1):
@@ -50475,6 +50462,7 @@ class ListApp:
         self._schema20_backup_checked = False
         self._history_replacement = None
         if not os.path.exists(SAVE_FILE):
+            self._schema_backup_guard.adopt(SAVE_FILE, "")  # Trifft sie vor dem Speichern ein, ist sie fremd.
             self.start_with_empty_dataset()
             self.save_items()
             self._recovery_loaded = not self.dirty
@@ -50485,7 +50473,7 @@ class ListApp:
         # Phase 1 (WA-28): lesen und normalisieren. Nur ein Fehler hier
         # bedeutet eine unlesbare, beschädigte oder neuere Datei.
         try:
-            data, active_id_from_file = self.read_save_file()
+            data, active_id_from_file = glide_storage.patient(self.read_save_file)
         except glide_storage.SizeLimitError as exc:
             self._clipped_attachment_names = None
             self._data_read_only = True
@@ -50496,7 +50484,7 @@ class ListApp:
         except glide_load.READ_ERRORS as e:
             self._clipped_attachment_names = None
             message, newer = glide_load.read_failure(e, NewerDataError)
-            self.handle_unreadable_save_file(message, newer=newer)
+            self.handle_unreadable_save_file(message, newer=newer, blocked=isinstance(e, OSError))
             return
         # Phase 2: übernehmen und darstellen. Ein Fehler hier ist ein
         # Darstellungsfehler; der gelesene Bestand bleibt erhalten und wird
@@ -50511,6 +50499,9 @@ class ListApp:
     def read_save_file(self):
         """Lesephase von `load_items`: Datei lesen und normalisieren, ohne Oberfläche."""
         with open(SAVE_FILE, "rb") as file:
+            # Auch ein defekter Stand gilt als gesehen: Liefert ein Abgleich später den ganzen nach, fällt er auf.
+            self._schema_backup_guard.adopt(SAVE_FILE, hashlib.file_digest(file, "sha256").hexdigest())
+            file.seek(0)
             data = glide_storage.read_stream(file, self.MAX_BACKUP_DATA_BYTES)
             self._schema_backup_guard.observe(SAVE_FILE, data, os.fstat(file.fileno()))
         self.lists, active_id_from_file = self.normalize_lists_data(data)
@@ -50611,7 +50602,7 @@ class ListApp:
         version = data.get("version") if isinstance(data, dict) else None
         return version if type(version) is int else None
 
-    def handle_unreadable_save_file(self, message, newer=False):
+    def handle_unreadable_save_file(self, message, newer=False, blocked=False):
         """Leerer Bestand statt Absturz – ohne die unlesbare Datei je zu überschreiben.
 
         Bis 3.30 begann Glide hier leer und schrieb beim ersten Speichern über
@@ -50632,7 +50623,8 @@ class ListApp:
                 glide_i18n.t("ui.handle_unreadable_save_file.data_from_a_newer", "Bestand aus neuerer Glide-Version"),
                 glide_i18n.t("ui.handle_unreadable_save_file.this_start_shows_empty", '{grund}\n\nDieser Start zeigt einen leeren Bestand und speichert nichts. Die Datei bleibt unverändert – bitte die neuere Glide-Version verwenden.', grund=grund))
         else:
-            kopie = self.preserve_unreadable_save_file()
+            # Nur belegt oder ohne Leserecht: Der Inhalt kann heil sein, nichts ersetzen (M6.4).
+            kopie = None if blocked else self.preserve_unreadable_save_file()
             if kopie:
                 # Die Formatsicherungen lesen die Datei beim Speichern erneut und
                 # ließen daran jedes Speichern scheitern; die Kopie ersetzt sie.
@@ -50698,17 +50690,11 @@ class ListApp:
     STALE_TEMP_MINUTES = 10
 
     def remove_stale_temp_files(self):
-        """Räumt liegengebliebene `.glide-json-*.tmp` im Datenordner auf; Rückgabe: Anzahl."""
+        """Räumt liegengebliebene `.glide-json-*.tmp` in Daten- und Sicherungsordner auf; Rückgabe: Anzahl."""
         grenze = time.time() - self.STALE_TEMP_MINUTES * 60
         anzahl = 0
-        try:
-            namen = os.listdir(BASE_DIR)
-        except OSError:
-            return 0
-        for name in namen:
-            if not (name.startswith(".glide-json-") and name.endswith(".tmp")):
-                continue
-            pfad = os.path.join(BASE_DIR, name)
+        for pfad in (*glob.glob(os.path.join(glob.escape(BASE_DIR), ".glide-json-*.tmp")),
+                     *glob.glob(os.path.join(glob.escape(BACKUP_DIR), ".glide-json-*.tmp"))):
             try:
                 if os.path.isfile(pfad) and os.path.getmtime(pfad) < grenze:
                     os.remove(pfad)
@@ -50820,7 +50806,7 @@ class ListApp:
 
     @staticmethod
     def write_json_atomic(path, payload):
-        """Schreibt JSON vollständig und ersetzt die Zieldatei erst am Ende."""
+        """Schreibt JSON vollständig, ersetzt die Zieldatei erst am Ende; SHA-256 des Inhalts."""
         # Eine zu große bestehende Datei niemals durch einen kleineren,
         # gegebenenfalls nur unvollständig geladenen Stand ersetzen.
         if os.path.isfile(path):
@@ -50841,6 +50827,7 @@ class ListApp:
                 os.fsync(file.fileno())
             ListApp.replace_with_retry(temp_file, path)
             temp_file = None
+            return hashlib.sha256(raw_bytes).hexdigest()
         finally:
             if temp_file:
                 try:
@@ -50946,7 +50933,7 @@ class ListApp:
 
         result = PersistenceCoordinator.save(PersistencePlan(
             prepare=prepare, backup=lambda: self.write_backup_copy(force=force_backup),
-            write=lambda: self.write_json_atomic(SAVE_FILE, self.data_payload()),
+            write=lambda: glide_save_result.write_dataset(self, SAVE_FILE, BACKUP_DIR, self.data_payload()),
             accept=accept, reject=reject, followups=followups,
             settings=lambda: (bool(getattr(self, '_settings_defer_depth', 0)),
                               None if getattr(self, '_settings_defer_depth', 0)
@@ -51681,7 +51668,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
             backup_file = os.path.join(BACKUP_DIR, f"liste_backup_{timestamp}.json")
             os.makedirs(BACKUP_DIR, exist_ok=True)
-            shutil.copy2(SAVE_FILE, backup_file)
+            glide_storage.copy_whole(SAVE_FILE, backup_file)
             self._latest_backup = (backup_file, pruefsumme)
             self._last_backup_monotonic = now
             self.prune_backups()
@@ -56489,7 +56476,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 value_label.configure(text=f"{float(variable.get()):.0f}{unit}")
             except (tk.TclError, ValueError):
                 pass
-        variable.trace_add("write", show)
+        glide_form.trace_while_open(row, variable, show)
         show()
         return scale
 
@@ -60216,6 +60203,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                     rollback_saved = False
                 else:
                     glide_guard.restore_bytes(SAVE_FILE, guard.file_before, self.replace_with_retry)
+                    self._schema_backup_guard.adopt(SAVE_FILE, hashlib.sha256(guard.file_before).hexdigest())
                     rollback_saved = True
                     self._saved_comparison_parts = None
             if not file_written and rollback_saved is not None:
@@ -62752,7 +62740,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 if shown >= 400:
                     break
 
-        query.trace_add("write", render)
+        glide_form.trace_while_open(dialog, query, render)
         render()
         chosen = []
 
@@ -67997,7 +67985,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 variablen[key] = var
                 feld, _knopf = self._make_option_menu(zelle_rahmen, var, texte)
                 feld.pack(fill="x")
-                var.trace_add("write", uebernimm_auswahl(key, var))
+                glide_form.trace_while_open(feld, var, uebernimm_auswahl(key, var))
 
         def beschrifte_kopf():
             trennzeichen = zustand["table"]["delimiter"]
@@ -68057,8 +68045,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         vorschau.pack(fill="both", expand=True)
         hinweis.pack(anchor="w", pady=(10, 0))
 
-        trenn_var.trace_add("write", lade_neu)
-        kod_var.trace_add("write", lade_neu)
+        glide_form.trace_while_open(dialog, trenn_var, lade_neu)
+        glide_form.trace_while_open(dialog, kod_var, lade_neu)
         beschrifte_kopf()
         baue_zuordnung()
         aktualisiere_vorschau()
@@ -69180,8 +69168,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         for var in variablen.values():
-            var.trace_add("write", vorschau)
-        auswahl.trace_add("write", vorschau)
+            glide_form.trace_while_open(dialog, var, vorschau)
+        glide_form.trace_while_open(dialog, auswahl, vorschau)
         vorschau()
         footer = ButtonFlow(form.footer, bg=self.theme["bg"], gap=10)
         footer.pack(fill="x")
@@ -69811,7 +69799,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             return "break"
 
         for var in list(variablen.values()) + [zeit_var]:
-            var.trace_add("write", aktualisiere)
+            glide_form.trace_while_open(dialog, var, aktualisiere)
         aktualisiere()
         flow = ButtonFlow(fuss, bg=self.theme["bg"], gap=10)
         flow.pack(fill="x")
@@ -70410,7 +70398,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 elif hashlib.sha256(glide_backup_snapshot.regular_bytes(
                         SAVE_FILE, self.MAX_BACKUP_DATA_BYTES)).hexdigest() != replacement.sha256:
                     raise OSError(glide_i18n.t("ui.import_full_backup.the_original_file_was", 'Die Originaldatei wurde nach ihrer Vorsicherung verändert.'))
-            self.write_json_atomic(SAVE_FILE, imported_payload)
+            glide_save_result.write_dataset(self, SAVE_FILE, BACKUP_DIR, imported_payload)
             committed = True
 
             self.lists = new_lists
@@ -70434,6 +70422,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.redo_history = glide_undo.RedoHistory(self.MAX_UNDO_STEPS)
                 self._schema_backup_guard = SchemaBackups()
                 self._schema_backup_guard.observe(SAVE_FILE, imported_payload, os.stat(SAVE_FILE))
+                self._schema_backup_guard.adopt(SAVE_FILE)
                 self._saved_comparison_parts = None
                 self._storage_blocked_files.discard('data')
                 self._recovery_loaded = True
@@ -71494,9 +71483,9 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             aktualisiere()
             return "break"
 
-        suche.trace_add("write", aktualisiere)
-        zeit_var.trace_add("write", aktualisiere)
-        art_var.trace_add("write", aktualisiere)
+        glide_form.trace_while_open(dialog, suche, aktualisiere)
+        glide_form.trace_while_open(dialog, zeit_var, aktualisiere)
+        glide_form.trace_while_open(dialog, art_var, aktualisiere)
         flow = ButtonFlow(fuss, bg=grund, gap=8)
         flow.pack(fill="x")
         flow.add(self._make_dialog_button(flow, glide_i18n.t("ui.render_week_review.to_home", "Zur Startseite") if embedded else glide_i18n.t("button.close", "Schließen"), self.set_home_view if embedded else dialog.destroy, "muted"))
@@ -71751,7 +71740,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 self.close_quick_open(); self.open_quick_result(result, previous_focus)
             return "break"
 
-        query.trace_add("write", refresh)
+        glide_form.trace_while_open(panel, query, refresh)
         entry.bind("<Down>", lambda _event: move(1))
         entry.bind("<Up>", lambda _event: move(-1))
         entry.bind("<Return>", submit)
@@ -72135,7 +72124,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                 return "break"
             return None
 
-        query.trace_add("write", zeige)
+        glide_form.trace_while_open(buehne, query, zeige)
         eingabe.bind("<Down>", lambda _event: bewege(1))
         eingabe.bind("<Up>", lambda _event: bewege(-1))
         eingabe.bind("<Next>", lambda _event: bewege(self.ACTION_CHOOSER_ROWS))
@@ -73232,7 +73221,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
             wert = kategorie_anzeige.get()
             zustand["category"].set("" if wert == alle else wert)
             self.render_component_gallery()
-        kategorie_anzeige.trace_add("write", kategorie_gewaehlt)
+        glide_form.trace_while_open(dialog, kategorie_anzeige, kategorie_gewaehlt)
         feld, _knopf = self._make_option_menu(filter_zeile, kategorie_anzeige, kategorien, compact=True)
         feld.pack(side="left", fill="y", padx=(10, 0))
         zustand["count_label"] = tk.Label(filter_zeile, text="", bg=self.theme["bg"], fg=self.theme["muted"], font=app_font(9))
@@ -73519,7 +73508,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                          fg=self.theme["muted"], font=app_font(10), anchor="w").pack(fill="x", pady=(14, 0))
             sync()
 
-        suche.trace_add("write", aufbauen)
+        glide_form.trace_while_open(dialog, suche, aufbauen)
         aufbauen()
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         self._center_dialog(dialog, min_width=780, min_height=600)

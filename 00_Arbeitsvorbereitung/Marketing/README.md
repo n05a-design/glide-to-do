@@ -1,6 +1,6 @@
 # Glide-Marketing: Übersicht
 
-Stand 27.12.2026 · Glide 1.4.5 · öffentlich verfügbar ist die Vorabversion 1.4.1
+Stand 01.01.2027 · Glide 1.4.6 · öffentlich verfügbar ist die Vorabversion 1.4.5
 
 Einstieg für Bilder, Texte, Webseite und Kampagnen. Diese Seite zeigt Zuständigkeiten und Entscheidungen. Inhalte stehen im jeweils führenden Dokument.
 
@@ -42,8 +42,8 @@ Bei Widersprüchen gilt: Inhaberentscheidung, dann Produktkommunikation und Funk
 | Speicherort und Budget | **Festgelegt, änderbar bis zum Produktionsbeginn:** `Glide-Marketing/` neben der Repository-Kopie, 15 GB insgesamt |
 | Hero | **Entschieden (24.12.2026):** H-B dunkel als Einstieg, danach H-A dunkel und hell, H-B hell, H-C dunkel. **Offen:** Abnahme der neuen GitHub-Zuschnitte |
 | Englische Kurzbotschaften | **Offen:** Abnahme mit den Projektseiten |
-| Projektseiten | **Veröffentlicht (25.12.2026):** README in beiden Sprachen beschreibt 1.4.1 |
-| Veröffentlichung | Glide 1.4.1 ist seit dem 25.12.2026 öffentlich. **Offen:** Freigabe je weiterem Kanal |
+| Projektseiten | **Veröffentlicht (25.12.2026):** README in beiden Sprachen beschreibt 1.4.1. **Vorbereitet (01.01.2027):** Fassung zu 1.4.5 auf `entwicklung`; Bilder unverändert |
+| Veröffentlichung | Glide 1.4.5 ist seit dem 01.01.2027 als Vorabversion öffentlich, persönliche Abnahme offen. **Offen:** Freigabe je weiterem Kanal |
 | Webseite | **Offen:** Aufbau liegt vor, Umsetzung ist nicht beauftragt |
 
 ## Bereinigte Aussagen

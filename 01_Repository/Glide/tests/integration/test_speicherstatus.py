@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """WA-40/47: Speicherstatus, Retry und geschützte Größenüberschreitung."""
 import argparse
+import errno
 import hashlib
 import json
 from pathlib import Path
@@ -169,7 +170,47 @@ def fall_reserve_import(lauf):
     return "Reserve ab 80 % sichtbar; fehlgeschlagene Vorab-Sicherung stoppt Import ohne Datenänderung"
 
 
-FAELLE = ("fehler_retry", "nebenwege", "groessen", "reserve_import")
+def fall_atomare_fehler(lauf):
+    app, mod = lauf.app, lauf.mod
+    item = app.new_item("Ausgangswert")
+    app.items.append(item)
+    template = app.capture_template(list_id=app.active_list_id)
+    app.templates.append(template)
+    assert app.save_items() and app.save_settings() and app.save_templates()
+    paths = [Path(p) for p in (mod.SAVE_FILE, mod.SETTINGS_FILE, mod.TEMPLATES_FILE)]
+    replace = mod.os.replace
+    for code in (errno.ENOSPC, errno.EACCES, errno.EIO):
+        before = {p: p.read_bytes() for p in paths}
+        marker = f"M6-Probe-{code}"
+        # save_templates ersetzt die Liste durch normalisierte Kopien: je Runde neu holen.
+        template = app.template_by_id(template["id"])
+        item["text"] = app.settings["profile_name"] = template["title"] = marker
+        attempted = set()
+
+        def reject(source, target):
+            if Path(target) in before:
+                assert Path(source).is_file()
+                attempted.add(Path(target))
+                raise OSError(code, mod.os.strerror(code))
+            return replace(source, target)
+
+        with patch.object(mod.os, "replace", side_effect=reject):
+            app.autosave_tick()
+            assert not app.save_settings()
+            assert not app.save_templates()
+        assert attempted == set(paths), attempted
+        assert all(p.read_bytes() == before[p] for p in paths)
+        assert not list(paths[0].parent.glob(".glide-json-*.tmp"))
+        assert app.storage_health().notice()
+        assert {"data", "settings", "templates"} <= set(app.storage_health().failures)
+        assert app.retry_storage()
+        assert not app.storage_health().failures
+        for path in paths:
+            assert marker in json.dumps(json.loads(path.read_bytes())), path
+    return "ENOSPC, EACCES und EIO bei atomarem Ersatz aller drei Dateien, Byteerhalt und Retry"
+
+
+FAELLE = ("atomare_fehler", "fehler_retry", "nebenwege", "groessen", "reserve_import")
 
 
 def main():

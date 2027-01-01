@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Größenbudget und Speicherzustand ohne Tk (WA-40/WA-47)."""
+"""Größenbudget, Speicherzustand und geschütztes Lesen ohne Tk (WA-40/WA-47, M6)."""
+from datetime import datetime
+import errno
 import json
 import os
+import shutil
+import time
 import i18n as glide_i18n
 
 MAX_JSON_BYTES = 32 * 1024 * 1024
@@ -48,6 +52,133 @@ def read_stream(stream, limit=MAX_JSON_BYTES):
 def read_json(path, limit=MAX_JSON_BYTES):
     with open(path, "rb") as stream:
         return read_stream(stream, limit)
+
+
+# Belegungen, die sich nach kurzer Zeit von selbst lösen können (Abgleich,
+# Virenscanner, Netzlaufwerk). „Zugriff verweigert“ ist nur unter Windows eine
+# solche Belegung, sonst ein fehlendes Leserecht.
+TRANSIENT_ERRNOS = frozenset(getattr(errno, name) for name in
+                             ("EAGAIN", "EBUSY", "EDEADLK", "EINTR", "ETIMEDOUT") if hasattr(errno, name))
+READ_RETRY_SECONDS = 1.5
+
+
+def is_transient(exc):
+    return exc.errno in TRANSIENT_ERRNOS or (os.name == "nt" and isinstance(exc, PermissionError))
+
+
+def patient(operation, seconds=None, *, clock=time.monotonic, sleep=time.sleep):
+    """Wiederholt einen Lesevorgang, solange die Datei nur kurz belegt ist."""
+    end, pause = clock() + (READ_RETRY_SECONDS if seconds is None else seconds), 0.02
+    while True:
+        try:
+            return operation()
+        except OSError as exc:
+            if not is_transient(exc) or clock() >= end:
+                raise
+        sleep(pause)
+        pause = min(0.2, pause * 2)
+
+
+def copy_whole(source, target):
+    """Kopie samt Zeitstempel, die erst vollständig unter ihrem Namen erscheint (M6.8).
+
+    Abbruch oder volles Laufwerk hinterließen sonst eine halbe Sicherung, die
+    wie eine gültige aussieht. Die Zwischendatei räumt der nächste Start auf.
+    """
+    temp = os.path.join(os.path.dirname(target), f".glide-json-{os.path.basename(target)}.tmp")
+    try:
+        shutil.copy2(source, temp)
+        with open(temp, "rb+") as copy:
+            os.fsync(copy.fileno())
+        os.replace(temp, target)
+    except OSError:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
+
+
+def keep_copy(path, backup_dir, name):
+    """Bytegleiche Kopie `<name>_<Zeit>.json`; OSError, wenn sie nicht gelingt.
+
+    Liegt derselbe Inhalt dort schon, genügt diese Kopie: Ein wiederholter
+    Start mit derselben defekten Datei soll den Ordner nicht füllen.
+    """
+    with open(path, "rb") as source:
+        raw = source.read()
+    os.makedirs(backup_dir, exist_ok=True)
+    for entry in sorted(os.listdir(backup_dir)):
+        known = os.path.join(backup_dir, entry)
+        if entry.startswith(name + "_") and entry.endswith(".json") and os.path.getsize(known) == len(raw):
+            with open(known, "rb") as source:
+                if source.read() == raw:
+                    return known
+    target = os.path.join(backup_dir, f"{name}_{datetime.now():%Y%m%d_%H%M%S_%f}.json")
+    try:
+        with open(target, "xb") as copy:
+            copy.write(raw)
+            copy.flush()
+            os.fsync(copy.fileno())
+    except OSError:
+        try:
+            os.remove(target)
+        except OSError:
+            pass
+        raise
+    return target
+
+
+class Companion:
+    """Ergebnis von `read_companion`: Wert, Sperrgrund oder Pfad der Defektkopie."""
+
+    __slots__ = ("value", "blocked", "kept")
+
+    def __init__(self, value=None, blocked=None, kept=None):
+        self.value, self.blocked, self.kept = value, blocked, kept
+
+
+def read_companion(path, backup_dir, name, accept, limit=MAX_JSON_BYTES):
+    """Einstellungen oder Vorlagen lesen, ohne sie je still zu verlieren (M6.4).
+
+    Fehlt die Datei, gilt die Vorgabe. Ist sie nicht lesbar oder zu groß, darf
+    diese Sitzung sie nicht überschreiben (`blocked`). Ist ihr Inhalt defekt,
+    entsteht zuerst eine bytegleiche Kopie (`kept`); ohne Kopie bleibt sie gesperrt.
+    `accept` prüft und normalisiert den Inhalt; jeder Fehler darin gilt als Defekt.
+    """
+    try:
+        raw = patient(lambda: read_json(path, limit))
+    except FileNotFoundError:
+        return Companion()
+    except (OSError, SizeLimitError) as exc:
+        return Companion(blocked=exc)
+    except (ValueError, RecursionError):
+        raw = None
+    try:
+        if isinstance(raw, (dict, list)):
+            return Companion(accept(raw))
+    except Exception:
+        # Die Ursache liegt im Inhalt der Datei; sie bleibt als Kopie erhalten.
+        pass
+    try:
+        return Companion(kept=keep_copy(path, backup_dir, name + "_unlesbar"))
+    except OSError as exc:
+        return Companion(blocked=exc)
+
+
+def keep_before_replacing_templates(path, backup_dir, limit=MAX_JSON_BYTES):
+    """Vor dem Schreiben der Vorlagen: Format 1 und defekte Dateien zuerst sichern."""
+    if not os.path.isfile(path):
+        return
+    try:
+        previous = patient(lambda: read_json(path, limit))
+    except SizeLimitError:
+        raise
+    except (ValueError, RecursionError):
+        keep_copy(path, backup_dir, "vorlagen_unlesbar")
+        return
+    if not isinstance(previous, dict) or previous.get("format_version", 1) == 1:
+        keep_copy(path, backup_dir, "vorlagen_vor_format2")
 
 
 class Health:

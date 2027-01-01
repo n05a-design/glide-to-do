@@ -1,6 +1,6 @@
 # Pages and notes – Glide user guide
 
-Status as of 27.12.2026 · Glide 1.4.5 · Task format 27
+Status as of 01.01.2027 · Glide 1.4.6 · Task format 27
 
 **Deutsch:** [Funktionen §8 Seiten, Notizen, Notizbuch, Galerie](../20_FUNKTIONEN.md#8-seiten-notizen-notizbuch-galerie), [Arbeitsmodi und Seitenbedienung](../20_FUNKTIONEN.md#arbeitsmodi-und-seitenbedienung-d55-seit-3450-geliefert), [Aufgaben im Wissen](../20_FUNKTIONEN.md#aufgaben-im-wissen-33315-g29g31g32), [Seiten im Alltag](../20_FUNKTIONEN.md#seiten-im-alltag-33318-g28g09u08) · [Guide contents](README.md) · Previous: [Calendar](05-calendar.md) · Next: [Pinboards](07-pinboards.md)
 
@@ -69,7 +69,7 @@ Right-click a section heading to manage its entries. Use the section menu to exp
 - **Chapter references, search and back navigation:** Links can point directly to a chapter (`glide://list/<id>#<anchor>`); anchors are preserved when saving, in usage locations, and when opening the side view. If a target anchor no longer exists, the page still opens with a visible notice. Global search (`Ctrl/Cmd+O`, and `Ctrl/Cmd+F` while on a page or note) also finds anchored chapters, existing document metadata (without PDF execution), and unsaved text edits in the active editor. Use `Cmd+[`/`Cmd+]` (macOS) or `Ctrl+Alt+Left/Right` (or **View › Navigate back / Navigate forward**) to step back and forward across tasks, pages, chapters and folders. Full `.glideapp` backups preserve anchors; Markdown export does not.
 - **Spell checking status:** Glide Shell provides a portable spell-checking contract (`glide_shell.spellcheck`), but **no live spell-checking engine is currently active inside Glide's page or note editor**.
 
-## Searching the overviews (from source, planned for 1.4.3)
+## Searching the overviews (since 1.4.5)
 
 The overviews for pages, notes, drawings and lists and folders have a search field in the header. It filters as you type. Press Enter to search everywhere. Ctrl+F or ⌘F moves the focus to the field.
 

@@ -71,12 +71,20 @@ with tempfile.TemporaryDirectory(prefix='glide-template-qa-') as tmp:
         assert {entry['id'] for entry in app.load_templates()} == {
             'journal-note', 'journal-gratitude', 'journal-weekly', 'journal-folder'
         }
-        Path(mod.TEMPLATES_FILE).write_bytes(original)
-        saved_copy = mod.shutil.copy2
-        mod.shutil.copy2 = lambda *a, **kw: (_ for _ in ()).throw(OSError('Test: kein Schreibrecht'))
-        assert not app.save_templates() and Path(mod.TEMPLATES_FILE).read_bytes() == original
-        mod.shutil.copy2 = saved_copy
+        # Ohne Sicherungskopie kein Überschreiben: neuer Inhalt, damit keine frühere Kopie genügt.
+        unsaved = json.dumps(custom).encode('utf-8')
+        Path(mod.TEMPLATES_FILE).write_bytes(unsaved)
+        app._companion_guards["templates"].adopt(mod.TEMPLATES_FILE)  # als geladen, nicht als fremde Änderung
+
+        def no_copy(path, mode='r', *a, **kw):
+            if mode == 'xb':
+                raise OSError('Test: kein Schreibrecht')
+            return open(path, mode, *a, **kw)
+        mod.glide_storage.open = no_copy
+        assert not app.save_templates() and Path(mod.TEMPLATES_FILE).read_bytes() == unsaved
+        del mod.glide_storage.open
         assert app.save_templates()
+        assert any(p.read_bytes() == unsaved for p in Path(mod.BACKUP_DIR).glob('vorlagen_vor_format2_*.json'))
         try:
             app.normalize_template_records({'format_version': 999, 'templates': []})
             raise AssertionError('Neueres Format akzeptiert')

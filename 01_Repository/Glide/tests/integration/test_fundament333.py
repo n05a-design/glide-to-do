@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory(prefix='glide-fundament-') as directory:
         payload['version'] = 19
         original = json.dumps(payload, ensure_ascii=False).encode()
         source.write_bytes(original)
+        app._schema_backup_guard.adopt(source)  # gilt als geladener Altbestand, nicht als fremde Änderung
         app._schema20_backup_checked = False
         with patch.object(mod.shutil, 'copy2', side_effect=OSError('Sicherung gesperrt')):
             assert not app.save_items(show_error=False)

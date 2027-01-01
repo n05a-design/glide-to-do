@@ -4,7 +4,7 @@
 
 **Aufgabentitel seit 3.50.5, Nachtrag 06.11.:** Neuanlage und tatsächliches Umbenennen begrenzen auf 40; automatische Übernahmen und explizite neue Duplikate sichern den Originaltitel in Beschreibung/Notiz. Vorlagenquellen und Bestandstitel bei Laden, Metadatenänderung, Sicherungswiederherstellung und Export erhalten. Lange Vorlagen-/Galerienotizen beim Normalisieren nicht abschneiden, damit Originale erhalten bleiben. Die historische vorgesicherte Container-Titelkürzung bleibt gesondert. Datenformat bleibt 26.
 
-Stand 27.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1) · Aufgabenformat 27 · Inhaltsstand damals (16.12.2026): Glide 1.3.1, Glide-System V1.135
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5) · Aufgabenformat 27 · Inhaltsstand damals (16.12.2026): Glide 1.3.1, Glide-System V1.135
 
 **Historischer Formatwechsel 3.44.0 (22.10.2026):** Aufgabenformat 26 (FP-02), FP-01 und WA-27–WA-30 sowie die obersten Einstellungsnamespaces von FP-03/FP-04 wurden als Python-Fassung geliefert. [Datierter Schutznachweis](https://github.com/n05a-design/glide-to-do/blob/2b1ee0fedc32acb3ae1feff26d8848c26a457be6/01_Repository/Glide/tests/qa-3.43.1/schutzrunde_2026-10-18/README.md). Damals konnten Pakete 3.42.0 Format 26 nur lesend öffnen. **Der erste öffentliche Stand 3.50.0 verwendet weiterhin Aufgabenformat 26. Tatsächliche Paketlieferungen und Prüfungen stehen im QA-Bericht.** Aktuelle native/Menschenabnahmen und FP-01-Prüfadapterbefund getrennt im [QA-Bericht](07_QA_BERICHT.md).
 
@@ -165,6 +165,7 @@ Referenz-Fixture: `tests/fixtures/current_v20/reference_v20.json`.
 - **Älteres Format:** wird beim Start umgestellt (`migrate_on_start`), vorher bytegenau und unrotiert gesichert als `backups/liste_vor_format<N>_<Zeitstempel>.json` (`schema_backups.py`). Scheitert die Sicherung, bleibt die Originaldatei unverändert und es wird nicht gespeichert; der nächste Versuch sichert erneut.
 - **Neueres Format oder unbekannte Listenart** (`NewerDataError`): öffnet schreibgeschützt mit leerem Bestand und Grund; nichts wird gespeichert.
 - **Unlesbare Datei:** erst Kopie `backups/liste_unlesbar_<Zeitstempel>.json`, dann darf ein leerer Bestand sie ersetzen; gelingt die Kopie nicht, bleibt die Sitzung schreibgeschützt.
+- **Fremde Änderung bei offener App (M6.5):** Weicht der Inhalt der Bestandsdatei vom zuletzt gelesenen oder geschriebenen Stand ab, entsteht vor dem Speichern eine bytegleiche Kopie im Sicherungsordner, ersatzweise neben der Datei. Ohne Kopie wird nicht überschrieben. Verglichen wird der Inhalt (SHA-256), nicht der Zeitstempel. Keine Zusammenführung, nur die Aufgabendatei.
 - **`data_format_written`** merkt das zuletzt geschriebene Format; ist die Datei älter, warnt Glide (eine ältere Version hat gespeichert oder eine ältere Datei wurde hineinkopiert).
 - **Titelkürzung:** Container-Titel über 40 Zeichen werden beim Laden gekürzt; vorher `backups/liste_vor_titelkuerzung_<Zeitstempel>.json`. Scheitert die Sicherung, bleiben die Titel.
 - Ein beschädigtes Einzelfeld (Checkliste, Verlauf, Ordnerart) fällt auf seinen leeren Wert zurück, statt die Datei unlesbar zu machen.
@@ -173,7 +174,8 @@ Referenz-Fixture: `tests/fixtures/current_v20/reference_v20.json`.
 
 - `backups/liste_backup_*.json` entsteht nur bei geändertem Inhalt (SHA-256 gegen die neueste Sicherung), geprüft im Fünf-Minuten-Takt und bei jedem Speichern nach mindestens zwei Minuten.
 - Aufbewahrung: die zehn neuesten immer, weitere jünger als 30 Minuten, höchstens 40; zusätzlich je Kalendertag der letzte Stand für 14 Tage (`BACKUP_DAILY_DAYS`, zählt nicht gegen die 40).
-- Nie rotiert: `liste_vor_format*`, `liste_unlesbar_*`, `liste_vor_titelkuerzung_*`, `vor_import_*.glidebackup`, `vor_vorschlag_*.glidebackup` (3.35.0), `settings_vor_restore_*.json`, `vorlagen_vor_restore_*.json`.
+- Jede Kopie entsteht unter einem Zwischennamen und erscheint erst vollständig (M6.8). Liegen gebliebene `.glide-json-*.tmp` räumt der nächste Start in Daten- und Sicherungsordner auf.
+- Nie rotiert: `liste_vor_format*`, `liste_unlesbar_*`, `*_fremdaenderung_*` (M6.5: fremder Stand, der bei offenem Glide eintraf), `liste_vor_titelkuerzung_*`, `vor_import_*.glidebackup`, `vor_vorschlag_*.glidebackup` (3.35.0), `settings_vor_restore_*.json`, `vorlagen_vor_restore_*.json`.
 
 ## Backups und Transportwege
 

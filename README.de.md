@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1"><img alt="Glide 1.4.1 herunterladen" src="https://img.shields.io/badge/Glide_1.4.1-herunterladen-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
+  <a href="https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5"><img alt="Glide 1.4.5 herunterladen" src="https://img.shields.io/badge/Glide_1.4.5-herunterladen-FFDC0B?style=for-the-badge&labelColor=15243C"></a>
 </p>
 
 <p align="center">
   Windows · macOS · Linux aus dem Quellcode · Deutsch und Englisch · Open Source<br>
   <a href="#ein-blick-in-glide">Bilder</a> ·
   <a href="#was-glide-kann">Funktionen</a> ·
-  <a href="#neu-in-141">Neu in 1.4.1</a> ·
+  <a href="#neu-in-145">Neu in 1.4.5</a> ·
   <a href="#herunterladen">Installation</a> ·
   <a href="05_Probelisten_Testdaten/Showcase/README.md">Showcase</a> ·
   <a href="CONTRIBUTING.de.md">Mitwirken</a>
@@ -131,17 +131,17 @@ Hell oder dunkel, mit eigener Akzentfarbe und Schrift. Fotos, Linien und Aufgabe
 
 <img alt="Dieselbe Pinnwand „Sommerkino“ in Glide, links im hellen und rechts im dunklen Design." src="01_Repository/Glide/assets/marketing/1.4/glide-1.4-paar-de.webp" width="100%">
 
-### Neu in 1.4.1
+### Neu in 1.4.5
 
-- **Klarere Oberfläche:** Kopfkachel, Karten, Schaltflächen und Dialoge folgen einem gemeinsamen Gestaltungssystem. Titel, Ansichten, Suche und Werkzeuge sitzen zusammen.
-- **Bessere Orientierung:** Listen und Ordner zeigen ein Symbol ihrer Art. „Mehr anzeigen“ blendet Labels, Vorlagen und Papierkorb ein. Die oberste Ebene der Seitenleiste beginnt an einer gemeinsamen Textkante.
-- **Aufgeräumter Inspektor:** Einheitliche Felder und klarere Abschnitte, bei genug Breite in zwei Spalten.
-- **Kürzere Wege:** Archivierte Listen und Ordner holst du direkt in ihrer Kachel zurück. Vorlagen öffnest du über **Datei › Neu anlegen › Aus Vorlage**.
-- **Sauberere Fotos unter Windows und Linux:** Verkleinerte Bilder erscheinen nicht mehr als grobes Mosaik.
-- **Bessere Dialoge und Fokus:** Schnellerfassung und Dialoge öffnen mit dem Cursor im ersten Feld und halten ihre Schaltflächen auch in kleinen Fenstern und bei hoher Skalierung erreichbar.
-- **Kompaktmodus und Skill-Export:** Im Kompaktmodus ist „More“ wieder sichtbar, lange Titel enden mit „…“, das Stundenraster ist auf Englisch übersetzt und „KI-Skill exportieren“ funktioniert auch im fertigen Paket.
+- **Suche:** Notizen, Seiten, Zeichnungen sowie „Listen und Ordner“ haben ein eigenes Suchfeld. Es filtert beim Tippen, Enter sucht überall.
+- **Übersichten:** Objektnamen erscheinen ganz, solange die Zeile Platz bietet. „Verspätet“ und der Eingang in „Heute“ nennen zuerst die Aufgabe, danach den Ort.
+- **Kleine Bildschirme:** Das Hauptfenster passt sich beim Start an. Dialoge halten ihre Schaltflächen auch bei großer Schrift erreichbar.
+- **Eingabefehler** stehen direkt am betroffenen Feld, und der Rahmen zeigt, welches Feld den Fokus hat.
+- **Einstellungen:** Die Karten bleiben beim Wechsel zwischen Kategorien gleich breit. Größe und Lage des Fensters bleiben erhalten.
+- **Geschwindigkeit:** Speichern und Abhaken in großen Aufgabenlisten ist unter Windows messbar schneller.
+- **Behoben:** Aus einer geöffneten Zeichnung wechselt ein Klick in der Seitenleiste wieder zu Listen und Ordnern. Gesperrte Felder bleiben bei dunklem macOS und hellem Design lesbar.
 
-1.4.1 enthält auch die Entwicklungsstände 1.3.0, 1.3.1 und 1.4.0, die nicht veröffentlicht wurden. [Vollständiger Änderungsverlauf](01_Repository/Glide/CHANGELOG.md)
+1.4.5 enthält auch die Entwicklungsstände 1.4.2, 1.4.3 und 1.4.4, die nicht veröffentlicht wurden. [Vollständiger Änderungsverlauf](01_Repository/Glide/CHANGELOG.md)
 
 ## Was Glide bewusst nicht ist
 
@@ -151,7 +151,7 @@ Hell oder dunkel, mit eigener Akzentfarbe und Schrift. Fotos, Linien und Aufgabe
 
 ## Herunterladen
 
-**[Glide 1.4.1 auf GitHub herunterladen](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.1)**
+**[Glide 1.4.5 auf GitHub herunterladen](https://github.com/n05a-design/glide-to-do/releases/tag/v1.4.5)**
 
 Alle Pakete liegen auf der Release-Seite, jeweils mit einer SHA-256-Prüfsumme. Python und alle benötigten Bibliotheken sind enthalten.
 
@@ -163,14 +163,16 @@ Alle Pakete liegen auf der Release-Seite, jeweils mit einer SHA-256-Prüfsumme. 
 | **Linux** und Intel-Macs | [Quellcode](#schnellstart-und-systemanforderungen) | Mit Python starten; ein fertiges Paket gibt es nicht |
 
 > [!IMPORTANT]
-> **Glide 1.4.1 ist eine unsignierte Vorabversion.** Windows und macOS warnen deshalb beim ersten Start. Lade Glide nur von der Release-Seite dieses Projekts und [vergleiche die Prüfsumme](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256), bevor du die Warnung bestätigst.
+> **Glide 1.4.5 ist eine unsignierte Vorabversion, die persönliche Abnahme steht noch aus.** Weil die Pakete nicht signiert sind, warnen Windows und macOS beim ersten Start. Lade Glide nur von der Release-Seite dieses Projekts und [vergleiche die Prüfsumme](01_Repository/Glide/docs/user-guide/02-installation.md#checksum-verification-sha-256), bevor du die Warnung bestätigst.
 >
 > - **Windows:** „Weitere Informationen“ › „Trotzdem ausführen“
 > - **macOS:** „Systemeinstellungen“ › „Datenschutz & Sicherheit“ › „Dennoch öffnen“
 
 **Beim Update:** Lege vorher eine Sicherung an. Deine Inhalte liegen getrennt vom Programm. Ein Rückwechsel auf eine ältere Version ist nicht zugesichert.
 
-**Noch offen:** Eine vollständige Prüfung mit Screenreadern steht aus. Prüfstand und Grenzen beschreibt der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md). Einzelheiten zu jedem Paket stehen in der [Installationsanleitung (Englisch)](01_Repository/Glide/docs/user-guide/02-installation.md).
+**Bekannter Fehler:** Jedes Öffnen der Einstellungen belegt etwas Arbeitsspeicher, der erst beim Beenden frei wird. Gemessen unter Windows: rund 8 MiB nach 120-mal Öffnen und Schließen. Ein Neustart von Glide gibt ihn frei. Eine Korrektur ist für eine Folgeversion vorgesehen.
+
+**Noch offen:** Die persönliche Abnahme und die Leistungsmessung am Mac stehen aus. Nicht geprüft sind die Darstellung mit echter Windows-Skalierung, ein zweiter Monitor, das Mac-Dock und Screenreader. Prüfstand und Grenzen beschreibt der [QA-Bericht](01_Repository/Glide/docs/07_QA_BERICHT.md). Einzelheiten zu jedem Paket stehen in der [Installationsanleitung (Englisch)](01_Repository/Glide/docs/user-guide/02-installation.md).
 
 ## Schnellstart und Systemanforderungen
 
@@ -181,7 +183,7 @@ cd 01_Repository/Glide
 python3 src/glide/app.pyw
 ```
 
-Unter Windows lautet der zweite Befehl `python src\glide\app.pyw`. Das Hauptfenster braucht mindestens **860 × 700 px**, der Kompaktmodus **480 × 560 px**. Weitere Startwege stehen im [technischen Schnellstart](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand).
+Unter Windows lautet der zweite Befehl `python src\glide\app.pyw`. Das Hauptfenster braucht mindestens **860 × 700 px** und verkleinert sich auf kleineren Bildschirmen passend, der Kompaktmodus **480 × 560 px**. Weitere Startwege stehen im [technischen Schnellstart](01_Repository/Glide/README.md#schnellstart-aus-dem-quellstand).
 
 Die Bedienung beschreibt das [Handbuch](01_Repository/Glide/docs/20_FUNKTIONEN.md), auf Englisch der [English user guide](01_Repository/Glide/docs/user-guide/README.md).
 
@@ -229,7 +231,7 @@ Bitte verwende nur künstliche Beispieldaten. Sicherheitslücken meldest du vert
 
 ## Entwicklung und Qualität
 
-Stand 31.12.2026 · Glide 1.4.5 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.1 vom 25.12.2026) · Aufgabenformat 27 · Glide-System V1.141.54 · Glide Shell 0.27.1 · Glide Bento 0.16.2
+Stand 01.01.2027 · Glide 1.4.6 (Entwicklungsstand; veröffentlicht ist die Vorabversion 1.4.5 vom 01.01.2027) · Aufgabenformat 27 · Glide-System V1.141.56 · Glide Shell 0.27.3 · Glide Bento 0.16.2
 
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml"><img alt="Automatische Prüfungen auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/python-app.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml"><img alt="Nativer macOS-Paketbau auf main" src="https://github.com/n05a-design/glide-to-do/actions/workflows/macos-paket.yml/badge.svg?branch=main"></a>

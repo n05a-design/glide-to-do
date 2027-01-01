@@ -21,6 +21,13 @@ import i18n as glide_i18n
 # Je Version höchstens fünf Sätze; neueste Version oben. Eine Version ohne
 # Eintrag zeigt keine Karte.
 CATALOG = {
+    "1.4.6": (
+        "Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert.",
+        "Ändert ein anderes Gerät deine Listen bei offener App, sichert Glide diesen Stand vor dem Speichern.",
+        "Die Seitenliste ist kompakter und zeigt mehr Seiten auf einen Blick.",
+        "Die Einstellungen geben ihren Speicher beim Schließen wieder frei; lange Auswahloptionen brechen in schmalen Fenstern um.",
+        "Aufgaben, Listen, Seiten und Einstellungen bleiben beim Versionswechsel unverändert.",
+    ),
     "1.4.5": (
         "Glide, STEPS und Chess & Chains nutzen jetzt dieselbe geprüfte gemeinsame Framework-Grundlage.",
         "Die Framework-Übernahme sichert Änderungen atomar und stellt bei Schreibfehlern den Ausgangsstand vollständig wieder her.",

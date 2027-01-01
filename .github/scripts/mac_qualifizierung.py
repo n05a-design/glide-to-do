@@ -129,6 +129,9 @@ def plane(schritte: list[dict], stufe: str, runtime_vorhanden: bool, python311: 
                 raise Bedienfehler(f"Ordner aus „{name}“ nicht gefunden")
             plan.append({"name": "Arbeitsordner anlegen", "run": ersetze(name, ordner), "minuten": 0, "env": {}})
             continue
+        # Der lokale Plan setzt keinen separaten Nachtest (Workflow-Standard: keiner).
+        if schritt["if"] == "github.event_name == 'workflow_dispatch' && inputs.nachtest == 'langzeit'":
+            continue
         if schritt["if"]:
             if "github.event_name == 'workflow_dispatch'" not in schritt["if"] or "inputs.vollpruefung" not in schritt["if"]:
                 raise Bedienfehler(f"Unbekannte Bedingung in „{name}“: {schritt['if']}")

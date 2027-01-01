@@ -6,7 +6,7 @@
     "framework_checkpoint": "769fb2d3acd004df",
     "framework_checkpoint_status": "local-candidate-unapproved",
     "framework_checkpoint_bento": "0.16.1",
-    "shell": "0.27.1",
+    "shell": "0.27.3",
     "bento": "0.16.2",
     "framework_checkpoint_source": "b46ce2e49d690a1c0c2b6c97407d087b46660007",
     "framework_checkpoint_tree": "78f161154614450f779d9eb1810e136cc424abc5",

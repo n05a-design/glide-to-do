@@ -1,3 +1,31 @@
+## Glide 1.4.6 – Versionsschnitt am 01.01.2027
+
+Grundstufe im Container (Linux/Xvfb, Python 3.12.13, Tk 9.0.3, künstliche Daten) mit strengem Lieferabgleich bestanden. Skill- und Standprüfung grün. Checkpoint `9d4ee02b…` stammt aus `7bd5e4d2` (Shell 0.27.3, Bento 0.16.2, 76 Dateien), die Framework-Dateien sind seitdem bytegleich. STEPS und Chess & Chains führen ihn auf `main`. Windows, macOS und beide Pakete belegt erst die Vollmatrix auf dem Main-Commit. Persönliche Abnahme, echte Windows-Skalierung, zweiter Monitor, Mac-Dock und Screenreader sind nicht geprüft.
+
+**Schutz beim Start (M6.4, `e0e77afd`):** T433 mit künstlichen Daten, auf `1fe5f206` in allen drei Fällen rot, mit der Korrektur grün. Zugehörige Suiten zu Speicherstatus, Sperre, Wiederanlauf, Wiederherstellung und Vorlagen unter Linux/Tk 8.6 grün.
+
+**Fremde Änderungen und Schreibabbruch (M6.5, M6.6):** Vor jedem Speichern vergleicht Glide den Inhalt der Bestandsdatei mit dem zuletzt selbst gelesenen oder geschriebenen Stand und sichert eine Abweichung als Kopie. T433 deckt das mit fünf Fällen ab, T434 bricht an jeder einzelnen Schreibstelle ab. Linux/Tk 8.6, künstliche Daten. Grenze: nur die Bestandsdatei, keine Zusammenführung beider Stände.
+
+**Freigabe geschlossener Dialoge (Befund aus STEPS, 01.01.2027, behoben):** `SearchField` in `glide_shell/controls.py` entfernte seinen Variablen-Trace nicht und hielt ein geschlossenes Fenster fest, fünf von fünf unter Tk 8.6.14 und 9.0.3. Shell 0.27.3 löst den Trace, in den Galerie-Komponenten bleibt danach nichts zurück. Die echten Dialoge hielten ihr Fenster trotzdem, weil Glide eigene Traces nicht löste: Auf `e2d08d43` blieben bei Komponenten-Galerie, Prompt- und Dokumentenbibliothek je vier von vier Fenstern im Speicher. `form_dialog.trace_while_open` beendet sie mit dem Fenster (29 Stellen). T435 misst die Dialoge der App, vorher rot, danach unter Tk 8.6.14 und 9.0.3 grün. Die Symbolauswahl behält bewusst das zuletzt benutzte Fensterobjekt. Die Shell-Aktualisierungstabelle nennt die ScrollRouter-Korrektur unter 0.27.3, sie kam mit 0.27.2; der Text bleibt wegen des eingefrorenen Checkpoints stehen.
+
+## ScrollRouter – Freigabe geschlossener Fenster am 01.01.2027
+
+Befund aus Chess & Chains (Shell 0.27.1, nur Tk 8.6). tkinter registriert bei `bind_class` zuerst das Tcl-Kommando und bindet danach. Tk 8.6 lehnt `<TouchpadScroll>` ab, das Kommando blieb zurück und hielt über seinen Rückruf Router und Fenster. Auch `ScrollRouter.close()` löste das nicht, weil das Kommando nicht erfasst war. Die zweite Bindung über `toplevel.bind` räumt tkinter beim Zerstören selbst ab.
+
+Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf von fünf Fenstern gehalten, fünf Kommandos übrig, mit und ohne vorheriges `close()`. Unter Tk 9.0.3 und Python 3.14.6 kein Rest. Nach der Korrektur auf beiden null. T393 enthält die Gegenprobe (zwei neue Fälle), sie war auf 0.27.1 unter Tk 8.6 rot und ist ab 0.27.2 auf beiden Fassungen grün. `<TouchpadScroll>` bleibt unter Tk 9 gebunden. Keine Änderung an Bento, Consumer-QA oder öffentlicher Schnittstelle.
+
+## M6 – Fremde Änderungen, Sicherungskopien und Sperrwechsel am 01.01.2027
+
+Linux/Xvfb, Python 3.12.3, Tk 8.6.14, künstliche Daten. Windows und macOS stehen auf diesem Schnitt aus.
+
+- **Fremde Änderung bei offenem Glide (M6.5).** Bisher ersetzte das nächste Speichern einen Stand, den ein Ordnerabgleich inzwischen geschrieben hatte, ohne Hinweis. T433 war dafür auf `1fe5f206` rot. Jetzt liegt der fremde Stand vorher als `*_fremdaenderung_*.json` bei den Sicherungen, mit einer Meldung für alle betroffenen Dateien. Verglichen wird der Inhalt, nicht der Zeitstempel.
+- **Nachgelieferter Bestand.** War die Bestandsdatei beim Start erst halb übertragen und kam der Rest während der Sitzung, ging dieser noch verloren. Eigener T433-Fall, vorher rot.
+- **Sicherungskopien (M6.8).** Ein volles Laufwerk oder ein Abbruch konnte eine halbe `liste_backup_*.json` hinterlassen. Kopien erscheinen jetzt erst vollständig, Gegenprobe in `test_storage_health.py`.
+- **Schreibfehler und Sperrwechsel.** ENOSPC, EACCES und EIO beim Ersetzen aller drei Dateien (T197) und ein fremder Prozess, der die Sperrkennung vor dem Autosave ersetzt (T367). Beide ohne Produktänderung grün.
+- **Abbruch.** T434 beendet Glide hart vor 26 Schreibstellen und lässt jede einzeln scheitern. Mit absichtlich nicht atomarem Schreiben sind beide Fälle rot.
+- **Langzeit.** `dauerlauf.py`, zehn Minuten, 4.015 Punkte, 77 Runden, 14 offene Callbacks, Bestand nach Neuladen unversehrt, keine Befunde. Kein Nachweis für mehrtägigen Betrieb.
+- **Nicht durch diesen Schnitt rot:** `test_settings_glide` (HQA-023) scheitert im Container auch ohne die Änderungen an der Fensterposition. In der Vollmatrix war die Suite auf `e2d08d43` grün.
+
 ## Tempoproben auf GitHub-Macs am 31.12.2026
 
 Drei native Vollläufe endeten in Zeitmessungen: [52965930714](https://github.com/n05a-design/glide-to-do/actions/runs/52965930714) und [53021741259](https://github.com/n05a-design/glide-to-do/actions/runs/53021741259) in `druck_tempo`, [52994632899](https://github.com/n05a-design/glide-to-do/actions/runs/52994632899) in `test_tempo330` (Liste 80,4 ms, Grenze 46,1 ms). Auf demselben Tree bestand `druck_tempo` in 52994632899. Der gemessene Code ist gegenüber dem grünen Volllauf [52964838683](https://github.com/n05a-design/glide-to-do/actions/runs/52964838683) unverändert. Das spricht für Laststörungen des Runners, bewiesen ist die Ursache nicht.

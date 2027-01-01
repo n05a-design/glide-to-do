@@ -8,11 +8,13 @@ ShellButton ohne Rechteck auf Nicht-Kartenflächen.
 
 Aufruf: python3 -B -m unittest tests/unit/test_shell_seitenleiste.py
 """
+import gc
 import pathlib
 import sys
 import tkinter as tk
 from tkinter import ttk
 import unittest
+import weakref
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src" / "glide"))
 
@@ -349,6 +351,48 @@ class ScrollRouterMitTk(unittest.TestCase):
         self.assertEqual(router.areas(), [])
         router.close()
         self.assertEqual(root.bind("<MouseWheel>").strip(), "")
+
+    def test_geschlossene_fenster_werden_vollstaendig_freigegeben(self):
+        """Tk 8.6 lehnt `<TouchpadScroll>` ab; der Versuch darf kein Tcl-Kommando hinterlassen."""
+        root = _tk()
+        self.addCleanup(root.destroy)
+
+        def kommandos():
+            return set(root.tk.splitlist(root.tk.call("info", "commands")))
+
+        def zyklus(vorher_schliessen):
+            fenster = tk.Toplevel(root)
+            text = tk.Text(fenster)
+            text.pack()
+            router = ScrollRouter.for_widget(fenster)
+            router.register(text)
+            root.update()
+            if vorher_schliessen:
+                router.close()
+            verweise = weakref.ref(fenster), weakref.ref(router)
+            fenster.destroy()
+            return verweise
+
+        for vorher_schliessen in (False, True):
+            with self.subTest(vorher_schliessen=vorher_schliessen):
+                zyklus(vorher_schliessen)
+                gc.collect()
+                vorher = kommandos()
+                verweise = [v for _ in range(5) for v in zyklus(vorher_schliessen)]
+                gc.collect()
+                self.assertEqual(sorted(kommandos() - vorher), [], "verbliebene Tcl-Kommandos")
+                self.assertEqual(sum(v() is not None for v in verweise), 0, "gehaltene Fenster oder Router")
+
+    def test_touchpad_ist_genau_bei_unterstuetzung_gebunden(self):
+        root = _tk()
+        self.addCleanup(root.destroy)
+        router = ScrollRouter(root)
+        self.addCleanup(router.close)
+        erwartet = {"<MouseWheel>", "<Button-4>", "<Button-5>"}
+        if tk.TkVersion >= 9:
+            erwartet.add("<TouchpadScroll>")
+        self.assertEqual({folge for folge, _ in router._probe_bindings}, erwartet)
+        self.assertEqual({folge for folge, _ in router._bindings} - {"<Map>", "<Enter>", "<FocusIn>"}, erwartet)
 
     def test_bindtags_eigene_bindung_und_verschachtelte_kinder(self):
         root = _tk()
