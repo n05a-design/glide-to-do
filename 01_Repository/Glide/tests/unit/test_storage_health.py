@@ -25,17 +25,36 @@ class StorageHealthTests(unittest.TestCase):
             source.write_bytes(b"ganzer Stand")
             target.parent.mkdir()
 
-            def half(_source, destination, **_):
-                Path(destination).write_bytes(b"ganz")
+            def half(_source, destination, *_):
+                destination.write(b"ganz")
                 self.assertFalse(target.exists())
                 raise OSError("kein Platz")
-            with patch.object(storage.shutil, "copy2", side_effect=half), self.assertRaises(OSError):
+            with patch.object(storage.shutil, "copyfileobj", side_effect=half), self.assertRaises(OSError):
                 storage.copy_whole(source, target)
             self.assertEqual(list(target.parent.iterdir()), [])
             storage.copy_whole(source, target)
             self.assertEqual(target.read_bytes(), b"ganzer Stand")
             self.assertEqual([p.name for p in target.parent.iterdir()], [target.name])
             self.assertEqual(target.stat().st_mtime_ns, source.stat().st_mtime_ns)
+
+    def test_copy_of_a_read_only_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, target = Path(directory) / "liste.json", Path(directory) / "kopie.json"
+            source.write_bytes(b"Stand")
+            source.chmod(0o444)
+            storage.copy_whole(source, target)
+            self.assertEqual(target.read_bytes(), b"Stand")
+            for path in (source, target):
+                path.chmod(0o644)
+
+    def test_kept_copy_respects_the_size_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, backups = Path(directory) / "liste.json", Path(directory) / "backups"
+            source.write_bytes(b"x" * 11)
+            with self.assertRaises(storage.SizeLimitError):
+                storage.keep_copy(source, backups, "liste", 10)
+            self.assertFalse(backups.exists())
+            self.assertEqual(Path(storage.keep_copy(source, backups, "liste", 11)).read_bytes(), source.read_bytes())
 
     def test_json_boundary_and_unicode(self):
         raw = json.dumps({"text": "Größe"}, ensure_ascii=False).encode("utf-8")

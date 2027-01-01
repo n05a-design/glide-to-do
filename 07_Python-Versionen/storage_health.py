@@ -87,9 +87,13 @@ def copy_whole(source, target):
     """
     temp = os.path.join(os.path.dirname(target), f".glide-json-{os.path.basename(target)}.tmp")
     try:
-        shutil.copy2(source, temp)
-        with open(temp, "rb+") as copy:
+        # Rechte erst nach dem fsync übernehmen: Eine schreibgeschützte Quelle
+        # machte sonst schon die Zwischendatei unbeschreibbar.
+        with open(source, "rb") as original, open(temp, "wb") as copy:
+            shutil.copyfileobj(original, copy)
+            copy.flush()
             os.fsync(copy.fileno())
+        shutil.copystat(source, temp)
         os.replace(temp, target)
     except OSError:
         try:
@@ -99,14 +103,16 @@ def copy_whole(source, target):
         raise
 
 
-def keep_copy(path, backup_dir, name):
-    """Bytegleiche Kopie `<name>_<Zeit>.json`; OSError, wenn sie nicht gelingt.
+def keep_copy(path, backup_dir, name, limit=MAX_JSON_BYTES):
+    """Bytegleiche Kopie `<name>_<Zeit>.json`; OSError, wenn sie nicht gelingt, SizeLimitError über `limit`.
 
     Liegt derselbe Inhalt dort schon, genügt diese Kopie: Ein wiederholter
     Start mit derselben defekten Datei soll den Ordner nicht füllen.
     """
     with open(path, "rb") as source:
-        raw = source.read()
+        check_size(os.fstat(source.fileno()).st_size, limit)
+        raw = source.read(limit + 1)
+    check_size(len(raw), limit)
     os.makedirs(backup_dir, exist_ok=True)
     for entry in sorted(os.listdir(backup_dir)):
         known = os.path.join(backup_dir, entry)
@@ -161,8 +167,8 @@ def read_companion(path, backup_dir, name, accept, limit=MAX_JSON_BYTES):
         # Die Ursache liegt im Inhalt der Datei; sie bleibt als Kopie erhalten.
         pass
     try:
-        return Companion(kept=keep_copy(path, backup_dir, name + "_unlesbar"))
-    except OSError as exc:
+        return Companion(kept=keep_copy(path, backup_dir, name + "_unlesbar", limit))
+    except (OSError, SizeLimitError) as exc:
         return Companion(blocked=exc)
 
 
@@ -175,10 +181,10 @@ def keep_before_replacing_templates(path, backup_dir, limit=MAX_JSON_BYTES):
     except SizeLimitError:
         raise
     except (ValueError, RecursionError):
-        keep_copy(path, backup_dir, "vorlagen_unlesbar")
+        keep_copy(path, backup_dir, "vorlagen_unlesbar", limit)
         return
     if not isinstance(previous, dict) or previous.get("format_version", 1) == 1:
-        keep_copy(path, backup_dir, "vorlagen_vor_format2")
+        keep_copy(path, backup_dir, "vorlagen_vor_format2", limit)
 
 
 class Health:
