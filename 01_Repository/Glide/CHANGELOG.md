@@ -2,8 +2,9 @@
 
 ## 1.4.6 – 01.01.2027
 
-Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.56, Shell 0.27.2, Bento 0.16.2, Skill 1.6, Formate 27/2/2/2. Enthält aus M6 die Prompt-Vorlagen und den Schutz nicht lesbarer Dateien. M6 ist damit nicht abgeschlossen.
+Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.56, Shell 0.27.3, Bento 0.16.2, Skill 1.6, Formate 27/2/2/2. Enthält aus M6 die Prompt-Vorlagen und den Schutz nicht lesbarer Dateien. M6 ist damit nicht abgeschlossen.
 
+- G6: SearchField entfernt beim Schließen den Schreib-Trace und gibt das Fenster frei.
 - Sind Einstellungen, Vorlagen oder der Bestand beim Start kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt diese Sitzung sie nicht. Bisher lud Glide Vorgaben und ersetzte die Datei beim nächsten Speichern (M6.4).
 - Beschädigte Einstellungen und Vorlagen sichert Glide zuerst als unveränderte Kopie im Sicherungsordner und meldet das. Ohne Kopie wird nicht überschrieben.
 - Die Seitenliste ist kompakter: 28 statt 34 Pixel je Zeile bei normaler Schrift. Zeile und Stern wachsen mit der Schriftgröße mit.
