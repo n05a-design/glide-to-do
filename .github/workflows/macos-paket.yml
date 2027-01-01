@@ -20,7 +20,7 @@ on:
         description: 'Gezielte native Nachprüfung vor Paketbau; keine Vollabnahme'
         type: choice
         default: keiner
-        options: [keiner, kompakt_fokus, seitenkarten_arbeitsmodi, hauptansichten143]
+        options: [keiner, kompakt_fokus, seitenkarten_arbeitsmodi, hauptansichten143, langzeit]
   workflow_call:
     # Gleiche Vorgaben wie beim manuellen Start: Aufrufe aus python-app.yml
     # (auch bei dessen workflow_dispatch) und release.yml bauen nur das Paket.
@@ -203,6 +203,27 @@ jobs:
           probe minimum tests/integration/test_mindestgroesse330.py
           grep '^test_mindestgroesse330: OK' "$RUNNER_TEMP/glide-macos-143-minimum.log"
 
+      - name: Langzeitbetrieb und Datenschutz bei Abbruch nativ prüfen (M6.11)
+        if: github.event_name == 'workflow_dispatch' && inputs.nachtest == 'langzeit'
+        run: |
+          set -eu
+          nativ() {
+            name="$1"
+            shift
+            "$QA_PYTHON" -B tests/tools/macos_desktop.py --breite 1920 --hoehe 1080 \
+              --protokoll "$RUNNER_TEMP/glide-macos-m6-$name-desktop.json" -- \
+              "$QA_PYTHON" -B "$@" > "$RUNNER_TEMP/glide-macos-m6-$name.log" 2>&1 || {
+                cat "$RUNNER_TEMP/glide-macos-m6-$name.log"
+                return 1
+              }
+            tail -n 20 "$RUNNER_TEMP/glide-macos-m6-$name.log"
+          }
+          nativ T433 tests/integration/test_begleitdateien_schutz.py
+          nativ T434 tests/integration/test_schreibstellen.py
+          nativ dauerlauf tests/tools/dauerlauf.py --minuten 10 --aufgaben 4000 --ziel "$RUNNER_TEMP/glide-macos-m6-dauerlauf.json"
+          # Einordnung auf dem Runner; die M5-Referenzmessung am eigenen Mac ersetzt sie nicht.
+          nativ messung scripts/pflege/messung_performance.py --items 5000 --json "$RUNNER_TEMP/glide-macos-m6-messung.json"
+
       - name: Externen Kompaktfokus gezielt nachprüfen
         id: kompakt_pruefung
         if: github.event_name == 'workflow_dispatch' && (inputs.vollpruefung || inputs.nachtest != 'keiner')
@@ -326,6 +347,7 @@ jobs:
           path: |
             ${{ runner.temp }}/glide-macos-voll
             ${{ runner.temp }}/glide-macos-143-*
+            ${{ runner.temp }}/glide-macos-m6-*
             ${{ runner.temp }}/glide-macos-desktop.json
             ${{ runner.temp }}/glide-macos-bedienung-desktop.json
             ${{ runner.temp }}/glide-macos-bedienung.log

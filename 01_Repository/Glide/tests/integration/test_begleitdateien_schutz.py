@@ -194,6 +194,30 @@ def fall_fremde_aenderung(s):
     return "Fremder Stand vor dem Überschreiben gesichert und gemeldet; ohne Kopie wird nicht gespeichert"
 
 
+def fall_fremde_begleitdateien(s):
+    """M6.5: Der Abgleich ersetzt Einstellungen und Vorlagen, während Glide offen ist."""
+    app = s.start()
+    app.settings["daily_capacity_minutes"] = 218
+    assert s.alles_speichern() == (True, True, True) and not s.meldungen, s.meldungen
+    fremd = {}
+    for ziel, alt, neu in ((s.einstellungen, "218", "333"), (s.vorlagen, EIGENE, "Vorlage von Rechner B")):
+        text = ziel.read_text(encoding="utf-8")
+        assert alt in text
+        ziel.write_text(text.replace(alt, neu), encoding="utf-8")
+        fremd[ziel] = ziel.read_bytes()
+    assert s.alles_speichern() == (True, True, True)
+    for _ in range(5):
+        s.root.update()
+    for ziel, name in ((s.einstellungen, "einstellungen"), (s.vorlagen, "vorlagen")):
+        assert [p.read_bytes() for p in s.sicherungen.glob(name + "_fremdaenderung_*.json")] == [fremd[ziel]], name
+    assert len(s.meldungen) == 1 and all(
+        name + "_fremdaenderung_" in s.meldungen[0][2] for name in ("einstellungen", "vorlagen")), s.meldungen
+    assert s.alles_speichern() == (True, True, True) and len(s.meldungen) == 1
+    app.on_close()
+    assert json.loads(s.einstellungen.read_text(encoding="utf-8"))["daily_capacity_minutes"] == 218
+    return "Fremde Einstellungen und Vorlagen gesichert und in einer Meldung genannt"
+
+
 def fall_spaet_eingetroffen(s):
     """M6.5: Beim Start ist die Datei noch unvollständig; der Abgleich liefert den ganzen Bestand später nach."""
     ganz = s.daten.read_bytes()
@@ -214,7 +238,8 @@ def fall_spaet_eingetroffen(s):
 
 
 FAELLE = {"kurz_belegt": fall_kurz_belegt, "gesperrt": fall_gesperrt, "defekt": fall_defekt,
-          "fremde_aenderung": fall_fremde_aenderung, "spaet_eingetroffen": fall_spaet_eingetroffen}
+          "fremde_aenderung": fall_fremde_aenderung, "spaet_eingetroffen": fall_spaet_eingetroffen,
+          "fremde_begleitdateien": fall_fremde_begleitdateien}
 
 
 def main():

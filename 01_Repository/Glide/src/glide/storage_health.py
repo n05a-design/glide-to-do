@@ -4,6 +4,7 @@ from datetime import datetime
 import errno
 import json
 import os
+import shutil
 import time
 import i18n as glide_i18n
 
@@ -76,6 +77,26 @@ def patient(operation, seconds=None, *, clock=time.monotonic, sleep=time.sleep):
                 raise
         sleep(pause)
         pause = min(0.2, pause * 2)
+
+
+def copy_whole(source, target):
+    """Kopie samt Zeitstempel, die erst vollständig unter ihrem Namen erscheint (M6.8).
+
+    Abbruch oder volles Laufwerk hinterließen sonst eine halbe Sicherung, die
+    wie eine gültige aussieht. Die Zwischendatei räumt der nächste Start auf.
+    """
+    temp = os.path.join(os.path.dirname(target), f".glide-json-{os.path.basename(target)}.tmp")
+    try:
+        shutil.copy2(source, temp)
+        with open(temp, "rb+") as copy:
+            os.fsync(copy.fileno())
+        os.replace(temp, target)
+    except OSError:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
 
 
 def keep_copy(path, backup_dir, name):

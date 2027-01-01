@@ -173,7 +173,8 @@ Referenz-Fixture: `tests/fixtures/current_v20/reference_v20.json`.
 
 - `backups/liste_backup_*.json` entsteht nur bei geändertem Inhalt (SHA-256 gegen die neueste Sicherung), geprüft im Fünf-Minuten-Takt und bei jedem Speichern nach mindestens zwei Minuten.
 - Aufbewahrung: die zehn neuesten immer, weitere jünger als 30 Minuten, höchstens 40; zusätzlich je Kalendertag der letzte Stand für 14 Tage (`BACKUP_DAILY_DAYS`, zählt nicht gegen die 40).
-- Nie rotiert: `liste_vor_format*`, `liste_unlesbar_*`, `liste_vor_titelkuerzung_*`, `vor_import_*.glidebackup`, `vor_vorschlag_*.glidebackup` (3.35.0), `settings_vor_restore_*.json`, `vorlagen_vor_restore_*.json`.
+- Jede Kopie entsteht unter einem Zwischennamen und erscheint erst vollständig (M6.8). Liegen gebliebene `.glide-json-*.tmp` räumt der nächste Start in Daten- und Sicherungsordner auf.
+- Nie rotiert: `liste_vor_format*`, `liste_unlesbar_*`, `*_fremdaenderung_*` (M6.5: fremder Stand, der bei offenem Glide eintraf), `liste_vor_titelkuerzung_*`, `vor_import_*.glidebackup`, `vor_vorschlag_*.glidebackup` (3.35.0), `settings_vor_restore_*.json`, `vorlagen_vor_restore_*.json`.
 
 ## Backups und Transportwege
 

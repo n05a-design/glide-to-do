@@ -74,6 +74,7 @@ with tempfile.TemporaryDirectory(prefix='glide-template-qa-') as tmp:
         # Ohne Sicherungskopie kein Überschreiben: neuer Inhalt, damit keine frühere Kopie genügt.
         unsaved = json.dumps(custom).encode('utf-8')
         Path(mod.TEMPLATES_FILE).write_bytes(unsaved)
+        app._companion_guards["templates"].adopt(mod.TEMPLATES_FILE)  # als geladen, nicht als fremde Änderung
 
         def no_copy(path, mode='r', *a, **kw):
             if mode == 'xb':

@@ -29,6 +29,7 @@ Glide ist ein lokaler Desktop-Arbeitsplatz, der Aufgabenverwaltung, Tagesplanung
 - **Einstellungen:** Der Speicher wird beim Schließen wieder frei. Lange Auswahloptionen brechen in schmalen Fenstern um.
 - **Prompt-Bibliothek:** „Als Vorlage speichern“ sichert die Vorlage sofort, auch während der Vorlagenbestand bearbeitet wird.
 - **Schutz deiner Dateien beim Start:** Sind Einstellungen, Vorlagen oder der Bestand kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt Glide sie in dieser Sitzung nicht. Beschädigte Einstellungen und Vorlagen liegen danach als unveränderte Kopie im Sicherungsordner, Glide startet dort mit den Vorgaben und meldet das.
+- **Schutz bei Änderungen von außen:** Ändert ein anderes Gerät oder Programm Bestand, Einstellungen oder Vorlagen, während Glide offen ist, sichert Glide diesen Stand vor dem nächsten Speichern als `liste_`, `einstellungen_` oder `vorlagen_fremdaenderung_*.json` im Sicherungsordner und nennt den Ablageort in einer Meldung. Gespeichert wird der in Glide geöffnete Stand. Gelingt keine Sicherung, wird nicht überschrieben. Beide Stände werden nicht zusammengeführt. Den anderen Bestand öffnet Datei › Sicherung › „Aufgabensicherung laden …“.
 
 ### Entwicklungsschritte des unveröffentlichten Kandidaten 1.3.0
 

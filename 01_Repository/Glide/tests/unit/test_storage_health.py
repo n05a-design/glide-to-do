@@ -19,6 +19,24 @@ class StorageHealthTests(unittest.TestCase):
             self.assertEqual(storage.json_size(text, newline),
                              len(text.replace("\n", newline).encode("utf-8")))
 
+    def test_copy_appears_only_complete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, target = Path(directory) / "a.json", Path(directory) / "b" / "liste_backup_1.json"
+            source.write_bytes(b"ganzer Stand")
+            target.parent.mkdir()
+
+            def half(_source, destination, **_):
+                Path(destination).write_bytes(b"ganz")
+                self.assertFalse(target.exists())
+                raise OSError("kein Platz")
+            with patch.object(storage.shutil, "copy2", side_effect=half), self.assertRaises(OSError):
+                storage.copy_whole(source, target)
+            self.assertEqual(list(target.parent.iterdir()), [])
+            storage.copy_whole(source, target)
+            self.assertEqual(target.read_bytes(), b"ganzer Stand")
+            self.assertEqual([p.name for p in target.parent.iterdir()], [target.name])
+            self.assertEqual(target.stat().st_mtime_ns, source.stat().st_mtime_ns)
+
     def test_json_boundary_and_unicode(self):
         raw = json.dumps({"text": "Größe"}, ensure_ascii=False).encode("utf-8")
         with tempfile.TemporaryDirectory() as directory:

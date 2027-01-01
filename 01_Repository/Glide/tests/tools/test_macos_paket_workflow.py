@@ -89,12 +89,22 @@ class MacWorkflowTests(unittest.TestCase):
         self.assertIn("two_toolbar_rows_have_one_height", step)
         self.assertIn("${{ runner.temp }}/glide-macos-143-*", self.source)
 
+    def test_long_run_is_manual_and_stops_on_findings(self):
+        step = self.source.split("- name: Langzeitbetrieb", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.nachtest == 'langzeit'", step)
+        self.assertIn("set -eu", step)
+        self.assertIn("return 1", step)
+        self.assertIn("tests/tools/dauerlauf.py --minuten 10 --aufgaben 4000", step)
+        for name in ("test_begleitdateien_schutz.py", "test_schreibstellen.py"):
+            self.assertIn(name, step)
+        self.assertIn("${{ runner.temp }}/glide-macos-m6-*", self.source)
+
     def test_all_shell_steps_have_valid_syntax_without_running_commands(self):
         executable = shell()
         if executable is None:
             self.skipTest("Keine lokale Bash für Shell-Syntaxprüfung verfügbar")
         blocks = list(run_blocks(self.source))
-        self.assertEqual(len(blocks), 15)
+        self.assertEqual(len(blocks), 16)
         with tempfile.TemporaryDirectory() as directory:
             for index, block in enumerate(blocks):
                 path = Path(directory) / f"step-{index}.sh"

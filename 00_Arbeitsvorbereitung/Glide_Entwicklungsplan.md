@@ -166,6 +166,25 @@ Die Aufwandsspannen sind effektive Arbeitsstunden. Sitzungsübergreifender Ist-A
 | **M6-P3** | M6.6 Crash/Abbruch, M6.7 Wiederherstellung, M6.8 Sicherungen/Rückkehr | `test_wiederanlauf.py`, `test_wiederherstellung_vollstaendig.py`, `test_sicherungszentrale.py`, `test_abdeckung_wiederherstellung.py` | Windows geprüft mit echtem Abbruch nach Autosave und Wiederanlauf. Weiterer Umfang einschließlich Abbruch mitten in der Sitzung (`SessionGuard`), Vollwiederherstellung inkl. Anhängen/Pinnwänden/Pixelbildern und Rückkehr nach Vorab-Sicherung. |
 | **M6-P4** | M6.9 Lifecycle, M6.10 Plattformstabilität, M6.11 Langzeitbetrieb, M6.12 Pflichtmatrix | `test_abbauvertrag.py`, `test_background_shutdown.py`, `test_app_host_sigterm.py`, `test_schutzrunde.py`, `stability_50.json` | Windows auf 561b6a53. Fensterabbau, Hintergrundaufgaben, Wiederanlauf und Sicherungszentrale geprüft. 50 Tagesplan-/Listenwechsel mit Speichern, 238 Widgets und 7–9 Timer. POSIX/Aqua, vollständige Pflichtmatrix und persönliche Abnahme separat offen. |
 
+##### M6 – Stand je Anforderung (01.01.2027)
+
+Linux/Xvfb mit Tk 8.6 und künstlichen Daten, sofern nichts anderes steht. Der native Nachweis für Windows und macOS folgt gebündelt mit der Vollmatrix dieses Schnitts.
+
+| ID | Anforderung | Umgesetzt und geprüft | Offen |
+|---|---|---|---|
+| M6.1 | Persistenz | `test_datenintegritaet`, `test_format27`, `test_fundament333` grün | – |
+| M6.2 | Undo/Redo | 20 Rücknahmen und 20 Wiederholungen nach Migration mit Neustart (`test_format27_migration`), `test_wiederholen`, `test_fortsetzung33311`, `test_mutationsreste` grün | – |
+| M6.3 | Migration | 26 → 27 mit zwölf Ebenen, täglicher Wiederholung und Zeichnung, `test_altfassung_format27` grün | – |
+| M6.4 | Speicher- und Schreibfehler | Schutz beim Start (T433), ENOSPC, EACCES und EIO an allen drei Dateien (T197), Scheitern jeder Schreibstelle (T434) | – |
+| M6.5 | Sperren und Konflikte | Fremder Stand von Bestand, Einstellungen und Vorlagen wird vor dem Überschreiben gesichert (T433), Sperrwechsel vor dem Autosave (T367) | Kein Zusammenführen zweier Stände. Zwischen Vergleich und Ersetzen bleiben Millisekunden |
+| M6.6 | Abbruch | Harter Abbruch vor 26 Schreibstellen, Neustart vollständig (T434), `test_wiederanlauf` | – |
+| M6.7 | Wiederherstellung | Vollsicherung mit Anhängen, Pinnwänden und Bildern (`test_wiederherstellung_vollstaendig`), Rückkehr nach Vorabsicherung (`test_sicherungszentrale`) | – |
+| M6.8 | Sicherungen | Kopien erscheinen erst vollständig, Rotation unverändert | – |
+| M6.9 | Lifecycle | `test_abbauvertrag`, `test_background_shutdown`, `test_app_host_sigterm`, `test_schutzrunde` grün | – |
+| M6.10 | Plattformen | Linux grün | Windows und macOS auf diesem Schnitt |
+| M6.11 | Langzeitbetrieb | Zehn Minuten, 4.015 Punkte, 77 Runden ohne Befund. Windows zuletzt auf 71944602 | macOS über `nachtest: langzeit`, mehrtägiger Betrieb in M7 |
+| M6.12 | Pflichtmatrix | Grundstufe grün | Vollmatrix auf diesem Schnitt |
+
 **Phase III.** P01–P04 und P06 bleiben in M4, P09–P10 in M3/M4, P11–P13 in M5, P14–P15 und P23 in M1/M6, P19/P21/P22/P24 in den jeweiligen Qualitäts- und Liefergates bis M7. P05/M15, neue PDF-Funktionen aus P07, P08, P16–P18 und P20 bleiben als Bestand oder Backlog im [Phase-III-Register](Glide_Phase3_Register.md#pakete). Bestehende visuelle, KI- und Exportfunktionen bleiben Gegenstand der Regressionstests. Neue Produktfunktionen, Kanban-/Mindmap-Erweiterungen, neue Vorlagen- und PDF-Systeme, Marketing und neue Cloud-Dienste liegen hinter M7.
 
 **Nächster Arbeitsschritt (historischer M2-Hinweis: PR #253 gemergt; maßgeblich ist jetzt Abschnitt [D104 Runtime-Integration](#d104-runtime-integration-16122026)).** Danach sind die M2-Nachläufe E07A für STEPS und E07B für Chess & Chains einzeln auf Basis eines qualifizierten und freigegebenen Checkpoints freizugeben. D116 führt die Standardsymbole als eigenen Folgeauftrag.
