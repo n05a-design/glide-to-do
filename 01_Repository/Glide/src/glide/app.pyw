@@ -50461,6 +50461,7 @@ class ListApp:
         self._schema20_backup_checked = False
         self._history_replacement = None
         if not os.path.exists(SAVE_FILE):
+            self._schema_backup_guard.adopt(SAVE_FILE, "")  # Trifft sie vor dem Speichern ein, ist sie fremd.
             self.start_with_empty_dataset()
             self.save_items()
             self._recovery_loaded = not self.dirty
@@ -50497,10 +50498,11 @@ class ListApp:
     def read_save_file(self):
         """Lesephase von `load_items`: Datei lesen und normalisieren, ohne Oberfläche."""
         with open(SAVE_FILE, "rb") as file:
+            # Auch ein defekter Stand gilt als gesehen: Liefert ein Abgleich später den ganzen nach, fällt er auf.
+            self._schema_backup_guard.adopt(SAVE_FILE, hashlib.file_digest(file, "sha256").hexdigest())
+            file.seek(0)
             data = glide_storage.read_stream(file, self.MAX_BACKUP_DATA_BYTES)
             self._schema_backup_guard.observe(SAVE_FILE, data, os.fstat(file.fileno()))
-            file.seek(0)
-            self._schema_backup_guard.adopt(SAVE_FILE, hashlib.file_digest(file, "sha256").hexdigest())
         self.lists, active_id_from_file = self.normalize_lists_data(data)
         return data, active_id_from_file
 
