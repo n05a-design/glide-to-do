@@ -18,7 +18,9 @@ Linux/Xvfb, künstliche Fenster. Vorher unter Tk 8.6.14 und Python 3.12.3: fünf
 
 ## M6 – Fremde Änderungen, Sicherungskopien und Sperrwechsel am 01.01.2027
 
-Linux/Xvfb, Python 3.12.3, Tk 8.6.14, künstliche Daten. Die Vollmatrix [53176497728](https://github.com/n05a-design/glide-to-do/actions/runs/53176497728) auf `550eb85d` (Linux, Windows, beide Pakete) ist grün.
+Entwickelt unter Linux/Xvfb, Python 3.12.3, Tk 8.6.14, künstliche Daten. Linux und Windows mit Tk 9.1 samt beiden Paketen belegt die [Vollmatrix 53176497728](https://github.com/n05a-design/glide-to-do/actions/runs/53176497728).
+
+**macOS nativ** (GitHub-Runner arm64, Python 3.14.5, Tk 9.1, [Mac-Lauf 53166139190](https://github.com/n05a-design/glide-to-do/actions/runs/53166139190)): T433 und T434 bestanden, 28 Abbruchstellen und 12 Schreibfehler. Dauerlauf zehn Minuten, 85 Runden, 14 offene Callbacks, keine Befunde. Zur Einordnung bei 5.000 Aufgaben: Startseite 349 ms, Liste 389 ms, Tabelle 161 ms im Median. Das ersetzt die Referenzmessung am eigenen Mac nicht. Die vollständige native Mac-Prüfung lief auf diesem Stand nicht.
 
 - **Fremde Änderung bei offenem Glide (M6.5).** Bisher ersetzte das nächste Speichern einen Stand, den ein Ordnerabgleich inzwischen geschrieben hatte, ohne Hinweis. T433 war dafür auf `1fe5f206` rot. Jetzt liegt der fremde Stand vorher als `*_fremdaenderung_*.json` bei den Sicherungen, mit einer Meldung für alle betroffenen Dateien. Verglichen wird der Inhalt, nicht der Zeitstempel.
 - **Nachgelieferter Bestand.** War die Bestandsdatei beim Start erst halb übertragen und kam der Rest während der Sitzung, ging dieser noch verloren. Eigener T433-Fall, vorher rot.
