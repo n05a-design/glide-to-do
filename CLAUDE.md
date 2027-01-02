@@ -47,3 +47,5 @@ Sprache: Deutsch für interne Antworten und autoritative Projektdokumente. Öffe
 Aktiver Projektpfad `Github/glide-to-do`.
 
 Größere Feature-Pakete sind seit 07.10.2026 beauftragt; Umfang und Folgepakete im [Entwicklungsplan §4.4](00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md#44-größere-umsetzungspakete-auftrag-07102026). D51 bündelt mehrere Pakete je Phase: ein gemeinsamer eingefrorener Volllauf am Phasenende, gezielte Teilprüfungen bleiben Pflicht. E-P1–E-P5 sind noch offene Auswahlvorlagen.
+
+[SHAYE Build & Release Standard V1](SHAYE_BUILD_STANDARD.md) gilt für Paketbau, eigenständige Paketprüfung und Übergabe.

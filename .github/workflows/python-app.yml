@@ -49,7 +49,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: glide-pruefung-${{ github.ref }}-${{ github.event.inputs.bereich || 'voll' }}
+  group: glide-pruefung-${{ github.event_name }}-${{ github.ref }}-${{ github.event.inputs.bereich || 'voll' }}
   # Auf entwicklung läuft eine begonnene Vollprüfung zu Ende; von wartenden
   # Läufen behält GitHub nur den neuesten.
   cancel-in-progress: ${{ github.ref != 'refs/heads/entwicklung' }}

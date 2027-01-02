@@ -1,0 +1,40 @@
+name: Python delivery
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [codex/shaye-build-v1]
+    paths: [.github/workflows/python-delivery.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package/Glide" "$RUNNER_TEMP/delivery"
+          git archive "$GITHUB_SHA:01_Repository/Glide" | tar xf - -C "$RUNNER_TEMP/package/Glide"
+          cd "$RUNNER_TEMP/package/Glide"
+          test -s LICENSE.md && test -s README.md && test -s src/glide/app.pyw
+          printf '%s\n' '#!/bin/sh' 'set -eu' 'cd "$(dirname "$0")"' 'exec python3 src/glide/app.pyw "$@"' > Start.sh
+          chmod +x Start.sh
+          printf '%s\r\n' '@cd /d "%~dp0"' '@python src\glide\app.pyw %*' > Start.cmd
+          jq -n --arg version "$(cat VERSION)" --arg system "$(cat GLIDE_SYSTEM_VERSION)" --arg sha "$GITHUB_SHA" '{version:$version,system:$system,commit:$sha}' > build.json
+          name="Glide-$(cat VERSION)-$GITHUB_SHA-python"
+          cd ..
+          zip -qr "../delivery/$name.zip" Glide
+          cd ../delivery
+          unzip -tq "$name.zip"
+          sha256sum *.zip > SHA256SUMS
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ runner.temp }}/delivery/
+          retention-days: 14
+          if-no-files-found: error

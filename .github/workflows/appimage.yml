@@ -1,0 +1,55 @@
+name: AppImage qualification
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Build All Platforms run ID
+        required: true
+        type: string
+  push:
+    branches: [codex/shaye-build-v1]
+    paths: [.github/workflows/appimage.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      RUN: ${{ inputs.run || '53334826914' }}
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and .path==".github/workflows/build-all.yml" and .conclusion=="success" and (.event=="workflow_dispatch" or .event=="push")' run.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RUN }}
+          pattern: 'Glide-linux-*'
+          merge-multiple: true
+      - run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools xvfb xauth
+          tar xzf *.tar.gz
+          mv Glide AppDir
+          printf '%s\n' '#!/bin/sh' 'exec "$APPDIR/Glide" "$@"' > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          curl -fsSL --retry 3 https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 -o runtime
+          echo '2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime' | sha256sum -c -
+          curl -fsSL https://raw.githubusercontent.com/AppImage/type2-runtime/dd6cebedcbddde9c82f89b011e8e1d40b6e43868/LICENSE -o AppDir/runtime-LICENSE
+          mksquashfs AppDir fs -noappend -all-root -comp gzip
+          cat runtime fs > Glide.AppImage
+          chmod +x Glide.AppImage
+          mkdir isolated
+          cd isolated
+          GLIDE_TEST_MODE=1 GLIDE_DATA_DIR="$PWD/profile" timeout 90 xvfb-run -a ../Glide.AppImage --appimage-extract-and-run --linux-smoke
+          cd ..
+          sha256sum Glide.AppImage >> "$GITHUB_STEP_SUMMARY"
+          echo "Source run $RUN. Extract-and-run passed. Distribution HOLD pending static runtime notices and relinking review." >> "$GITHUB_STEP_SUMMARY"

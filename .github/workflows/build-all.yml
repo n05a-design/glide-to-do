@@ -1,12 +1,11 @@
 name: Build All Platforms
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/shaye-build-v1]
-    paths: ['.github/workflows/build-all.yml']
 permissions:
   contents: read
 jobs:
+  python:
+    uses: ./.github/workflows/python-delivery.yml
   mac:
     uses: ./.github/workflows/macos-paket.yml
   windows:

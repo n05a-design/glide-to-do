@@ -245,3 +245,5 @@ Status as of 01.01.2027 · Glide 1.4.6 (development state; the published prerele
 ## License
 
 The project code is licensed under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0). Third-party components, fonts and other resources may have [separate license terms](01_Repository/Glide/LICENSE.md).
+
+[SHAYE Build & Release Standard V1](SHAYE_BUILD_STANDARD.md) gilt für Paketbau, eigenständige Paketprüfung und Übergabe.
