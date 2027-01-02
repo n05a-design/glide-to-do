@@ -6,6 +6,7 @@
 name: Glide-Paket Windows x64
 
 on:
+  workflow_dispatch:
   workflow_call:
 
 permissions:
