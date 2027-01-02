@@ -77,6 +77,10 @@ Die äußeren Kanten der Kopfkarte und des Hauptinhalts fluchten links und recht
 
 Prüfbar sind gemeinsame Rollen und Kontur, linke/rechte Außenflucht (`0` logische Einheiten Sollversatz anhand tatsächlicher sichtbarer Kartenaußenkanten, nicht bloßer Tokenwerte), Abstand zur Inhaltskarte, dynamischer Themewechsel, sichtbare vorhandene Aktionen, keine leeren Zeilen (`BentoGrid._header_frame` beansprucht im Leerzustand `0 px`), `SettingsView`-Scrollbar im äußeren `grid_margin`-Gutter ohne Breitenabzug (`place_in_margin`) und die unveränderte Bento-Unabhängigkeit. Die konkrete Glide-Geometrie gehört in den [D112-QA-Nachweis](https://github.com/n05a-design/glide-to-do/blob/b914da634b60314c054a4ea6c742e3179414dcaf/01_Repository/Glide/docs/07_QA_BERICHT.md#unified-header-card-d112); der Shell-Containervertrag steht im [Shell-Designvertrag](../glide_shell/DESIGN_RICHTLINIEN.md#headercard-shell-0130).
 
+## Kachelpflicht und strukturelle Flächen (01.01.2027)
+
+Gemäß [Shell-Designvertrag](../glide_shell/DESIGN_RICHTLINIEN.md#application-chrome-und-kachelpflicht-01012027) darf kein sichtbarer Anwendungsinhalt ungruppiert außerhalb einer vorgesehenen Kachel oder strukturellen Kartenoberfläche liegen. Dies gilt insbesondere für globale Header, Navigation, lokale Werkzeugleisten, Statusinformationen, KeyboardDock, Arbeitsflächen, Inspektoren und Dialoginhalte. Native Fensterrahmen und Betriebssystemmenüs bleiben erhalten. Bento-Layouts erzeugen keine unnötigen Kartenverschachtelungen oder doppelten Innen- und Außenabstände; leere Slots belegen `0 px`.
+
 ---
 
 ## 3. Semantische Token-Skalen

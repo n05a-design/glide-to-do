@@ -59,3 +59,5 @@ Bei der Übernahme eines Tk-Auftrags mit adopt bleibt der Aufrufer bei Ablehnung
 
 
 D125: `design_contract` (`DESIGN_CONTRACT_VERSION = 2`, 55 Rollen, `row_height()`) ist kanonische Quelle für Abstände, Höhen, Breiten und Breakpoints; verpflichtende 15 Geometrie-Governance-Regeln in `.agents/skills/design-richtlinien/SKILL.md` (`T431`/`T432`).
+
+Application Chrome und Kachelpflicht (01.01.2027): Verbindliche Regel in `01_Repository/Glide/src/glide/glide_shell/DESIGN_RICHTLINIEN.md#application-chrome-und-kachelpflicht-01012027` (kein ungruppierter Inhalt außerhalb vorgesehener Kacheln/Karten für globale Header, Navigation, lokale Werkzeugleisten, Statusinformationen, KeyboardDock, Arbeitsflächen, Inspektoren, Dialoginhalte; native Fensterrahmen/Menüs erhalten; keine unnötige Verschachtelung/doppelten Abstände; Einstellungen global ausschließlich im feststehenden Sidebar-Footer). Der gemeinsame Laufzeitstand bleibt unverändert auf Checkpoint `9d4ee02b` (Shell `0.27.3`, Bento `0.16.2`).

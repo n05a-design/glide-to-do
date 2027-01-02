@@ -49,6 +49,10 @@ Bei jeder UI-Arbeit oder Designprüfung zwingend einhalten:
 - Leere Actionbars (`WorkspaceHost.actionbar`) und leere Kompatibilitätsflächen (`BentoGrid._header_frame`) erkennen und auf `0 px` halten.
 - Das gemeinsame versionierte Prüforakel `tools/glide_layout_qa.py` (`scripts/qa/glide_layout_qa.py`, `QA_CONTRACT_VERSION = "1.1.0"`, 16 Fehlerklassen) für Außenflucht, Fokus-Inset, Clipping, vertikale Ausrichtung, Zeilenhöhen, Rasterabstände und Skalierung verwenden; tatsächliche produktive Ansichten prüfen und negative Regressionen ausführen; ohne gemessene Außenkanten und Negativproben keine Designfreigabe erteilen.
 
-## Globale Navigation
+## Application Chrome und Kachelpflicht
 
-Bei jeder Änderung am Fensteraufbau zuerst [Application Chrome und Navigation](../../../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#application-chrome-und-navigation) anwenden. Rechte Symbolgruppe einschließlich Rahmenfarbe, Symbolgröße und sichtbarer Höhenflucht, Kachelpflicht und festen Einstellungsfuß in allen drei Navigationszuständen am gerenderten Fenster prüfen.
+Bei jeder Änderung am Fensteraufbau zuerst [Application Chrome und Navigation](../../../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#application-chrome-und-navigation) anwenden:
+- Kein sichtbarer Anwendungsinhalt darf ungruppiert außerhalb einer vorgesehenen Kachel oder strukturellen Kartenoberfläche liegen (globale Header, Navigation, lokale Werkzeugleisten, Statusinformationen, KeyboardDock, Arbeitsflächen, Inspektoren, Dialoginhalte).
+- Native Fensterrahmen und Betriebssystemmenüs bleiben erhalten.
+- Keine unnötigen Kartenverschachtelungen oder doppelten Abstände erzeugen; leere Slots belegen `0 px`.
+- Rechte Symbolgruppe einschließlich Rahmenfarbe, Symbolgröße und sichtbarer Höhenflucht, Kachelpflicht und festen Einstellungsfuß (Einstellungen global ausschließlich im feststehenden Sidebar-Footer; native Menüs und Kürzel bleiben erhalten) in allen drei Navigationszuständen (`Expanded`, `Compact`, `Hidden`) samt sicherer Rückkehr, vollständigen Navigationstexten, Screenreader-Namen sowie einheitlichen Fokus- und Hover-Zuständen am gerenderten Fenster prüfen.
