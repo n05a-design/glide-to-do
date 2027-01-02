@@ -51,4 +51,4 @@ Bei jeder UI-Arbeit oder Designprüfung zwingend einhalten:
 
 ## Globale Navigation
 
-Bei jeder Änderung am Fensteraufbau zuerst [Application Chrome und Navigation](../../../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#application-chrome-und-navigation) anwenden. Rechte Symbolgruppe, Kachelpflicht und festen Einstellungsfuß in allen drei Navigationszuständen am gerenderten Fenster prüfen.
+Bei jeder Änderung am Fensteraufbau zuerst [Application Chrome und Navigation](../../../01_Repository/Glide/docs/DESIGN_RICHTLINIEN.md#application-chrome-und-navigation) anwenden. Rechte Symbolgruppe einschließlich Rahmenfarbe, Symbolgröße und sichtbarer Höhenflucht, Kachelpflicht und festen Einstellungsfuß in allen drei Navigationszuständen am gerenderten Fenster prüfen.

@@ -162,7 +162,7 @@ from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 from glide_shell.color_roles import card_action_colors  # noqa: E402
-from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
+from glide_shell.controls import Tooltip as ShellTooltip, card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
 from glide_shell.workspaces import touchpad_vertical  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
@@ -45866,10 +45866,12 @@ class ListApp:
         self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x", before=self.shell, padx=self.HOME_CARD_GAP,
                               pady=(self.WINDOW_PAD_Y[0], 0))
-        self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.body)
-        self.sidebar_toggle_button.command = self.sidebar_controller.toggle
-        self.sidebar_toggle_button.variant = "secondary"
-        self.sidebar_toggle_button.font = ("TkDefaultFont", 16)
+        # Match the capture action, including theme updates and symbol fallback.
+        self.sidebar_toggle_button = self.make_button(
+            self.header_card.body, self.ICONS["sidebar"], self.sidebar_controller.toggle,
+            "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
+        self.workspace_host._tooltips.append(ShellTooltip(
+            self.sidebar_toggle_button, self.sidebar_controller.toggle_tooltip, self.workspace_host.roles))
         self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", padx=(glide_design.SPACING[8], 0))
         self.sidebar_controller._sync_toggle_button()
         top_frame = self.register_theme_widget(
@@ -46833,7 +46835,7 @@ class ListApp:
         slot.pack(side="right", padx=(12, 0), **options)
         # Mittig im Kopf, auf einer Linie mit dem Seitenleistenschalter. Die Gruppe
         # reicht in die Unterzeile, deren Chips deshalb vor ihr enden.
-        self.header_controls.place(in_=self.header_frame, relx=1.0, rely=0.5, anchor="e")
+        self.header_controls.place(in_=self.sidebar_toggle_button, x=-glide_design.SPACING[8], rely=0.5, anchor="e")
         self.subtitle_row.pack_configure(padx=(0, int(slot.cget("width")) + 12))
 
     def pack_header_controls(self):

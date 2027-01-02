@@ -1376,7 +1376,13 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                     nav = app.system_listbox
                     icon_width = int(nav.column("icon", "width"))
                     self.assertEqual(btn_exp.winfo_rootx(), nav.winfo_rootx())
-                    self.assertEqual(btn_exp.winfo_height(), app.sidebar_toggle_button.winfo_height())
+                    self.assertEqual(btn_exp.winfo_height(), 34)
+                    toggle = app.sidebar_toggle_button
+                    self.assertIs(type(toggle), type(app.capture_button))
+                    for peer in (app.capture_button, app.search_button):
+                        self.assertEqual(toggle.winfo_height(), peer.winfo_height())
+                        self.assertEqual(toggle.winfo_rooty(), peer.winfo_rooty())
+                        self.assertEqual(toggle.border_color, peer.border_color)
                     self.assertEqual(btn_exp.font, app.sidebar_section_font())
                     icon = btn_exp.find_withtag("settings_symbol")
                     self.assertEqual(btn_exp.itemcget(icon, "text"), "⚙")
