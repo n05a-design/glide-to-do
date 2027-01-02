@@ -1,0 +1,80 @@
+name: Glide Linux x64
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [codex/shaye-build-v1]
+    paths: [.github/workflows/linux-paket.yml]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - working-directory: 01_Repository/Glide
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-tk xvfb xauth
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          sed '/^pefile==/,$d' requirements/build-windows.txt > "$RUNNER_TEMP/requirements.txt"
+          pip install -r "$RUNNER_TEMP/requirements.txt"
+          cp -r src/glide "$RUNNER_TEMP/input"
+          cp packaging/paket/start_glide.py "$RUNNER_TEMP/input/"
+          mv "$RUNNER_TEMP/input/app.pyw" "$RUNNER_TEMP/input/glide_app.py"
+          cat > "$RUNNER_TEMP/input/linux.py" <<'PY'
+          import sys
+          if sys.argv[1:] == ['--linux-smoke']:
+              import glide_app as mod
+              root = mod.tk.Tk()
+              app = mod.ListApp(root)
+              root.update()
+              assert app.ensure_inbox_list()['id']
+              app.cancel_pending_callbacks()
+              app.release_data_lock()
+              root.destroy()
+          else:
+              from start_glide import main
+              sys.exit(main())
+          PY
+          python -m PyInstaller --onedir --name Glide --paths "$RUNNER_TEMP/input" --add-data src/glide/resources:resources --add-data src/glide/vendor:vendor --add-data skills:skills --add-data LICENSE.md:. "$RUNNER_TEMP/input/linux.py"
+          cp assets/icons/glide_macos_1024.png dist/Glide/Glide.png
+          printf '%s\n' '[Desktop Entry]' Type=Application Name=Glide Exec=Glide Icon=Glide > dist/Glide/Glide.desktop
+          mkdir -p dist/Glide/licenses
+          for pkg in python3.12 libtcl8.6 libtk8.6; do
+            cp "/usr/share/doc/$pkg/copyright" "dist/Glide/licenses/$pkg.txt"
+          done
+          cp packaging/paket/lizenzen/macos/pyinstaller-COPYING.txt dist/Glide/licenses/
+          cp packaging/paket/lizenzen/macos/pyinstaller-hooks-contrib-LICENSE dist/Glide/licenses/
+          cp README.md VERSION GLIDE_SYSTEM_VERSION dist/Glide/
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, platform
+          root = Path("dist/Glide")
+          components = [{"type":"file", "name":f.relative_to(root).as_posix(),
+                         "hashes":[{"alg":"SHA-256","content":hashlib.sha256(f.read_bytes()).hexdigest()}]}
+                        for f in sorted(root.rglob("*")) if f.is_file()]
+          (root/"sbom.cdx.json").write_text(json.dumps({"bomFormat":"CycloneDX","specVersion":"1.5",
+                                                        "version":1,"components":components}))
+          (root/"build.json").write_text(json.dumps(dict(commit=os.environ["GITHUB_SHA"], python=platform.python_version(),
+              version=Path("VERSION").read_text().strip(),system=Path("GLIDE_SYSTEM_VERSION").read_text().strip())))
+          PY
+          out="$RUNNER_TEMP/Glide-$(cat VERSION)-linux-x64.tar.gz"
+          tar -C dist -czf "$out" Glide
+          cd "$RUNNER_TEMP"
+          tar xzf "$out"
+          GLIDE_DATA_DIR="$RUNNER_TEMP/profile" GLIDE_TEST_MODE=1 timeout 90 xvfb-run -a ./Glide/Glide --linux-smoke
+          sha256sum Glide-*.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Glide-linux-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/Glide-*.tar.gz
+            ${{ runner.temp }}/SHA256SUMS
+          retention-days: 14
+          if-no-files-found: error

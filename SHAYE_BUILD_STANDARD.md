@@ -1,5 +1,7 @@
 # SHAYE Ecosystem Build & Release Standard V1
 
+Stand für Glide 1.4.6
+
 ## Kandidat und Eingaben
 
 Maßgeblich sind Repository, Produktversion, Commit und Git-Tree. Nur ein sauberer Checkout und explizit verifizierte Eingaben dürfen einen Kandidaten erzeugen. OneDrive dient der Sicherung. Ein Cache ist entbehrlich und muss vor Verwendung wie ein Download gegen den im Commit festgelegten Hash geprüft werden. Keine frei beweglichen Latest-URLs und keine persönlichen Pfade. Fremdcode, Lizenzen, Ressourcenmanifest, Quellen und Ausführungsrechte gehören zur Prüfung. Aktualisierungen erfolgen per Review mit neuer Prüfsumme, Negativtest und Paketlauf.
