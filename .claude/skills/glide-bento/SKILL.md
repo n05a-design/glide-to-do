@@ -55,3 +55,5 @@ Bento 0.12.1 prüft die Hexfarben der Diagramme direkt. Für die Farbmischung ke
 
 
 D125: `design_projection.contract_values()` projiziert zusätzlich Rasterbreiten und Breakpoints (`width.card_min`, `breakpoint.*`); verpflichtende 15 Geometrie-Governance-Regeln in `.agents/skills/design-richtlinien/SKILL.md` (`T431`/`T432`).
+
+Kachelpflicht und strukturelle Flächen (01.01.2027): Siehe `01_Repository/Glide/src/glide/glide_bento/BENTO_DESIGN_CONTRACT.md#kachelpflicht-und-strukturelle-flächen-01012027` – kein sichtbarer Anwendungsinhalt ungruppiert außerhalb einer vorgesehenen Kachel/Kartenoberfläche, keine unnötigen Kartenverschachtelungen oder doppelten Abstände.

@@ -1514,33 +1514,131 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert app.title_label.cget("text").endswith("...")
 
     # Einstellungen stehen nur im Fuß der Seitenleiste, nicht im Überlaufmenü
-    # (Designrichtlinien, Application Chrome und Navigation). Der echte Knopf
-    # muss sie auslösen. Nur das native Popup wird unterdrückt.
+    # (Designrichtlinien, Application Chrome und Navigation). Negative und
+    # positive Nachweise inkl. nativer Zugangswege, Wiederherstellung sowie
+    # Fokus- und Accessibility-Semantik. Nur das native Popup wird unterdrückt.
+    def _find_settings_menu(menu):
+        end = menu.index("end")
+        if end is None:
+            return None, None
+        for idx in range(end + 1):
+            kind = menu.type(idx)
+            if kind == "command" and menu.entrycget(idx, "label") in ("Einstellungen", "Settings"):
+                return menu, idx
+            if kind == "cascade":
+                sub_name = menu.entrycget(idx, "menu")
+                if sub_name:
+                    found = _find_settings_menu(menu.nametowidget(sub_name))
+                    if found[0] is not None:
+                        return found
+        return None, None
+
     overflow_menu = app._new_themed_popup_menu()
     saved_menu_factory = app._new_themed_popup_menu
-    overflow_menu.tk_popup = lambda *args: None
-    app._new_themed_popup_menu = lambda: overflow_menu
+    saved_run_modal = app.run_modal
     settings_button = app.workspace_host.settings_button
     saved_settings_command = settings_button.command
+    had_sidebar_pref = "sidebar_state" in app.settings
+    saved_sidebar_pref = app.settings.get("sidebar_state")
+    overflow_menu.tk_popup = lambda *args: None
+    app._new_themed_popup_menu = lambda: overflow_menu
     settings_opened = []
+
+    def _record_settings(label):
+        def _handler(dlg):
+            settings_opened.append((label, getattr(dlg, "settings_view", None) is not None))
+            if dlg.winfo_exists():
+                dlg.destroy()
+        return _handler
+
+    def _pump(cycles=6):
+        for _ in range(cycles):
+            root.update_idletasks()
+            root.update()
+
     try:
+        # 1. Negativnachweis: kein redundanter globaler Settings-Eintrag im Überlaufmenü.
         app.show_header_overflow_menu()
         overflow_labels = [overflow_menu.entrycget(index, "label")
-                           for index in range(overflow_menu.index("end") + 1)
+                           for index in range((overflow_menu.index("end") or -1) + 1)
                            if overflow_menu.type(index) == "command"]
-        assert overflow_labels and "Einstellungen" not in overflow_labels, overflow_labels
-        assert settings_button.winfo_ismapped()
+        assert overflow_labels and not {"Einstellungen", "Settings"}.intersection(overflow_labels), overflow_labels
+        assert "Drucken und PDF" in overflow_labels, overflow_labels
+        assert "Alle Aktionen durchsuchen" in overflow_labels, overflow_labels
+
+        # 2. Echte Verdrahtung + Sidebar-Footer inkl. Fokus und Accessibility-Semantik.
         assert saved_settings_command == app.show_settings_dialog
-        settings_button.command = lambda: settings_opened.append(True)
+        assert app.workspace_host.on_settings == app.show_settings_dialog
+        assert settings_button.winfo_ismapped()
+        assert int(settings_button.cget("takefocus")) == 1
+        assert getattr(settings_button, "_glide_accessibility", None) is not None
+        assert getattr(settings_button, "_accessible_name", None) == "Einstellungen"
+        app.run_modal = _record_settings("footer_expanded")
         settings_button.invoke()
-        root.update()
-        assert settings_opened == [True]
+        _pump()
+        assert settings_opened == [("footer_expanded", True)], settings_opened
+
+        # 3. Bei ausgeblendeter Navigation bleiben native Zugangswege & Toggle erreichbar.
+        app.workspace_host.set_sidebar_state("hidden", persist=False)
+        _pump(4)
+        assert not app.workspace_host.settings_button.winfo_ismapped()
+        toggle = app.sidebar_toggle_button
+        assert toggle.winfo_ismapped()
+        assert int(toggle.cget("takefocus")) == 1
+        assert getattr(toggle, "_glide_accessibility", None) is not None
+        assert bool(getattr(toggle, "_accessible_name", ""))
+
+        menu_obj, menu_idx = _find_settings_menu(app.menubar)
+        assert menu_obj is not None
+        assert "," in str(menu_obj.entrycget(menu_idx, "accelerator"))
+        settings_opened.clear()
+        app.run_modal = _record_settings("menubar")
+        menu_obj.invoke(menu_idx)
+        _pump()
+        assert settings_opened == [("menubar", True)], settings_opened
+
+        settings_opened.clear()
+        app.run_modal = _record_settings("ctrl_comma")
+        app.tree.focus_force()
+        _pump(2)
+        root.event_generate("<Control-comma>")
+        _pump()
+        assert settings_opened == [("ctrl_comma", True)], settings_opened
+
+        if str(root.tk.call("tk", "windowingsystem")) == "aqua":
+            assert bool(root.tk.call("info", "commands", "::tk::mac::ShowPreferences"))
+            settings_opened.clear()
+            app.run_modal = _record_settings("mac_preferences")
+            root.tk.call("::tk::mac::ShowPreferences")
+            _pump(8)
+            assert settings_opened == [("mac_preferences", True)], settings_opened
+
+        # 4. Nach Wiederherstellung der ausgeblendeten Navigation ist der Footer wieder erreichbar.
+        app.sidebar_controller.toggle()
+        _pump(4)
+        assert app.workspace_host.sidebar_state == "expanded"
+        restored_btn = app.workspace_host.settings_button
+        assert restored_btn.winfo_ismapped()
+        assert int(restored_btn.cget("takefocus")) == 1
+        assert getattr(restored_btn, "_glide_accessibility", None) is not None
+        assert getattr(restored_btn, "_accessible_name", None) == "Einstellungen"
+        settings_opened.clear()
+        app.run_modal = _record_settings("footer_restored")
+        restored_btn.invoke()
+        _pump()
+        assert settings_opened == [("footer_restored", True)], settings_opened
     finally:
         app._new_themed_popup_menu = saved_menu_factory
-        settings_button.command = saved_settings_command
+        app.run_modal = saved_run_modal
         overflow_menu.destroy()
-    app.app_title = previous_title
-    app.update_header_title()
+        if had_sidebar_pref:
+            app.settings["sidebar_state"] = saved_sidebar_pref
+        else:
+            app.settings.pop("sidebar_state", None)
+        app.workspace_host.set_sidebar_state("expanded", persist=False)
+        app.app_title = previous_title
+        app.update_header_title()
+        root.update_idletasks()
 
     # Alle Dialogfelder beginnen an derselben senkrechten Linie.
     measured_offsets = []

@@ -13,6 +13,7 @@ Dieses Handbuch bündelt alles, was ein KI-Agent braucht, um an der Glide Shell 
 | Wie ist die Shell in Glide eingebaut? | [Architektur](02_ARCHITECTURE.md), Abschnitt 0 & „Shell-Paket `glide_shell`“ |
 | Was wurde wann umgesetzt und geprüft? | [Entwicklungsplan](../../../00_Arbeitsvorbereitung/Glide_Entwicklungsplan.md) §4.8 & §21.148–§21.157, [QA-Bericht](07_QA_BERICHT.md), [CHANGELOG](../CHANGELOG.md) |
 | Allgemeine Arbeitsregeln im Repository | [AGENTS.md](../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md), [Dokumentenpflege](DOKUMENTENPFLEGE.md) |
+| Application Chrome & Kachelpflicht (01.01.2027) | [Design-Richtlinien](DESIGN_RICHTLINIEN.md#application-chrome-und-navigation), [Portabler Shell-Vertrag](../src/glide/glide_shell/DESIGN_RICHTLINIEN.md#application-chrome-und-kachelpflicht-01012027) |
 
 ## 1. Zweck in einem Absatz
 

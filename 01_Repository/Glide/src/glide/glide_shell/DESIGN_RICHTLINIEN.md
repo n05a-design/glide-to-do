@@ -247,6 +247,15 @@ Verbindlich für jede Glide-Anwendung. Die Einstellungen sind eine kategorisiert
 
 Abnahme: Zyklus in beiden Sprachen, Umschalter bei ausgeblendeter Leiste per Tastatur erreichbar, Fußzeile bleibt fest, während die Navigation scrollt, Theme-Wechsel in allen drei Zuständen, responsive Breiten ohne Speicherung, Mausrad über späten Kindern und verschachtelten Textfeldern (T393). Native Prüfung unter macOS/Tk 9 (Trackpad) und Windows ist Teil der Plattformqualifikation.
 
+### Application Chrome und Kachelpflicht (01.01.2027)
+
+- **Verbindliche Kachelpflicht:** Kein sichtbarer Anwendungsinhalt darf ungruppiert außerhalb einer vorgesehenen Kachel oder strukturellen Kartenoberfläche liegen. Dies gilt insbesondere für globale Header, Navigation, lokale Werkzeugleisten, Statusinformationen, KeyboardDock, Arbeitsflächen, Inspektoren und Dialoginhalte.
+- **Native Grenzen:** Native Fensterrahmen und Betriebssystemmenüs bleiben erhalten.
+- **Keine unnötige Verschachtelung:** Keine unnötigen Kartenverschachtelungen oder doppelten Abstände erzeugen. Leere Slots belegen keinen Platz (`0 px`).
+- **Gemeinsame Kopfleiste und Navigation:** Eine fensterbreite `HeaderCard` steht über `WorkspaceHost`. Der Identitätsbereich führt Logo, Titel und Unterzeile. `WorkspaceHost.make_sidebar_toggle()` sitzt rechts bei den übrigen Symbolbuttons derselben Zeile mit gemeinsamer Button-Geometrie, gemeinsamen Abständen (`space.control`) und Außenfluchten.
+- **Einstellungen:** Einstellungen stehen als globales visuelles Bedienelement ausschließlich im feststehenden Sidebar-Footer. Native Menüs und Tastaturkürzel bleiben erhalten.
+- **Zustände, Rückkehr und Zugänglichkeit:** `Expanded`, `Compact` und `Hidden` folgen dem gemeinsamen Zyklus. Aus produktspezifischen Kompaktmodi gibt es eine sichere Rückkehr ohne unbeabsichtigte Änderung gespeicherter Navigationspräferenzen. Vollständige Navigationstexte, korrekte Screenreader-Namen sowie einheitliche Fokus- und Hover-Zustände sind verbindlich.
+
 ### 5.6 Noch nicht in der Shell
 
 Seit 0.10.0 und 0.11.0 liegen allgemeine Knöpfe, Suchfelder, Tooltips, Werkzeugleisten, Theme-Provider, Einstellungsregister, Arbeitsbereiche, Softwarekatalog, Symbolauswahl, begrenzte Caches und Hintergrundaufträge in der Shell; Diagramme, Tabellen, Fortschritt, Zeitachsen, Graphen und Produktkarten in Glide Bento 0.4.0. Folgeprojekte nutzen diese statt eigener allgemeiner Fassungen.
