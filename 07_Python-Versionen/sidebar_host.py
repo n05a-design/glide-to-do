@@ -407,6 +407,20 @@ class ListAppWorkspaceController:
         except (tk.TclError, ValueError, TypeError):
             pass
 
+    def anchor_header_controls(self, only_placed=False):
+        """Setzt die Kopfgruppe neben den Seitenleistenschalter.
+
+        Im Kompaktmodus zieht der Schalter in die kompakte Kopfzeile um. Die Gruppe
+        bleibt dann an der ausgeblendeten Kopfzeile, sonst läge sie über deren Knöpfen.
+        """
+        controls = self.app.header_controls
+        if only_placed and controls.winfo_manager() != "place":
+            return
+        if self.app.compact_mode_active():
+            controls.place(in_=self.app.header_frame, relx=1.0, x=0, rely=0.5, anchor="e")
+        else:
+            controls.place(in_=self.app.sidebar_toggle_button, relx=0, x=-glide_design.SPACING[8], rely=0.5, anchor="e")
+
     def sync_end_gap(self, minimal):
         """Gibt den Endabstand bei minimaler Fensterhöhe den Listenzeilen zurück."""
         gap = glide_design.SPACING[4] if minimal else glide_design.header_layout()["sidebar_end_gap"]

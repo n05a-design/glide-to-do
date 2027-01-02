@@ -46841,7 +46841,7 @@ class ListApp:
         slot.pack(side="right", padx=(12, 0), **options)
         # Mittig im Kopf, auf einer Linie mit dem Seitenleistenschalter. Die Gruppe
         # reicht in die Unterzeile, deren Chips deshalb vor ihr enden.
-        self.header_controls.place(in_=self.sidebar_toggle_button, x=-glide_design.SPACING[8], rely=0.5, anchor="e")
+        self.sidebar_controller.anchor_header_controls()
         self.subtitle_row.pack_configure(padx=(0, int(slot.cget("width")) + 12))
 
     def pack_header_controls(self):
@@ -71169,7 +71169,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         self.header_card.identity.pack_forget()
         glide_compact.pack_above(self.header_card.compact, self.header_card.tools)
         kopf = self.build_compact_header()
-        self.sidebar_toggle_button.pack_forget()
+        self.sidebar_controller.anchor_header_controls(only_placed=True)
         self.sidebar_toggle_button.pack(in_=kopf, side="right", before=kopf.pack_slaves()[0],
                                         padx=(glide_design.SPACING[8], 0))
         kopf.pack(fill="x")
@@ -71201,7 +71201,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         kopf = getattr(self, "compact_header", None)
         if kopf is not None:
             kopf.pack_forget()
-        self.sidebar_toggle_button.pack_forget()
+        self.sidebar_controller.anchor_header_controls(only_placed=True)
         self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", before=self.header_frame,
                                         padx=(glide_design.SPACING[8], 0))
         self.header_card.compact.pack_forget()
