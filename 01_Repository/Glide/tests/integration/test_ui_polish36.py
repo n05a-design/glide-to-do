@@ -145,7 +145,7 @@ with tempfile.TemporaryDirectory(prefix='glide-ui-polish36-') as tmp:
             app.home_canvas.yview_moveto(1)
             root.update()
             heatmap = next(w for w in descendants(root) if isinstance(w, mod.YearHeatmap))
-            assert heatmap.bbox('all')[3] < heatmap.winfo_height(), (heatmap.bbox('all'), heatmap.winfo_height())
+            assert 0 <= heatmap.bbox('all')[1] and heatmap.bbox('all')[3] < heatmap.winfo_height(), (heatmap.bbox('all'), heatmap.winfo_height())
             capture(root, f'jahresanzeige-{name}')
 
             def settings_check(dialog, parent=None):

@@ -1385,8 +1385,12 @@ class YearHeatmap(tk.Canvas):
         width = max(260, self.winfo_width() or self.heatmap_width)
         gap = 2
         cell = max(2, (width - 22 - 52 * gap) / 53)
-        top = 4
-        needed_height = math.ceil(top + 7 * cell + 6 * gap + 8)
+        # Small cells can be shorter than the native weekday labels.
+        label_font = app_font(7)
+        line_height = int(self.tk.call("font", "metrics", label_font, "-linespace"))
+        overhang = math.ceil((line_height - cell) / 2) + 1
+        top = max(4, overhang)
+        needed_height = math.ceil(top + 7 * cell + 6 * gap + max(8, overhang))
         if int(self.cget("height")) != needed_height:
             self.configure(height=needed_height)
         start = self.today - timedelta(days=364 + self.today.weekday())
@@ -1406,7 +1410,7 @@ class YearHeatmap(tk.Canvas):
                                   tags=("day", day.isoformat()))
         for row, name in ((0, "Mo"), (3, "Do"), (6, "So")):
             self.create_text(1, top + row * (cell + gap) + cell / 2,
-                             text=name, anchor="w", fill=self.text_color, font=app_font(7))
+                             text=name, anchor="w", fill=self.text_color, font=label_font)
 
 
 class AnalogClock(tk.Canvas):
