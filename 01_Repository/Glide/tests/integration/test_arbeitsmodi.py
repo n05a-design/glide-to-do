@@ -1829,6 +1829,11 @@ def fall_kompakt(lauf):
     assert not app.sidebar_shell.winfo_ismapped() and not app.sidebar_rail.winfo_ismapped()
     assert app.settings.get("sidebar_visible", True), "Seitenleisteneinstellung unberührt"
     assert not app.side_pane.winfo_ismapped() and app.side_view_open(), "Nebenansicht wartet"
+    def aussenkanten():
+        return [(w.winfo_rootx(), w.winfo_rootx() + w.winfo_width()) for w in (app.header_card, app.shell)]
+
+    kopf, flaeche = aussenkanten()
+    assert kopf == flaeche, ("Kopfkarte und Inhalt fluchten im Kompaktmodus", kopf, flaeche)
     # Kopf: eine Zeile, gleiche Höhe und Mittellinie (B07), Titel gekürzt statt verdrängt.
     hoehen = {k.winfo_height() for k in kompakt_knoepfe(app)}
     assert hoehen == {app.COMPACT_HEADER_CONTROL_HEIGHT}, hoehen
@@ -1851,6 +1856,8 @@ def fall_kompakt(lauf):
     assert tuple(lauf.root.minsize()) == (860, 700), compact_snapshot(lauf)
     assert lauf.root.geometry() == normal, (lauf.root.geometry(), normal)
     assert app.header_card.identity.winfo_ismapped() and app.sidebar_shell.winfo_ismapped()
+    kopf, flaeche = aussenkanten()
+    assert kopf == flaeche, ("Kopfkarte und Inhalt fluchten nach der Rückkehr", kopf, flaeche)
     assert app.side_pane.winfo_ismapped(), "Nebenansicht kehrt zurück"
     assert app.settings["compact_window"].startswith("480x560"), app.settings["compact_window"]
     # Zweiter Eintritt nutzt die gemerkte Kompaktlage.

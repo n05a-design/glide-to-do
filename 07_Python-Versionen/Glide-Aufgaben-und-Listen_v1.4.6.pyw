@@ -71166,7 +71166,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                         padx=(glide_design.SPACING[8], 0))
         kopf.pack(fill="x")
         # Weniger Seitenrand im schmalen Fenster; den Platz bekommt der Inhalt.
-        self.shell.pack_configure(padx=self.COMPACT_WINDOW_PAD_X)
+        for flaeche in (self.header_card, self.shell):
+            flaeche.pack_configure(padx=self.COMPACT_WINDOW_PAD_X)
         self._apply_sidebar_visibility()
         self.root.minsize(*glide_compact.fitting_compact_minimum(glide_main_window.available(self.root)[3]))
         kompakt = glide_compact.compact_geometry(normal, self.settings.get(glide_compact.SETTING), breite, hoehe, origin=(links, oben))
@@ -71197,7 +71198,8 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
                                         padx=(glide_design.SPACING[8], 0))
         self.header_card.compact.pack_forget()
         glide_compact.pack_above(self.header_card.identity, self.header_card.tools)
-        self.shell.pack_configure(padx=self.HOME_CARD_GAP)
+        for flaeche in (self.header_card, self.shell):
+            flaeche.pack_configure(padx=self.HOME_CARD_GAP)
         self._apply_sidebar_visibility()
         minimum = glide_main_window.limit(self.root)
         try:
