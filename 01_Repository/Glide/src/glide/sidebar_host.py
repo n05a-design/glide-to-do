@@ -36,6 +36,7 @@ SYSTEM_ICON_WIDTH = 28
 # Entspricht dem festen linken Zellabstand der Systemnavigation (ttk.Treeview, 4 px).
 SYSTEM_TEXT_GAP = glide_design.SPACING[4]
 SYSTEM_TEXT_INSET = SYSTEM_ICON_WIDTH + SYSTEM_TEXT_GAP
+RAIL_WIDTH = design_contract.value("width.nav_compact")
 SYSTEM_ICON_RISE = 2
 _MISSING = object()
 _DEFAULT_LABELS = {
@@ -650,8 +651,8 @@ def mount_listapp_workspace_host(app, *, translate=None):
         settings_button_factory=lambda parent, host: _build_settings_button(parent, app, host),
         labels=sidebar_labels(translate),
         # Reserve one rail for nested folders, counts and the disclosure marker.
-        sidebar_width=design_contract.value("width.nav_regular") + design_contract.value("width.nav_compact"),
-        compact_width=design_contract.value("width.nav_compact"),
+        sidebar_width=design_contract.value("width.nav_regular") + RAIL_WIDTH,
+        compact_width=RAIL_WIDTH,
         sidebar_end_gap=glide_design.header_layout()["sidebar_end_gap"],
         toggle_in_actionbar=False,
         navigation_factory=_build_listapp_nav_factory(app, counts, holder),

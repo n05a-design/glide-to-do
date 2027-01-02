@@ -1513,26 +1513,31 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert theme_right <= header_right, (theme_right, header_right)
     assert app.title_label.cget("text").endswith("...")
 
-    # Das echte Überlaufmenü muss die Einstellungen auch auslösen können.
-    # Nur das native Popup wird unterdrückt, damit der Test nicht blockiert.
+    # Einstellungen stehen nur im Fuß der Seitenleiste, nicht im Überlaufmenü
+    # (Designrichtlinien, Application Chrome und Navigation). Der echte Knopf
+    # muss sie auslösen. Nur das native Popup wird unterdrückt.
     overflow_menu = app._new_themed_popup_menu()
     saved_menu_factory = app._new_themed_popup_menu
-    saved_settings_dialog = app.show_settings_dialog
-    settings_opened = []
     overflow_menu.tk_popup = lambda *args: None
     app._new_themed_popup_menu = lambda: overflow_menu
-    app.show_settings_dialog = lambda: settings_opened.append(True)
+    settings_button = app.workspace_host.settings_button
+    saved_settings_command = settings_button.command
+    settings_opened = []
     try:
         app.show_header_overflow_menu()
-        settings_index = next(index for index in range(overflow_menu.index("end") + 1)
-                              if overflow_menu.type(index) == "command"
-                              and overflow_menu.entrycget(index, "label") == "Einstellungen")
-        overflow_menu.invoke(settings_index)
-        root.update()  # Menübefehle laufen seit 3.32.0 im nächsten Leerlauf.
+        overflow_labels = [overflow_menu.entrycget(index, "label")
+                           for index in range(overflow_menu.index("end") + 1)
+                           if overflow_menu.type(index) == "command"]
+        assert overflow_labels and "Einstellungen" not in overflow_labels, overflow_labels
+        assert settings_button.winfo_ismapped()
+        assert saved_settings_command == app.show_settings_dialog
+        settings_button.command = lambda: settings_opened.append(True)
+        settings_button.invoke()
+        root.update()
         assert settings_opened == [True]
     finally:
         app._new_themed_popup_menu = saved_menu_factory
-        app.show_settings_dialog = saved_settings_dialog
+        settings_button.command = saved_settings_command
         overflow_menu.destroy()
     app.app_title = previous_title
     app.update_header_title()
@@ -3224,12 +3229,14 @@ with tempfile.TemporaryDirectory(prefix="glide-test-") as temp_root, ExitStack()
     assert len(chip_host.winfo_children()) == 1, chip_host.winfo_children()
     chip_host.destroy()
 
-    # Suchzeile und Filter stehen ueber der Liste, nicht ueber der vollen
-    # Fensterbreite – dadurch beginnt die Seitenleiste eine Zeile weiter oben.
+    # Die Kopfkarte mit Suchzeile und Filter spannt ueber die volle Breite;
+    # darunter beginnen Seitenleiste und Inhalt auf derselben Linie.
     assert app.search_frame.master is app.content_toolbar
     assert app.content_toolbar is app.header_card.tools
     assert app.sidebar_shell.master is app.shell
-    assert app.sidebar_shell.winfo_rooty() == app.header_card.winfo_rooty()
+    header_bottom = app.header_card.winfo_rooty() + app.header_card.winfo_height()
+    assert app.sidebar_shell.winfo_rooty() == app.content_frame.winfo_rooty() == header_bottom + app.HOME_CARD_GAP
+    assert app.sidebar_shell.winfo_rootx() == app.header_card.winfo_rootx()
     assert app.content_frame.master is app.main_area
     assert app.hide_done_box_border.master is app.search_frame
     assert app.clear_search_button.master is app.search_frame

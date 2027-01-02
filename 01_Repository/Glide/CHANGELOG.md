@@ -9,6 +9,7 @@ Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.57, S
 - Komponenten-Galerie, Prompt- und Dokumentenbibliothek sowie weitere Dialoge geben ihren Speicher beim Schließen wieder frei (T435).
 - Sind Einstellungen, Vorlagen oder der Bestand beim Start kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt diese Sitzung sie nicht. Bisher lud Glide Vorgaben und ersetzte die Datei beim nächsten Speichern (M6.4).
 - Beschädigte Einstellungen und Vorlagen sichert Glide zuerst als unveränderte Kopie im Sicherungsordner und meldet das. Ohne Kopie wird nicht überschrieben.
+- Die Kopfzeile geht über die ganze Fensterbreite, Seitenleiste und Inhalt beginnen darunter auf einer Linie. Der Schalter für die Seitenleiste steht ganz rechts neben Suche und Aktionen. Die schmale Seitenleiste ist 56 statt 64 Pixel breit. Im Überlaufmenü des Kopfes stehen die Einstellungen nicht mehr, sie öffnen sich über die Fußzeile der Seitenleiste, das Menü und das Tastenkürzel (V1.141.57).
 - Die Seitenliste ist kompakter: 28 statt 34 Pixel je Zeile bei normaler Schrift. Zeile und Stern wachsen mit der Schriftgröße mit.
 - Die Einstellungen geben ihren Speicher beim Schließen wieder frei. In 1.4.5 blieben nach 120-mal Öffnen und Schließen unter Windows rund 8 MiB belegt.
 - Lange Auswahloptionen in den Einstellungen brechen in schmalen Fenstern um. Die Karten behalten beim Kategorienwechsel auch mit Scrollleiste ihre Breite.

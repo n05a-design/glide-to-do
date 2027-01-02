@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory(prefix="glide-fest-") as ordner:
             ("Mein Tag", app.set_today_view),
             ("zurück zu Aufgaben", lambda: app.set_active_list(aufgaben["id"])),
         ]
-        teile = {"Seitenleiste": app.sidebar_frame, "Kopfzeile": app.header_frame,
+        teile = {"Seitenleiste": app.sidebar_shell, "Kopfzeile": app.header_frame,
                  "Kopfknöpfe": app.header_controls, "Inhaltsfläche": app.list_frame_outer}
 
         def mass(widget):
@@ -92,9 +92,16 @@ with tempfile.TemporaryDirectory(prefix="glide-fest-") as ordner:
                     basis = werte
                     suche = app.content_toolbar.winfo_height()
                 abweichung = {teil: (basis[teil], wert) for teil, wert in werte.items()
-                              if teil != "Inhaltsfläche" and wert != basis[teil]}
+                              if teil in ("Kopfzeile", "Kopfknöpfe") and wert != basis[teil]}
                 assert not abweichung, f"{groesse} · {name} verschiebt: {abweichung}"
                 delta = app.content_toolbar.winfo_height() - suche
+                # Die Kopfkarte spannt über beide Spalten: Nur wenn sich bei schmalem
+                # Fenster zwei Werkzeugzeilen auf eine verkürzen, rückt die Seitenleiste
+                # nach, und zwar genau wie der Inhalt.
+                assert delta == 0 or groesse == "860x700", (groesse, name, delta)
+                leiste = basis["Seitenleiste"]
+                assert werte["Seitenleiste"] == (leiste[0], leiste[1] + delta, leiste[2], leiste[3] - delta), (
+                    groesse, name, "Seitenleiste", leiste, werte["Seitenleiste"], delta)
                 original = basis["Inhaltsfläche"]
                 expected = (original[0], original[1] + delta, original[2], original[3] - delta)
                 assert werte["Inhaltsfläche"] == expected, (groesse, name, werte["Inhaltsfläche"], expected)

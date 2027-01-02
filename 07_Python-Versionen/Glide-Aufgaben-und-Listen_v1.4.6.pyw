@@ -10590,7 +10590,7 @@ class PageEditor(RichNoteEditor):
                              on_layout=app.schedule_fixed_layout_sync if leiste_host is not None else None,
                              single_line=True, required=('Mehr',))
         self.toolbar = toolbar
-        # In der äußeren Werkzeugzeile trennt CONTENT_TOOLBAR_GAP bereits
+        # In der äußeren Werkzeugzeile trennt der Kartenabstand bereits
         # Leiste und Karte. Der alte Innenabstand würde ihre Höhe zusätzlich
         # vergrößern; eingebettete Werkzeuge behalten ihren Textabstand.
         toolbar.pack(fill='x', pady=(0, 0 if leiste_host is not None else 6))
@@ -14145,7 +14145,7 @@ class GalleryView(tk.Frame):
         # übernimmt deren Kartenfläche.
         wirt = app.tool_band_host()
         leiste = tk.Frame(wirt if wirt is not None else self, bg=theme["card"])
-        leiste.pack(fill="x", pady=(0, 10))
+        leiste.pack(fill="x", pady=(0, 10 if wirt is None else 0))
         self.bind("<Destroy>", lambda e, w=leiste: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
         self.add_button = app._make_dialog_button(leiste, glide_i18n.t("ui.init.add_images", "Bilder hinzufügen"), self.add_images, "confirm",
@@ -14639,7 +14639,7 @@ class DrawingEditor(tk.Frame):
                          on_layout=self.app.schedule_fixed_layout_sync if wirt is not None else None,
                          single_line=True, required=("display", "more"))
         self.toolbar = top
-        top.pack(fill="x", pady=(0, 2))
+        top.pack(fill="x", pady=(0, 2 if wirt is None else 0))
         self.bind("<Destroy>", lambda e, w=top: w.destroy() if e.widget is self and w.winfo_exists() else None,
                   add="+")
         # PIXEL-03 (Inhaberentscheidung 27.11.2026, ersetzt die Werkzeugbündelung
@@ -18516,12 +18516,9 @@ class ListApp:
     # Bildlaufleiste. Notiz, Seite, Zeichnung und Galerie standen vorher enger
     # am Rand als Datum, Knöpfe und Liste darüber.
     CONTENT_INSET = (glide_design.SPACING[14], glide_design.SPACING[4])
-    # Luft der Startseite nach oben und unten. Derselbe Wert wie der Abstand
-    # zwischen Seitenleiste und Inhaltsbereich, damit die Kacheln auf allen
-    # Seiten gleich viel Rand haben.
-    HOME_EDGE_GAP = glide_design.SPACING[18]
-    # Luft zwischen der Zeile mit Eingabe, Suche und Ansichtssymbolen (bzw. der
-    # Werkzeugleiste einer Seite) und der Inhaltskarte darunter (02.11.2026).
+    # Mindestluft zwischen Werkzeugzeile und Inhaltskarte (02.11.2026). Den
+    # Abstand selbst trägt HOME_CARD_GAP zwischen Kopfkarte und WorkspaceHost;
+    # Seitenleiste und Inhalt beginnen dadurch auf derselben Linie.
     CONTENT_TOOLBAR_GAP = glide_design.SPACING[10]
     # Unterer Rand von Seitenleiste und Inhaltsbereich. Der Inhaltsbereich
     # trägt ihn selbst; so enden beide Spalten in jeder Ansicht auf derselben
@@ -45868,7 +45865,7 @@ class ListApp:
             padding_x=self.HOME_CARD_PAD_X, padding_y=self.HOME_CARD_PAD_Y)
         self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x", before=self.shell, padx=self.HOME_CARD_GAP,
-                              pady=(self.HOME_CARD_GAP, 0))
+                              pady=(self.WINDOW_PAD_Y[0], 0))
         self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.body)
         self.sidebar_toggle_button.command = self.sidebar_controller.toggle
         self.sidebar_toggle_button.variant = "secondary"
@@ -46341,7 +46338,7 @@ class ListApp:
         )
         # Abstand zwischen Eingabe-/Suchzeile und Inhaltskarte (Inhaberauftrag
         # 02.11.2026): Vorher stieß das Suchfeld fast an die Karte (1 px).
-        self.list_frame_outer.pack(fill="both", expand=True, pady=(self.CONTENT_TOOLBAR_GAP, 0))
+        self.list_frame_outer.pack(fill="both", expand=True)
 
         # Labels der geöffneten Seite, Liste oder des Ordners (02.11.2026):
         # oben rechts in der Ecke der Karte, über `place` und damit unabhängig
@@ -46777,6 +46774,7 @@ class ListApp:
                     return
                 controls.place_forget()
                 self.header_controls_slot.pack_forget()
+                self.subtitle_row.pack_configure(padx=0)
                 controls.pack_forget()
                 others = target.pack_slaves()
                 # Feste Oberkante in jeder Trägerzeile (Entscheidung 27.09.2026).
@@ -46833,7 +46831,10 @@ class ListApp:
         others = self.title_row.pack_slaves()
         options = {"before": others[0]} if others else {}
         slot.pack(side="right", padx=(12, 0), **options)
-        self.header_controls.place(in_=slot, y=self.HEADER_SYMBOL_OFFSET, relwidth=1)
+        # Mittig im Kopf, auf einer Linie mit dem Seitenleistenschalter. Die Gruppe
+        # reicht in die Unterzeile, deren Chips deshalb vor ihr enden.
+        self.header_controls.place(in_=self.header_frame, relx=1.0, rely=0.5, anchor="e")
+        self.subtitle_row.pack_configure(padx=(0, int(slot.cget("width")) + 12))
 
     def pack_header_controls(self):
         """Packt die Kopfzeilenknöpfe in fester Reihenfolge von rechts nach links.
@@ -46870,6 +46871,8 @@ class ListApp:
             slot_width = max(1, self.packed_width(leiste))
             if int(self.header_controls_slot.cget("width")) != slot_width:
                 self.header_controls_slot.configure(width=slot_width)
+                if self.header_controls_slot.winfo_manager():
+                    self.subtitle_row.pack_configure(padx=(0, slot_width + 12))
         except tk.TclError:
             pass
 
@@ -57206,7 +57209,6 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
     OVERFLOW_BUTTON_HEIGHT = 28
     COMPACT_HEADER_CONTROL_HEIGHT = OVERFLOW_BUTTON_HEIGHT
     HEADER_MENU_HEIGHT = 30
-    HEADER_SYMBOL_OFFSET = glide_design.SPACING[8]
 
     def header_logo_color(self):
         """Akzentfarbe der Oberfläche, auf dem Grund mindestens 3:1 (WCAG für Grafiken)."""
@@ -71010,7 +71012,7 @@ bleibt unverändert. Glide 3.29 und älter können Format 20 nicht lesen."""
         }
         return desktop_adapter.format_redo_accelerator(modifier_labels=labels)
 
-    SIDEBAR_RAIL_WIDTH = 64
+    SIDEBAR_RAIL_WIDTH = glide_sidebar_host.RAIL_WIDTH
 
     def sidebar_narrow(self):
         """Zeigt die Seitenleiste die schmale Symbolleiste (OB05)?"""

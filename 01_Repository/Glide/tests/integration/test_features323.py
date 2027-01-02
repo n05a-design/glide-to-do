@@ -410,10 +410,12 @@ with tempfile.TemporaryDirectory(prefix="glide-features323-") as folder:
         app._header_density = None
         app.sync_header_density(type("E", (), {"width": 1400})())
         root.update()
-        # Punkt 24: Drucken ist ohne Menü erreichbar und liegt neben dem
-        # Seitenleistenschalter.
+        # Punkt 24: Drucken ist ohne Menü erreichbar. Der Seitenleistenschalter
+        # steht fest in der Identitätszeile der Kopfkarte (das Prüffenster ist verborgen).
         geschwister = list(app.header_controls.pack_slaves())
-        assert app.print_button not in geschwister and app.sidebar_toggle_button.winfo_ismapped()
+        assert app.print_button not in geschwister and app.sidebar_toggle_button.winfo_manager() == "pack"
+        assert app.sidebar_toggle_button not in geschwister
+        assert str(app.sidebar_toggle_button.pack_info()["in"]) == str(app.header_card.identity)
         assert any("print" in action["id"] for action in app.app_action_entries())
 
         # ================================================================

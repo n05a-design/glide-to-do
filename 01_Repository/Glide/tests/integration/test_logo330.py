@@ -136,8 +136,9 @@ with tempfile.TemporaryDirectory(prefix="glide-logo-") as ordner:
         assert app.header_density() != "minimal"
         zeichen, titel = lage(app.header_logo), lage(app.title_label)
         assert zeichen and titel, (zeichen, titel)
-        assert lage(app.header_card)[0] == lage(app.content_frame)[0], \
-            "Kopf- und Inhaltsbereich fluchten außen"
+        kopf, inhalt = lage(app.header_card), lage(app.content_frame)
+        assert kopf[0] == lage(app.sidebar_shell)[0], "Kopfkarte und Seitenleiste fluchten links"
+        assert kopf[0] + kopf[2] == inhalt[0] + inhalt[2], "Kopfkarte und Inhalt fluchten rechts"
         assert zeichen[0] == lage(app.header_card)[0] + app.header_card.padding_x + 1 + app.HEADER_LOGO_LEFT, \
             "Logo folgt dem globalen Karteninnenabstand"
         lift = min(3, app.header_logo_top_inset())

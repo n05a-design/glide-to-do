@@ -144,17 +144,16 @@ def align_labels(root, content, reference, inset=2):
 def pack_page(app):
     """Inhalt und Fußaktionen einer Übersicht einpacken, die Aktionen vor dem Inhalt.
 
-    Sonst nimmt der Inhalt ihnen bei wenig Höhe den Platz (HQA-024). Kachelseiten
-    behalten den Abstand der Startseite; eine Inhaltskarte steht wie in Listen
-    10 px unter der Suchzeile (Inhaberauftrag 02.11.2026).
+    Sonst nimmt der Inhalt ihnen bei wenig Höhe den Platz (HQA-024). Den Abstand
+    zur Kopfkarte trägt der WorkspaceHost, damit Seitenleiste und Inhalt auf
+    derselben Linie beginnen.
     """
     frame, actions = app.home_frame, app.template_actions
     if app.view_mode in (app.TEMPLATE_VIEW, app.LIBRARY_VIEW) or (
             app.view_mode == app.HOME_VIEW and app.home_mode() != "tiles"):
         order = {"before": frame} if frame.winfo_manager() == "pack" else {}
         actions.pack(side="bottom", fill="x", pady=(8, 0), **order)
-    card = app.view_mode in (app.PAGES_VIEW, app.NOTES_VIEW, app.DRAWINGS_VIEW)
-    frame.pack(fill="both", expand=True, pady=(app.CONTENT_TOOLBAR_GAP if card else app.HOME_EDGE_GAP, 0))
+    frame.pack(fill="both", expand=True)
 
 
 def finish_page(app, card):
