@@ -1383,6 +1383,9 @@ class G62WorkspaceIntegrationTests(unittest.TestCase):
                         self.assertEqual(toggle.winfo_height(), peer.winfo_height())
                         self.assertEqual(toggle.winfo_rooty(), peer.winfo_rooty())
                         self.assertEqual(toggle.border_color, peer.border_color)
+                        # Compare painted outlines even when the canvas bounds agree.
+                        self.assertEqual(toggle.bbox(toggle.find_all()[0])[1::2],
+                                         peer.bbox(peer.find_all()[0])[1::2])
                     self.assertEqual(btn_exp.font, app.sidebar_section_font())
                     icon = btn_exp.find_withtag("settings_symbol")
                     self.assertEqual(btn_exp.itemcget(icon, "text"), "⚙")
