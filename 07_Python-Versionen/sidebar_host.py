@@ -407,6 +407,13 @@ class ListAppWorkspaceController:
         except (tk.TclError, ValueError, TypeError):
             pass
 
+    def sync_end_gap(self, minimal):
+        """Gibt den Endabstand bei minimaler Fensterhöhe den Listenzeilen zurück."""
+        gap = glide_design.SPACING[4] if minimal else glide_design.header_layout()["sidebar_end_gap"]
+        frame = self.host.sidebar_end_gap
+        if int(frame.cget("height")) != gap:
+            frame.configure(height=gap)
+
     def toggle_tooltip(self):
         action = sidebar_toggle_action(self.host.sidebar_state)
         return self.host.labels.get(action, _DEFAULT_LABELS[action])

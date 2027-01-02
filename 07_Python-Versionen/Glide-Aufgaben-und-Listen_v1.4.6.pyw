@@ -41173,11 +41173,8 @@ class ListApp:
         # mehr Platz als die Listen selbst. Kompakte Abstände geben die Fläche
         # den Baumzeilen zurück; größere Fenster erhalten die normalen Werte.
         minimal = self.height_density() == "minimal"
-        host = getattr(self, "workspace_host", None)
-        if host is not None:
-            end_gap = glide_design.SPACING[4] if minimal else glide_design.header_layout()["sidebar_end_gap"]
-            if int(host.sidebar_end_gap.cget("height")) != end_gap:
-                host.sidebar_end_gap.configure(height=end_gap)
+        if getattr(self, "sidebar_controller", None) is not None:
+            self.sidebar_controller.sync_end_gap(minimal)
         for key, row in (("pages", getattr(self, "pages_title_row", None)),
                          ("lists", getattr(self, "sidebar_title_row", None)),
                          ("notes", getattr(self, "notes_title_row", None)),
