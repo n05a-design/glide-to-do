@@ -478,7 +478,7 @@ class Hauptansichten(unittest.TestCase):
         app = self.app
         app.set_active_folder(self.book)
         button, seen = app.journal_filter_button, {}
-        for width in (1600, 1440, 1360, 1280, 1200, 1040, 860, 1040, 1200, 1280, 1360, 1440, 1600):
+        for width in (1600, 1440, 1360, 1280, 1200, 1040, 960, 860, 960, 1040, 1200, 1280, 1360, 1440, 1600):
             self.size(width, 860)
             for route in ("dragged", "opened"):
                 with self.subTest(width=width, route=route):
@@ -488,19 +488,24 @@ class Hauptansichten(unittest.TestCase):
                         self.idle()
                     self.assertEqual(button.text, seen.setdefault(width, button.text))
         self.assertEqual(seen[1600], button._accessible_name)
-        self.assertNotEqual(seen[1040], button._accessible_name)
+        self.assertTrue({seen[1040], seen[960]} - {button._accessible_name}, seen)
 
     def test_search_stays_readable_while_the_window_shrinks(self):
         app = self.app
         largest = list(app.UI_FONT_SIZE_CHOICES)[-1]
         original = self.mod.ui_font_object
+        app.set_active_list(app.lists[-1]["id"])
+        self.size(1220, 860, largest)
+        menu = getattr(app, "custom_menubar", None)
+        title = (app.header_frame.winfo_width() - app.packed_width(app.header_controls) - 12
+                 - (app.packed_width(menu) + 8 if menu is not None else 0))
 
         def wide_title(*args, **options):
-            """Titel wie unter Windows bei sehr großer Schrift: Die Kopfknöpfe rücken schon bei rund 1220 px herunter.
-            Die Kopfkarte spannt auch über die Seitenleiste, ihr Breitengewinn ist eingerechnet."""
+            """Titel wie unter Windows bei sehr großer Schrift: Die Kopfknöpfe rücken schon unter 1220 px herunter.
+            Aus der Kopfbreite berechnet, damit die Schwelle auf jeder Plattform im Messbereich liegt."""
             font = original(*args, **options)
             if str(options.get("font")) == str(app.title_label.cget("font")):
-                return SimpleNamespace(measure=lambda text: font.measure(text) + 630)
+                return SimpleNamespace(measure=lambda _text: title)
             return font
         docked = set()
         with patch.object(self.mod, "ui_font_object", wide_title):

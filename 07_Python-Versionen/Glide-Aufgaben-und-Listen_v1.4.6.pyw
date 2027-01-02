@@ -1386,7 +1386,9 @@ class YearHeatmap(tk.Canvas):
         gap = 2
         cell = max(2, (width - 22 - 52 * gap) / 53)
         top = 4
-        needed_height = math.ceil(top + 7 * cell + 6 * gap + 8)
+        font = app_font(7)
+        label_end = top + 6 * (cell + gap) + cell / 2 + ui_font_object(font=font).metrics("linespace") / 2
+        needed_height = max(math.ceil(top + 7 * cell + 6 * gap + 8), math.ceil(label_end) + 2)
         if int(self.cget("height")) != needed_height:
             self.configure(height=needed_height)
         start = self.today - timedelta(days=364 + self.today.weekday())
@@ -1406,7 +1408,7 @@ class YearHeatmap(tk.Canvas):
                                   tags=("day", day.isoformat()))
         for row, name in ((0, "Mo"), (3, "Do"), (6, "So")):
             self.create_text(1, top + row * (cell + gap) + cell / 2,
-                             text=name, anchor="w", fill=self.text_color, font=app_font(7))
+                             text=name, anchor="w", fill=self.text_color, font=font)
 
 
 class AnalogClock(tk.Canvas):
