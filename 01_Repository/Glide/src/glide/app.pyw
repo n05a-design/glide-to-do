@@ -162,7 +162,7 @@ from glide_shell import motion as glide_motion
 import glide_bento  # noqa: E402
 from glide_bento.charts import ProgressBar as BentoProgressBar  # noqa: E402
 from glide_shell.color_roles import card_action_colors  # noqa: E402
-from glide_shell.controls import card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
+from glide_shell.controls import Tooltip as ShellTooltip, card_action_surface, FIELD_TEXT_INSET, padded_entry, single_line_height  # noqa: E402
 from glide_shell.workspaces import touchpad_vertical  # noqa: E402
 import task_editing as glide_task_editing
 import core_accessibility as glide_core_accessibility
@@ -1385,10 +1385,12 @@ class YearHeatmap(tk.Canvas):
         width = max(260, self.winfo_width() or self.heatmap_width)
         gap = 2
         cell = max(2, (width - 22 - 52 * gap) / 53)
-        top = 4
-        font = app_font(7)
-        label_end = top + 6 * (cell + gap) + cell / 2 + ui_font_object(font=font).metrics("linespace") / 2
-        needed_height = max(math.ceil(top + 7 * cell + 6 * gap + 8), math.ceil(label_end) + 2)
+        # Small cells can be shorter than the native weekday labels.
+        label_font = app_font(7)
+        line_height = int(self.tk.call("font", "metrics", label_font, "-linespace"))
+        overhang = math.ceil((line_height - cell) / 2) + 1
+        top = max(4, overhang)
+        needed_height = math.ceil(top + 7 * cell + 6 * gap + max(8, overhang + 1))
         if int(self.cget("height")) != needed_height:
             self.configure(height=needed_height)
         start = self.today - timedelta(days=364 + self.today.weekday())
@@ -1408,7 +1410,7 @@ class YearHeatmap(tk.Canvas):
                                   tags=("day", day.isoformat()))
         for row, name in ((0, "Mo"), (3, "Do"), (6, "So")):
             self.create_text(1, top + row * (cell + gap) + cell / 2,
-                             text=name, anchor="w", fill=self.text_color, font=font)
+                             text=name, anchor="w", fill=self.text_color, font=label_font)
 
 
 class AnalogClock(tk.Canvas):
@@ -41171,13 +41173,18 @@ class ListApp:
         # mehr Platz als die Listen selbst. Kompakte Abstände geben die Fläche
         # den Baumzeilen zurück; größere Fenster erhalten die normalen Werte.
         minimal = self.height_density() == "minimal"
+        host = getattr(self, "workspace_host", None)
+        if host is not None:
+            end_gap = glide_design.SPACING[4] if minimal else glide_design.header_layout()["sidebar_end_gap"]
+            if int(host.sidebar_end_gap.cget("height")) != end_gap:
+                host.sidebar_end_gap.configure(height=end_gap)
         for key, row in (("pages", getattr(self, "pages_title_row", None)),
                          ("lists", getattr(self, "sidebar_title_row", None)),
                          ("notes", getattr(self, "notes_title_row", None)),
                          ("drawings", getattr(self, "drawings_title_row", None))):
             if row is not None and row.winfo_manager():
                 gap = self.SIDEBAR_SECTION_GAP if key == "pages" else self.SIDEBAR_LISTS_GAP
-                padding = (4, 2) if minimal else (gap, self.SIDEBAR_HEADER_BOTTOM_GAP)
+                padding = (2, 0) if minimal else (gap, self.SIDEBAR_HEADER_BOTTOM_GAP)
                 current = row.pack_info().get("pady", 0)
                 current = tuple(int(value) for value in (current if isinstance(current, (tuple, list)) else str(current).split()))
                 if current != padding:
@@ -45868,10 +45875,12 @@ class ListApp:
         self.header_card.set_glass(self.glass_enabled())
         self.header_card.pack(fill="x", before=self.shell, padx=self.HOME_CARD_GAP,
                               pady=(self.WINDOW_PAD_Y[0], 0))
-        self.sidebar_toggle_button = self.workspace_host.make_sidebar_toggle(self.header_card.body)
-        self.sidebar_toggle_button.command = self.sidebar_controller.toggle
-        self.sidebar_toggle_button.variant = "secondary"
-        self.sidebar_toggle_button.font = ("TkDefaultFont", 16)
+        # Match the capture action, including theme updates and symbol fallback.
+        self.sidebar_toggle_button = self.make_button(
+            self.header_card.body, self.ICONS["sidebar"], self.sidebar_controller.toggle,
+            "muted", width=42, height=self.HEADER_CONTROL_HEIGHT, font=self.symbol_font("sidebar", 16))
+        self.workspace_host._tooltips.append(ShellTooltip(
+            self.sidebar_toggle_button, self.sidebar_controller.toggle_tooltip, self.workspace_host.roles))
         self.sidebar_toggle_button.pack(in_=self.header_card.identity, side="right", padx=(glide_design.SPACING[8], 0))
         self.sidebar_controller._sync_toggle_button()
         top_frame = self.register_theme_widget(
@@ -46835,7 +46844,7 @@ class ListApp:
         slot.pack(side="right", padx=(12, 0), **options)
         # Mittig im Kopf, auf einer Linie mit dem Seitenleistenschalter. Die Gruppe
         # reicht in die Unterzeile, deren Chips deshalb vor ihr enden.
-        self.header_controls.place(in_=self.header_frame, relx=1.0, rely=0.5, anchor="e")
+        self.header_controls.place(in_=self.sidebar_toggle_button, x=-glide_design.SPACING[8], rely=0.5, anchor="e")
         self.subtitle_row.pack_configure(padx=(0, int(slot.cget("width")) + 12))
 
     def pack_header_controls(self):

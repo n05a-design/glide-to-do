@@ -415,9 +415,6 @@ class ListAppWorkspaceController:
         button = getattr(self.app, "sidebar_toggle_button", None)
         if self._closed or button is None or not button.winfo_exists():
             return
-        # The compact command restores the desktop before opening the sidebar.
-        if self.app.compact_mode_active():
-            button.set_enabled(True)
         button._accessible_name = self.toggle_tooltip()
         glide_core_accessibility.bind_button(button)
 
