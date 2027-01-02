@@ -29,13 +29,18 @@ with tempfile.TemporaryDirectory(prefix="glide-kaltstart-") as folder:
             # Der erste Aufbau kann nach 100 ms noch ausstehen, etwa wenn macOS
             # das Fenster im Hintergrund erst später einblendet; dann misst die
             # Probe eine Fläche von 1 Pixel. Sie wartet deshalb bis zu 10 s auf
-            # die echte Breite der Navigation, bevor sie urteilt.
-            versuche = {"rest": 100}
+            # die echte Breite der Navigation, bevor sie urteilt. Kopf und
+            # Werkzeugzeile ordnen sich beim Start noch einmal neu; geurteilt
+            # wird erst, wenn zwei Messungen im Abstand von 100 ms gleich sind.
+            versuche = {"rest": 100, "zuletzt": None}
 
             def check():
                 tree = self.system_listbox
                 try:
-                    if tree.winfo_width() <= 1 and versuche["rest"] > 0:
+                    stand = (tree.winfo_width(), tree.winfo_height(), tree.winfo_rooty(),
+                             [str(tree.bbox(row, "count")) for row in tree.get_children()])
+                    ruhig, versuche["zuletzt"] = stand == versuche["zuletzt"], stand
+                    if (tree.winfo_width() <= 1 or not ruhig) and versuche["rest"] > 0:
                         versuche["rest"] -= 1
                         root.after(100, check)
                         return
