@@ -355,14 +355,19 @@ with tempfile.TemporaryDirectory(prefix="glide-teil04-") as directory:
                 return "view", app.view_mode
             return "list", app.active_list_id
 
+        # Einzelne Klicks im Abstand einer Sekunde. Ohne Zeitangabe hält Tk zwei Klicks auf
+        # dieselbe Stelle für einen Doppelklick, wenn `see` eine andere Zeile dorthin rollt.
+        klickzeit = [1000]
+
         def anklicken(ziel):
             iid = app.get_sidebar_iid_for_row(ziel)
             baum = next(b for b in baeume if b.exists(iid))
             baum.see(iid)
             root.update()
             x, y, _breite, hoehe = baum.bbox(iid)
+            klickzeit[0] += 1000
             for ereignis in ("<ButtonPress-1>", "<ButtonRelease-1>"):
-                baum.event_generate(ereignis, x=x + 60, y=y + hoehe // 2)
+                baum.event_generate(ereignis, x=x + 60, y=y + hoehe // 2, time=klickzeit[0])
             settle()
             return baum, iid
 

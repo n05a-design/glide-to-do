@@ -5684,7 +5684,7 @@
   "mod.release_notes.v1_4_1.4": "Your tasks, lists and settings stay unchanged when you update.",
   "mod.release_notes.v1_4_6.0": "If settings, templates or lists are locked or damaged at startup, Glide no longer overwrites them without a backup.",
   "mod.release_notes.v1_4_6.1": "If another device changes your lists while the app is open, Glide backs up that version before saving.",
-  "mod.release_notes.v1_4_6.2": "The page list is more compact and shows more pages at a glance.",
+  "mod.release_notes.v1_4_6.2": "The header spans the full width, the sidebar button sits on the right. The page list is more compact.",
   "mod.release_notes.v1_4_6.3": "Settings free their memory when closed; long options wrap in narrow windows.",
   "mod.release_notes.v1_4_6.4": "Your tasks, lists, pages and settings stay unchanged when you update.",
   "mod.release_notes.v1_4_5.0": "Glide, STEPS and Chess & Chains now share the same verified common framework foundation.",

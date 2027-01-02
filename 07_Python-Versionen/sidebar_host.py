@@ -19,6 +19,7 @@ import core_accessibility as glide_core_accessibility
 import i18n as glide_i18n
 import ui_design as glide_design
 from glide_shell.controls import ShellButton
+from glide_shell import design_contract
 from glide_shell.workspaces import (
     SETTINGS_GLYPH,
     SIDEBAR_STATES,
@@ -35,6 +36,7 @@ SYSTEM_ICON_WIDTH = 28
 # Entspricht dem festen linken Zellabstand der Systemnavigation (ttk.Treeview, 4 px).
 SYSTEM_TEXT_GAP = glide_design.SPACING[4]
 SYSTEM_TEXT_INSET = SYSTEM_ICON_WIDTH + SYSTEM_TEXT_GAP
+RAIL_WIDTH = design_contract.value("width.nav_compact")
 SYSTEM_ICON_RISE = 2
 _MISSING = object()
 _DEFAULT_LABELS = {
@@ -368,7 +370,6 @@ class ListAppWorkspaceController:
         self._build_counts = build_counts if build_counts is not None else {"expanded": 0, "compact": 0}
         self._closed = False
         self._in_sync_nav = False
-        self._cached_toggle_sig = None
 
     def _persist_state(self, target_state):
         return SidebarStateBridge.apply_user_state(
@@ -391,8 +392,7 @@ class ListAppWorkspaceController:
     def _apply_outer_margins(self, state):
         if state not in ("expanded", "compact") or not self.host.sidebar.winfo_manager():
             return
-        gap = (0, 18) if state == "expanded" else (0, 12)
-        self.host.sidebar.pack_configure(padx=gap, pady=(0, self.app.PAGE_BOTTOM_GAP))
+        self.host.sidebar.pack_configure(padx=(0, self.app.HOME_CARD_GAP), pady=0)
 
     def _sync_insets(self):
         try:
@@ -407,29 +407,37 @@ class ListAppWorkspaceController:
         except (tk.TclError, ValueError, TypeError):
             pass
 
+    def anchor_header_controls(self, only_placed=False):
+        """Setzt die Kopfgruppe neben den Seitenleistenschalter.
+
+        Im Kompaktmodus zieht der Schalter in die kompakte Kopfzeile um. Die Gruppe
+        bleibt dann an der ausgeblendeten Kopfzeile, sonst läge sie über deren Knöpfen.
+        """
+        controls = self.app.header_controls
+        if only_placed and controls.winfo_manager() != "place":
+            return
+        if self.app.compact_mode_active():
+            controls.place(in_=self.app.header_frame, relx=1.0, x=0, rely=0.5, anchor="e")
+        else:
+            controls.place(in_=self.app.sidebar_toggle_button, relx=0, x=-glide_design.SPACING[8], rely=0.5, anchor="e")
+
+    def sync_end_gap(self, minimal):
+        """Gibt den Endabstand bei minimaler Fensterhöhe den Listenzeilen zurück."""
+        gap = glide_design.SPACING[4] if minimal else glide_design.header_layout()["sidebar_end_gap"]
+        frame = self.host.sidebar_end_gap
+        if int(frame.cget("height")) != gap:
+            frame.configure(height=gap)
+
     def toggle_tooltip(self):
         action = sidebar_toggle_action(self.host.sidebar_state)
         return self.host.labels.get(action, _DEFAULT_LABELS[action])
 
     def _sync_toggle_button(self):
         button = getattr(self.app, "sidebar_toggle_button", None)
-        if button is None or not button.winfo_exists():
+        if self._closed or button is None or not button.winfo_exists():
             return
-        tip = self.toggle_tooltip()
-        active = (
-            (self.app.theme["active"], self.app.theme["active_text"])
-            if self.host.sidebar_user_state == "hidden"
-            else None
-        )
-        sig = (active, self.host.sidebar_state, tip)
-        if sig == self._cached_toggle_sig:
-            return
-        self._cached_toggle_sig = sig
-        if active is not None:
-            button.set_active(active[0], active[1])
-        else:
-            button.set_active(None)
-        self.app.add_tooltip(button, self.toggle_tooltip)
+        button._accessible_name = self.toggle_tooltip()
+        glide_core_accessibility.bind_button(button)
 
     def _sync_settings_button_accessibility(self):
         if self._closed:
@@ -498,6 +506,10 @@ class ListAppWorkspaceController:
                 pass
 
     def toggle(self):
+        if self.app.compact_mode_active():
+            self.app.leave_compact_mode()
+            if self.host.sidebar_state != "hidden":
+                return self.host.sidebar_state
         result = self.host.toggle_sidebar()
         self._focus_tree_when_hidden()
         self._sync_toggle_button()
@@ -522,7 +534,6 @@ class ListAppWorkspaceController:
     def set_theme(self, roles):
         if self._closed:
             return
-        self._cached_toggle_sig = None
         self.host.set_theme(roles)
         self._apply_outer_margins(self.host.sidebar_state)
         self._sync_insets()
@@ -535,7 +546,6 @@ class ListAppWorkspaceController:
     def set_language(self, translate=None):
         if self._closed:
             return
-        self._cached_toggle_sig = None
         self.host.set_labels(sidebar_labels(translate))
         if self.host.sidebar_state == "compact" and getattr(self.app, "system_listbox", None) is not None:
             self.app.refresh_sidebar_rail()
@@ -624,12 +634,12 @@ def _expanded_sidebar_padding(host):
 def _settings_row_padding(host, inset):
     scrollbar = host.sidebar_scrollbar
     gutter = scrollbar.winfo_reqwidth() if scrollbar.winfo_manager() else 0
-    return {"padx": (inset, inset + gutter), "pady": (inset, 0)}
+    return {"padx": (inset, inset + gutter), "pady": glide_design.SPACING[8]}
 
 
 def _build_settings_button(parent, app, host):
-    row_height = max(app.SYSTEM_ROW_HEIGHT, app.sidebar_row_font().metrics("linespace") + 8)
-    gap = glide_design.SPACING[4]
+    row_height = max(design_contract.value("control.button"), app.sidebar_row_font().metrics("linespace") + 8)
+    gap = glide_design.SPACING[8]
     if host.sidebar_state == "compact":
         button = _SettingsButton(parent, SETTINGS_GLYPH, host.on_settings, host.roles, variant="quiet",
                              size="small", icon=True, font=app.sidebar_symbol_font(), width=row_height)
@@ -658,16 +668,16 @@ def mount_listapp_workspace_host(app, *, translate=None):
         on_settings=app.show_settings_dialog,
         settings_button_factory=lambda parent, host: _build_settings_button(parent, app, host),
         labels=sidebar_labels(translate),
-        sidebar_width=250,
-        compact_width=app.SIDEBAR_RAIL_WIDTH,
-        sidebar_radius=10,
+        # Reserve one rail for nested folders, counts and the disclosure marker.
+        sidebar_width=design_contract.value("width.nav_regular") + RAIL_WIDTH,
+        compact_width=RAIL_WIDTH,
         sidebar_end_gap=glide_design.header_layout()["sidebar_end_gap"],
         toggle_in_actionbar=False,
         navigation_factory=_build_listapp_nav_factory(app, counts, holder),
         show_actionbar=False,
         show_status=False,
     )
-    host.pack(fill="both", expand=True, padx=app.WINDOW_PAD_X, pady=app.WINDOW_PAD_Y)
+    host.pack(fill="both", expand=True, padx=app.HOME_CARD_GAP, pady=app.HOME_CARD_GAP)
     app.register_theme_widget(host, "bg")
     adapter = host.navigation
     controller = ListAppWorkspaceController(app, host, adapter, counts)

@@ -488,15 +488,41 @@ class ProductiveGlideAlignmentTests(_TkBase):
             win.geometry(geom)
             app.workspace_host.set_sidebar_state(sb_state, persist=False)
             _pump(win, 4)
+            toggle = app.sidebar_toggle_button
+            self.assertTrue(toggle.winfo_ismapped())
+            self.assertEqual(_bounds(app.header_card)[2] - _bounds(toggle)[2],
+                             BentoTokens().card_padding_x + 1)
+            nav = app.workspace_host.sidebar
+            # The painted polygon is inset from its frame. Check both edges independently.
+            alignment = dict(nav_widget=nav, host_window=win)
+            if nav.winfo_ismapped():
+                self.assertEqual(_bounds(app.workspace_host.area)[0] - _bounds(nav)[2], BentoTokens().gap_default)
+            if sb_state == "expanded":
+                def check_gap():
+                    nav_edge = measure_surface(nav, require_painted_surface=True)["polygon_box"][2]
+                    card = measure_surface(app.list_frame_outer, require_painted_surface=True)
+                    inset = card["polygon_box"][0] - card["widget_box"][0]
+                    expected = BentoTokens().gap_default + (_bounds(nav)[2] - nav_edge) + inset
+                    assert_outer_alignment(app.header_card, app.header_card, [app.list_frame_outer],
+                                           nav_gap=expected, **alignment)
+
+                check_gap()
+                nav.pack_configure(padx=(0, BentoTokens().gap_relaxed))
+                _pump(win, 4)
+                with self.assertRaisesRegex(AssertionError, "Inhaltsflucht"):
+                    check_gap()
+                nav.pack_configure(padx=(0, BentoTokens().gap_default))
+                _pump(win, 4)
+                check_gap()
             for fn in (app.set_home_view, app.set_today_view, app.set_table_view, app.set_pages_view, lambda: app.set_active_list(app.lists[0]["id"])):
                 fn()
                 _pump(win, 3)
                 if app.view_mode in (app.HOME_VIEW, app.PAGES_VIEW):
                     children = [w for w in app.home_content.winfo_children() if w.winfo_ismapped()]
                     sb = app.home_scrollbar if app.home_scrollbar.winfo_ismapped() else None
-                    assert_outer_alignment(app.header_card, app.header_card, children, scrollbar=sb, host_window=win)
+                    assert_outer_alignment(app.header_card, app.header_card, children, scrollbar=sb, **alignment)
                 else:
-                    assert_outer_alignment(app.header_card, app.header_card, [app.list_frame_outer], host_window=win)
+                    assert_outer_alignment(app.header_card, app.header_card, [app.list_frame_outer], **alignment)
 
         # Compact-Mode: home_scrollbar bleibt vollständig innerhalb des Fensters (kein Clipping)
         app.set_home_view()

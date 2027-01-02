@@ -1829,6 +1829,11 @@ def fall_kompakt(lauf):
     assert not app.sidebar_shell.winfo_ismapped() and not app.sidebar_rail.winfo_ismapped()
     assert app.settings.get("sidebar_visible", True), "Seitenleisteneinstellung unberührt"
     assert not app.side_pane.winfo_ismapped() and app.side_view_open(), "Nebenansicht wartet"
+    def aussenkanten():
+        return [(w.winfo_rootx(), w.winfo_rootx() + w.winfo_width()) for w in (app.header_card, app.shell)]
+
+    kopf, flaeche = aussenkanten()
+    assert kopf == flaeche, ("Kopfkarte und Inhalt fluchten im Kompaktmodus", kopf, flaeche)
     # Kopf: eine Zeile, gleiche Höhe und Mittellinie (B07), Titel gekürzt statt verdrängt.
     hoehen = {k.winfo_height() for k in kompakt_knoepfe(app)}
     assert hoehen == {app.COMPACT_HEADER_CONTROL_HEIGHT}, hoehen
@@ -1851,6 +1856,8 @@ def fall_kompakt(lauf):
     assert tuple(lauf.root.minsize()) == (860, 700), compact_snapshot(lauf)
     assert lauf.root.geometry() == normal, (lauf.root.geometry(), normal)
     assert app.header_card.identity.winfo_ismapped() and app.sidebar_shell.winfo_ismapped()
+    kopf, flaeche = aussenkanten()
+    assert kopf == flaeche, ("Kopfkarte und Inhalt fluchten nach der Rückkehr", kopf, flaeche)
     assert app.side_pane.winfo_ismapped(), "Nebenansicht kehrt zurück"
     assert app.settings["compact_window"].startswith("480x560"), app.settings["compact_window"]
     # Zweiter Eintritt nutzt die gemerkte Kompaktlage.
@@ -3937,10 +3944,13 @@ def fall_werkzeugzeile(lauf):
                     (design, name, "Ansichtstitel muss die Kartenfläche der Kopfkarte verwenden")
                 links = app.header_card.winfo_rootx()
                 rechts = links + app.header_card.winfo_width()
-                inhalt_links = karte.winfo_rootx()
-                inhalt_rechts = inhalt_links + karte.winfo_width()
-                assert (links, rechts) == (inhalt_links, inhalt_rechts), \
-                    (design, breite, name, "Kopfkarte fluchtet nicht", (links, rechts), (inhalt_links, inhalt_rechts))
+                assert app.sidebar_shell.winfo_ismapped()
+                # Die Kopfkarte spannt über Seitenleiste und Inhalt; beide beginnen auf einer Linie.
+                leiste_links = app.sidebar_shell.winfo_rootx()
+                inhalt_rechts = karte.winfo_rootx() + karte.winfo_width()
+                assert (links, rechts) == (leiste_links, inhalt_rechts), \
+                    (design, breite, name, "Kopfkarte fluchtet nicht", (links, rechts), (leiste_links, inhalt_rechts))
+                assert app.sidebar_shell.winfo_rooty() == karte.winfo_rooty(), (design, breite, name)
                 feld = app.search_border
                 abstand = karte.winfo_rooty() - (feld.winfo_rooty() + feld.winfo_height())
                 assert abstand >= app.CONTENT_TOOLBAR_GAP, (design, breite, name, abstand)
@@ -4038,9 +4048,11 @@ def fall_beta350(lauf):
     for geometry in ('860x700+20+20', '1280x800+20+20', '1700x1000+20+20'):
         lauf.root.geometry(geometry)
         idle(lauf, 8)
-        assert app.sidebar_shell.winfo_rooty() == app.header_card.winfo_rooty()
-        assert app.sidebar_shell.winfo_rootx() < app.header_card.winfo_rootx()
-        assert abs(app.header_card.winfo_rootx() - app.content_frame.winfo_rootx()) <= 1
+        kopfende = app.header_card.winfo_rooty() + app.header_card.winfo_height()
+        assert app.sidebar_shell.winfo_rooty() == app.content_frame.winfo_rooty() == kopfende + app.HOME_CARD_GAP
+        assert app.sidebar_shell.winfo_rootx() == app.header_card.winfo_rootx()
+        assert app.header_card.winfo_rootx() + app.header_card.winfo_width() == (
+            app.content_frame.winfo_rootx() + app.content_frame.winfo_width())
         assert abs(app.sidebar_shell.winfo_rooty() + app.sidebar_shell.winfo_height()
                    - app.content_frame.winfo_rooty() - app.content_frame.winfo_height()) <= 2
         count, issues = befunde_b15(lauf, 'beta350-' + geometry)

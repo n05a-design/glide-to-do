@@ -2,13 +2,14 @@
 
 ## 1.4.6 – 01.01.2027
 
-Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.56, Shell 0.27.3, Bento 0.16.2, Skill 1.6, Formate 27/2/2/2. Enthält aus M6 die Prompt-Vorlagen, den Schutz nicht lesbarer Dateien und die Sicherung fremder Änderungen. M6 ist damit nicht abgeschlossen.
+Noch nicht veröffentlicht, persönliche Abnahme ausstehend. System V1.141.57, Shell 0.27.3, Bento 0.16.2, Skill 1.6, Formate 27/2/2/2. Enthält aus M6 die Prompt-Vorlagen, den Schutz nicht lesbarer Dateien und die Sicherung fremder Änderungen. M6 ist damit nicht abgeschlossen.
 
 - Ändert ein anderes Gerät oder Programm den Bestand, Einstellungen oder Vorlagen, während Glide offen ist, sichert Glide diesen Stand vor dem Speichern und meldet den Ablageort. Gelingt die Sicherung nicht, wird nicht überschrieben (M6.5). Beide Stände werden nicht zusammengeführt.
 - Automatische Sicherungen erscheinen erst vollständig im Sicherungsordner. Ein Abbruch oder volles Laufwerk hinterlässt keine halbe Sicherung mehr (M6.8).
 - Komponenten-Galerie, Prompt- und Dokumentenbibliothek sowie weitere Dialoge geben ihren Speicher beim Schließen wieder frei (T435).
 - Sind Einstellungen, Vorlagen oder der Bestand beim Start kurz gesperrt, wartet Glide bis zu 1,5 Sekunden. Bleibt eine Datei unlesbar, überschreibt diese Sitzung sie nicht. Bisher lud Glide Vorgaben und ersetzte die Datei beim nächsten Speichern (M6.4).
 - Beschädigte Einstellungen und Vorlagen sichert Glide zuerst als unveränderte Kopie im Sicherungsordner und meldet das. Ohne Kopie wird nicht überschrieben.
+- Die Kopfzeile geht über die ganze Fensterbreite, Seitenleiste und Inhalt beginnen darunter auf einer Linie. Der Schalter für die Seitenleiste steht ganz rechts neben Suche und Aktionen. Die schmale Seitenleiste ist 56 statt 64 Pixel breit. Im Überlaufmenü des Kopfes stehen die Einstellungen nicht mehr, sie öffnen sich über die Fußzeile der Seitenleiste, das Menü und das Tastenkürzel (V1.141.57).
 - Die Seitenliste ist kompakter: 28 statt 34 Pixel je Zeile bei normaler Schrift. Zeile und Stern wachsen mit der Schriftgröße mit.
 - Die Einstellungen geben ihren Speicher beim Schließen wieder frei. In 1.4.5 blieben nach 120-mal Öffnen und Schließen unter Windows rund 8 MiB belegt.
 - Lange Auswahloptionen in den Einstellungen brechen in schmalen Fenstern um. Die Karten behalten beim Kategorienwechsel auch mit Scrollleiste ihre Breite.

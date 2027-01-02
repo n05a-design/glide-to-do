@@ -544,7 +544,7 @@ def fall_b15_appweit(lauf):
 
 
 def fall_b07(lauf):
-    """Kompakte Windows-Menüs und abgesenkte Kopfsymbole bleiben in der Titelzeile."""
+    """Kompakte Windows-Menüs in der Titelzeile, Kopfsymbole auf einer Linie mit dem Seitenleistenschalter."""
     app = lauf.app
     knoepfe_kopf = [k for k in app.header_controls.pack_slaves() if k.winfo_ismapped()]
     assert knoepfe_kopf
@@ -553,17 +553,22 @@ def fall_b07(lauf):
     assert {k.winfo_height() for k in knoepfe_kopf} == {38}
     titel_y = app.title_row.winfo_rooty()
     titel_mitte = titel_y + app.title_row.winfo_height() / 2
-    assert abs(min(mitten) - titel_mitte - 3) <= 1, (mitten, titel_mitte)
+    schalter = app.sidebar_toggle_button
+    schalter_mitte = schalter.winfo_rooty() + schalter.winfo_height() / 2
+    assert schalter.winfo_ismapped() and max(abs(m - schalter_mitte) for m in mitten) <= 1, (mitten, schalter_mitte)
+    # Die Gruppe reicht in die Unterzeile; deren Chips enden vor ihr.
+    unterzeile = app.subtitle_row.winfo_rootx() + app.subtitle_row.winfo_width()
+    assert unterzeile <= min(k.winfo_rootx() for k in knoepfe_kopf), unterzeile
     assert app.title_row.winfo_height() == max(38, app.title_label.winfo_reqheight())
     menues = getattr(app, "custom_menu_buttons", [])
     if not menues:
-        return "Kopfsymbole fluchten und stehen tiefer; Menüs in der Systemmenüleiste"
+        return "Kopfsymbole fluchten mit dem Seitenleistenschalter; Menüs in der Systemmenüleiste"
     for knopf in menues:
         mitte = knopf.winfo_rooty() + knopf.winfo_height() / 2
         assert abs(mitte - titel_mitte) <= 1, (knopf.text, mitte, titel_mitte)
         assert knopf.winfo_height() == 30, (knopf.text, knopf.winfo_height())
         assert knopf.winfo_ismapped() and knopf.display_text == knopf.text
-    return f"{len(menues)} Menüs mit 30 px, {len(knoepfe_kopf)} Kopfsymbole 3 px unter der Titelzeilenmitte"
+    return f"{len(menues)} Menüs mit 30 px, {len(knoepfe_kopf)} Kopfsymbole auf Höhe des Seitenleistenschalters"
 
 
 def fall_b08(lauf):

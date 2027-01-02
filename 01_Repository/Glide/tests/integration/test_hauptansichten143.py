@@ -478,7 +478,7 @@ class Hauptansichten(unittest.TestCase):
         app = self.app
         app.set_active_folder(self.book)
         button, seen = app.journal_filter_button, {}
-        for width in (1600, 1440, 1360, 1280, 1200, 1040, 860, 1040, 1200, 1280, 1360, 1440, 1600):
+        for width in (1600, 1440, 1360, 1280, 1200, 1040, 960, 860, 960, 1040, 1200, 1280, 1360, 1440, 1600):
             self.size(width, 860)
             for route in ("dragged", "opened"):
                 with self.subTest(width=width, route=route):
@@ -488,18 +488,24 @@ class Hauptansichten(unittest.TestCase):
                         self.idle()
                     self.assertEqual(button.text, seen.setdefault(width, button.text))
         self.assertEqual(seen[1600], button._accessible_name)
-        self.assertNotEqual(seen[1200], button._accessible_name)
+        self.assertTrue({seen[1040], seen[960]} - {button._accessible_name}, seen)
 
     def test_search_stays_readable_while_the_window_shrinks(self):
         app = self.app
         largest = list(app.UI_FONT_SIZE_CHOICES)[-1]
         original = self.mod.ui_font_object
+        app.set_active_list(app.lists[-1]["id"])
+        self.size(1220, 860, largest)
+        menu = getattr(app, "custom_menubar", None)
+        title = (app.header_frame.winfo_width() - app.packed_width(app.header_controls) - 12
+                 - (app.packed_width(menu) + 8 if menu is not None else 0))
 
         def wide_title(*args, **options):
-            """Titel wie unter Windows bei sehr großer Schrift: Die Kopfknöpfe rücken schon bei 1220 px herunter."""
+            """Titel wie unter Windows bei sehr großer Schrift: Die Kopfknöpfe rücken schon unter 1220 px herunter.
+            Aus der Kopfbreite berechnet, damit die Schwelle auf jeder Plattform im Messbereich liegt."""
             font = original(*args, **options)
             if str(options.get("font")) == str(app.title_label.cget("font")):
-                return SimpleNamespace(measure=lambda text: font.measure(text) + 290)
+                return SimpleNamespace(measure=lambda _text: title)
             return font
         docked = set()
         with patch.object(self.mod, "ui_font_object", wide_title):
@@ -515,6 +521,7 @@ class Hauptansichten(unittest.TestCase):
                         field = original(root=self.root, font=app.search_entry.cget("font"))
                         self.assertGreaterEqual(app.search_entry.winfo_width(), field.measure(app.search_placeholder_text))
         self.assertIn((True, True), docked)
+        self.assertIn((False, True), docked)
 
     def test_toolbar_rows_depend_only_on_the_width(self):
         """Ein Sprung wie beim Maximieren führt zur selben Aufteilung wie das Öffnen in dieser Größe."""
@@ -579,7 +586,7 @@ class Hauptansichten(unittest.TestCase):
         app.set_active_list(app.lists[-1]["id"])
         self.size(1280, 860)
         height = app.content_toolbar.winfo_height()
-        with patch.object(self.mod, "ui_font_object", lambda *_args, **_options: SimpleNamespace(measure=lambda _text: 900)):
+        with patch.object(self.mod, "ui_font_object", lambda *_args, **_options: SimpleNamespace(measure=lambda _text: 1200)):
             app.sync_tool_band()
             self.idle()
             self.assertTrue(app._header_actions_docked)
@@ -607,15 +614,19 @@ class Hauptansichten(unittest.TestCase):
             self.idle()
             hx1 = app.header_card.winfo_rootx()
             hx2 = hx1 + app.header_card.winfo_width()
+            self.assertEqual(app.sidebar_shell.winfo_rootx(), hx1)
+            self.assertEqual(app.sidebar_shell.winfo_rooty(), app.content_frame.winfo_rooty())
+            self.assertEqual(app.content_frame.winfo_rootx(),
+                             hx1 + app.sidebar_shell.winfo_width() + app.HOME_CARD_GAP)
             if app.view_mode == app.HOME_VIEW:
                 children = [w for w in app.home_content.winfo_children() if w.winfo_ismapped()]
-                self.assertEqual(min(w.winfo_rootx() for w in children), hx1)
+                self.assertEqual(min(w.winfo_rootx() for w in children), app.content_frame.winfo_rootx())
                 self.assertEqual(max(w.winfo_rootx() + w.winfo_width() for w in children), hx2)
                 if app.home_scrollbar.winfo_ismapped():
                     self.assertLessEqual(app.home_scrollbar.winfo_rootx() + app.home_scrollbar.winfo_width(),
                                          self.root.winfo_rootx() + self.root.winfo_width())
             else:
-                self.assertEqual(app.list_frame_outer.winfo_rootx(), hx1)
+                self.assertEqual(app.list_frame_outer.winfo_rootx(), app.content_frame.winfo_rootx())
                 self.assertEqual(app.list_frame_outer.winfo_rootx() + app.list_frame_outer.winfo_width(), hx2)
 
 

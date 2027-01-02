@@ -24,7 +24,7 @@ CATALOG = {
     "1.4.6": (
         "Sind Einstellungen, Vorlagen oder Listen beim Start gesperrt oder beschädigt, überschreibt Glide sie nicht mehr ungesichert.",
         "Ändert ein anderes Gerät deine Listen bei offener App, sichert Glide diesen Stand vor dem Speichern.",
-        "Die Seitenliste ist kompakter und zeigt mehr Seiten auf einen Blick.",
+        "Die Kopfzeile geht über die ganze Breite, der Seitenleistenschalter steht rechts. Die Seitenliste ist kompakter.",
         "Die Einstellungen geben ihren Speicher beim Schließen wieder frei; lange Auswahloptionen brechen in schmalen Fenstern um.",
         "Aufgaben, Listen, Seiten und Einstellungen bleiben beim Versionswechsel unverändert.",
     ),
